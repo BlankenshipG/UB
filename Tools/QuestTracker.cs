@@ -21,18 +21,30 @@ namespace UtilityBelt.Tools
         //HudStaticText UISsolveCountTest { get; set; }
         HudButton UIPopulateQuestList { get; set; }
         HudList UIMyKillTaskList { get; set; }
-        HudStaticText UIQuestName { get; set; }
-        HudStaticText UIMaxCompletionsTest { get; set; }
+        //HudStaticText UIQuestName { get; set; }
+        //HudStaticText UIMaxCompletionsTest { get; set; }
         HudButton PopulateKillTaskList { get; set; }
         HudList UIMyOneTimeList { get; set; }
-        HudStaticText PopulateOneTimeList { get; set; }
+        HudButton PopulateOneTimeList { get; set; }
 
         public QuestTracker(){
             //CoreManager.Current.ChatBoxMessage += new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
             Globals.Core.ChatBoxMessage += new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
 
+            UIMyQuestList = Globals.View.view != null ? (HudList)Globals.View.view["myQuestList"] : new HudList();
+            UIMyKillTaskList = Globals.View.view != null ? (HudList)Globals.View.view["myKillTaskList"] : new HudList();
+            UIMyOneTimeList = Globals.View.view != null ? (HudList)Globals.View.view["myOneTimeList"] : new HudList();
+
+            //UIMyQuestList.Click += new HudList.delClickedControl(UIMyQuestList_Click);
+
             UIPopulateQuestList = Globals.View.view != null ? (HudButton)Globals.View.view["PopulateQuestList"] : new HudButton();
             UIPopulateQuestList.Hit += PopulateQuestList_Click;
+
+            PopulateKillTaskList = Globals.View.view != null ? (HudButton)Globals.View.view["PopulateKillTaskList"] : new HudButton();
+            PopulateKillTaskList.Hit += PopulateKillTaskList_Click;
+
+            PopulateOneTimeList = Globals.View.view != null ? (HudButton)Globals.View.view["PopulateOneTimeList"] : new HudButton();
+            PopulateOneTimeList.Hit += PopulateOneTimeList_Click;
         }
         public string GetFriendlyTimeDifference(TimeSpan difference)
         {
@@ -208,21 +220,28 @@ namespace UtilityBelt.Tools
             {
                 buttonClicked = true;
                 shouldEatQuests = true;
+                UIMyQuestList.ClearRows();
+                UIMyKillTaskList.ClearRows();
+                UIMyOneTimeList.ClearRows();
 
                 Globals.Core.Actions.InvokeChatParser("/myquests");
 
-                HudList.HudListRowAccessor newQLRow = UIMyQuestList.AddRow();
-                ((HudStaticText)newQLRow[0]).Text = "QuestName";
-                ((HudStaticText)newQLRow[1]).Text = "solveCount";
-                ((HudStaticText)newQLRow[2]).Text = "maxCompletions";
 
-                HudList.HudListRowAccessor newKTRow = UIMyKillTaskList.AddRow();
-                ((HudStaticText)newKTRow[0]).Text = "QuestName";
+                HudList.HudListRowAccessor newHeaderKTRow = UIMyKillTaskList.AddRow();
+                ((HudStaticText)newHeaderKTRow[0]).Text = "QuestName";
+                ((HudStaticText)newHeaderKTRow[1]).Text = "solveCount";
+                ((HudStaticText)newHeaderKTRow[2]).Text = "maxCompletions";
 
-                HudList.HudListRowAccessor newOTRow = UIMyOneTimeList.AddRow();
-                ((HudStaticText)newQLRow[0]).Text = "QuestName";
-                ((HudStaticText)newQLRow[1]).Text = "repeatTime";
-                ((HudStaticText)newQLRow[2]).Text = "solveCount";
+
+                HudList.HudListRowAccessor newHeaderOTRow = UIMyOneTimeList.AddRow();
+                ((HudStaticText)newHeaderOTRow[0]).Text = "QuestName";
+
+                HudList.HudListRowAccessor newHeaderQLRow = UIMyQuestList.AddRow();
+                ((HudStaticText)newHeaderQLRow[0]).Text = "QuestName";
+                ((HudStaticText)newHeaderQLRow[1]).Text = "repeatTime";
+                ((HudStaticText)newHeaderQLRow[2]).Text = "solveCount";
+
+
 
 
                 System.Threading.Timer timer = null;
@@ -246,16 +265,20 @@ namespace UtilityBelt.Tools
 
                                 if (row["questType"].ToString() == "killTask")
                                 {
-                                    ((HudStaticText)newQLRow[0]).Text = QuestName;
-                                    ((HudStaticText)newQLRow[1]).Text = row["solveCountTest"].ToString();
-                                    ((HudStaticText)newQLRow[2]).Text = row["maxCompletionsTest"].ToString();
+                                    HudList.HudListRowAccessor newKTRow = UIMyKillTaskList.AddRow();
+                                    ((HudStaticText)newKTRow[0]).Text = QuestName;
+                                    ((HudStaticText)newKTRow[1]).Text = row["solveCountTest"].ToString();
+                                    ((HudStaticText)newKTRow[2]).Text = row["maxCompletionsTest"].ToString();
+                                    
                                 }
                                 else if (row["questType"].ToString() == "oneTimeQuest")
                                 {
-                                    ((HudStaticText)newKTRow[0]).Text = QuestName;
+                                    HudList.HudListRowAccessor newOTRow = UIMyOneTimeList.AddRow();
+                                    ((HudStaticText)newOTRow[0]).Text = QuestName;
                                 }
                                 else
                                 {
+                                    HudList.HudListRowAccessor newQLRow = UIMyQuestList.AddRow();
                                     ((HudStaticText)newQLRow[0]).Text = QuestName;
                                     ((HudStaticText)newQLRow[1]).Text = row["repeatTimeTest"].ToString();
                                     ((HudStaticText)newQLRow[2]).Text = row["solveCountTest"].ToString();

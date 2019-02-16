@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<view icon="100" title="UtilityBelt" width="500" height="550">
+<view icon="100" title="UtilityBelt" width="450" height="450">
   <control progid="DecalControls.Notebook" name="Notebook">
     <page label="Settings">
       <control progid="DecalControls.Notebook" name="Notebook">
