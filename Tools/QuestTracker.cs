@@ -6,10 +6,8 @@ using System.Collections.Generic;
 using VirindiViewService.Controls;
 using System.Data;
 
-namespace UtilityBelt.Tools
-{
-    class QuestTracker : IDisposable
-    {
+namespace UtilityBelt.Tools {
+    class QuestTracker : IDisposable {
 
         private bool disposed = false;
         private bool shouldEatQuests = false;
@@ -27,7 +25,7 @@ namespace UtilityBelt.Tools
         HudList UIMyOneTimeList { get; set; }
         HudButton PopulateOneTimeList { get; set; }
 
-        public QuestTracker(){
+        public QuestTracker() {
             //CoreManager.Current.ChatBoxMessage += new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
             Globals.Core.ChatBoxMessage += new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
 
@@ -46,8 +44,7 @@ namespace UtilityBelt.Tools
             PopulateOneTimeList = Globals.View.view != null ? (HudButton)Globals.View.view["PopulateOneTimeList"] : new HudButton();
             PopulateOneTimeList.Hit += PopulateOneTimeList_Click;
         }
-        public string GetFriendlyTimeDifference(TimeSpan difference)
-        {
+        public string GetFriendlyTimeDifference(TimeSpan difference) {
             string output = "";
 
             if (difference.TotalDays > 0) output += difference.Days.ToString() + "d ";
@@ -58,16 +55,14 @@ namespace UtilityBelt.Tools
             return output;
         }
 
-        public string GetFriendlyTimeDifference(long difference)
-        {
+        public string GetFriendlyTimeDifference(long difference) {
             return GetFriendlyTimeDifference(TimeSpan.FromSeconds(difference));
         }
 
 
 
 
-        public void CreateDataTable()
-        {
+        public void CreateDataTable() {
             questDataTable.Columns.Add("questKeyTest");
             questDataTable.Columns.Add("solveCountTest");
             //questDataTable.Columns.Add("completedOnTest");
@@ -85,22 +80,16 @@ namespace UtilityBelt.Tools
         private static readonly Regex killTaskRegex = new Regex(@"killtask|killcount|slayerquest|totalgolem.*dead");
         DataTable questDataTable = new DataTable();
 
-        public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e)
-        {
-            try
-            {
+        public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
+            try {
                 Match match = myQuestRegex.Match(e.Text);
 
-                if (match.Success)
-                {
+                if (match.Success) {
 
-                    if (questDataTable.Rows.Count == 0)
-                    {
+                    if (questDataTable.Rows.Count == 0) {
                         //Util.WriteToChat("does not exit");
                         CreateDataTable();
-                    }
-                    else
-                    {
+                    } else {
                         //Util.WriteToChat("exists");
                     }
 
@@ -115,54 +104,42 @@ namespace UtilityBelt.Tools
                     string questType = "";
                     long todayEpoch = (long)((DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds);
                     bool dupe = false;
-                    if (Int32.TryParse(match.Groups["completedOn"].Value, out int completedOn))
-                    {
+                    if (Int32.TryParse(match.Groups["completedOn"].Value, out int completedOn)) {
                         availableOnEpoch = completedOn;
                     }
-                    if (Int32.TryParse(match.Groups["repeatTime"].Value, out int repeatTime))
-                    {
+                    if (Int32.TryParse(match.Groups["repeatTime"].Value, out int repeatTime)) {
                         availableOnEpoch += repeatTime;
                     }
 
-                    if (todayEpoch > availableOnEpoch)
-                    {
+                    if (todayEpoch > availableOnEpoch) {
                         questTimerstr = "Ready";
-                    }
-                    else
-                    {
+                    } else {
                         questTimerstr = GetFriendlyTimeDifference(availableOnEpoch - todayEpoch);
                     }
 
 
                     Match matchKillTask = killTaskRegex.Match(questKey);
 
-                    if (matchKillTask.Success)
-                    {
+                    if (matchKillTask.Success) {
                         //Util.WriteToChat("test");
                         questType = "killTask";
                     }
-                    if (maxCompletions == "1")
-                    {
+                    if (maxCompletions == "1") {
                         questType = "oneTimeQuest";
                     }
 
 
                     DataRow newDTRow = questDataTable.NewRow();
-                    foreach (DataRow row in questDataTable.Rows)
-                    {
-                        if (row["questKeyTest"].ToString() == questKey)
-                        {
+                    foreach (DataRow row in questDataTable.Rows) {
+                        if (row["questKeyTest"].ToString() == questKey) {
                             // Util.WriteToChat(questKey + " already exists");
                             dupe = true;
                             // Util.WriteToChat(questKey + ": duplicate");
                             row["solveCountTest"] = solveCount;
                             //newDTRow["completedOnTest"] = completedOn;
-                            if (questDescription == "")
-                            {
+                            if (questDescription == "") {
                                 row["questDescriptionTest"] = questKey;
-                            }
-                            else
-                            {
+                            } else {
                                 row["questDescriptionTest"] = questDescription;
                             }
 
@@ -173,8 +150,7 @@ namespace UtilityBelt.Tools
                     }
 
 
-                    if (dupe == true)
-                    {
+                    if (dupe == true) {
                         //Util.WriteToChat(questKey + ": duplicate");
                         //newDTRow["solveCountTest"] = solveCount;
                         ////newDTRow["completedOnTest"] = completedOn;
@@ -182,20 +158,15 @@ namespace UtilityBelt.Tools
                         //newDTRow["maxCompletionsTest"] = maxCompletions;
                         //newDTRow["repeatTimeTest"] = questTimerstr;
                         //newDTRow["questType"] = questType;
-                    }
-                    else
-                    {
+                    } else {
 
                         //if(row["questKeyTest"])
                         newDTRow["questKeyTest"] = questKey;
                         newDTRow["solveCountTest"] = solveCount;
                         //newDTRow["completedOnTest"] = completedOn;
-                        if (questDescription == "")
-                        {
+                        if (questDescription == "") {
                             newDTRow["questDescriptionTest"] = questKey;
-                        }
-                        else
-                        {
+                        } else {
                             newDTRow["questDescriptionTest"] = questDescription;
                         }
                         newDTRow["maxCompletionsTest"] = maxCompletions;
@@ -204,20 +175,16 @@ namespace UtilityBelt.Tools
                         questDataTable.Rows.Add(newDTRow);
                     }
 
-                    if (shouldEatQuests)
-                    {
+                    if (shouldEatQuests) {
                         e.Eat = true;
                     }
                 }
-            }
-            catch (Exception ex) { Util.LogException(ex); }
+            } catch (Exception ex) { Util.LogException(ex); }
         }
 
 
-        public void PopulateQuests()
-        {
-            try
-            {
+        public void PopulateQuests() {
+            try {
                 buttonClicked = true;
                 shouldEatQuests = true;
                 UIMyQuestList.ClearRows();
@@ -245,39 +212,30 @@ namespace UtilityBelt.Tools
 
 
                 System.Threading.Timer timer = null;
-                timer = new System.Threading.Timer((obj) =>
-                {
-                    try
-                    {
+                timer = new System.Threading.Timer((obj) => {
+                    try {
                         shouldEatQuests = false;
 
-                        if (questDataTable.Rows.Count >= 1)
-                        {
+                        if (questDataTable.Rows.Count >= 1) {
                             DataView dv = questDataTable.DefaultView;
                             dv.Sort = "repeatTimeTest ASC";
                             DataTable sortedQuestDataTable = dv.ToTable();
 
 
-                            foreach (DataRow row in sortedQuestDataTable.Rows)
-                            {
+                            foreach (DataRow row in sortedQuestDataTable.Rows) {
 
                                 string QuestName = row["questDescriptionTest"].ToString();
 
-                                if (row["questType"].ToString() == "killTask")
-                                {
+                                if (row["questType"].ToString() == "killTask") {
                                     HudList.HudListRowAccessor newKTRow = UIMyKillTaskList.AddRow();
                                     ((HudStaticText)newKTRow[0]).Text = QuestName;
                                     ((HudStaticText)newKTRow[1]).Text = row["solveCountTest"].ToString();
                                     ((HudStaticText)newKTRow[2]).Text = row["maxCompletionsTest"].ToString();
-                                    
-                                }
-                                else if (row["questType"].ToString() == "oneTimeQuest")
-                                {
+
+                                } else if (row["questType"].ToString() == "oneTimeQuest") {
                                     HudList.HudListRowAccessor newOTRow = UIMyOneTimeList.AddRow();
                                     ((HudStaticText)newOTRow[0]).Text = QuestName;
-                                }
-                                else
-                                {
+                                } else {
                                     HudList.HudListRowAccessor newQLRow = UIMyQuestList.AddRow();
                                     ((HudStaticText)newQLRow[0]).Text = QuestName;
                                     ((HudStaticText)newQLRow[1]).Text = row["repeatTimeTest"].ToString();
@@ -287,50 +245,38 @@ namespace UtilityBelt.Tools
                         }
                         buttonClicked = false;
                         timer.Dispose();
-                    }
-                    catch (Exception ex) { Util.LogException(ex); }
+                    } catch (Exception ex) { Util.LogException(ex); }
 
                 },
                             null, 500, System.Threading.Timeout.Infinite);
-            }
-            catch (Exception ex) { Util.LogException(ex); }
+            } catch (Exception ex) { Util.LogException(ex); }
         }
 
-        private void PopulateQuestList_Click(object sender, EventArgs e)
-        {
-            if (buttonClicked == false)
-            {
+        private void PopulateQuestList_Click(object sender, EventArgs e) {
+            if (buttonClicked == false) {
                 PopulateQuests();
             }
         }
-        private void PopulateKillTaskList_Click(object sender, EventArgs e)
-        {
-            if (buttonClicked == false)
-            {
+        private void PopulateKillTaskList_Click(object sender, EventArgs e) {
+            if (buttonClicked == false) {
                 PopulateQuests();
             }
         }
-        private void PopulateOneTimeList_Click(object sender, EventArgs e)
-        {
-            if (buttonClicked == false)
-            {
+        private void PopulateOneTimeList_Click(object sender, EventArgs e) {
+            if (buttonClicked == false) {
                 PopulateQuests();
             }
         }
 
 
-        public void Dispose()
-        {
+        public void Dispose() {
             Dispose(true);
             GC.SuppressFinalize(this);
         }
 
-        protected virtual void Dispose(bool disposing)
-        {
-            if (!disposed)
-            {
-                if (disposing)
-                {
+        protected virtual void Dispose(bool disposing) {
+            if (!disposed) {
+                if (disposing) {
                     Globals.Core.ChatBoxMessage -= new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
                 }
                 disposed = true;
