@@ -264,7 +264,6 @@ namespace UtilityBelt.Tools {
             var charPath = Path.Combine(Util.GetCharacterDirectory(), "autovendor");
             var mainPath = Path.Combine(Util.GetPluginDirectory(), "autovendor");
             var serverPath = Path.Combine(Util.GetServerDirectory(), "autovendor");
-            Util.WriteToChat(serverPath);
 
             if (File.Exists(Path.Combine(charPath, profileName))) {
                 return Path.Combine(charPath, profileName);
