@@ -304,10 +304,9 @@ namespace UtilityBelt.Tools {
             // it will be restored to previous values at the end
             VTankControl.PushSetting("AutoCram", false);
             VTankControl.PushSetting("AutoStack", false);
-            VTankControl.GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromSeconds(30));
+            VTankControl.Nav_Block(30000.0);
             lastNavBlock = DateTime.UtcNow;
-            if (Globals.Config.AutoVendor.Debug.Value == true)
-            {
+            if (Globals.Config.AutoVendor.Debug.Value == true) {
                 Util.WriteToChat("Blocking navigation for 30s...");
             }
 
@@ -340,7 +339,7 @@ namespace UtilityBelt.Tools {
 
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
 
-            VTankControl.GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_UnLock(uTank2.ActionLockType.Navigation);
+            VTankControl.Nav_UnBlock();
             if (Globals.Config.AutoVendor.Debug.Value == true) {
                 Util.WriteToChat("Unblocking Navigation...");
             }
@@ -357,8 +356,8 @@ namespace UtilityBelt.Tools {
                 if (DateTime.UtcNow - lastThought >= thinkInterval && DateTime.UtcNow - startedVendoring >= thinkInterval) {
                     lastThought = DateTime.UtcNow;
                     
-                    if (needsVendoring && DateTime.UtcNow - lastNavBlock > TimeSpan.FromSeconds(28)) {
-                        VTankControl.GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromSeconds(30));
+                    if (needsVendoring && DateTime.UtcNow - lastNavBlock > TimeSpan.FromSeconds(20)) {
+                        VTankControl.Nav_Block(30000.0);
                         lastNavBlock = DateTime.UtcNow;
                         if (Globals.Config.AutoVendor.Debug.Value == true)
                         {

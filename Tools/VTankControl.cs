@@ -31,6 +31,28 @@ namespace UtilityBelt.Tools {
             return vTank;
         }
 
+        public static void Decision_Lock(uTank2.ActionLockType lType, TimeSpan tSpan) {
+            try {
+                GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_Lock(lType, tSpan);
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+        public static void Decision_UnLock(uTank2.ActionLockType lType) {
+            try {
+                GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_UnLock(lType);
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        public static void Nav_Block(double msMax) {
+            if (msMax > 0) {
+                Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(msMax));
+            }
+        }
+        public static void Nav_UnBlock() {
+            Decision_UnLock(uTank2.ActionLockType.Navigation);
+        }
+
         public static bool PushSetting(string setting, object value) {
             try {
                 if (!settingsStack.ContainsKey(setting)) {
