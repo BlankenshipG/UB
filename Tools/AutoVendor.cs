@@ -18,7 +18,8 @@ namespace UtilityBelt.Tools {
         private DateTime lastThought = DateTime.MinValue;
         private DateTime startedVendoring = DateTime.MinValue;
         private DateTime lastVendorAction = DateTime.MinValue;
-
+        private DateTime lastNavBlock = DateTime.MinValue;
+        
         private bool disposed;
 
         private bool needsVendoring = false;
@@ -303,6 +304,12 @@ namespace UtilityBelt.Tools {
             // it will be restored to previous values at the end
             VTankControl.PushSetting("AutoCram", false);
             VTankControl.PushSetting("AutoStack", false);
+            VTankControl.GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromSeconds(30));
+            lastNavBlock = DateTime.UtcNow;
+            if (Globals.Config.AutoVendor.Debug.Value == true)
+            {
+                Util.WriteToChat("Blocking navigation for 30s...");
+            }
 
             Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
         }
@@ -333,6 +340,11 @@ namespace UtilityBelt.Tools {
 
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
 
+            VTankControl.GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_UnLock(uTank2.ActionLockType.Navigation);
+            if (Globals.Config.AutoVendor.Debug.Value == true) {
+                Util.WriteToChat("Unblocking Navigation...");
+            }
+
             // restore cram/stack settings
             VTankControl.PopSetting("AutoCram");
             VTankControl.PopSetting("AutoStack");
@@ -344,6 +356,15 @@ namespace UtilityBelt.Tools {
 
                 if (DateTime.UtcNow - lastThought >= thinkInterval && DateTime.UtcNow - startedVendoring >= thinkInterval) {
                     lastThought = DateTime.UtcNow;
+                    
+                    if (needsVendoring && DateTime.UtcNow - lastNavBlock > TimeSpan.FromSeconds(28)) {
+                        VTankControl.GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromSeconds(30));
+                        lastNavBlock = DateTime.UtcNow;
+                        if (Globals.Config.AutoVendor.Debug.Value == true)
+                        {
+                            Util.WriteToChat("Re-Blocking navigation for 30s...");
+                        }
+                    }
 
                     if (needsVendoring && waitingForIds) {
                         if (Globals.Assessor.NeedsInventoryData(itemsToId)) {
@@ -601,7 +622,7 @@ namespace UtilityBelt.Tools {
         }
 
         private bool PyrealsWillFitInMainPack(int amount) {
-            int packSlotsNeeded = (int)Math.Ceiling(amount / PYREAL_STACK_SIZE);
+            int packSlotsNeeded = 1 + (int)Math.Ceiling(amount / PYREAL_STACK_SIZE); // always leave 1 slot free. Fixes issue with main pack filling, and unable to buy a Trade Note.
 
             return Util.GetFreeMainPackSpace() > packSlotsNeeded;
         }
