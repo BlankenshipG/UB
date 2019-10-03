@@ -21,7 +21,7 @@ using VirindiViewService.Controls;
 namespace UtilityBelt.Tools {
     class DungeonMaps : IDisposable {
         private const int THINK_INTERVAL = 100;
-        private const int DRAW_INTERVAL = 60;
+        private int DRAW_INTERVAL = 30;
         private SolidBrush TEXT_BRUSH = new SolidBrush(Color.White);
         private SolidBrush TEXT_BRUSH_GREEN = new SolidBrush(Color.LightGreen);
         private const float QUALITY = 1F;
@@ -209,7 +209,7 @@ namespace UtilityBelt.Tools {
 
         private void View_Resize(object sender, EventArgs e) {
             try {
-                ClearHud();
+                RemoveHud();
                 CreateHud();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -244,7 +244,7 @@ namespace UtilityBelt.Tools {
             try {
                 if (!Globals.Config.DungeonMaps.Enabled.Value) return;
 
-                ClearHud();
+                RemoveHud();
                 CreateHud();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -288,6 +288,17 @@ namespace UtilityBelt.Tools {
             hud = Globals.Core.RenderService.CreateHud(GetHudRect());
 
             hud.Region = GetHudRect();
+        }
+
+        private void RemoveHud() {
+            try {
+                if (hud != null) {
+                    hud.Enabled = false;
+                    hud.Dispose();
+                    hud = null;
+                }
+            }
+            catch { }
         }
 
         public void ClearHud() {

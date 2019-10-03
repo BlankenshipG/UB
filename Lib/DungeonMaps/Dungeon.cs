@@ -114,7 +114,14 @@ namespace UtilityBelt.Lib.DungeonMaps {
         }
 
         public Bitmap Draw(float centerX, float centerY, float scale, Rectangle r) {
-            var drawBitmap = new Bitmap(r.Width/2, r.Height/2, PixelFormat.Format32bppPArgb);
+            Bitmap drawBitmap;
+            if (r.Width > 600 || r.Height > 600) {
+                drawBitmap = new Bitmap(r.Width / 2, r.Height / 2, PixelFormat.Format32bppPArgb);
+                scale /= 2;
+            }
+            else {
+                drawBitmap = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppPArgb);
+            }
             drawBitmap.MakeTransparent();
 
             var drawGfx = Graphics.FromImage(drawBitmap);
@@ -217,8 +224,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
                         }
                     }
                     else {
-                        // this is super expensive apparently
-                        //attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+                        attributes.SetColorMatrix(matrix);
                         drawGfx.DrawImage(rotated, new Rectangle(-5, -5, rotated.Width + 1, rotated.Height + 1), 0, 0, rotated.Width, rotated.Height, GraphicsUnit.Pixel, attributes);
                     }
 
