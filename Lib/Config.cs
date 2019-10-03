@@ -170,6 +170,10 @@ namespace UtilityBelt {
             public Setting<int> MapWindowWidth;
             public Setting<int> MapWindowHeight;
             public Setting<bool> ShowVisitedTiles;
+            public Setting<float> MapZoom;
+
+            public const int MIN_ZOOM = 0;
+            public const int MAX_ZOOM = 16;
 
             private bool disposed = false;
 
@@ -184,8 +188,13 @@ namespace UtilityBelt {
                     MapWindowWidth = new Setting<int>("Config/DungeonMaps/MapWindowWidth", "Map window width", 300);
                     MapWindowHeight = new Setting<int>("Config/DungeonMaps/MapWindowHeight", "Map window height", 280);
                     ShowVisitedTiles = new Setting<bool>("Config/DungeonMaps/ShowVisitedTiles", "Show visited tiles", true);
+                    MapZoom = new Setting<float>("Config/DungeonMaps/MapZoom", "Map zoom amount", 8.4F - Map(12, MIN_ZOOM, MAX_ZOOM, 0.4F, 8));
                 }
                 catch (Exception e) { Logger.LogException(e); }
+            }
+
+            public float Map(float value, float fromSource, float toSource, float fromTarget, float toTarget) {
+                return (value - fromSource) / (toSource - fromSource) * (toTarget - fromTarget) + fromTarget;
             }
 
             public void Dispose() {

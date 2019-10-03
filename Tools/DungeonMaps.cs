@@ -35,13 +35,12 @@ namespace UtilityBelt.Tools {
         private int counter = 0;
         private float scale = 1;
         private int rawScale = 12;
-        private  int MIN_SCALE = 0;
-        private  int MAX_SCALE = 16;
         private int currentLandBlock = 0;
         private List<uint> visitedTiles = new List<uint>();
         private object bitmapLock = new object();
-        private Thread bitmapThread;
         private Dungeon currentDungeon = null;
+
+        System.Windows.Forms.Timer zoomSaveTimer;
 
         HudCheckBox UIDungeonMapsEnabled { get; set; }
         HudCheckBox UIDungeonMapsDebug { get; set; }
@@ -51,7 +50,7 @@ namespace UtilityBelt.Tools {
         HudButton UIDungeonMapsClearTileCache { get; set; }
 
         public DungeonMaps() {
-            scale = 8.4F - Map(rawScale, MIN_SCALE, MAX_SCALE, 0.4F, 8);
+            scale = Globals.Config.DungeonMaps.MapZoom.Value;
 
             Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent += DungeonMaps_MouseEvent;
 
@@ -98,6 +97,13 @@ namespace UtilityBelt.Tools {
                     currentLandblock.AddPortal(portal);
                 }
             }
+
+            zoomSaveTimer = new System.Windows.Forms.Timer();
+            zoomSaveTimer.Interval = 2000; // save the window position 2 seconds after it has stopped moving
+            zoomSaveTimer.Tick += (s, e) => {
+                zoomSaveTimer.Stop();
+                Globals.Config.DungeonMaps.MapZoom.Value = scale;
+            };
         }
 
         private void Toggle() {
@@ -219,10 +225,13 @@ namespace UtilityBelt.Tools {
             try {
                 switch (e.EventType) {
                     case VirindiViewService.Controls.ControlMouseEventArgs.MouseEventType.MouseWheel:
-                        if ((e.WheelAmount < 0 && rawScale < MAX_SCALE) || (e.WheelAmount > 0 && rawScale > MIN_SCALE)) {
+                        if ((e.WheelAmount < 0 && rawScale < 16) || (e.WheelAmount > 0 && rawScale > 0)) {
                             var s = e.WheelAmount < 0 ? ++rawScale : --rawScale;
 
-                            scale = 8.4F - Map(s, MIN_SCALE, MAX_SCALE, 0.4F, 8);
+                            scale = 8.4F - Map(s, 0, 16, 0.4F, 8);
+
+                            if (zoomSaveTimer.Enabled) zoomSaveTimer.Stop();
+                            zoomSaveTimer.Start();
                         }
                         break;
                 }
@@ -454,8 +463,6 @@ namespace UtilityBelt.Tools {
                     Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent -= DungeonMaps_MouseEvent;
                     Globals.MapView.view.Resize -= View_Resize;
                     Globals.MapView.view.Moved -= View_Moved;
-
-                    bitmapThread.Abort();
 
                     ClearCache();
                     ClearHud();
