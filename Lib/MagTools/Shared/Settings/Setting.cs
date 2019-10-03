@@ -53,7 +53,7 @@ namespace Mag.Shared.Settings {
 
                     // The value differs, set it.
                     this.value = value;
-                    if (typeof(T) != typeof(List<string>) && typeof(T) != typeof(List<int>)) {
+                    if (typeof(T) != typeof(List<string>) && typeof(T) != typeof(List<int>) && typeof(T) != typeof(Dictionary<string,int>)) {
                         Util.WriteToChat(String.Format("{0} = {1}", this.Xpath, this.value.ToString()));
                     }
 

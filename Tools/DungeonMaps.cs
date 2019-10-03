@@ -10,6 +10,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using UtilityBelt;
 using UtilityBelt.Lib.DungeonMaps;
 using UtilityBelt.Tools;
@@ -21,27 +22,26 @@ namespace UtilityBelt.Tools {
     class DungeonMaps : IDisposable {
         private const int THINK_INTERVAL = 100;
         private const int DRAW_INTERVAL = 60;
-        private SolidBrush PLAYER_BRUSH = new SolidBrush(Color.Red);
         private SolidBrush TEXT_BRUSH = new SolidBrush(Color.White);
         private SolidBrush TEXT_BRUSH_GREEN = new SolidBrush(Color.LightGreen);
         private const float QUALITY = 1F;
         private Font DEFAULT_FONT = new Font("Mono", 8);
         private Font PORTAL_FONT = new Font("Mono", 3);
-        private const int PLAYER_SIZE = 4;
-        private Rectangle PLAYER_RECT = new Rectangle(-(PLAYER_SIZE / 2), -(PLAYER_SIZE / 2), PLAYER_SIZE, PLAYER_SIZE);
         private DateTime lastDrawTime = DateTime.UtcNow;
         private bool disposed = false;
         private Hud hud = null;
         private Rectangle hudRect;
-        private Bitmap drawBitmap;
+        private Bitmap drawBitmap = null;
         private int counter = 0;
         private float scale = 1;
         private int rawScale = 12;
         private  int MIN_SCALE = 0;
         private  int MAX_SCALE = 16;
-        private int currentLandCell = 0;
-        private Graphics drawGfx;
+        private int currentLandBlock = 0;
         private List<uint> visitedTiles = new List<uint>();
+        private object bitmapLock = new object();
+        private Thread bitmapThread;
+        private Dungeon currentDungeon = null;
 
         HudCheckBox UIDungeonMapsEnabled { get; set; }
         HudCheckBox UIDungeonMapsDebug { get; set; }
@@ -110,7 +110,7 @@ namespace UtilityBelt.Tools {
                         Globals.MapView.view.Visible = false;
                     }
                     if (hud != null) {
-                        DestroyHud();
+                        ClearHud();
                     }
                 }
                 else {
@@ -198,8 +198,8 @@ namespace UtilityBelt.Tools {
         private void ClearCache() {
             LandBlockCache.Clear();
             TileCache.Clear();
-            LandBlock.portalIds.Clear();
-            DestroyHud();
+            Dungeon.portalIds.Clear();
+            ClearHud();
             CreateHud();
         }
 
@@ -209,7 +209,7 @@ namespace UtilityBelt.Tools {
 
         private void View_Resize(object sender, EventArgs e) {
             try {
-                DestroyHud();
+                ClearHud();
                 CreateHud();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -234,7 +234,7 @@ namespace UtilityBelt.Tools {
             try {
                 if (!Globals.Config.DungeonMaps.Enabled.Value) return;
 
-                DestroyHud();
+                ClearHud();
                 CreateHud();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -244,7 +244,7 @@ namespace UtilityBelt.Tools {
             try {
                 if (!Globals.Config.DungeonMaps.Enabled.Value) return;
 
-                DestroyHud();
+                ClearHud();
                 CreateHud();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -283,34 +283,17 @@ namespace UtilityBelt.Tools {
         }
 
         public void CreateHud() {
-            if (hud != null) Util.WriteToChat("Tried to create hud when it already exists!");
+            if (hud != null) return;
 
             hud = Globals.Core.RenderService.CreateHud(GetHudRect());
 
             hud.Region = GetHudRect();
-
-            drawBitmap = new Bitmap(hud.Region.Width, hud.Region.Height, PixelFormat.Format32bppPArgb);
-            drawBitmap.MakeTransparent();
-
-            drawGfx = Graphics.FromImage(drawBitmap);
         }
 
-        public void DestroyHud() {
+        public void ClearHud() {
             if (hud != null) {
                 hud.Enabled = false;
                 hud.Clear();
-                hud.Dispose();
-                hud = null;
-            }
-
-            if (drawGfx != null) {
-                drawGfx.Dispose();
-                drawGfx = null;
-            }
-
-            if (drawBitmap != null) {
-                drawBitmap.Dispose();
-                drawBitmap = null;
             }
         }
 
@@ -329,30 +312,29 @@ namespace UtilityBelt.Tools {
         public void Draw() {
             try {
                 if (!Globals.Config.DungeonMaps.Enabled.Value) return;
+
+                if (Globals.Config.DungeonMaps.DrawWhenClosed.Value == false && Globals.MapView.view.Visible == false) {
+                    hud.Clear();
+                    return;
+                }
+
+                Dungeon currentBlock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
+
+                if (currentBlock == null || (currentBlock != null && !currentBlock.IsDungeon())) {
+                    hud.Clear();
+                    return;
+                }
+
                 if (hud == null) {
                     CreateHud();
                 }
 
-                if (Globals.Config.DungeonMaps.DrawWhenClosed.Value == false && Globals.MapView.view.Visible == false) {
-                    if (hud != null) hud.Clear();
-                    return;
-                }
-
-                LandBlock currentBlock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
-
-                if (currentBlock == null || (currentBlock != null && !currentBlock.IsDungeon())) {
-                    if (hud != null) hud.Clear();
-                    return;
-                }
-                
                 hud.Clear();
                 hud.Fill(Color.Transparent);
 
                 hud.BeginRender();
 
                 try {
-                    var ratio = GetBitmapToWindowRatio();
-
                     hud.DrawImage(drawBitmap, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
 
                     // draw portal labels
@@ -402,192 +384,50 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void DrawDungeon(LandBlock currentBlock) {
-            if (drawBitmap == null || drawGfx == null) return;
+        public void Think() {
+            try {
+                if (DateTime.UtcNow - lastDrawTime > TimeSpan.FromMilliseconds(DRAW_INTERVAL)) {
+                    lastDrawTime = DateTime.UtcNow;
 
-            float playerXOffset = (float)Globals.Core.Actions.LocationX;
-            float playerYOffset = -(float)Globals.Core.Actions.LocationY;
-            int offsetX = (int)(drawBitmap.Width / 2);
-            int offsetY = (int)(drawBitmap.Height / 2);
-            int rotation = (int)(360 - (((float)Globals.Core.Actions.Heading + 180) % 360));
-
-
-            drawGfx.SmoothingMode = SmoothingMode.HighSpeed;
-            drawGfx.InterpolationMode = InterpolationMode.Low;
-            drawGfx.CompositingQuality = CompositingQuality.HighSpeed;
-            drawGfx.Clear(Color.Transparent);
-            GraphicsState gs = drawGfx.Save();
-
-            drawGfx.TranslateTransform(offsetX, offsetY);
-            drawGfx.RotateTransform(rotation);
-            drawGfx.ScaleTransform(scale, scale);
-            drawGfx.TranslateTransform(playerXOffset, playerYOffset);
-            var zLayers = currentBlock.bitmapLayers.Keys.ToList();
-            var portals = Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal);
-
-            ColorMatrix matrix = new ColorMatrix(new float[][]{
-                            new float[] {1, 0, 0, 0, 0},
-                            new float[] {0, 1, 0, 0, 0},
-                            new float[] {0, 0, 1, 0, 0},
-                            new float[] {0, 0, 0, 1, 0},
-                            new float[] {0, 0, 0, 0, 1},
-                        });
-            ColorMatrix visitedMatrix = new ColorMatrix(new float[][] {
-                            new float[] {.3f, .3f, .3f, 0, 0},
-                            new float[] {.59f, .59f, .59f, 0, 0},
-                            new float[] {.11f, .11f, .11f, 0, 0},
-                            new float[] {0, 0, 0, 1, 0},
-                            new float[] {0, 0, 0, 0, 1}
-                        });
-
-            foreach (var zLayer in currentBlock.zLayers.Keys) {
-                foreach (var cell in currentBlock.zLayers[zLayer]) {
-                    var rotated = TileCache.Get(cell.EnvironmentId);
-                    var x = (int)Math.Round(cell.X);
-                    var y = (int)Math.Round(cell.Y);
-
-                    if (rotated == null) continue;
-
-                    GraphicsState gs1 = drawGfx.Save();
-                    drawGfx.TranslateTransform(x, y);
-                    drawGfx.RotateTransform(cell.R);
-
-                    ImageAttributes attributes = new ImageAttributes();
-                    var isVisited = false;
-
-                    //visited cells
-                    if (Globals.Config.DungeonMaps.ShowVisitedTiles.Value && visitedTiles.Contains((uint)(cell.CellId << 16 >> 16))) {
-                        isVisited = true;
+                    if (!visitedTiles.Contains((uint)(Globals.Core.Actions.Landcell << 16 >> 16))) {
+                        visitedTiles.Add((uint)(Globals.Core.Actions.Landcell << 16 >> 16));
                     }
 
-                    // floors above your char
-                    if (Globals.Core.Actions.LocationZ - cell.Z < -3) {
-                        float b = 1.0F - (float)(Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) / 6) * 0.5F;
-                        matrix = new ColorMatrix(new float[][]{
-                            new float[] {1, 0, 0, 0, 0},
-                            new float[] {0, 1, 0, 0, 0},
-                            new float[] {0, 0, 1, 0, 0},
-                            new float[] {0, 0, 0, b, 0},
-                            new float[] {0, 0, 0, 0, 1},
-                        });
-                    }
-                    // current floor
-                    else if (Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) < 3) {
-                        float b = 1.0F;
-                        matrix = new ColorMatrix(new float[][]{
-                            new float[] {1, 0, 0, 0, 0},
-                            new float[] {0, 1, 0, 0, 0},
-                            new float[] {0, 0, 1, 0, 0},
-                            new float[] {0, 0, 0, b, 0},
-                            new float[] {0, 0, 0, 0, 1},
-                        });
-                    }
-                    // floors below
-                    else {
-                        float b = 1.0F - (float)(Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) / 6) * 0.4F;
-                        matrix = new ColorMatrix(new float[][]{
-                            new float[] {b, 0, 0, 0, 0},
-                            new float[] {0, b, 0, 0, 0},
-                            new float[] {0, 0, b, 0, 0},
-                            new float[] {0, 0, 0, 1, 0},
-                            new float[] {0, 0, 0, 0, 1},
-                        });
+                    if ((uint)(Globals.Core.Actions.Landcell << 16 >> 16) < 0x0100) {
+                        ClearHud();
+                        ClearVisitedTiles();
+                        currentLandBlock = Globals.Core.Actions.Landcell >> 16 << 16;
+                        currentDungeon = null;
+                        return;
                     }
 
-                    if (isVisited) {
-                        using (Bitmap rotatedVisited = new Bitmap(rotated)) {
-                            using (var rotatedGfx = Graphics.FromImage(rotatedVisited)) {
-                                attributes.SetColorMatrix(visitedMatrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-                                rotatedGfx.DrawImage(rotated, new Rectangle(0, 0, rotated.Width, rotated.Height), 0, 0, rotated.Width, rotated.Height, GraphicsUnit.Pixel, attributes);
-                                attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-                                drawGfx.DrawImage(rotatedVisited, new Rectangle(-5, -5, rotatedVisited.Width + 1, rotatedVisited.Height + 1), 0, 0, rotatedVisited.Width, rotatedVisited.Height, GraphicsUnit.Pixel, attributes);
-                            }
+                    if (currentLandBlock != Globals.Core.Actions.Landcell >> 16 << 16) {
+                        ClearHud();
+                        currentLandBlock = Globals.Core.Actions.Landcell >> 16 << 16;
+
+                        ClearVisitedTiles();
+                    }
+
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    Dungeon currentBlock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
+
+                    currentDungeon = currentBlock;
+                    drawBitmap = currentDungeon.Draw((float)Globals.Core.Actions.LocationX, -(float)Globals.Core.Actions.LocationY, scale, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
+
+                    watch.Stop();
+                    var watch2 = System.Diagnostics.Stopwatch.StartNew();
+                    UpdateHud();
+                    watch2.Stop();
+                    if (counter % 30 == 0) {
+                        counter = 0;
+                        if (Globals.Config.DungeonMaps.Debug.Value) {
+                            Util.WriteToChat(string.Format("DungeonMaps: draw: {0}ms update: {1}ms", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds));
                         }
                     }
-                    else {
-                        attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
-                        drawGfx.DrawImage(rotated, new Rectangle(-5, -5, rotated.Width + 1, rotated.Height + 1), 0, 0, rotated.Width, rotated.Height, GraphicsUnit.Pixel, attributes);
-                    }
-
-                    drawGfx.RotateTransform(-cell.R);
-                    drawGfx.TranslateTransform(-x, -y);
-                    attributes.Dispose();
-                    drawGfx.Restore(gs1);
+                    ++counter;
                 }
-                var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
-                var portalBrush = new SolidBrush(Color.FromArgb((int)opacity, 153, 0, 204));
-
-                // draw portal markers
-                if (currentBlock.zPortals.ContainsKey(zLayer)) {
-                    foreach (var portal in currentBlock.zPortals[zLayer]) {
-                        drawGfx.FillEllipse(portalBrush, -(float)(portal.X + 1.5), (float)(portal.Y - 1.5), 2F, 2F);
-                    }
-                }
-
-                portalBrush.Dispose();
             }
-
-            drawGfx.TranslateTransform(-playerXOffset, -playerYOffset);
-            drawGfx.ScaleTransform(1 / scale, 1 / scale);
-            drawGfx.RotateTransform(-rotation);
-
-            drawGfx.FillRectangle(PLAYER_BRUSH, PLAYER_RECT);
-
-            drawGfx.Restore(gs);
-        }
-
-        private double GetBitmapToWindowRatio() {
-            double ratioX = (double)Globals.MapView.view.Width / (double)drawBitmap.Width;
-            double ratioY = (double)Globals.MapView.view.Height / (double)drawBitmap.Height;
-            return ratioX > ratioY ? ratioX : ratioY;
-        }
-
-        public void Think() {
-            if (DateTime.UtcNow - lastDrawTime > TimeSpan.FromMilliseconds(DRAW_INTERVAL)) {
-                lastDrawTime = DateTime.UtcNow;
-
-                if (!visitedTiles.Contains((uint)(Globals.Core.Actions.Landcell << 16 >> 16))) {
-                    visitedTiles.Add((uint)(Globals.Core.Actions.Landcell << 16 >> 16));
-                }
-
-                if ((uint)(Globals.Core.Actions.Landcell << 16 >> 16) < 0x0100) {
-                    if (hud != null) {
-                        hud.Clear();
-                        DestroyHud();
-                    }
-                    ClearVisitedTiles();
-                    currentLandCell = Globals.Core.Actions.Landcell >> 16 << 16;
-                    return;
-                }
-
-                if (currentLandCell != Globals.Core.Actions.Landcell >> 16 << 16) {
-                    DestroyHud();
-                    CreateHud();
-                    currentLandCell = Globals.Core.Actions.Landcell >> 16 << 16;
-
-                    ClearVisitedTiles();
-
-                    if (Globals.Config.DungeonMaps.Debug.Value) {
-                        Util.WriteToChat("DungeonMaps: Redraw hud because landcell changed");
-                    }
-                }
-
-                var watch = System.Diagnostics.Stopwatch.StartNew();
-                LandBlock currentBlock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
-
-                DrawDungeon(currentBlock);
-                watch.Stop();
-                var watch2 = System.Diagnostics.Stopwatch.StartNew();
-                UpdateHud();
-                watch2.Stop();
-                if (counter % 30 == 0) {
-                    counter = 0;
-                    if (Globals.Config.DungeonMaps.Debug.Value) {
-                        Util.WriteToChat(string.Format("DungeonMaps: draw: {0}ms update: {1}ms", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds));
-                    }
-                }
-                ++counter;
-            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         public void Dispose() {
@@ -604,14 +444,15 @@ namespace UtilityBelt.Tools {
                     Globals.MapView.view.Resize -= View_Resize;
                     Globals.MapView.view.Moved -= View_Moved;
 
+                    bitmapThread.Abort();
+
                     ClearCache();
-                    DestroyHud();
+                    ClearHud();
 
                     if (hud != null) {
                         Globals.Core.RenderService.RemoveHud(hud);
                         hud.Dispose();
                     }
-                    if (drawGfx != null) drawGfx.Dispose();
                     if (drawBitmap != null) drawBitmap.Dispose();
                 }
                 disposed = true;

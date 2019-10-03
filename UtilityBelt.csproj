@@ -80,6 +80,10 @@
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Data.Linq" />
+    <Reference Include="System.Data.SQLite, Version=1.0.111.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=x86">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Dependencies\System.Data.SQLite.dll</HintPath>
+    </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
@@ -99,7 +103,7 @@
     <Compile Include="Lib\Constants\CharOptions.cs" />
     <Compile Include="Lib\Globals.cs" />
     <Compile Include="Lib\DungeonMaps\DungeonCell.cs" />
-    <Compile Include="Lib\DungeonMaps\LandBlock.cs" />
+    <Compile Include="Lib\DungeonMaps\Dungeon.cs" />
     <Compile Include="Lib\DungeonMaps\LandBlockCache.cs" />
     <Compile Include="Lib\DungeonMaps\Portal.cs" />
     <Compile Include="Lib\DungeonMaps\TileCache.cs" />
@@ -164,6 +168,9 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="Changelog.md" />
+    <None Include="Dependencies\System.Data.SQLite.dll.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Include="Installer\Install.nsi" />
     <None Include="Lib\MagTools\license.md" />
     <None Include="packages.config" />
@@ -223,6 +230,9 @@
     <EmbeddedResource Include="Views\MapView.xml" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Dependencies\System.Data.SQLite.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <Content Include="Resources\quests.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

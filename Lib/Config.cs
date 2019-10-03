@@ -17,6 +17,37 @@ namespace UtilityBelt {
         public DungeonMapsConfig DungeonMaps;
         public InventoryManagerConfig InventoryManager;
         public VisualNavConfig VisualNav;
+        public MainConfig Main;
+
+        public class MainConfig : IDisposable {
+            public Setting<int> WindowPositionX;
+            public Setting<int> WindowPositionY;
+            
+            private bool disposed = false;
+
+            public MainConfig() {
+                try {
+                    WindowPositionX = new Setting<int>("Config/Main/WindowPositionX", "Main UB Window X position for this character (left is 0)", 100);
+                    WindowPositionY = new Setting<int>("Config/Main/WindowPositionY", "Main UB Window Y position for this character (top is 0)", 150);
+                }
+                catch (Exception e) { Logger.LogException(e); }
+            }
+
+            public void Dispose() {
+                Dispose(true);
+                GC.SuppressFinalize(this);
+            }
+
+            protected virtual void Dispose(bool disposing) {
+                if (!disposed) {
+                    if (disposing) {
+                        if (WindowPositionX != null) WindowPositionX.Dispose();
+                        if (WindowPositionY != null) WindowPositionY.Dispose();
+                    }
+                    disposed = true;
+                }
+            }
+        }
 
         public class InventoryManagerConfig : IDisposable {
             public Setting<bool> AutoCram;
@@ -136,6 +167,8 @@ namespace UtilityBelt {
             public Setting<int> Opacity;
             public Setting<int> MapWindowX;
             public Setting<int> MapWindowY;
+            public Setting<int> MapWindowWidth;
+            public Setting<int> MapWindowHeight;
             public Setting<bool> ShowVisitedTiles;
 
             private bool disposed = false;
@@ -146,8 +179,10 @@ namespace UtilityBelt {
                     DrawWhenClosed = new Setting<bool>("Config/DungeonMaps/DrawWhenClosed", "Draw maps even when the decal window is closed", true);
                     Debug = new Setting<bool>("Config/DungeonMaps/Debug", "Show debug messages", false);
                     Opacity = new Setting<int>("Config/DungeonMaps/Opacity", "Overall map opacity (0-20, 20 is opaque)", 15);
-                    MapWindowX = new Setting<int>("Config/DungeonMaps/MapWindowX", "Saved map window X position (left is 0)", 200);
-                    MapWindowY = new Setting<int>("Config/DungeonMaps/MapWindowY", "Saved map window Y position (top is 0)", 200);
+                    MapWindowX = new Setting<int>("Config/DungeonMaps/MapWindowX", "Map window X position (left is 0)", 40);
+                    MapWindowY = new Setting<int>("Config/DungeonMaps/MapWindowY", "Map window Y position (top is 0)", 150);
+                    MapWindowWidth = new Setting<int>("Config/DungeonMaps/MapWindowWidth", "Map window width", 300);
+                    MapWindowHeight = new Setting<int>("Config/DungeonMaps/MapWindowHeight", "Map window height", 280);
                     ShowVisitedTiles = new Setting<bool>("Config/DungeonMaps/ShowVisitedTiles", "Show visited tiles", true);
                 }
                 catch (Exception e) { Logger.LogException(e); }
@@ -167,6 +202,8 @@ namespace UtilityBelt {
                         if (Debug != null) Debug.Dispose();
                         if (MapWindowX != null) MapWindowX.Dispose();
                         if (MapWindowY != null) MapWindowY.Dispose();
+                        if (MapWindowWidth != null) MapWindowWidth.Dispose();
+                        if (MapWindowHeight != null) MapWindowHeight.Dispose();
                         if (ShowVisitedTiles != null) ShowVisitedTiles.Dispose();
                     }
                     disposed = true;
@@ -285,6 +322,7 @@ namespace UtilityBelt {
         }
 
         public Config() {
+            Main = new MainConfig();
             AutoSalvage = new AutoSalvageConfig();
             AutoVendor = new AutoVendorConfig();
             DungeonMaps = new DungeonMapsConfig();
@@ -304,6 +342,7 @@ namespace UtilityBelt {
                     if (AutoVendor != null) AutoVendor.Dispose();
                     if (InventoryManager != null) InventoryManager.Dispose();
                     if (VisualNav != null) VisualNav.Dispose();
+                    if (Main != null) Main.Dispose();
                 }
                 disposed = true;
             }
