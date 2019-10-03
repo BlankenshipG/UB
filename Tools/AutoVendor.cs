@@ -18,8 +18,7 @@ namespace UtilityBelt.Tools {
         private DateTime lastThought = DateTime.MinValue;
         private DateTime startedVendoring = DateTime.MinValue;
         private DateTime lastVendorAction = DateTime.MinValue;
-        private DateTime lastNavBlock = DateTime.MinValue;
-        
+
         private bool disposed;
 
         private bool needsVendoring = false;
@@ -304,11 +303,7 @@ namespace UtilityBelt.Tools {
             // it will be restored to previous values at the end
             VTankControl.PushSetting("AutoCram", false);
             VTankControl.PushSetting("AutoStack", false);
-            VTankControl.Nav_Block(30000.0);
-            lastNavBlock = DateTime.UtcNow;
-            if (Globals.Config.AutoVendor.Debug.Value == true) {
-                Util.WriteToChat("Blocking navigation for 30s...");
-            }
+            VTankControl.Nav_Block(5000.0, Globals.Config.AutoVendor.Debug.Value);
 
             Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
         }
@@ -340,9 +335,6 @@ namespace UtilityBelt.Tools {
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
 
             VTankControl.Nav_UnBlock();
-            if (Globals.Config.AutoVendor.Debug.Value == true) {
-                Util.WriteToChat("Unblocking Navigation...");
-            }
 
             // restore cram/stack settings
             VTankControl.PopSetting("AutoCram");
@@ -355,14 +347,8 @@ namespace UtilityBelt.Tools {
 
                 if (DateTime.UtcNow - lastThought >= thinkInterval && DateTime.UtcNow - startedVendoring >= thinkInterval) {
                     lastThought = DateTime.UtcNow;
-                    
-                    if (needsVendoring && DateTime.UtcNow - lastNavBlock > TimeSpan.FromSeconds(20)) {
-                        VTankControl.Nav_Block(30000.0);
-                        lastNavBlock = DateTime.UtcNow;
-                        if (Globals.Config.AutoVendor.Debug.Value == true)
-                        {
-                            Util.WriteToChat("Re-Blocking navigation for 30s...");
-                        }
+                    if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + thinkInterval) {
+                        VTankControl.Nav_Block(5000, Globals.Config.AutoVendor.Debug.Value);
                     }
 
                     if (needsVendoring && waitingForIds) {
