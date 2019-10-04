@@ -337,6 +337,7 @@ namespace UtilityBelt.Tools {
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
 
             VTankControl.Nav_UnBlock();
+            VTankControl.Nav_Block(250, false); // just a little bit more time...
 
             // restore cram/stack settings
             VTankControl.PopSetting("AutoCram");
