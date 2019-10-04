@@ -126,8 +126,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
             var drawGfx = Graphics.FromImage(drawBitmap);
 
-            float playerXOffset = centerX;
-            float playerYOffset = centerY;
+            float mapDrawOffsetX = centerX;
+            float mapDrawOffsetY = centerY;
             int offsetX = (int)(drawBitmap.Width / 2);
             int offsetY = (int)(drawBitmap.Height / 2);
             
@@ -140,7 +140,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
             drawGfx.TranslateTransform(offsetX, offsetY);
             drawGfx.RotateTransform(rotation);
             drawGfx.ScaleTransform(scale, scale);
-            drawGfx.TranslateTransform(playerXOffset, playerYOffset);
+            drawGfx.TranslateTransform(mapDrawOffsetX, mapDrawOffsetY);
             var portals = Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal);
 
             ColorMatrix matrix = new ColorMatrix(new float[][]{
@@ -242,17 +242,24 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     }
                 }
 
+                // draw player marker
+                var playerXOffset = (float)Globals.Core.Actions.LocationX - centerX;
+                var playerYOffset = (float)Globals.Core.Actions.LocationY - centerY;
+                drawGfx.FillRectangle(PLAYER_BRUSH, PLAYER_RECT);
+                drawGfx.FillEllipse(PLAYER_BRUSH, playerXOffset, playerYOffset, 3f, 3f);
+
+                //Util.WriteToChat($"po: {playerXOffset} {playerYOffset}");
+
                 portalBrush.Dispose();
             }
 
-            drawGfx.TranslateTransform(-playerXOffset, -playerYOffset);
+            drawGfx.TranslateTransform(-mapDrawOffsetX, -mapDrawOffsetY);
             drawGfx.ScaleTransform(1 / scale, 1 / scale);
+            
             drawGfx.RotateTransform(-rotation);
 
-            drawGfx.FillRectangle(PLAYER_BRUSH, PLAYER_RECT);
-
             drawGfx.Restore(gs);
-
+            
             return drawBitmap;
         }
 
