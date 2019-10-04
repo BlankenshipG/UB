@@ -7,10 +7,13 @@ using uTank2;
 using static uTank2.PluginCore;
 
 namespace UtilityBelt.Tools {
-    class VTankControl {
+    class VTankControl
+    {
         private static bool navBlockDebug = false;
-        private static bool settingDebug = true;
+        private static bool itemBlockDebug = false;
+        // private static bool settingDebug = true;
         public static DateTime navBlockedUntil = DateTime.MinValue;
+        public static DateTime itemBlockedUntil = DateTime.MinValue;
         public static cExternalInterfaceTrustedRelay vTankInstance;
         private static Dictionary<string, List<object>> settingsStack = new Dictionary<string, List<object>>();
 
@@ -40,7 +43,7 @@ namespace UtilityBelt.Tools {
         }
 
         //todo: need a global debug checkbox (with verbosity levels?)
-        public static void Nav_Block(double msMax, bool debug) {
+        public static void Nav_Block(int msMax, bool debug) {
             navBlockDebug = debug;
             if (msMax > 0) {
                 if (navBlockDebug) {
@@ -58,6 +61,25 @@ namespace UtilityBelt.Tools {
             Decision_UnLock(uTank2.ActionLockType.Navigation);
         }
 
+        public static void Item_Block(int msMax, bool debug) {
+            itemBlockDebug = debug;
+            if (msMax > 0) {
+                if (itemBlockDebug) {
+                    Util.WriteToChat("[Item Blocked] for " + msMax + "ms");
+                }
+                TimeSpan blockDuration = TimeSpan.FromMilliseconds(msMax);
+                itemBlockedUntil = DateTime.UtcNow + blockDuration;
+                Decision_Lock(uTank2.ActionLockType.ItemUse, blockDuration);
+            }
+        }
+        public static void Item_UnBlock() {
+            if (itemBlockDebug) {
+                Util.WriteToChat("[Item Block] removed");
+            }
+            Decision_UnLock(uTank2.ActionLockType.ItemUse);
+        }
+        /*
+         * Commented dead code
         public static bool PushSetting(string setting, object value) {
             try {
                 if (!settingsStack.ContainsKey(setting)) {
@@ -131,7 +153,7 @@ namespace UtilityBelt.Tools {
 
             return true;
         }
-
+        */
         internal static object GetSetting(string setting) {
             try {
                 return vTankInstance.GetSetting(setting);

@@ -265,7 +265,7 @@ namespace UtilityBelt.Tools {
                 return;
             }
 
-            VTankControl.Nav_Block(1000.0, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
+            VTankControl.Nav_Block(1000, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
 
             // Load our loot profile
             ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
@@ -301,11 +301,9 @@ namespace UtilityBelt.Tools {
             shouldStack = true;
             startedVendoring = DateTime.UtcNow;
 
-            // disable vtank autocram/stack because it interferes with vendoring.
-            // it will be restored to previous values at the end
-            VTankControl.PushSetting("AutoCram", false);
-            VTankControl.PushSetting("AutoStack", false);
-            VTankControl.Nav_Block(30000.0, Globals.Config.AutoVendor.Debug.Value);
+            // ~~disable~~ block vtank autocram/stack because it interferes with vendoring.
+            VTankControl.Item_Block(30000, Globals.Config.AutoVendor.Debug.Value);
+            VTankControl.Nav_Block(30000, Globals.Config.AutoVendor.Debug.Value);
 
             Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
         }
@@ -338,10 +336,8 @@ namespace UtilityBelt.Tools {
 
             VTankControl.Nav_UnBlock();
             VTankControl.Nav_Block(250, false); // just a little bit more time...
-
             // restore cram/stack settings
-            VTankControl.PopSetting("AutoCram");
-            VTankControl.PopSetting("AutoStack");
+            VTankControl.Item_UnBlock();
         }
 
         public void Think() {
@@ -353,6 +349,7 @@ namespace UtilityBelt.Tools {
 
                     //if autovendor is running, and nav block has less than a second plus thinkInterval remaining, refresh it
                     if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1) + thinkInterval) {
+                        VTankControl.Item_Block(30000, Globals.Config.AutoVendor.Debug.Value);
                         VTankControl.Nav_Block(30000, Globals.Config.AutoVendor.Debug.Value);
                     }
 

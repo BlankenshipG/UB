@@ -337,7 +337,7 @@ namespace UtilityBelt.Tools {
 
         public void Start() {
             try {
-                VTankControl.Nav_Block(30000.0, false); //need global debug
+                VTankControl.Nav_Block(30000, false); //need global debug
 
                 startGive = DateTime.Now;
                 if (!isDroppingBuggedItems) {
