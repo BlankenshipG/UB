@@ -19,7 +19,7 @@ using VirindiViewService;
 using VirindiViewService.Controls;
 
 namespace UtilityBelt.Tools {
-    class DungeonMaps : IDisposable {
+    public class DungeonMaps : IDisposable {
         private const int THINK_INTERVAL = 100;
         private int DRAW_INTERVAL = 30;
         private SolidBrush TEXT_BRUSH = new SolidBrush(Color.White);
@@ -31,7 +31,7 @@ namespace UtilityBelt.Tools {
         private bool disposed = false;
         private Hud hud = null;
         private Rectangle hudRect;
-        private Bitmap drawBitmap = null;
+        internal Bitmap drawBitmap = null;
         private Bitmap compassBitmap = null;
         private int counter = 0;
         private float scale = 1;
@@ -46,8 +46,7 @@ namespace UtilityBelt.Tools {
         private int dragStartX = 0;
         private int dragStartY = 0;
         private int rotation = 0;
-        private List<uint> visitedTiles = new List<uint>();
-        private Dungeon currentDungeon = null;
+        private Dungeon currentBlock = null;
 
         System.Windows.Forms.Timer zoomSaveTimer;
 
@@ -243,7 +242,9 @@ namespace UtilityBelt.Tools {
         }
 
         private void ClearVisitedTiles() {
-            visitedTiles.Clear();
+            if (currentBlock != null) {
+                currentBlock.visitedTiles.Clear();
+            }
         }
 
         private void View_Resize(object sender, EventArgs e) {
@@ -402,7 +403,7 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                Dungeon currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
+                currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
 
                 if (currentBlock == null || (currentBlock != null && !currentBlock.IsDungeon())) {
                     hud.Clear();
@@ -456,7 +457,7 @@ namespace UtilityBelt.Tools {
                         hud.EndText();
                     }
 
-                    // debug cell / environment data
+                    // debug cell / environment debug text
                     if (Globals.Config.DungeonMaps.Debug.Value) {
                         hud.BeginText("mono", 14, Decal.Adapter.Wrappers.FontWeight.Heavy, false);
                         var cells = currentBlock.GetCurrentCells();
@@ -494,15 +495,11 @@ namespace UtilityBelt.Tools {
                 if (DateTime.UtcNow - lastDrawTime > TimeSpan.FromMilliseconds(DRAW_INTERVAL)) {
                     lastDrawTime = DateTime.UtcNow;
 
-                    if (!visitedTiles.Contains((uint)(Globals.Core.Actions.Landcell << 16 >> 16))) {
-                        visitedTiles.Add((uint)(Globals.Core.Actions.Landcell << 16 >> 16));
-                    }
-
                     if ((uint)(Globals.Core.Actions.Landcell << 16 >> 16) < 0x0100) {
                         ClearHud();
                         ClearVisitedTiles();
                         currentLandBlock = Globals.Core.Actions.Landcell >> 16 << 16;
-                        currentDungeon = null;
+                        currentBlock = null;
                         return;
                     }
 
@@ -513,10 +510,14 @@ namespace UtilityBelt.Tools {
                         ClearVisitedTiles();
                     }
 
+                    currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
+
+                    if (!currentBlock.visitedTiles.Contains((uint)(Globals.Core.Actions.Landcell << 16 >> 16))) {
+                        currentBlock.visitedTiles.Add((uint)(Globals.Core.Actions.Landcell << 16 >> 16));
+                    }
+
 
                     var watch = System.Diagnostics.Stopwatch.StartNew();
-                    Dungeon currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
-                    currentDungeon = currentBlock;
 
                     float x = isFollowingCharacter ? (float)Globals.Core.Actions.LocationX : dragOffsetX;
                     float y = isFollowingCharacter ? - (float)Globals.Core.Actions.LocationY : dragOffsetY;
@@ -525,7 +526,7 @@ namespace UtilityBelt.Tools {
                         rotation = (int)(360 - (((float)Globals.Core.Actions.Heading + 180) % 360));
                     }
 
-                    drawBitmap = currentDungeon.Draw(x, y, scale, rotation, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
+                    drawBitmap = currentBlock.Draw(x, y, scale, rotation, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
 
                     watch.Stop();
                     var watch2 = System.Diagnostics.Stopwatch.StartNew();

@@ -16,7 +16,6 @@ namespace UtilityBelt
 	[FriendlyName("UtilityBelt")]
 	public class PluginCore : PluginBase {
         private AutoSalvage autoSalvage;
-        private DungeonMaps dungeonMaps;
         private EmuConfig emuConfig;
         private QuestTracker questTracker;
         private VisualVTankRoutes visualVTankRoutes;
@@ -66,9 +65,9 @@ namespace UtilityBelt
                 Globals.InventoryManager = new InventoryManager();
                 Globals.AutoVendor = new AutoVendor();
                 Globals.Assessor = new Assessor();
+                Globals.DungeonMaps = new DungeonMaps();
 
                 autoSalvage = new AutoSalvage();
-                dungeonMaps = new DungeonMaps();
                 emuConfig = new EmuConfig();
                 questTracker = new QuestTracker();
                 misc = new Misc();
@@ -92,8 +91,8 @@ namespace UtilityBelt
                 if (autoSalvage != null) autoSalvage.Think();
                 if (Globals.AutoVendor != null) Globals.AutoVendor.Think();
                 if (itemGiver != null) itemGiver.Think();
-                if (dungeonMaps != null) dungeonMaps.Think();
                 if (misc != null) misc.Think();
+                if (Globals.DungeonMaps != null) Globals.DungeonMaps.Think();
                 if (jumper != null) jumper.Think();
                 if (counter != null) counter.Think();
                 if (visualVTankRoutes != null) visualVTankRoutes.Think();
@@ -110,7 +109,7 @@ namespace UtilityBelt
                 Globals.Core.RenderFrame -= Core_RenderFrame;
 
                 if (autoSalvage != null) autoSalvage.Dispose();
-                if (dungeonMaps != null) dungeonMaps.Dispose();
+                if (Globals.DungeonMaps != null) Globals.DungeonMaps.Dispose();
                 if (emuConfig != null) emuConfig.Dispose();
                 if (questTracker != null) questTracker.Dispose();
                 if (misc != null) misc.Dispose();

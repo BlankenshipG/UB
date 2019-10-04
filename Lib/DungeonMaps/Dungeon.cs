@@ -30,6 +30,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
         private float maxY = 0;
         public int dungeonWidth = 0;
         public int dungeonHeight = 0;
+        public List<uint> visitedTiles = new List<uint>();
 
         public Dungeon(int landCell) {
             LandBlockId = landCell >> 16 << 16;
@@ -140,13 +141,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
             drawGfx.TranslateTransform(mapDrawOffsetX, mapDrawOffsetY);
             var portals = Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal);
 
-            ColorMatrix matrix = new ColorMatrix(new float[][]{
-                            new float[] {1, 0, 0, 0, 0},
-                            new float[] {0, 1, 0, 0, 0},
-                            new float[] {0, 0, 1, 0, 0},
-                            new float[] {0, 0, 0, 1, 0},
-                            new float[] {0, 0, 0, 0, 1},
-                        });
+            ColorMatrix matrix = null;
             ColorMatrix visitedMatrix = new ColorMatrix(new float[][] {
                             new float[] {.3f, .3f, .3f, 0, 0},
                             new float[] {.59f, .59f, .59f, 0, 0},
@@ -156,11 +151,15 @@ namespace UtilityBelt.Lib.DungeonMaps {
                         });
 
             foreach (var zLayer in zLayers.Keys) {
+                // floors far above your char are not drawn
+                if (Globals.Core.Actions.LocationZ - zLayer < -10) {
+                    continue;
+                }
+
                 foreach (var cell in zLayers[zLayer]) {
                     var rotated = TileCache.Get(cell.EnvironmentId);
                     var x = (int)Math.Round(cell.X);
                     var y = (int)Math.Round(cell.Y);
-
                     if (rotated == null) continue;
 
                     GraphicsState gs1 = drawGfx.Save();
@@ -171,11 +170,10 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     var isVisited = false;
 
                     //visited cells
-                    //if (Globals.Config.DungeonMaps.ShowVisitedTiles.Value && visitedTiles.Contains((uint)(cell.CellId << 16 >> 16))) {
-                    //    isVisited = true;
-                    //}
-
-                    // floors above your char
+                    if (Globals.Config.DungeonMaps.ShowVisitedTiles.Value && visitedTiles.Contains((uint)(cell.CellId << 16 >> 16))) {
+                        isVisited = true;
+                    }
+                    // floors directly above your character
                     if (Globals.Core.Actions.LocationZ - cell.Z < -3) {
                         float b = 1.0F - (float)(Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) / 6) * 0.5F;
                         matrix = new ColorMatrix(new float[][]{
@@ -188,14 +186,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     }
                     // current floor
                     else if (Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) < 3) {
-                        float b = 1.0F;
-                        matrix = new ColorMatrix(new float[][]{
-                            new float[] {1, 0, 0, 0, 0},
-                            new float[] {0, 1, 0, 0, 0},
-                            new float[] {0, 0, 1, 0, 0},
-                            new float[] {0, 0, 0, b, 0},
-                            new float[] {0, 0, 0, 0, 1},
-                        });
+                        //nothing
                     }
                     // floors below
                     else {
@@ -209,18 +200,24 @@ namespace UtilityBelt.Lib.DungeonMaps {
                         });
                     }
 
-                    if (isVisited) {
+                    // only draw isVisited tiles on the current floor..
+                    if (isVisited && Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) < 3) {
                         using (Bitmap rotatedVisited = new Bitmap(rotated)) {
                             using (var rotatedGfx = Graphics.FromImage(rotatedVisited)) {
-                                attributes.SetColorMatrix(visitedMatrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+                                attributes.SetColorMatrix(visitedMatrix);
                                 rotatedGfx.DrawImage(rotated, new Rectangle(0, 0, rotated.Width, rotated.Height), 0, 0, rotated.Width, rotated.Height, GraphicsUnit.Pixel, attributes);
-                                attributes.SetColorMatrix(matrix, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+                                if (matrix != null) {
+                                    attributes.SetColorMatrix(matrix);
+                                }
                                 drawGfx.DrawImage(rotatedVisited, new Rectangle(-5, -5, rotatedVisited.Width + 1, rotatedVisited.Height + 1), 0, 0, rotatedVisited.Width, rotatedVisited.Height, GraphicsUnit.Pixel, attributes);
                             }
                         }
                     }
+                    // non visited tiles
                     else {
-                        attributes.SetColorMatrix(matrix);
+                        if (matrix != null) {
+                            attributes.SetColorMatrix(matrix);
+                        }
                         drawGfx.DrawImage(rotated, new Rectangle(-5, -5, rotated.Width + 1, rotated.Height + 1), 0, 0, rotated.Width, rotated.Height, GraphicsUnit.Pixel, attributes);
                     }
 
