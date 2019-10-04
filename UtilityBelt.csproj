@@ -104,7 +104,7 @@
     <Compile Include="Lib\Globals.cs" />
     <Compile Include="Lib\DungeonMaps\DungeonCell.cs" />
     <Compile Include="Lib\DungeonMaps\Dungeon.cs" />
-    <Compile Include="Lib\DungeonMaps\LandBlockCache.cs" />
+    <Compile Include="Lib\DungeonMaps\DungeonCache.cs" />
     <Compile Include="Lib\DungeonMaps\Portal.cs" />
     <Compile Include="Lib\DungeonMaps\TileCache.cs" />
     <Compile Include="Lib\Quests\QuestFlag.cs" />

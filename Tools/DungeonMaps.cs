@@ -36,8 +36,16 @@ namespace UtilityBelt.Tools {
         private float scale = 1;
         private int rawScale = 12;
         private int currentLandBlock = 0;
+        private bool isFollowingCharacter = true;
+        private bool isPanning = false;
+        private float dragOffsetX = 0;
+        private float dragOffsetY = 0;
+        private float dragOffsetStartX = 0;
+        private float dragOffsetStartY = 0;
+        private int dragStartX = 0;
+        private int dragStartY = 0;
+        private int rotation = 0;
         private List<uint> visitedTiles = new List<uint>();
-        private object bitmapLock = new object();
         private Dungeon currentDungeon = null;
 
         System.Windows.Forms.Timer zoomSaveTimer;
@@ -49,8 +57,18 @@ namespace UtilityBelt.Tools {
         HudHSlider UIDungeonMapsOpacity { get; set; }
         HudButton UIDungeonMapsClearTileCache { get; set; }
 
+        HudButton UILevelDown { get; set; }
+        HudButton UILevelUp { get; set; }
+        HudButton UIFollowCharacter { get; set; }
+
         public DungeonMaps() {
             scale = Globals.Config.DungeonMaps.MapZoom.Value;
+
+            UIFollowCharacter = (HudButton)Globals.MapView.view["FollowCharacter"];
+            UILevelUp = (HudButton)Globals.MapView.view["LevelUp"];
+            UILevelDown = (HudButton)Globals.MapView.view["LevelDown"];
+
+            UIFollowCharacter.Hit += UIFollowCharacter_Hit;
 
             Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent += DungeonMaps_MouseEvent;
 
@@ -90,7 +108,7 @@ namespace UtilityBelt.Tools {
 
             Toggle();
 
-            var currentLandblock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
+            var currentLandblock = DungeonCache.Get(Globals.Core.Actions.Landcell);
 
             if (currentLandblock != null) {
                 foreach (var portal in Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal)) {
@@ -104,6 +122,13 @@ namespace UtilityBelt.Tools {
                 zoomSaveTimer.Stop();
                 Globals.Config.DungeonMaps.MapZoom.Value = scale;
             };
+        }
+
+        private void UIFollowCharacter_Hit(object sender, EventArgs e) {
+            try {
+                isFollowingCharacter = true;
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void Toggle() {
@@ -202,7 +227,7 @@ namespace UtilityBelt.Tools {
         }
 
         private void ClearCache() {
-            LandBlockCache.Clear();
+            DungeonCache.Clear();
             TileCache.Clear();
             Dungeon.portalIds.Clear();
             ClearHud();
@@ -224,7 +249,7 @@ namespace UtilityBelt.Tools {
         private void DungeonMaps_MouseEvent(object sender, VirindiViewService.Controls.ControlMouseEventArgs e) {
             try {
                 switch (e.EventType) {
-                    case VirindiViewService.Controls.ControlMouseEventArgs.MouseEventType.MouseWheel:
+                    case ControlMouseEventArgs.MouseEventType.MouseWheel:
                         if ((e.WheelAmount < 0 && rawScale < 16) || (e.WheelAmount > 0 && rawScale > 0)) {
                             var s = e.WheelAmount < 0 ? ++rawScale : --rawScale;
 
@@ -232,6 +257,35 @@ namespace UtilityBelt.Tools {
 
                             if (zoomSaveTimer.Enabled) zoomSaveTimer.Stop();
                             zoomSaveTimer.Start();
+                        }
+                        break;
+
+                    case ControlMouseEventArgs.MouseEventType.MouseDown:
+                        if (isFollowingCharacter) {
+                            //dragOffsetX = (float)Globals.Core.Actions.LocationX;
+                            //dragOffsetY = (float)Globals.Core.Actions.LocationY;
+                            dragOffsetStartX = (float)Globals.Core.Actions.LocationX;
+                            dragOffsetStartY = (float)Globals.Core.Actions.LocationY;
+                        }
+
+                        dragStartX = e.X;
+                        dragStartY = e.Y;
+
+                        Util.WriteToChat($"{dragStartX} {dragStartY}");
+
+                        isPanning = true;
+                        isFollowingCharacter = false;
+                        break;
+
+                    case ControlMouseEventArgs.MouseEventType.MouseUp:
+                        isPanning = false;
+                        break;
+
+                    case ControlMouseEventArgs.MouseEventType.MouseMove:
+                        if (isPanning) {
+                            dragOffsetX = dragOffsetStartX + ((e.X - dragStartX));
+                            dragOffsetY = dragOffsetStartY + ((e.Y - dragStartY)) + drawBitmap.Height;
+                            Util.WriteToChat($"{e.X - dragStartX} {e.Y - dragStartY}");
                         }
                         break;
                 }
@@ -264,7 +318,7 @@ namespace UtilityBelt.Tools {
                 if (!Globals.Config.DungeonMaps.Enabled.Value) return;
 
                 if (e.New.ObjectClass == ObjectClass.Portal) {
-                    var currentLandblock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
+                    var currentLandblock = DungeonCache.Get(Globals.Core.Actions.Landcell);
 
                     if (currentLandblock != null && e.New.Name != "Gateway") {
                         currentLandblock.AddPortal(e.New);
@@ -282,10 +336,10 @@ namespace UtilityBelt.Tools {
             var rect = (hudRect != null) ? hudRect : new Rectangle(Globals.MapView.view.Location.X, Globals.MapView.view.Location.Y,
                     Globals.MapView.view.Width, Globals.MapView.view.Height);
 
-            hudRect.Y = Globals.MapView.view.Location.Y + Globals.MapView.view["DungeonMapsRenderContainer"].ClipRegion.Y;
+            hudRect.Y = Globals.MapView.view.Location.Y + Globals.MapView.view["DungeonMapsRenderContainer"].ClipRegion.Y + 20;
             hudRect.X = Globals.MapView.view.Location.X + Globals.MapView.view["DungeonMapsRenderContainer"].ClipRegion.X;
 
-            hudRect.Height = Globals.MapView.view.Height;
+            hudRect.Height = Globals.MapView.view.Height - 20;
             hudRect.Width = Globals.MapView.view.Width;
 
             return hudRect;
@@ -338,7 +392,7 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                Dungeon currentBlock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
+                Dungeon currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
 
                 if (currentBlock == null || (currentBlock != null && !currentBlock.IsDungeon())) {
                     hud.Clear();
@@ -428,17 +482,25 @@ namespace UtilityBelt.Tools {
                         ClearVisitedTiles();
                     }
 
-                    var watch = System.Diagnostics.Stopwatch.StartNew();
-                    Dungeon currentBlock = LandBlockCache.Get(Globals.Core.Actions.Landcell);
 
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    Dungeon currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
                     currentDungeon = currentBlock;
-                    drawBitmap = currentDungeon.Draw((float)Globals.Core.Actions.LocationX, -(float)Globals.Core.Actions.LocationY, scale, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
+
+                    float x = isFollowingCharacter ? (float)Globals.Core.Actions.LocationX : dragOffsetX;
+                    float y = isFollowingCharacter ? - (float)Globals.Core.Actions.LocationY : dragOffsetY;
+
+                    if (isFollowingCharacter) {
+                        rotation = (int)(360 - (((float)Globals.Core.Actions.Heading + 180) % 360));
+                    }
+
+                    drawBitmap = currentDungeon.Draw(x, y, scale, rotation, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
 
                     watch.Stop();
                     var watch2 = System.Diagnostics.Stopwatch.StartNew();
                     UpdateHud();
                     watch2.Stop();
-                    if (counter % 30 == 0) {
+                    if (counter % 60 == 0) {
                         counter = 0;
                         if (Globals.Config.DungeonMaps.Debug.Value) {
                             Util.WriteToChat(string.Format("DungeonMaps: draw: {0}ms update: {1}ms", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds));

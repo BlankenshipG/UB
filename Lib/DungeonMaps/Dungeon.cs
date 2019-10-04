@@ -113,7 +113,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
             return isDungeon.Value;
         }
 
-        public Bitmap Draw(float centerX, float centerY, float scale, Rectangle r) {
+        public Bitmap Draw(float centerX, float centerY, float scale, int rotation, Rectangle r) {
             Bitmap drawBitmap;
             if (r.Width > 600 || r.Height > 600) {
                 drawBitmap = new Bitmap(r.Width / 2, r.Height / 2, PixelFormat.Format32bppPArgb);
@@ -130,7 +130,6 @@ namespace UtilityBelt.Lib.DungeonMaps {
             float playerYOffset = centerY;
             int offsetX = (int)(drawBitmap.Width / 2);
             int offsetY = (int)(drawBitmap.Height / 2);
-            int rotation = (int)(360 - (((float)Globals.Core.Actions.Heading + 180) % 360));
             
             drawGfx.SmoothingMode = SmoothingMode.HighSpeed;
             drawGfx.InterpolationMode = InterpolationMode.Low;

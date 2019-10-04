@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 
 namespace UtilityBelt.Lib.DungeonMaps {
-    public static class LandBlockCache {
+    public static class DungeonCache {
         private static Dictionary<int, Dungeon> cache = new Dictionary<int, Dungeon>();
 
         public static Dungeon Get(int cellId) {
