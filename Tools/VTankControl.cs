@@ -61,6 +61,8 @@ namespace UtilityBelt.Tools {
         public static bool PushSetting(string setting, object value) {
             try {
                 if (!settingsStack.ContainsKey(setting)) {
+                    if (settingDebug)
+                        Util.WriteToChat("PushSetting: Add New settingStack List:" + setting);
                     settingsStack.Add(setting, new List<object>());
                 }
 
@@ -68,6 +70,8 @@ namespace UtilityBelt.Tools {
                 
                 SetSetting(setting, value);
 
+                if (settingDebug)
+                    Util.WriteToChat("PushSetting: settingStack[" + setting + "]=" + value + " (" + settingsStack[setting].Count + " entries)");
                 return true;
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -78,6 +82,8 @@ namespace UtilityBelt.Tools {
         public static object PopSetting(string setting) {
             try {
                 if (!settingsStack.ContainsKey(setting) || settingsStack[setting].Count == 0) {
+                    if (settingDebug)
+                        Util.WriteToChat("PopSetting: settingStack[" + setting + "] not found");
                     return false;
                 }
                 var value = settingsStack[setting].Last();
@@ -85,6 +91,8 @@ namespace UtilityBelt.Tools {
 
                 SetSetting(setting, value);
 
+                if (settingDebug)
+                    Util.WriteToChat("PopSetting: settingStack[" + setting + "] restored to "+ value);
                 return true;
             }
             catch (Exception ex) { Logger.LogException(ex); }
