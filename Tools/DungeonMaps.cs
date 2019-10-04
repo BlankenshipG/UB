@@ -253,6 +253,7 @@ namespace UtilityBelt.Tools {
                         if ((e.WheelAmount < 0 && rawScale < 16) || (e.WheelAmount > 0 && rawScale > 0)) {
                             var s = e.WheelAmount < 0 ? ++rawScale : --rawScale;
 
+                            // todo: something else, i dont even know what this is anymore...
                             scale = 8.4F - Map(s, 0, 16, 0.4F, 8);
 
                             if (zoomSaveTimer.Enabled) zoomSaveTimer.Stop();
@@ -262,16 +263,16 @@ namespace UtilityBelt.Tools {
 
                     case ControlMouseEventArgs.MouseEventType.MouseDown:
                         if (isFollowingCharacter) {
-                            //dragOffsetX = (float)Globals.Core.Actions.LocationX;
-                            //dragOffsetY = (float)Globals.Core.Actions.LocationY;
-                            dragOffsetStartX = (float)Globals.Core.Actions.LocationX;
-                            dragOffsetStartY = (float)Globals.Core.Actions.LocationY;
+                            dragOffsetX = (float)Globals.Core.Actions.LocationX;
+                            dragOffsetY = -(float)Globals.Core.Actions.LocationY;
                         }
 
+                        dragOffsetStartX = dragOffsetX;
+                        dragOffsetStartY = dragOffsetY;
                         dragStartX = e.X;
                         dragStartY = e.Y;
 
-                        Util.WriteToChat($"{dragStartX} {dragStartY}");
+                        Util.WriteToChat($"{dragOffsetX} {dragOffsetY}");
 
                         isPanning = true;
                         isFollowingCharacter = false;
@@ -283,9 +284,12 @@ namespace UtilityBelt.Tools {
 
                     case ControlMouseEventArgs.MouseEventType.MouseMove:
                         if (isPanning) {
-                            dragOffsetX = dragOffsetStartX + ((e.X - dragStartX));
-                            dragOffsetY = dragOffsetStartY + ((e.Y - dragStartY)) + drawBitmap.Height;
-                            Util.WriteToChat($"{e.X - dragStartX} {e.Y - dragStartY}");
+                            var angle = 180 - rotation - (Math.Atan2(e.Y - dragStartY, dragStartX - e.X) * 180.0 / Math.PI);
+                            var distance = Math.Sqrt(Math.Pow(dragStartX - e.X, 2) + Math.Pow(dragStartY - e.Y, 2));
+                            var np = Util.MovePoint(new PointF(dragOffsetStartX, dragOffsetStartY), angle, distance / scale);
+
+                            dragOffsetX = np.X;
+                            dragOffsetY = np.Y;
                         }
                         break;
                 }
