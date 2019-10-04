@@ -53,14 +53,15 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
         public void UB() {
-            Util.WriteToChat("UtilityBelt vBLAH by blah type /ub help for moar!");
+            Util.WriteToChat("UtilityBelt v"+Util.GetVersion()+" by trevis type /ub help for a list of commands");
         }
-        public void UB_help() {
-            Util.WriteToChat("Even more blah here!");
-            Util.WriteToChat("But now you get 2 lines!");
-        }
-        public void UB_invalid(string command) {
-            Util.WriteToChat("Unrecognized command: \"/ub " + command + "\" use /ub help for something useful.. possibly even helpful!");
+        public void UB_help()
+        {
+            Util.WriteToChat("UtilityBelt Commands: \n" +
+                "   /ub - Lists the version number\n" +
+                "   /ub help - you are here.\n" +
+                "   /ub testblock <int> <duration> - test Decision_Lock parameters (potentially dangerous)\n" +
+                "TODO: Add rest of commands");
         }
         public void UB_testBlock(string theRest) {
             string[] rest = theRest.Split(' ');
@@ -68,23 +69,16 @@ namespace UtilityBelt.Tools {
                 Util.WriteToChat("Usage: /ub testblock <int> <duration>");
                 return;
             }
-            var num = str2int(rest[0]);
-            var durat = str2int(rest[1]);
+            int num = 0;
+            int durat = 0;
+            int.TryParse(rest[0], out num);
+            int.TryParse(rest[1], out durat);
             if (durat > 0) {
-                Util.WriteToChat("VTankControl.Decision_Lock((uTank2.ActionLockType)" + num + ", TimeSpan.FromMilliseconds(" + durat + "));");
+                Util.WriteToChat("Attempting: VTankControl.Decision_Lock((uTank2.ActionLockType)" + num + ", TimeSpan.FromMilliseconds(" + durat + "));");
                 VTankControl.Decision_Lock((uTank2.ActionLockType)num, TimeSpan.FromMilliseconds(durat));
             }
         }
-        
-        public int str2int(string str) {
-            try {
-                return Int32.Parse(str);
-            }
-            catch (FormatException e) {
-                Util.WriteToChat("Unable to parse \""+str+"\" as an int: " + e.Message);
-                return 0;
-            }
-        }
+
         public void Think() {
             try {
                 if (DateTime.UtcNow - lastThought >= THINK_INTERVAL) {
