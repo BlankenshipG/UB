@@ -9,40 +9,32 @@ using static uTank2.PluginCore;
 namespace UtilityBelt.Tools {
     class VTankControl {
         private static bool navBlockDebug = false;
+        private static bool settingDebug = true;
         public static DateTime navBlockedUntil = DateTime.MinValue;
-
-        private static Dictionary<eExternalsPermissionLevel, cExternalInterfaceTrustedRelay> vTankInstances = new Dictionary<eExternalsPermissionLevel, cExternalInterfaceTrustedRelay>();
+        public static cExternalInterfaceTrustedRelay vTankInstance;
         private static Dictionary<string, List<object>> settingsStack = new Dictionary<string, List<object>>();
 
         public VTankControl() {
         }
 
-        public static cExternalInterfaceTrustedRelay GetVTankInterface(eExternalsPermissionLevel permissionLevel) {
-            if (vTankInstances.ContainsKey(permissionLevel)) {
-                return vTankInstances[permissionLevel];
-            }
-
-            cExternalInterfaceTrustedRelay vTank;
+        
+        public static void initializeVTankInterface() {
             ConstructorInfo ctor = typeof(cExternalInterfaceTrustedRelay).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic)[0];
-            vTank = (cExternalInterfaceTrustedRelay)ctor.Invoke(new object[] { eExternalsPermissionLevel.None });
+            vTankInstance = (cExternalInterfaceTrustedRelay) ctor.Invoke(new object[] { eExternalsPermissionLevel.None });
 
-            FieldInfo fieldInfo = vTank.GetType().GetField("a", BindingFlags.NonPublic | BindingFlags.Instance);
-            fieldInfo.SetValue(vTank, permissionLevel);
-
-            vTankInstances.Add(permissionLevel, vTank);
-            
-            return vTank;
+            FieldInfo fieldInfo = vTankInstance.GetType().GetField("a", BindingFlags.NonPublic | BindingFlags.Instance);
+            fieldInfo.SetValue(vTankInstance, 15);
         }
 
         public static void Decision_Lock(uTank2.ActionLockType lType, TimeSpan tSpan) {
             try {
-                GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_Lock(lType, tSpan);
+                vTankInstance.Decision_Lock(lType, tSpan);
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
         public static void Decision_UnLock(uTank2.ActionLockType lType) {
             try {
-                GetVTankInterface((uTank2.eExternalsPermissionLevel)15).Decision_UnLock(lType);
+                vTankInstance.Decision_UnLock(lType);
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -72,8 +64,6 @@ namespace UtilityBelt.Tools {
                     settingsStack.Add(setting, new List<object>());
                 }
 
-                var vTankSettingsReader = GetVTankInterface(eExternalsPermissionLevel.ReadSettings);
-                var vTankSettingsWriter = GetVTankInterface(eExternalsPermissionLevel.WriteSettings);
                 settingsStack[setting].Add(GetSetting(setting));
                 
                 SetSetting(setting, value);
@@ -90,9 +80,6 @@ namespace UtilityBelt.Tools {
                 if (!settingsStack.ContainsKey(setting) || settingsStack[setting].Count == 0) {
                     return false;
                 }
-
-                var vTankSettingsReader = GetVTankInterface(eExternalsPermissionLevel.ReadSettings);
-                var vTankSettingsWriter = GetVTankInterface(eExternalsPermissionLevel.WriteSettings);
                 var value = settingsStack[setting].Last();
                 settingsStack[setting].RemoveAt(settingsStack[setting].Count - 1);
 
@@ -107,27 +94,25 @@ namespace UtilityBelt.Tools {
 
         private static bool SetSetting(string setting, object value) {
             try {
-                var vTankSettingsReader = GetVTankInterface(eExternalsPermissionLevel.ReadSettings);
-                var vTankSettingsWriter = GetVTankInterface(eExternalsPermissionLevel.WriteSettings);
-                Type type = vTankSettingsReader.GetSettingType(setting);
+                Type type = vTankInstance.GetSettingType(setting);
 
                 if (type == typeof(bool)) {
-                    vTankSettingsWriter.SetSetting(setting, (bool)value);
+                    vTankInstance.SetSetting(setting, (bool)value);
                 }
                 else if (type == typeof(string)) {
-                    vTankSettingsWriter.SetSetting(setting, (string)value);
+                    vTankInstance.SetSetting(setting, (string)value);
                 }
                 else if (type == typeof(double)) {
-                    vTankSettingsWriter.SetSetting(setting, (double)value);
+                    vTankInstance.SetSetting(setting, (double)value);
                 }
                 else if (type == typeof(float)) {
-                    vTankSettingsWriter.SetSetting(setting, (float)value);
+                    vTankInstance.SetSetting(setting, (float)value);
                 }
                 else if (type == typeof(int)) {
-                    vTankSettingsWriter.SetSetting(setting, (int)value);
+                    vTankInstance.SetSetting(setting, (int)value);
                 }
                 else if (type == typeof(object)) {
-                    vTankSettingsWriter.SetSetting(setting, (object)value);
+                    vTankInstance.SetSetting(setting, (object)value);
                 }
                 else {
                     Util.WriteToChat("bad vtank setting type... " + type.ToString());
@@ -141,8 +126,7 @@ namespace UtilityBelt.Tools {
 
         internal static object GetSetting(string setting) {
             try {
-                var vTankSettingsReader = GetVTankInterface(eExternalsPermissionLevel.ReadSettings);
-                return vTankSettingsReader.GetSetting(setting);
+                return vTankInstance.GetSetting(setting);
             }
             catch (Exception ex) { Logger.LogException(ex); }
 
