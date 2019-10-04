@@ -444,7 +444,13 @@ namespace UtilityBelt.Tools {
                         foreach (var portal in currentBlock.zPortals[zLayer]) {
                             var x = ((portal.X - Globals.Core.Actions.LocationX)) * scale;
                             var y = (((Globals.Core.Actions.LocationY - portal.Y)) * scale);
-                            var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), 360-Globals.Core.Actions.Heading); 
+
+                            if (!isFollowingCharacter) {
+                                x = ((portal.X - dragOffsetX)) * scale;
+                                y = (-(dragOffsetY - portal.Y) + drawBitmap.Height - 5) * scale;
+                            }
+
+                            var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180); 
                             var rect = new Rectangle(rpoint.X + (hud.Region.Width/2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
 
                             hud.WriteText(portal.Name, Color.White, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
@@ -452,6 +458,7 @@ namespace UtilityBelt.Tools {
                         hud.EndText();
                     }
 
+                    // debug cell / environment data
                     if (Globals.Config.DungeonMaps.Debug.Value) {
                         hud.BeginText("mono", 14, Decal.Adapter.Wrappers.FontWeight.Heavy, false);
                         var cells = currentBlock.GetCurrentCells();
