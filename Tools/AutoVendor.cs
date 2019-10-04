@@ -20,7 +20,7 @@ namespace UtilityBelt.Tools {
         private DateTime lastVendorAction = DateTime.MinValue;
 
         private bool disposed;
-
+        private bool waitingForVendor = true;
         private bool needsVendoring = false;
         private object lootProfile;
         private bool needsToBuy = false;
@@ -155,9 +155,13 @@ namespace UtilityBelt.Tools {
             try {
                 VendorCache.AddVendor(e.Vendor);
 
-                if (Globals.Config.AutoVendor.Enabled.Value == false) {
-                    return;
+                if (Globals.Config.AutoVendor.ShowMerchantInfo.Value == true) {
+                    Util.WriteToChat(string.Format("{0}: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
+                        Globals.Core.WorldFilter[e.Vendor.MerchantId].Name, e.Vendor.BuyRate * 100, e.Vendor.SellRate * 100, e.Vendor.MaxValue));
                 }
+
+                if (Globals.Config.AutoVendor.Enabled.Value == false)
+                    return;
 
                 if (Globals.Core.Actions.IsValidObject(e.MerchantId) == false) {
                     Stop();
@@ -166,12 +170,9 @@ namespace UtilityBelt.Tools {
 
                 if (needsVendoring && vendorId == e.Vendor.MerchantId) return;
 
-                if (Globals.Config.AutoVendor.ShowMerchantInfo.Value == true) {
-                    Util.WriteToChat(string.Format("{0}: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
-                        Globals.Core.WorldFilter[e.Vendor.MerchantId].Name, e.Vendor.BuyRate * 100, e.Vendor.SellRate * 100, e.Vendor.MaxValue));
-                }
 
-                Start(e.Vendor.MerchantId);
+                if (waitingForVendor)
+                    Start(e.Vendor.MerchantId);
             } catch (Exception ex) { Logger.LogException(ex); }
         }
 
@@ -227,6 +228,7 @@ namespace UtilityBelt.Tools {
         }
 
         public void Start(int merchantId = 0, string useProfilePath = "") {
+            waitingForVendor = false;
             var hasLootCore = false;
             if (lootProfile == null) {
                 try {
@@ -324,6 +326,7 @@ namespace UtilityBelt.Tools {
 
             Globals.InventoryManager.Resume();
 
+            waitingForVendor = true;
             needsVendoring = false;
             needsToBuy = false;
             needsToSell = false;
@@ -335,7 +338,6 @@ namespace UtilityBelt.Tools {
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
 
             VTankControl.Nav_UnBlock();
-            VTankControl.Nav_Block(250, false); // just a little bit more time...
             // restore cram/stack settings
             VTankControl.Item_UnBlock();
         }
@@ -344,7 +346,7 @@ namespace UtilityBelt.Tools {
             try {
                 var thinkInterval = TimeSpan.FromMilliseconds(Globals.Config.AutoVendor.Speed.Value);
 
-                if (DateTime.UtcNow - lastThought >= thinkInterval && DateTime.UtcNow - startedVendoring >= thinkInterval) {
+                if (Globals.Config.AutoVendor.Enabled.Value && DateTime.UtcNow - lastThought >= thinkInterval && DateTime.UtcNow - startedVendoring >= thinkInterval) {
                     lastThought = DateTime.UtcNow;
 
                     //if autovendor is running, and nav block has less than a second plus thinkInterval remaining, refresh it
@@ -424,11 +426,11 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                if (Globals.Config.AutoVendor.Debug.Value == true) {
+                if (Globals.Config.AutoVendor.Debug.Value) {
                     Util.WriteToChat("AutoVendor:DoVendoring");
                 }
 
-                if (Globals.Config.AutoVendor.Debug.Value == true) {
+                if (Globals.Config.AutoVendor.Debug.Value) {
                     Util.WriteToChat(string.Format("AutoVendor Wants Buy: {0}", buyItems.Count > 0 ? buyItems[0].Item.Name : "null"));
                     Util.WriteToChat(string.Format("AutoVendor Wants Sell: {0} ({1})", sellItems.Count > 0 ? Util.GetObjectName(sellItems[0].Id) : "null", (sellItems.Count > 0 ? sellItems[0].Values(LongValueKey.StackCount).ToString() : "0")));
                 }

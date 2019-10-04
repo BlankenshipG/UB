@@ -40,6 +40,9 @@ namespace UtilityBelt.Tools {
                         case "testblock":
                             UB_testBlock(match.Groups["params"].Value);
                             break;
+                        case "openvendor":
+                            UB_openvendor(match.Groups["params"].Value);
+                            break;
                     }
                     // Util.WriteToChat("UB called with command <" + match.Groups["command"].Value + ">, params <" + match.Groups["params"].Value+">");
 
@@ -55,8 +58,7 @@ namespace UtilityBelt.Tools {
         public void UB() {
             Util.WriteToChat("UtilityBelt v"+Util.GetVersion()+" by trevis type /ub help for a list of commands");
         }
-        public void UB_help()
-        {
+        public void UB_help() {
             Util.WriteToChat("UtilityBelt Commands: \n" +
                 "   /ub - Lists the version number\n" +
                 "   /ub help - you are here.\n" +
@@ -65,20 +67,24 @@ namespace UtilityBelt.Tools {
         }
         public void UB_testBlock(string theRest) {
             string[] rest = theRest.Split(' ');
-            if (theRest.Length == 0 || rest.Length != 2) {
+            if (theRest.Length == 0
+                || rest.Length != 2
+                || !int.TryParse(rest[0], out int num)
+                || num < 0
+                || num > 18
+                || !int.TryParse(rest[1], out int durat)
+                || durat < 1
+                || durat > 300000) {
                 Util.WriteToChat("Usage: /ub testblock <int> <duration>");
                 return;
             }
-            int num = 0;
-            int durat = 0;
-            int.TryParse(rest[0], out num);
-            int.TryParse(rest[1], out durat);
-            if (durat > 0) {
-                Util.WriteToChat("Attempting: VTankControl.Decision_Lock((uTank2.ActionLockType)" + num + ", TimeSpan.FromMilliseconds(" + durat + "));");
-                VTankControl.Decision_Lock((uTank2.ActionLockType)num, TimeSpan.FromMilliseconds(durat));
-            }
+            Util.WriteToChat("Attempting: VTankControl.Decision_Lock((uTank2.ActionLockType)" + num + ", TimeSpan.FromMilliseconds(" + durat + "));");
+            VTankControl.Decision_Lock((uTank2.ActionLockType)num, TimeSpan.FromMilliseconds(durat));
         }
+        public void UB_openvendor(string vendorName)
+        {
 
+        }
         public void Think() {
             try {
                 if (DateTime.UtcNow - lastThought >= THINK_INTERVAL) {
