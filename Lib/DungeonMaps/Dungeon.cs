@@ -12,7 +12,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
     public class Dungeon {
         private const int PLAYER_SIZE = 4;
         private SolidBrush PLAYER_BRUSH = new SolidBrush(Color.Red);
-        private Rectangle PLAYER_RECT = new Rectangle(-(PLAYER_SIZE / 2), -(PLAYER_SIZE / 2), PLAYER_SIZE, PLAYER_SIZE);
+        private SolidBrush portalBrush = new SolidBrush(Color.Purple);
 
         public const int CELL_SIZE = 10;
         public Color TRANSPARENT_COLOR = Color.White;
@@ -233,7 +233,9 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     drawGfx.Restore(gs1);
                 }
                 var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
-                var portalBrush = new SolidBrush(Color.FromArgb((int)opacity, 153, 0, 204));
+
+
+                portalBrush.Color = Color.FromArgb((int)opacity, 153, 0, 204);
 
                 // draw portal markers
                 if (zPortals.ContainsKey(zLayer)) {
@@ -243,14 +245,9 @@ namespace UtilityBelt.Lib.DungeonMaps {
                 }
 
                 // draw player marker
-                var playerXOffset = (float)Globals.Core.Actions.LocationX - centerX;
-                var playerYOffset = (float)Globals.Core.Actions.LocationY - centerY;
-                drawGfx.FillRectangle(PLAYER_BRUSH, PLAYER_RECT);
-                drawGfx.FillEllipse(PLAYER_BRUSH, playerXOffset, playerYOffset, 3f, 3f);
-
-                //Util.WriteToChat($"po: {playerXOffset} {playerYOffset}");
-
-                portalBrush.Dispose();
+                var playerXOffset = -(float)Globals.Core.Actions.LocationX;
+                var playerYOffset = (float)Globals.Core.Actions.LocationY;
+                drawGfx.FillEllipse(PLAYER_BRUSH, playerXOffset - 1, playerYOffset - 1, 2f, 2f);
             }
 
             drawGfx.TranslateTransform(-mapDrawOffsetX, -mapDrawOffsetY);
