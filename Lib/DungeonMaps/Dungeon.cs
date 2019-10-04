@@ -31,10 +31,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
         public int dungeonWidth = 0;
         public int dungeonHeight = 0;
 
-        public Dictionary<int, Bitmap> bitmapLayers = new Dictionary<int, Bitmap>();
-
         public Dungeon(int landCell) {
-
             LandBlockId = landCell >> 16 << 16;
 
             LoadCells();

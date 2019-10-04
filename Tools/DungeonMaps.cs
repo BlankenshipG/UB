@@ -32,6 +32,7 @@ namespace UtilityBelt.Tools {
         private Hud hud = null;
         private Rectangle hudRect;
         private Bitmap drawBitmap = null;
+        private Bitmap compassBitmap = null;
         private int counter = 0;
         private float scale = 1;
         private int rawScale = 12;
@@ -99,6 +100,13 @@ namespace UtilityBelt.Tools {
             UIDungeonMapsOpacity.Position = Globals.Config.DungeonMaps.Opacity.Value;
             UIDungeonMapsOpacity.Changed += UIDungeonMapsOpacity_Changed;
             Globals.Config.DungeonMaps.Opacity.Changed += Config_DungeonMaps_Opacity_Changed;
+
+            using (Stream manifestResourceStream = typeof(MainView).Assembly.GetManifestResourceStream("UtilityBelt.Resources.icons.compass.png")) {
+                if (manifestResourceStream != null) {
+                    compassBitmap = new Bitmap(manifestResourceStream);
+                    compassBitmap.MakeTransparent(Color.White);
+                }
+            }
 
             Globals.Core.RegionChange3D += Core_RegionChange3D;
             Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
@@ -413,7 +421,21 @@ namespace UtilityBelt.Tools {
                 hud.BeginRender();
 
                 try {
+                    // the whole "map", includes all icons/map tiles but not text
                     hud.DrawImage(drawBitmap, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
+
+                    // compass icon that always points north
+                    if (Globals.Config.DungeonMaps.ShowCompass.Value && compassBitmap != null) {
+                        using (Bitmap rotatedCompass = new Bitmap(compassBitmap.Width, compassBitmap.Height)) {
+                            using (Graphics compassGfx = Graphics.FromImage(rotatedCompass)) {
+                                compassGfx.TranslateTransform(compassBitmap.Width / 2, compassBitmap.Height / 2);
+                                compassGfx.RotateTransform(180 + rotation);
+                                compassGfx.DrawImage(compassBitmap, -compassBitmap.Width / 2, -compassBitmap.Height / 2);
+                                compassGfx.Save();
+                                hud.DrawImage(rotatedCompass, new Rectangle(hud.Region.Width - compassBitmap.Width, 0, compassBitmap.Width, compassBitmap.Height));
+                            }
+                        }
+                    }
 
                     // draw portal labels
                     var zLayer = (int)Math.Round(Globals.Core.Actions.LocationZ / 6) * 6;

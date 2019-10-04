@@ -171,6 +171,7 @@ namespace UtilityBelt {
             public Setting<int> MapWindowHeight;
             public Setting<bool> ShowVisitedTiles;
             public Setting<float> MapZoom;
+            public Setting<bool> ShowCompass;
 
             public const int MIN_ZOOM = 0;
             public const int MAX_ZOOM = 16;
@@ -189,6 +190,7 @@ namespace UtilityBelt {
                     MapWindowHeight = new Setting<int>("Config/DungeonMaps/MapWindowHeight", "Map window height", 280);
                     ShowVisitedTiles = new Setting<bool>("Config/DungeonMaps/ShowVisitedTiles", "Show visited tiles", true);
                     MapZoom = new Setting<float>("Config/DungeonMaps/MapZoom", "Map zoom amount", 8.4F - Map(12, MIN_ZOOM, MAX_ZOOM, 0.4F, 8));
+                    ShowCompass = new Setting<bool>("Config/DungeonMaps/ShowCompass", "Show Compass icon on dungeon maps", true);
                 }
                 catch (Exception e) { Logger.LogException(e); }
             }
@@ -214,6 +216,7 @@ namespace UtilityBelt {
                         if (MapWindowWidth != null) MapWindowWidth.Dispose();
                         if (MapWindowHeight != null) MapWindowHeight.Dispose();
                         if (ShowVisitedTiles != null) ShowVisitedTiles.Dispose();
+                        if (ShowCompass != null) ShowCompass.Dispose();
                     }
                     disposed = true;
                 }
