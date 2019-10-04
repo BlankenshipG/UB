@@ -280,8 +280,6 @@ namespace UtilityBelt.Tools {
                         dragStartX = e.X;
                         dragStartY = e.Y;
 
-                        Util.WriteToChat($"{dragOffsetX} {dragOffsetY}");
-
                         isPanning = true;
                         isFollowingCharacter = false;
                         break;
