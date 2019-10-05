@@ -445,8 +445,8 @@ namespace UtilityBelt.Tools {
                             var y = (((Globals.Core.Actions.LocationY - portal.Y)) * scale);
 
                             if (!isFollowingCharacter) {
-                                x = ((portal.X - dragOffsetX)) * scale;
-                                y = (-(dragOffsetY - portal.Y) + drawBitmap.Height - 5) * scale;
+                                x = (portal.X - dragOffsetX) * scale;
+                                y = (-dragOffsetY - portal.Y) * scale;
                             }
 
                             var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180); 

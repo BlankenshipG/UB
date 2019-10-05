@@ -186,7 +186,14 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     }
                     // current floor
                     else if (Math.Abs(Globals.Core.Actions.LocationZ - cell.Z) < 3) {
-                        //nothing
+                        float b = 1.0F;
+                        matrix = new ColorMatrix(new float[][]{
+                            new float[] {b, 0, 0, 0, 0},
+                            new float[] {0, b, 0, 0, 0},
+                            new float[] {0, 0, b, 0, 0},
+                            new float[] {0, 0, 0, 1, 0},
+                            new float[] {0, 0, 0, 0, 1},
+                        });
                     }
                     // floors below
                     else {
@@ -227,14 +234,12 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     drawGfx.Restore(gs1);
                 }
                 var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
-
-
                 portalBrush.Color = Color.FromArgb((int)opacity, 153, 0, 204);
 
                 // draw portal markers
                 if (zPortals.ContainsKey(zLayer)) {
                     foreach (var portal in zPortals[zLayer]) {
-                        drawGfx.FillEllipse(portalBrush, -(float)(portal.X + 1.5), (float)(portal.Y - 1.5), 2F, 2F);
+                        drawGfx.FillEllipse(portalBrush, -(float)(portal.X + 1), (float)(portal.Y - 1), 2F, 2F);
                     }
                 }
 
