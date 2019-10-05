@@ -18,7 +18,6 @@ namespace UtilityBelt
         private AutoSalvage autoSalvage;
         private EmuConfig emuConfig;
         private QuestTracker questTracker;
-        private VisualVTankRoutes visualVTankRoutes;
         private Jumper jumper;
         private Misc misc;
         private Counter counter;
@@ -66,6 +65,7 @@ namespace UtilityBelt
                 Globals.AutoVendor = new AutoVendor();
                 Globals.Assessor = new Assessor();
                 Globals.DungeonMaps = new DungeonMaps();
+                Globals.VisualVTankRoutes = new VisualVTankRoutes();
 
                 autoSalvage = new AutoSalvage();
                 emuConfig = new EmuConfig();
@@ -74,7 +74,6 @@ namespace UtilityBelt
                 jumper = new Jumper();
                 counter = new Counter();
                 itemGiver = new ItemGiver();
-                visualVTankRoutes = new VisualVTankRoutes();
                 vTankFellowHeals = new VTankFellowHeals();
                 chatNameClickHandler = new ChatNameClickHandler();
 
@@ -95,7 +94,7 @@ namespace UtilityBelt
                 if (Globals.DungeonMaps != null) Globals.DungeonMaps.Think();
                 if (jumper != null) jumper.Think();
                 if (counter != null) counter.Think();
-                if (visualVTankRoutes != null) visualVTankRoutes.Think();
+                if (Globals.VisualVTankRoutes != null) Globals.VisualVTankRoutes.Think();
 
                 if (Globals.InventoryManager != null) Globals.InventoryManager.Think();
             }
@@ -116,7 +115,7 @@ namespace UtilityBelt
                 if (jumper != null) jumper.Dispose();
                 if (counter != null) counter.Dispose();
                 if (itemGiver != null) itemGiver.Dispose();
-                if (visualVTankRoutes != null) visualVTankRoutes.Dispose();
+                if (Globals.VisualVTankRoutes != null) Globals.VisualVTankRoutes.Dispose();
                 if (vTankFellowHeals != null) vTankFellowHeals.Dispose();
                 if (chatNameClickHandler != null) chatNameClickHandler.Dispose();
                 if (Globals.AutoVendor != null) Globals.AutoVendor.Dispose();

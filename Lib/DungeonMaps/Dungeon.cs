@@ -13,6 +13,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
         private const int PLAYER_SIZE = 4;
         private SolidBrush PLAYER_BRUSH = new SolidBrush(Color.Red);
         private SolidBrush portalBrush = new SolidBrush(Color.Purple);
+        private Pen navPen = new Pen(new SolidBrush(Color.Magenta), 1);
 
         public const int CELL_SIZE = 10;
         public Color TRANSPARENT_COLOR = Color.White;
@@ -31,6 +32,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
         public int dungeonWidth = 0;
         public int dungeonHeight = 0;
         public List<uint> visitedTiles = new List<uint>();
+        private List<string> drawNavLines = new List<string>();
 
         public Dungeon(int landCell) {
             LandBlockId = landCell >> 16 << 16;
@@ -129,7 +131,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
             int offsetX = (int)(drawBitmap.Width / 2);
             int offsetY = (int)(drawBitmap.Height / 2);
             
-            drawGfx.SmoothingMode = SmoothingMode.HighSpeed;
+            drawGfx.SmoothingMode = SmoothingMode.None;
             drawGfx.InterpolationMode = InterpolationMode.Low;
             drawGfx.CompositingQuality = CompositingQuality.HighSpeed;
             drawGfx.Clear(Color.Transparent);
@@ -150,8 +152,10 @@ namespace UtilityBelt.Lib.DungeonMaps {
                             new float[] {0, 0, 0, 0, 1}
                         });
 
+            drawNavLines.Clear();
+
             foreach (var zLayer in zLayers.Keys) {
-                // floors far above your char are not drawn
+                // floors more than one level above your char are not drawn
                 if (Globals.Core.Actions.LocationZ - zLayer < -10) {
                     continue;
                 }
@@ -243,11 +247,14 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     }
                 }
 
-                // draw player marker
-                var playerXOffset = -(float)Globals.Core.Actions.LocationX;
-                var playerYOffset = (float)Globals.Core.Actions.LocationY;
-                drawGfx.FillEllipse(PLAYER_BRUSH, playerXOffset - 1, playerYOffset - 1, 2f, 2f);
+                // nav lines
+                DrawNavLines(drawGfx, zLayer);
             }
+
+            // draw player marker
+            var playerXOffset = -(float)Globals.Core.Actions.LocationX;
+            var playerYOffset = (float)Globals.Core.Actions.LocationY;
+            drawGfx.FillEllipse(PLAYER_BRUSH, playerXOffset - 1, playerYOffset - 1, 2f, 2f);
 
             drawGfx.TranslateTransform(-mapDrawOffsetX, -mapDrawOffsetY);
             drawGfx.ScaleTransform(1 / scale, 1 / scale);
@@ -257,6 +264,53 @@ namespace UtilityBelt.Lib.DungeonMaps {
             drawGfx.Restore(gs);
             
             return drawBitmap;
+        }
+
+        private void DrawNavLines(Graphics drawGfx, int zLayer) {
+            var route = Globals.VisualVTankRoutes.currentRoute;
+            int opacity = 155;
+            if (route == null) return;
+
+            foreach (var point in route.points) {
+                var prev = point.GetPreviousPoint();
+                if (prev == null) continue;
+
+                // we use this to make sure we only draw a line once
+                var lineKey = $"{prev.NS},{prev.EW},{prev.Z},{point.NS},{point.EW},{point.Z}";
+                if (drawNavLines.Contains(lineKey)) continue;
+
+                if (point.Type == VTNav.eWaypointType.Point) {
+                    var landblock = Geometry.GetLandblockFromCoordinates((float)point.EW, (float)point.NS);
+                    var pointOffset = Geometry.LandblockOffsetFromCoordinates((float)point.EW, (float)point.NS);
+                    var prevOffset = Geometry.LandblockOffsetFromCoordinates((float)prev.EW, (float)prev.NS);
+
+                    // we pump these up a bit so they get drawn preferentially on a higher layer
+                    var prevZ = (prev.Z * 240) + 3f;
+                    var pointZ = (point.Z * 240) + 3f;
+                    
+                    bool prevIsOnActiveLayer = Math.Abs((prevZ - zLayer)) < 6;
+                    bool pointIsOnActiveLayer = Math.Abs(pointZ - zLayer) < 6;
+
+                    // since we only map routes in dungeons, skip any points that dont fall in the same landblock
+                    // all dungeons are in a single landblock, right?
+                    if (landblock >> 16 != Globals.Core.Actions.Landcell >> 16) continue;
+                    
+                    // skip if neither of the points fall on this layer
+                    if (!prevIsOnActiveLayer && !pointIsOnActiveLayer) continue;
+
+                    // if prevZ is lower than pointZ, and pointZ is *not* the current level,
+                    // wait to draw this line on the next layer,
+                    // otherwise the cell tile bitmap will overlay it
+                    if (prevZ < pointZ && !pointIsOnActiveLayer) continue;
+                    if (prevZ > pointZ && !prevIsOnActiveLayer) continue;
+
+                    navPen.Color = Color.FromArgb((int)opacity, Color.Magenta);
+
+                    drawGfx.DrawLine(navPen, -prevOffset.X, prevOffset.Y, -pointOffset.X, pointOffset.Y);
+
+                    drawNavLines.Add(lineKey);
+                }
+            }
         }
 
         public List<DungeonCell> GetCurrentCells() {

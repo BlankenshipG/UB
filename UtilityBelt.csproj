@@ -101,6 +101,7 @@
     <Compile Include="Lib\Config.cs" />
     <Compile Include="Lib\Constants\CharOptions2.cs" />
     <Compile Include="Lib\Constants\CharOptions.cs" />
+    <Compile Include="Lib\Geometry.cs" />
     <Compile Include="Lib\Globals.cs" />
     <Compile Include="Lib\DungeonMaps\DungeonCell.cs" />
     <Compile Include="Lib\DungeonMaps\Dungeon.cs" />
