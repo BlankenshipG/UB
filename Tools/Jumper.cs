@@ -25,9 +25,11 @@ namespace UtilityBelt.Tools {
         private DateTime navSettingTimer = DateTime.MinValue;
         private TimeSpan enableNavTimer;
         private bool waitingForJump = false;
+        private int jumpTries = 0;
 
         public Jumper() {
             Globals.Core.CommandLineText += Current_CommandLineText;
+            Globals.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
         }
 
         public void Think() {
@@ -47,28 +49,57 @@ namespace UtilityBelt.Tools {
             if (needToJump && !isTurning) {
                 needToJump = false;
                 enableNavTimer = TimeSpan.FromMilliseconds(msToHoldDown + 1000);
-                Util.WriteToChat("Jumper enableNavTimer: "+enableNavTimer);
+                //Util.WriteToChat("Jumper enableNavTimer: "+enableNavTimer);
 
-                VTankControl.Nav_Block(15000, true);
+                VTankControl.Nav_Block(15000, false);
                 PostMessageTools.SendSpace(msToHoldDown, addShift, addW, addZ, addX, addC);
                 waitingForJump = true;
                 
                 navSettingTimer = DateTime.UtcNow;
-                //clear settings
-                addShift = addW = addZ = addX = addC = false;
             }
             //Set vtank nav setting back to original state after jump/turn complete
-            if (waitingForJump && DateTime.UtcNow - navSettingTimer >= enableNavTimer) {
-                navSettingTimer = DateTime.UtcNow;
-                VTankControl.Nav_UnBlock();
-                waitingForJump = false;
+            if (waitingForJump && DateTime.UtcNow - navSettingTimer >= enableNavTimer)
+            {
+                if (jumpTries < 3) {
+                    navSettingTimer = DateTime.UtcNow;
+                    Util.WriteToChat("Timeout waiting for jump, trying again...");
+                    VTankControl.Nav_Block(15000, false);
+                    jumpTries++;
+                    PostMessageTools.SendSpace(msToHoldDown, addShift, addW, addZ, addX, addC);
+                } else {
+                    Util.WriteToChat("You have failed to jump too many times.");
+                    VTankControl.Nav_UnBlock();
+                    waitingForJump = false;
+                    //clear settings
+                    addShift = addW = addZ = addX = addC = false;
+                    jumpTries = 0;
+                }
             }
         }
 
+        private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
+            try {
+                if (waitingForJump && e.Message.Type == 0xF74E && (int)e.Message["object"] == CoreManager.Current.CharacterFilter.Id) {
+                    // Util.WriteToChat(string.Format("You Jumped. height: {0}", e.Message["height"]));
+                    VTankControl.Nav_UnBlock();
+                    waitingForJump = false;
+                    //clear settings
+                    addShift = addW = addZ = addX = addC = false;
+                    jumpTries = 0;
+
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
         private static readonly Regex faceRegex = new Regex(@"/ub face (?<faceDirection>\d+)");
         private static readonly Regex jumpRegex = new Regex(@"/ub (?<faceDirection>\d+)? ?(?<shift>s)?jump(?<jumpDirection>[wzxc])?( )?(?<msToHoldDown>\d+)?");
         void Current_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
+                if (needToJump || needToTurn || waitingForJump) {
+                    Util.WriteToChat("Error: You are already jumping. try again later.");
+                    e.Eat = true;
+                    return;
+                }
                 // handle /ub face command
                 Match faceMatch = faceRegex.Match(e.Text);
                 if (faceMatch.Success) {
@@ -156,6 +187,7 @@ namespace UtilityBelt.Tools {
                 }
             } catch (Exception ex) { Logger.LogException(ex); }
         }
+
         private void jumper_usage()
         {
             Util.WriteToChat("Usage: /ub [direction] [s]jump[wzxc] [holdtime]");
@@ -169,6 +201,7 @@ namespace UtilityBelt.Tools {
             if (!disposed) {
                 if (disposing) {
                     Globals.Core.CommandLineText -= Current_CommandLineText;
+                    Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                 }
                 disposed = true;
             }

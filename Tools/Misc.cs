@@ -218,7 +218,6 @@ namespace UtilityBelt.Tools {
                 // VTankControl.Nav_UnBlock(); Let it bleed over into AutoVendor; odds are there's a reason this vendor was opened, and letting vtank run off prolly isn't it.
             }
         }
-
         public void Dispose() {
             Dispose(true);
             GC.SuppressFinalize(this);
