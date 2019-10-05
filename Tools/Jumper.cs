@@ -95,11 +95,6 @@ namespace UtilityBelt.Tools {
         private static readonly Regex jumpRegex = new Regex(@"/ub (?<faceDirection>\d+)? ?(?<shift>s)?jump(?<jumpDirection>[wzxc])?( )?(?<msToHoldDown>\d+)?");
         void Current_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
-                if (needToJump || needToTurn || waitingForJump) {
-                    Util.WriteToChat("Error: You are already jumping. try again later.");
-                    e.Eat = true;
-                    return;
-                }
                 // handle /ub face command
                 Match faceMatch = faceRegex.Match(e.Text);
                 if (faceMatch.Success) {
@@ -118,6 +113,10 @@ namespace UtilityBelt.Tools {
                 Match jumpMatch = jumpRegex.Match(e.Text);
                 if (jumpMatch.Success) {
                     e.Eat = true;
+                    if (needToJump || needToTurn || waitingForJump) {
+                        Util.WriteToChat("Error: You are already jumping. try again later.");
+                        return;
+                    }
                     needToJump = true;
                     string jumpDirection = "";
 
