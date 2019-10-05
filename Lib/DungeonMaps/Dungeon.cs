@@ -37,6 +37,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
         public Dungeon(int landCell) {
             LandBlockId = landCell >> 16 << 16;
 
+            Util.WriteToChat(LandBlockId.ToString("X8"));
+
             LoadCells();
 
             dungeonWidth = (int)(Math.Abs(maxX) + Math.Abs(minX) + CELL_SIZE);
@@ -281,8 +283,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
                 if (point.Type == VTNav.eWaypointType.Point) {
                     var landblock = Geometry.GetLandblockFromCoordinates((float)point.EW, (float)point.NS);
-                    var pointOffset = Geometry.LandblockOffsetFromCoordinates((float)point.EW, (float)point.NS);
-                    var prevOffset = Geometry.LandblockOffsetFromCoordinates((float)prev.EW, (float)prev.NS);
+                    var pointOffset = Geometry.LandblockOffsetFromCoordinates(LandBlockId, (float)point.EW, (float)point.NS);
+                    var prevOffset = Geometry.LandblockOffsetFromCoordinates(LandBlockId, (float)prev.EW, (float)prev.NS);
 
                     // we pump these up a bit so they get drawn preferentially on a higher layer
                     var prevZ = (prev.Z * 240) + 3f;
@@ -293,7 +295,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
                     // since we only map routes in dungeons, skip any points that dont fall in the same landblock
                     // all dungeons are in a single landblock, right?
-                    if (landblock >> 16 != Globals.Core.Actions.Landcell >> 16) continue;
+                    //if (landblock >> 16 != Globals.Core.Actions.Landcell >> 16) continue;
                     
                     // skip if neither of the points fall on this layer
                     if (!prevIsOnActiveLayer && !pointIsOnActiveLayer) continue;

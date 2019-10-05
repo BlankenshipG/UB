@@ -24,6 +24,28 @@ namespace UtilityBelt.Lib {
             );
         }
 
+        public static PointF LandblockOffsetFromCoordinates(int originLandblock, float ew, float ns) {
+            var landblock = GetLandblockFromCoordinates(ew, ns);
+            return new PointF(
+                    EWToLandblock(landblock, ew) + LandblockXDifference(originLandblock, landblock),
+                    NSToLandblock(landblock, ns) + LandblockYDifference(originLandblock, landblock)
+            );
+        }
+
+        private static int LandblockXDifference(int originLandblock, int landblock) {
+            var olbx = originLandblock >> 24;
+            var lbx = landblock >> 24;
+
+            return (lbx - olbx) * 192;
+        }
+
+        private static int LandblockYDifference(int originLandblock, int landblock) {
+            var olby = originLandblock << 8 >> 24;
+            var lby = landblock << 8 >> 24;
+
+            return (lby - olby) * 192;
+        }
+
         public static float NSToLandblock(int landcell, float ns) {
             uint l = (uint)((landcell & 0x00FF0000) / 0x2000);
             var yOffset = ((ns * 10) - l + 1019.5) * 24;
