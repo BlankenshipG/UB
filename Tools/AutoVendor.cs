@@ -21,6 +21,7 @@ namespace UtilityBelt.Tools {
 
         private bool disposed;
         private bool waitingForVendor = true;
+        private int lastVendorOpened = 0;
         private bool needsVendoring = false;
         private object lootProfile;
         private bool needsToBuy = false;
@@ -155,9 +156,10 @@ namespace UtilityBelt.Tools {
             try {
                 VendorCache.AddVendor(e.Vendor);
 
-                if (Globals.Config.AutoVendor.ShowMerchantInfo.Value == true) {
-                    Util.WriteToChat(string.Format("{0}: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
-                        Globals.Core.WorldFilter[e.Vendor.MerchantId].Name, e.Vendor.BuyRate * 100, e.Vendor.SellRate * 100, e.Vendor.MaxValue));
+                if (Globals.Config.AutoVendor.ShowMerchantInfo.Value && e.Vendor.MerchantId != lastVendorOpened) {
+                    Util.WriteToChat(string.Format("{0}[0x{4:X8}]: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
+                        Globals.Core.WorldFilter[e.Vendor.MerchantId].Name, e.Vendor.BuyRate * 100, e.Vendor.SellRate * 100, e.Vendor.MaxValue, e.Vendor.MerchantId));
+                    lastVendorOpened = e.Vendor.MerchantId;
                 }
 
                 if (Globals.Config.AutoVendor.Enabled.Value == false)
