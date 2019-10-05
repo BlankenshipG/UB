@@ -423,62 +423,9 @@ namespace UtilityBelt.Tools {
                     // the whole "map", includes all icons/map tiles but not text
                     hud.DrawImage(drawBitmap, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
 
-                    // compass icon that always points north
-                    if (Globals.Config.DungeonMaps.ShowCompass.Value && compassBitmap != null) {
-                        using (Bitmap rotatedCompass = new Bitmap(compassBitmap.Width, compassBitmap.Height)) {
-                            using (Graphics compassGfx = Graphics.FromImage(rotatedCompass)) {
-                                compassGfx.TranslateTransform(compassBitmap.Width / 2, compassBitmap.Height / 2);
-                                compassGfx.RotateTransform(180 + rotation);
-                                compassGfx.DrawImage(compassBitmap, -compassBitmap.Width / 2, -compassBitmap.Height / 2);
-                                compassGfx.Save();
-                                hud.DrawImage(rotatedCompass, new Rectangle(hud.Region.Width - compassBitmap.Width, 0, compassBitmap.Width, compassBitmap.Height));
-                            }
-                        }
-                    }
-
-                    // draw portal labels
-                    var zLayer = (int)Math.Round(Globals.Core.Actions.LocationZ / 6) * 6;
-                    if (currentBlock.zPortals.ContainsKey(zLayer)) {
-                        hud.BeginText("mono", 12, Decal.Adapter.Wrappers.FontWeight.Normal, false);
-                        foreach (var portal in currentBlock.zPortals[zLayer]) {
-                            var x = ((portal.X - Globals.Core.Actions.LocationX)) * scale;
-                            var y = (((Globals.Core.Actions.LocationY - portal.Y)) * scale);
-
-                            if (!isFollowingCharacter) {
-                                x = (portal.X - dragOffsetX) * scale;
-                                y = (-dragOffsetY - portal.Y) * scale;
-                            }
-
-                            var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180); 
-                            var rect = new Rectangle(rpoint.X + (hud.Region.Width/2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
-
-                            hud.WriteText(portal.Name, Color.White, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
-                        }
-                        hud.EndText();
-                    }
-
-                    // debug cell / environment debug text
-                    if (Globals.Config.DungeonMaps.Debug.Value) {
-                        hud.BeginText("mono", 14, Decal.Adapter.Wrappers.FontWeight.Heavy, false);
-                        var cells = currentBlock.GetCurrentCells();
-                        var offset = 0;
-
-                        foreach (var cell in cells) {
-                            var message = string.Format("cell: {0}, env: {1}, r: {2}, pos: {3},{4},{5}",
-                                cell.CellId.ToString("X8"),
-                                cell.EnvironmentId,
-                                cell.R.ToString(),
-                                cell.X,
-                                cell.Y,
-                                cell.Z);
-                            var color = Math.Abs(cell.Z - Globals.Core.Actions.LocationZ) < 2 ? Color.LightGreen : Color.White;
-                            var rect = new Rectangle(0, offset, hud.Region.Width, offset + 15);
-
-                            hud.WriteText(message, color, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
-                            offset += 15;
-                        }
-                        hud.EndText();
-                    }
+                    DrawCompass(hud);
+                    DrawPortalLabels(hud);
+                    DrawMapDebug(hud);
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
                 finally {
@@ -488,6 +435,70 @@ namespace UtilityBelt.Tools {
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void DrawCompass(Hud hud) {
+            // compass icon that always points north
+            if (Globals.Config.DungeonMaps.ShowCompass.Value && compassBitmap != null) {
+                using (Bitmap rotatedCompass = new Bitmap(compassBitmap.Width, compassBitmap.Height)) {
+                    using (Graphics compassGfx = Graphics.FromImage(rotatedCompass)) {
+                        compassGfx.TranslateTransform(compassBitmap.Width / 2, compassBitmap.Height / 2);
+                        compassGfx.RotateTransform(180 + rotation);
+                        compassGfx.DrawImage(compassBitmap, -compassBitmap.Width / 2, -compassBitmap.Height / 2);
+                        compassGfx.Save();
+                        hud.DrawImage(rotatedCompass, new Rectangle(hud.Region.Width - compassBitmap.Width, 0, compassBitmap.Width, compassBitmap.Height));
+                    }
+                }
+            }
+        }
+
+        private void DrawPortalLabels(Hud hud) {
+            // draw portal labels, the portal icons are drawn on the map itself
+            // we only draw portal labels if the portal is on the same zLevel as us
+            var zLayer = (int)Math.Round(Globals.Core.Actions.LocationZ / 6) * 6;
+            if (currentBlock.zPortals.ContainsKey(zLayer)) {
+                hud.BeginText("mono", 12, Decal.Adapter.Wrappers.FontWeight.Normal, false);
+                foreach (var portal in currentBlock.zPortals[zLayer]) {
+                    var x = ((portal.X - Globals.Core.Actions.LocationX)) * scale;
+                    var y = (((Globals.Core.Actions.LocationY - portal.Y)) * scale);
+
+                    if (!isFollowingCharacter) {
+                        x = (portal.X - dragOffsetX) * scale;
+                        y = (-dragOffsetY - portal.Y) * scale;
+                    }
+
+                    var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
+                    var rect = new Rectangle(rpoint.X + (hud.Region.Width / 2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
+
+                    hud.WriteText(portal.Name, Color.White, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                }
+                hud.EndText();
+            }
+        }
+
+        private void DrawMapDebug(Hud hud) {
+            // debug cell / environment debug text
+            if (Globals.Config.DungeonMaps.Debug.Value) {
+                hud.BeginText("mono", 14, Decal.Adapter.Wrappers.FontWeight.Heavy, false);
+                var cells = currentBlock.GetCurrentCells();
+                var offset = 0;
+
+                foreach (var cell in cells) {
+                    var message = string.Format("cell: {0}, env: {1}, r: {2}, pos: {3},{4},{5}",
+                        cell.CellId.ToString("X8"),
+                        cell.EnvironmentId,
+                        cell.R.ToString(),
+                        cell.X,
+                        cell.Y,
+                        cell.Z);
+                    var color = Math.Abs(cell.Z - Globals.Core.Actions.LocationZ) < 2 ? Color.LightGreen : Color.White;
+                    var rect = new Rectangle(0, offset, hud.Region.Width, offset + 15);
+
+                    hud.WriteText(message, color, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                    offset += 15;
+                }
+                hud.EndText();
+            }
         }
 
         public void Think() {
