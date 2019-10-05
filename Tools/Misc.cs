@@ -141,7 +141,7 @@ namespace UtilityBelt.Tools {
             }
         }
         private void openVendor() {
-            VTankControl.Nav_Block(3500, false);
+            VTankControl.Nav_Block(6500, false);
             vendorOpening++;
             vendorTimestamp = DateTime.UtcNow;
             Util.WriteToChat("Attempting to open vendor " + vendor.Name);
@@ -190,9 +190,9 @@ namespace UtilityBelt.Tools {
             try {
                 if (DateTime.UtcNow - lastThought >= THINK_INTERVAL) {
                     lastThought = DateTime.UtcNow;
-                    if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromSeconds(3))
+                    if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromSeconds(6))
                     {
-                        Util.WriteToChat("Vendor Open took over 3 seconds!");
+                        Util.WriteToChat("Vendor Open took over 6 seconds!");
                         if (vendorOpening < 4) {
                             openVendor();
                         } else {
