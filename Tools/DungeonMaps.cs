@@ -396,20 +396,6 @@ namespace UtilityBelt.Tools {
 
         public void Draw() {
             try {
-                if (!Globals.Config.DungeonMaps.Enabled.Value) return;
-
-                if (Globals.Config.DungeonMaps.DrawWhenClosed.Value == false && Globals.MapView.view.Visible == false) {
-                    hud.Clear();
-                    return;
-                }
-
-                currentBlock = DungeonCache.Get(Globals.Core.Actions.Landcell);
-
-                if (currentBlock == null || (currentBlock != null && !currentBlock.IsDungeon())) {
-                    hud.Clear();
-                    return;
-                }
-
                 if (hud == null) {
                     CreateHud();
                 }
@@ -505,6 +491,13 @@ namespace UtilityBelt.Tools {
             try {
                 if (DateTime.UtcNow - lastDrawTime > TimeSpan.FromMilliseconds(DRAW_INTERVAL)) {
                     lastDrawTime = DateTime.UtcNow;
+
+                    if (!Globals.Config.DungeonMaps.Enabled.Value) return;
+
+                    if (Globals.Config.DungeonMaps.DrawWhenClosed.Value == false && Globals.MapView.view.Visible == false) {
+                        hud.Clear();
+                        return;
+                    }
 
                     if ((uint)(Globals.Core.Actions.Landcell << 16 >> 16) < 0x0100) {
                         ClearHud();
