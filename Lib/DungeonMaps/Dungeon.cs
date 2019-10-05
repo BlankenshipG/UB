@@ -136,6 +136,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
             drawGfx.SmoothingMode = SmoothingMode.None;
             drawGfx.InterpolationMode = InterpolationMode.Low;
             drawGfx.CompositingQuality = CompositingQuality.HighSpeed;
+            drawGfx.CompositingMode = CompositingMode.SourceCopy;
             drawGfx.Clear(Color.Transparent);
             GraphicsState gs = drawGfx.Save();
 

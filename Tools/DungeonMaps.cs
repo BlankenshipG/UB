@@ -21,7 +21,7 @@ using VirindiViewService.Controls;
 namespace UtilityBelt.Tools {
     public class DungeonMaps : IDisposable {
         private const int THINK_INTERVAL = 100;
-        private int DRAW_INTERVAL = 30;
+        private int DRAW_INTERVAL = 45;
         private SolidBrush TEXT_BRUSH = new SolidBrush(Color.White);
         private SolidBrush TEXT_BRUSH_GREEN = new SolidBrush(Color.LightGreen);
         private const float QUALITY = 1F;
@@ -47,6 +47,9 @@ namespace UtilityBelt.Tools {
         private int dragStartY = 0;
         private int rotation = 0;
         private Dungeon currentBlock = null;
+        private Vector3Object lastPosition = new Vector3Object(0, 0, 0);
+        private double lastHeading = 0;
+        private bool needsDraw = true;
 
         System.Windows.Forms.Timer zoomSaveTimer;
 
@@ -202,6 +205,7 @@ namespace UtilityBelt.Tools {
         private void UIDungeonMapsOpacity_Changed(int min, int max, int pos) {
             if (pos != Globals.Config.DungeonMaps.Opacity.Value) {
                 Globals.Config.DungeonMaps.Opacity.Value = pos;
+                needsDraw = true;
             }
         }
 
@@ -209,6 +213,7 @@ namespace UtilityBelt.Tools {
             try {
                 RemoveHud();
                 CreateHud();
+                needsDraw = true;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -219,6 +224,7 @@ namespace UtilityBelt.Tools {
 
                 RemoveHud();
                 CreateHud();
+                needsDraw = true;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -235,6 +241,7 @@ namespace UtilityBelt.Tools {
 
                             if (zoomSaveTimer.Enabled) zoomSaveTimer.Stop();
                             zoomSaveTimer.Start();
+                            needsDraw = true;
                         }
                         break;
 
@@ -251,10 +258,12 @@ namespace UtilityBelt.Tools {
 
                         isPanning = true;
                         isFollowingCharacter = false;
+                        needsDraw = true;
                         break;
 
                     case ControlMouseEventArgs.MouseEventType.MouseUp:
                         isPanning = false;
+                        needsDraw = true;
                         break;
 
                     case ControlMouseEventArgs.MouseEventType.MouseMove:
@@ -265,6 +274,7 @@ namespace UtilityBelt.Tools {
 
                             dragOffsetX = np.X;
                             dragOffsetY = np.Y;
+                            needsDraw = true;
                         }
                         break;
                 }
@@ -492,25 +502,36 @@ namespace UtilityBelt.Tools {
         }
         #endregion
 
+        public bool NeedsDraw() {
+            var _needsDraw = needsDraw;
+            needsDraw = false;
+
+            if (!Globals.Config.DungeonMaps.Enabled.Value) return false;
+
+            if (Globals.Config.DungeonMaps.DrawWhenClosed.Value == false && Globals.MapView.view.Visible == false) {
+                hud.Clear();
+                return false;
+            }
+            
+            if (lastHeading != Globals.Core.Actions.Heading) {
+                lastHeading = Globals.Core.Actions.Heading;
+                _needsDraw = true;
+            }
+
+            if ((Globals.Core.Actions.LocationX != lastPosition.X || Globals.Core.Actions.LocationY != lastPosition.Y || Globals.Core.Actions.LocationZ != lastPosition.Z)) {
+                lastPosition = new Vector3Object(Globals.Core.Actions.LocationX, Globals.Core.Actions.LocationY, Globals.Core.Actions.LocationZ);
+                _needsDraw = true;
+            }
+
+            return _needsDraw;
+        }
+
         public void Think() {
             try {
                 if (DateTime.UtcNow - lastDrawTime > TimeSpan.FromMilliseconds(DRAW_INTERVAL)) {
                     lastDrawTime = DateTime.UtcNow;
 
-                    if (!Globals.Config.DungeonMaps.Enabled.Value) return;
-
-                    if (Globals.Config.DungeonMaps.DrawWhenClosed.Value == false && Globals.MapView.view.Visible == false) {
-                        hud.Clear();
-                        return;
-                    }
-
-                    if ((uint)(Globals.Core.Actions.Landcell << 16 >> 16) < 0x0100) {
-                        ClearHud();
-                        ClearVisitedTiles();
-                        currentLandBlock = Globals.Core.Actions.Landcell >> 16 << 16;
-                        currentBlock = null;
-                        return;
-                    }
+                    if (!NeedsDraw()) return;
 
                     if (currentLandBlock != Globals.Core.Actions.Landcell >> 16 << 16) {
                         ClearHud();
@@ -524,7 +545,6 @@ namespace UtilityBelt.Tools {
                     if (!currentBlock.visitedTiles.Contains((uint)(Globals.Core.Actions.Landcell << 16 >> 16))) {
                         currentBlock.visitedTiles.Add((uint)(Globals.Core.Actions.Landcell << 16 >> 16));
                     }
-
 
                     var watch = System.Diagnostics.Stopwatch.StartNew();
 
