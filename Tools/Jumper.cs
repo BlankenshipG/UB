@@ -113,7 +113,7 @@ namespace UtilityBelt.Tools {
                 Match jumpMatch = jumpRegex.Match(e.Text);
                 if (jumpMatch.Success) {
                     e.Eat = true;
-                    if (needToJump || needToTurn || waitingForJump) {
+                    if (needToJump || waitingForJump) {
                         Util.WriteToChat("Error: You are already jumping. try again later.");
                         return;
                     }
@@ -178,6 +178,7 @@ namespace UtilityBelt.Tools {
                     if (needToTurn) {
                         turningSeconds = DateTime.UtcNow;
                         isTurning = true;
+                        needToTurn = false;
                         CoreManager.Current.Actions.FaceHeading(targetDirection, true);
                     } else {
                         isTurning = false;
