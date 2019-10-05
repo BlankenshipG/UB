@@ -7,8 +7,7 @@ using uTank2;
 using static uTank2.PluginCore;
 
 namespace UtilityBelt.Tools {
-    class VTankControl
-    {
+    class VTankControl {
         private static bool navBlockDebug = false;
         private static bool itemBlockDebug = false;
         // private static bool settingDebug = true;

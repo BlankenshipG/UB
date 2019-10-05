@@ -428,11 +428,7 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                if (Globals.Config.AutoVendor.Debug.Value) {
-                    Util.WriteToChat("AutoVendor:DoVendoring");
-                }
-
-                if (Globals.Config.AutoVendor.Debug.Value) {
+                if (Globals.Config.AutoVendor.Debug.Value == true) {
                     Util.WriteToChat(string.Format("AutoVendor Wants Buy: {0}", buyItems.Count > 0 ? buyItems[0].Item.Name : "null"));
                     Util.WriteToChat(string.Format("AutoVendor Wants Sell: {0} ({1})", sellItems.Count > 0 ? Util.GetObjectName(sellItems[0].Id) : "null", (sellItems.Count > 0 ? sellItems[0].Values(LongValueKey.StackCount).ToString() : "0")));
                 }
