@@ -383,8 +383,6 @@ namespace UtilityBelt.Tools {
         }
 
         public void UpdateHud() {
-            if (!Globals.Config.DungeonMaps.Enabled.Value) return;
-
             Draw();
         }
 
