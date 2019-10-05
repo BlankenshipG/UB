@@ -228,6 +228,7 @@ namespace UtilityBelt.Tools {
             if (!disposed) {
                 if (disposing) {
                     Globals.Core.CommandLineText -= Current_CommandLineText;
+                    Globals.Core.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                 }
                 disposed = true;
             }
