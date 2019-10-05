@@ -64,6 +64,7 @@ namespace UtilityBelt.Tools {
         public DungeonMaps() {
             scale = Globals.Config.DungeonMaps.MapZoom.Value;
 
+            #region UI Setup
             UIFollowCharacter = (HudButton)Globals.MapView.view["FollowCharacter"];
             UILevelUp = (HudButton)Globals.MapView.view["LevelUp"];
             UILevelDown = (HudButton)Globals.MapView.view["LevelDown"];
@@ -99,6 +100,7 @@ namespace UtilityBelt.Tools {
             UIDungeonMapsOpacity.Position = Globals.Config.DungeonMaps.Opacity.Value;
             UIDungeonMapsOpacity.Changed += UIDungeonMapsOpacity_Changed;
             Globals.Config.DungeonMaps.Opacity.Changed += Config_DungeonMaps_Opacity_Changed;
+            #endregion
 
             using (Stream manifestResourceStream = typeof(MainView).Assembly.GetManifestResourceStream("UtilityBelt.Resources.icons.compass.png")) {
                 if (manifestResourceStream != null) {
@@ -131,29 +133,10 @@ namespace UtilityBelt.Tools {
             };
         }
 
+        #region UI Event Handlers
         private void UIFollowCharacter_Hit(object sender, EventArgs e) {
             try {
                 isFollowingCharacter = true;
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private void Toggle() {
-            try {
-                var enabled = Globals.Config.DungeonMaps.Enabled.Value;
-                Globals.MapView.view.ShowInBar = enabled;
-
-                if (!enabled) {
-                    if (Globals.MapView.view.Visible) {
-                        Globals.MapView.view.Visible = false;
-                    }
-                    if (hud != null) {
-                        ClearHud();
-                    }
-                }
-                else {
-                    CreateHud();
-                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -222,33 +205,18 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void Config_DungeonMaps_Opacity_Changed(Setting<int> obj) {
-            //UIDungeonMapsOpacity.Position = (Globals.Config.DungeonMaps.Opacity.Value / 100) - 300;
-        }
-
-        private void UIDungeonMapsClearTileCache_Hit(object sender, EventArgs e) {
+        private void View_Resize(object sender, EventArgs e) {
             try {
-                ClearCache();
+                RemoveHud();
+                CreateHud();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void ClearCache() {
-            DungeonCache.Clear();
-            TileCache.Clear();
-            Dungeon.portalIds.Clear();
-            ClearHud();
-            CreateHud();
-        }
-
-        private void ClearVisitedTiles() {
-            if (currentBlock != null) {
-                currentBlock.visitedTiles.Clear();
-            }
-        }
-
-        private void View_Resize(object sender, EventArgs e) {
+        private void View_Moved(object sender, EventArgs e) {
             try {
+                if (!Globals.Config.DungeonMaps.Enabled.Value) return;
+
                 RemoveHud();
                 CreateHud();
             }
@@ -303,21 +271,56 @@ namespace UtilityBelt.Tools {
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+        #endregion
 
-        private void Core_RegionChange3D(object sender, RegionChange3DEventArgs e) {
+        private void Config_DungeonMaps_Opacity_Changed(Setting<int> obj) {
+            //UIDungeonMapsOpacity.Position = (Globals.Config.DungeonMaps.Opacity.Value / 100) - 300;
+        }
+
+        private void UIDungeonMapsClearTileCache_Hit(object sender, EventArgs e) {
             try {
-                if (!Globals.Config.DungeonMaps.Enabled.Value) return;
-
-                ClearHud();
-                CreateHud();
+                ClearCache();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void View_Moved(object sender, EventArgs e) {
+        private void Toggle() {
+            try {
+                var enabled = Globals.Config.DungeonMaps.Enabled.Value;
+                Globals.MapView.view.ShowInBar = enabled;
+
+                if (!enabled) {
+                    if (Globals.MapView.view.Visible) {
+                        Globals.MapView.view.Visible = false;
+                    }
+                    if (hud != null) {
+                        ClearHud();
+                    }
+                }
+                else {
+                    CreateHud();
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void ClearCache() {
+            DungeonCache.Clear();
+            TileCache.Clear();
+            Dungeon.portalIds.Clear();
+            RemoveHud();
+            CreateHud();
+        }
+
+        private void ClearVisitedTiles() {
+            if (currentBlock != null) {
+                currentBlock.visitedTiles.Clear();
+            }
+        }
+
+        private void Core_RegionChange3D(object sender, RegionChange3DEventArgs e) {
             try {
                 if (!Globals.Config.DungeonMaps.Enabled.Value) return;
-
                 RemoveHud();
                 CreateHud();
             }
@@ -392,6 +395,7 @@ namespace UtilityBelt.Tools {
             return false;
         }
 
+        #region Draw Map
         public void Draw() {
             try {
                 if (hud == null) {
@@ -484,6 +488,7 @@ namespace UtilityBelt.Tools {
                 hud.EndText();
             }
         }
+        #endregion
 
         public void Think() {
             try {
@@ -546,6 +551,7 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        #region IDisposable Support
         public void Dispose() {
             Dispose(true);
             GC.SuppressFinalize(this);
@@ -572,5 +578,6 @@ namespace UtilityBelt.Tools {
                 disposed = true;
             }
         }
+        #endregion
     }
 }
