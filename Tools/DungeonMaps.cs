@@ -346,6 +346,7 @@ namespace UtilityBelt.Tools {
             return (value - fromSource) / (toSource - fromSource) * (toTarget - fromTarget) + fromTarget;
         }
 
+        #region Hud Stuff
         public Rectangle GetHudRect() {
             var rect = (hudRect != null) ? hudRect : new Rectangle(Globals.MapView.view.Location.X, Globals.MapView.view.Location.Y,
                     Globals.MapView.view.Width, Globals.MapView.view.Height);
@@ -394,6 +395,7 @@ namespace UtilityBelt.Tools {
 
             return false;
         }
+        #endregion
 
         #region Draw Map
         public void Draw() {
