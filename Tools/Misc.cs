@@ -70,6 +70,9 @@ namespace UtilityBelt.Tools {
                 "   /ub - Lists the version number\n" +
                 "   /ub help - you are here.\n" +
                 "   /ub testblock <int> <duration> - test Decision_Lock parameters (potentially dangerous)\n" +
+                "   /ub vendor {buyall,sellall,clearbuy,clearsell}\n" +
+                "   /ub vendor open {vendorname,vendorid,vendorhex}\n" +
+                "   /ub vendor openp {vendorname,vendorid,vendorhex}\n" +
                 "TODO: Add rest of commands");
         }
         public void UB_testBlock(string theRest) {
@@ -92,7 +95,7 @@ namespace UtilityBelt.Tools {
             char[] stringSplit = { ' ' };
             string[] parameter = parameters.Split(stringSplit, 2);
             if (parameter.Length == 0) {
-                Util.WriteToChat("Usage: /ub vendor {open[p] {vendorname,vendorid},buyall,sellall,clearbuy,clearsell}");
+                Util.WriteToChat("Usage: /ub vendor {open[p] {vendorname,vendorid,vendorhex},buyall,sellall,clearbuy,clearsell}");
                 return;
             }
             switch (parameter[0])
@@ -144,7 +147,7 @@ namespace UtilityBelt.Tools {
             VTankControl.Nav_Block(6500, false);
             vendorOpening++;
             vendorTimestamp = DateTime.UtcNow;
-            Util.WriteToChat("Attempting to open vendor " + vendor.Name);
+            // Util.WriteToChat("Attempting to open vendor " + vendor.Name);
             CoreManager.Current.Actions.UseItem(vendor.Id, 0);
         }
 
@@ -153,7 +156,7 @@ namespace UtilityBelt.Tools {
             //try int id first
             if (int.TryParse(searchname, out int id)) {
                 if (Globals.Core.WorldFilter[id] != null) {
-                    Util.WriteToChat("Found by id");
+                    // Util.WriteToChat("Found by id");
                     return Globals.Core.WorldFilter[id];
                 }
             }
@@ -161,7 +164,7 @@ namespace UtilityBelt.Tools {
             try {
                 int intValue = Convert.ToInt32(searchname, 16);
                 if (Globals.Core.WorldFilter[intValue] != null) {
-                    Util.WriteToChat("Found vendor by hex");
+                    // Util.WriteToChat("Found vendor by hex");
                     return Globals.Core.WorldFilter[intValue];
                 }
             }
@@ -170,7 +173,7 @@ namespace UtilityBelt.Tools {
             WorldObjectCollection temp = Globals.Core.WorldFilter.GetByName(searchname);
             if (temp.Count > 0)
             {
-                Util.WriteToChat("Found vendor by exact name");
+                // Util.WriteToChat("Found vendor by exact name");
                 return temp.First();
             }
             if (!partial)
@@ -179,7 +182,7 @@ namespace UtilityBelt.Tools {
             foreach (WorldObject thisOne in CoreManager.Current.WorldFilter.GetLandscape()) {
                 if (thisOne.Name.Contains(searchname))
                 {
-                    Util.WriteToChat("Found by slow search");
+                    // Util.WriteToChat("Found by slow search");
                     return thisOne;
                 }
             }
@@ -192,7 +195,7 @@ namespace UtilityBelt.Tools {
                     lastThought = DateTime.UtcNow;
                     if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromSeconds(6))
                     {
-                        Util.WriteToChat("Vendor Open took over 6 seconds!");
+                        Util.WriteToChat("Vendor Open Timed out, trying again");
                         if (vendorOpening < 4) {
                             openVendor();
                         } else {
@@ -209,7 +212,7 @@ namespace UtilityBelt.Tools {
         private void WorldFilter_ApproachVendor(object sender, ApproachVendorEventArgs e) {
             if (vendorOpening > 0 && e.Vendor.MerchantId == vendor.Id)
             {
-                Util.WriteToChat("vendor " + vendor.Name + " opened successfully");
+                // Util.WriteToChat("vendor " + vendor.Name + " opened successfully");
                 vendor = null;
                 vendorOpening = 0;
                 // VTankControl.Nav_UnBlock(); Let it bleed over into AutoVendor; odds are there's a reason this vendor was opened, and letting vtank run off prolly isn't it.
