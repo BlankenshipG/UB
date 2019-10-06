@@ -7,6 +7,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Linq;
 using System.Text;
+using UtilityBelt.Lib.VTNav.Waypoints;
 
 namespace UtilityBelt.Lib.DungeonMaps {
     public class Dungeon {
@@ -163,6 +164,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
                 }
 
                 foreach (var cell in zLayers[zLayer]) {
+                    // make sure this cell is in view on the map window
                     if (!CellIsInView(cell, r, centerX, centerY, scale)) continue;
 
                     var rotated = TileCache.Get(cell.EnvironmentId);
@@ -278,8 +280,29 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
         private void DrawNavLines(Graphics drawGfx, int zLayer) {
             var route = Globals.VisualVTankRoutes.currentRoute;
-            int opacity = 155;
             if (route == null) return;
+
+            switch (route.NavType) {
+                case VTNav.eNavType.Circular:
+                case VTNav.eNavType.Linear:
+                    DrawPointRoute(drawGfx, zLayer, route);
+                    break;
+            }
+        }
+
+        public void DrawPointRoute(Graphics drawGfx, int zLayer, VTNav.VTNavRoute route) {
+            int opacity = 155;
+            var allPoints = route.points.Where((p) => p.Type == VTNav.eWaypointType.Point).ToArray();
+
+            // sticky point
+            if (allPoints.Length == 1) {
+                VTNPoint point = allPoints[0];
+                var landblock = Geometry.GetLandblockFromCoordinates((float)point.EW, (float)point.NS);
+                var pointOffset = Geometry.LandblockOffsetFromCoordinates(LandBlockId, (float)point.EW, (float)point.NS);
+                navPen.Color = Color.FromArgb((int)opacity, Color.GreenYellow);
+                drawGfx.DrawEllipse(navPen, -pointOffset.X - 1.5f, pointOffset.Y - 1.5f, 3f, 3f);
+                return;
+            }
 
             foreach (var point in route.points) {
                 var prev = point.GetPreviousPoint();
@@ -297,14 +320,10 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     // we pump these up a bit so they get drawn preferentially on a higher layer
                     var prevZ = (prev.Z * 240) + 3f;
                     var pointZ = (point.Z * 240) + 3f;
-                    
+
                     bool prevIsOnActiveLayer = Math.Abs((prevZ - zLayer)) < 6;
                     bool pointIsOnActiveLayer = Math.Abs(pointZ - zLayer) < 6;
 
-                    // since we only map routes in dungeons, skip any points that dont fall in the same landblock
-                    // all dungeons are in a single landblock, right?
-                    //if (landblock >> 16 != Globals.Core.Actions.Landcell >> 16) continue;
-                    
                     // skip if neither of the points fall on this layer
                     if (!prevIsOnActiveLayer && !pointIsOnActiveLayer) continue;
 

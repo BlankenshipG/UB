@@ -134,6 +134,17 @@ namespace UtilityBelt.Tools {
                 zoomSaveTimer.Stop();
                 Globals.Config.DungeonMaps.MapZoom.Value = scale;
             };
+
+            uTank2.PluginCore.PC.NavRouteChanged += PC_NavRouteChanged;
+            uTank2.PluginCore.PC.NavWaypointChanged += PC_NavWaypointChanged;
+        }
+
+        private void PC_NavWaypointChanged() {
+            needsDraw = true;
+        }
+
+        private void PC_NavRouteChanged() {
+            needsDraw = true;
         }
 
         #region UI Event Handlers
@@ -585,6 +596,8 @@ namespace UtilityBelt.Tools {
                     Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent -= DungeonMaps_MouseEvent;
                     Globals.MapView.view.Resize -= View_Resize;
                     Globals.MapView.view.Moved -= View_Moved;
+                    uTank2.PluginCore.PC.NavRouteChanged -= PC_NavRouteChanged;
+                    uTank2.PluginCore.PC.NavWaypointChanged -= PC_NavWaypointChanged;
 
                     ClearCache();
                     ClearHud();
