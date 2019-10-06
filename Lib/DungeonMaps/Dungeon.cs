@@ -12,7 +12,7 @@ using UtilityBelt.Lib.VTNav.Waypoints;
 namespace UtilityBelt.Lib.DungeonMaps {
     public class Dungeon {
         private const int PLAYER_SIZE = 4;
-        private SolidBrush PLAYER_BRUSH = new SolidBrush(Color.Red);
+        private SolidBrush playerBrush = new SolidBrush(Color.Red);
         private SolidBrush portalBrush = new SolidBrush(Color.Purple);
         private Pen navPen = new Pen(new SolidBrush(Color.Magenta), 1);
 
@@ -242,24 +242,15 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     drawGfx.TranslateTransform(-x, -y);
                     drawGfx.Restore(gs1);
                 }
-                var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
-                portalBrush.Color = Color.FromArgb((int)opacity, 153, 0, 204);
 
-                // draw portal markers
-                if (zPortals.ContainsKey(zLayer)) {
-                    foreach (var portal in zPortals[zLayer]) {
-                        drawGfx.FillEllipse(portalBrush, -(float)(portal.X + 1), (float)(portal.Y - 1), 2F, 2F);
-                    }
-                }
+                // portal dots
+                DrawPortalDots(drawGfx, zLayer);
 
                 // nav lines
                 DrawNavLines(drawGfx, zLayer);
             }
 
-            // draw player marker
-            var playerXOffset = -(float)Globals.Core.Actions.LocationX;
-            var playerYOffset = (float)Globals.Core.Actions.LocationY;
-            drawGfx.FillEllipse(PLAYER_BRUSH, playerXOffset - 1, playerYOffset - 1, 2f, 2f);
+            DrawPlayerMarker(drawGfx);
 
             drawGfx.TranslateTransform(-mapDrawOffsetX, -mapDrawOffsetY);
             drawGfx.ScaleTransform(1 / scale, 1 / scale);
@@ -270,6 +261,30 @@ namespace UtilityBelt.Lib.DungeonMaps {
             attributes.Dispose();
 
             return drawBitmap;
+        }
+
+        private void DrawPortalDots(Graphics drawGfx, int zLayer) {
+            if (!Globals.Config.DungeonMaps.ShowPortals.Value) return;
+
+            var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
+            portalBrush.Color = Color.FromArgb(Globals.Config.DungeonMaps.PortalsColor.Value);
+
+            // draw portal markers
+            if (zPortals.ContainsKey(zLayer)) {
+                foreach (var portal in zPortals[zLayer]) {
+                    drawGfx.FillEllipse(portalBrush, -(float)(portal.X + 1), (float)(portal.Y - 1), 2F, 2F);
+                }
+            }
+        }
+
+        private void DrawPlayerMarker(Graphics drawGfx) {
+            if (!Globals.Config.DungeonMaps.ShowPlayer.Value) return;
+
+            var playerXOffset = -(float)Globals.Core.Actions.LocationX;
+            var playerYOffset = (float)Globals.Core.Actions.LocationY;
+
+            playerBrush.Color = Color.FromArgb(Globals.Config.DungeonMaps.PlayerColor.Value);
+            drawGfx.FillEllipse(playerBrush, playerXOffset - 1, playerYOffset - 1, 2f, 2f);
         }
 
         private bool CellIsInView(DungeonCell cell, Rectangle window, float centerX, float centerY, float scale) {
@@ -291,19 +306,24 @@ namespace UtilityBelt.Lib.DungeonMaps {
         }
 
         public void DrawPointRoute(Graphics drawGfx, int zLayer, VTNav.VTNavRoute route) {
-            int opacity = 155;
             var allPoints = route.points.Where((p) => p.Type == VTNav.eWaypointType.Point).ToArray();
 
             // sticky point
-            if (allPoints.Length == 1) {
+            if (allPoints.Length == 1 && route.NavType == VTNav.eNavType.Circular) {
+                if (!Globals.Config.DungeonMaps.ShowVisualNavStickyPoint.Value) return;
+
                 VTNPoint point = allPoints[0];
                 var landblock = Geometry.GetLandblockFromCoordinates((float)point.EW, (float)point.NS);
                 var pointOffset = Geometry.LandblockOffsetFromCoordinates(LandBlockId, (float)point.EW, (float)point.NS);
-                navPen.Color = Color.FromArgb((int)opacity, Color.GreenYellow);
+
+                navPen.Color = Color.FromArgb(Globals.Config.DungeonMaps.VisualNavStickyPointColor.Value);
                 drawGfx.DrawEllipse(navPen, -pointOffset.X - 1.5f, pointOffset.Y - 1.5f, 3f, 3f);
                 return;
             }
 
+            // circular / once / linear routes.. currently not discriminating
+            if (!Globals.Config.DungeonMaps.ShowVisualNavLine.Value) return;
+         
             foreach (var point in route.points) {
                 var prev = point.GetPreviousPoint();
                 if (prev == null) continue;
@@ -333,7 +353,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     if (prevZ < pointZ && !pointIsOnActiveLayer) continue;
                     if (prevZ > pointZ && !prevIsOnActiveLayer) continue;
 
-                    navPen.Color = Color.FromArgb((int)opacity, Color.Magenta);
+                    navPen.Color = Color.FromArgb(Globals.Config.DungeonMaps.VisualNavLineColor.Value);
 
                     drawGfx.DrawLine(navPen, -prevOffset.X, prevOffset.Y, -pointOffset.X, pointOffset.Y);
 

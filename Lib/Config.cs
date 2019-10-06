@@ -8,6 +8,10 @@ using System.Text;
 using Mag.Shared.Settings;
 using System.Drawing;
 
+//
+// this is a total shitshow and needs to be rewritten to support more complex types
+//
+
 namespace UtilityBelt {
     public class Config : IDisposable {
         private bool disposed;
@@ -18,6 +22,16 @@ namespace UtilityBelt {
         public InventoryManagerConfig InventoryManager;
         public VisualNavConfig VisualNav;
         public MainConfig Main;
+
+        public bool ShouldSave = true;
+
+        public void EnableSaving() {
+            ShouldSave = true;
+        }
+
+        public void DisableSaving() {
+            ShouldSave = false;
+        }
 
         public class MainConfig : IDisposable {
             public Setting<int> WindowPositionX;
@@ -173,8 +187,56 @@ namespace UtilityBelt {
             public Setting<float> MapZoom;
             public Setting<bool> ShowCompass;
 
+            public Setting<int> WallColor;
+            public Setting<int> WallInnerColor;
+            public Setting<int> WallRampColor;
+            public Setting<int> FloorColor;
+            public Setting<int> PortalsColor;
+            public Setting<int> PortalsLabelColor;
+            public Setting<int> PlayerColor;
+            public Setting<int> PlayerLabelColor;
+            public Setting<int> OtherPlayersColor;
+            public Setting<int> OtherPlayersLabelColor;
+            public Setting<int> VisualNavStickyPointColor;
+            public Setting<int> VisualNavLineColor;
+
+            public Setting<bool> ShowWall;
+            public Setting<bool> ShowWallInner;
+            public Setting<bool> ShowWallRamp;
+            public Setting<bool> ShowFloor;
+            public Setting<bool> ShowPortals;
+            public Setting<bool> ShowPortalsLabel;
+            public Setting<bool> ShowPlayer;
+            public Setting<bool> ShowPlayerLabel;
+            public Setting<bool> ShowOtherPlayers;
+            public Setting<bool> ShowOtherPlayersLabel;
+            public Setting<bool> ShowVisualNavStickyPoint;
+            public Setting<bool> ShowVisualNavLine;
+
             public const int MIN_ZOOM = 0;
             public const int MAX_ZOOM = 16;
+
+            public List<string> TileSettings = new List<string>() {
+                "Wall",
+                "WallInner",
+                "WallRamp",
+                "Floor"
+            };
+
+            public List<string> Settings = new List<string>() {
+                "Wall",
+                "WallInner",
+                "WallRamp",
+                "Floor",
+                "Portals",
+                "PortalsLabel",
+                "Player",
+                "PlayerLabel",
+                //"OtherPlayers",
+                //"OtherPlayersLabel",
+                "VisualNavLine",
+                "VisualNavStickyPoint"
+            };
 
             private bool disposed = false;
 
@@ -191,6 +253,32 @@ namespace UtilityBelt {
                     ShowVisitedTiles = new Setting<bool>("Config/DungeonMaps/ShowVisitedTiles", "Show visited tiles", true);
                     MapZoom = new Setting<float>("Config/DungeonMaps/MapZoom", "Map zoom amount", 8.4F - Map(12, MIN_ZOOM, MAX_ZOOM, 0.4F, 8));
                     ShowCompass = new Setting<bool>("Config/DungeonMaps/ShowCompass", "Show Compass icon on dungeon maps", true);
+
+                    WallColor = new Setting<int>("Config/DungeonMaps/WallColor", "Outer wall color", Color.FromArgb(0, 0, 127).ToArgb());
+                    WallInnerColor = new Setting<int>("Config/DungeonMaps/WallInnerColor", "Wall inside color", Color.FromArgb(126, 191, 255).ToArgb());
+                    WallRampColor = new Setting<int>("Config/DungeonMaps/WallRampColor", "Wall ramp color", Color.FromArgb(78, 166, 255).ToArgb());
+                    FloorColor = new Setting<int>("Config/DungeonMaps/FloorColor", "Floor color", Color.FromArgb(0, 127, 191).ToArgb());
+                    PortalsColor = new Setting<int>("Config/DungeonMaps/PortalsColor", "Portal dots color", Color.Purple.ToArgb());
+                    PortalsLabelColor = new Setting<int>("Config/DungeonMaps/PortalsLabelColor", "Portal text color", Color.LightPink.ToArgb());
+                    PlayerColor = new Setting<int>("Config/DungeonMaps/PlayerColor", "Player color (you)", Color.Red.ToArgb());
+                    PlayerLabelColor = new Setting<int>("Config/DungeonMaps/PlayerLabelColor", "Player label color (your name)", Color.Red.ToArgb());
+                    OtherPlayersColor = new Setting<int>("Config/DungeonMaps/OtherPlayersColor", "Other players color", Color.White.ToArgb());
+                    OtherPlayersLabelColor = new Setting<int>("Config/DungeonMaps/OtherPlayersLabelColor", "Other players label color", Color.White.ToArgb());
+                    VisualNavStickyPointColor = new Setting<int>("Config/DungeonMaps/VisualNavStickyPointColor", "visual nav stick point color (vtank nav routes)", Color.GreenYellow.ToArgb());
+                    VisualNavLineColor = new Setting<int>("Config/DungeonMaps/VisualNavLineColor", "visual nav line color (vtank nav routes)", Color.Fuchsia.ToArgb());
+
+                    ShowWall = new Setting<bool>("Config/DungeonMaps/ShowWall", "Outer wall color", true);
+                    ShowWallInner = new Setting<bool>("Config/DungeonMaps/ShowWallInner", "Wall inside color", true);
+                    ShowWallRamp = new Setting<bool>("Config/DungeonMaps/ShowWallRamp", "Wall ramp color", true);
+                    ShowFloor = new Setting<bool>("Config/DungeonMaps/ShowFloor", "Outer wall color", true);
+                    ShowPortals = new Setting<bool>("Config/DungeonMaps/ShowPortals", "Show portals", true);
+                    ShowPortalsLabel = new Setting<bool>("Config/DungeonMaps/ShowPortalsLabel", "Show portal labels", true);
+                    ShowPlayer = new Setting<bool>("Config/DungeonMaps/ShowPlayer", "Show player (you)", true);
+                    ShowPlayerLabel = new Setting<bool>("Config/DungeonMaps/ShowPlayerLabel", "Show player label (your name)", true);
+                    ShowOtherPlayers = new Setting<bool>("Config/DungeonMaps/ShowOtherPlayers", "Show other players", true);
+                    ShowOtherPlayersLabel = new Setting<bool>("Config/DungeonMaps/ShowOtherPlayersLabel", "Show other players label", true);
+                    ShowVisualNavStickyPoint = new Setting<bool>("Config/DungeonMaps/ShowVisualNavStickyPoint", "Show visual nav sticky point (vtank nav route with a single point)", true);
+                    ShowVisualNavLine = new Setting<bool>("Config/DungeonMaps/ShowVisualNavLine", "Show visual nav lines (vtank nav route)", true);
                 }
                 catch (Exception e) { Logger.LogException(e); }
             }

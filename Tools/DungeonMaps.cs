@@ -51,6 +51,10 @@ namespace UtilityBelt.Tools {
         private double lastHeading = 0;
         private bool needsDraw = true;
 
+        const int COL_ENABLED = 0;
+        const int COL_ICON = 1;
+        const int COL_NAME = 2;
+
         System.Windows.Forms.Timer zoomSaveTimer;
 
         HudCheckBox UIDungeonMapsEnabled { get; set; }
@@ -59,84 +63,90 @@ namespace UtilityBelt.Tools {
         HudCheckBox UIDungeonMapsShowVisitedTiles { get; set; }
         HudHSlider UIDungeonMapsOpacity { get; set; }
         HudButton UIDungeonMapsClearTileCache { get; set; }
-
-        HudButton UILevelDown { get; set; }
-        HudButton UILevelUp { get; set; }
+        
         HudButton UIFollowCharacter { get; set; }
 
+        HudList UIDungeonMapsSettingsList { get; set; }
+
         public DungeonMaps() {
-            scale = Globals.Config.DungeonMaps.MapZoom.Value;
+            try {
+                scale = Globals.Config.DungeonMaps.MapZoom.Value;
 
-            #region UI Setup
-            UIFollowCharacter = (HudButton)Globals.MapView.view["FollowCharacter"];
-            UILevelUp = (HudButton)Globals.MapView.view["LevelUp"];
-            UILevelDown = (HudButton)Globals.MapView.view["LevelDown"];
+                #region UI Setup
+                UIFollowCharacter = (HudButton)Globals.MapView.view["FollowCharacter"];
 
-            UIFollowCharacter.Hit += UIFollowCharacter_Hit;
+                UIFollowCharacter.Hit += UIFollowCharacter_Hit;
 
-            Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent += DungeonMaps_MouseEvent;
+                Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent += DungeonMaps_MouseEvent;
 
-            UIDungeonMapsClearTileCache = (HudButton)Globals.MainView.view["DungeonMapsClearTileCache"];
-            UIDungeonMapsClearTileCache.Hit += UIDungeonMapsClearTileCache_Hit;
+                UIDungeonMapsClearTileCache = (HudButton)Globals.MainView.view["DungeonMapsClearTileCache"];
+                UIDungeonMapsClearTileCache.Hit += UIDungeonMapsClearTileCache_Hit;
 
-            UIDungeonMapsEnabled = (HudCheckBox)Globals.MainView.view["DungeonMapsEnabled"];
-            UIDungeonMapsEnabled.Checked = Globals.Config.DungeonMaps.Enabled.Value;
-            UIDungeonMapsEnabled.Change += UIDungeonMapsEnabled_Change;
-            Globals.Config.DungeonMaps.Enabled.Changed += Config_DungeonMaps_Enabled_Changed;
+                UIDungeonMapsEnabled = (HudCheckBox)Globals.MainView.view["DungeonMapsEnabled"];
+                UIDungeonMapsEnabled.Checked = Globals.Config.DungeonMaps.Enabled.Value;
+                UIDungeonMapsEnabled.Change += UIDungeonMapsEnabled_Change;
+                Globals.Config.DungeonMaps.Enabled.Changed += Config_DungeonMaps_Enabled_Changed;
 
-            UIDungeonMapsDebug = (HudCheckBox)Globals.MainView.view["DungeonMapsDebug"];
-            UIDungeonMapsDebug.Checked = Globals.Config.DungeonMaps.Debug.Value;
-            UIDungeonMapsDebug.Change += UIDungeonMapsDebug_Change;
-            Globals.Config.DungeonMaps.Debug.Changed += Config_DungeonMaps_Debug_Changed;
+                UIDungeonMapsDebug = (HudCheckBox)Globals.MainView.view["DungeonMapsDebug"];
+                UIDungeonMapsDebug.Checked = Globals.Config.DungeonMaps.Debug.Value;
+                UIDungeonMapsDebug.Change += UIDungeonMapsDebug_Change;
+                Globals.Config.DungeonMaps.Debug.Changed += Config_DungeonMaps_Debug_Changed;
 
-            UIDungeonMapsDrawWhenClosed = (HudCheckBox)Globals.MainView.view["DungeonMapsDrawWhenClosed"];
-            UIDungeonMapsDrawWhenClosed.Checked = Globals.Config.DungeonMaps.DrawWhenClosed.Value;
-            UIDungeonMapsDrawWhenClosed.Change += UIDungeonMapsDrawWhenClosed_Change;
-            Globals.Config.DungeonMaps.DrawWhenClosed.Changed += Config_DungeonMaps_DrawWhenClosed_Changed;
+                UIDungeonMapsDrawWhenClosed = (HudCheckBox)Globals.MainView.view["DungeonMapsDrawWhenClosed"];
+                UIDungeonMapsDrawWhenClosed.Checked = Globals.Config.DungeonMaps.DrawWhenClosed.Value;
+                UIDungeonMapsDrawWhenClosed.Change += UIDungeonMapsDrawWhenClosed_Change;
+                Globals.Config.DungeonMaps.DrawWhenClosed.Changed += Config_DungeonMaps_DrawWhenClosed_Changed;
 
-            UIDungeonMapsShowVisitedTiles = (HudCheckBox)Globals.MainView.view["DungeonMapsShowVisitedTiles"];
-            UIDungeonMapsShowVisitedTiles.Checked = Globals.Config.DungeonMaps.ShowVisitedTiles.Value;
-            UIDungeonMapsShowVisitedTiles.Change += UIDungeonMapsShowVisitedTiles_Change;
-            Globals.Config.DungeonMaps.ShowVisitedTiles.Changed += Config_DungeonMaps_ShowVisitedTiles_Changed;
+                UIDungeonMapsShowVisitedTiles = (HudCheckBox)Globals.MainView.view["DungeonMapsShowVisitedTiles"];
+                UIDungeonMapsShowVisitedTiles.Checked = Globals.Config.DungeonMaps.ShowVisitedTiles.Value;
+                UIDungeonMapsShowVisitedTiles.Change += UIDungeonMapsShowVisitedTiles_Change;
+                Globals.Config.DungeonMaps.ShowVisitedTiles.Changed += Config_DungeonMaps_ShowVisitedTiles_Changed;
 
-            UIDungeonMapsOpacity = (HudHSlider)Globals.MainView.view["DungeonMapsOpacity"];
-            UIDungeonMapsOpacity.Position = Globals.Config.DungeonMaps.Opacity.Value;
-            UIDungeonMapsOpacity.Changed += UIDungeonMapsOpacity_Changed;
-            Globals.Config.DungeonMaps.Opacity.Changed += Config_DungeonMaps_Opacity_Changed;
-            #endregion
+                UIDungeonMapsOpacity = (HudHSlider)Globals.MainView.view["DungeonMapsOpacity"];
+                UIDungeonMapsOpacity.Position = Globals.Config.DungeonMaps.Opacity.Value;
+                UIDungeonMapsOpacity.Changed += UIDungeonMapsOpacity_Changed;
 
-            using (Stream manifestResourceStream = typeof(MainView).Assembly.GetManifestResourceStream("UtilityBelt.Resources.icons.compass.png")) {
-                if (manifestResourceStream != null) {
-                    compassBitmap = new Bitmap(manifestResourceStream);
-                    compassBitmap.MakeTransparent(Color.White);
+                UIDungeonMapsSettingsList = (HudList)Globals.MainView.view["DungeonMapsSettingsList"];
+                UIDungeonMapsSettingsList.Click += UIDungeonMapsSettingsList_Click;
+
+                #endregion
+
+                using (Stream manifestResourceStream = typeof(MainView).Assembly.GetManifestResourceStream("UtilityBelt.Resources.icons.compass.png")) {
+                    if (manifestResourceStream != null) {
+                        compassBitmap = new Bitmap(manifestResourceStream);
+                        compassBitmap.MakeTransparent(Color.White);
+                    }
                 }
-            }
 
-            Globals.Core.RegionChange3D += Core_RegionChange3D;
-            Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
+                Globals.Core.RegionChange3D += Core_RegionChange3D;
+                Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
 
-            Globals.MapView.view.Resize += View_Resize;
-            Globals.MapView.view.Moved += View_Moved;
+                Globals.MapView.view.Resize += View_Resize;
+                Globals.MapView.view.Moved += View_Moved;
 
-            Toggle();
+                Toggle();
 
-            var currentLandblock = DungeonCache.Get(Globals.Core.Actions.Landcell);
+                var currentLandblock = DungeonCache.Get(Globals.Core.Actions.Landcell);
 
-            if (currentLandblock != null) {
-                foreach (var portal in Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal)) {
-                    currentLandblock.AddPortal(portal);
+                if (currentLandblock != null) {
+                    foreach (var portal in Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal)) {
+                        currentLandblock.AddPortal(portal);
+                    }
                 }
+
+                zoomSaveTimer = new System.Windows.Forms.Timer();
+                zoomSaveTimer.Interval = 2000; // save the window position 2 seconds after it has stopped moving
+                zoomSaveTimer.Tick += (s, e) => {
+                    zoomSaveTimer.Stop();
+                    Globals.Config.DungeonMaps.MapZoom.Value = scale;
+                };
+
+                uTank2.PluginCore.PC.NavRouteChanged += PC_NavRouteChanged;
+                uTank2.PluginCore.PC.NavWaypointChanged += PC_NavWaypointChanged;
+
+                PopulateSettings();
             }
-
-            zoomSaveTimer = new System.Windows.Forms.Timer();
-            zoomSaveTimer.Interval = 2000; // save the window position 2 seconds after it has stopped moving
-            zoomSaveTimer.Tick += (s, e) => {
-                zoomSaveTimer.Stop();
-                Globals.Config.DungeonMaps.MapZoom.Value = scale;
-            };
-
-            uTank2.PluginCore.PC.NavRouteChanged += PC_NavRouteChanged;
-            uTank2.PluginCore.PC.NavWaypointChanged += PC_NavWaypointChanged;
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void PC_NavWaypointChanged() {
@@ -292,15 +302,108 @@ namespace UtilityBelt.Tools {
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+
+        private void UIDungeonMapsSettingsList_Click(object sender, int row, int col) {
+            try {
+                HudList.HudListRowAccessor clickedRow = UIDungeonMapsSettingsList[row];
+                var name = ((HudStaticText)clickedRow[COL_NAME]).Text;
+
+                switch (col) {
+                    case COL_ENABLED:
+                        Globals.Config.DungeonMaps.GetFieldValue<Setting<bool>>($"Show{name}").Value = ((HudCheckBox)clickedRow[COL_ENABLED]).Checked;
+                        break;
+
+                    case COL_ICON:
+                        int originalColor = Globals.Config.DungeonMaps.GetFieldValue<Setting<int>>($"{name}Color").Value;
+                        var picker = new ColorPicker(Globals.MainView, name, Color.FromArgb(originalColor));
+
+                        Globals.Config.DisableSaving();
+                        
+                        picker.RaiseColorPickerCancelEvent += (s, e) => {
+                            // restore color
+                            SetDisplayColor(name, originalColor);
+                            picker.Dispose();
+                            needsDraw = true;
+                        };
+
+                        picker.RaiseColorPickerSaveEvent += (s, e) => {
+                            Globals.Config.EnableSaving();
+                            SetDisplayColor(name, e.Color.ToArgb());
+                            PopulateSettings();
+                            picker.Dispose();
+                            needsDraw = true;
+                        };
+
+                        picker.RaiseColorPickerChangeEvent += (s, e) => {
+                            SetDisplayColor(name, e.Color.ToArgb());
+                            needsDraw = true;
+                        };
+
+                        picker.view.VisibleChanged += (s, e) => {
+                            // restore color
+                            SetDisplayColor(name, originalColor);
+                            Globals.Config.EnableSaving();
+                            if (!picker.view.Visible) {
+                                picker.Dispose();
+                            }
+                            needsDraw = true;
+                        };
+                        
+                        break;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
         #endregion
 
-        private void Config_DungeonMaps_Opacity_Changed(Setting<int> obj) {
-            //UIDungeonMapsOpacity.Position = (Globals.Config.DungeonMaps.Opacity.Value / 100) - 300;
+        private void SetDisplayColor(string name, int color) {
+            Globals.Config.DungeonMaps.GetFieldValue<Setting<int>>($"{name}Color").Value = color;
+
+            if (Globals.Config.DungeonMaps.TileSettings.Contains(name)) {
+                ClearTileCache();
+            }
+        }
+
+        private void PopulateSettings() {
+            try {
+                int scroll = 0;
+                if (Globals.MainView.view.Visible) {
+                    scroll = UIDungeonMapsSettingsList.ScrollPosition;
+                }
+
+                UIDungeonMapsSettingsList.ClearRows();
+
+                foreach (var setting in Globals.Config.DungeonMaps.Settings) {
+                    HudList.HudListRowAccessor row = UIDungeonMapsSettingsList.AddRow();
+
+                    bool isChecked = Globals.Config.DungeonMaps.GetFieldValue<Setting<bool>>($"Show{setting}").Value;
+
+                    ((HudCheckBox)row[COL_ENABLED]).Checked = isChecked;
+                    ((HudStaticText)row[COL_NAME]).Text = setting;
+                    ((HudPictureBox)row[COL_ICON]).Image = GetSettingIcon(setting);
+                }
+
+                UIDungeonMapsSettingsList.ScrollPosition = scroll;
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private ACImage GetSettingIcon(string setting) {
+            int color = Globals.Config.DungeonMaps.GetFieldValue<Setting<int>>($"{setting}Color").Value;
+
+            var bmp = new Bitmap(32, 32);
+            using (Graphics gfx = Graphics.FromImage(bmp)) {
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(color))) {
+                    gfx.FillRectangle(brush, 0, 0, 32, 32);
+                }
+            }
+
+            return new ACImage(bmp);
         }
 
         private void UIDungeonMapsClearTileCache_Hit(object sender, EventArgs e) {
             try {
-                ClearCache();
+                ClearTileCache();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -325,12 +428,9 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void ClearCache() {
-            DungeonCache.Clear();
+        private void ClearTileCache() {
             TileCache.Clear();
-            Dungeon.portalIds.Clear();
-            RemoveHud();
-            CreateHud();
+            needsDraw = true;
         }
 
         private void ClearVisitedTiles() {
@@ -478,8 +578,9 @@ namespace UtilityBelt.Tools {
 
                     var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
                     var rect = new Rectangle(rpoint.X + (hud.Region.Width / 2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
+                    var labelColor = Globals.Config.DungeonMaps.PortalsLabelColor.Value;
 
-                    hud.WriteText(portal.Name, Color.White, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                    hud.WriteText(portal.Name, labelColor, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
                 }
                 hud.EndText();
             }
@@ -599,7 +700,7 @@ namespace UtilityBelt.Tools {
                     uTank2.PluginCore.PC.NavRouteChanged -= PC_NavRouteChanged;
                     uTank2.PluginCore.PC.NavWaypointChanged -= PC_NavWaypointChanged;
 
-                    ClearCache();
+                    ClearTileCache();
                     ClearHud();
 
                     if (hud != null) {
