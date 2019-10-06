@@ -311,6 +311,7 @@ namespace UtilityBelt.Tools {
                 switch (col) {
                     case COL_ENABLED:
                         Globals.Config.DungeonMaps.GetFieldValue<Setting<bool>>($"Show{name}").Value = ((HudCheckBox)clickedRow[COL_ENABLED]).Checked;
+                        needsDraw = true;
                         break;
 
                     case COL_ICON:
@@ -566,8 +567,11 @@ namespace UtilityBelt.Tools {
         }
 
         private void DrawPortalLabels(Hud hud) {
+            if (!Globals.Config.DungeonMaps.ShowPortalsLabel.Value) return;
+
             // draw portal labels, the portal icons are drawn on the map itself
             // we only draw portal labels if the portal is on the same zLevel as us
+            // todo: only draw portal labels within the window
             var zLayer = (int)Math.Round(Globals.Core.Actions.LocationZ / 6) * 6;
             if (currentBlock.zPortals.ContainsKey(zLayer)) {
                 hud.BeginText("mono", 12, Decal.Adapter.Wrappers.FontWeight.Normal, false);
