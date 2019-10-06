@@ -30,8 +30,7 @@ namespace UtilityBelt.Tools {
         private bool waitingForIds = false;
         private DateTime lastIdSpam = DateTime.MinValue;
         private List<int> itemsToId = new List<int>();
-        private int expectedPyreals = 0;
-        private int lastCreate = 0;
+
         HudCheckBox UIAutoVendorEnable { get; set; }
         HudCheckBox UIAutoVendorTestMode { get; set; }
         HudCheckBox UIAutoVendorDebug { get; set; }
@@ -88,8 +87,6 @@ namespace UtilityBelt.Tools {
                 Globals.Core.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
                 Globals.Core.CommandLineText += Current_CommandLineText;
                 Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
-                Globals.Core.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
-                Globals.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
             } catch (Exception ex) { Logger.LogException(ex); }
         }
 
@@ -196,14 +193,10 @@ namespace UtilityBelt.Tools {
 
         private void WorldFilter_CreateObject(object sender, CreateObjectEventArgs e) {
             try {
-                if (!needsVendoring) return;
+                if (!Globals.Config.AutoVendor.Enabled.Value || !needsVendoring) return;
 
                 // if pyreals are coming in, delay a little until we get them all
-                if (e.New.Id != lastCreate && e.New.Values(LongValueKey.Type, 0) == 273) {
-                    var received = e.New.Values(LongValueKey.StackCount);
-                    lastCreate = e.New.Id;
-                    expectedPyreals -= received;
-                    Util.WriteToChat(string.Format("DEBUG: Received {0:n0} Pyreals, {1:n0} more expected.", received, expectedPyreals));
+                if (e.New.Values(LongValueKey.Type, 0) == 273) {
                     lastThought = DateTime.UtcNow + TimeSpan.FromMilliseconds(800);
                     return;
                 }
@@ -213,34 +206,7 @@ namespace UtilityBelt.Tools {
                 }
             } catch (Exception ex) { Logger.LogException(ex); }
         }
-        private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
-            try {
-                if (needsVendoring && e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x005F) {
-                    Util.WriteToChat("DEBUG: serverHasBuy");
-                }
-                if (needsVendoring && e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x0060) {
-                    Util.WriteToChat("DEBUG: serverHasSell");
-                }
-            } catch (Exception ex) { Logger.LogException(ex); }
-        }
-        private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
-            try {
-                if (e.Message.Type == 0xF745) { // createObject
-                    Util.WriteToChat(string.Format("DEBUG: Object 0x{0:X8} createObject", (int)e.Message["object"]));
-                }
-                if (e.Message.Type == 0xF747) { // deleteObject
-                    Util.WriteToChat(string.Format("DEBUG: Object 0x{0:X8} deleteObject", (int)e.Message["object"]));
-                }
-                if (e.Message.Type == 0x0197) { // adjustStackSize
-                    var item = (int)e.Message["item"];
-                    var count = (int)e.Message["count"];
-                    var value = (int)e.Message["value"];
-                    var oldCount = (Globals.Core.Actions.IsValidObject(item) ? Globals.Core.WorldFilter[item].Values(LongValueKey.StackCount, 1) : 0);
-                    var name = (oldCount>0?Globals.Core.WorldFilter[item].Name:"ERROR");
-                    Util.WriteToChat(string.Format("DEBUG: AdjustStackSize: {0} 0x{1:8X} From {2:n0} to {3:n0}", name, item, oldCount, count));
-                }
-            } catch (Exception ex) { Logger.LogException(ex); }
-        }
+
         private string GetProfilePath(string profileName) {
             var charPath = Path.Combine(Util.GetCharacterDirectory(), "autovendor");
             var mainPath = Path.Combine(Util.GetPluginDirectory(), "autovendor");
@@ -523,7 +489,7 @@ namespace UtilityBelt.Tools {
 
                 int totalSellValue = 0;
                 int sellItemCount = 0;
-                expectedPyreals = 0;
+
                 while (sellItemCount < sellItems.Count && sellItemCount < Util.GetFreeMainPackSpace()) {
                     var item = sellItems[sellItemCount];
                     var value = GetVendorBuyPrice(item);
@@ -555,7 +521,6 @@ namespace UtilityBelt.Tools {
                                 }
                                 Globals.Core.Actions.VendorAddSellList(wo.Id);
                                 needsToSell = true;
-                                expectedPyreals = totalSellValue;
                                 return;
                             }
                         }
@@ -601,7 +566,7 @@ namespace UtilityBelt.Tools {
                     }
 
                     if (!PyrealsWillFitInMainPack(totalSellValue + (value * stackCount))) {
-                        Util.WriteToChat(string.Format("No room in inventory: {0} - {1}", sellItemCount, stackCount));
+                        Util.WriteToChat(string.Format("break to sell 2: {0} - {1}", sellItemCount, stackCount));
                         break;
                     }
 
@@ -617,7 +582,6 @@ namespace UtilityBelt.Tools {
 
                 if (sellItemCount > 0) {
                     needsToSell = true;
-                    expectedPyreals = totalSellValue;
                     return;
                 }
 
@@ -815,8 +779,6 @@ namespace UtilityBelt.Tools {
                     Globals.Core.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                     Globals.Core.CommandLineText -= Current_CommandLineText;
                     Globals.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
-                    Globals.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
-                    Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                 }
                 disposed = true;
             }
