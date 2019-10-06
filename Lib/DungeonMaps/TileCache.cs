@@ -41,23 +41,27 @@ namespace UtilityBelt.Lib.DungeonMaps {
         }
 
         private static ColorMap[] GetColorMap() {
-            ColorMap[] colorMap = new ColorMap[4];
+            ColorMap[] colorMap = new ColorMap[5];
 
             colorMap[0] = new ColorMap();
             colorMap[0].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.WallColor.DefaultValue);
             colorMap[0].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.WallColor.Value);
 
             colorMap[1] = new ColorMap();
-            colorMap[1].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.WallInnerColor.DefaultValue);
-            colorMap[1].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.WallInnerColor.Value);
+            colorMap[1].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.InnerWallColor.DefaultValue);
+            colorMap[1].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.InnerWallColor.Value);
 
             colorMap[2] = new ColorMap();
-            colorMap[2].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.WallRampColor.DefaultValue);
-            colorMap[2].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.WallRampColor.Value);
+            colorMap[2].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.RampedWallColor.DefaultValue);
+            colorMap[2].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.RampedWallColor.Value);
 
             colorMap[3] = new ColorMap();
             colorMap[3].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.FloorColor.DefaultValue);
             colorMap[3].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.FloorColor.Value);
+
+            colorMap[4] = new ColorMap();
+            colorMap[4].OldColor = Color.FromArgb(Globals.Config.DungeonMaps.StairsColor.DefaultValue);
+            colorMap[4].NewColor = Color.FromArgb(Globals.Config.DungeonMaps.StairsColor.Value);
 
             return colorMap;
         }

@@ -23,7 +23,7 @@ namespace UtilityBelt {
         public VisualNavConfig VisualNav;
         public MainConfig Main;
 
-        public bool ShouldSave = true;
+        public static bool ShouldSave = true;
 
         public void EnableSaving() {
             ShouldSave = true;
@@ -188,8 +188,9 @@ namespace UtilityBelt {
             public Setting<bool> ShowCompass;
 
             public Setting<int> WallColor;
-            public Setting<int> WallInnerColor;
-            public Setting<int> WallRampColor;
+            public Setting<int> InnerWallColor;
+            public Setting<int> RampedWallColor;
+            public Setting<int> StairsColor;
             public Setting<int> FloorColor;
             public Setting<int> PortalsColor;
             public Setting<int> PortalsLabelColor;
@@ -201,8 +202,9 @@ namespace UtilityBelt {
             public Setting<int> VisualNavLineColor;
 
             public Setting<bool> ShowWall;
-            public Setting<bool> ShowWallInner;
-            public Setting<bool> ShowWallRamp;
+            public Setting<bool> ShowInnerWall;
+            public Setting<bool> ShowRampedWall;
+            public Setting<bool> ShowStairs;
             public Setting<bool> ShowFloor;
             public Setting<bool> ShowPortals;
             public Setting<bool> ShowPortalsLabel;
@@ -218,15 +220,17 @@ namespace UtilityBelt {
 
             public List<string> TileSettings = new List<string>() {
                 "Wall",
-                "WallInner",
-                "WallRamp",
+                "InnerWall",
+                "RampedWall",
+                "Stairs",
                 "Floor"
             };
 
             public List<string> Settings = new List<string>() {
                 "Wall",
-                "WallInner",
-                "WallRamp",
+                "InnerWall",
+                "RampedWall",
+                "Stairs",
                 "Floor",
                 "Portals",
                 "PortalsLabel",
@@ -255,8 +259,9 @@ namespace UtilityBelt {
                     ShowCompass = new Setting<bool>("Config/DungeonMaps/ShowCompass", "Show Compass icon on dungeon maps", true);
 
                     WallColor = new Setting<int>("Config/DungeonMaps/WallColor", "Outer wall color", Color.FromArgb(0, 0, 127).ToArgb());
-                    WallInnerColor = new Setting<int>("Config/DungeonMaps/WallInnerColor", "Wall inside color", Color.FromArgb(126, 191, 255).ToArgb());
-                    WallRampColor = new Setting<int>("Config/DungeonMaps/WallRampColor", "Wall ramp color", Color.FromArgb(78, 166, 255).ToArgb());
+                    InnerWallColor = new Setting<int>("Config/DungeonMaps/InnerWallColor", "Wall inside color", Color.FromArgb(127, 191, 255).ToArgb());
+                    RampedWallColor = new Setting<int>("Config/DungeonMaps/RampedWallColor", "Ramped wall color", Color.FromArgb(78, 166, 255).ToArgb());
+                    StairsColor = new Setting<int>("Config/DungeonMaps/StairsColor", "Stairs color", Color.FromArgb(0, 63, 127).ToArgb());
                     FloorColor = new Setting<int>("Config/DungeonMaps/FloorColor", "Floor color", Color.FromArgb(0, 127, 191).ToArgb());
                     PortalsColor = new Setting<int>("Config/DungeonMaps/PortalsColor", "Portal dots color", Color.Purple.ToArgb());
                     PortalsLabelColor = new Setting<int>("Config/DungeonMaps/PortalsLabelColor", "Portal text color", Color.LightPink.ToArgb());
@@ -268,8 +273,9 @@ namespace UtilityBelt {
                     VisualNavLineColor = new Setting<int>("Config/DungeonMaps/VisualNavLineColor", "visual nav line color (vtank nav routes)", Color.Fuchsia.ToArgb());
 
                     ShowWall = new Setting<bool>("Config/DungeonMaps/ShowWall", "Outer wall color", true);
-                    ShowWallInner = new Setting<bool>("Config/DungeonMaps/ShowWallInner", "Wall inside color", true);
-                    ShowWallRamp = new Setting<bool>("Config/DungeonMaps/ShowWallRamp", "Wall ramp color", true);
+                    ShowInnerWall = new Setting<bool>("Config/DungeonMaps/ShowInnerWall", "Inner wall color", true);
+                    ShowRampedWall = new Setting<bool>("Config/DungeonMaps/ShowRampedWall", "Ramped wall color", true);
+                    ShowStairs = new Setting<bool>("Config/DungeonMaps/ShowStairs", "Stairs color", true);
                     ShowFloor = new Setting<bool>("Config/DungeonMaps/ShowFloor", "Outer wall color", true);
                     ShowPortals = new Setting<bool>("Config/DungeonMaps/ShowPortals", "Show portals", true);
                     ShowPortalsLabel = new Setting<bool>("Config/DungeonMaps/ShowPortalsLabel", "Show portal labels", true);

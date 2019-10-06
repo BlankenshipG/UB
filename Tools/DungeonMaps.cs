@@ -322,11 +322,14 @@ namespace UtilityBelt.Tools {
                         picker.RaiseColorPickerCancelEvent += (s, e) => {
                             // restore color
                             SetDisplayColor(name, originalColor);
+                            Globals.Config.EnableSaving();
                             picker.Dispose();
                             needsDraw = true;
                         };
 
                         picker.RaiseColorPickerSaveEvent += (s, e) => {
+                            // this is to force a change event
+                            SetDisplayColor(name, originalColor);
                             Globals.Config.EnableSaving();
                             SetDisplayColor(name, e.Color.ToArgb());
                             PopulateSettings();
@@ -357,6 +360,7 @@ namespace UtilityBelt.Tools {
         #endregion
 
         private void SetDisplayColor(string name, int color) {
+            Util.WriteToChat($"set {name}Color = {color} {Config.ShouldSave}");
             Globals.Config.DungeonMaps.GetFieldValue<Setting<int>>($"{name}Color").Value = color;
 
             if (Globals.Config.DungeonMaps.TileSettings.Contains(name)) {
