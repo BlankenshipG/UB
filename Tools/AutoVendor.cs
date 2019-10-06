@@ -14,7 +14,6 @@ namespace UtilityBelt.Tools {
     public class AutoVendor : IDisposable {
         private const int MAX_VENDOR_BUY_COUNT = 5000;
         private const double PYREAL_STACK_SIZE = 25000.0;
-        private DateTime firstThought = DateTime.MinValue;
         private DateTime lastThought = DateTime.MinValue;
         private DateTime startedVendoring = DateTime.MinValue;
         private DateTime lastVendorAction = DateTime.MinValue;
@@ -233,6 +232,7 @@ namespace UtilityBelt.Tools {
         public void Start(int merchantId = 0, string useProfilePath = "") {
             if (Util.GetFreeMainPackSpace() < 1) {
                 Util.WriteToChat("AutoVendor Fatal - insufficient pack space!");
+                Stop(false);
                 return;
             }
 
