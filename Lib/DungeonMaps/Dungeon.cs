@@ -115,15 +115,11 @@ namespace UtilityBelt.Lib.DungeonMaps {
             return isDungeon.Value;
         }
 
+        public int drawCount = 0;
+
         public Bitmap Draw(float centerX, float centerY, float scale, int rotation, Rectangle r) {
             Bitmap drawBitmap;
-            if (r.Width > 600 || r.Height > 600) {
-                drawBitmap = new Bitmap(r.Width / 2, r.Height / 2, PixelFormat.Format32bppPArgb);
-                scale /= 2;
-            }
-            else {
-                drawBitmap = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppPArgb);
-            }
+            drawBitmap = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppPArgb);
             drawBitmap.MakeTransparent();
 
             var drawGfx = Graphics.FromImage(drawBitmap);
@@ -136,7 +132,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
             drawGfx.SmoothingMode = SmoothingMode.None;
             drawGfx.InterpolationMode = InterpolationMode.Low;
             drawGfx.CompositingQuality = CompositingQuality.HighSpeed;
-            drawGfx.CompositingMode = CompositingMode.SourceCopy;
+            //drawGfx.CompositingMode = CompositingMode.SourceCopy;
             drawGfx.Clear(Color.Transparent);
             GraphicsState gs = drawGfx.Save();
 
@@ -157,6 +153,9 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
             drawNavLines.Clear();
 
+            ImageAttributes attributes = new ImageAttributes();
+
+            drawCount = 0;
             foreach (var zLayer in zLayers.Keys) {
                 // floors more than one level above your char are not drawn
                 if (Globals.Core.Actions.LocationZ - zLayer < -10) {
@@ -164,6 +163,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
                 }
 
                 foreach (var cell in zLayers[zLayer]) {
+                    if (!CellIsInView(cell, r, centerX, centerY, scale)) continue;
+
                     var rotated = TileCache.Get(cell.EnvironmentId);
                     var x = (int)Math.Round(cell.X);
                     var y = (int)Math.Round(cell.Y);
@@ -172,8 +173,6 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     GraphicsState gs1 = drawGfx.Save();
                     drawGfx.TranslateTransform(x, y);
                     drawGfx.RotateTransform(cell.R);
-
-                    ImageAttributes attributes = new ImageAttributes();
                     var isVisited = false;
 
                     //visited cells
@@ -224,6 +223,7 @@ namespace UtilityBelt.Lib.DungeonMaps {
                                     attributes.SetColorMatrix(matrix);
                                 }
                                 drawGfx.DrawImage(rotatedVisited, new Rectangle(-5, -5, rotatedVisited.Width + 1, rotatedVisited.Height + 1), 0, 0, rotatedVisited.Width, rotatedVisited.Height, GraphicsUnit.Pixel, attributes);
+                                drawCount++;
                             }
                         }
                     }
@@ -233,11 +233,11 @@ namespace UtilityBelt.Lib.DungeonMaps {
                             attributes.SetColorMatrix(matrix);
                         }
                         drawGfx.DrawImage(rotated, new Rectangle(-5, -5, rotated.Width + 1, rotated.Height + 1), 0, 0, rotated.Width, rotated.Height, GraphicsUnit.Pixel, attributes);
+                        drawCount++;
                     }
 
                     drawGfx.RotateTransform(-cell.R);
                     drawGfx.TranslateTransform(-x, -y);
-                    attributes.Dispose();
                     drawGfx.Restore(gs1);
                 }
                 var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
@@ -265,8 +265,15 @@ namespace UtilityBelt.Lib.DungeonMaps {
             drawGfx.RotateTransform(-rotation);
 
             drawGfx.Restore(gs);
-            
+            attributes.Dispose();
+
             return drawBitmap;
+        }
+
+        private bool CellIsInView(DungeonCell cell, Rectangle window, float centerX, float centerY, float scale) {
+            var drawDistance = (Math.Max(window.Width, window.Height) / 2) + 50;
+            var cellDistance = Math.Abs(Geometry.Distance2d(centerX, centerY, -cell.X, -cell.Y)) * scale;
+            return cellDistance < drawDistance;
         }
 
         private void DrawNavLines(Graphics drawGfx, int zLayer) {

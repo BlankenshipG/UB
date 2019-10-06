@@ -57,5 +57,9 @@ namespace UtilityBelt.Lib {
             var yOffset = ((ew * 10) - l + 1019.5) * 24;
             return (float)yOffset;
         }
+
+        public static float Distance2d(float x1, float y1, float x2, float y2) {
+            return (float)Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
+        }
     }
 }

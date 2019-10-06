@@ -397,7 +397,7 @@ namespace UtilityBelt.Tools {
         }
 
         public void UpdateHud() {
-            Draw();
+            DrawHud();
         }
 
         public bool DoesHudNeedUpdate() {
@@ -405,10 +405,8 @@ namespace UtilityBelt.Tools {
 
             return false;
         }
-        #endregion
 
-        #region Draw Map
-        public void Draw() {
+        public void DrawHud() {
             try {
                 if (hud == null) {
                     CreateHud();
@@ -564,7 +562,7 @@ namespace UtilityBelt.Tools {
                     if (counter % 60 == 0) {
                         counter = 0;
                         if (Globals.Config.DungeonMaps.Debug.Value) {
-                            Util.WriteToChat(string.Format("DungeonMaps: draw: {0}ms update: {1}ms", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds));
+                            Util.WriteToChat(string.Format("DungeonMaps: draw: {0}ms update: {1}ms (drew {2} tiles)", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds, currentBlock.drawCount));
                         }
                     }
                     ++counter;
