@@ -352,7 +352,11 @@ namespace UtilityBelt.Tools {
         }
 
         public void Think() {
+            if (!Globals.Config.AutoVendor.Enabled.Value)
+                return;
+
             try {
+
                 var thinkInterval = TimeSpan.FromMilliseconds(Globals.Config.AutoVendor.Speed.Value);
 
                 if (Globals.Config.AutoVendor.Enabled.Value && DateTime.UtcNow - lastThought >= thinkInterval && DateTime.UtcNow - startedVendoring >= thinkInterval) {
@@ -458,7 +462,7 @@ namespace UtilityBelt.Tools {
                     }
 
                     if ((totalBuyPyreals + GetVendorSellPrice(buyItem.Item)) <= pyrealCount && (freeSlots - totalBuySlots) > 1) {
-                        int buyCount = (pyrealCount - totalBuyPyreals) / vendorPrice;
+                        int buyCount = (int)((pyrealCount - totalBuyPyreals) / vendorPrice);
                         if (buyCount > buyItem.Amount) {
                             buyCount = buyItem.Amount;
                         }
@@ -466,7 +470,7 @@ namespace UtilityBelt.Tools {
                         needsToBuy = true;
                         Globals.Core.Actions.VendorAddBuyList(buyItem.Item.Id, buyCount);
                         totalBuySlots++;
-                        totalBuyPyreals += vendorPrice * buyCount;
+                        totalBuyPyreals += (int)(vendorPrice * buyCount);
                         totalBuyCount++;
 
                         if (Globals.Config.AutoVendor.Debug.Value == true) {
@@ -490,7 +494,7 @@ namespace UtilityBelt.Tools {
                 int totalSellValue = 0;
                 int sellItemCount = 0;
 
-                while (sellItemCount < sellItems.Count && sellItemCount < Util.GetFreeMainPackSpace()) {
+                while (sellItemCount < sellItems.Count && sellItemCount < 99) { // GDLE limits transactions to 99 items. (less than 100)
                     var item = sellItems[sellItemCount];
                     var value = GetVendorBuyPrice(item);
                     var stackSize = item.Values(LongValueKey.StackCount, 1);
@@ -566,7 +570,7 @@ namespace UtilityBelt.Tools {
                     }
 
                     if (!PyrealsWillFitInMainPack(totalSellValue + (value * stackCount))) {
-                        Util.WriteToChat(string.Format("break to sell 2: {0} - {1}", sellItemCount, stackCount));
+                        Util.WriteToChat(string.Format("No room in inventory, breaking to sell: {0} - {1}", sellItemCount, stackCount));
                         break;
                     }
 
@@ -589,15 +593,17 @@ namespace UtilityBelt.Tools {
             } catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private int GetVendorSellPrice(VendorItem item) {
-            var price = 0;
+        private float GetVendorSellPrice(VendorItem item) {
+            var price = (float)0;
             var vendor = VendorCache.GetVendor(Globals.Core.Actions.VendorId);
 
             try {
                 if (vendorId == 0 || vendor == null) return 0;
+                var eachItemValue = (int)(item.Value / item.StackCount);
 
+                price = (float)(eachItemValue * (item.ObjectClass == ObjectClass.TradeNote ? 1.15 : (float)vendor.SellRate));
+                //Util.WriteToChat(string.Format("Value of {0}[0x{1:X8}] is {2:n0} (original {3:n0}", item.Name, item.Id, price, eachItemValue));
 
-                price = (int)Math.Ceiling((item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? 1.15 : vendor.SellRate));
             } catch (Exception ex) { Logger.LogException(ex); }
 
             return price;
@@ -610,16 +616,28 @@ namespace UtilityBelt.Tools {
             try {
                 if (vendorId == 0 || vendor == null) return 0;
 
-                price = (int)Math.Floor((wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? 1 : vendor.BuyRate));
+                var eachItemValue = (int)wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1);
+
+                price = (int)Math.Round((eachItemValue * (wo.ObjectClass == ObjectClass.TradeNote ? 1 : (float)vendor.BuyRate)), 0);
+                //Util.WriteToChat(string.Format("Value of {0}[0x{1:X8}] is {2:n0} (original {3:n0}", wo.Name, wo.Id, price, eachItemValue));
             } catch (Exception ex) { Logger.LogException(ex); }
 
             return price;
         }
 
         private bool PyrealsWillFitInMainPack(int amount) {
-            int packSlotsNeeded = 1 + (int)Math.Ceiling(amount / PYREAL_STACK_SIZE); // always leave 1 slot free. Fixes issue with main pack filling, and unable to buy a Trade Note.
-
-            return Util.GetFreeMainPackSpace() > packSlotsNeeded;
+            var myPyreals = Util.PyrealCount();
+            var mySlots = Util.GetFreeMainPackSpace();
+            var myPartial = myPyreals % 25000;
+            //Util.WriteToChat(string.Format("PyrealsWillFitInMainPack({0:n0}): {1:n0} slots free, I have {2:n0} pyreals.", amount, mySlots, myPyreals));
+            if (myPartial > 0) {
+                amount -= (25000 - myPartial);      // Free storage of these pyreals in the existing stack!
+            }
+            mySlots -= (amount / 25000);            // take slots for bulk of pyreals
+            if ((amount % 25000) > 0) {
+                mySlots--;                          // take slot for remaining partial
+            }
+            return (mySlots > 0); // ensures 1 pack slot always remains free.
         }
 
         private List<BuyItem> GetBuyItems() {
