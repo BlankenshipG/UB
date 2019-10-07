@@ -13,7 +13,7 @@ using VirindiViewService.Controls;
 namespace UtilityBelt.Tools {
     public class AutoVendor : IDisposable {
         private const int MAX_VENDOR_BUY_COUNT = 5000;
-        private const double PYREAL_STACK_SIZE = 25000.0;
+        private const int PYREAL_STACK_SIZE = 25000;
         private DateTime lastThought = DateTime.MinValue;
         private DateTime startedVendoring = DateTime.MinValue;
         private DateTime lastVendorAction = DateTime.MinValue;
@@ -371,8 +371,7 @@ namespace UtilityBelt.Tools {
                     if (needsVendoring && waitingForIds) {
                         if (Globals.Assessor.NeedsInventoryData(itemsToId)) {
                             if (DateTime.UtcNow - lastIdSpam > TimeSpan.FromSeconds(15)) {
-                                lastIdSpam = DateTime.UtcNow;
-                                startedVendoring = DateTime.UtcNow;
+                                lastIdSpam = startedVendoring = DateTime.UtcNow;
 
                                 if (Globals.Config.AutoVendor.Debug.Value == true) {
                                     Util.WriteToChat(string.Format("AutoVendor waiting to id {0} items, this will take approximately {0} seconds.", Globals.Assessor.GetNeededIdCount(itemsToId)));
@@ -440,8 +439,10 @@ namespace UtilityBelt.Tools {
                 }
 
                 if (Globals.Config.AutoVendor.Debug.Value == true) {
-                    Util.WriteToChat(string.Format("AutoVendor Wants Buy: {0}", buyItems.Count > 0 ? buyItems[0].Item.Name : "null"));
-                    Util.WriteToChat(string.Format("AutoVendor Wants Sell: {0} ({1})", sellItems.Count > 0 ? Util.GetObjectName(sellItems[0].Id) : "null", (sellItems.Count > 0 ? sellItems[0].Values(LongValueKey.StackCount).ToString() : "0")));
+                    Util.WriteToChat(string.Format("AutoVendor Wants Buy: {0}: ({1}, Sell: {2}: {3} ({4})",
+                        buyItems.Count,  buyItems.Count > 0 ? buyItems[0].Item.Name : "null",
+                        sellItems.Count, sellItems.Count > 0 ? Util.GetObjectName(sellItems[0].Id) : "null",
+                        (sellItems.Count > 0 ? sellItems[0].Values(LongValueKey.StackCount).ToString() : "0")));
                 }
 
                 Globals.Core.Actions.VendorClearBuyList();
@@ -549,7 +550,7 @@ namespace UtilityBelt.Tools {
 
                         while (stackCount <= stackSize) {
                             // we include an extra PYREAL_STACK_SIZE because we know we are going to split this item
-                            if (!PyrealsWillFitInMainPack((int)PYREAL_STACK_SIZE + totalSellValue + (value * (stackCount)))) {
+                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (value * (stackCount)))) {
                                 Globals.Core.Actions.SelectItem(item.Id);
                                 Globals.Core.Actions.SelectedStackCount = stackCount > 1 ? stackCount - 1 : 1;
                                 Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
@@ -628,13 +629,13 @@ namespace UtilityBelt.Tools {
         private bool PyrealsWillFitInMainPack(int amount) {
             var myPyreals = Util.PyrealCount();
             var mySlots = Util.GetFreeMainPackSpace();
-            var myPartial = myPyreals % 25000;
+            var myPartial = myPyreals % PYREAL_STACK_SIZE;
             //Util.WriteToChat(string.Format("PyrealsWillFitInMainPack({0:n0}): {1:n0} slots free, I have {2:n0} pyreals.", amount, mySlots, myPyreals));
             if (myPartial > 0) {
-                amount -= (25000 - myPartial);      // Free storage of these pyreals in the existing stack!
+                amount -= (PYREAL_STACK_SIZE - myPartial);      // Free storage of these pyreals in the existing stack!
             }
-            mySlots -= (amount / 25000);            // take slots for bulk of pyreals
-            if ((amount % 25000) > 0) {
+            mySlots -= (amount / PYREAL_STACK_SIZE);            // take slots for bulk of pyreals
+            if ((amount % PYREAL_STACK_SIZE) > 0) {
                 mySlots--;                          // take slot for remaining partial
             }
             return (mySlots > 0); // ensures 1 pack slot always remains free.
