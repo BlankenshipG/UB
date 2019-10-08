@@ -11,9 +11,9 @@
 - Dungeon Maps now show vTank nav routes
 - AutoVendor/ItemGiver now pauses vTank (nav/cram/stack) as needed (thanks Yonneh)
 - Dungeon Maps colors are now customizable
-- added `/ub vendor {buyall,sellall,clearbuy,clearsell}` commands
-- added `/ub vendor open[p] {vendorname,vendorid,vendorhex}` command, that pauses vtank navigation, and retries opening the vendor if it fails
-- `/ub [faceDirection] [s]jump[wzxc] [msToHoldDown]` now pauses vtank navigation, and retries jumps when the server does not respond.
+- Added `/ub vendor {buyall,sellall,clearbuy,clearsell}` commands
+- Added `/ub vendor open[p] {vendorname,vendorid,vendorhex}` command, that pauses vTank navigation, and retries opening the vendor if it fails
+- `/ub [faceDirection] [s]jump[wzxc] [msToHoldDown]` now pauses vTank navigation, and retries jumps when the server does not respond.
 
 ## 0.0.8 (2019-9-28) [UtilityBeltInstaller-0.0.8.exe](/uploads/f1b2c542a7630438732e2553dec3a725/UtilityBeltInstaller-0.0.8.exe)
 - Added experimental option to show embedded nav routes
