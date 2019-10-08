@@ -485,7 +485,7 @@ namespace UtilityBelt.Tools {
 
                 if (totalBuyCount > 0) {
                     if (Globals.Config.AutoVendor.Debug.Value)
-                        Util.WriteToChat(string.Format("AutoVendor Buying {0} - {1}/{2}", buyAdded.ToString(), totalBuyPyreals, pyrealCount));
+                        Util.WriteToChat(string.Format("{0} - {1}/{2}", buyAdded.ToString(), totalBuyPyreals, pyrealCount));
                     return;
                 }
 
