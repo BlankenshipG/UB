@@ -524,7 +524,7 @@ namespace UtilityBelt.Tools {
                         // see if we already have a single stack of this item
                         foreach (var wo in Globals.Core.WorldFilter.GetInventory()) {
                             if (wo.Name == item.Name && wo.Values(LongValueKey.StackCount, 0) == 1) {
-                                if (Globals.Config.AutoVendor.Debug.Value == true) {
+                                if (Globals.Config.AutoVendor.Debug.Value) {
                                     Util.WriteToChat("AutoVendor Selling single " + wo.Name + " so we can afford to buy: " + nextBuyItem.Name);
                                 }
                                 Globals.Core.Actions.VendorAddSellList(wo.Id);
@@ -537,7 +537,7 @@ namespace UtilityBelt.Tools {
                         Globals.Core.Actions.SelectedStackCount = 1;
                         Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
 
-                        if (Globals.Config.AutoVendor.Debug.Value == true) {
+                        if (Globals.Config.AutoVendor.Debug.Value) {
                             Util.WriteToChat(string.Format("AutoVendor Splitting {0}. old: {1} new: {2}", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount), 1));
                         }
 
@@ -579,12 +579,10 @@ namespace UtilityBelt.Tools {
                             Stop();
                             return;
                         }
-                        Util.WriteToChat(string.Format("No room in inventory, breaking to sell: {0} - {1}", sellItemCount, stackCount));
                         break;
                     }
 
                     if (Globals.Config.AutoVendor.Debug.Value) {
-                        //Util.WriteToChat(string.Format("AutoVendor Adding {0} to sell list", Util.GetObjectName(item.Id)));
                         if (sellItemCount > 0)
                             sellAdded.Append(", ");
                         sellAdded.Append(Util.GetObjectName(item.Id));
@@ -598,7 +596,7 @@ namespace UtilityBelt.Tools {
 
                 if (sellItemCount > 0) {
                     if (Globals.Config.AutoVendor.Debug.Value)
-                        Util.WriteToChat(sellAdded.ToString());
+                        Util.WriteToChat(sellAdded.ToString()+" - "+totalSellValue);
                     needsToSell = true;
                     return;
                 }
@@ -663,25 +661,18 @@ namespace UtilityBelt.Tools {
             // keepUpTo rules first, just like mag-tools
             foreach (VendorItem item in vendor.Items.Values) {
                 var amount = 0;
-
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(item.Id);
-
-                if (itemInfo == null) continue;
-
+                if (itemInfo == null)
+                    continue;
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
-
-                if (!result.IsKeepUpTo) continue;
-
+                if (!result.IsKeepUpTo)
+                    continue;
                 amount = result.Data1 - Util.GetItemCountInInventoryByName(item.Name);
 
                 while (amount > 0) {
                     var thisamount = amount;
                     if (thisamount > MAX_VENDOR_BUY_COUNT) thisamount = MAX_VENDOR_BUY_COUNT;
                     if (thisamount > item.StackMax) thisamount = item.StackMax;
-                    if (Globals.Config.AutoVendor.Debug.Value == true) {
-                        Util.WriteToChat("AutoVendor: Buy ("+thisamount+") " + item.Name);
-                    }
-
                     buyItems.Add(new BuyItem(item, thisamount));
                     amount -= thisamount;
                 }
