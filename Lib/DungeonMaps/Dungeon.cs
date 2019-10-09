@@ -248,6 +248,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
                 // nav lines
                 DrawNavLines(drawGfx, zLayer);
+
+                DrawMarkers(drawGfx, zLayer);
             }
 
             DrawPlayerMarker(drawGfx);
@@ -261,6 +263,20 @@ namespace UtilityBelt.Lib.DungeonMaps {
             attributes.Dispose();
 
             return drawBitmap;
+        }
+
+        private void DrawMarkers(Graphics drawGfx, int zLayer) {
+            return;
+            var brush = new SolidBrush(Color.Orange);
+
+            foreach (var wo in Globals.Core.WorldFilter.GetLandscape()) {
+                var obj = PhysicsObject.FromId(wo.Id);
+
+                if (wo.Id == Globals.Core.CharacterFilter.Id) continue;
+                //if (Math.Abs(obj.Position.Z - Globals.Core.Actions.LocationZ) > 6) continue;
+
+                drawGfx.FillEllipse(brush, -(obj.Position.X + 1), (obj.Position.Y - 1), 2F, 2F);
+            }
         }
 
         private void DrawPortalDots(Graphics drawGfx, int zLayer) {
@@ -373,20 +389,6 @@ namespace UtilityBelt.Lib.DungeonMaps {
             }
 
             return cells;
-        }
-
-        public void AddPortal(WorldObject portalObject) {
-            if (portalIds.Contains(portalObject.Id)) return;
-
-            var portal = new Portal(portalObject);
-            var portalZ = (int)Math.Floor(portal.Z / 6) * 6;
-
-            if (!zPortals.Keys.Contains(portalZ)) {
-                zPortals.Add(portalZ, new List<Portal>());
-            }
-
-            portalIds.Add(portal.Id);
-            zPortals[portalZ].Add(portal);
         }
     }
 }

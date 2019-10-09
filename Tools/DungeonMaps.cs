@@ -11,6 +11,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using UtilityBelt;
+using UtilityBelt.Lib;
 using UtilityBelt.Lib.DungeonMaps;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Tools;
@@ -33,7 +34,7 @@ namespace UtilityBelt.Tools {
         private Rectangle hudRect;
         internal Bitmap drawBitmap = null;
         private Bitmap compassBitmap = null;
-        private int counter = 0;
+        private int drawCounter = 0;
         private float scale = 1;
         private int rawScale = 12;
         private int currentLandBlock = 0;
@@ -50,6 +51,7 @@ namespace UtilityBelt.Tools {
         private Vector3Object lastPosition = new Vector3Object(0, 0, 0);
         private double lastHeading = 0;
         private bool needsDraw = true;
+        private int markerCount = 0;
 
         const int COL_ENABLED = 0;
         const int COL_ICON = 1;
@@ -108,20 +110,11 @@ namespace UtilityBelt.Tools {
                 }
 
                 Globals.Core.RegionChange3D += Core_RegionChange3D;
-                Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
 
                 Globals.MapView.view.Resize += View_Resize;
                 Globals.MapView.view.Moved += View_Moved;
 
                 Toggle();
-
-                var currentLandblock = DungeonCache.Get(Globals.Core.Actions.Landcell);
-
-                if (currentLandblock != null) {
-                    foreach (var portal in Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Portal)) {
-                        currentLandblock.AddPortal(portal);
-                    }
-                }
 
                 zoomSaveTimer = new System.Windows.Forms.Timer();
                 zoomSaveTimer.Interval = 2000; // save the window position 2 seconds after it has stopped moving
@@ -423,21 +416,6 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void WorldFilter_CreateObject(object sender, CreateObjectEventArgs e) {
-            try {
-                if (!Globals.Settings.DungeonMaps.Enabled) return;
-
-                if (e.New.ObjectClass == ObjectClass.Portal) {
-                    var currentLandblock = DungeonCache.Get(Globals.Core.Actions.Landcell);
-
-                    if (currentLandblock != null && e.New.Name != "Gateway") {
-                        currentLandblock.AddPortal(e.New);
-                    }
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
         public float Map(float value, float fromSource, float toSource, float fromTarget, float toTarget) {
             return (value - fromSource) / (toSource - fromSource) * (toTarget - fromTarget) + fromTarget;
         }
@@ -508,7 +486,7 @@ namespace UtilityBelt.Tools {
                     hud.DrawImage(drawBitmap, new Rectangle(0, 0, hud.Region.Width, hud.Region.Height));
 
                     DrawCompass(hud);
-                    DrawPortalLabels(hud);
+                    DrawMarkerLabels(hud);
                     DrawMapDebug(hud);
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
@@ -534,6 +512,86 @@ namespace UtilityBelt.Tools {
                     }
                 }
             }
+        }
+
+        private Bitmap TryGetIcon(int id) {
+            try {
+                FileService service = Globals.Core.Filter<FileService>();
+                byte[] portalFile = service.GetPortalFile(0x06000000 + id);
+                byte[] bytes = portalFile.Skip(28).Take(4096).ToArray();
+
+                Bitmap bmp = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
+
+                BitmapData bmpData = bmp.LockBits(
+                                     new Rectangle(0, 0, bmp.Width, bmp.Height),
+                                     ImageLockMode.WriteOnly, bmp.PixelFormat);
+
+                System.Runtime.InteropServices.Marshal.Copy(bytes, 0, bmpData.Scan0, bytes.Length);
+                bmp.UnlockBits(bmpData);
+
+                return bmp;
+            }
+            catch (Exception ex) { }
+
+            return null;
+        }
+
+        private void DrawMarkerLabels(Hud hud) {
+            // too zoomed out to draw markers?
+            if (scale < 1.4) return;
+
+            try {
+                var brush = new SolidBrush(Color.Orange);
+                hud.BeginText("mono", 12, Decal.Adapter.Wrappers.FontWeight.Normal, false);
+
+                markerCount = 0;
+
+                foreach (var wo in Globals.Core.WorldFilter.GetLandscape()) {
+                    if (wo.Id == Globals.Core.CharacterFilter.Id) continue;
+                    if (!ShouldDraw(wo)) continue;
+                    var obj = PhysicsObject.FromId(wo.Id);
+                    if (Math.Abs(obj.Position.Z - Globals.Core.Actions.LocationZ) > 6) continue;
+
+                    var x = ((obj.Position.X - Globals.Core.Actions.LocationX)) * scale;
+                    var y = (((Globals.Core.Actions.LocationY - obj.Position.Y)) * scale);
+
+                    if (!isFollowingCharacter) {
+                        x = (obj.Position.X - dragOffsetX) * scale;
+                        y = (-dragOffsetY - obj.Position.Y) * scale;
+                    }
+
+                    var drawDistance = ((Math.Max(hud.Region.Width, hud.Region.Height) / 2) + 15) * scale;
+                    var woDistance = Math.Abs(Geometry.Distance2d((float)x, (float)y, (float)wo.Offset().X, (float)wo.Offset().Y)) * scale;
+
+                    if (woDistance > drawDistance) continue;
+
+                    var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
+                    var rect = new Rectangle(rpoint.X + 10 + (hud.Region.Width / 2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
+                    var labelColor = Color.White.ToArgb();
+
+                    var rect2 = new Rectangle((rpoint.X - 16) + (hud.Region.Width / 2), (rpoint.Y - 16) + (hud.Region.Height / 2), 32, 32);
+                    hud.DrawImage(TryGetIcon(wo.Icon), rect2);
+
+                    hud.WriteText($"{wo.Name} {Math.Round(woDistance)} ({Math.Round(drawDistance)})", labelColor, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                    markerCount++;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+            finally {
+                hud.EndText();
+            }
+        }
+
+        private bool ShouldDraw(WorldObject wo) {
+            if (!Globals.Core.Actions.IsValidObject(wo.Id)) return false;
+
+            float x = isFollowingCharacter ? (float)Globals.Core.Actions.LocationX : dragOffsetX;
+            float y = isFollowingCharacter ? (float)Globals.Core.Actions.LocationY : dragOffsetY;
+
+            var drawDistance = ((Math.Max(hud.Region.Width, hud.Region.Height) / 2) + 15) * scale;
+            var woDistance = Math.Abs(Geometry.Distance2d(x, y, (float)wo.Offset().X, (float)wo.Offset().Y)) * scale;
+
+            return woDistance < drawDistance;
         }
 
         private void DrawPortalLabels(Hud hud) {
@@ -591,15 +649,20 @@ namespace UtilityBelt.Tools {
         #endregion
 
         public bool NeedsDraw() {
-            var _needsDraw = needsDraw;
-            needsDraw = false;
-
             if (!Globals.Settings.DungeonMaps.Enabled) return false;
 
             if (Globals.Settings.DungeonMaps.DrawWhenClosed == false && Globals.MapView.view.Visible == false) {
                 hud.Clear();
                 return false;
             }
+
+            // now that we are drawing stuff that can move (mobs/players)
+            // we need to draw all the time.. 
+            // todo: re-enable this if not drawing markers that can move
+
+            /*
+            var _needsDraw = needsDraw;
+            needsDraw = false;
             
             if (lastHeading != Globals.Core.Actions.Heading) {
                 lastHeading = Globals.Core.Actions.Heading;
@@ -612,6 +675,9 @@ namespace UtilityBelt.Tools {
             }
 
             return _needsDraw;
+            */
+
+            return true;
         }
 
         public void Think() {
@@ -651,11 +717,11 @@ namespace UtilityBelt.Tools {
                     var watch2 = System.Diagnostics.Stopwatch.StartNew();
                     UpdateHud();
                     watch2.Stop();
-                    if (counter % 60 == 0) {
-                        counter = 0;
-                        Logger.Debug(string.Format("DungeonMaps: draw: {0}ms update: {1}ms (drew {2} tiles)", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds, currentBlock.drawCount));
+                    if (drawCounter % 60 == 0) {
+                        drawCounter = 0;
+                        Logger.Debug(string.Format("DungeonMaps: draw: {0}ms update: {1}ms (drew {2} tiles, {3} markers)", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds, currentBlock.drawCount, markerCount));
                     }
-                    ++counter;
+                    ++drawCounter;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -671,10 +737,10 @@ namespace UtilityBelt.Tools {
             if (!disposed) {
                 if (disposing) {
                     Globals.Core.RegionChange3D -= Core_RegionChange3D;
-                    Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
                     Globals.MapView.view["DungeonMapsRenderContainer"].MouseEvent -= DungeonMaps_MouseEvent;
                     Globals.MapView.view.Resize -= View_Resize;
                     Globals.MapView.view.Moved -= View_Moved;
+
                     uTank2.PluginCore.PC.NavRouteChanged -= PC_NavRouteChanged;
                     uTank2.PluginCore.PC.NavWaypointChanged -= PC_NavWaypointChanged;
 

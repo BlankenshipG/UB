@@ -11,6 +11,7 @@ using VirindiViewService.Controls;
 using System.Text.RegularExpressions;
 using System.ComponentModel;
 using System.Reflection;
+using UtilityBelt.Lib;
 
 namespace UtilityBelt.Tools {
     public class OptionResult {
@@ -62,6 +63,9 @@ namespace UtilityBelt.Tools {
                             break;
                         case "opt":
                             UB_opt(match.Groups["params"].Value);
+                            break;
+                        case "pos":
+                            UB_pos(match.Groups["params"].Value);
                             break;
                     }
                     // Util.WriteToChat("UB called with command <" + match.Groups["command"].Value + ">, params <" + match.Groups["params"].Value+">");
@@ -155,6 +159,31 @@ namespace UtilityBelt.Tools {
                     Util.WriteToChat("Pretty sure " + parameter[1] + " is not near me");
                     break;
             }
+        }
+
+        private void UB_pos(string value) {
+            var selected = Globals.Core.Actions.CurrentSelection;
+
+            if (selected == 0 || !Globals.Core.Actions.IsValidObject(selected)) {
+                Util.WriteToChat("pos: No object selected");
+                return;
+            }
+
+            var wo = Globals.Core.WorldFilter[selected];
+
+            if (wo == null) {
+                Util.WriteToChat("pos: null object selected");
+                return;
+            }
+
+            var phys = PhysicsObject.FromId(selected);
+
+            Util.WriteToChat($"Offset: {wo.Offset()}");
+            Util.WriteToChat($"Coords: {wo.Coordinates()}");
+            Util.WriteToChat($"RawCoords: {wo.RawCoordinates()}"); //same as offset?
+            Util.WriteToChat($"Phys lb: {phys.Landblock.ToString("X8")}");
+            Util.WriteToChat($"Phys pos: x:{phys.Position.X} y:{phys.Position.Y} z:{phys.Position.Z}");
+            Util.WriteToChat($"Phys heading: x:{phys.Heading.X} y:{phys.Position.Y} z:{phys.Position.Z}");
         }
 
         T Cast<T>(object obj, T type) { return (T)obj; }
