@@ -531,6 +531,7 @@ namespace UtilityBelt.Tools {
 
                     var objPos = wo.Offset();
 
+                    // use physics positions for players/monsters
                     if (wo.ObjectClass == ObjectClass.Player || wo.ObjectClass == ObjectClass.Monster) {
                         var obj = PhysicsObject.FromId(wo.Id);
                         if (obj != null) {
@@ -538,6 +539,8 @@ namespace UtilityBelt.Tools {
                             obj = null;
                         }
                     }
+
+                    // dont draw if its not on the same floor as us
                     if (Math.Abs(objPos.Z - Globals.Core.Actions.LocationZ) > 6) continue;
 
                     var x = (objPos.X - Globals.Core.Actions.LocationX) * scale;
@@ -556,7 +559,7 @@ namespace UtilityBelt.Tools {
 
                     var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
                     var textWidth = name.Length * 6;
-                    var rect = new Rectangle(rpoint.X - (textWidth/2) + (hud.Region.Width / 2), rpoint.Y - 6 + (hud.Region.Height / 2), textWidth, 12);
+                    var rect = new Rectangle(rpoint.X - (textWidth/2) + (hud.Region.Width / 2), rpoint.Y - 18 + (hud.Region.Height / 2), textWidth, 12);
                     var labelColor = Color.White.ToArgb();
 
                     // inside map window?
@@ -582,18 +585,10 @@ namespace UtilityBelt.Tools {
 
         private bool ShouldDrawLabel(WorldObject wo) {
             if (!Globals.Core.Actions.IsValidObject(wo.Id)) return false;
-
-            foreach (var k in wo.LongKeys) {
-                var name = ((LongValueKey)k).ToString();
-                var value = wo.Values((LongValueKey)k);
-                Util.WriteToChat($"{name} = {value}");
-            }
-
             if (Globals.Core.WorldFilter.Distance(wo.Id, Globals.Core.CharacterFilter.Id) * 240 > 300) return false;
 
             switch (wo.ObjectClass) {
                 case ObjectClass.Corpse:
-                case ObjectClass.Misc:
                 case ObjectClass.Door:
                     return false;
             }

@@ -163,6 +163,11 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     continue;
                 }
 
+                // floors more than three levels above your char are not drawn
+                if (Globals.Core.Actions.LocationZ - zLayer > 18) {
+                    continue;
+                }
+
                 foreach (var cell in zLayers[zLayer]) {
                     // make sure this cell is in view on the map window
                     if (!CellIsInView(cell, r, centerX, centerY, scale)) continue;
@@ -243,13 +248,10 @@ namespace UtilityBelt.Lib.DungeonMaps {
                     drawGfx.Restore(gs1);
                 }
 
-                // portal dots
-                DrawPortalDots(drawGfx, zLayer);
-
                 // nav lines
                 DrawNavLines(drawGfx, zLayer);
 
-                DrawMarkers(drawGfx, zLayer);
+                DrawMarkers(drawGfx, zLayer, rotation);
             }
 
             DrawPlayerMarker(drawGfx);
@@ -265,15 +267,12 @@ namespace UtilityBelt.Lib.DungeonMaps {
             return drawBitmap;
         }
 
-        private void DrawMarkers(Graphics drawGfx, int zLayer) {
-            return;
-            var brush = new SolidBrush(Color.Orange);
-
+        private void DrawMarkers(Graphics drawGfx, int zLayer, int rotation) {
             foreach (var wo in Globals.Core.WorldFilter.GetLandscape()) {
                 if (wo.Id == Globals.Core.CharacterFilter.Id) continue;
 
+                if (!Globals.Core.Actions.IsValidObject(wo.Id)) continue;
                 if (Globals.Core.WorldFilter.Distance(wo.Id, Globals.Core.CharacterFilter.Id) * 240 > 300) continue;
-
                 var objPos = wo.Offset();
 
                 if (wo.ObjectClass == ObjectClass.Player || wo.ObjectClass == ObjectClass.Monster) {
@@ -283,52 +282,40 @@ namespace UtilityBelt.Lib.DungeonMaps {
                         obj = null;
                     }
                 }
-                if (Math.Abs(objPos.Z - zLayer) > 6) continue;
+                if (Math.Abs(objPos.Z - zLayer) > 5) continue;
 
 
-                DrawObjectClassMarker(wo, drawGfx, -(float)objPos.X, (float)objPos.Y);
+                DrawObjectClassMarker(wo, drawGfx, -(float)objPos.X, (float)objPos.Y, rotation);
             }
         }
 
-        private void DrawObjectClassMarker(WorldObject wo, Graphics gfx, float x, float y) {
+        private void DrawObjectClassMarker(WorldObject wo, Graphics gfx, float x, float y, int rotation) {
             try {
+                var brush = new SolidBrush(Color.FromArgb(wo.Values((LongValueKey)95, Color.Pink.ToArgb())));
+
                 switch (wo.ObjectClass) {
                     case ObjectClass.Door:
                         var onYAxis = Math.Abs(wo.Orientation().W) > 0.6 && Math.Abs(wo.Orientation().W) < 0.8;
                         if (onYAxis) {
-                            gfx.FillRectangle(portalBrush, x - 0.2f, y - 1.5f, 0.4f, 3);
+                            gfx.FillRectangle(brush, x - 0.2f, y - 1.5f, 0.4f, 3);
                         }
                         else {
-                            gfx.FillRectangle(portalBrush, x - 1.5f, y - 0.2f, 3, 0.4f);
+                            gfx.FillRectangle(brush, x - 1.5f, y - 0.2f, 3, 0.4f);
                         }
-                        break;
-
-                    case ObjectClass.Npc:
-                    case ObjectClass.Portal:
-                        var icon = IconCache.Get(wo.Icon);
-                        gfx.DrawImage(icon, x - 1.5f, y - 1.5f, 3, 3);
                         break;
 
                     default:
-                        gfx.FillEllipse(portalBrush, x - 0.5f, y - 0.5f, 1, 1);
+                        var icon = IconCache.Get(wo.Icon);
+                        // translate to keep the icon always facing up relative to the map window
+                        gfx.TranslateTransform(x, y);
+                        gfx.RotateTransform(-rotation);
+                        gfx.DrawImage(icon, -1.5f, -1.5f, 3, 3);
+                        gfx.RotateTransform(rotation);
+                        gfx.TranslateTransform(-x, -y);
                         break;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private void DrawPortalDots(Graphics drawGfx, int zLayer) {
-            if (!Globals.Settings.DungeonMaps.Display.Portals.Enabled) return;
-
-            var opacity = Math.Max(Math.Min(1 - (Math.Abs(Globals.Core.Actions.LocationZ - zLayer) / 6) * 0.4F, 1), 0) * 255;
-            portalBrush.Color = Color.FromArgb(Globals.Settings.DungeonMaps.Display.Portals.Color);
-
-            // draw portal markers
-            if (zPortals.ContainsKey(zLayer)) {
-                foreach (var portal in zPortals[zLayer]) {
-                    drawGfx.FillEllipse(portalBrush, -(float)(portal.X + 1), (float)(portal.Y - 1), 2F, 2F);
-                }
-            }
         }
 
         private void DrawPlayerMarker(Graphics drawGfx) {
