@@ -58,6 +58,8 @@ namespace UtilityBelt.Tools {
         const int COL_NAME = 2;
 
         System.Windows.Forms.Timer zoomSaveTimer;
+        private long lastDrawMs = 0;
+        private long lastHudMs = 0;
 
         HudCheckBox UIDungeonMapsEnabled { get; set; }
         HudCheckBox UIDungeonMapsDrawWhenClosed { get; set; }
@@ -478,7 +480,6 @@ namespace UtilityBelt.Tools {
 
                 hud.Clear();
                 hud.Fill(Color.Transparent);
-
                 hud.BeginRender();
 
                 try {
@@ -514,65 +515,62 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private Bitmap TryGetIcon(int id) {
-            try {
-                FileService service = Globals.Core.Filter<FileService>();
-                byte[] portalFile = service.GetPortalFile(0x06000000 + id);
-                byte[] bytes = portalFile.Skip(28).Take(4096).ToArray();
-
-                Bitmap bmp = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
-
-                BitmapData bmpData = bmp.LockBits(
-                                     new Rectangle(0, 0, bmp.Width, bmp.Height),
-                                     ImageLockMode.WriteOnly, bmp.PixelFormat);
-
-                System.Runtime.InteropServices.Marshal.Copy(bytes, 0, bmpData.Scan0, bytes.Length);
-                bmp.UnlockBits(bmpData);
-
-                return bmp;
-            }
-            catch (Exception ex) { }
-
-            return null;
-        }
-
         private void DrawMarkerLabels(Hud hud) {
-            // too zoomed out to draw markers?
+            // too zoomed out to draw marker labels?
             if (scale < 1.4) return;
 
             try {
                 var brush = new SolidBrush(Color.Orange);
-                hud.BeginText("mono", 12, Decal.Adapter.Wrappers.FontWeight.Normal, false);
+                hud.BeginText("Terminal", 10, Decal.Adapter.Wrappers.FontWeight.Normal, false);
 
                 markerCount = 0;
 
                 foreach (var wo in Globals.Core.WorldFilter.GetLandscape()) {
                     if (wo.Id == Globals.Core.CharacterFilter.Id) continue;
-                    if (!ShouldDraw(wo)) continue;
-                    var obj = PhysicsObject.FromId(wo.Id);
-                    if (Math.Abs(obj.Position.Z - Globals.Core.Actions.LocationZ) > 6) continue;
+                    if (!ShouldDrawLabel(wo)) continue;
 
-                    var x = ((obj.Position.X - Globals.Core.Actions.LocationX)) * scale;
-                    var y = (((Globals.Core.Actions.LocationY - obj.Position.Y)) * scale);
+                    var objPos = wo.Offset();
+
+                    if (wo.ObjectClass == ObjectClass.Player || wo.ObjectClass == ObjectClass.Monster) {
+                        var obj = PhysicsObject.FromId(wo.Id);
+                        if (obj != null) {
+                            objPos = new Vector3Object(obj.Position.X, obj.Position.Y, obj.Position.Z);
+                            obj = null;
+                        }
+                    }
+                    if (Math.Abs(objPos.Z - Globals.Core.Actions.LocationZ) > 6) continue;
+
+                    var x = (objPos.X - Globals.Core.Actions.LocationX) * scale;
+                    var y = (Globals.Core.Actions.LocationY - objPos.Y) * scale;
 
                     if (!isFollowingCharacter) {
-                        x = (obj.Position.X - dragOffsetX) * scale;
-                        y = (-dragOffsetY - obj.Position.Y) * scale;
+                        x = (objPos.X - dragOffsetX) * scale;
+                        y = (-dragOffsetY - objPos.Y) * scale;
                     }
 
-                    var drawDistance = ((Math.Max(hud.Region.Width, hud.Region.Height) / 2) + 15) * scale;
-                    var woDistance = Math.Abs(Geometry.Distance2d((float)x, (float)y, (float)wo.Offset().X, (float)wo.Offset().Y)) * scale;
+                    var name = wo.Name;
 
-                    if (woDistance > drawDistance) continue;
+                    if (wo.ObjectClass == ObjectClass.Portal) {
+                        name = name.Replace("Portal to ", "").Replace(" Portal", "");
+                    }
 
                     var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
-                    var rect = new Rectangle(rpoint.X + 10 + (hud.Region.Width / 2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
+                    var textWidth = name.Length * 6;
+                    var rect = new Rectangle(rpoint.X - (textWidth/2) + (hud.Region.Width / 2), rpoint.Y - 6 + (hud.Region.Height / 2), textWidth, 12);
                     var labelColor = Color.White.ToArgb();
 
-                    var rect2 = new Rectangle((rpoint.X - 16) + (hud.Region.Width / 2), (rpoint.Y - 16) + (hud.Region.Height / 2), 32, 32);
-                    hud.DrawImage(TryGetIcon(wo.Icon), rect2);
+                    // inside map window?
+                    if (rect.X < -(Dungeon.CELL_SIZE * scale) || rect.X > hud.Region.Width + (Dungeon.CELL_SIZE * scale)) {
+                        continue;
+                    }
+                    if (rect.Y < -(Dungeon.CELL_SIZE * scale) || rect.Y > hud.Region.Height + (Dungeon.CELL_SIZE * scale)) {
+                        continue;
+                    }
 
-                    hud.WriteText($"{wo.Name} {Math.Round(woDistance)} ({Math.Round(drawDistance)})", labelColor, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                    //var rect2 = new Rectangle((rpoint.X - 16) + (hud.Region.Width / 2), (rpoint.Y - 16) + (hud.Region.Height / 2), 32, 32);
+                    //hud.DrawImage(TryGetIcon(wo.Icon), rect2);
+
+                    hud.WriteText(name, labelColor, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
                     markerCount++;
                 }
             }
@@ -582,44 +580,25 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private bool ShouldDraw(WorldObject wo) {
+        private bool ShouldDrawLabel(WorldObject wo) {
             if (!Globals.Core.Actions.IsValidObject(wo.Id)) return false;
 
-            float x = isFollowingCharacter ? (float)Globals.Core.Actions.LocationX : dragOffsetX;
-            float y = isFollowingCharacter ? (float)Globals.Core.Actions.LocationY : dragOffsetY;
-
-            var drawDistance = ((Math.Max(hud.Region.Width, hud.Region.Height) / 2) + 15) * scale;
-            var woDistance = Math.Abs(Geometry.Distance2d(x, y, (float)wo.Offset().X, (float)wo.Offset().Y)) * scale;
-
-            return woDistance < drawDistance;
-        }
-
-        private void DrawPortalLabels(Hud hud) {
-            if (!Globals.Settings.DungeonMaps.Display.PortalLabels.Enabled) return;
-
-            // draw portal labels, the portal icons are drawn on the map itself
-            // we only draw portal labels if the portal is on the same zLevel as us
-            // todo: only draw portal labels within the window
-            var zLayer = (int)Math.Round(Globals.Core.Actions.LocationZ / 6) * 6;
-            if (currentBlock.zPortals.ContainsKey(zLayer)) {
-                hud.BeginText("mono", 12, Decal.Adapter.Wrappers.FontWeight.Normal, false);
-                foreach (var portal in currentBlock.zPortals[zLayer]) {
-                    var x = ((portal.X - Globals.Core.Actions.LocationX)) * scale;
-                    var y = (((Globals.Core.Actions.LocationY - portal.Y)) * scale);
-
-                    if (!isFollowingCharacter) {
-                        x = (portal.X - dragOffsetX) * scale;
-                        y = (-dragOffsetY - portal.Y) * scale;
-                    }
-
-                    var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
-                    var rect = new Rectangle(rpoint.X + (hud.Region.Width / 2), rpoint.Y + (hud.Region.Height / 2), 200, 12);
-                    var labelColor = Globals.Settings.DungeonMaps.Display.PortalLabels.Color;
-
-                    hud.WriteText(portal.Name, labelColor, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
-                }
-                hud.EndText();
+            foreach (var k in wo.LongKeys) {
+                var name = ((LongValueKey)k).ToString();
+                var value = wo.Values((LongValueKey)k);
+                Util.WriteToChat($"{name} = {value}");
             }
+
+            if (Globals.Core.WorldFilter.Distance(wo.Id, Globals.Core.CharacterFilter.Id) * 240 > 300) return false;
+
+            switch (wo.ObjectClass) {
+                case ObjectClass.Corpse:
+                case ObjectClass.Misc:
+                case ObjectClass.Door:
+                    return false;
+            }
+
+            return true;
         }
 
         private void DrawMapDebug(Hud hud) {
@@ -627,7 +606,23 @@ namespace UtilityBelt.Tools {
             if (Globals.Settings.Plugin.Debug) {
                 hud.BeginText("mono", 14, Decal.Adapter.Wrappers.FontWeight.Heavy, false);
                 var cells = currentBlock.GetCurrentCells();
-                var offset = 0;
+                var offset = 15;
+
+                if (currentBlock != null) {
+                    var stats = $"Tiles: {currentBlock.drawCount:D3} Markers: {markerCount:D3} Map: {lastDrawMs:D3}ms Hud: {lastHudMs:D3}ms";
+                    var rect = new Rectangle(0, 0, hud.Region.Width, 15);
+
+                    using (var bmp = new Bitmap(hud.Region.Width, 15)) {
+                        var bgColor = Color.FromArgb(150, 0, 0, 0);
+                        bmp.MakeTransparent();
+
+                        using (var gfx = Graphics.FromImage(bmp)) {
+                            gfx.FillRectangle(new SolidBrush(bgColor), 0, 0, bmp.Width, bmp.Height);
+                            hud.DrawImage(bmp, rect);
+                            hud.WriteText(stats, Color.White, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                        }
+                    }
+                }
 
                 foreach (var cell in cells) {
                     var message = string.Format("cell: {0}, env: {1}, r: {2}, pos: {3},{4},{5}",
@@ -638,9 +633,9 @@ namespace UtilityBelt.Tools {
                         cell.Y,
                         cell.Z);
                     var color = Math.Abs(cell.Z - Globals.Core.Actions.LocationZ) < 2 ? Color.LightGreen : Color.White;
-                    var rect = new Rectangle(0, offset, hud.Region.Width, offset + 15);
+                    var rect2 = new Rectangle(0, offset, hud.Region.Width, offset + 15);
 
-                    hud.WriteText(message, color, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
+                    hud.WriteText(message, color, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect2);
                     offset += 15;
                 }
                 hud.EndText();
@@ -717,11 +712,9 @@ namespace UtilityBelt.Tools {
                     var watch2 = System.Diagnostics.Stopwatch.StartNew();
                     UpdateHud();
                     watch2.Stop();
-                    if (drawCounter % 60 == 0) {
-                        drawCounter = 0;
-                        Logger.Debug(string.Format("DungeonMaps: draw: {0}ms update: {1}ms (drew {2} tiles, {3} markers)", watch.ElapsedMilliseconds, watch2.ElapsedMilliseconds, currentBlock.drawCount, markerCount));
-                    }
-                    ++drawCounter;
+
+                    lastDrawMs = watch.ElapsedMilliseconds;
+                    lastHudMs = watch2.ElapsedMilliseconds;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }

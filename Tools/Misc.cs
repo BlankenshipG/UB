@@ -67,6 +67,9 @@ namespace UtilityBelt.Tools {
                         case "pos":
                             UB_pos(match.Groups["params"].Value);
                             break;
+                        case "door":
+                            UB_door(match.Groups["params"].Value);
+                            break;
                     }
                     // Util.WriteToChat("UB called with command <" + match.Groups["command"].Value + ">, params <" + match.Groups["params"].Value+">");
 
@@ -184,6 +187,23 @@ namespace UtilityBelt.Tools {
             Util.WriteToChat($"Phys lb: {phys.Landblock.ToString("X8")}");
             Util.WriteToChat($"Phys pos: x:{phys.Position.X} y:{phys.Position.Y} z:{phys.Position.Z}");
             Util.WriteToChat($"Phys heading: x:{phys.Heading.X} y:{phys.Position.Y} z:{phys.Position.Z}");
+        }
+        private void UB_door(string value) {
+            var selected = Globals.Core.Actions.CurrentSelection;
+
+            if (selected == 0 || !Globals.Core.Actions.IsValidObject(selected)) {
+                Util.WriteToChat("door: No object selected");
+                return;
+            }
+
+            var wo = Globals.Core.WorldFilter[selected];
+
+            if (wo == null) {
+                Util.WriteToChat("door: null object selected");
+                return;
+            }
+
+            Util.WriteToChat($"Door is {(wo.Values(BoolValueKey.Open, false) ? "open" : "closed")}");
         }
 
         T Cast<T>(object obj, T type) { return (T)obj; }

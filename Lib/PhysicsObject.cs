@@ -27,16 +27,21 @@ namespace UtilityBelt.Lib {
         public PositionT Position;
 
         public static PhysicsObject FromId(int id) {
-            unsafe {
-                PhysicsObject obj = new PhysicsObject();
+            try {
+                unsafe {
+                    PhysicsObject obj = new PhysicsObject();
 
-                IntPtr ptr = Globals.Core.Actions.PhysicsObject(id);
-                IntPtr offsetPtr = new IntPtr((int)ptr + 0x48);
+                    IntPtr ptr = Globals.Core.Actions.PhysicsObject(id);
+                    IntPtr offsetPtr = new IntPtr((int)ptr + 0x48);
 
-                obj = (PhysicsObject)Marshal.PtrToStructure(offsetPtr, obj.GetType());
+                    obj = (PhysicsObject)Marshal.PtrToStructure(offsetPtr, obj.GetType());
 
-                return obj;
+                    return obj;
+                }
             }
+            catch (Exception ex) { Logger.LogException(ex); }
+
+            return null;
         }
     }
 }

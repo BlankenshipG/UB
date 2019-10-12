@@ -270,13 +270,51 @@ namespace UtilityBelt.Lib.DungeonMaps {
             var brush = new SolidBrush(Color.Orange);
 
             foreach (var wo in Globals.Core.WorldFilter.GetLandscape()) {
-                var obj = PhysicsObject.FromId(wo.Id);
-
                 if (wo.Id == Globals.Core.CharacterFilter.Id) continue;
-                //if (Math.Abs(obj.Position.Z - Globals.Core.Actions.LocationZ) > 6) continue;
 
-                drawGfx.FillEllipse(brush, -(obj.Position.X + 1), (obj.Position.Y - 1), 2F, 2F);
+                if (Globals.Core.WorldFilter.Distance(wo.Id, Globals.Core.CharacterFilter.Id) * 240 > 300) continue;
+
+                var objPos = wo.Offset();
+
+                if (wo.ObjectClass == ObjectClass.Player || wo.ObjectClass == ObjectClass.Monster) {
+                    var obj = PhysicsObject.FromId(wo.Id);
+                    if (obj != null) {
+                        objPos = new Vector3Object(obj.Position.X, obj.Position.Y, obj.Position.Z);
+                        obj = null;
+                    }
+                }
+                if (Math.Abs(objPos.Z - zLayer) > 6) continue;
+
+
+                DrawObjectClassMarker(wo, drawGfx, -(float)objPos.X, (float)objPos.Y);
             }
+        }
+
+        private void DrawObjectClassMarker(WorldObject wo, Graphics gfx, float x, float y) {
+            try {
+                switch (wo.ObjectClass) {
+                    case ObjectClass.Door:
+                        var onYAxis = Math.Abs(wo.Orientation().W) > 0.6 && Math.Abs(wo.Orientation().W) < 0.8;
+                        if (onYAxis) {
+                            gfx.FillRectangle(portalBrush, x - 0.2f, y - 1.5f, 0.4f, 3);
+                        }
+                        else {
+                            gfx.FillRectangle(portalBrush, x - 1.5f, y - 0.2f, 3, 0.4f);
+                        }
+                        break;
+
+                    case ObjectClass.Npc:
+                    case ObjectClass.Portal:
+                        var icon = IconCache.Get(wo.Icon);
+                        gfx.DrawImage(icon, x - 1.5f, y - 1.5f, 3, 3);
+                        break;
+
+                    default:
+                        gfx.FillEllipse(portalBrush, x - 0.5f, y - 0.5f, 1, 1);
+                        break;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void DrawPortalDots(Graphics drawGfx, int zLayer) {
