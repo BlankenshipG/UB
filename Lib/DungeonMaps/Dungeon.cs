@@ -322,7 +322,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
                 // floors below
                 else {
                     float b = 1.0F - (float)(Math.Abs(Globals.Core.Actions.LocationZ - z) / 6) * 0.4F;
-                    brush.Color = Color.FromArgb((int)(b * 255), brush.Color.R, brush.Color.G, brush.Color.B);
+                    var ca = (int)Math.Max(Math.Min((int)(b * 255), 255), 0);
+                    brush.Color = Color.FromArgb(ca, brush.Color.R, brush.Color.G, brush.Color.B);
                     matrix = new ColorMatrix(new float[][]{
                             new float[] {b, 0, 0, 0, 0},
                             new float[] {0, b, 0, 0, 0},
