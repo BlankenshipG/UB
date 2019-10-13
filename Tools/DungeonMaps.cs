@@ -70,6 +70,7 @@ namespace UtilityBelt.Tools {
         HudButton UIFollowCharacter { get; set; }
 
         HudList UIDungeonMapsSettingsList { get; set; }
+        HudList UIDungeonMapsMarkersList { get; set; }
 
         public DungeonMaps() {
             try {
@@ -99,6 +100,9 @@ namespace UtilityBelt.Tools {
 
                 UIDungeonMapsSettingsList = (HudList)Globals.MainView.view["DungeonMapsSettingsList"];
                 UIDungeonMapsSettingsList.Click += UIDungeonMapsSettingsList_Click;
+
+                UIDungeonMapsMarkersList = (HudList)Globals.MainView.view["DungeonMapsMarkersList"];
+                UIDungeonMapsMarkersList.Click += UIDungeonMapsMarkersList_Click; ;
 
                 UpdateUI();
 
@@ -319,6 +323,66 @@ namespace UtilityBelt.Tools {
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+
+        private void UIDungeonMapsMarkersList_Click(object sender, int row, int col) {
+            try {
+                HudList.HudListRowAccessor clickedRow = UIDungeonMapsMarkersList[row];
+                var name = ((HudStaticText)clickedRow[COL_NAME]).Text;
+                var option = Globals.Settings.DungeonMaps.Display.Markers.GetPropValue<MarkerToggleOption>(name);
+
+                if (option == null) {
+                    Util.WriteToChat("Bad option clicked: " + name);
+                    return;
+                }
+
+                switch (col) {
+                    case COL_ENABLED:
+                        option.Enabled = ((HudCheckBox)clickedRow[COL_ENABLED]).Checked;
+                        needsDraw = true;
+                        break;
+
+                    case COL_ICON:
+                        // todo: make this only disable saving this specific setting
+                        Globals.Settings.DisableSaving();
+
+                        var originalOptions = option.Clone();
+                        var markerOptionsView = new MarkerOptions(Globals.MainView, option);
+
+                        markerOptionsView.RaiseCancelEvent += (s, e) => {
+                            option.RestoreFrom(originalOptions);
+                            Globals.Settings.EnableSaving();
+                            markerOptionsView.Dispose();
+                            needsDraw = true;
+                        };
+
+                        markerOptionsView.RaiseSaveEvent += (s, e) => {
+                            var newOptions = option.Clone();
+                            option.RestoreFrom(originalOptions);
+                            Globals.Settings.EnableSaving();
+                            option.RestoreFrom(newOptions);
+                            PopulateSettings();
+                            markerOptionsView.Dispose();
+                            needsDraw = true;
+                        };
+
+                        markerOptionsView.RaiseChangeEvent += (s, e) => {
+                            needsDraw = true;
+                        };
+
+                        markerOptionsView.view.VisibleChanged += (s, e) => {
+                            if (!markerOptionsView.view.Visible) {
+                                option.RestoreFrom(originalOptions);
+                                Globals.Settings.EnableSaving();
+                                markerOptionsView.Dispose();
+                            }
+                            needsDraw = true;
+                        };
+
+                        break;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
         #endregion
 
         private void SetDisplayColor(string name, int color) {
@@ -332,36 +396,66 @@ namespace UtilityBelt.Tools {
 
         private void PopulateSettings() {
             try {
-                int scroll = 0;
-                if (Globals.MainView.view.Visible) {
-                    scroll = UIDungeonMapsSettingsList.ScrollPosition;
-                }
-
-                UIDungeonMapsSettingsList.ClearRows();
-
-                foreach (var setting in Globals.Settings.DungeonMaps.Display.ValidSettings) {
-                    var option = Globals.Settings.DungeonMaps.Display.GetPropValue<ColorToggleOption>(setting);
-
-                    if (option != null) {
-                        HudList.HudListRowAccessor row = UIDungeonMapsSettingsList.AddRow();
-                        ((HudCheckBox)row[COL_ENABLED]).Checked = option.Enabled;
-                        ((HudStaticText)row[COL_NAME]).Text = setting;
-                        ((HudPictureBox)row[COL_ICON]).Image = GetSettingIcon(option);
-                    }
-                    else {
-                        Util.WriteToChat("Bad DisplayOption: " + setting);
-                    }
-                }
-
-                UIDungeonMapsSettingsList.ScrollPosition = scroll;
+                PopulateDisplaySettings();
+                PopulateMarkerSettings();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private ACImage GetSettingIcon(ColorToggleOption option) {
+        private void PopulateMarkerSettings() {
+            int scroll = 0;
+            if (Globals.MainView.view.Visible) {
+                scroll = UIDungeonMapsMarkersList.ScrollPosition;
+            }
+
+            UIDungeonMapsMarkersList.ClearRows();
+
+            foreach (var setting in Globals.Settings.DungeonMaps.Display.Markers.ValidSettings) {
+                var option = Globals.Settings.DungeonMaps.Display.Markers.GetPropValue<MarkerToggleOption>(setting);
+
+                if (option != null) {
+                    HudList.HudListRowAccessor row = UIDungeonMapsMarkersList.AddRow();
+                    ((HudCheckBox)row[COL_ENABLED]).Checked = option.Enabled;
+                    ((HudStaticText)row[COL_NAME]).Text = setting;
+                    ((HudPictureBox)row[COL_ICON]).Image = GetSettingIcon(Color.FromArgb(option.Color));
+                }
+                else {
+                    Util.WriteToChat("Bad DisplayOption: " + setting);
+                }
+            }
+
+            UIDungeonMapsMarkersList.ScrollPosition = scroll;
+        }
+
+        private void PopulateDisplaySettings() {
+            int scroll = 0;
+            if (Globals.MainView.view.Visible) {
+                scroll = UIDungeonMapsSettingsList.ScrollPosition;
+            }
+
+            UIDungeonMapsSettingsList.ClearRows();
+
+            foreach (var setting in Globals.Settings.DungeonMaps.Display.ValidSettings) {
+                var option = Globals.Settings.DungeonMaps.Display.GetPropValue<ColorToggleOption>(setting);
+
+                if (option != null) {
+                    HudList.HudListRowAccessor row = UIDungeonMapsSettingsList.AddRow();
+                    ((HudCheckBox)row[COL_ENABLED]).Checked = option.Enabled;
+                    ((HudStaticText)row[COL_NAME]).Text = setting;
+                    ((HudPictureBox)row[COL_ICON]).Image = GetSettingIcon(Color.FromArgb(option.Color));
+                }
+                else {
+                    Util.WriteToChat("Bad DisplayOption: " + setting);
+                }
+            }
+
+            UIDungeonMapsSettingsList.ScrollPosition = scroll;
+        }
+
+        private ACImage GetSettingIcon(Color color) {
             var bmp = new Bitmap(32, 32);
             using (Graphics gfx = Graphics.FromImage(bmp)) {
-                using (SolidBrush brush = new SolidBrush(Color.FromArgb(option.Color))) {
+                using (SolidBrush brush = new SolidBrush(color)) {
                     gfx.FillRectangle(brush, 0, 0, 32, 32);
                 }
             }
@@ -526,22 +620,20 @@ namespace UtilityBelt.Tools {
                 markerCount = 0;
 
                 foreach (var wo in Globals.Core.WorldFilter.GetLandscape()) {
-                    if (wo.Id == Globals.Core.CharacterFilter.Id) continue;
                     if (!ShouldDrawLabel(wo)) continue;
 
                     var objPos = wo.Offset();
-
-                    // use physics positions for players/monsters
-                    if (wo.ObjectClass == ObjectClass.Player || wo.ObjectClass == ObjectClass.Monster) {
-                        var obj = PhysicsObject.FromId(wo.Id);
-                        if (obj != null) {
-                            objPos = new Vector3Object(obj.Position.X, obj.Position.Y, obj.Position.Z);
-                            obj = null;
-                        }
+                    var obj = PhysicsObject.FromId(wo.Id);
+                    if (obj != null) {
+                        objPos = new Vector3Object(obj.Position.X, obj.Position.Y, obj.Position.Z);
+                        obj = null;
                     }
 
+                    // clamp objects to the floor
+                    var objZ = Math.Round(objPos.Z / 6) * 6;
+
                     // dont draw if its not on the same floor as us
-                    if (Math.Abs(objPos.Z - Globals.Core.Actions.LocationZ) > 6) continue;
+                    if (Math.Abs(objZ - Globals.Core.Actions.LocationZ) > 5) continue;
 
                     var x = (objPos.X - Globals.Core.Actions.LocationX) * scale;
                     var y = (Globals.Core.Actions.LocationY - objPos.Y) * scale;
@@ -560,7 +652,7 @@ namespace UtilityBelt.Tools {
                     var rpoint = Util.RotatePoint(new Point((int)x, (int)y), new Point(0, 0), rotation + 180);
                     var textWidth = name.Length * 6;
                     var rect = new Rectangle(rpoint.X - (textWidth/2) + (hud.Region.Width / 2), rpoint.Y - 18 + (hud.Region.Height / 2), textWidth, 12);
-                    var labelColor = Color.White.ToArgb();
+                    var labelColor = Globals.Settings.DungeonMaps.Display.Markers.GetLabelColor(wo);
 
                     // inside map window?
                     if (rect.X < -(Dungeon.CELL_SIZE * scale) || rect.X > hud.Region.Width + (Dungeon.CELL_SIZE * scale)) {
@@ -569,9 +661,6 @@ namespace UtilityBelt.Tools {
                     if (rect.Y < -(Dungeon.CELL_SIZE * scale) || rect.Y > hud.Region.Height + (Dungeon.CELL_SIZE * scale)) {
                         continue;
                     }
-
-                    //var rect2 = new Rectangle((rpoint.X - 16) + (hud.Region.Width / 2), (rpoint.Y - 16) + (hud.Region.Height / 2), 32, 32);
-                    //hud.DrawImage(TryGetIcon(wo.Icon), rect2);
 
                     hud.WriteText(name, labelColor, Decal.Adapter.Wrappers.WriteTextFormats.SingleLine, rect);
                     markerCount++;
@@ -584,14 +673,15 @@ namespace UtilityBelt.Tools {
         }
 
         private bool ShouldDrawLabel(WorldObject wo) {
+            // make sure the client knows about this object
             if (!Globals.Core.Actions.IsValidObject(wo.Id)) return false;
+
+            // make sure its close enough
             if (Globals.Core.WorldFilter.Distance(wo.Id, Globals.Core.CharacterFilter.Id) * 240 > 300) return false;
 
-            switch (wo.ObjectClass) {
-                case ObjectClass.Corpse:
-                case ObjectClass.Door:
-                    return false;
-            }
+            if (!Globals.Settings.DungeonMaps.Display.Markers.ShouldDraw(wo)) return false;
+
+            if (!Globals.Settings.DungeonMaps.Display.Markers.ShouldShowlabel(wo)) return false;
 
             return true;
         }
