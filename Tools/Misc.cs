@@ -101,6 +101,8 @@ namespace UtilityBelt.Tools {
                 "   /ub testblock <int> <duration> - test Decision_Lock parameters (potentially dangerous)\n" +
                 "   /ub vendor {buyall,sellall,clearbuy,clearsell}\n" +
                 "   /ub vendor open[p] {vendorname,vendorid,vendorhex}\n" +
+                "   /ub vendor openclosest - attempts to open the closest vendor\n" +
+                "   /ub vendor opencancel - quietly cancels the last /ub vendor open* command\n" +
                 "TODO: Add rest of commands");
         }
         public void UB_testBlock(string theRest) {
@@ -123,7 +125,7 @@ namespace UtilityBelt.Tools {
             char[] stringSplit = { ' ' };
             string[] parameter = parameters.Split(stringSplit, 2);
             if (parameter.Length == 0) {
-                Util.WriteToChat("Usage: /ub vendor {open[p] {vendorname,vendorid,vendorhex},buyall,sellall,clearbuy,clearsell}");
+                Util.WriteToChat("Usage: /ub vendor {open[p] {vendorname,vendorid,vendorhex},openclosest,opencancel,buyall,sellall,clearbuy,clearsell}");
                 return;
             }
             switch (parameter[0])
@@ -159,14 +161,34 @@ namespace UtilityBelt.Tools {
                         Util.WriteToChat("Usage: /ub vendor open[p] {vendorname,vendorid}");
                         return;
                     }
-                    UB_vendor_open(parameter[1], true);
+                    UB_vendor_open(parameter[1], false);
                     break;
-
+                case "openclosest":
+                    UB_vendor_open(null, false);
+                    break;
+                case "opencancel":
+                    Globals.Core.Actions.FaceHeading(Globals.Core.Actions.Heading, true);
+                    vendor = null;
+                    vendorOpening = 0;
+                    VTankControl.Nav_UnBlock();
+                    break;
             }
         }
 
         private void UB_vendor_open(string vendorname, bool partial) {
-            vendor = FindName(vendorname, partial);
+            if (vendorname == null) {
+                double lastDistance = double.MaxValue;
+                double thisDistance;
+                foreach (WorldObject thisOne in Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Vendor)) {
+                    thisDistance = Globals.Core.WorldFilter.Distance(CoreManager.Current.CharacterFilter.Id, thisOne.Id);
+                    if (vendor == null || lastDistance > thisDistance) {
+                        vendor = thisOne;
+                        lastDistance = thisDistance;
+                    }
+                }
+            } else {
+                vendor = FindName(vendorname, partial);
+            }
             if (vendor != null) {
                 OpenVendor();
                 return;
@@ -434,7 +456,8 @@ namespace UtilityBelt.Tools {
 
             vendorTimestamp = DateTime.UtcNow - TimeSpan.FromMilliseconds(Globals.Settings.AutoVendor.TriesTime - 250); // fudge timestamp so next think hits in 500ms
             Globals.Core.Actions.SetAutorun(false);
-            // Util.WriteToChat("Attempting to open vendor " + vendor.Name);
+            if (Globals.Settings.Plugin.Debug)
+                Util.WriteToChat("Attempting to open vendor " + vendor.Name);
 
         }
 
