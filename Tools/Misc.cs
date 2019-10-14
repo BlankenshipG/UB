@@ -34,8 +34,6 @@ namespace UtilityBelt.Tools {
         private int vendorOpening = 0;
         private static WorldObject vendor = null;
 
-        private const int VENDOR_OPEN_TIMEOUT = 5000;
-
         private bool disposed = false;
 
         public Misc() {
@@ -431,10 +429,10 @@ namespace UtilityBelt.Tools {
         }
 
         private void OpenVendor() {
-            VTankControl.Nav_Block(500 + VENDOR_OPEN_TIMEOUT, false);
+            VTankControl.Nav_Block(500 + Globals.Settings.AutoVendor.TriesTime, false);
             vendorOpening = 1;
 
-            vendorTimestamp = DateTime.UtcNow - TimeSpan.FromMilliseconds(VENDOR_OPEN_TIMEOUT - 250); // fudge timestamp so next think hits in 500ms
+            vendorTimestamp = DateTime.UtcNow - TimeSpan.FromMilliseconds(Globals.Settings.AutoVendor.TriesTime - 250); // fudge timestamp so next think hits in 500ms
             Globals.Core.Actions.SetAutorun(false);
             // Util.WriteToChat("Attempting to open vendor " + vendor.Name);
 
@@ -480,11 +478,11 @@ namespace UtilityBelt.Tools {
 
         public void Think() {
             try {
-                if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromMilliseconds(VENDOR_OPEN_TIMEOUT)) {
-                    if (Globals.Settings.Plugin.Debug && vendorOpening > 1 && vendorOpening < Globals.Settings.AutoVendor.Tries)
+                if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromMilliseconds(Globals.Settings.AutoVendor.TriesTime)) {
+                    if (Globals.Settings.Plugin.Debug && vendorOpening > 1 && vendorOpening <= Globals.Settings.AutoVendor.Tries)
                         Util.WriteToChat("Vendor Open Timed out, trying again");
-                    if (vendorOpening < 1+Globals.Settings.AutoVendor.Tries) {
-                        VTankControl.Nav_Block(500 + VENDOR_OPEN_TIMEOUT, false);
+                    if (vendorOpening <= Globals.Settings.AutoVendor.Tries) {
+                        VTankControl.Nav_Block(500 + Globals.Settings.AutoVendor.TriesTime, false);
                         vendorOpening++;
                         vendorTimestamp = DateTime.UtcNow;
                         CoreManager.Current.Actions.UseItem(vendor.Id, 0);
