@@ -456,8 +456,7 @@ namespace UtilityBelt.Tools {
 
             vendorTimestamp = DateTime.UtcNow - TimeSpan.FromMilliseconds(Globals.Settings.AutoVendor.TriesTime - 250); // fudge timestamp so next think hits in 500ms
             Globals.Core.Actions.SetAutorun(false);
-            if (Globals.Settings.Plugin.Debug)
-                Util.WriteToChat("Attempting to open vendor " + vendor.Name);
+            Logger.Debug("Attempting to open vendor " + vendor.Name);
 
         }
 
@@ -504,8 +503,8 @@ namespace UtilityBelt.Tools {
                 if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromMilliseconds(Globals.Settings.AutoVendor.TriesTime)) {
 
                     if (vendorOpening <= Globals.Settings.AutoVendor.Tries) {
-                        if (Globals.Settings.Plugin.Debug && vendorOpening > 1)
-                            Util.WriteToChat("Vendor Open Timed out, trying again");
+                        if (vendorOpening > 1)
+                            Logger.Debug("Vendor Open Timed out, trying again");
 
                         VTankControl.Nav_Block(500 + Globals.Settings.AutoVendor.TriesTime, false);
                         vendorOpening++;
@@ -524,8 +523,7 @@ namespace UtilityBelt.Tools {
         }
         private void WorldFilter_ApproachVendor(object sender, ApproachVendorEventArgs e) {
             if (vendorOpening > 0 && e.Vendor.MerchantId == vendor.Id) {
-                if (Globals.Settings.Plugin.Debug)
-                    Util.WriteToChat("vendor " + vendor.Name + " opened successfully");
+                Logger.Debug("vendor " + vendor.Name + " opened successfully");
                 vendor = null;
                 vendorOpening = 0;
                 // VTankControl.Nav_UnBlock(); Let it bleed over into AutoVendor; odds are there's a reason this vendor was opened, and letting vtank run off prolly isn't it.
