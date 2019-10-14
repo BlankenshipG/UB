@@ -22,7 +22,7 @@
 
             <control progid="DecalControls.Slider" name="AutoVendorSpeed" left="8" top="160" width="208" height="16" minimum="0" maximum="22" textcolor="0" vertical="0"/>
             <control progid="DecalControls.StaticText" name="AutoVendorSpeedLabel" left="8" top="144" width="208" height="16" justify="Center" text="Delay (ms)"/>
-            <control progid="DecalControls.StaticText" name="AutoVendorSpeedText" left="224" top="160" width="40" height="16" text="0"/>
+            <control progid="DecalControls.StaticText" name="AutoVendorSpeedText" left="456" top="24" width="40" height="16" text="0"/>
           </control>
 
         </page>
