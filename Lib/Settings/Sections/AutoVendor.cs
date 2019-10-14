@@ -50,6 +50,13 @@ namespace UtilityBelt.Lib.Settings.Sections {
             set { UpdateSetting("Speed", value); }
         }
 
+        [Summary("Attempts to open vendor on /ub vendor open[p]")]
+        [DefaultValue(4)]
+        public int Tries {
+            get { return (int)GetSetting("Tries"); }
+            set { UpdateSetting("Tries", value); }
+        }
+
         public AutoVendor(SectionBase parent) : base(parent) {
             Name = "AutoVendor";
         }

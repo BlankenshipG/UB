@@ -130,10 +130,12 @@ namespace UtilityBelt.Tools {
             }
             switch (parameter[0])
             {
+                case "buy":
                 case "buyall":
                     CoreManager.Current.Actions.VendorBuyAll();
                     break;
 
+                case "sell":
                 case "sellall":
                     CoreManager.Current.Actions.VendorSellAll();
                     break;
@@ -148,30 +150,30 @@ namespace UtilityBelt.Tools {
 
                 case "open":
                     if (parameter.Length != 2) {
-                        Util.WriteToChat("Usage: /ub vendor open {vendorname,vendorid}");
+                        Util.WriteToChat("Usage: /ub vendor open[p] {vendorname,vendorid}");
                         return;
                     }
-                    vendor = FindName(parameter[1], false);
-                    if (vendor != null) {
-                        OpenVendor();
-                        break;
-                    }
-                    Util.WriteToChat("Pretty sure " + parameter[1] + " is not near me");
+                    UB_vendor_open(parameter[1], false);
                     break;
 
                 case "openp":
                     if (parameter.Length != 2) {
-                        Util.WriteToChat("Usage: /ub vendor open {vendorname,vendorid}");
+                        Util.WriteToChat("Usage: /ub vendor open[p] {vendorname,vendorid}");
                         return;
                     }
-                    vendor = FindName(parameter[1], true);
-                    if (vendor != null) {
-                        OpenVendor();
-                        break;
-                    }
-                    Util.WriteToChat("Pretty sure " + parameter[1] + " is not near me");
+                    UB_vendor_open(parameter[1], true);
                     break;
+
             }
+        }
+
+        private void UB_vendor_open(string vendorname, bool partial) {
+            vendor = FindName(vendorname, partial);
+            if (vendor != null) {
+                OpenVendor();
+                return;
+            }
+            Util.ThinkOrWrite("AutoVendor failed to open vendor", Globals.Settings.AutoVendor.Think);
         }
 
         private void UB_pos(string value) {
@@ -479,15 +481,16 @@ namespace UtilityBelt.Tools {
         public void Think() {
             try {
                 if (vendorOpening > 0 && DateTime.UtcNow - vendorTimestamp > TimeSpan.FromMilliseconds(VENDOR_OPEN_TIMEOUT)) {
-                    if (vendorOpening > 1)
+                    if (Globals.Settings.Plugin.Debug && vendorOpening > 1 && vendorOpening < Globals.Settings.AutoVendor.Tries)
                         Util.WriteToChat("Vendor Open Timed out, trying again");
-                    if (vendorOpening < 4) {
+                    if (vendorOpening < 1+Globals.Settings.AutoVendor.Tries) {
                         VTankControl.Nav_Block(500 + VENDOR_OPEN_TIMEOUT, false);
                         vendorOpening++;
                         vendorTimestamp = DateTime.UtcNow;
                         CoreManager.Current.Actions.UseItem(vendor.Id, 0);
                     } else {
-                        Util.WriteToChat("Unable to open vendor "+vendor.Name);
+                        Globals.Core.Actions.FaceHeading(Globals.Core.Actions.Heading, true); // Cancel the previous useitem call (don't ask)
+                        Util.ThinkOrWrite("AutoVendor failed to open vendor", Globals.Settings.AutoVendor.Think);
                         vendor = null;
                         vendorOpening = 0;
                         VTankControl.Nav_UnBlock();
