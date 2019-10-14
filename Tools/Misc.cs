@@ -482,8 +482,7 @@ namespace UtilityBelt.Tools {
 
             portalTimestamp = DateTime.UtcNow - TimeSpan.FromMilliseconds(Globals.Settings.Plugin.portalTimeout - 250); // fudge timestamp so next think hits in 500ms
             Globals.Core.Actions.SetAutorun(false);
-            if (Globals.Settings.Plugin.Debug)
-                Util.WriteToChat("Attempting to use portal " + portal.Name);
+            Logger.Debug("Attempting to use portal " + portal.Name);
         }
 
         //Do not use this in a loop, it gets an F for eFFiciency.
@@ -544,8 +543,8 @@ namespace UtilityBelt.Tools {
                 if (portalAttempts > 0 && DateTime.UtcNow - portalTimestamp > TimeSpan.FromMilliseconds(Globals.Settings.Plugin.portalTimeout)) {
 
                     if (portalAttempts <= Globals.Settings.Plugin.portalAttempts) {
-                        if (Globals.Settings.Plugin.Debug && portalAttempts > 1)
-                            Util.WriteToChat("Use Portal Timed out, trying again");
+                        if (portalAttempts > 1)
+                            Logger.Debug("Use Portal Timed out, trying again");
 
                         VTankControl.Nav_Block(500 + Globals.Settings.Plugin.portalTimeout, false);
                         portalAttempts++;
@@ -576,8 +575,7 @@ namespace UtilityBelt.Tools {
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
             try {
                 if (portalAttempts > 0 && e.Message.Type == 0xF74B && (int)e.Message["object"] == CoreManager.Current.CharacterFilter.Id && (short)e.Message["portalType"] == 17424) { //17424 is the magic sauce for entering a portal. 1032 is the magic sauce for exiting a portal.
-                    if (Globals.Settings.Plugin.Debug)
-                        Util.WriteToChat("portal used successfully");
+                    Logger.Debug("portal used successfully");
                     portal = null;
                     portalAttempts = 0;
                     VTankControl.Nav_UnBlock();
