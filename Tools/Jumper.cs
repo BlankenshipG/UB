@@ -118,8 +118,7 @@ namespace UtilityBelt.Tools {
             {
                 if (jumpTries < Globals.Settings.Jumper.Attempts) {
                     navSettingTimer = DateTime.UtcNow;
-                    if (Globals.Settings.Plugin.Debug)
-                        Util.WriteToChat("Timeout waiting for jump, trying again...");
+                    Logger.Debug("Timeout waiting for jump, trying again...");
                     if (Globals.Settings.Jumper.PauseNav)
                         VTankControl.Nav_Block(15000, Globals.Settings.Plugin.Debug);
                     jumpTries++;
@@ -168,8 +167,7 @@ namespace UtilityBelt.Tools {
                     needToTurn = true;
                     turningSeconds = DateTime.UtcNow;
                     CoreManager.Current.Actions.FaceHeading(targetDirection, true);
-                    if (Globals.Settings.Plugin.Debug)
-                        Util.WriteToChat("Jumper: Turning to " + targetDirection);
+                    Logger.Debug("Jumper: Turning to " + targetDirection);
                     return;
                 }
 
