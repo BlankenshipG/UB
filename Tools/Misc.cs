@@ -180,7 +180,7 @@ namespace UtilityBelt.Tools {
                         Util.WriteToChat("Usage: /ub vendor open[p] {vendorname,vendorid}");
                         return;
                     }
-                    UB_vendor_open(parameter[1], false);
+                    UB_vendor_open(parameter[1], true);
                     break;
                 case "openclosest":
                     UB_vendor_open(null, false);
