@@ -1,10 +1,8 @@
 ﻿using Decal.Adapter.Wrappers;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
 using VirindiViewService.Controls;
 
 namespace UtilityBelt.Tools
@@ -19,7 +17,6 @@ namespace UtilityBelt.Tools
         private int traderId = 0;
         private bool running = false;
         private bool doAccept = false;
-        //private Stopwatch addTimer = new Stopwatch();
         private int pendingAddCount = 0;
 
         HudCheckBox UIAutoTradeEnable { get; set; }
@@ -66,16 +63,14 @@ namespace UtilityBelt.Tools
 
         private void WorldFilter_FailToAddTradeItem(object sender, FailToAddTradeItemEventArgs e)
         {
-            //addTimer.Reset();
-            //addTimer.Start();
-            pendingAddCount--;
+            if (running)
+                pendingAddCount--;
         }
 
         private void WorldFilter_AddTradeItem(object sender, AddTradeItemEventArgs e)
         {
-            //addTimer.Reset();
-            //addTimer.Start();
-            pendingAddCount--;
+            if (running && e.SideId != 2)
+                pendingAddCount--;
         }
 
         private void WorldFilter_EndTrade(object sender, EndTradeEventArgs e)
@@ -153,7 +148,6 @@ namespace UtilityBelt.Tools
         {
             running = true;
             doAccept = false;
-            //addTimer.Reset();
             pendingAddCount = 0;
 
             var hasLootCore = false;
@@ -224,7 +218,6 @@ namespace UtilityBelt.Tools
                     if (pendingAddCount <= 0)
                     {
                         doAccept = false;
-                        //addTimer.Reset();
                         if (traderId != 0 && Globals.Settings.AutoTrade.AutoAccept)
                         {
                             Util.WriteToChat("Accepting trade");
@@ -268,7 +261,7 @@ namespace UtilityBelt.Tools
                     return;
                 }
 
-                DoTrading();
+                AddTradeItems();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -333,15 +326,13 @@ namespace UtilityBelt.Tools
             return Util.IsItemSafeToGetRidOf(item);
         }
 
-        private void DoTrading()
+        private void AddTradeItems()
         {
             try
             {
                 foreach (var item in GetTradeItems())
                 {
                     Globals.Core.Actions.TradeAdd(item.Key);
-                    //addTimer.Reset();
-                    //addTimer.Start();
                     pendingAddCount++;
                 }
 
@@ -404,6 +395,8 @@ namespace UtilityBelt.Tools
                 {
                     Globals.Core.WorldFilter.EnterTrade -= WorldFilter_EnterTrade;
                     Globals.Core.WorldFilter.EndTrade -= WorldFilter_EndTrade;
+                    Globals.Core.WorldFilter.AddTradeItem -= WorldFilter_AddTradeItem;
+                    Globals.Core.WorldFilter.FailToAddTradeItem -= WorldFilter_FailToAddTradeItem;
                     Globals.Core.CommandLineText -= Core_CommandLineText;
                 }
                 disposed = true;
