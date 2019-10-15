@@ -15,6 +15,7 @@ namespace UtilityBelt.Tools
         private DateTime lastIdSpam = DateTime.MinValue;
         private readonly List<int> itemsToId = new List<int>();
         private int traderId = 0;
+        private string traderName = null;
         private bool running = false;
         private bool doAccept = false;
         private int pendingAddCount = 0;
@@ -75,8 +76,8 @@ namespace UtilityBelt.Tools
 
         private void WorldFilter_EndTrade(object sender, EndTradeEventArgs e)
         {
-            traderId = 0;
             Stop();
+            traderId = 0;
         }
 
         private void UIAutoTradeAutoAccept_Change(object sender, EventArgs e)
@@ -140,6 +141,8 @@ namespace UtilityBelt.Tools
 
             if (!Globals.Settings.AutoTrade.Enabled)
                 return;
+
+            traderName = Globals.Core.WorldFilter[traderId].Name;
 
             Start(traderId);
         }
@@ -270,11 +273,11 @@ namespace UtilityBelt.Tools
         {
             if (Globals.Settings.AutoTrade.Think == true)
             {
-                Util.Think("AutoTrade finished: " + Globals.Core.WorldFilter[traderId].Name);
+                Util.Think("AutoTrade finished: " + traderName);
             }
             else
             {
-                Util.WriteToChat("AutoTrade finished: " + Globals.Core.WorldFilter[traderId].Name);
+                Util.WriteToChat("AutoTrade finished: " + traderName);
             }
 
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
@@ -320,7 +323,10 @@ namespace UtilityBelt.Tools
 
         private bool ItemIsSafeToGetRidOf(int item)
         {
-            if (Globals.Core.WorldFilter[item] == null)
+            var wo = Globals.Core.WorldFilter[item];
+            if (wo == null)
+                return false;
+            if (wo.Values(LongValueKey.Attuned, 0) > 0)
                 return false;
 
             return Util.IsItemSafeToGetRidOf(item);
