@@ -76,7 +76,8 @@ namespace UtilityBelt.Tools
 
         private void WorldFilter_EndTrade(object sender, EndTradeEventArgs e)
         {
-            Stop();
+            if (running)
+                Stop();
             traderId = 0;
         }
 
