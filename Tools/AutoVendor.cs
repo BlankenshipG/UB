@@ -157,6 +157,12 @@ namespace UtilityBelt.Tools {
                 }
             }
         }
+        private void checkDone() {
+            if (expectedPyreals == 0 && pendingSell.Count() == 0 && pendingBuy.Count() == 0)
+                lastEvent = DateTime.MinValue;
+            else
+                lastEvent = DateTime.UtcNow;
+        }
         private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
             if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring) return;
             if (e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x005F) {
@@ -176,87 +182,50 @@ namespace UtilityBelt.Tools {
                 if (myPyreals.ContainsKey((int)e.Message["object"])) {
                     if (expectedPyreals != 0) { //fix for GDLE taking out too many pyreals (MR #517)
                         expectedPyreals += myPyreals[(int)e.Message["object"]];
-                        Util.WriteToChat(string.Format("remove: 0x{0:X8}: Pyreal x{1:n0}  --- {2:n0}",(int)e.Message["object"],myPyreals[(int)e.Message["object"]],expectedPyreals));
-                    } else
-                        Util.WriteToChat("Hi mom, I'm on GDLE!");
-                    myPyreals.Remove((int)e.Message["object"]);
+                        // Util.WriteToChat(string.Format("remove: 0x{0:X8}: Pyreal x{1:n0}  --- {2:n0}",(int)e.Message["object"],myPyreals[(int)e.Message["object"]],expectedPyreals));
+                    }
+                    // myPyreals.Remove((int)e.Message["object"]);
                 } else if (pendingSell.Contains((int)e.Message["object"])) {
                     pendingSell.Remove((int)e.Message["object"]);
-                    Util.WriteToChat(string.Format("remove: 0x{0:X8}  --- {1:n0}",
-                        (int)e.Message["object"],
-                        pendingSell.Count()
-                    ));
+                    // Util.WriteToChat(string.Format("remove: 0x{0:X8}  --- {1:n0}",(int)e.Message["object"],pendingSell.Count()));
                 }
-                if (expectedPyreals == 0 && pendingSell.Count() == 0 && pendingBuy.Count() == 0)
-                    lastEvent = DateTime.MinValue;
-                else
-                    lastEvent = DateTime.UtcNow;
-                //todo prune from expectedrem list, check expectedrem.Count == 0: unblock tick
+                checkDone();
             }
             if (e.Message.Type == 0x0197 && Globals.Core.WorldFilter[(int)e.Message["item"]] != null && Globals.Core.WorldFilter[(int)e.Message["item"]].Type == 273) {
                 var wo = Globals.Core.WorldFilter[(int)e.Message["item"]];
                 var newStackSize = (int)e.Message["count"];
                 myPyreals.TryGetValue((int)e.Message["item"], out int oldStackSize);
                 var stackChange = newStackSize - oldStackSize;
-                myPyreals[wo.Id] = newStackSize;
-                if (expectedPyreals != 0) {
+                // myPyreals[wo.Id] = newStackSize;
+                if (expectedPyreals != 0) { //fix for GDLE taking out too many pyreals (MR #517)
                     expectedPyreals -= stackChange;
-                    Util.WriteToChat(string.Format("setStackSize 0x{0:X8} Pyreal from {1:n0} to {2:n0} Change: {3:n0}  --- {4:n0}",
-                        wo.Id,
-                        oldStackSize,
-                        newStackSize,
-                        stackChange,
-                        expectedPyreals
-                    ));
-                } else
-                    Util.WriteToChat("Hi mom, I'm on GDLE!");
-                if (expectedPyreals == 0 && pendingSell.Count() == 0 && pendingBuy.Count() == 0)
-                    lastEvent = DateTime.MinValue;
-                else
-                    lastEvent = DateTime.UtcNow;
-                // consult myPyreals, determine +/-
-                //  if neg: prune from expectedrem list, check expectedrem.Count == 0: unblock tick
-                //  if pos: prune from expectedadd list, check expectedadd.Count == 0: unblock tick
+                    //Util.WriteToChat(string.Format("setStackSize 0x{0:X8} Pyreal from {1:n0} to {2:n0} Change: {3:n0}  --- {4:n0}",wo.Id,oldStackSize, newStackSize,stackChange,expectedPyreals));
+                }
+                checkDone();
             }
             if (e.Message.Type == 0x02DA && (int)e.Message["key"] == 2 && (int)e.Message["value"] == Globals.Core.CharacterFilter.Id && Globals.Core.WorldFilter[(int)e.Message["object"]] != null) {
                 var wo = Globals.Core.WorldFilter[(int)e.Message["object"]];
-
-
-
-
-                if (wo.Type == 273) {
+                if (wo.Type == 273) { // Pyreal
                     var sc = wo.Values(LongValueKey.StackCount, 1);
                     expectedPyreals -= sc;
-                    Util.WriteToChat(string.Format("add: 0x{0:X8}: Pyreal x{1:n0}  --- {2:n0}",
-                        wo.Id,
-                        sc,
-                        expectedPyreals
-                    ));
-                    myPyreals.Add(wo.Id, sc);
+                    // Util.WriteToChat(string.Format("add: 0x{0:X8}: Pyreal x{1:n0}  --- {2:n0}", wo.Id, sc, expectedPyreals));
+                    // myPyreals.Add(wo.Id, sc);
                 } else if (pendingBuy.TryGetValue(wo.Type, out int pbq)) {
                     pbq -= wo.Values(LongValueKey.StackCount, 1);
-                    if (pbq < 0) {
-                        Util.WriteToChat("herp a derp. we got more than we could? (hi mom, I'm on GDLE!)");
-                    } else if (pbq == 0) {
+                    if (pbq <= 0) {
                         pendingBuy.Remove(wo.Type);
                     } else {
                         pendingBuy[wo.Type] = pbq;
                     }
-                    Util.WriteToChat(string.Format("add: 0x{0:X8}  --- {1:n0}",
-                        (int)e.Message["object"],
-                        pendingBuy.Count()
-                    ));
+                    //Util.WriteToChat(string.Format("add: 0x{0:X8}  --- {1:n0} - {2:n0} remain",(int)e.Message["object"], pendingBuy.Count(), pbq));
                 }
-                if (expectedPyreals == 0 && pendingSell.Count() == 0 && pendingBuy.Count() == 0)
-                    lastEvent = DateTime.MinValue;
-                else
-                    lastEvent = DateTime.UtcNow;
-
-                // prune from expectedadd list, check expectedadd.Count == 0: unblock tick
+                checkDone();
             }
         }
         private void WorldFilter_ApproachVendor(object sender, ApproachVendorEventArgs e) {
             try {
+                if (needsVendoring) return; // return fasterer if we're already doin' our thing.
+
                 VendorCache.AddVendor(e.Vendor);
 
                 if (Globals.Core.WorldFilter[e.MerchantId] == null) {
@@ -276,8 +245,6 @@ namespace UtilityBelt.Tools {
 
                 if (Globals.Settings.AutoVendor.Enabled == false)
                     return;
-
-                if (needsVendoring && vendorId == e.Vendor.MerchantId) return;
 
                 if (!needsVendoring)
                     Start(e.Vendor.MerchantId);
@@ -340,7 +307,8 @@ namespace UtilityBelt.Tools {
                 } catch (Exception ex) { Logger.LogException(ex); }
 
                 if (!hasLootCore) {
-                    Util.WriteToChat("Unable to load VTClassic, something went wrong.");
+                    Util.WriteToChat("Unable to load VTClassic, something went wrong. Disabling AutoVendor");
+                    Globals.Settings.AutoVendor.Enabled = false;
                     return;
                 }
             }
@@ -350,7 +318,7 @@ namespace UtilityBelt.Tools {
             }
 
             if (merchantId == 0 || Globals.Core.WorldFilter[merchantId] == null) {
-                Util.WriteToChat("AutoVendor: no open vendor, cannot start!");
+                Util.WriteToChat("AutoVendor: no vendor, cannot start!");
                 return;
             }
 
@@ -557,14 +525,19 @@ namespace UtilityBelt.Tools {
                     }
 
                     if ((totalBuyPyreals + GetVendorSellPrice(buyItem.Item)) <= pyrealCount && (freeSlots - totalBuySlots) > 1) {
+                        pendingBuy.TryGetValue(buyItem.Item.Type, out int alreadyBuying);
+
                         int buyCount = (int)((pyrealCount - totalBuyPyreals) / vendorPrice);
-                        if (buyCount > buyItem.Amount) {
+                        if (buyCount > buyItem.Amount)
                             buyCount = buyItem.Amount;
-                        }
-                        pendingBuy.Add(buyItem.Item.Type, buyCount);
+                        if (alreadyBuying + buyCount > MAX_VENDOR_BUY_COUNT)
+                            buyCount = MAX_VENDOR_BUY_COUNT - alreadyBuying;
+                        if (buyCount == 0)
+                            break;  //Either out of pyreals, or at MAX_VENDOR_BUY_COUNT for this item; so have to queue another iteration to buy more.
+                        pendingBuy[buyItem.Item.Type] = alreadyBuying + buyCount;
                         Globals.Core.Actions.VendorAddBuyList(buyItem.Item.Id, buyCount);
-                        totalBuySlots++;
-                        totalBuyPyreals += (int)(vendorPrice * buyCount);
+                        totalBuySlots += (int)Math.Ceiling((float)buyCount / buyItem.Item.StackMax);
+                        totalBuyPyreals += (int)Math.Round((vendorPrice * buyCount));
                         totalBuyCount++;
 
                         if (Globals.Settings.Plugin.Debug) {
@@ -758,8 +731,6 @@ namespace UtilityBelt.Tools {
                 while (amount > 0) {
                     var thisamount = amount;
                     if (thisamount > MAX_VENDOR_BUY_COUNT) thisamount = MAX_VENDOR_BUY_COUNT;
-                    if (thisamount > item.StackMax) thisamount = item.StackMax;
-
                     buyItems.Add(new BuyItem(item, thisamount));
                     amount -= thisamount;
                 }
