@@ -252,7 +252,6 @@ namespace UtilityBelt.Tools {
                 VendorCache.AddVendor(e.Vendor);
 
                 if (Globals.Core.WorldFilter[e.MerchantId] == null) {
-                    Stop();
                     return;
                 }
 
@@ -314,7 +313,7 @@ namespace UtilityBelt.Tools {
         public void Start(int merchantId = 0, string useProfilePath = "") {
             if (Util.GetFreeMainPackSpace() < 1) {
                 Util.ThinkOrWrite("AutoVendor Fatal - insufficient pack space", Globals.Settings.AutoVendor.Think);
-                Stop(false);
+                Stop();
                 return;
             }
 
@@ -399,11 +398,6 @@ namespace UtilityBelt.Tools {
         }
 
         public void Stop(bool silent = false) {
-            // we delay for 2 seconds in case of server lag, so that we can properly
-            // detect getting pyreals from the vendor transaction at the end of the process.
-            if (DateTime.UtcNow - lastVendorAction < TimeSpan.FromSeconds(2)) return;
-
-
             if (!silent) {
                 Util.ThinkOrWrite("AutoVendor finished: " + vendorName, Globals.Settings.AutoVendor.Think);
             }
@@ -523,7 +517,7 @@ namespace UtilityBelt.Tools {
                     var vendorPrice = GetVendorSellPrice(buyItem.Item);
                     if (vendorPrice == 0) {
                         Util.ThinkOrWrite(string.Format("AutoVendor Fatal - No vendor price found while adding {0:n}x {1}[0x{2:X8}] Value: {3:n}", buyItem.Amount, buyItem.Item.Name, buyItem.Item.Id, vendorPrice), Globals.Settings.AutoVendor.Think);
-                        Stop(false);
+                        Stop();
                         return;
                     }
 
