@@ -163,7 +163,7 @@ namespace UtilityBelt.Tools {
             if (Math.Abs(expectedPyreals) < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0) {
                 lastEvent = DateTime.MinValue;
                 if (expectedPyreals != 0) {
-                    Logger.Debug(string.Format("EMU Pyreal Math is wrong. Expected 0, got {0:n8}", expectedPyreals));
+                    Logger.Debug(string.Format("EMU Pyreal Math is wrong. Expected 0, got {0:n0}", expectedPyreals));
                 }
             } else
                 lastEvent = DateTime.UtcNow;
@@ -546,11 +546,9 @@ namespace UtilityBelt.Tools {
                         totalBuyPyreals += (int)Math.Ceiling((vendorPrice * buyCount));
                         totalBuyCount++;
 
-                        if (Globals.Settings.Plugin.Debug) {
-                            if (totalBuyCount > 1)
-                                buyAdded.Append(",");
-                            buyAdded.Append(string.Format("{0} {1}", buyCount, buyItem.Item.Name));
-                        }
+                        if (totalBuyCount > 1)
+                            buyAdded.Append(",");
+                        buyAdded.Append(string.Format("{0} {1}", buyCount, buyItem.Item.Name));
 
                         if (buyItem.Amount > buyCount) {
                             break; // we want more than we can afford, or will fit in 1 transaction. break to queue another iteration.
@@ -651,11 +649,9 @@ namespace UtilityBelt.Tools {
                         break;
                     }
 
-                    if (Globals.Settings.Plugin.Debug) {
-                        if (sellItemCount > 0)
-                            sellAdded.Append(", ");
-                        sellAdded.Append(Util.GetObjectName(item.Id));
-                    }
+                    if (sellItemCount > 0)
+                        sellAdded.Append(", ");
+                    sellAdded.Append(Util.GetObjectName(item.Id));
 
                     pendingSell.Add(item.Id);
                     Globals.Core.Actions.VendorAddSellList(item.Id);
