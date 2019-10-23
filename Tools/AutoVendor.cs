@@ -25,6 +25,8 @@ namespace UtilityBelt.Tools {
         private bool needsToSell = false;
         private int vendorId = 0;
         private string vendorName = "";
+        private float vendorSellRate = 1;
+        private float vendorBuyRate = 1;
         private bool waitingForIds = false;
         private DateTime lastIdSpam = DateTime.MinValue;
         private readonly List<int> itemsToId = new List<int>();
@@ -157,20 +159,24 @@ namespace UtilityBelt.Tools {
             }
         }
         private void CheckDone() {
-            if (expectedPyreals == 0 && pendingSell.Count() == 0 && pendingBuy.Count() == 0)
+            //fix for ACE's random pyreal bug
+            if (Math.Abs(expectedPyreals) < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0) {
                 lastEvent = DateTime.MinValue;
-            else
+                if (expectedPyreals != 0) {
+                    Logger.Debug(string.Format("EMU Pyreal Math is wrong. Expected 0, got {0:n8}", expectedPyreals));
+                }
+            } else
                 lastEvent = DateTime.UtcNow;
         }
         private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
             if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring) return;
             if (e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x005F) {
-                // Logger.Debug("Server has Buy");
+                //Logger.Debug("Server has Buy");
                 Reset_myPyreals();
                 lastEvent = DateTime.UtcNow;
             }
             if (e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x0060) {
-                // Logger.Debug("Server has Sell");
+                //Logger.Debug("Server has Sell");
                 Reset_myPyreals();
                 lastEvent = DateTime.UtcNow;
             }
@@ -178,7 +184,7 @@ namespace UtilityBelt.Tools {
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
             try {
                 if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring) return;
-                if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022 && Globals.Core.WorldFilter[(int)e.Message["item"]] != null && (int)e.Message["container"] != Globals.Core.CharacterFilter.Id) {  // ACE Item Remove Handling
+                if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022 && (int)e.Message["container"] != Globals.Core.CharacterFilter.Id) {  // ACE Item Remove Handling
                     if (myPyreals.ContainsKey((int)e.Message["item"])) {
                         if (expectedPyreals != 0) {
                             expectedPyreals += myPyreals[(int)e.Message["item"]];
@@ -253,6 +259,8 @@ namespace UtilityBelt.Tools {
                 if (vendorId != e.Vendor.MerchantId) {
                     vendorId = Globals.Core.WorldFilter[e.MerchantId].Id;
                     vendorName = Globals.Core.WorldFilter[e.MerchantId].Name;
+                    vendorSellRate = e.Vendor.SellRate;
+                    vendorBuyRate = e.Vendor.BuyRate;
                     vendorOpened = DateTime.UtcNow;
                     if (Globals.Settings.AutoVendor.ShowMerchantInfo) {
                         Util.WriteToChat(string.Format("{0}[0x{4:X8}]: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
@@ -422,7 +430,6 @@ namespace UtilityBelt.Tools {
             //if Merchant info is displayed, does not need vendoring, vendorId is set, and it's been over 5 minutes since the vendor was opened; reset vendorId.
             if (Globals.Settings.AutoVendor.ShowMerchantInfo && !needsVendoring && vendorId > 0 && DateTime.UtcNow - vendorOpened > TimeSpan.FromMinutes(5)) {
                 vendorId = 0;
-                vendorName = "";
                 vendorOpened = DateTime.MinValue;
             }
             if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring)
@@ -463,7 +470,6 @@ namespace UtilityBelt.Tools {
                     if (DateTime.UtcNow - lastEvent >= TimeSpan.FromMilliseconds(15000)) {
                         if (lastEvent != DateTime.MinValue) // minvalue was not set, so it expired naturally:
                             Logger.Debug(string.Format("Event Timeout. Pyreals: {0:n0}, Sell List: {1:n0}, Buy List: {2:n0}", expectedPyreals,pendingSell.Count(), pendingBuy.Count()));
-
                         if (needsVendoring == true && HasVendorOpen()) {
                             if (needsToBuy) {
                                 needsToBuy = false;
@@ -537,7 +543,7 @@ namespace UtilityBelt.Tools {
                         pendingBuy[buyItem.Item.Type] = buyCount;
                         Globals.Core.Actions.VendorAddBuyList(buyItem.Item.Id, buyCount);
                         totalBuySlots += (int)Math.Ceiling((float)buyCount / buyItem.Item.StackMax);
-                        totalBuyPyreals += (int)Math.Round((vendorPrice * buyCount));
+                        totalBuyPyreals += (int)Math.Ceiling((vendorPrice * buyCount));
                         totalBuyCount++;
 
                         if (Globals.Settings.Plugin.Debug) {
@@ -586,7 +592,7 @@ namespace UtilityBelt.Tools {
 
                     // if we are selling notes to buy something, sell the minimum amount
                     if (nextBuyItem != null && item.ObjectClass == ObjectClass.TradeNote) {
-                        if (!PyrealsWillFitInMainPack(GetVendorBuyPrice(item))) {
+                        if (!PyrealsWillFitInMainPack((int)GetVendorBuyPrice(item))) {
                             Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell... " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
                             return;
@@ -614,13 +620,13 @@ namespace UtilityBelt.Tools {
                     }
 
                     // cant sell the whole stack? split it into what we can sell
-                    if (stackSize > 1 && !PyrealsWillFitInMainPack(totalSellValue + (value * stackSize))) {
+                    if (stackSize > 1 && !PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize))) {
                         // if we already have items to sell, sell those first
                         if (sellItemCount > 0) break;
 
                         while (stackCount <= stackSize) {
                             // we include an extra PYREAL_STACK_SIZE because we know we are going to split this item
-                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (value * (stackCount)))) {
+                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (int)(value * (stackCount)))) {
                                 Globals.Core.Actions.SelectItem(item.Id);
                                 Globals.Core.Actions.SelectedStackCount = stackCount > 1 ? stackCount - 1 : 1;
                                 Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
@@ -636,7 +642,7 @@ namespace UtilityBelt.Tools {
                         stackCount = item.Values(LongValueKey.StackCount, 1);
                     }
 
-                    if (!PyrealsWillFitInMainPack(totalSellValue + (value * stackCount))) {
+                    if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackCount))) {
                         if (sellItemCount < 1) {
                             Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell... " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
@@ -654,7 +660,7 @@ namespace UtilityBelt.Tools {
                     pendingSell.Add(item.Id);
                     Globals.Core.Actions.VendorAddSellList(item.Id);
 
-                    totalSellValue += value * stackCount;
+                    totalSellValue += (int)(value * stackCount);
                     ++sellItemCount;
                 }
 
@@ -669,50 +675,15 @@ namespace UtilityBelt.Tools {
         }
 
         private float GetVendorSellPrice(VendorItem item) {
-            var price = (float)0;
-            var vendor = VendorCache.GetVendor(Globals.Core.Actions.VendorId);
-
-            try {
-                if (vendorId == 0 || vendor == null) return 0;
-                var eachItemValue = (int)(item.Value / item.StackCount);
-
-                price = (float)(eachItemValue * (item.ObjectClass == ObjectClass.TradeNote ? 1.15 : (float)vendor.SellRate));
-                // Logger.Debug(string.Format("Value of {0}[0x{1:X8}] is {2:n0} (original {3:n0}", item.Name, item.Id, price, eachItemValue));
-
-            } catch (Exception ex) { Logger.LogException(ex); }
-
-            return price;
+            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? (float)1.15 : vendorSellRate));
         }
 
-        private int GetVendorBuyPrice(WorldObject wo) {
-            var price = 0;
-            var vendor = VendorCache.GetVendor(Globals.Core.Actions.VendorId);
-
-            try {
-                if (vendorId == 0 || vendor == null) return 0;
-
-                var eachItemValue = (int)wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1);
-
-                price = (int)Math.Round((eachItemValue * (wo.ObjectClass == ObjectClass.TradeNote ? 1 : (float)vendor.BuyRate)), 0);
-                // Logger.Debug(string.Format("Value of {0}[0x{1:X8}] is {2:n0} (original {3:n0}", wo.Name, wo.Id, price, eachItemValue));
-            } catch (Exception ex) { Logger.LogException(ex); }
-
-            return price;
+        private float GetVendorBuyPrice(WorldObject wo) {
+            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? (float)1 : vendorBuyRate));
         }
 
-        private bool PyrealsWillFitInMainPack(int amount) {
-            var myPyreals = Util.PyrealCount();
-            var mySlots = Util.GetFreeMainPackSpace();
-            var myPartial = myPyreals % PYREAL_STACK_SIZE;
-            // Logger.Debug(string.Format("PyrealsWillFitInMainPack({0:n0}): {1:n0} slots free, I have {2:n0} pyreals.", amount, mySlots, myPyreals));
-            if (myPartial > 0) {
-                amount -= (PYREAL_STACK_SIZE - myPartial);      // Free storage of these pyreals in the existing stack!
-            }
-            mySlots -= (amount / PYREAL_STACK_SIZE);            // take slots for bulk of pyreals
-            if ((amount % PYREAL_STACK_SIZE) > 0) {
-                mySlots--;                          // take slot for remaining partial
-            }
-            return (mySlots > 0); // ensures 1 pack slot always remains free.
+        private bool PyrealsWillFitInMainPack(float amount) { // fixed for ACE's bad pyreal management.
+            return ((Util.GetFreeMainPackSpace() - Math.Ceiling(amount / PYREAL_STACK_SIZE)) > 0); // ensures 1 pack slot always remains free.
         }
 
         private List<BuyItem> GetBuyItems() {
