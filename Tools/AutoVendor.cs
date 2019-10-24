@@ -665,11 +665,11 @@ namespace UtilityBelt.Tools {
         }
 
         private float GetVendorSellPrice(VendorItem item) {
-            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? (float)1.15 : vendorSellRate)) + 0.1f;
+            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? 1.15f : vendorSellRate)) + 0.1f;
         }
 
         private float GetVendorBuyPrice(WorldObject wo) {
-            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? (float)1 : vendorBuyRate)) - 0.1f;
+            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? 1f : vendorBuyRate)) - 0.1f;
         }
 
         private bool PyrealsWillFitInMainPack(float amount) { // fixed for ACE's bad pyreal management.
