@@ -124,13 +124,13 @@ namespace UtilityBelt.Tools {
         }
 
         public void Pause() {
-            if (Globals.Settings.InventoryManager.AutoCram || Globals.Settings.InventoryManager.AutoStack)
+            if (!isPaused && (Globals.Settings.InventoryManager.AutoCram || Globals.Settings.InventoryManager.AutoStack))
                 Logger.Debug("InventoryManager Paused");
             isPaused = true;
         }
 
         public void Resume() {
-            if (Globals.Settings.InventoryManager.AutoCram || Globals.Settings.InventoryManager.AutoStack)
+            if (isPaused && (Globals.Settings.InventoryManager.AutoCram || Globals.Settings.InventoryManager.AutoStack))
                 Logger.Debug("InventoryManager Resumed");
             isPaused = false;
         }
