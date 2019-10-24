@@ -15,7 +15,6 @@ namespace UtilityBelt.Tools {
         private const int PYREAL_STACK_SIZE = 25000;
         private DateTime lastThought = DateTime.MinValue;
         private DateTime lastEvent = DateTime.MinValue;
-        private DateTime lastVendorAction = DateTime.MinValue;
         private DateTime vendorOpened = DateTime.MinValue;
 
         private bool disposed;
@@ -41,8 +40,6 @@ namespace UtilityBelt.Tools {
         HudCheckBox UIAutoVendorShowMerchantInfo { get; set; }
         HudCheckBox UIAutoVendorThink { get; set; }
         HudCheckBox UIAutoVendorOnlyFromMainPack { get; set; }
-        HudHSlider UIAutoVendorSpeed { get; set; }
-        HudStaticText UIAutoVendorSpeedText { get; set; }
         HudHSlider UIAutoVendorTries { get; set; }
         HudStaticText UIAutoVendorTriesText { get; set; }
 
@@ -52,7 +49,6 @@ namespace UtilityBelt.Tools {
                 Directory.CreateDirectory(Path.Combine(Util.GetCharacterDirectory(), "autovendor"));
                 Directory.CreateDirectory(Path.Combine(Util.GetServerDirectory(), "autovendor"));
 
-                UIAutoVendorSpeedText = Globals.MainView.view != null ? (HudStaticText)Globals.MainView.view["AutoVendorSpeedText"] : new HudStaticText();
                 UIAutoVendorTriesText = Globals.MainView.view != null ? (HudStaticText)Globals.MainView.view["AutoVendorTriesText"] : new HudStaticText();
 
                 UIAutoVendorEnable = Globals.MainView.view != null ? (HudCheckBox)Globals.MainView.view["AutoVendorEnabled"] : new HudCheckBox();
@@ -70,9 +66,6 @@ namespace UtilityBelt.Tools {
                 UIAutoVendorOnlyFromMainPack = Globals.MainView.view != null ? (HudCheckBox)Globals.MainView.view["AutoVendorOnlyFromMainPack"] : new HudCheckBox();
                 UIAutoVendorOnlyFromMainPack.Change += UIAutoVendorOnlyFromMainPack_Change;
 
-                UIAutoVendorSpeed = Globals.MainView.view != null ? (HudHSlider)Globals.MainView.view["AutoVendorSpeed"] : new HudHSlider();
-                UIAutoVendorSpeed.Changed += UIAutoVendorSpeed_Changed;
-
                 UIAutoVendorTries = Globals.MainView.view != null ? (HudHSlider)Globals.MainView.view["AutoVendorTries"] : new HudHSlider();
                 UIAutoVendorTries.Changed += UIAutoVendorTries_Changed;
 
@@ -87,12 +80,10 @@ namespace UtilityBelt.Tools {
 
         private void UpdateUI() {
             UIAutoVendorEnable.Checked = Globals.Settings.AutoVendor.Enabled;
-            UIAutoVendorSpeedText.Text = Globals.Settings.AutoVendor.Speed.ToString();
             UIAutoVendorTestMode.Checked = Globals.Settings.AutoVendor.TestMode;
             UIAutoVendorShowMerchantInfo.Checked = Globals.Settings.AutoVendor.ShowMerchantInfo;
             UIAutoVendorThink.Checked = Globals.Settings.AutoVendor.Think;
             UIAutoVendorOnlyFromMainPack.Checked = Globals.Settings.AutoVendor.OnlyFromMainPack;
-            UIAutoVendorSpeed.Position = (Globals.Settings.AutoVendor.Speed / 100) - 3;
             UIAutoVendorTries.Position = Globals.Settings.AutoVendor.Tries - 1;
             UIAutoVendorTriesText.Text = Globals.Settings.AutoVendor.Tries.ToString();
         }
@@ -117,13 +108,6 @@ namespace UtilityBelt.Tools {
             Globals.Settings.AutoVendor.OnlyFromMainPack = UIAutoVendorOnlyFromMainPack.Checked;
         }
 
-        private void UIAutoVendorSpeed_Changed(int min, int max, int pos) {
-            var v = (pos * 100) + 300;
-            if (v != Globals.Settings.AutoVendor.Speed) {
-                Globals.Settings.AutoVendor.Speed = v;
-                UIAutoVendorSpeedText.Text = v.ToString();
-            }
-        }
         private void UIAutoVendorTries_Changed(int min, int max, int pos) {
             pos++;
             if (pos != Globals.Settings.AutoVendor.Tries) {
@@ -430,13 +414,11 @@ namespace UtilityBelt.Tools {
                 return;
 
             try {
-                var thinkInterval = TimeSpan.FromMilliseconds(Globals.Settings.AutoVendor.Speed);
-
-                if (Globals.Settings.AutoVendor.Enabled && DateTime.UtcNow - lastThought >= thinkInterval) {
+                if (Globals.Settings.AutoVendor.Enabled && DateTime.UtcNow - lastThought >= TimeSpan.FromMilliseconds(250)) {
                     lastThought = DateTime.UtcNow;
 
                     //if autovendor is running, and nav block has less than a second plus thinkInterval remaining, refresh it
-                    if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1) + thinkInterval) {
+                    if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1) + TimeSpan.FromMilliseconds(250)) {
                         VTankControl.Item_Block(30000, false);
                         VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
                     }
@@ -468,11 +450,9 @@ namespace UtilityBelt.Tools {
                             if (needsToBuy) {
                                 needsToBuy = false;
                                 Globals.Core.Actions.VendorBuyAll();
-                                lastVendorAction = DateTime.UtcNow;
                             } else if (needsToSell) {
                                 needsToSell = false;
                                 Globals.Core.Actions.VendorSellAll();
-                                lastVendorAction = DateTime.UtcNow;
                             } else {
                                 DoVendoring();
                             }
