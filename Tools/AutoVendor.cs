@@ -149,7 +149,7 @@ namespace UtilityBelt.Tools {
                 lastEvent = DateTime.UtcNow;
         }
         private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
-            if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring) return;
+            if (!needsVendoring) return;
             if (e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x005F) {
                 //Logger.Debug("Server has Buy");
                 Reset_myPyreals();
@@ -162,8 +162,8 @@ namespace UtilityBelt.Tools {
             }
         }
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
+            if (!needsVendoring) return;
             try {
-                if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring) return;
                 if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022 && (int)e.Message["container"] != Globals.Core.CharacterFilter.Id) {  // ACE Item Remove Handling
                     if (myPyreals.ContainsKey((int)e.Message["item"])) {
                         if (expectedPyreals != 0) {
@@ -302,8 +302,11 @@ namespace UtilityBelt.Tools {
                 } catch (Exception ex) { Logger.LogException(ex); }
 
                 if (!hasLootCore) {
-                    Util.WriteToChat("Unable to load VTClassic, something went wrong. Disabling AutoVendor");
-                    Globals.Settings.AutoVendor.Enabled = false;
+                    Util.WriteToChat("Unable to load VTClassic, something went wrong.");
+                    if (Globals.Settings.AutoVendor.Enabled) {
+                        Util.WriteToChat("AutoVendor Disabled");
+                        Globals.Settings.AutoVendor.Enabled = false;
+                    }
                     return;
                 }
             }
@@ -357,8 +360,7 @@ namespace UtilityBelt.Tools {
             Globals.InventoryManager.Pause();
 
             needsVendoring = true;
-            needsToBuy = false;
-            needsToSell = false;
+            needsToBuy = needsToSell = false;
             lastThought = DateTime.UtcNow;
             VTankControl.Item_Block(30000, false);
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
@@ -367,6 +369,8 @@ namespace UtilityBelt.Tools {
         }
 
         public void Stop(bool silent = false) {
+            if (!needsVendoring)
+                return;
             if (!silent)
                 Util.ThinkOrWrite("AutoVendor finished: " + vendorName, Globals.Settings.AutoVendor.Think);
 
@@ -387,20 +391,20 @@ namespace UtilityBelt.Tools {
                 vendorId = 0;
                 vendorOpened = DateTime.MinValue;
             }
-            if (!Globals.Settings.AutoVendor.Enabled || !needsVendoring)
+            if (!needsVendoring)
                 return;
 
             try {
-                if (Globals.Settings.AutoVendor.Enabled && DateTime.UtcNow - lastThought >= TimeSpan.FromMilliseconds(250)) {
+                if (DateTime.UtcNow - lastThought >= TimeSpan.FromMilliseconds(250)) {
                     lastThought = DateTime.UtcNow;
 
                     //if autovendor is running, and nav block has less than a second plus thinkInterval remaining, refresh it
-                    if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromMilliseconds(1250)) {
+                    if (VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromMilliseconds(1250)) {
                         VTankControl.Item_Block(30000, false);
                         VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
                     }
 
-                    if (needsVendoring && waitingForIds) {
+                    if (waitingForIds) {
                         if (Globals.Assessor.NeedsInventoryData(itemsToId)) {
                             if (DateTime.UtcNow - lastIdSpam > TimeSpan.FromSeconds(15)) {
                                 lastIdSpam = DateTime.UtcNow;
@@ -411,7 +415,7 @@ namespace UtilityBelt.Tools {
                             waitingForIds = false;
                     }
 
-                    if (needsVendoring && Globals.Settings.AutoVendor.TestMode == true) {
+                    if (Globals.Settings.AutoVendor.TestMode) {
                         DoTestMode();
                         Stop();
                         return;
@@ -420,7 +424,7 @@ namespace UtilityBelt.Tools {
                     if (DateTime.UtcNow - lastEvent >= TimeSpan.FromMilliseconds(15000)) {
                         if (lastEvent != DateTime.MinValue) // minvalue was not set, so it expired naturally:
                             Logger.Debug(string.Format("Event Timeout. Pyreals: {0:n0}, Sell List: {1:n0}, Buy List: {2:n0}", expectedPyreals,pendingSell.Count(), pendingBuy.Count()));
-                        if (needsVendoring == true && HasVendorOpen()) {
+                        if (HasVendorOpen()) {
                             if (needsToBuy) {
                                 needsToBuy = false;
                                 Globals.Core.Actions.VendorBuyAll();
@@ -432,7 +436,7 @@ namespace UtilityBelt.Tools {
                             }
                         }
                         // vendor closed?
-                        else if (needsVendoring == true)
+                        else
                             Stop();
                     }
                 }
@@ -443,12 +447,6 @@ namespace UtilityBelt.Tools {
             try {
                 List<BuyItem> buyItems = GetBuyItems();
                 List<WorldObject> sellItems = GetSellItems();
-
-                if (!HasVendorOpen()) {
-                    Logger.Debug("AutoVendor vendor was closed, stopping!");
-                    Stop();
-                    return;
-                }
 
                 //Logger.Debug(string.Format("AutoVendor Wants Buy: {0}: ({1}, Sell: {2}: {3} ({4})",
                 //        buyItems.Count, buyItems.Count > 0 ? buyItems[0].Item.Name : "null",
@@ -466,7 +464,7 @@ namespace UtilityBelt.Tools {
                 var totalBuySlots = 0;
                 var freeSlots = Util.GetFreeMainPackSpace();
                 var pyrealCount = Util.PyrealCount();
-                StringBuilder buyAdded = new StringBuilder("Autovendor Buy List Added: ");
+                StringBuilder buyAdded = new StringBuilder("Autovendor Buy List: ");
                 foreach (var buyItem in buyItems.OrderBy(o => o.Item.Value).ToList()) {
                     var vendorPrice = GetVendorSellPrice(buyItem.Item);
                     if (vendorPrice == 0) {
@@ -483,7 +481,7 @@ namespace UtilityBelt.Tools {
                             buyCount = MAX_VENDOR_BUY_COUNT;
                         if (freeSlots < (int)Math.Ceiling((float)buyCount / buyItem.Item.StackMax) + totalBuySlots) {
                             buyCount = buyItem.Item.StackMax * ((freeSlots - 2) - totalBuySlots);
-                            Logger.Debug(string.Format("AutoVendor Limiting buy of {0} to {1:n0} due to pack limited pack slots {2:n0}", buyItem.Item.Name, buyCount, (freeSlots - totalBuySlots)));
+                            // Logger.Debug(string.Format("AutoVendor Limiting buy of {0} to {1:n0} due to pack limited pack slots {2:n0}", buyItem.Item.Name, buyCount, (freeSlots - totalBuySlots)));
                         }
                         if (buyCount == 0)
                             break;
@@ -519,7 +517,7 @@ namespace UtilityBelt.Tools {
                 int totalSellValue = 0;
                 int sellItemCount = 0;
 
-                StringBuilder sellAdded = new StringBuilder("Autovendor Sell List Added: ");
+                StringBuilder sellAdded = new StringBuilder("Autovendor Sell List: ");
                 while (sellItemCount < sellItems.Count && sellItemCount < 99) { // GDLE limits transactions to 99 items. (less than 100)
                     var item = sellItems[sellItemCount];
                     var value = GetVendorBuyPrice(item);
@@ -535,7 +533,7 @@ namespace UtilityBelt.Tools {
                     // if we are selling notes to buy something, sell the minimum amount
                     if (nextBuyItem != null && item.ObjectClass == ObjectClass.TradeNote) {
                         if (!PyrealsWillFitInMainPack((int)GetVendorBuyPrice(item))) {
-                            Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell... " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
+                            Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
                             return;
                         }
@@ -721,8 +719,10 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     Globals.Core.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                     Globals.Core.CommandLineText -= Current_CommandLineText;
-                    Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
-                    Globals.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+                    if (needsVendoring) {
+                        Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+                        Globals.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+                    }
                 }
                 disposed = true;
             }
