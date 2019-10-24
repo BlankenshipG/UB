@@ -313,7 +313,7 @@ namespace UtilityBelt.Tools {
             }
 
             if (merchantId == 0)
-                merchantId = Globals.Core.Actions.VendorId;
+                merchantId = vendorId;
 
             if (merchantId == 0 || Globals.Core.WorldFilter[merchantId] == null) {
                 Util.ThinkOrWrite("AutoVendor Fatal - no vendor, cannot start", Globals.Settings.AutoVendor.Think);
@@ -624,7 +624,7 @@ namespace UtilityBelt.Tools {
         }
 
         private List<BuyItem> GetBuyItems() {
-            VendorInfo vendor = VendorCache.GetVendor(Globals.Core.Actions.VendorId);
+            VendorInfo vendor = VendorCache.GetVendor(vendorId);
             List<BuyItem> buyItems = new List<BuyItem>();
 
             if (vendor == null) return buyItems;
@@ -651,7 +651,7 @@ namespace UtilityBelt.Tools {
 
         private List<WorldObject> GetSellItems() {
             List<WorldObject> sellObjects = new List<WorldObject>();
-            var vendor = VendorCache.GetVendor(Globals.Core.Actions.VendorId);
+            var vendor = VendorCache.GetVendor(vendorId);
 
             if (vendor == null || lootProfile == null) return sellObjects;
 
@@ -693,7 +693,7 @@ namespace UtilityBelt.Tools {
                 if (itemInfo == null) continue;
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
                 if (result.IsKeepUpTo || result.IsKeep) {
-                    Util.WriteToChat(string.Format("  {0} * {1} - {2}", bi.Item.Name, bi.Amount == 5000 ? "∞" : bi.Amount.ToString(), result.RuleName));
+                    Util.WriteToChat(string.Format("  {0} * {1} - {2}", bi.Item.Name, bi.Amount == int.MaxValue ? "∞" : bi.Amount.ToString(), result.RuleName));
                 }
             }
 
