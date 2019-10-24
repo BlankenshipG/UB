@@ -143,13 +143,9 @@ namespace UtilityBelt.Tools {
             }
         }
         private void CheckDone() {
-            //fix for ACE's random pyreal bug
-            if (Math.Abs(expectedPyreals) < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0) {
+            if (Math.Abs(expectedPyreals) < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0)
                 lastEvent = DateTime.MinValue;
-                if (expectedPyreals != 0) {
-                    Logger.Debug(string.Format("EMU Pyreal Math is wrong. Expected 0, got {0:n0}", expectedPyreals));
-                }
-            } else
+            else
                 lastEvent = DateTime.UtcNow;
         }
         private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
@@ -231,7 +227,7 @@ namespace UtilityBelt.Tools {
         }
         private void WorldFilter_ApproachVendor(object sender, ApproachVendorEventArgs e) {
             try {
-                if (needsVendoring) return; // return fasterer if we're already doin' our thing.
+                if (needsVendoring) return;
 
                 VendorCache.AddVendor(e.Vendor);
 
@@ -399,7 +395,7 @@ namespace UtilityBelt.Tools {
                     lastThought = DateTime.UtcNow;
 
                     //if autovendor is running, and nav block has less than a second plus thinkInterval remaining, refresh it
-                    if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1) + TimeSpan.FromMilliseconds(250)) {
+                    if (needsVendoring && VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromMilliseconds(1250)) {
                         VTankControl.Item_Block(30000, false);
                         VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
                     }
