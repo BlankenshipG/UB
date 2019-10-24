@@ -18,7 +18,7 @@ namespace UtilityBelt.Tools {
         private DateTime vendorOpened = DateTime.MinValue;
 
         private bool disposed;
-        private bool needsVendoring = false;
+        private bool isRunning = false;
         private object lootProfile;
         private bool needsToBuy = false;
         private bool needsToSell = false;
@@ -149,7 +149,7 @@ namespace UtilityBelt.Tools {
                 lastEvent = DateTime.UtcNow;
         }
         private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
-            if (!needsVendoring) return;
+            if (!isRunning) return;
             if (e.Message.Type == 0xF7B1 && (int)e.Message["action"] == 0x005F) {
                 //Logger.Debug("Server has Buy");
                 Reset_myPyreals();
@@ -162,7 +162,7 @@ namespace UtilityBelt.Tools {
             }
         }
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
-            if (!needsVendoring) return;
+            if (!isRunning) return;
             try {
                 if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022 && (int)e.Message["container"] != Globals.Core.CharacterFilter.Id) {  // ACE Item Remove Handling
                     if (myPyreals.ContainsKey((int)e.Message["item"])) {
@@ -227,7 +227,7 @@ namespace UtilityBelt.Tools {
         }
         private void WorldFilter_ApproachVendor(object sender, ApproachVendorEventArgs e) {
             try {
-                if (needsVendoring) return;
+                if (isRunning) return;
 
                 VendorCache.AddVendor(e.Vendor);
 
@@ -250,7 +250,7 @@ namespace UtilityBelt.Tools {
                 if (Globals.Settings.AutoVendor.Enabled == false)
                     return;
 
-                if (!needsVendoring)
+                if (!isRunning)
                     Start(e.Vendor.MerchantId);
             } catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -319,7 +319,7 @@ namespace UtilityBelt.Tools {
                 return;
             }
 
-            if (needsVendoring)
+            if (isRunning)
                 Stop(true);
 
             var profilePath = GetProfilePath(string.IsNullOrEmpty(useProfilePath) ? (Globals.Core.WorldFilter[merchantId].Name + ".utl") : useProfilePath);
@@ -359,7 +359,7 @@ namespace UtilityBelt.Tools {
 
             Globals.InventoryManager.Pause();
 
-            needsVendoring = true;
+            isRunning = true;
             needsToBuy = needsToSell = false;
             lastThought = DateTime.UtcNow;
             VTankControl.Item_Block(30000, false);
@@ -369,13 +369,13 @@ namespace UtilityBelt.Tools {
         }
 
         public void Stop(bool silent = false) {
-            if (!needsVendoring)
+            if (!isRunning)
                 return;
             if (!silent)
                 Util.ThinkOrWrite("AutoVendor finished: " + vendorName, Globals.Settings.AutoVendor.Think);
 
             Globals.InventoryManager.Resume();
-            needsVendoring = needsToBuy = needsToSell = false;
+            isRunning = needsToBuy = needsToSell = false;
             vendorId = 0;
 
             Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
@@ -387,11 +387,11 @@ namespace UtilityBelt.Tools {
 
         public void Think() {
             //if Merchant info is displayed, does not need vendoring, vendorId is set, and it's been over 5 minutes since the vendor was opened; reset vendorId.
-            if (Globals.Settings.AutoVendor.ShowMerchantInfo && !needsVendoring && vendorId > 0 && DateTime.UtcNow - vendorOpened > TimeSpan.FromMinutes(5)) {
+            if (Globals.Settings.AutoVendor.ShowMerchantInfo && !isRunning && vendorId > 0 && DateTime.UtcNow - vendorOpened > TimeSpan.FromMinutes(5)) {
                 vendorId = 0;
                 vendorOpened = DateTime.MinValue;
             }
-            if (!needsVendoring)
+            if (!isRunning)
                 return;
 
             try {
@@ -719,7 +719,7 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     Globals.Core.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                     Globals.Core.CommandLineText -= Current_CommandLineText;
-                    if (needsVendoring) {
+                    if (isRunning) {
                         Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                         Globals.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
                     }
