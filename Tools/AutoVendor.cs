@@ -241,10 +241,12 @@ namespace UtilityBelt.Tools {
                     vendorSellRate = e.Vendor.SellRate;
                     vendorBuyRate = e.Vendor.BuyRate;
                     vendorOpened = DateTime.UtcNow;
-                    if (Globals.Settings.AutoVendor.ShowMerchantInfo) {
-                        Util.WriteToChat(string.Format("{0}[0x{4:X8}]: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
-                            Globals.Core.WorldFilter[e.Vendor.MerchantId].Name, e.Vendor.BuyRate * 100, e.Vendor.SellRate * 100, e.Vendor.MaxValue, e.Vendor.MerchantId));
-                    }
+                    var vendorInfo = string.Format("{0}[0x{4:X8}]: BuyRate: {1}% SellRate: {2}% MaxValue: {3:n0}",
+                            Globals.Core.WorldFilter[e.Vendor.MerchantId].Name, e.Vendor.BuyRate * 100, e.Vendor.SellRate * 100, e.Vendor.MaxValue, e.Vendor.MerchantId);
+                    if (Globals.Settings.AutoVendor.ShowMerchantInfo)
+                        Util.WriteToChat(vendorInfo);
+                    else
+                        Logger.Debug(vendorInfo);
                 }
 
                 if (Globals.Settings.AutoVendor.Enabled == false)
