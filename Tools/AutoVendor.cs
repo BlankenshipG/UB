@@ -618,7 +618,7 @@ namespace UtilityBelt.Tools {
 
                         while (stackCount <= stackSize) {
                             // we include an extra PYREAL_STACK_SIZE because we know we are going to split this item
-                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (int)(value * (stackCount)))) {
+                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (int)(value * stackCount))) {
                                 Globals.Core.Actions.SelectItem(item.Id);
                                 Globals.Core.Actions.SelectedStackCount = stackCount > 1 ? stackCount - 1 : 1;
                                 Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
@@ -665,11 +665,11 @@ namespace UtilityBelt.Tools {
         }
 
         private float GetVendorSellPrice(VendorItem item) {
-            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? (float)1.15 : vendorSellRate));
+            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? (float)1.15 : vendorSellRate)) + 0.1f;
         }
 
         private float GetVendorBuyPrice(WorldObject wo) {
-            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? (float)1 : vendorBuyRate));
+            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? (float)1 : vendorBuyRate)) - 0.1f;
         }
 
         private bool PyrealsWillFitInMainPack(float amount) { // fixed for ACE's bad pyreal management.
