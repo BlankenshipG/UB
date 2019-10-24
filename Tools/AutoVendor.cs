@@ -537,7 +537,7 @@ namespace UtilityBelt.Tools {
                         pendingBuy[buyItem.Item.Type] = buyCount;
                         Globals.Core.Actions.VendorAddBuyList(buyItem.Item.Id, buyCount);
                         totalBuySlots += (int)Math.Ceiling((float)buyCount / buyItem.Item.StackMax);
-                        totalBuyPyreals += (int)Math.Ceiling((vendorPrice * buyCount));
+                        totalBuyPyreals += (int)Math.Ceiling((vendorPrice * buyCount - 0.1));
                         totalBuyCount++;
 
                         if (totalBuyCount > 1)
@@ -612,13 +612,13 @@ namespace UtilityBelt.Tools {
                     }
 
                     // cant sell the whole stack? split it into what we can sell
-                    if (stackSize > 1 && !PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize))) {
+                    if (stackSize > 1 && !PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize + 0.1))) {
                         // if we already have items to sell, sell those first
                         if (sellItemCount > 0) break;
 
                         while (stackCount <= stackSize) {
                             // we include an extra PYREAL_STACK_SIZE because we know we are going to split this item
-                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (int)(value * stackCount))) {
+                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (int)(value * stackCount + 0.1))) {
                                 Globals.Core.Actions.SelectItem(item.Id);
                                 Globals.Core.Actions.SelectedStackCount = stackCount > 1 ? stackCount - 1 : 1;
                                 Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
@@ -634,7 +634,7 @@ namespace UtilityBelt.Tools {
                         stackCount = item.Values(LongValueKey.StackCount, 1);
                     }
 
-                    if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackCount))) {
+                    if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackCount + 0.1))) {
                         if (sellItemCount < 1) {
                             Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell... " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
@@ -665,11 +665,11 @@ namespace UtilityBelt.Tools {
         }
 
         private float GetVendorSellPrice(VendorItem item) {
-            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? 1.15f : vendorSellRate)) + 0.1f;
+            return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? 1.15f : vendorSellRate));
         }
 
         private float GetVendorBuyPrice(WorldObject wo) {
-            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? 1f : vendorBuyRate)) - 0.1f;
+            return (float)((int)(wo.Values(LongValueKey.Value, 0) / wo.Values(LongValueKey.StackCount, 1)) * (wo.ObjectClass == ObjectClass.TradeNote ? 1f : vendorBuyRate));
         }
 
         private bool PyrealsWillFitInMainPack(float amount) { // fixed for ACE's bad pyreal management.
