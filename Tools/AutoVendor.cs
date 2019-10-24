@@ -120,7 +120,7 @@ namespace UtilityBelt.Tools {
             if (pendingBuy.Count > 0) {
                 Logger.Debug("ERR: pendingBuy reset while it still contained " + pendingBuy.Count + " items!");
                 foreach (KeyValuePair<int, int> fff in pendingBuy) {
-                    Logger.Debug(string.Format("    Type 0x{0:X8} x{1:n0}",fff.Key, fff.Value));
+                    Logger.Debug(string.Format("    Type 0x{0:X8} x{1:n0}", fff.Key, fff.Value));
                 }
             }
             pendingBuy.Clear();
@@ -129,7 +129,7 @@ namespace UtilityBelt.Tools {
             if (pendingSell.Count > 0) {
                 Logger.Debug("ERR: pendingSell reset while it still contained " + pendingSell.Count + " items!");
                 foreach (int i in pendingSell) {
-                    Logger.Debug(string.Format("    Item 0x{0:X8}",i));
+                    Logger.Debug(string.Format("    Item 0x{0:X8}", i));
                 }
             }
             pendingSell.Clear();
@@ -264,9 +264,7 @@ namespace UtilityBelt.Tools {
                 if (e.Text.StartsWith("/ub autovendor ")) {
                     string path = e.Text.Replace("/ub autovendor ", "").Trim();
                     e.Eat = true;
-
                     Start(0, path);
-
                     return;
                 }
             } catch (Exception ex) { Logger.LogException(ex); }
@@ -290,7 +288,6 @@ namespace UtilityBelt.Tools {
             } else if (File.Exists(Path.Combine(mainPath, "default.utl"))) {
                 return Path.Combine(mainPath, "default.utl");
             }
-
             return Path.Combine(mainPath, profileName);
         }
 
@@ -315,21 +312,18 @@ namespace UtilityBelt.Tools {
                 }
             }
 
-            if (merchantId == 0) {
+            if (merchantId == 0)
                 merchantId = Globals.Core.Actions.VendorId;
-            }
 
             if (merchantId == 0 || Globals.Core.WorldFilter[merchantId] == null) {
                 Util.ThinkOrWrite("AutoVendor Fatal - no vendor, cannot start", Globals.Settings.AutoVendor.Think);
                 return;
             }
 
-            if (needsVendoring) {
+            if (needsVendoring)
                 Stop(true);
-            }
 
-            var merchant = Globals.Core.WorldFilter[merchantId];
-            var profilePath = GetProfilePath(string.IsNullOrEmpty(useProfilePath) ? (merchant.Name + ".utl") : useProfilePath);
+            var profilePath = GetProfilePath(string.IsNullOrEmpty(useProfilePath) ? (Globals.Core.WorldFilter[merchantId].Name + ".utl") : useProfilePath);
 
             if (!File.Exists(profilePath)) {
                 Logger.Debug("No vendor profile exists: " + profilePath);
@@ -354,9 +348,7 @@ namespace UtilityBelt.Tools {
             VendorInfo vendor = VendorCache.GetVendor(vendorId);
             foreach (var item in inventory) {
                 // will the vendor buy this item?
-
                 if (vendor != null && (vendor.Categories & item.Category) == 0) continue;
-
                 itemsToId.Add(item.Id);
             }
 
@@ -372,35 +364,24 @@ namespace UtilityBelt.Tools {
             needsToBuy = false;
             needsToSell = false;
             lastThought = DateTime.UtcNow;
-
-            // ~~disable~~ block vtank autocram/stack because it interferes with vendoring.
             VTankControl.Item_Block(30000, false);
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
-
             Globals.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
             Globals.Core.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
         }
 
         public void Stop(bool silent = false) {
-            if (!silent) {
+            if (!silent)
                 Util.ThinkOrWrite("AutoVendor finished: " + vendorName, Globals.Settings.AutoVendor.Think);
-            }
 
             Globals.InventoryManager.Resume();
-
-            needsVendoring = false;
-            needsToBuy = false;
-            needsToSell = false;
-            vendorName = "";
+            needsVendoring = needsToBuy = needsToSell = false;
             vendorId = 0;
 
             Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
             Globals.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
-
             if (lootProfile != null) ((VTClassic.LootCore)lootProfile).UnloadProfile();
-
             VTankControl.Nav_UnBlock();
-            // restore cram/stack settings
             VTankControl.Item_UnBlock();
         }
 
@@ -429,12 +410,9 @@ namespace UtilityBelt.Tools {
                                 lastIdSpam = DateTime.UtcNow;
                                 Logger.Debug(string.Format("AutoVendor waiting to id {0} items, this will take approximately {0} seconds.", Globals.Assessor.GetNeededIdCount(itemsToId)));
                             }
-
-                            // waiting
                             return;
-                        } else {
+                        } else
                             waitingForIds = false;
-                        }
                     }
 
                     if (needsVendoring && Globals.Settings.AutoVendor.TestMode == true) {
@@ -458,9 +436,8 @@ namespace UtilityBelt.Tools {
                             }
                         }
                         // vendor closed?
-                        else if (needsVendoring == true) {
+                        else if (needsVendoring == true)
                             Stop();
-                        }
                     }
                 }
             } catch (Exception ex) { Logger.LogException(ex); }
@@ -477,15 +454,16 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                Logger.Debug(string.Format("AutoVendor Wants Buy: {0}: ({1}, Sell: {2}: {3} ({4})",
-                        buyItems.Count, buyItems.Count > 0 ? buyItems[0].Item.Name : "null",
-                        sellItems.Count, sellItems.Count > 0 ? Util.GetObjectName(sellItems[0].Id) : "null",
-                        (sellItems.Count > 0 ? sellItems[0].Values(LongValueKey.StackCount).ToString() : "0")));
+                //Logger.Debug(string.Format("AutoVendor Wants Buy: {0}: ({1}, Sell: {2}: {3} ({4})",
+                //        buyItems.Count, buyItems.Count > 0 ? buyItems[0].Item.Name : "null",
+                //        sellItems.Count, sellItems.Count > 0 ? Util.GetObjectName(sellItems[0].Id) : "null",
+                //        (sellItems.Count > 0 ? sellItems[0].Values(LongValueKey.StackCount).ToString() : "0")));
 
                 Globals.Core.Actions.VendorClearBuyList();
                 Reset_pendingBuy();
                 Globals.Core.Actions.VendorClearSellList();
                 Reset_pendingSell();
+                expectedPyreals = 0;
 
                 var totalBuyCount = 0;
                 var totalBuyPyreals = 0;
@@ -524,13 +502,10 @@ namespace UtilityBelt.Tools {
                             buyAdded.Append(",");
                         buyAdded.Append(string.Format("{0} {1}", buyCount, buyItem.Item.Name));
 
-                        if (buyItem.Amount > buyCount) {
-                            break; // we want more than we can afford, or will fit in 1 transaction. break to queue another iteration.
-                                   // No need to dec buyItem.Amount - the whole list is re-generated on every iteration.
-                        }
-                    } else if (totalBuyCount > 0) {
+                        if (buyItem.Amount > buyCount)
+                            break;
+                    } else if (totalBuyCount > 0)
                         break;
-                    }
                 }
 
                 if (totalBuyCount > 0) {
@@ -542,9 +517,8 @@ namespace UtilityBelt.Tools {
 
                 VendorItem nextBuyItem = null;
 
-                if (buyItems.Count > 0) {
+                if (buyItems.Count > 0)
                     nextBuyItem = buyItems[0].Item;
-                }
 
                 int totalSellValue = 0;
                 int sellItemCount = 0;
@@ -574,7 +548,6 @@ namespace UtilityBelt.Tools {
                         foreach (var wo in Globals.Core.WorldFilter.GetInventory()) {
                             if (wo.Name == item.Name && wo.Values(LongValueKey.StackCount, 0) == 1) {
                                 Logger.Debug("AutoVendor Selling single " + wo.Name + " so we can afford to buy: " + nextBuyItem.Name);
-
                                 pendingSell.Add(wo.Id);
                                 Globals.Core.Actions.VendorAddSellList(wo.Id);
                                 needsToSell = true;
@@ -585,9 +558,7 @@ namespace UtilityBelt.Tools {
                         Globals.Core.Actions.SelectItem(item.Id);
                         Globals.Core.Actions.SelectedStackCount = 1;
                         Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
-
                         Logger.Debug(string.Format("AutoVendor Splitting {0}. old: {1} new: {2}", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount), 1));
-
                         return;
                     }
 
@@ -602,21 +573,17 @@ namespace UtilityBelt.Tools {
                                 Globals.Core.Actions.SelectItem(item.Id);
                                 Globals.Core.Actions.SelectedStackCount = stackCount > 1 ? stackCount - 1 : 1;
                                 Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
-
                                 Logger.Debug(string.Format("AutoVendor Splitting {0}. old: {1} new: {2}", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount), stackCount));
-
                                 return;
                             }
-
                             ++stackCount;
                         }
-                    } else {
+                    } else
                         stackCount = item.Values(LongValueKey.StackCount, 1);
-                    }
 
                     if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackCount + 0.1))) {
                         if (sellItemCount < 1) {
-                            Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell... " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
+                            Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
                             return;
                         }
@@ -661,9 +628,6 @@ namespace UtilityBelt.Tools {
             List<BuyItem> buyItems = new List<BuyItem>();
 
             if (vendor == null) return buyItems;
-
-
-            // keepUpTo rules first, just like mag-tools
             foreach (VendorItem item in vendor.Items.Values) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(item.Id);
                 if (itemInfo == null)
@@ -675,19 +639,13 @@ namespace UtilityBelt.Tools {
                     buyItems.Add(new BuyItem(item, result.Data1 - Util.GetItemCountInInventoryByName(item.Name)));
             }
 
-            // keep rules next
             foreach (VendorItem item in vendor.Items.Values) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(item.Id);
-
                 if (itemInfo == null) continue;
-
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
-
                 if (!result.IsKeep) continue;
-
                 buyItems.Add(new BuyItem(item, int.MaxValue));
             }
-
             return buyItems;
         }
 
@@ -699,16 +657,11 @@ namespace UtilityBelt.Tools {
 
             foreach (WorldObject wo in Globals.Core.WorldFilter.GetInventory()) {
                 if (!ItemIsSafeToGetRidOf(wo)) continue;
-
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(wo.Id);
-
                 if (itemInfo == null) continue;
-
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
-
                 if (!result.IsSell || !vendor.WillBuyItem(wo))
                     continue;
-
                 sellObjects.Add(wo);
             }
 
@@ -716,58 +669,39 @@ namespace UtilityBelt.Tools {
                 // tradenotes last
                 if (wo1.ObjectClass == ObjectClass.TradeNote && wo2.ObjectClass != ObjectClass.TradeNote) return 1;
                 if (wo1.ObjectClass != ObjectClass.TradeNote && wo2.ObjectClass == ObjectClass.TradeNote) return -1;
-
                 var buyPrice1 = GetVendorBuyPrice(wo1) * wo1.Values(LongValueKey.StackCount, 1);
                 var buyPrice2 = GetVendorBuyPrice(wo2) * wo2.Values(LongValueKey.StackCount, 1);
-
                 // cheapest first
                 return buyPrice1.CompareTo(buyPrice2);
             });
-
             return sellObjects;
         }
 
         private bool ItemIsSafeToGetRidOf(WorldObject wo) {
             if (wo == null) return false;
-
-            // skip 0 value
-            if (wo.Values(LongValueKey.Value, 0) <= 0) return false;
-
-            // sellable?
-            if (wo.Values(BoolValueKey.CanBeSold, true) == false) return false;
-
-            // bail if we are only selling from main pack and this isnt in there
-            if (Globals.Settings.AutoVendor.OnlyFromMainPack == true && wo.Container != Globals.Core.CharacterFilter.Id) {
-                return false;
-            }
-
+            if (wo.Values(LongValueKey.Value, 0) <= 0) return false; // skip 0 value
+            if (wo.Values(BoolValueKey.CanBeSold, true) == false) return false; // sellable?
+            if (Globals.Settings.AutoVendor.OnlyFromMainPack == true && wo.Container != Globals.Core.CharacterFilter.Id)
+                return false; // bail if we are only selling from main pack and this isnt in there
             return Util.IsItemSafeToGetRidOf(wo);
         }
 
         private void DoTestMode() {
             Util.WriteToChat("Buy Items:");
-
             foreach (BuyItem bi in GetBuyItems()) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(bi.Item.Id);
-
                 if (itemInfo == null) continue;
-
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
-
                 if (result.IsKeepUpTo || result.IsKeep) {
                     Util.WriteToChat(string.Format("  {0} * {1} - {2}", bi.Item.Name, bi.Amount == 5000 ? "∞" : bi.Amount.ToString(), result.RuleName));
                 }
             }
 
             Util.WriteToChat("Sell Items:");
-
             foreach (WorldObject wo in GetSellItems()) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(wo.Id);
-
                 if (itemInfo == null) continue;
-
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
-
                 if (result.IsSell) {
                     Util.WriteToChat(string.Format("  {0} - {1}", Util.GetObjectName(wo.Id), result.RuleName));
                 }
@@ -775,15 +709,10 @@ namespace UtilityBelt.Tools {
         }
 
         public bool HasVendorOpen() {
-            bool hasVendorOpen = false;
-
             try {
-                if (Globals.Core.Actions.VendorId == 0) return false;
-
-                hasVendorOpen = true;
+                if (Globals.Core.Actions.VendorId != 0) return true;
             } catch (Exception ex) { Logger.LogException(ex); }
-
-            return hasVendorOpen;
+            return false;
         }
 
         public void Dispose() {
