@@ -166,62 +166,68 @@ namespace UtilityBelt.Tools {
             try {
                 if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022 && (int)e.Message["container"] != Globals.Core.CharacterFilter.Id) {  // ACE Item Remove Handling
                     if (myPyreals.ContainsKey((int)e.Message["item"])) {
-                        if (expectedPyreals != 0) {
+                        if (Math.Abs(expectedPyreals) > 50) {
                             expectedPyreals += myPyreals[(int)e.Message["item"]];
+                            CheckDone();
                         }
                     } else if (pendingSell.Contains((int)e.Message["item"])) {
                         pendingSell.Remove((int)e.Message["item"]);
+                        CheckDone();
                     }
-                    CheckDone();
                 }
                 if (e.Message.Type == 0x0024) { // GDLE Item Remove Handling
                     if (myPyreals.ContainsKey((int)e.Message["object"])) {
-                        if (expectedPyreals != 0) { //fix for GDLE taking out too many pyreals (MR #517)
+                        if (Math.Abs(expectedPyreals) > 50) { //fix for GDLE taking out too many pyreals (MR #517)
                             expectedPyreals += myPyreals[(int)e.Message["object"]];
+                            CheckDone();
                         }
                     } else if (pendingSell.Contains((int)e.Message["object"])) {
                         pendingSell.Remove((int)e.Message["object"]);
+                        CheckDone();
                     }
-                    CheckDone();
                 }
                 if (e.Message.Type == 0x0197 && Globals.Core.WorldFilter[(int)e.Message["item"]] != null && Globals.Core.WorldFilter[(int)e.Message["item"]].Type == 273) { // GDLE Stack Size Handling
                     var newStackSize = (int)e.Message["count"];
                     myPyreals.TryGetValue((int)e.Message["item"], out int oldStackSize);
                     var stackChange = newStackSize - oldStackSize;
-                    if (expectedPyreals != 0) { //fix for GDLE taking out too many pyreals (MR #517)
+                    if (Math.Abs(expectedPyreals) > 50) { //fix for GDLE taking out too many pyreals (MR #517)
                         expectedPyreals -= stackChange;
+                        CheckDone();
                     }
-                    CheckDone();
                 }
                 if (e.Message.Type == 0x02DA && (int)e.Message["key"] == 2 && (int)e.Message["value"] == Globals.Core.CharacterFilter.Id && Globals.Core.WorldFilter[(int)e.Message["object"]] != null) { // GDLE Item Add Handling
                     var wo = Globals.Core.WorldFilter[(int)e.Message["object"]];
                     if (wo.Type == 273) { // Pyreal
-                        var sc = wo.Values(LongValueKey.StackCount, 1);
-                        expectedPyreals -= sc;
+                        if (Math.Abs(expectedPyreals) > 50) {
+                            expectedPyreals -= wo.Values(LongValueKey.StackCount, 1);
+                            CheckDone();
+                        }
                     } else if (pendingBuy.TryGetValue(wo.Type, out int pbq)) {
                         pbq -= wo.Values(LongValueKey.StackCount, 1);
                         if (pbq <= 0) {
                             pendingBuy.Remove(wo.Type);
+                            CheckDone();
                         } else {
                             pendingBuy[wo.Type] = pbq;
                         }
                     }
-                    CheckDone();
                 }
                 if (e.Message.Type == 0xF745 && Globals.Core.WorldFilter[(int)e.Message["object"]] != null && Globals.Core.WorldFilter[(int)e.Message["object"]].Container == Globals.Core.CharacterFilter.Id) { // ACE Item Add Handling
                     var wo = Globals.Core.WorldFilter[(int)e.Message["object"]];
                     if (wo.Type == 273) { // Pyreal
-                        var sc = wo.Values(LongValueKey.StackCount, 1);
-                        expectedPyreals -= sc;
+                        if (Math.Abs(expectedPyreals) > 50) {
+                            expectedPyreals -= wo.Values(LongValueKey.StackCount, 1);
+                            CheckDone();
+                        }
                     } else if (pendingBuy.TryGetValue(wo.Type, out int pbq)) {
                         pbq -= wo.Values(LongValueKey.StackCount, 1);
                         if (pbq <= 0) {
                             pendingBuy.Remove(wo.Type);
+                            CheckDone();
                         } else {
                             pendingBuy[wo.Type] = pbq;
                         }
                     }
-                    CheckDone();
                 }
             } catch { }
         }
