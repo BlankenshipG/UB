@@ -10,13 +10,9 @@ using uTank2.LootPlugins;
 
 namespace UtilityBelt.Tools {
     class ItemGiver : IDisposable {
-
-
         List<int> giveObjects = new List<int>();
         List<int> idItems = new List<int>();
-
-
-        private DateTime lastScanUpdate = DateTime.MinValue;
+        private DateTime lastIdSpam = DateTime.MinValue;
         private DateTime startGive;
 
         private bool isRunning = false;
@@ -49,11 +45,13 @@ namespace UtilityBelt.Tools {
             if (!isRunning)
                 return;
             try {
-                if (VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1)) //if itemgiver is running, and nav block has less than a second remaining, refresh it
-                    VTankControl.Nav_Block(30000, false);
+                if (VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1)) { //if itemgiver is running, and nav block has less than a second remaining, refresh it
+                    VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
+                    VTankControl.Item_Block(3000, false);
+                }
 
-                if (idItems.Count > 0 && DateTime.Now - lastScanUpdate > TimeSpan.FromSeconds(10)) {
-                    lastScanUpdate = DateTime.Now;
+                if (idItems.Count > 0 && DateTime.Now - lastIdSpam > TimeSpan.FromSeconds(10)) {
+                    lastIdSpam = DateTime.Now;
                     Util.WriteToChat("Items remaining to ID: " + idItems.Count());
                 }
 
@@ -78,7 +76,7 @@ namespace UtilityBelt.Tools {
 
                         retryCount++;
                         Globals.Core.Actions.GiveItem(item, destinationId);
-                        if (retryCount > 3) {
+                        if (retryCount > 10) {
                             giveObjects.Remove(item);
                             Util.WriteToChat($"unable to give {Util.GetObjectName(item)}");
                             failedItems++;
@@ -153,7 +151,7 @@ namespace UtilityBelt.Tools {
                     Start();
                 } else if (e.Text.StartsWith("/ub ig")) {
                     e.Eat = true;
-                    Util.WriteToChat("Usage: /ub ig[p] [speed] <profile[.utl]> to <character>");
+                    Util.WriteToChat("Usage: /ub ig[p] <profile[.utl]> to <character>");
                 }
 
 
@@ -197,17 +195,9 @@ namespace UtilityBelt.Tools {
             VTankControl.Nav_UnBlock();
             VTankControl.Item_UnBlock();
 
-            lastScanUpdate = DateTime.MinValue;
             isRunning = false;
-
             lootProfile = null;
-
-            targetPlayer = "";
-            utlProfile = "";
-            destinationId = 0;
-            retryCount = 0;
             failedItems = 0;
-            idItems.Clear();
             givenItemsCount.Clear();
         }
 
