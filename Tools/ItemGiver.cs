@@ -23,7 +23,6 @@ namespace UtilityBelt.Tools {
 
         private DateTime lastThought = DateTime.MinValue;
         private DateTime lastScanUpdate = DateTime.MinValue;
-        private DateTime lastAction = DateTime.MinValue;
         private DateTime lastDrop = DateTime.MinValue;
         private DateTime stopGive;
         private DateTime startGive;
@@ -55,10 +54,9 @@ namespace UtilityBelt.Tools {
 
                 Directory.CreateDirectory(Path.Combine(Util.GetPluginDirectory(), "itemgiver"));
 
-                CoreManager.Current.CommandLineText += new EventHandler<ChatParserInterceptEventArgs>(Current_CommandLineText);
-                Globals.Core.ChatBoxMessage += new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
-                Globals.Core.CharacterFilter.ChangePortalMode += new EventHandler<ChangePortalModeEventArgs>(WorldFilter_PortalChange);
-                CoreManager.Current.WorldFilter.ChangeObject += new EventHandler<ChangeObjectEventArgs>(Current_TargetObjectChange);
+                Globals.Core.CommandLineText += Current_CommandLineText;
+                Globals.Core.ChatBoxMessage += Current_ChatBoxMessage;
+                Globals.Core.WorldFilter.ChangeObject += Current_TargetObjectChange;
                 lastThought = DateTime.Now;
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -73,191 +71,133 @@ namespace UtilityBelt.Tools {
                     VTankControl.Nav_Block(30000, false);
                 }
 
-                if (DateTime.Now - lastScanUpdate > TimeSpan.FromSeconds(10) && idItems.Count > 0) {
+                if (idItems.Count > 0 && DateTime.Now - lastScanUpdate > TimeSpan.FromSeconds(10)) {
                     lastScanUpdate = DateTime.Now;
                     Util.WriteToChat("Items remaining to ID: " + idItems.Count());
-                    if (idItems.Count == 0 && isRunning) {
-                        Util.WriteToChat("Finished IDing Items");
-                    }
                 }
 
-                if (DateTime.Now - lastAction > TimeSpan.FromSeconds(30)) {
-                    lastAction = DateTime.Now;
-                }
-
-                if (DateTime.Now - lastDrop > TimeSpan.FromMilliseconds(2000) && isDroppingBuggedItems) {
+                if (isDroppingBuggedItems && DateTime.Now - lastDrop > TimeSpan.FromMilliseconds(2000)) {
                     currentContainer = 0;
                     newContainer = 0;
                     lastDrop = DateTime.Now;
 
-                    if (isDroppingBuggedItems) {
-                        buggedItems = GetDropItems();
+                    buggedItems = GetDropItems();
 
-                        foreach (WorldObject item in buggedItems) {
-                            currentItem = item;
-                            currentContainer = item.Values(LongValueKey.Container);
-                            Util.WriteToChat("Dropping items: " + Util.GetObjectName(item.Id) + " ------- Container: " + currentContainer.ToString() + " ------- ID: " + item.Id);
+                    foreach (WorldObject item in buggedItems) {
+                        currentItem = item;
+                        currentContainer = item.Values(LongValueKey.Container);
+                        Util.WriteToChat("Dropping items: " + Util.GetObjectName(item.Id) + " ------- Container: " + currentContainer.ToString() + " ------- ID: " + item.Id);
 
-                            if (!string.IsNullOrEmpty(item.Name) && CoreManager.Current.Actions.BusyState == 0 && !droppedItem && item.Values(LongValueKey.Container) != 0) {
-                                CoreManager.Current.Actions.DropItem(item.Id);
-                            }
-                            return;
+                        if (!string.IsNullOrEmpty(item.Name) && Globals.Core.Actions.BusyState == 0 && !droppedItem && item.Values(LongValueKey.Container) != 0) {
+                            Globals.Core.Actions.DropItem(item.Id);
                         }
-                        if (buggedItems.Count == 0 && idItems.Count == 0) {
-                            Stop();
-                        }
-                        if (buggedItems.Count > 0) {
-                            return;
-                        }
+                        return;
+                    }
+                    if (buggedItems.Count == 0 && idItems.Count == 0) {
+                        Stop();
+                        return;
+                    }
+                    if (buggedItems.Count > 0) {
+                        return;
                     }
                 }
 
-                if (DateTime.Now - lastThought > TimeSpan.FromMilliseconds(giveSpeed) && needsGiving && !isDroppingBuggedItems) {
+                if (isRunning && needsGiving && !isDroppingBuggedItems && DateTime.Now - lastThought > TimeSpan.FromMilliseconds(giveSpeed)) {
                     lastThought = DateTime.Now;
 
-                    if (isRunning) {
-                        giveObjects = GetGiveItems();
-                        playerDistance = CoreManager.Current.WorldFilter.Distance(CoreManager.Current.CharacterFilter.Id, destinationId) * 240;
+                    giveObjects = GetGiveItems();
+                    playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
 
-                        foreach (WorldObject item in giveObjects) {
-                            currentItem = item;
-                            if (playerDistance > 5 || !needsGiving) {
-                                Stop();
-                                Util.WriteToChat("player is too far away");
-                                return;
+                    foreach (WorldObject item in giveObjects) {
+                        currentItem = item;
+                        if (playerDistance > 5 || !needsGiving) {
+                            Stop();
+                            Util.WriteToChat("player is too far away");
+                            return;
+                        }
+
+                        if (!string.IsNullOrEmpty(item.Name) && !gaveItem) {
+                            retryCount++;
+                            Globals.Core.Actions.GiveItem(item.Id, destinationId);
+                            if (retryCount > 10) {
+                                giveObjects.Remove(item);
+                                Util.WriteToChat("unable to give " + Util.GetObjectName(item.Id));
+                                failedItems++;
+                                retryCount = 0;
                             }
 
-                            if (!string.IsNullOrEmpty(item.Name) && !gaveItem) {
-                                retryCount++;
-                                CoreManager.Current.Actions.GiveItem(item.Id, destinationId);
-                                if (retryCount > 10) {
-                                    giveObjects.Remove(item);
-                                    Util.WriteToChat("unable to give " + Util.GetObjectName(item.Id));
-                                    failedItems++;
-                                    retryCount = 0;
-                                }
-
-                                if (failedItems > 3) Stop();
-
-                                return;
-                            }
+                            if (failedItems > 3) Stop();
 
                             return;
                         }
 
-                        if (giveObjects.Count == 0 && idItems.Count == 0) {
-                            Stop();
-                        }
+                        return;
+                    }
+
+                    if (giveObjects.Count == 0 && idItems.Count == 0) {
+                        Stop();
                     }
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-
-        public static WorldObject GetLandscapeObject(string objectName) {
-            WorldObject landscapeObject = null;
-            try {
-
-                foreach (WorldObject wo in CoreManager.Current.WorldFilter.GetLandscape()) {
-                    if (wo.Name == objectName) {
-                        landscapeObject = wo;
-                    }
+        int FindPlayerID(string name, bool partial) {
+            name = name.ToLower();
+            foreach (WorldObject wo in Globals.Core.WorldFilter.GetLandscape()) {
+                if (wo.Name.Equals(name,StringComparison.OrdinalIgnoreCase) || (partial && wo.Name.ToLower().Contains(name))) {
+                    return wo.Id;
                 }
             }
-            catch (Exception ex) { Logger.LogException(ex); }
-            return landscapeObject;
-        }
-
-        int FindPlayerID(string name) {
-            // Exact match attempt first
-            WorldObject playerObject = GetLandscapeObject(name);
-
-            if (playerObject != null)
-                return playerObject.Id;
-
             return -1;
         }
 
-        private static readonly Regex giveRegex = new Regex(@"^\/ub ig (?<giveSpeed>\d+)?(?<utlProfile>.*) to (?<targetPlayer>.*)");
+        private static readonly Regex giveRegex = new Regex(@"^\/ub ig(?<partial>p)? (?<giveSpeed>\d+)? ?(?<utlProfile>.*) to (?<targetPlayer>.*)");
         private void Current_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
-                Match giveMatch = giveRegex.Match(e.Text);
-
-                if (e.Text.StartsWith("/ub player ")) {
-                    targetPlayer = e.Text.Replace("/ub player ", "").Trim();
-                    destinationId = FindPlayerID(targetPlayer);
-                    playerDistance = CoreManager.Current.WorldFilter.Distance(CoreManager.Current.CharacterFilter.Id, destinationId) * 240;
-
-                    e.Eat = true;
-
-                    if (destinationId == -1) {
-                        Util.WriteToChat(targetPlayer + " " + destinationId.ToString());
-                        return;
-                    }
-                    Util.WriteToChat(targetPlayer + " " + destinationId.ToString());
-                    Util.WriteToChat(targetPlayer + " is " + playerDistance + " away");
-                }
                 if (e.Text.StartsWith("/ub ig abort") || e.Text.StartsWith("/ub ig stop")) {
                     e.Eat = true;
                     Stop();
+                    return;
                 }
-                if (e.Text.StartsWith("/ub scan inventory")) {
-                    GetInventory();
+                Match giveMatch = giveRegex.Match(e.Text);
+                if (giveMatch.Success) {
                     e.Eat = true;
-                }
-                if (e.Text.StartsWith("/ub drop ")) {
-                    CoreManager.Current.Actions.DropItem(CoreManager.Current.Actions.CurrentSelection);
-                    e.Eat = true;
-                }
-                if (e.Text.StartsWith("/ub getstate")) {
-                    Util.WriteToChat("Current State: " + CoreManager.Current.Actions.BusyState);
-                    e.Eat = true;
-                }
-                if (e.Text.StartsWith("/ub dropbuggeditems")) {
-                    e.Eat = true;
-                    isDroppingBuggedItems = true;
-                    Start();
-                }
-                if (giveMatch.Success && !isRunning) {
+                    if (isRunning) {
+                        Util.WriteToChat("ItemGiver is already running.  Please wait until it completes or use /ub ig stop to quit previous session");
+                        return;
+                    }
                     VTankControl.Nav_Block(1000, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
                     utlProfile = giveMatch.Groups["utlProfile"].Value.Trim();
                     targetPlayer = giveMatch.Groups["targetPlayer"].Value.Trim();
-                    destinationId = FindPlayerID(targetPlayer);
-                    playerDistance = CoreManager.Current.WorldFilter.Distance(CoreManager.Current.CharacterFilter.Id, destinationId) * 240;
-                    e.Eat = true;
-
-
-                    if (targetPlayer == CoreManager.Current.CharacterFilter.Name) {
-                        Util.WriteToChat("You can't give to yourself dumbass");
+                    destinationId = FindPlayerID(targetPlayer, (giveMatch.Groups["partial"].Value.Equals("p")?true:false));
+                    if (destinationId == Globals.Core.CharacterFilter.Id) {
+                        Util.WriteToChat("You can't give to yourself");
+                        return;
+                    }
+                    if (destinationId == -1) {
+                        Util.WriteToChat($"Target {targetPlayer} not found");
                         return;
                     }
 
+                    playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
+                    
                     string giveSpeedStr = giveMatch.Groups["giveSpeed"].Value.Trim();
 
                     if (Int32.TryParse(giveSpeedStr, out int result) && !(string.IsNullOrEmpty(giveSpeedStr))) {
                         giveSpeed = int.Parse(giveSpeedStr);
                     }
 
-
-                    if (destinationId == -1) {
-                        Util.WriteToChat(targetPlayer + " " + destinationId.ToString());
-                        return;
-                    }
-
-                    Util.WriteToChat(utlProfile);
-
-                    var pluginPath = Path.Combine(Util.GetPluginDirectory(), @"itemgiver");
-                    var profilePath = Path.Combine(pluginPath, utlProfile);
-                    Util.WriteToChat(profilePath.ToString());
+                    var profilePath = Path.Combine(Path.Combine(Util.GetPluginDirectory(), @"itemgiver"), utlProfile);
 
                     if (!File.Exists(profilePath)) {
-                        Util.WriteToChat("utl path: " + profilePath);
-                        Util.WriteToChat("Profile does not exist: " + utlProfile.ToString());
-                        return;
+                        if (File.Exists(profilePath + ".utl")) {
+                            profilePath += ".utl";
+                        } else {
+                            Util.WriteToChat("Profile does not exist: " + profilePath);
+                            return;
+                        }
                     }
-
-                    //C:\Users\Caleb\Documents\Decal Plugins\UtilityBelt\itemgiver\Electric Weapons.utl
 
                     var hasLootCore = false;
                     if (lootProfile == null) {
@@ -273,16 +213,11 @@ namespace UtilityBelt.Tools {
                         }
                     }
 
-
-
                     ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
 
                     Start();
                 }
-                else if (giveMatch.Success && isRunning) {
-                    e.Eat = true;
-                    Util.WriteToChat("ItemGiver is already running.  Please wait until it completes or use /ub ig stop to quit previous session");
-                }
+
 
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -292,7 +227,6 @@ namespace UtilityBelt.Tools {
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
                 if (e.Text.StartsWith("You give ") && needsGiving && !gaveItem) {
-                    lastAction = DateTime.Now;
                     gaveItem = true;
                     givenItems.Add(currentItem);
                     giveObjects.Remove(currentItem);
@@ -300,13 +234,6 @@ namespace UtilityBelt.Tools {
                     gaveItem = false;
                     retryCount = 0;
                 }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        void WorldFilter_PortalChange(object sender, ChangePortalModeEventArgs e) {
-            try {
-                // Util.WriteToChat("portal changed");
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -327,7 +254,6 @@ namespace UtilityBelt.Tools {
                             idItems.Remove(currentItem);
                         }
                         Util.WriteToChat("dropped " + Util.GetObjectName(currentItem.Id) + " successfully" + " ------- Container: " + newContainer.ToString());
-                        lastAction = DateTime.Now;
                         droppedItem = false;
                     }
                 }
@@ -354,14 +280,6 @@ namespace UtilityBelt.Tools {
             //WriteItemsToChat(giveObjects);
         }
 
-        private void WriteItemsToChat(List<WorldObject> list) {
-            try {
-                foreach (WorldObject item in list) {
-                    Util.WriteToChat("Name: " + item.Name + "ID: " + item.Id + "Attuned: " + item.Values(LongValueKey.Attuned));
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
 
         private void Stop() {
             try {
@@ -392,7 +310,6 @@ namespace UtilityBelt.Tools {
             try {
                 lastThought = DateTime.MinValue;
                 lastScanUpdate = DateTime.MinValue;
-                lastAction = DateTime.MinValue;
                 lastDrop = DateTime.MinValue;
                 stopGive = DateTime.MinValue;
                 startGive = DateTime.MinValue;
@@ -428,64 +345,20 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private bool NeedsID(int id) {
-            return uTank2.PluginCore.PC.FLootPluginQueryNeedsID(id);
-        }
-
-        //this only runs when using /ub scan inventory
-        private void GetInventory() {
-            try {
-                //inventoryItems.Clear();
-                //if (!idsRequested) {
-                foreach (WorldObject item in CoreManager.Current.WorldFilter.GetInventory()) {
-
-                    // If the item is equipped or wielded, don't process it.
-                    if (item.Values(LongValueKey.EquippedSlots, 0) > 0 || item.Values(LongValueKey.Slot, -1) == -1)
-                        continue;
-
-                    // If the item is equipped or wielded, don't process it.
-                    if (item.Values(LongValueKey.Attuned) > 0)
-                        continue;
-
-                    if (inventoryItems.Contains(item)) continue;
-
-                    // Convert the item into a VT GameItemInfo object
-                    uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(item.Id);
-
-                    if (itemInfo == null) {
-                        // This happens all the time for aetheria that has been converted
-                        Util.WriteToChat(item.Name + " has no data");
-                        continue;
-                    }
-
-                    if (((VTClassic.LootCore)lootProfile).DoesPotentialItemNeedID(itemInfo)) {
-                        CoreManager.Current.Actions.RequestId(item.Id);
-                        Util.WriteToChat("VTANK - gathering info for " + item.Name);
-                        
-                        inventoryItems.Add(item);
-                    }
-
-                    Util.WriteToChat("scanned items: " + inventoryItems.Count());
-                }
-
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
         private List<WorldObject> GetDropItems() {
             try {
-                foreach (WorldObject item in CoreManager.Current.WorldFilter.GetInventory()) {
+                foreach (WorldObject item in Globals.Core.WorldFilter.GetInventory()) {
                     // If the item is equipped or wielded, don't process it.
                     if (item.Values(LongValueKey.EquippedSlots, 0) > 0 || item.Values(LongValueKey.Slot, -1) == -1)
                         continue;
 
-                    if (!NeedsID(item.Id) && idItems.Contains(item)) {
+                    if (!uTank2.PluginCore.PC.FLootPluginQueryNeedsID(item.Id) && idItems.Contains(item)) {
                         //Util.WriteToChat("GATHERED INFO FOR " + item.Name);
                         idItems.Remove(item);
                     }
 
-                    if (NeedsID(item.Id)) {
-                        CoreManager.Current.Actions.RequestId(item.Id);
+                    if (uTank2.PluginCore.PC.FLootPluginQueryNeedsID(item.Id)) {
+                        Globals.Core.Actions.RequestId(item.Id);
                         //Util.WriteToChat("VTANK - gathering info for " + item.Name);
                         if (!idItems.Contains(item)) {
                             //Util.WriteToChat(item.Name.ToString());
@@ -522,7 +395,7 @@ namespace UtilityBelt.Tools {
 
         private List<WorldObject> GetGiveItems() {
             try {
-                foreach (WorldObject item in CoreManager.Current.WorldFilter.GetInventory()) {
+                foreach (WorldObject item in Globals.Core.WorldFilter.GetInventory()) {
                     // If the item is equipped or wielded, don't process it.
                     if (item.Values(LongValueKey.EquippedSlots, 0) > 0 || item.Values(LongValueKey.Slot, -1) == -1)
                         continue;
@@ -545,7 +418,7 @@ namespace UtilityBelt.Tools {
                     }
 
                     if (((VTClassic.LootCore)lootProfile).DoesPotentialItemNeedID(itemInfo)) {
-                        CoreManager.Current.Actions.RequestId(item.Id);
+                        Globals.Core.Actions.RequestId(item.Id);
                         if (!idItems.Contains(item)) {
                             idItems.Add(item);
                         }
@@ -560,7 +433,7 @@ namespace UtilityBelt.Tools {
                     if (result.IsKeepUpTo) {
                         if (!givenItemsCount.ContainsKey(result.RuleName)) {
                             givenItemsCount[result.RuleName] = 1;
-                            Util.WriteToChat("Rule: " + result.RuleName + " ----------- Keep Count: " + result.Data1);
+                            // Util.WriteToChat("Rule: " + result.RuleName + " ----------- Keep Count: " + result.Data1);
                         }
                         else if (givenItemsCount[result.RuleName] > 0 && givenItemsCount[result.RuleName] < result.Data1) {
                             givenItemsCount[result.RuleName]++;
@@ -591,10 +464,10 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     try {
                         Globals.Core.CommandLineText -= Current_CommandLineText;
-                        CoreManager.Current.CommandLineText -= new EventHandler<ChatParserInterceptEventArgs>(Current_CommandLineText);
-                        Globals.Core.ChatBoxMessage -= new EventHandler<ChatTextInterceptEventArgs>(Current_ChatBoxMessage);
-                        Globals.Core.CharacterFilter.ChangePortalMode -= new EventHandler<ChangePortalModeEventArgs>(WorldFilter_PortalChange);
-                        CoreManager.Current.WorldFilter.ChangeObject -= new EventHandler<ChangeObjectEventArgs>(Current_TargetObjectChange);
+                        Globals.Core.ChatBoxMessage -= Current_ChatBoxMessage;
+                        Globals.Core.WorldFilter.ChangeObject -= Current_TargetObjectChange;
+                        if (currentItem != null)
+                            currentItem.Dispose();
                     }
                     catch (Exception ex) { Logger.LogException(ex); }
                 }
