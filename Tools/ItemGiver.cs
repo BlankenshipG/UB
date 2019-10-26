@@ -47,7 +47,7 @@ namespace UtilityBelt.Tools {
 
                 if (idItems.Count > 0 && DateTime.Now - lastIdSpam > TimeSpan.FromSeconds(10)) {
                     lastIdSpam = DateTime.Now;
-                    Util.WriteToChat("Items remaining to ID: " + idItems.Count());
+                    Logger.Debug("Items remaining to ID: " + idItems.Count());
                 }
 
                 if (CoreManager.Current.Actions.BusyState == 0) {
@@ -78,7 +78,7 @@ namespace UtilityBelt.Tools {
                         Globals.Core.Actions.GiveItem(item, destinationId);
                         if (retryCount > Globals.Settings.Plugin.IGBusyCount) {
                             giveObjects.Remove(item);
-                            Util.WriteToChat($"unable to give {Util.GetObjectName(item)}");
+                            Logger.Debug($"unable to give {Util.GetObjectName(item)}");
                             failedItems++;
                         }
 
@@ -184,7 +184,7 @@ namespace UtilityBelt.Tools {
                 utlProfile = giveMatch.Groups["itemName"].Value.ToLower(); //NOT a profile name. just re-purposing this.
 
 
-            Util.WriteToChat($"ItemGiver GIVE {(maxGive == int.MaxValue ? "∞" : maxGive.ToString())} {(givePartialItem?"(partial)":"")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
+            Logger.Debug($"ItemGiver GIVE {(maxGive == int.MaxValue ? "∞" : maxGive.ToString())} {(givePartialItem?"(partial)":"")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
             idComplete = true;
