@@ -12,7 +12,7 @@ namespace UtilityBelt.Tools {
     class ItemGiver : IDisposable {
         private static readonly List<int> giveObjects = new List<int>(), idItems = new List<int>();
         private static DateTime lastIdSpam = DateTime.MinValue, startGive;
-        private static bool isRunning = false, disposed = false, idComplete, givePartialItem;
+        private static bool isRunning = false, disposed = false, idComplete, givePartialItem, isRegex = false;
         private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven;
         private LootCore lootProfile = null;
         private static string targetPlayer = "", utlProfile = "", profilePath = "";
@@ -116,7 +116,7 @@ namespace UtilityBelt.Tools {
             return -1;
         }
 
-        private static readonly Regex giveRegex = new Regex(@"^\/ub give(?<flags>[pP]*) ?(?<giveCount>\d+)? (?<itemName>.+) to (?<targetPlayer>.+)");
+        private static readonly Regex giveRegex = new Regex(@"^\/ub give(?<flags>[pPr]*) ?(?<giveCount>\d+)? (?<itemName>.+) to (?<targetPlayer>.+)");
         private static readonly Regex igRegex = new Regex(@"^\/ub ig(?<partial>p)? ?(?<utlProfile>.+) to (?<targetPlayer>.+)");
         private void Current_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
@@ -139,9 +139,10 @@ namespace UtilityBelt.Tools {
                                      "       p: use partial name match for character");
                 } else if (e.Text.StartsWith("/ub give")) {
                     Util.WriteToChat("Usage: /ub give stop\n" +
-                                     "       /ub give[Pp] [count] <itemName> to <character|selected>\n" +
-                                     "       p: use partial name match for character\n" +
+                                     "       /ub give[[Pr]p] [count] <itemName> to <character|selected>\n" +
                                      "       P: use partial name match for itemName\n" +
+                                     "       r: use regex inplace of itemName\n" +
+                                     "       p: use partial name match for character\n" +
                                      "       count: if omitted, or less than 1, gives all items that match");
                 }
             }
@@ -171,13 +172,18 @@ namespace UtilityBelt.Tools {
                 Util.WriteToChat($"ItemGiver: {targetPlayer} is {playerDistance:n2} meters away");
                 return;
             }
+            isRegex = (giveMatch.Groups["flags"].Value.Contains("r") ? true : false);
             givePartialItem = (giveMatch.Groups["flags"].Value.Contains("P") ? true : false);
             int.TryParse(giveMatch.Groups["giveCount"].Value, out maxGive);
             if (maxGive < 1)
                 maxGive = int.MaxValue;
 
-            utlProfile = giveMatch.Groups["itemName"].Value.ToLower(); //NOT a profile name. just re-purposing this.
-            
+            if (isRegex)
+                utlProfile = giveMatch.Groups["itemName"].Value; //NOT a profile name. just re-purposing this.
+            else
+                utlProfile = giveMatch.Groups["itemName"].Value.ToLower(); //NOT a profile name. just re-purposing this.
+
+
             Util.WriteToChat($"ItemGiver GIVE {(maxGive == int.MaxValue ? "∞" : maxGive.ToString())} {(givePartialItem?"(partial)":"")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
@@ -259,7 +265,7 @@ namespace UtilityBelt.Tools {
             VTankControl.Item_UnBlock();
 
             itemsGiven = totalFailures = failedItems = 0;
-            isRunning = false;
+            isRunning = isRegex = false;
             lootProfile = null;
             givenItemsCount.Clear();
             giveObjects.Clear();
@@ -268,6 +274,7 @@ namespace UtilityBelt.Tools {
 
         private void GetGiveItems() {
             try {
+                Regex itemre = new Regex(utlProfile);
                 foreach (WorldObject item in Globals.Core.WorldFilter.GetInventory()) {
 
                     if (giveObjects.Count >= maxGive)
@@ -280,7 +287,10 @@ namespace UtilityBelt.Tools {
 
                     if (item.Container == -1) // Silly GDLE.... sigh.
                         continue;
-                    if (givePartialItem) {
+                    if (isRegex) {
+                        if (!itemre.IsMatch(WOName(item)))
+                            continue;
+                    } else if (givePartialItem) {
                         if (!WOName(item).ToLower().Contains(utlProfile))
                             continue;
                     } else if (!WOName(item).ToLower().Equals(utlProfile))
