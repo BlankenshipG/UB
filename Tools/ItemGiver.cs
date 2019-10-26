@@ -177,8 +177,8 @@ namespace UtilityBelt.Tools {
                 maxGive = int.MaxValue;
 
             utlProfile = giveMatch.Groups["itemName"].Value.ToLower(); //NOT a profile name. just re-purposing this.
-
-            Util.WriteToChat($"ItemGiver GIVE {maxGive} {(givePartialItem?"(partial)":"")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
+            
+            Util.WriteToChat($"ItemGiver GIVE {(maxGive == int.MaxValue ? "∞" : maxGive.ToString())} {(givePartialItem?"(partial)":"")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
             idComplete = true;
