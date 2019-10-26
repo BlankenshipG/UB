@@ -10,26 +10,30 @@ using uTank2.LootPlugins;
 
 namespace UtilityBelt.Tools {
     class ItemGiver : IDisposable {
-        List<int> giveObjects = new List<int>();
-        List<int> idItems = new List<int>();
+        private readonly List<int> giveObjects = new List<int>();
+        private readonly List<int> idItems = new List<int>();
         private DateTime lastIdSpam = DateTime.MinValue;
         private DateTime startGive;
 
         private bool isRunning = false;
         private bool disposed = false;
+        private bool idComplete;
+        private bool givePartialItem;
 
         private int currentItem;
         private int retryCount;
         private int destinationId;
         private int failedItems;
+        private int maxGive;
+        private int itemsGiven;
 
         private LootCore lootProfile = null;
 
         private string targetPlayer = "";
         private string utlProfile = "";
-        private string profilePath = "";
+        private readonly string profilePath = "";
 
-        private Dictionary<string, int> givenItemsCount = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> givenItemsCount = new Dictionary<string, int>();
 
 
         public ItemGiver() {
@@ -41,13 +45,22 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        public static Dictionary<int, string> Materials = new Dictionary<int, string> {{1,"Ceramic"},{2,"Porcelain"},{4,"Linen"},{5,"Satin"},{6,"Silk"},{7,"Velvet"},{8,"Wool"},
+            {10,"Agate"},{11,"Amber"},{12,"Amethyst"},{13,"Aquamarine"},{14,"Azurite"},{15,"Black Garnet"},{16,"Black Opal"},{17,"Bloodstone"},{18,"Carnelian"},{19,"Citrine"},
+            {20,"Diamond"},{21,"Emerald"},{22,"Fire Opal"},{23,"Green Garnet"},{24,"Green Jade"},{25,"Hematite"},{26,"Imperial Topaz"},{27,"Jet"},{28,"Lapis Lazuli"},
+            {29,"Lavender Jade"},{30,"Malachite"},{31,"Moonstone"},{32,"Onyx"},{33,"Opal"},{34,"Peridot"},{35,"Red Garnet"},{36,"Red Jade"},{37,"Rose Quartz"},{38,"Ruby"},
+            {39,"Sapphire"},{40,"Smokey Quartz"},{41,"Sunstone"},{42,"Tiger Eye"},{43,"Tourmaline"},{44,"Turquoise"},{45,"White Jade"},{46,"White Quartz"},
+            {47,"White Sapphire"},{48,"Yellow Garnet"},{49,"Yellow Topaz"},{50,"Zircon"},{51,"Ivory"},{52,"Leather"},{53,"Armoredillo Hide"},{54,"Gromnie Hide"},
+            {55,"Reed Shark Hide"},{57,"Brass"},{58,"Bronze"},{59,"Copper"},{60,"Gold"},{61,"Iron"},{62,"Pyreal"},{63,"Silver"},{64,"Steel"},{66,"Alabaster"},{67,"Granite"},
+            {68,"Marble"},{69,"Obsidian"},{70,"Sandstone"},{71,"Serpentine"},{73,"Ebony"},{74,"Mahogany"},{75,"Oak"},{76,"Pine"},{77,"Teak"}};
+
         public void Think() {
             if (!isRunning)
                 return;
             try {
                 if (VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1)) { //if itemgiver is running, and nav block has less than a second remaining, refresh it
                     VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
-                    VTankControl.Item_Block(3000, false);
+                    VTankControl.Item_Block(30000, false);
                 }
 
                 if (idItems.Count > 0 && DateTime.Now - lastIdSpam > TimeSpan.FromSeconds(10)) {
@@ -61,14 +74,18 @@ namespace UtilityBelt.Tools {
                         Stop();
                         return;
                     }
-
-                    GetGiveItems();
+                    if (!idComplete)
+                        GetIGItems();
                     foreach (int item in giveObjects) {
-                        if (Globals.Core.WorldFilter[item] == null)
+                        if (Globals.Core.WorldFilter[item] == null) {
+                            itemsGiven++;
+                            giveObjects.Remove(item);
                             continue;
+                        }
                         if (item != currentItem)
                             retryCount = 0;
                         if (Globals.Core.WorldFilter[item].Container == -1) {
+                            itemsGiven++;
                             giveObjects.Remove(item);
                             continue;
                         }
@@ -97,61 +114,50 @@ namespace UtilityBelt.Tools {
 
         int FindPlayerID(string name, bool partial) {
             name = name.ToLower();
-            foreach (WorldObject wo in Globals.Core.WorldFilter.GetAll()) { // WorldFilter.GetByObjectClass is useless on GDLE.
-                if (wo.ObjectClass == Decal.Adapter.Wrappers.ObjectClass.Player && wo.Name.Equals(name,StringComparison.OrdinalIgnoreCase) || (partial && wo.Name.ToLower().Contains(name))) {
+            foreach (WorldObject wo in Globals.Core.WorldFilter.GetLandscape()) {
+                if (
+                    (wo.ObjectClass == Decal.Adapter.Wrappers.ObjectClass.Player &&
+                    wo.Name.Equals(name,StringComparison.OrdinalIgnoreCase)) || (
+                    partial && wo.Name.ToLower().Contains(name)
+                )) {
                     return wo.Id;
                 }
+            }
+            if (name.Equals("selected") &&
+                Globals.Core.Actions.CurrentSelection > 0 &&
+                Globals.Core.WorldFilter[Globals.Core.Actions.CurrentSelection] != null &&
+                Globals.Core.WorldFilter[Globals.Core.Actions.CurrentSelection].ObjectClass == Decal.Adapter.Wrappers.ObjectClass.Player
+            ) {
+                return Globals.Core.Actions.CurrentSelection;
             }
             return -1;
         }
 
-        private static readonly Regex giveRegex = new Regex(@"^\/ub ig(?<partial>p)? ?(?<utlProfile>.+) to (?<targetPlayer>.+)");
+        private static readonly Regex giveRegex = new Regex(@"^\/ub give(?<flags>[pP]*) ?(?<giveCount>\d+)? (?<itemName>.+) to (?<targetPlayer>.+)");
+        private static readonly Regex igRegex = new Regex(@"^\/ub ig(?<partial>p)? ?(?<utlProfile>.+) to (?<targetPlayer>.+)");
         private void Current_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
+                if (!e.Text.StartsWith("/ub ig") && !e.Text.StartsWith("/ub give"))
+                    return;
+                e.Eat = true;
                 Match giveMatch = giveRegex.Match(e.Text);
-                if (e.Text.StartsWith("/ub ig abort") || e.Text.StartsWith("/ub ig stop")) {
-                    e.Eat = true;
+                Match igMatch = igRegex.Match(e.Text);
+                
+                if (giveMatch.Success) {
+                    StartGive(giveMatch);
+                } else if (igMatch.Success) {
+                    StartIG(igMatch);
+                } else if (e.Text.EndsWith(" stop") || e.Text.EndsWith(" abort") || e.Text.EndsWith(" quit")) {
                     Stop();
                     return;
-                } else if (giveMatch.Success) {
-                    e.Eat = true;
-                    if (isRunning) {
-                        Util.WriteToChat("ItemGiver is already running.  Please wait until it completes or use /ub ig stop to quit previous session");
-                        return;
-                    }
-                    VTankControl.Nav_Block(1000, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
-                    targetPlayer = giveMatch.Groups["targetPlayer"].Value;
-                    destinationId = FindPlayerID(targetPlayer, (giveMatch.Groups["partial"].Value.Equals("p")?true:false));
-                    if (destinationId == Globals.Core.CharacterFilter.Id) {
-                        Util.WriteToChat("You can't give to yourself");
-                        return;
-                    }
-                    if (destinationId == -1) {
-                        Util.WriteToChat($"ItemGiver player {targetPlayer} not found");
-                        return;
-                    }
-
-                    var playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
-                    if (5d < playerDistance) {
-                        Util.WriteToChat($"ItemGiver {targetPlayer} is {playerDistance:n2} meters away");
-                        return;
-                    }
-
-                    utlProfile = giveMatch.Groups["utlProfile"].Value;
-
-                    if (!File.Exists(Path.Combine(profilePath, utlProfile))) {
-                        if (File.Exists(Path.Combine(profilePath, utlProfile + ".utl"))) {
-                            utlProfile += ".utl";
-                        } else {
-                            Util.WriteToChat($"Profile does not exist: {utlProfile}");
-                            return;
-                        }
-                    }
-
-                    Start();
                 } else if (e.Text.StartsWith("/ub ig")) {
-                    e.Eat = true;
-                    Util.WriteToChat("Usage: /ub ig[p] <profile[.utl]> to <character>");
+                    Util.WriteToChat("Usage: /ub ig[p] <profile[.utl]> to <character>\n"+
+                                     "       p: use partial name match for character");
+                } else if (e.Text.StartsWith("/ub give")) {
+                    Util.WriteToChat("Usage: /ub give[Pp] [count] <itemName> to <character>\n" +
+                                     "       p: use partial name match for character\n" +
+                                     "       P: use partial name match for itemName\n" +
+                                     "       count: if omitted, or less than 1, gives all items that match");
                 }
 
 
@@ -159,7 +165,81 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        public void Start() {
+        private void StartGive(Match giveMatch) {
+            if (isRunning) {
+                Util.WriteToChat("ItemGiver is already running.  Please wait until it completes or use /ub give stop to quit previous session");
+                return;
+            }
+            VTankControl.Nav_Block(1000, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
+            targetPlayer = giveMatch.Groups["targetPlayer"].Value;
+            destinationId = FindPlayerID(targetPlayer, (giveMatch.Groups["flags"].Value.Contains("p") ? true : false));
+
+            if (destinationId == Globals.Core.CharacterFilter.Id) {
+                Util.WriteToChat("ItemGiver: You can't give to yourself");
+                return;
+            }
+            if (destinationId == -1) {
+                Util.WriteToChat($"ItemGiver: player {targetPlayer} not found");
+                return;
+            }
+
+            var playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
+            if (playerDistance > 5d) {
+                Util.WriteToChat($"ItemGiver: {targetPlayer} is {playerDistance:n2} meters away");
+                return;
+            }
+            givePartialItem = (giveMatch.Groups["flags"].Value.Contains("P") ? true : false);
+            int.TryParse(giveMatch.Groups["giveCount"].Value, out maxGive);
+            if (maxGive < 1)
+                maxGive = int.MaxValue;
+
+            utlProfile = giveMatch.Groups["itemName"].Value.ToLower(); //NOT a profile name. just re-purposing this.
+
+            Util.WriteToChat($"ItemGiver GIVE {maxGive} {(givePartialItem?"(partial)":"")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
+            VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
+            VTankControl.Item_Block(30000, false);
+            idComplete = true;
+            GetGiveItems();
+
+
+            startGive = DateTime.Now;
+            isRunning = true;
+
+
+        }
+        private void StartIG(Match igMatch) {
+            if (isRunning) {
+                Util.WriteToChat("ItemGiver is already running.  Please wait until it completes or use /ub ig stop to quit previous session");
+                return;
+            }
+            VTankControl.Nav_Block(1000, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
+            targetPlayer = igMatch.Groups["targetPlayer"].Value;
+            destinationId = FindPlayerID(targetPlayer, (igMatch.Groups["partial"].Value.Equals("p") ? true : false));
+            if (destinationId == Globals.Core.CharacterFilter.Id) {
+                Util.WriteToChat("You can't give to yourself");
+                return;
+            }
+            if (destinationId == -1) {
+                Util.WriteToChat($"ItemGiver player {targetPlayer} not found");
+                return;
+            }
+
+            var playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
+            if (5d < playerDistance) {
+                Util.WriteToChat($"ItemGiver {targetPlayer} is {playerDistance:n2} meters away");
+                return;
+            }
+
+            utlProfile = igMatch.Groups["utlProfile"].Value;
+
+            if (!File.Exists(Path.Combine(profilePath, utlProfile))) {
+                if (File.Exists(Path.Combine(profilePath, utlProfile + ".utl"))) {
+                    utlProfile += ".utl";
+                } else {
+                    Util.WriteToChat($"Profile does not exist: {utlProfile} ({profilePath})");
+                    return;
+                }
+            }
 
             if (lootProfile == null) {
                 var hasLootCore = false;
@@ -178,31 +258,57 @@ namespace UtilityBelt.Tools {
 
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
-
-            GetGiveItems();
+            idComplete = false;
+            GetIGItems();
 
             startGive = DateTime.Now;
             isRunning = true;
         }
-
 
         private void Stop() {
             if (!isRunning)
                 return;
 
             Util.Think("ItemGiver finished: " + utlProfile + " to " + targetPlayer);
-            Util.WriteToChat("ItemGiver took " + Util.GetFriendlyTimeDifference(DateTime.Now - startGive) + " to complete");
+            Util.WriteToChat($"ItemGiver took {Util.GetFriendlyTimeDifference(DateTime.Now - startGive)} to give {itemsGiven} item(s)");
             VTankControl.Nav_UnBlock();
             VTankControl.Item_UnBlock();
 
+            itemsGiven = 0;
             isRunning = false;
             lootProfile = null;
             failedItems = 0;
             givenItemsCount.Clear();
+            giveObjects.Clear();
         }
 
 
         private void GetGiveItems() {
+            try {
+                foreach (WorldObject item in Globals.Core.WorldFilter.GetInventory()) {
+
+                    if (giveObjects.Count >= maxGive)
+                        break;
+
+                    // Util.WriteToChat($"Processing 0x{item.Id:X8} {item.Name}");
+
+                    if (item.Values(LongValueKey.EquippedSlots, 0) > 0 || item.Values(LongValueKey.Slot, -1) == -1) // If the item is equipped or wielded, don't process it.
+                        continue;
+
+                    if (item.Container == -1) // Silly GDLE.... sigh.
+                        continue;
+                    if (givePartialItem) {
+                        if (!WOName(item).ToLower().Contains(utlProfile))
+                            continue;
+                    } else if (!WOName(item).ToLower().Equals(utlProfile))
+                        continue;
+
+                    // Util.WriteToChat($"       Adding {item.Name}");
+                    giveObjects.Add(item.Id);
+                }
+            } catch (Exception ex) { Logger.LogException(ex); }
+        }
+        private void GetIGItems() {
             try {
                 foreach (WorldObject item in Globals.Core.WorldFilter.GetInventory()) {
                     if (giveObjects.Contains(item.Id)) // already in the list
@@ -247,22 +353,28 @@ namespace UtilityBelt.Tools {
                         if (!givenItemsCount.ContainsKey(result.RuleName)) {
                             givenItemsCount[result.RuleName] = 1;
                             // Util.WriteToChat("Rule: " + result.RuleName + " ----------- Keep Count: " + result.Data1);
-                        }
-                        else if (givenItemsCount[result.RuleName] > 0 && givenItemsCount[result.RuleName] < result.Data1) {
+                        } else if (givenItemsCount[result.RuleName] > 0 && givenItemsCount[result.RuleName] < result.Data1) {
                             givenItemsCount[result.RuleName]++;
-                        }
-                        else {
+                        } else {
                             continue;
                         }
                     }
 
                     giveObjects.Add(item.Id);
                 }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
+                if (idItems.Count == 0)
+                    idComplete = true;
+            } catch (Exception ex) { Logger.LogException(ex); }
         }
 
-
+        public string WOName(WorldObject item) {
+            if (Materials.ContainsKey(item.Values(LongValueKey.Material, 0))) {
+                if (Materials[item.Values(LongValueKey.Material, 0)].Equals(item.Name)) // handle gemstones
+                    return item.Name;
+                return Materials[item.Values(LongValueKey.Material, 0)] + " " + item.Name; // handle material-based items
+            }
+            return item.Name; // handle non-material-based items
+        }
         public void Dispose() {
             try {
                 Dispose(true);
