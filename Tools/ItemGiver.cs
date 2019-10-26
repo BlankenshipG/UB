@@ -13,7 +13,7 @@ namespace UtilityBelt.Tools {
         private static readonly List<int> giveObjects = new List<int>(), idItems = new List<int>();
         private static DateTime lastIdSpam = DateTime.MinValue, startGive;
         private static bool isRunning = false, disposed = false, idComplete, givePartialItem;
-        private static int currentItem, retryCount, destinationId, failedItems, maxGive, itemsGiven;
+        private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven;
         private LootCore lootProfile = null;
         private static string targetPlayer = "", utlProfile = "", profilePath = "";
         private static readonly Dictionary<string, int> givenItemsCount = new Dictionary<string, int>();
@@ -74,14 +74,15 @@ namespace UtilityBelt.Tools {
                         currentItem = item;
 
                         retryCount++;
+                        totalFailures++;
                         Globals.Core.Actions.GiveItem(item, destinationId);
-                        if (retryCount > 10) {
+                        if (retryCount > Globals.Settings.Plugin.IGBusyCount) {
                             giveObjects.Remove(item);
                             Util.WriteToChat($"unable to give {Util.GetObjectName(item)}");
                             failedItems++;
                         }
 
-                        if (failedItems > 3) Stop();
+                        if (failedItems > Globals.Settings.Plugin.IGFailure) Stop();
 
                         return;
                     }
@@ -248,18 +249,18 @@ namespace UtilityBelt.Tools {
         }
 
         private void Stop() {
-            if (!isRunning)
+            if (!isRunning) {
+                Util.WriteToChat("ItemGiver is not running.");
                 return;
+            }
 
-            Util.Think("ItemGiver finished: " + utlProfile + " to " + targetPlayer);
-            Util.WriteToChat($"ItemGiver took {Util.GetFriendlyTimeDifference(DateTime.Now - startGive)} to give {itemsGiven} item(s)");
+            Util.ThinkOrWrite($"ItemGiver finished: {utlProfile} to {targetPlayer}. took {Util.GetFriendlyTimeDifference(DateTime.Now - startGive)} to give {itemsGiven} item(s). {totalFailures-itemsGiven}", Globals.Settings.Plugin.IGThink);
             VTankControl.Nav_UnBlock();
             VTankControl.Item_UnBlock();
 
-            itemsGiven = 0;
+            itemsGiven = totalFailures = failedItems = 0;
             isRunning = false;
             lootProfile = null;
-            failedItems = 0;
             givenItemsCount.Clear();
             giveObjects.Clear();
         }
