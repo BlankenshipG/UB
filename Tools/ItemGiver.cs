@@ -6,6 +6,7 @@ using Decal.Adapter.Wrappers;
 using System.Text.RegularExpressions;
 using System.Linq;
 using VTClassic;
+using uTank2.LootPlugins;
 
 namespace UtilityBelt.Tools {
     class ItemGiver : IDisposable {
@@ -14,19 +15,17 @@ namespace UtilityBelt.Tools {
         List<int> giveObjects = new List<int>();
         List<int> idItems = new List<int>();
 
-        private WorldObject currentItem = null;
 
-        private DateTime lastThought = DateTime.MinValue;
         private DateTime lastScanUpdate = DateTime.MinValue;
         private DateTime startGive;
 
         private bool isRunning = false;
         private bool disposed = false;
 
+        private int currentItem;
         private int retryCount;
         private int destinationId;
-        private int giveSpeed = 300;
-        private int failedItems = 0;
+        private int failedItems;
 
         private LootCore lootProfile = null;
 
@@ -50,39 +49,39 @@ namespace UtilityBelt.Tools {
             if (!isRunning)
                 return;
             try {
-                //if itemgiver is running, and nav block has less than a second remaining, refresh it
-                if (VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1)) {
+                if (VTankControl.navBlockedUntil < DateTime.UtcNow + TimeSpan.FromSeconds(1)) //if itemgiver is running, and nav block has less than a second remaining, refresh it
                     VTankControl.Nav_Block(30000, false);
-                }
 
                 if (idItems.Count > 0 && DateTime.Now - lastScanUpdate > TimeSpan.FromSeconds(10)) {
                     lastScanUpdate = DateTime.Now;
                     Util.WriteToChat("Items remaining to ID: " + idItems.Count());
                 }
 
-                if (DateTime.Now - lastThought > TimeSpan.FromMilliseconds(giveSpeed)) {
-                    lastThought = DateTime.Now;
+                if (CoreManager.Current.Actions.BusyState == 0) {
+                    if (Globals.Core.WorldFilter[destinationId] == null) {
+                        Logger.Debug($"ItemGiver {targetPlayer} vanished!");
+                        Stop();
+                        return;
+                    }
 
-                    giveObjects = GetGiveItems();
-
+                    GetGiveItems();
                     foreach (int item in giveObjects) {
                         if (Globals.Core.WorldFilter[item] == null)
                             continue;
-                        if (Globals.Core.WorldFilter[destinationId] == null) {
-                            Logger.Debug($"ItemGiver {targetPlayer} vanished!");
-                            Stop();
-                            return;
+                        if (item != currentItem)
+                            retryCount = 0;
+                        if (Globals.Core.WorldFilter[item].Container == -1) {
+                            giveObjects.Remove(item);
+                            continue;
                         }
-
-                        currentItem = Globals.Core.WorldFilter[item];
+                        currentItem = item;
 
                         retryCount++;
                         Globals.Core.Actions.GiveItem(item, destinationId);
-                        if (retryCount > 10) {
+                        if (retryCount > 3) {
                             giveObjects.Remove(item);
-                            Util.WriteToChat("unable to give " + Util.GetObjectName(item));
+                            Util.WriteToChat($"unable to give {Util.GetObjectName(item)}");
                             failedItems++;
-                            retryCount = 0;
                         }
 
                         if (failedItems > 3) Stop();
@@ -100,15 +99,15 @@ namespace UtilityBelt.Tools {
 
         int FindPlayerID(string name, bool partial) {
             name = name.ToLower();
-            foreach (WorldObject wo in Globals.Core.WorldFilter.GetByObjectClass(ObjectClass.Player)) {
-                if (wo.Name.Equals(name,StringComparison.OrdinalIgnoreCase) || (partial && wo.Name.ToLower().Contains(name))) {
+            foreach (WorldObject wo in Globals.Core.WorldFilter.GetAll()) { // WorldFilter.GetByObjectClass is useless on GDLE.
+                if (wo.ObjectClass == Decal.Adapter.Wrappers.ObjectClass.Player && wo.Name.Equals(name,StringComparison.OrdinalIgnoreCase) || (partial && wo.Name.ToLower().Contains(name))) {
                     return wo.Id;
                 }
             }
             return -1;
         }
 
-        private static readonly Regex giveRegex = new Regex(@"^\/ub ig(?<partial>p)? (?<giveSpeed>\d+)? ?(?<utlProfile>.*) to (?<targetPlayer>.*)");
+        private static readonly Regex giveRegex = new Regex(@"^\/ub ig(?<partial>p)? ?(?<utlProfile>.+) to (?<targetPlayer>.+)");
         private void Current_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
                 Match giveMatch = giveRegex.Match(e.Text);
@@ -123,7 +122,7 @@ namespace UtilityBelt.Tools {
                         return;
                     }
                     VTankControl.Nav_Block(1000, false); // quick block to keep vtank from truckin' off before the profile loads, but short enough to not matter if it errors out and doesn't unlock
-                    targetPlayer = giveMatch.Groups["targetPlayer"].Value.Trim();
+                    targetPlayer = giveMatch.Groups["targetPlayer"].Value;
                     destinationId = FindPlayerID(targetPlayer, (giveMatch.Groups["partial"].Value.Equals("p")?true:false));
                     if (destinationId == Globals.Core.CharacterFilter.Id) {
                         Util.WriteToChat("You can't give to yourself");
@@ -140,11 +139,7 @@ namespace UtilityBelt.Tools {
                         return;
                     }
 
-                    if (int.TryParse(giveMatch.Groups["giveSpeed"].Value, out int result) && !string.IsNullOrEmpty(giveMatch.Groups["giveSpeed"].Value)) {
-                        giveSpeed = result;
-                    }
-
-                    utlProfile = giveMatch.Groups["utlProfile"].Value.Trim();
+                    utlProfile = giveMatch.Groups["utlProfile"].Value;
 
                     if (!File.Exists(Path.Combine(profilePath, utlProfile))) {
                         if (File.Exists(Path.Combine(profilePath, utlProfile + ".utl"))) {
@@ -156,23 +151,12 @@ namespace UtilityBelt.Tools {
                     }
 
                     Start();
-                } else if (e.Text.StartsWith("/ub ig ")) {
+                } else if (e.Text.StartsWith("/ub ig")) {
                     e.Eat = true;
                     Util.WriteToChat("Usage: /ub ig[p] [speed] <profile[.utl]> to <character>");
                 }
 
 
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-
-        public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
-            try {
-                if (isRunning && e.Text.StartsWith("You give ")) {
-                    giveObjects.Remove(currentItem.Id);
-                    retryCount = 0;
-                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -196,9 +180,9 @@ namespace UtilityBelt.Tools {
 
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
-            giveObjects = GetGiveItems();
 
-            Globals.Core.ChatBoxMessage += Current_ChatBoxMessage;
+            GetGiveItems();
+
             startGive = DateTime.Now;
             isRunning = true;
         }
@@ -216,7 +200,6 @@ namespace UtilityBelt.Tools {
             lastScanUpdate = DateTime.MinValue;
             isRunning = false;
 
-            currentItem = null;
             lootProfile = null;
 
             targetPlayer = "";
@@ -224,30 +207,28 @@ namespace UtilityBelt.Tools {
             destinationId = 0;
             retryCount = 0;
             failedItems = 0;
-            giveSpeed = 300;
-
-            giveObjects.Clear();
             idItems.Clear();
             givenItemsCount.Clear();
-            Globals.Core.ChatBoxMessage -= Current_ChatBoxMessage;
         }
 
 
-        private List<int> GetGiveItems() {
+        private void GetGiveItems() {
             try {
                 foreach (WorldObject item in Globals.Core.WorldFilter.GetInventory()) {
-                    // If the item is equipped or wielded, don't process it.
-                    if (item.Values(LongValueKey.EquippedSlots, 0) > 0 || item.Values(LongValueKey.Slot, -1) == -1)
+                    if (giveObjects.Contains(item.Id)) // already in the list
                         continue;
 
-                    uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(item.Id);
-
-                    if (itemInfo == null) {
-                        // This happens all the time for aetheria that has been converted
+                    if (item.Values(LongValueKey.EquippedSlots, 0) > 0 || item.Values(LongValueKey.Slot, -1) == -1) // If the item is equipped or wielded, don't process it.
                         continue;
-                    }
 
-                    if (((VTClassic.LootCore)lootProfile).DoesPotentialItemNeedID(itemInfo)) {
+                    if (item.Container == -1) // Silly GDLE.... sigh.
+                        continue;
+
+                    GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(item.Id);
+                    if (itemInfo == null) // This happens all the time for aetheria that has been converted
+                        continue;
+
+                    if (!item.HasIdData && lootProfile.DoesPotentialItemNeedID(itemInfo)) {
                         if (!idItems.Contains(item.Id)) {
                             Globals.Core.Actions.RequestId(item.Id);
                             idItems.Add(item.Id);
@@ -255,7 +236,19 @@ namespace UtilityBelt.Tools {
                         continue;
                     }
 
-                    uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
+                    if (!item.HasIdData) {
+                        if (lootProfile.DoesPotentialItemNeedID(itemInfo)) {
+                            if (!idItems.Contains(item.Id)) {
+                                Globals.Core.Actions.RequestId(item.Id);
+                                idItems.Add(item.Id);
+                            }
+                            continue;
+                        }
+                    } else if (idItems.Contains(item.Id))
+                        idItems.Remove(item.Id);
+
+
+                    LootAction result = lootProfile.GetLootDecision(itemInfo);
                     if (!result.IsKeep && !result.IsKeepUpTo) {
                         continue;
                     }
@@ -277,7 +270,6 @@ namespace UtilityBelt.Tools {
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
-            return giveObjects;
         }
 
 
@@ -294,10 +286,6 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     try {
                         Globals.Core.CommandLineText -= Current_CommandLineText;
-                        if (isRunning)
-                            Globals.Core.ChatBoxMessage -= Current_ChatBoxMessage;
-                        if (currentItem != null)
-                            currentItem.Dispose();
                     }
                     catch (Exception ex) { Logger.LogException(ex); }
                 }
