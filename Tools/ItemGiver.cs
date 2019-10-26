@@ -133,16 +133,14 @@ namespace UtilityBelt.Tools {
                     Stop();
                     return;
                 } else if (e.Text.StartsWith("/ub ig")) {
-                    Util.WriteToChat("Usage: /ub ig[p] <profile[.utl]> to <character>\n"+
+                    Util.WriteToChat("Usage: /ub ig[p] <profile[.utl]> to <character|selected>\n"+
                                      "       p: use partial name match for character");
                 } else if (e.Text.StartsWith("/ub give")) {
-                    Util.WriteToChat("Usage: /ub give[Pp] [count] <itemName> to <character>\n" +
+                    Util.WriteToChat("Usage: /ub give[Pp] [count] <itemName> to <character|selected>\n" +
                                      "       p: use partial name match for character\n" +
                                      "       P: use partial name match for itemName\n" +
                                      "       count: if omitted, or less than 1, gives all items that match");
                 }
-
-
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
