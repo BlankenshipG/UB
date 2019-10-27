@@ -285,19 +285,12 @@ namespace UtilityBelt.Tools {
                     }
                     if (!idComplete)
                         GetIGItems();
+
+                    itemsGiven+= giveObjects.RemoveAll(x => (Globals.Core.WorldFilter[x] == null) || (Globals.Core.WorldFilter[x].Container == -1));
+
                     foreach (int item in giveObjects) {
-                        if (Globals.Core.WorldFilter[item] == null) {
-                            itemsGiven++;
-                            giveObjects.Remove(item);
-                            continue;
-                        }
                         if (item != currentItem)
                             retryCount = 0;
-                        if (Globals.Core.WorldFilter[item].Container == -1) {
-                            itemsGiven++;
-                            giveObjects.Remove(item);
-                            continue;
-                        }
                         currentItem = item;
 
                         retryCount++;
