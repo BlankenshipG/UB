@@ -55,6 +55,7 @@ namespace UtilityBelt.Lib.Settings.Sections {
             get { return (int)GetSetting("portalAttempts"); }
             set { UpdateSetting("portalAttempts", value); }
         }
+
         public Plugin(SectionBase parent) : base(parent) {
             Name = "Plugin";
         }
