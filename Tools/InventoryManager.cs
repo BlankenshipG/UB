@@ -40,6 +40,9 @@ namespace UtilityBelt.Tools {
 
         // TODO: support AutoPack profiles when cramming
         public InventoryManager() {
+            profilePath = Path.Combine(Util.GetPluginDirectory(), "itemgiver");
+            Directory.CreateDirectory(profilePath);
+
             Globals.Core.CommandLineText += Current_CommandLineText;
             Globals.Core.WorldFilter.ChangeObject += WorldFilter_ChangeObject;
             Globals.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
