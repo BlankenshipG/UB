@@ -8,6 +8,7 @@ using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.VendorCache;
 using UtilityBelt.Views;
 using VirindiViewService.Controls;
+using System.Threading;
 
 namespace UtilityBelt.Tools {
     public class AutoVendor : IDisposable {
@@ -451,7 +452,7 @@ namespace UtilityBelt.Tools {
                             Stop();
                     }
                 }
-                if (DateTime.Now - bailTimer > TimeSpan.FromSeconds(10)) {
+                if (DateTime.Now - bailTimer > TimeSpan.FromSeconds(60)) {
                     Util.WriteToChat("AutoVendor bail, Timeout expired");
                     Stop();
                 }
@@ -537,7 +538,7 @@ namespace UtilityBelt.Tools {
                     var item = sellItems[sellItemCount];
                     var value = GetVendorBuyPrice(item);
                     var stackSize = item.Values(LongValueKey.StackCount, 1);
-                    var stackCount = 0;
+                    bool nestedBreak = false;
 
                     // dont sell notes if we are trying to buy notes...
                     if (((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && item.ObjectClass == ObjectClass.TradeNote) {
@@ -547,7 +548,8 @@ namespace UtilityBelt.Tools {
 
                     // if we are selling notes to buy something, sell the minimum amount
                     if (nextBuyItem != null && item.ObjectClass == ObjectClass.TradeNote) {
-                        if (!PyrealsWillFitInMainPack((int)GetVendorBuyPrice(item))) {
+                        if (sellItemCount > 0) break; // if we already have items to sell, sell those first
+                        if (!PyrealsWillFitInMainPack(value)) {
                             Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
                             return;
@@ -557,41 +559,39 @@ namespace UtilityBelt.Tools {
                         foreach (var wo in Globals.Core.WorldFilter.GetInventory()) {
                             if (wo.Name == item.Name && wo.Values(LongValueKey.StackCount, 0) == 1) {
                                 Logger.Debug("AutoVendor Selling single " + wo.Name + " so we can afford to buy: " + nextBuyItem.Name);
+                                needsToSell = true;
+                                if (sellItemCount > 0)
+                                    sellAdded.Append(", ");
+                                sellAdded.Append(Util.GetObjectName(wo.Id));
                                 pendingSell.Add(wo.Id);
                                 Globals.Core.Actions.VendorAddSellList(wo.Id);
-                                needsToSell = true;
-                                return;
+                                totalSellValue += (int)(value);
+                                sellItemCount++;
+                                nestedBreak = true;
+                                break;
                             }
                         }
-
-                        Globals.Core.Actions.SelectItem(item.Id);
-                        Globals.Core.Actions.SelectedStackCount = 1;
-                        Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
-                        Logger.Debug(string.Format("AutoVendor Splitting {0}. old: {1} new: {2}", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount), 1));
-                        return;
+                        if (nestedBreak) break;
+                        //if (Globals.Core.Actions.BusyState == 0) {
+                            Globals.Core.Actions.SelectItem(item.Id);
+                            Globals.Core.Actions.SelectedStackCount = 1;
+                            Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
+                            Logger.Debug(string.Format("AutoVendor Splitting {0}. old: {1} new: {2}", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount), 1));
+                            return;
+                        //} else continue;
                     }
 
                     // cant sell the whole stack? split it into what we can sell
-                    if (stackSize > 1 && !PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize + 0.1))) {
-                        // if we already have items to sell, sell those first
-                        if (sellItemCount > 0) break;
-
-                        while (stackCount <= stackSize) {
-                            // we include an extra PYREAL_STACK_SIZE because we know we are going to split this item
-                            if (!PyrealsWillFitInMainPack(PYREAL_STACK_SIZE + totalSellValue + (int)(value * stackCount + 0.1))) {
+                    if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize + 0.1))) {
+                        if (sellItemCount < 1) {
+                            // the whole stack won't fit, and there is nothing else in the sell list.
+                            if (item.Values(LongValueKey.StackCount, 1) > 1) { // good news- this is a stack. try lobbing one off, and running again!
                                 Globals.Core.Actions.SelectItem(item.Id);
-                                Globals.Core.Actions.SelectedStackCount = stackCount > 1 ? stackCount - 1 : 1;
+                                Globals.Core.Actions.SelectedStackCount = 1;
                                 Globals.Core.Actions.MoveItem(item.Id, Globals.Core.CharacterFilter.Id, 0, false);
-                                Logger.Debug(string.Format("AutoVendor Splitting {0}. old: {1} new: {2}", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount), stackCount));
+                                Logger.Debug(string.Format("AutoVendor Splitting {0}. old: {1} new: 1", Util.GetObjectName(item.Id), item.Values(LongValueKey.StackCount)));
                                 return;
                             }
-                            ++stackCount;
-                        }
-                    } else
-                        stackCount = item.Values(LongValueKey.StackCount, 1);
-
-                    if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackCount + 0.1))) {
-                        if (sellItemCount < 1) {
                             Util.ThinkOrWrite("AutoVendor Fatal - No inventory room to sell " + Util.GetObjectName(item.Id), Globals.Settings.AutoVendor.Think);
                             Stop();
                             return;
@@ -606,7 +606,7 @@ namespace UtilityBelt.Tools {
                     pendingSell.Add(item.Id);
                     Globals.Core.Actions.VendorAddSellList(item.Id);
 
-                    totalSellValue += (int)(value * stackCount);
+                    totalSellValue += (int)(value * stackSize);
                     ++sellItemCount;
                 }
 
