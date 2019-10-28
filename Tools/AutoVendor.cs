@@ -407,7 +407,7 @@ namespace UtilityBelt.Tools {
                 return;
 
             try {
-                if (DateTime.UtcNow - lastThought >= TimeSpan.FromMilliseconds(250)) {
+                if (Globals.Core.Actions.BusyState == 0 && DateTime.UtcNow - lastThought >= TimeSpan.FromMilliseconds(250)) {
                     lastThought = DateTime.UtcNow;
 
                     //if autovendor is running, and nav block has less than a second plus thinkInterval remaining, refresh it
