@@ -279,7 +279,7 @@ namespace UtilityBelt.Tools {
                     Logger.Debug("Items remaining to ID: " + idItems.Count());
                 }
 
-                if (CoreManager.Current.Actions.BusyState == 0) {
+                if (Globals.Core.Actions.BusyState == 0) {
                     if (Globals.Core.WorldFilter[destinationId] == null) {
                         Logger.Debug($"ItemGiver {targetPlayer} vanished!");
                         IGStop();
