@@ -8,7 +8,6 @@ using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.VendorCache;
 using UtilityBelt.Views;
 using VirindiViewService.Controls;
-using System.Threading;
 
 namespace UtilityBelt.Tools {
     public class AutoVendor : IDisposable {
