@@ -46,6 +46,9 @@ namespace UtilityBelt.Tools {
                 Globals.Core.CommandLineText += Current_CommandLineText;
                 Globals.Core.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
                 Globals.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+                Globals.Core.CharacterFilter.Logoff += CharacterFilter_Logoff;
+                if (VTankControl.vTankInstance != null && VTankControl.vTankInstance.GetNavProfile().Equals("UBFollow"))
+                    VTankControl.vTankInstance.LoadNavProfile(null);
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -645,7 +648,10 @@ namespace UtilityBelt.Tools {
                 }
             } catch (Exception ex) { Logger.LogException(ex); }
         }
-
+        private void CharacterFilter_Logoff(object sender, LogoffEventArgs e) {
+            if (e.Type == LogoffEventType.Requested && VTankControl.vTankInstance != null && VTankControl.vTankInstance.GetNavProfile().Equals("UBFollow"))
+                VTankControl.vTankInstance.LoadNavProfile(null);
+        }
         public void Dispose() {
             Dispose(true);
             GC.SuppressFinalize(this);
@@ -657,6 +663,7 @@ namespace UtilityBelt.Tools {
                     Globals.Core.CommandLineText -= Current_CommandLineText;
                     Globals.Core.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                     Globals.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+                    Globals.Core.CharacterFilter.Logoff -= CharacterFilter_Logoff;
                 }
                 disposed = true;
             }
