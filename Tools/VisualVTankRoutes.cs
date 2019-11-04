@@ -97,7 +97,13 @@ namespace UtilityBelt.Tools {
 
         private void PC_NavWaypointChanged() {
             try {
-                UpdateCurrentWaypoint();
+                if (currentRoute != null && currentRoute.NavType == eNavType.Once) {
+                    forceUpdate = true;
+                    DrawCurrentRoute();
+                }
+                else {
+                    UpdateCurrentWaypoint();
+                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
