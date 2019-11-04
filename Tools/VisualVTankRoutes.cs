@@ -339,6 +339,7 @@ namespace UtilityBelt.Tools {
                     if (navFileWatcher != null) navFileWatcher.Dispose();
 
                     if (currentRoute != null) currentRoute.Dispose();
+                    if (currentNavShape != null) currentNavShape.Dispose();
                 }
                 disposed = true;
             }
