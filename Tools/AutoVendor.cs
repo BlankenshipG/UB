@@ -707,7 +707,9 @@ namespace UtilityBelt.Tools {
             pendingBuy.Clear();
 
             Util.WriteToChat("Sell Items:");
-            foreach (WorldObject wo in GetSellItems()) {
+            List <WorldObject> sellObjects = GetSellItems();
+            sellObjects.Sort(delegate (WorldObject wo1, WorldObject wo2) {return GetOverallSlot(wo1) - GetOverallSlot(wo2);});
+            foreach (WorldObject wo in sellObjects) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(wo.Id);
                 if (itemInfo == null) continue;
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
@@ -720,6 +722,13 @@ namespace UtilityBelt.Tools {
             lastEvent = DateTime.MinValue;
         }
 
+        public int GetOverallSlot(WorldObject wo) { //Just for sorting.
+            if (wo.Container == Globals.Core.CharacterFilter.Id)
+                return wo.Values(LongValueKey.Slot, 0);
+            if (wo.Container == 0 || Globals.Core.WorldFilter[wo.Container] == null)
+                return int.MaxValue;
+            return wo.Values(LongValueKey.Slot, 0) + 1000+(100*Globals.Core.WorldFilter[wo.Container].Values(LongValueKey.Slot, 0));
+        }
         public string GetItemLocation(int id) {
             if (id == 0 || Globals.Core.WorldFilter[id] == null)
                 return "Does Not Exist";
