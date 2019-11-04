@@ -708,43 +708,18 @@ namespace UtilityBelt.Tools {
 
             Util.WriteToChat("Sell Items:");
             List<WorldObject> sellObjects = GetSellItems();
-            sellObjects.Sort(delegate (WorldObject wo1, WorldObject wo2) { return GetOverallSlot(wo1) - GetOverallSlot(wo2); });
+            sellObjects.Sort(delegate (WorldObject wo1, WorldObject wo2) { return Util.GetOverallSlot(wo1) - Util.GetOverallSlot(wo2); });
             foreach (WorldObject wo in sellObjects) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithID(wo.Id);
                 if (itemInfo == null) continue;
                 uTank2.LootPlugins.LootAction result = ((VTClassic.LootCore)lootProfile).GetLootDecision(itemInfo);
                 if (result.IsSell) {
-                    Util.WriteToChat($"  {GetItemLocation(wo.Id)}: <Tell:IIDString:{Util.GetChatId()}:select|{wo.Id}>{Util.GetObjectName(wo.Id)}</Tell> - {result.RuleName}");
+                    Util.WriteToChat($"  {Util.GetItemLocation(wo.Id)}: <Tell:IIDString:{Util.GetChatId()}:select|{wo.Id}>{Util.GetObjectName(wo.Id)}</Tell> - {result.RuleName}");
                 }
             }
             pendingSell.Clear();
             expectedPyreals = 0;
             lastEvent = DateTime.MinValue;
-        }
-        public int GetOverallSlot(WorldObject wo) { //Just for sorting.
-            if (wo.Container == Globals.Core.CharacterFilter.Id)
-                return wo.Values(LongValueKey.Slot, 0);
-            if (wo.Container == 0 || Globals.Core.WorldFilter[wo.Container] == null)
-                return int.MaxValue;
-            return wo.Values(LongValueKey.Slot, 0) + 1000 + (100 * Globals.Core.WorldFilter[wo.Container].Values(LongValueKey.Slot, 0));
-        }
-        public string GetItemLocation(int id) {
-            if (id == 0 || Globals.Core.WorldFilter[id] == null)
-                return "Does Not Exist";
-            WorldObject wo = Globals.Core.WorldFilter[id];
-            if (wo.Container == 0)
-                return wo.Coordinates().ToString();
-            string location = "";
-            if (wo.Container == Globals.Core.CharacterFilter.Id)
-                return $"Main Pack";
-            wo = Globals.Core.WorldFilter[wo.Container];
-            if (wo != null && wo.Container != 0) {
-                location = $"{wo.Name} #{1 + wo.Values(LongValueKey.Slot, 0)} => {location}";
-                wo = Globals.Core.WorldFilter[wo.Container];
-            }
-            if (wo != null && wo.Id != Globals.Core.CharacterFilter.Id)
-                location = $"{wo.Name}[{wo.Coordinates().ToString()}] => {location}";
-            return location.Substring(0, location.Length - 4);
         }
         public bool HasVendorOpen() {
             try {
