@@ -421,7 +421,7 @@ namespace UtilityBelt.Tools {
                             if (DateTime.UtcNow - lastIdSpam > TimeSpan.FromSeconds(15)) {
                                 lastIdSpam = DateTime.UtcNow;
                                 var thisIdCount = Globals.Assessor.GetNeededIdCount(itemsToId);
-                                Logger.Debug(string.Format("AutoVendor waiting to id {0} items, this will take approximately {0} seconds.", thisIdCount));
+                                Util.WriteToChat(string.Format("AutoVendor waiting to id {0} items, this will take approximately {0} seconds.", thisIdCount));
                                 if (lastIdCount != thisIdCount) { // if count has changed, reset bail timer
                                     lastIdCount = thisIdCount;
                                     bailTimer = DateTime.UtcNow;

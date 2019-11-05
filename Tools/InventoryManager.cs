@@ -28,7 +28,7 @@ namespace UtilityBelt.Tools {
 
         private static readonly List<int> giveObjects = new List<int>(), idItems = new List<int>();
         private static DateTime lastIdSpam = DateTime.MinValue, bailTimer = DateTime.MinValue, startGive;
-        private static bool igRunning = false, idComplete, givePartialItem, isRegex = false;
+        private static bool igRunning = false, givePartialItem, isRegex = false;
         private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven, lastIdCount;
         private LootCore lootProfile = null;
         private static string targetPlayer = "", utlProfile = "", profilePath = "";
@@ -290,7 +290,7 @@ namespace UtilityBelt.Tools {
                         IGStop();
                         return;
                     }
-                    if (!idComplete)
+                    if (idItems.Count > 0)
                         GetIGItems();
 
                     itemsGiven+= giveObjects.RemoveAll(x => (Globals.Core.WorldFilter[x] == null) || (Globals.Core.WorldFilter[x].Container == -1));
@@ -475,7 +475,6 @@ namespace UtilityBelt.Tools {
             Logger.Debug($"ItemGiver GIVE {(maxGive == int.MaxValue ? "∞" : maxGive.ToString())} {(givePartialItem ? "(partial)" : "")}{utlProfile} to {Globals.Core.WorldFilter[destinationId].Name}");
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
-            idComplete = true;
             GetGiveItems();
 
             lastIdCount = int.MaxValue;
@@ -540,7 +539,6 @@ namespace UtilityBelt.Tools {
 
             VTankControl.Nav_Block(30000, Globals.Settings.Plugin.Debug);
             VTankControl.Item_Block(30000, false);
-            idComplete = false;
             lastIdCount = int.MaxValue;
             GetIGItems();
 
@@ -640,18 +638,15 @@ namespace UtilityBelt.Tools {
                     if (result.IsKeepUpTo) {
                         if (!givenItemsCount.ContainsKey(result.RuleName)) {
                             givenItemsCount[result.RuleName] = 1;
-                            // Util.WriteToChat("Rule: " + result.RuleName + " ----------- Keep Count: " + result.Data1);
-                        } else if (givenItemsCount[result.RuleName] > 0 && givenItemsCount[result.RuleName] < result.Data1) {
+                        } else if (givenItemsCount[result.RuleName] < result.Data1) {
                             givenItemsCount[result.RuleName]++;
                         } else {
                             continue;
                         }
                     }
-
                     giveObjects.Add(item.Id);
                 }
-                if (idItems.Count == 0)
-                    idComplete = true;
+                idItems.RemoveAll(x => (Globals.Core.WorldFilter[x] == null) || (Globals.Core.WorldFilter[x].Container == -1)); // Remove items from IDQueue that no longer exist
             } catch (Exception ex) { Logger.LogException(ex); }
         }
 
