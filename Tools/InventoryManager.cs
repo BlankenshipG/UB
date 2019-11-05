@@ -456,7 +456,7 @@ namespace UtilityBelt.Tools {
             }
 
             var playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
-            if (playerDistance > 15d) {
+            if (playerDistance > Globals.Settings.InventoryManager.IGRange) {
                 Util.WriteToChat($"ItemGiver: {targetPlayer} is {playerDistance:n2} meters away");
                 return;
             }
@@ -507,7 +507,7 @@ namespace UtilityBelt.Tools {
             }
 
             var playerDistance = Globals.Core.WorldFilter.Distance(Globals.Core.CharacterFilter.Id, destinationId) * 240;
-            if (playerDistance > 15d) {
+            if (playerDistance > Globals.Settings.InventoryManager.IGRange) {
                 Util.WriteToChat($"ItemGiver {targetPlayer} is {playerDistance:n2} meters away");
                 return;
             }
