@@ -219,9 +219,7 @@ namespace UtilityBelt.Lib.VTNav {
         private void PC_NavWaypointChanged() {
             try {
                 if (NavType == eNavType.Once && points.Count > VTankControl.vTankInstance.NavNumPoints) {
-                    var i = 0;
                     while (points.Count > 0 && points.Count > VTankControl.vTankInstance.NavNumPoints) {
-                        i++;
                         points[0].Dispose();
                         points.RemoveAt(0);
                     }
