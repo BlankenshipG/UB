@@ -223,6 +223,10 @@ namespace UtilityBelt.Lib.VTNav {
                         points[0].Dispose();
                         points.RemoveAt(0);
                     }
+
+                    for (var i = 0; i < points.Count; i++) {
+                        points[i].index = i;
+                    }
                 }
 
                 UpdateCurrentWaypoint();
