@@ -274,8 +274,8 @@ namespace UtilityBelt.Tools {
                     VTankControl.Item_Block(30000, false);
                 }
 
-                if (idItems.Count > 0 && DateTime.Now - lastIdSpam > TimeSpan.FromSeconds(10)) {
-                    lastIdSpam = DateTime.Now;
+                if (idItems.Count > 0 && DateTime.UtcNow - lastIdSpam > TimeSpan.FromSeconds(10)) {
+                    lastIdSpam = DateTime.UtcNow;
                     var thisIdCount = idItems.Count;
                     Util.WriteToChat(string.Format("ItemGiver waiting to id {0} items, this will take approximately {0} seconds.", thisIdCount));
                     if (lastIdCount != thisIdCount) { // if count has changed, reset bail timer
@@ -541,8 +541,7 @@ namespace UtilityBelt.Tools {
             lastIdCount = int.MaxValue;
             GetIGItems();
 
-            startGive = DateTime.Now;
-            bailTimer = DateTime.Now;
+            startGive = bailTimer = DateTime.UtcNow;
             igRunning = true;
         }
 
@@ -552,7 +551,7 @@ namespace UtilityBelt.Tools {
                 return;
             }
 
-            Util.ThinkOrWrite($"ItemGiver finished: {utlProfile} to {targetPlayer}. took {Util.GetFriendlyTimeDifference(DateTime.Now - startGive)} to give {itemsGiven} item(s). {totalFailures - itemsGiven}", Globals.Settings.InventoryManager.IGThink);
+            Util.ThinkOrWrite($"ItemGiver finished: {utlProfile} to {targetPlayer}. took {Util.GetFriendlyTimeDifference(DateTime.UtcNow - startGive)} to give {itemsGiven} item(s). {totalFailures - itemsGiven}", Globals.Settings.InventoryManager.IGThink);
             VTankControl.Nav_UnBlock();
             VTankControl.Item_UnBlock();
 
