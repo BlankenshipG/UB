@@ -276,8 +276,8 @@ namespace UtilityBelt.Tools {
 
                 if (idItems.Count > 0 && DateTime.Now - lastIdSpam > TimeSpan.FromSeconds(10)) {
                     lastIdSpam = DateTime.Now;
-                    var thisIdCount = idItems.Count();
-                    Util.WriteToChat("Items remaining to ID: " + thisIdCount);
+                    var thisIdCount = idItems.Count;
+                    Util.WriteToChat(string.Format("ItemGiver waiting to id {0} items, this will take approximately {0} seconds.", thisIdCount));
                     if (lastIdCount != thisIdCount) { // if count has changed, reset bail timer
                         lastIdCount = thisIdCount;
                         bailTimer = DateTime.UtcNow;
