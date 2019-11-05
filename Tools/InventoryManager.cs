@@ -298,7 +298,7 @@ namespace UtilityBelt.Tools {
                     foreach (int item in giveObjects) {
                         if (item != currentItem) {
                             retryCount = 0;
-                            bailTimer = DateTime.Now;
+                            bailTimer = DateTime.UtcNow;
                         }
                         currentItem = item;
 
@@ -320,7 +320,7 @@ namespace UtilityBelt.Tools {
                         IGStop();
                     }
                 }
-                if (DateTime.Now - bailTimer > TimeSpan.FromSeconds(10)) {
+                if (DateTime.UtcNow - bailTimer > TimeSpan.FromSeconds(10)) {
                     Util.WriteToChat("ItemGiver bail, Timeout expired");
                     IGStop();
                 }
@@ -478,8 +478,7 @@ namespace UtilityBelt.Tools {
             GetGiveItems();
 
             lastIdCount = int.MaxValue;
-            startGive = DateTime.Now;
-            bailTimer = DateTime.Now;
+            startGive = bailTimer = DateTime.UtcNow;
             igRunning = true;
 
 
