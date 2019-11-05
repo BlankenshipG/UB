@@ -561,6 +561,7 @@ namespace UtilityBelt.Tools {
             lootProfile = null;
             givenItemsCount.Clear();
             giveObjects.Clear();
+            idItems.Clear();
         }
 
 
