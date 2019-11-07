@@ -78,7 +78,7 @@ namespace UtilityBelt.Tools {
                             UB_portal(match.Groups["params"].Value, true);
                             break;
                         case "closestportal":
-                            UB_portal(null, true);
+                            UB_portal("", true);
                             break;
                         case "follow":
                             UB_follow(match.Groups["params"].Value, false);
@@ -129,8 +129,7 @@ namespace UtilityBelt.Tools {
                 "   /ub portal[p] <portalname> - use the named portal\n" +
                 "   /ub closestportal - use the closest portal\n" +
                 "   /ub vendor {buyall,sellall,clearbuy,clearsell}\n" +
-                "   /ub vendor open[p] {vendorname,vendorid,vendorhex}\n" +
-                "   /ub vendor openclosest - attempts to open the closest vendor\n" +
+                "   /ub vendor open[p] [vendorname,vendorid,vendorhex]\n" +
                 "   /ub vendor opencancel - quietly cancels the last /ub vendor open* command\n" +
                 "   /ub give[Prp] [count] <itemName> to <character|selected>\n" + // private static readonly Regex giveRegex = new Regex(@"^\/ub give(?<flags>[pP]*) ?(?<giveCount>\d+)? (?<itemName>.+) to (?<targetPlayer>.+)");
                 "   /ub ig[p] <profile[.utl]> to <character|selected>\n" + //private static readonly Regex igRegex = new Regex(@"^\/ub ig(?<partial>p)? ?(?<utlProfile>.+) to (?<targetPlayer>.+)");
@@ -157,7 +156,7 @@ namespace UtilityBelt.Tools {
             char[] stringSplit = { ' ' };
             string[] parameter = parameters.Split(stringSplit, 2);
             if (parameter.Length == 0) {
-                Util.WriteToChat("Usage: /ub vendor {open[p] {vendorname,vendorid,vendorhex},openclosest,opencancel,buyall,sellall,clearbuy,clearsell}");
+                Util.WriteToChat("Usage: /ub vendor {open[p] [vendorname,vendorid,vendorhex],opencancel,buyall,sellall,clearbuy,clearsell}");
                 return;
             }
             switch (parameter[0])
@@ -181,22 +180,17 @@ namespace UtilityBelt.Tools {
                     break;
 
                 case "open":
-                    if (parameter.Length != 2) {
-                        Util.WriteToChat("Usage: /ub vendor open[p] {vendorname,vendorid}");
-                        return;
-                    }
-                    UB_vendor_open(parameter[1], false);
+                    if (parameter.Length != 2)
+                        UB_vendor_open("", true);
+                    else
+                        UB_vendor_open(parameter[1], false);
                     break;
 
                 case "openp":
-                    if (parameter.Length != 2) {
-                        Util.WriteToChat("Usage: /ub vendor open[p] {vendorname,vendorid}");
-                        return;
-                    }
-                    UB_vendor_open(parameter[1], true);
-                    break;
-                case "openclosest":
-                    UB_vendor_open(null, true);
+                    if (parameter.Length != 2)
+                        UB_vendor_open("", true);
+                    else
+                        UB_vendor_open(parameter[1], true);
                     break;
                 case "opencancel":
                     Globals.Core.Actions.FaceHeading(Globals.Core.Actions.Heading - 1, true);
@@ -216,7 +210,7 @@ namespace UtilityBelt.Tools {
             Util.ThinkOrWrite("Could not find a portal", Globals.Settings.Plugin.portalThink);
         }
         public void UB_follow(string characterName, bool partial) {
-            WorldObject followChar = FindName((characterName.Length == 0?null:characterName), partial, new ObjectClass[] { ObjectClass.Player });
+            WorldObject followChar = FindName(characterName, partial, new ObjectClass[] { ObjectClass.Player });
             if (followChar != null) {
                 FollowChar(followChar.Id);
                 return;
