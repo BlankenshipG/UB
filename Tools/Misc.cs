@@ -139,6 +139,7 @@ namespace UtilityBelt.Tools {
                 "   /ub give[Prp] [count] <itemName> to <character|selected>\n" + // private static readonly Regex giveRegex = new Regex(@"^\/ub give(?<flags>[pP]*) ?(?<giveCount>\d+)? (?<itemName>.+) to (?<targetPlayer>.+)");
                 "   /ub ig[p] <profile[.utl]> to <character|selected>\n" + //private static readonly Regex igRegex = new Regex(@"^\/ub ig(?<partial>p)? ?(?<utlProfile>.+) to (?<targetPlayer>.+)");
                 "   /ub follow[p] [character|selected] - follows the named character, selected, or closest\n" +
+                "   /ub delay <milliseconds> <command> - runs <command> after <milliseconds delay>\n" +
                 "TODO: Add rest of commands");
         }
         public void UB_testBlock(string theRest) {
@@ -304,7 +305,7 @@ namespace UtilityBelt.Tools {
                 || !int.TryParse(rest[0], out int delay)
                 || delay <= 0
             ) {
-                Util.WriteToChat("Usage: /ub delay <duration> <command>");
+                Util.WriteToChat("Usage: /ub delay <milliseconds> <command>");
                 return;
             }
 
