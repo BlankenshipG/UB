@@ -1,16 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-
-  
   <!-- todo: move these somewhere easier to get to? -->
   <PropertyGroup>
-      <Major>0</Major>
-      <Minor>0</Minor>
-      <Build>12</Build>
-      <Revision>0</Revision>
-      <Branch>master</Branch>
+    <Major>0</Major>
+    <Minor>0</Minor>
+    <Build>12</Build>
+    <Revision>0</Revision>
+    <Branch>master</Branch>
   </PropertyGroup>
-
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
@@ -897,7 +894,6 @@
   <Target Name="AfterBuild">
   </Target>
   -->
-
   <Import Project="packages\MSBuildTasks.1.5.0.235\build\MSBuildTasks.targets" Condition="Exists('packages\MSBuildTasks.1.5.0.235\build\MSBuildTasks.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
@@ -912,20 +908,6 @@
     <GitBranch LocalPath="$(MSBuildProjectDirectory)">
       <Output TaskParameter="branch" PropertyName="Branch" />
     </GitBranch>
-    <AssemblyInfo
-      CodeLanguage="CS"
-      OutputFile="Properties\AssemblyInfo.cs"
-      AssemblyTitle="UtilityBelt"
-      AssemblyDescription="Hack the Planet"
-      AssemblyCompany="Ellingson Mineral Company"
-      AssemblyProduct="UtilityBelt"
-      AssemblyCopyright="Copyright 1337 Zero Cool"
-      ComVisible="false"
-      CLSCompliant="false"
-      AssemblyInformationalVersion="$(Major).$(Minor).$(Build).$(Branch).$(Revision) ($([System.DateTime]::Now.ToString(`yyyy-MM-dd HH:mm`)))"
-      AssemblyVersion="$(Major).$(Minor).$(Build)"
-      AssemblyFileVersion="$(Major).$(Minor).$(Build)"
-      Guid="c51788b5-3c43-471a-8034-79d5865fd7bd"
-    />
+    <AssemblyInfo CodeLanguage="CS" OutputFile="Properties\AssemblyInfo.cs" AssemblyTitle="UtilityBelt" AssemblyDescription="Hack the Planet" AssemblyCompany="Ellingson Mineral Company" AssemblyProduct="UtilityBelt" AssemblyCopyright="Copyright 1337 Zero Cool" ComVisible="false" CLSCompliant="false" AssemblyInformationalVersion="$(Major).$(Minor).$(Build).$(Branch).$(Revision) ($([System.DateTime]::Now.ToString(`yyyy-MM-dd HH:mm`)))" AssemblyVersion="$(Major).$(Minor).$(Build)" AssemblyFileVersion="$(Major).$(Minor).$(Build)" Guid="c51788b5-3c43-471a-8034-79d5865fd7bd" />
   </Target>
 </Project>
