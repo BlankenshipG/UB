@@ -238,8 +238,10 @@ namespace UtilityBelt.Lib.VTNav {
             var routeFinished = VTankControl.vTankInstance.NavCurrent > VTankControl.vTankInstance.NavNumPoints - 1;
             var isWaypointRoute = NavType != eNavType.Target;
             var isEnabled = Globals.Settings.VisualNav.Display.CurrentWaypoint.Enabled;
+            var isValidPointOffset = NavOffset + VTankControl.vTankInstance.NavCurrent < points.Count;
 
-            if (isEnabled && isWaypointRoute && !routeFinished) {
+            if (isEnabled && isWaypointRoute && !routeFinished && isValidPointOffset) {
+
                 var current = points[NavOffset + VTankControl.vTankInstance.NavCurrent];
 
                 if (currentNavShape == null) {
