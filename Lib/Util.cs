@@ -11,6 +11,7 @@ using System.Linq;
 using System.Net;
 using Decal.Adapter;
 using Microsoft.Win32;
+using System.Diagnostics;
 
 namespace UtilityBelt
 {
@@ -33,24 +34,22 @@ namespace UtilityBelt
                 } catch { }
             }
         }
+
         public static string GetVersion() {
             System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
 
             if (assembly != null) {
-                var parts = assembly.GetName().Version.ToString().Split('.');
-                var version = "0.0.0";
-
-                if (parts.Length > 3) {
-                    version = string.Join(".", parts.Take(3).ToArray());
-                }
-
-                return version;
+#if DEBUG
+                return FileVersionInfo.GetVersionInfo(assembly.Location).ProductVersion;
+#else
+                return FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion;
+#endif
             }
 
             return "0.0.0";
-        }
+            }
 
-        public static string GetAssemblyDirectory() {
+            public static string GetAssemblyDirectory() {
             return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         }
 
