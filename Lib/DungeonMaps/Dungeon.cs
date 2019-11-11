@@ -382,13 +382,14 @@ namespace UtilityBelt.Lib.DungeonMaps {
             switch (route.NavType) {
                 case VTNav.eNavType.Circular:
                 case VTNav.eNavType.Linear:
+                case VTNav.eNavType.Once:
                     DrawPointRoute(drawGfx, zLayer, route);
                     break;
             }
         }
 
         public void DrawPointRoute(Graphics drawGfx, int zLayer, VTNav.VTNavRoute route) {
-            var allPoints = route.points.Where((p) => p.Type == VTNav.eWaypointType.Point).ToArray();
+            var allPoints = route.points.Where((p) => (p.Type == VTNav.eWaypointType.Point && p.index >= route.NavOffset)).ToArray();
 
             // todo: follow routes
             if (route.NavType == VTNav.eNavType.Target) return;
@@ -409,8 +410,10 @@ namespace UtilityBelt.Lib.DungeonMaps {
             // circular / once / linear routes.. currently not discriminating
             if (!Globals.Settings.DungeonMaps.Display.VisualNavLines.Enabled) return;
          
-            foreach (var point in route.points) {
+            for (var i = route.NavOffset; i < route.points.Count; i++) {
+                var point = route.points[i];
                 var prev = point.GetPreviousPoint();
+
                 if (prev == null) continue;
 
                 // we use this to make sure we only draw a line once
