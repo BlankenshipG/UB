@@ -18,8 +18,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
 
         public const int CELL_SIZE = 10;
         public Color TRANSPARENT_COLOR = Color.White;
-        public int LandBlockId;
-        public int LandCellId;
+        public uint LandBlockId;
+        public uint LandCellId;
         private List<int> checkedCells = new List<int>();
         private List<string> filledCoords = new List<string>();
         public Dictionary<int, List<DungeonCell>> zLayers = new Dictionary<int, List<DungeonCell>>();
@@ -35,8 +35,8 @@ namespace UtilityBelt.Lib.DungeonMaps {
         public List<uint> visitedTiles = new List<uint>();
         private List<string> drawNavLines = new List<string>();
 
-        public Dungeon(int landCell) {
-            LandBlockId = landCell >> 16 << 16;
+        public Dungeon(uint landCell) {
+            LandBlockId = landCell & 0xFFFF0000;
             LandCellId = landCell;
 
             if (!IsDungeon()) return;
@@ -53,14 +53,14 @@ namespace UtilityBelt.Lib.DungeonMaps {
                 FileService service = Globals.Core.Filter<FileService>();
 
                 try {
-                    cellCount = BitConverter.ToInt32(service.GetCellFile(65534 + LandBlockId), 4);
+                    cellCount = BitConverter.ToInt32(service.GetCellFile((int)(65534 + LandBlockId)), 4);
                 }
                 catch {
                     return;
                 }
 
                 for (uint index = 0; (long)index < (long)cellCount; ++index) {
-                    int num = ((int)index + LandBlockId + 256);
+                    int num = ((int)(index + LandBlockId + 256));
                     var cell = new DungeonCell(num);
                     if (cell.CellId != 0 && !this.filledCoords.Contains(cell.GetCoords())) {
                         this.filledCoords.Add(cell.GetCoords());
