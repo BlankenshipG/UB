@@ -12,6 +12,7 @@ using System.Net;
 using Decal.Adapter;
 using Microsoft.Win32;
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 
 namespace UtilityBelt
 {
@@ -35,21 +36,26 @@ namespace UtilityBelt
             }
         }
 
-        public static string GetVersion() {
+        private static Regex releaseBranchVersion = new Regex(@"^\d+\.\d+.\d+\.release\.");
+        public static string GetVersion(bool includeGitExtras=false) {
             System.Reflection.Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
 
             if (assembly != null) {
-#if DEBUG
-                return FileVersionInfo.GetVersionInfo(assembly.Location).ProductVersion;
-#else
-                return FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion;
-#endif
+                var productVersion = FileVersionInfo.GetVersionInfo(assembly.Location).ProductVersion;
+
+                // show the short version for release branch builds
+                if (releaseBranchVersion.IsMatch(productVersion)) {
+                    return FileVersionInfo.GetVersionInfo(assembly.Location).FileVersion;
+                }
+                else {
+                    return productVersion;
+                }
             }
 
             return "0.0.0";
-            }
+        }
 
-            public static string GetAssemblyDirectory() {
+        public static string GetAssemblyDirectory() {
             return Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         }
 
