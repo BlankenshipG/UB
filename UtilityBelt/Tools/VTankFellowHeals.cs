@@ -61,6 +61,8 @@ namespace UtilityBelt.Tools {
                 int recordCount = 0;
                 var updates = new List<UBPlayerUpdate>();
                 var i = 0;
+                int offset = sizeof(int);
+
                 using (var mutex = new Mutex(false, "UtilityBelt.VTankFellowHeals.SharedMemory")) {
                     try {
                         if (!mutex.WaitOne(TimeSpan.FromMilliseconds(20), true)) {
@@ -72,44 +74,44 @@ namespace UtilityBelt.Tools {
                     }
 
                     try {
-                        sharedBuffer.Read<int>(out recordCount);
+                        sharedBuffer.Read<int>(out recordCount, 0);
+                        while (i < recordCount && offset <= sharedBuffer.BufferSize) {
+                            UBPlayerUpdate update = new UBPlayerUpdate();
+                            offset = update.Deserialize(sharedBuffer, offset);
+
+                            if (update.PlayerID != Globals.Core.CharacterFilter.Id && DateTime.UtcNow - update.lastUpdate <= TimeSpan.FromMilliseconds(UPDATE_TIMEOUT)) {
+                                updates.Add(update);
+                                UpdateVTankVitalInfo(update);
+                            }
+                            else if (update.PlayerID != Globals.Core.CharacterFilter.Id) {
+                                if (HasVTank()) {
+                                    //Util.WriteToChat("Marking player as invalid: " + update.PlayerID.ToString() + " on server " + update.Server);
+                                    vTank.HelperPlayerSetInvalid(update.PlayerID);
+                                }
+                            }
+
+                            i++;
+                        }
                     }
                     catch {
                         sharedBuffer.Write<int>(ref recordCount, 0);
-                    }
-
-                    int offset = sizeof(int);
-                    while (i < recordCount && offset <= sharedBuffer.BufferSize) {
-                        UBPlayerUpdate update = new UBPlayerUpdate();
-                        offset = update.Deserialize(sharedBuffer, offset);
-
-                        if (update.PlayerID != Globals.Core.CharacterFilter.Id && DateTime.UtcNow - update.lastUpdate <= TimeSpan.FromMilliseconds(UPDATE_TIMEOUT)) {
-                            updates.Add(update);
-                            UpdateVTankVitalInfo(update);
-                        }
-                        else if (update.PlayerID != Globals.Core.CharacterFilter.Id) {
-                            if (HasVTank()) { 
-                                //Util.WriteToChat("Marking player as invalid: " + update.PlayerID.ToString() + " on server " + update.Server);
-                                vTank.HelperPlayerSetInvalid(update.PlayerID);
-                            }
-                        }
-
-                        i++;
+                        return;
                     }
 
                     var newRecordCount = updates.Count + 1;
-                    try {
-                        sharedBuffer.Write(ref newRecordCount, 0);
-                    }
-                    catch {
-                        return;
-                    }
-                    offset = playerUpdate.Serialize(sharedBuffer, sizeof(int));
 
                     //Util.WriteToChat($"Wrote newRecordCount:{newRecordCount} w/ id:{playerUpdate.PlayerID} stam:{playerUpdate.curStam}/{playerUpdate.maxStam}");
 
-                    for (var x = 0; x < updates.Count; x++) {
-                        offset = updates[x].Serialize(sharedBuffer, offset);
+                    try {
+                        sharedBuffer.Write(ref newRecordCount, 0);
+                        offset = playerUpdate.Serialize(sharedBuffer, sizeof(int));
+                        for (var x = 0; x < updates.Count; x++) {
+                            offset = updates[x].Serialize(sharedBuffer, offset);
+                        }
+                    }
+                    catch {
+                        newRecordCount = 0;
+                        sharedBuffer.Write(ref newRecordCount, 0);
                     }
 
                     lastUpdate = DateTime.UtcNow;
