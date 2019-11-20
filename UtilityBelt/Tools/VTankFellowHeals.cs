@@ -94,7 +94,10 @@ namespace UtilityBelt.Tools {
                         }
                     }
                     catch {
-                        sharedBuffer.Write<int>(ref recordCount, 0);
+                        try {
+                            sharedBuffer.Write<int>(ref recordCount, 0);
+                        }
+                        catch { }
                         return;
                     }
 
@@ -111,7 +114,10 @@ namespace UtilityBelt.Tools {
                     }
                     catch {
                         newRecordCount = 0;
-                        sharedBuffer.Write(ref newRecordCount, 0);
+                        try {
+                            sharedBuffer.Write<int>(ref recordCount, 0);
+                        }
+                        catch { }
                     }
 
                     lastUpdate = DateTime.UtcNow;
