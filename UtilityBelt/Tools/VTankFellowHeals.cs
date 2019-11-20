@@ -88,7 +88,7 @@ namespace UtilityBelt.Tools {
                             UpdateVTankVitalInfo(update);
                         }
                         else if (update.PlayerID != Globals.Core.CharacterFilter.Id) {
-                            if (HasVTank()) {
+                            if (HasVTank()) { 
                                 //Util.WriteToChat("Marking player as invalid: " + update.PlayerID.ToString() + " on server " + update.Server);
                                 vTank.HelperPlayerSetInvalid(update.PlayerID);
                             }
@@ -98,8 +98,12 @@ namespace UtilityBelt.Tools {
                     }
 
                     var newRecordCount = updates.Count + 1;
-
-                    sharedBuffer.Write(ref newRecordCount, 0);
+                    try {
+                        sharedBuffer.Write(ref newRecordCount, 0);
+                    }
+                    catch {
+                        return;
+                    }
                     offset = playerUpdate.Serialize(sharedBuffer, sizeof(int));
 
                     //Util.WriteToChat($"Wrote newRecordCount:{newRecordCount} w/ id:{playerUpdate.PlayerID} stam:{playerUpdate.curStam}/{playerUpdate.maxStam}");
