@@ -21,7 +21,7 @@ namespace UtilityBelt.Tools {
 
         public const string BUFFER_NAME = "UtilityBeltyVTankFellowHealsBuffer";
         public const int UPDATE_TIMEOUT = 6000; // ms
-        public const int UPDATE_INTERVAL = 300; // ms
+        public const int UPDATE_INTERVAL = 500; // ms
         public int BUFFER_SIZE = 1024 * 1024;
 
         public VTankFellowHeals() {
@@ -62,11 +62,21 @@ namespace UtilityBelt.Tools {
                 var updates = new List<UBPlayerUpdate>();
                 var i = 0;
                 using (var mutex = new Mutex(false, "UtilityBelt.VTankFellowHeals.SharedMemory")) {
-                    if (!mutex.WaitOne(TimeSpan.FromMilliseconds(50), false)) {
+                    try {
+                        if (!mutex.WaitOne(TimeSpan.FromMilliseconds(20), true)) {
+                            return;
+                        }
+                    }
+                    catch (AbandonedMutexException) {
                         return;
                     }
 
-                    sharedBuffer.Read<int>(out recordCount);
+                    try {
+                        sharedBuffer.Read<int>(out recordCount);
+                    }
+                    catch {
+                        sharedBuffer.Write<int>(ref recordCount, 0);
+                    }
 
                     int offset = sizeof(int);
                     while (i < recordCount && offset <= sharedBuffer.BufferSize) {
