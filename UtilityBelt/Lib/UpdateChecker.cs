@@ -56,10 +56,7 @@ namespace UtilityBelt.Lib {
                 if (!string.IsNullOrEmpty(json)) {
                     try {
                         var tags = JsonConvert.DeserializeObject<GitLabTagData[]>(json);
-
-                        Assembly assembly = System.Reflection.Assembly.GetExecutingAssembly();
-                        FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(assembly.Location);
-                        Version version = new Version(fvi.FileVersion);
+                        Version version = new Version(Util.GetVersion(false));
                         bool foundUpdate = false;
 
                         foreach (var tag in tags) {
