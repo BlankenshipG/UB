@@ -83,6 +83,7 @@ namespace UtilityBelt {
             Globals.Core.RenderFrame += Core_RenderFrame;
 
             if (Globals.Settings.Plugin.CheckForUpdates) {
+                Util.WriteToChat("Init calling check for update");
                 UpdateChecker.CheckForUpdate();
             }
         }
