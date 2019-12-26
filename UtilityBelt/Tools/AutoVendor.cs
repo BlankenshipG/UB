@@ -81,7 +81,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         private float vendorBuyRate = 1;
         private UBHelper.Weenie.ITEM_TYPE vendorCategories;
         private bool waitingForAutoStackCram = false;
-        private bool shouldAutoStackCram = false;
+        private bool shouldAutoStack = false;
+        private bool shouldAutoCram = false;
         private bool showMerchantInfoCooldown = false;
         private List<int> itemsToId = new List<int>();
 
@@ -308,9 +309,11 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             }
         }
         private void CheckDone() {
+            Util.WriteToChat($"CheckDone {((double)((DateTime.UtcNow.ToFileTimeUtc() - 116444736000000000) / 10) / 1000000):n6} expectedPyreals:{expectedPyreals} pendingSell({pendingSell.Count}):{string.Join(",",pendingSell.Select(x=>x.ToString("X8")).ToArray())} pendingBuy({pendingBuy.Count}):{string.Join(",", pendingBuy.Select(x=>x.Key.ToString("X8")+"*"+x.Value).ToArray())}");
             if (Math.Abs(expectedPyreals) < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0) {
                 lastEvent = DateTime.MinValue;
-                shouldAutoStackCram = true;
+                shouldAutoStack = UB.InventoryManager.AutoStack;
+                shouldAutoCram = UB.InventoryManager.AutoCram;
             }
             else
                 lastEvent = DateTime.UtcNow;
@@ -605,13 +608,22 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                         Stop();
                         return;
                     }
-                    if (waitingForAutoStackCram) return;
 
-                    if (shouldAutoStackCram && (UB.InventoryManager.AutoStack && UBHelper.InventoryManager.AutoStack())||(UB.InventoryManager.AutoCram && UBHelper.InventoryManager.AutoCram())) {
-                        UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent;
-                        waitingForAutoStackCram = true;
-                        shouldAutoStackCram = false;
-                        return;
+                    if (shouldAutoStack) {
+                        shouldAutoStack = false;
+                        if (UB.InventoryManager.AutoStack && UBHelper.InventoryManager.AutoStack()) {
+                            UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent;
+                            waitingForAutoStackCram = true;
+                            return;
+                        }
+                    }
+                    if (shouldAutoCram) {
+                        shouldAutoCram = false;
+                        if (UB.InventoryManager.AutoCram && UBHelper.InventoryManager.AutoCram()) {
+                            UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent;
+                            waitingForAutoStackCram = true;
+                            return;
+                        }
                     }
 
                     if (DateTime.UtcNow - lastEvent >= TimeSpan.FromMilliseconds(15000)) {
