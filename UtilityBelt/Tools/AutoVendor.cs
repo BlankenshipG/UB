@@ -768,12 +768,14 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     // cant sell the whole stack? split it into what we can sell
                     if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize + 0.1))) {
                         if (sellItemCount < 1) {
-                            // the whole stack won't fit, and there is nothing else in the sell list.
-                            if (item.Values(LongValueKey.StackCount, 1) > 1) { // good news- this is a stack. try lobbing one off, and running again!
+                            while (stackSize > 0 && !PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize + 0.1))) {
+                                stackSize--;
+                            }
+                            if (stackSize >= 1) {
                                 UB.Core.Actions.SelectItem(item.Id);
-                                UB.Core.Actions.SelectedStackCount = 1;
+                                UB.Core.Actions.SelectedStackCount = stackSize;
                                 UB.Core.Actions.MoveItem(item.Id, UB.Core.CharacterFilter.Id, 0, false);
-                                Logger.Debug($"AutoVendor Splitting {Util.GetObjectName(item.Id)}. old: {item.Values(LongValueKey.StackCount)} new: 1");
+                                Logger.Debug($"AutoVendor Splitting {Util.GetObjectName(item.Id)}. old: {item.Values(LongValueKey.StackCount)} new: {stackSize}");
                                 return;
                             }
                             Util.ThinkOrWrite($"AutoVendor Fatal - No inventory room to sell {Util.GetObjectName(item.Id)}", UB.AutoVendor.Think);
