@@ -779,9 +779,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     // cant sell the whole stack? split it into what we can sell
                     if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize))) {
                         if (sellItemCount < 1) {
-                            while (stackSize > 0 && !PyrealsWillFitInMainPack(totalSellValue + (int)(value * (stackSize+1)))) {
-                                stackSize--;
-                            }
+                            stackSize = (int)((Util.GetFreeMainPackSpace() - 2) * PYREAL_STACK_SIZE / value);
                             if (stackSize > 0) {
                                 DoSplit(item, stackSize);
                                 return;
