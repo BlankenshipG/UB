@@ -479,12 +479,6 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         }
 
         public void Start(int merchantId = 0, string useProfilePath = "") {
-            if (Util.GetFreeMainPackSpace() < 1) {
-                Util.ThinkOrWrite("AutoVendor Fatal - insufficient pack space", Think);
-                Stop();
-                return;
-            }
-
             var hasLootCore = false;
             if (lootProfile == null) {
                 try {
@@ -557,6 +551,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             UB.Core.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
             UB.Core.RenderFrame += Core_RenderFrame;
             new Assessor.Job(UB.Assessor, ref itemsToId, (_) => { bailTimer = DateTime.UtcNow; }, () => { isRunning = true; });
+            shouldAutoCram = UB.InventoryManager.AutoCram;
+            shouldAutoStack = UB.InventoryManager.AutoStack;
         }
 
         public void Stop(bool silent = false) {
