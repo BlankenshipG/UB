@@ -419,13 +419,10 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     // VTankControl.Nav_UnBlock(); Let it bleed over into AutoVendor; odds are there's a reason this vendor was opened, and letting vtank run off prolly isn't it.
                 }
 
-                if (isRunning) return;
-
                 VendorCache.AddVendor(e.Vendor);
 
-                if (UB.Core.WorldFilter[e.MerchantId] == null) {
+                if (isRunning || UB.Core.WorldFilter[e.MerchantId] == null)
                     return;
-                }
 
                 if (vendorId != e.Vendor.MerchantId) {
                     vendorId = UB.Core.WorldFilter[e.MerchantId].Id;
@@ -688,7 +685,6 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 var totalBuySlots = 0;
                 var freeSlots = Util.GetFreeMainPackSpace();
                 var pyrealCount = Util.PyrealCount();
-                Util.WriteToChat($"pyrealCount:{pyrealCount} {buyItems.Count}");
                 StringBuilder buyAdded = new StringBuilder("Autovendor Buy List: ");
                 foreach (var buyItem in buyItems.OrderBy(o => o.Item.Value).ToList()) {
                     var vendorPrice = GetVendorSellPrice(buyItem.Item);
@@ -697,9 +693,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                         Stop();
                         return;
                     }
-                    Util.WriteToChat($"buyItem {buyItem.Item.Name}*{buyItem.Amount} = {vendorPrice}");
                     if ((totalBuyPyreals + vendorPrice) <= pyrealCount && (freeSlots - totalBuySlots) > (buyItem.Item.ObjectClass == ObjectClass.TradeNote ? 0 : 1)) {
-                        Util.WriteToChat($"Made it");
                         int buyCount = (int)((pyrealCount - totalBuyPyreals) / vendorPrice);
                         if (buyCount > buyItem.Amount)
                             buyCount = buyItem.Amount;
@@ -836,9 +830,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
         private void ActionQueue_InventoryEvent_DoSplit(object sender, EventArgs e) {
             try {
-                LogDebug("ActionQueue_InventoryEvent_DoSplit");
                 if (sender.Equals(splitQueue)) {
-                    LogDebug("Waiting for split is now false");
                     waitingForSplit = false;
                     splitQueue = null;
                     UBHelper.ActionQueue.InventoryEvent -= ActionQueue_InventoryEvent_DoSplit;
@@ -877,8 +869,6 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
             foreach (VendorItem item in vendor.Items.Values) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(item.Id);
-                //if (item.ObjectClass == ObjectClass.TradeNote)
-                //    Util.WriteToChat($"{item.Name} {itemInfo==null}");
                 if (itemInfo == null) continue;
                 uTank2.LootPlugins.LootAction result = lootProfile.GetLootDecision(itemInfo);
                 if (!result.IsKeep) continue;
