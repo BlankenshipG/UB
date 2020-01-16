@@ -28,6 +28,7 @@ namespace UtilityBelt.Views {
         #endregion
 
         public VirindiViewService.HudView view;
+        private ACImage acImage;
 
         private ViewProperties properties;
         private ControlGroup controls;
@@ -76,8 +77,8 @@ namespace UtilityBelt.Views {
         }
 
         protected ACImage GetIcon(string resourcePath) {
-            ACImage acImage = null;
-
+            if (acImage != null)
+                return acImage;
             try {
                 using (Stream manifestResourceStream = typeof(MainView).Assembly.GetManifestResourceStream(resourcePath)) {
                    using (Bitmap bitmap = new Bitmap(manifestResourceStream))
@@ -99,6 +100,8 @@ namespace UtilityBelt.Views {
                         view.Dispose();
                     }
                     view = null;
+                    if (acImage != null)
+                        acImage.Dispose();
                 }
                 disposedValue = true;
             }
