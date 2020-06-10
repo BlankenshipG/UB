@@ -216,7 +216,7 @@ When enabled, this will draw damage received above your character.
         private void CreateTag(int d) {
             //int pos = 0;
             int pos = GetNextPosition();
-            Logger.WriteToChat(pos.ToString());
+            //Logger.WriteToChat(pos.ToString());
             //Logger.WriteToChat("position: " + pos.ToString());
             //pos = damageTags.Count + 1;
             damageTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, d.ToString(), "Arial", 3);
