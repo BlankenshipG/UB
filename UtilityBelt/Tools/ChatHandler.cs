@@ -76,7 +76,7 @@ namespace UtilityBelt.Tools {
         #region expressions
         #region countcorpseskilledbyme[]
         [ExpressionMethod("countcorpseskilledbyme")]
-        [ExpressionReturn(typeof(WorldObject), "Returns a worldobject representing the current player")]
+        [ExpressionReturn(typeof(int), "Returns a worldobject representing the current player")]
         [Summary("Gets a worldobject representing the current player")]
         [Example("countcorpseskilledbyme[]", "Returns a worldobject representing the current player")]
         public object Wobjectgetplayer() {
