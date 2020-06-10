@@ -24,6 +24,7 @@ namespace UtilityBelt.Lib.Chat {
         DamageOnTarget,
         DamageSpellOnYou,
         DamageSpells,
+        Death,
         DebuffOnTarget,
         DebuffOnYou,
         DirtyFighting,

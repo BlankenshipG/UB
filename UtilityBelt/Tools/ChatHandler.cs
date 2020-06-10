@@ -103,8 +103,10 @@ namespace UtilityBelt.Tools {
                         switch (e.Message.Value<int>("event")) {
                             case 0x01AD: // Combat_HandleAttackerNotificationEvent
                                 deathMessage = e.Message.Value<string>("text").Trim();
+                                //Logger.WriteToChat(deathMessage);
                                 if (!deathMessages.Contains(deathMessage)) {
                                     deathMessages.Add(deathMessage);
+                                    //Logger.WriteToChat("added death message");
                                 }
                                 break;
                         }
@@ -126,9 +128,11 @@ namespace UtilityBelt.Tools {
 
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
+                //Logger.WriteToChat(e.Text.ToString());
+                chatType = ChatType.Unknown;
                 if (GetChatType(e.Text) == ChatType.TestTag) {
                     var match = TestTagRegex.Match(e.Text.Trim());
-                    Logger.WriteToChat("test tag");
+                    Logger.Debug("test tag");
                     string damage = match.Groups["damage"].Value;
                     int.TryParse(damage, out int d);
                     DamageMessage?.Invoke(this, new MyDamageEventArgs(ref e, chatType, d));
@@ -204,17 +208,21 @@ namespace UtilityBelt.Tools {
                     chatType = ChatType.DamageSpells;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
-                if  (deathMessages.Count != 0 && deathMessages.Contains(e.Text.Trim())) {
-                    //chatType = ChatType.death;
-                    //Logger.WriteToChat("chat death message: " + deathMessage);
+                if (GetChatType(e.Text) == ChatType.Death) {
+                    chatType = ChatType.Death;
+                    //Logger.WriteToChat("Chat Handler: death");
                 }
                 //if (string.IsNullOrEmpty(selfBuffMessage)) return;
-                if (!string.IsNullOrEmpty(filterme) && e.Text.Trim().Contains(filterme)) {
-                    chatType = ChatType.DamageMeleeOnYou;
-                    filterme = "";
-                    //Logger.WriteToChat("chat buff message: " + selfBuffMessage);
+                //if (!string.IsNullOrEmpty(filterme) && e.Text.Trim().Contains(filterme)) {
+                //    chatType = ChatType.DamageMeleeOnYou;
+                //    filterme = "";
+                //    //Logger.WriteToChat("chat buff message: " + selfBuffMessage);
+                //}
+                if (GetChatType(e.Text) != ChatType.Unknown) {
+                    //chatType = ChatType.DamageSpells;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                    DefaultMessage?.Invoke(this, new MyBaseEventArgs(ref e, chatType));
                 }
-                DefaultMessage?.Invoke(this, new MyBaseEventArgs(ref e, chatType));
 
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -304,6 +312,10 @@ namespace UtilityBelt.Tools {
             if (AetheriaSurgeRegex.IsMatch(message)) {
                 var match = AetheriaSurgeRegex.Match(message.Trim());
                 return ChatType.AetheriaSurge;
+            }
+            if (deathMessages.Count != 0 && deathMessages.Contains(message.Trim())) {
+                //Logger.WriteToChat("chat death message: " + message.Trim());
+                return ChatType.Death;
             }
 
             //Logger.WriteToChat("unknown");

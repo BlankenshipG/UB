@@ -209,6 +209,10 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("ate DamageSpells");
                 e.DecalEvent.Eat = true;
             }
+            if (DeathMessages && e.ChatMessageType == ChatType.Death) {
+                Logger.Debug("ate Death");
+                e.DecalEvent.Eat = true;
+            }
             if (DebuffOnTarget && e.ChatMessageType == ChatType.DebuffOnTarget) {
                 Logger.Debug("ate DebuffOnTarget");
                 e.DecalEvent.Eat = true;

@@ -49,6 +49,22 @@ When enabled, this will draw damage received above your character.
             get { return (float)GetSetting("DamageTagMaxDuration"); }
             set { UpdateSetting("DamageTagMaxDuration", value); }
         }
+        [Summary("DamageTagMinTextSize")]
+        [DefaultValue(.3f)]
+        public float DamageTagMinTextSize {
+            get { return (float)GetSetting("DamageTagMinTextSize"); }
+            set { UpdateSetting("DamageTagMinTextSize", value); }
+        }
+        [Summary("DamageTagMaxTextSize")]
+        [DefaultValue(.6f)]
+        public float DamageTagMaxTextSize {
+            get { return (float)GetSetting("DamageTagMaxTextSize"); }
+            set {
+                if (DamageTagMinTextSize > value)
+                    DamageTagMinTextSize = value;
+                UpdateSetting("DamageTagMaxTextSize", value);
+            }
+        }
 
         #endregion
 
@@ -92,14 +108,29 @@ When enabled, this will draw damage received above your character.
             }
         }
 
+        private float GetXOffset(int position) {
+            if (position == 1) {
+                return 0f;
+            }
+            else if (position == 2) {
+                return .3f;
+            }
+            else if (position == 3) {
+                return -.3f;
+            }
+            else {
+                return 0f;
+            }
+        }
 
-        private void MoveUp(D3DObj tag, float ZOffSet, int d) {
+
+        private void MoveUp(D3DObj tag, float XOffset, float ZOffSet, int d) {
             tag.Color = -65536;
             tag.Color2 = 0x000000;
             //get scale size based on damage received
             tag.Scale(GetTagSize(d));
             //Logger.WriteToChat(lugianOffset.ToString());
-            tag.Anchor(me.Id, lugianOffset + 1.12f, 0f, .0f, ZOffSet);
+            tag.Anchor(me.Id, lugianOffset + 1.12f, XOffset, .0f, ZOffSet);
             //damageTag.OrientToCamera(true);
             tag.OrientToCamera(true);
             //damageTag.OrientToCoords((float)me.RawCoordinates().X, (float)me.RawCoordinates().Y, (float)me.RawCoordinates().Z, false);
@@ -148,11 +179,11 @@ When enabled, this will draw damage received above your character.
             double PofHealth = ((float)d / maxHealth);
             //Logger.WriteToChat("maxHealth: " + maxHealth.ToString());
             //Logger.WriteToChat("PofHealth: " + PofHealth.ToString());
-            float minSize = 0.20f;
-            float maxSize = 0.50f;
-            float calcSize = (float)(maxSize * PofHealth);
+            
+            //float maxSize = 0.50f;
+            float calcSize = (float)(DamageTagMaxTextSize * PofHealth);
             //Logger.WriteToChat("calcSize: " + calcSize);
-            float finalSize = Math.Max(minSize, calcSize);
+            float finalSize = Math.Max(DamageTagMinTextSize, calcSize);
             //Logger.WriteToChat("final size: " + finalSize);
             return finalSize;
         }
@@ -185,6 +216,7 @@ When enabled, this will draw damage received above your character.
         private void CreateTag(int d) {
             //int pos = 0;
             int pos = GetNextPosition();
+            Logger.WriteToChat(pos.ToString());
             //Logger.WriteToChat("position: " + pos.ToString());
             //pos = damageTags.Count + 1;
             damageTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, d.ToString(), "Arial", 3);
@@ -222,8 +254,9 @@ When enabled, this will draw damage received above your character.
                 if (progress > 0 && progress <= 1) {
                     double ZOffset = easeOutBounce(progress);
                     double Zstart = GetZOffset(d.position);
+                    float XOffset = GetXOffset(d.position);
                     //Logger.WriteToChat("YOffset: " + YOffset.ToString());
-                    MoveUp(d.tag, (float)(ZOffset * .2), d.damage);
+                    MoveUp(d.tag, XOffset, (float)(ZOffset * .2), d.damage);
                 }
 
 
