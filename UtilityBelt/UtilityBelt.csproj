@@ -90,6 +90,9 @@
       <HintPath>C:\Games\VirindiPlugins\VirindiHotkeySystem\VirindiHotkeySystem.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="VirindiHUDs">
+      <HintPath>C:\Games\VirindiPlugins\VirindiHUDs\VirindiHUDs.dll</HintPath>
+    </Reference>
     <Reference Include="VirindiViewService">
       <HintPath>C:\Games\VirindiPlugins\VirindiViewService\VirindiViewService.dll</HintPath>
       <Private>False</Private>
@@ -102,6 +105,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Lib\Attributes.cs" />
+    <Compile Include="Lib\Chat\ChatType.cs" />
+    <Compile Include="Lib\Chat\DamageTag.cs" />
     <Compile Include="Lib\Constants\WeenieType.cs" />
     <Compile Include="Lib\Dungeon\Dungeon.cs" />
     <Compile Include="Lib\Dungeon\DungeonCell.cs" />
@@ -133,6 +138,9 @@
     <Compile Include="Lib\Database.cs" />
     <Compile Include="Lib\VCS_Connector.cs" />
     <Compile Include="Lib\VHS_Connector.cs" />
+    <Compile Include="Tools\ChatFilter.cs" />
+    <Compile Include="Tools\ChatHandler.cs" />
+    <Compile Include="Tools\Tags.cs" />
     <Compile Include="Tools\DungeonMaps.cs" />
     <Compile Include="Tools\FellowshipManager.cs" />
     <Compile Include="Tools\LSD.cs" />
@@ -920,6 +928,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Views\ItemGiver.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

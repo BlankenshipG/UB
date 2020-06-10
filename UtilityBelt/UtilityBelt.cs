@@ -134,6 +134,8 @@ namespace UtilityBelt {
         public AutoTinker AutoTinker { get; private set; }
         public AutoTrade AutoTrade { get; private set; }
         public AutoVendor AutoVendor { get; private set; }
+        public ChatFilter ChatFilter { get; private set; }
+        public ChatHandler ChatHandler { get; private set; }
         public ChatLogger ChatLogger { get; private set; }
         public ChatNameClickHandler ChatNameClickHandler { get; private set; }
         public Counter Counter { get; private set; }
@@ -147,6 +149,7 @@ namespace UtilityBelt {
         public Nametags Nametags { get; private set; }
         public Professors Professors { get; private set; }
         public QuestTracker QuestTracker { get; private set; }
+        public Tags Tags { get; private set; }
         public VisualNav VisualNav { get; private set; }
         public VTankControl VTank { get; private set; }
         public VTankFellowHeals VTankFellowHeals { get; private set; }
