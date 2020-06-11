@@ -11,5 +11,6 @@ namespace UtilityBelt.Lib.Chat {
         public DateTime time = DateTime.Now;
         public int position;
         public int damage;
+        public int color;
     }
 }

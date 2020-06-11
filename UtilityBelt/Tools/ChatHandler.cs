@@ -33,6 +33,17 @@ namespace UtilityBelt.Tools {
         }
     }
 
+
+    public class MyRechargeEventArgs : MyBaseEventArgs {
+        public int Points { get; set; }
+        public string RechargeType { get; set; }
+
+        public MyRechargeEventArgs(ref ChatTextInterceptEventArgs e, ChatType chatMessageType, string rechargeType, int points) : base(ref e, chatMessageType) {
+            Points = points;
+            RechargeType = rechargeType;
+        }
+    }
+
     [Name("ChatHandler")]
     public class ChatHandler : ToolBase {
 
@@ -41,8 +52,10 @@ namespace UtilityBelt.Tools {
         public string filterme = "";
         private int killCount = 0;
         internal D3DObj damageTag;
+        private Match match;
         public event EventHandler<MyDamageEventArgs> DamageMessage;
         public event EventHandler<MyBaseEventArgs> DefaultMessage;
+        public event EventHandler<MyRechargeEventArgs> RechargeMessage;
         private ChatType chatType = new ChatType();
 
         public string attackVerb = "";
@@ -50,12 +63,14 @@ namespace UtilityBelt.Tools {
         string[] damages = new string[] { "hit", "mangle", "slash", "cut", "scratch", "gore", "impale", "stab", "nick", "crush", "smash", "bash", "graze", "incinerate", "burn", "scorch", "singe", "freeze", "frost", "chill", "numb", "dissolve", "corrode", "sear", "blister", "blast", "jolt", "shock", "spark", "eradicate", "wither", "twist", "scar", "deplete", "siphon", "exhaust", "drain" };
         string[] buffspells = new string[] { "Malar" };
         string[] damagespells = new string[] { "Volae", "Jevak", "Zojak", "Tugak" };
-        Regex DamageOnTargetRegex = new Regex(@"^You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
+        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack! |Recklessness! |Critical (H|h)it! )+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$$", RegexOptions.Compiled);
         Regex DamageSpellOnYouRegex = new Regex(@"^(?!You).*(?<attackVerb>.*) you for (?<damage>\d+) points with (?<spell>.*)\.$", RegexOptions.Compiled);
         Regex DamageMeleeOnYouRegex = new Regex(@"^(?!You).* your (?<location>.*) for (?<damage>\d+) points? of ?(?<damageType>.*) damage\!$", RegexOptions.Compiled);
         Regex YouEvadedRegex = new Regex(@"^You evaded (?<mob>[\s\S]+)\!$", RegexOptions.Compiled);
         Regex BurnedCompsRegex = new Regex(@"^The spell consumed the following components\:.*$", RegexOptions.Compiled);
         Regex YouCastRegex = new Regex(@"^You cast.*$", RegexOptions.Compiled);
+        Regex GiveAndTakeRegex = new Regex(@"^You cast (?<spell>.*) on yourself and lose (?<givePoints>\d+) points of (?<give>.*) and also gain (?<takePoints>\d+) points of (?<take>.*)$", RegexOptions.Compiled);
+        //You cast Meditative Trance on yourself and lose 216 points of stamina and also gain 378 points of mana
         Regex YouResistSpellRegex = new Regex(@"^You resist.*$", RegexOptions.Compiled);
         Regex YourSpellResistedRegex = new Regex(@"^.* resists your spell.*$", RegexOptions.Compiled);
         Regex YouFailToAffectRegex = new Regex(@"^You failed to affect.*$", RegexOptions.Compiled);
@@ -63,10 +78,19 @@ namespace UtilityBelt.Tools {
         Regex DirtyFightingRegex = new Regex(@"^Dirty Fighting! .* delivers a .* to (?<targetMob>.*)\!$", RegexOptions.Compiled);
         Regex AetheriaSurgeRegex = new Regex(@"^Aetheria surges on.*$", RegexOptions.Compiled);
         Regex SpellFizzleRegex = new Regex(@"^Your spell fizzled.$", RegexOptions.Compiled);
-        Regex HealKitRegex = new Regex(@"^You heal yourself for (?<points>\d+) Health points.Your (?<kit>.*) has 23 uses left.$", RegexOptions.Compiled);
+        Regex HealKitRegex = new Regex(@"^You heal yourself for (?<points>\d+) Health points. Your (?<kit>.*) has \d+ uses left.$", RegexOptions.Compiled);
         Regex TestTagRegex = new Regex(@"^.*test tag (?<damage>\d+).*$", RegexOptions.Compiled);
         Regex YouSayRegex = new Regex(@"^You say, ""(?<spell>.*)""$", RegexOptions.Compiled);
+        Regex OthersSayRegex = new Regex(@"^(?<name>.*) says, ""(?<spell>.*)""$", RegexOptions.Compiled);
+        Regex SpellExpiredRegex = new Regex(@".* has expired\.$", RegexOptions.Compiled);
+        Regex PeriodicHealingRegex = new Regex(@"You receive (?<points>\d+) points of periodic healing.$", RegexOptions.Compiled);
+        Regex PhiltreRegex = new Regex(@"The .* restores (?<points>\d+) points of your Health.$", RegexOptions.Compiled);
+        Regex FieldRationRegex = new Regex(@"The .* restores (?<points>\d+) points of your Stamina.$", RegexOptions.Compiled);
 
+        //You heal yourself for 0 Health points. Your Plentiful Healing Kit has 79 uses left.
+        //You receive (?<points>\d+) points of periodic healing.
+        //The Health Philtre restores 0 points of your Health.
+        //The Elaborate Field Rations restores 0 points of your Stamina.
 
         public ChatHandler(UtilityBeltPlugin ub, string name) : base(ub, name) {
             UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
@@ -131,16 +155,16 @@ namespace UtilityBelt.Tools {
                 //Logger.WriteToChat(e.Text.ToString());
                 chatType = ChatType.Unknown;
                 if (GetChatType(e.Text) == ChatType.TestTag) {
-                    var match = TestTagRegex.Match(e.Text.Trim());
-                    Logger.Debug("test tag");
+                    match = TestTagRegex.Match(e.Text.Trim());
+                    //Logger.Debug("test tag");
                     string damage = match.Groups["damage"].Value;
                     int.TryParse(damage, out int d);
                     DamageMessage?.Invoke(this, new MyDamageEventArgs(ref e, chatType, d));
                     //Logger.WriteToChat("Chat Handler: damage on target");
                 }
                 if (GetChatType(e.Text) == ChatType.DamageSpellOnYou) {
-                    Logger.Debug("damage spell on you tag");
-                    var match = DamageSpellOnYouRegex.Match(e.Text.Trim());
+                    //Logger.Debug("damage spell on you tag");
+                    match = DamageSpellOnYouRegex.Match(e.Text.Trim());
                     string damage = match.Groups["damage"].Value;
                     int.TryParse(damage, out int d);
                     chatType = ChatType.DamageSpellOnYou;
@@ -149,8 +173,8 @@ namespace UtilityBelt.Tools {
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
                 if (GetChatType(e.Text) == ChatType.DamageMeleeOnYou) {
-                    var match = DamageMeleeOnYouRegex.Match(e.Text.Trim());
-                    Logger.Debug("damage melee on you tag");
+                    match = DamageMeleeOnYouRegex.Match(e.Text.Trim());
+                    //Logger.Debug("damage melee on you tag");
                     string damage = match.Groups["damage"].Value;
                     int.TryParse(damage, out int d);
                     chatType = ChatType.DamageMeleeOnYou;
@@ -158,8 +182,57 @@ namespace UtilityBelt.Tools {
                     //e.Eat = true;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
+                if (GetChatType(e.Text) == ChatType.PeriodicHealing) {
+                    chatType = ChatType.PeriodicHealing;
+                    match = PeriodicHealingRegex.Match(e.Text.Trim());
+                }
+                if (GetChatType(e.Text) == ChatType.Philtre) {
+                    chatType = ChatType.Philtre;
+                    match = PhiltreRegex.Match(e.Text.Trim());
+                }
+                if (GetChatType(e.Text) == ChatType.FieldRation) {
+                    chatType = ChatType.FieldRation;
+                    match = FieldRationRegex.Match(e.Text.Trim());
+                }
                 if (GetChatType(e.Text) == ChatType.DamageOnTarget) {
                     chatType = ChatType.DamageOnTarget;
+                    match = DamageOnTargetRegex.Match(e.Text.Trim());
+                }
+                if (GetChatType(e.Text) == ChatType.HealKit) {
+                    chatType = ChatType.HealKit;
+                    Match match = HealKitRegex.Match(e.Text.Trim());
+                }
+                if (GetChatType(e.Text) == ChatType.HealKit || GetChatType(e.Text) == ChatType.FieldRation ||
+                    GetChatType(e.Text) == ChatType.PeriodicHealing || GetChatType(e.Text) == ChatType.Philtre) {
+                    string rechargeType = "";
+                    string points = match.Groups["points"].Value;
+                    int.TryParse(points, out int p);
+                    if (e.Text.Contains("heal")) {
+                        rechargeType = "health";
+                    }
+                    else if (e.Text.Contains("stam")) {
+                        rechargeType = "stamina";
+                    }
+                    else if (e.Text.Contains("mana")) {
+                        rechargeType = "mana";
+                    }
+                    else {
+                        Logger.WriteToChat("didn't find recharge type");
+                    }
+                    RechargeMessage?.Invoke(this, new MyRechargeEventArgs(ref e, chatType, rechargeType, p));
+                }
+                if (GetChatType(e.Text) == ChatType.GiveAndTake) {
+                    chatType = ChatType.GiveAndTake;
+                    string giveName = match.Groups["give"].Value;
+                    string givePoints = match.Groups["givePoints"].Value;
+                    int.TryParse(givePoints, out int give);
+                    string takeName = match.Groups["take"].Value;
+                    string takePoints = match.Groups["takePoints"].Value;
+                    int.TryParse(takePoints, out int take);
+
+                    RechargeMessage?.Invoke(this, new MyRechargeEventArgs(ref e, chatType, giveName, -give));
+                    RechargeMessage?.Invoke(this, new MyRechargeEventArgs(ref e, chatType, takeName, take));
+                    //Logger.WriteToChat("Chat Handler: what?");
                 }
                 if (GetChatType(e.Text) == ChatType.YouEvaded) {
                     chatType = ChatType.YouEvaded;
@@ -196,20 +269,32 @@ namespace UtilityBelt.Tools {
                     chatType = ChatType.AetheriaSurge;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
-                if (GetChatType(e.Text) == ChatType.Buffs) {
-                    chatType = ChatType.Buffs;
+                if (GetChatType(e.Text) == ChatType.SelfBuffs) {
+                    chatType = ChatType.SelfBuffs;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
+                if (GetChatType(e.Text) == ChatType.OtherBuffs) {
+                    chatType = ChatType.OtherBuffs;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
+                if (GetChatType(e.Text) == ChatType.YouCastDamageSpell) {
+                    chatType = ChatType.YouCastDamageSpell;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
+                if (GetChatType(e.Text) == ChatType.OtherCastsDamageSpell) {
+                    chatType = ChatType.OtherCastsDamageSpell;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
                 if (GetChatType(e.Text) == ChatType.SpellFizzle) {
                     chatType = ChatType.SpellFizzle;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
-                if (GetChatType(e.Text) == ChatType.DamageSpells) {
-                    chatType = ChatType.DamageSpells;
-                    //Logger.WriteToChat("Chat Handler: what?");
-                }
                 if (GetChatType(e.Text) == ChatType.Death) {
                     chatType = ChatType.Death;
+                    //Logger.WriteToChat("Chat Handler: death");
+                }
+                if (GetChatType(e.Text) == ChatType.SpellExpired) {
+                    chatType = ChatType.SpellExpired;
                     //Logger.WriteToChat("Chat Handler: death");
                 }
                 //if (string.IsNullOrEmpty(selfBuffMessage)) return;
@@ -234,7 +319,7 @@ namespace UtilityBelt.Tools {
                 return ChatType.DamageMeleeOnYou;
             }
             if (DamageOnTargetRegex.IsMatch(message)) {
-                var match = DamageOnTargetRegex.Match(message.Trim());
+                match = DamageOnTargetRegex.Match(message.Trim());
                 attackVerb = match.Groups["attackVerb"].Value;
                 if (damages.Contains(attackVerb)) {
                     return ChatType.DamageOnTarget;
@@ -244,22 +329,44 @@ namespace UtilityBelt.Tools {
             }
             //selfbuff
             if (YouSayRegex.IsMatch(message)) {
-                var match = YouSayRegex.Match(message.Trim());
+                match = YouSayRegex.Match(message.Trim());
                 spell = match.Groups["spell"].Value;
                 foreach (string buffspell in buffspells) {
                     if (spell.Contains(buffspell)) {
-                        return ChatType.Buffs;
+                        return ChatType.SelfBuffs;
                     }
                 }
             }
             //warspells
             if (YouSayRegex.IsMatch(message)) {
                 //Logger.WriteToChat("cast a spell");
-                var match = YouSayRegex.Match(message.Trim());
+                match = YouSayRegex.Match(message.Trim());
                 spell = match.Groups["spell"].Value;
                 foreach (string damagespell in damagespells) {
                     if (spell.Contains(damagespell)) {
-                        return ChatType.DamageSpells;
+                        //Logger.WriteToChat("you cast damage spell");
+                        return ChatType.YouCastDamageSpell;
+                    }
+                }
+            }
+            //otherbuff
+            if (OthersSayRegex.IsMatch(message)) {
+                match = OthersSayRegex.Match(message.Trim());
+                spell = match.Groups["spell"].Value;
+                foreach (string buffspell in buffspells) {
+                    if (spell.Contains(buffspell)) {
+                        return ChatType.OtherBuffs;
+                    }
+                }
+            }
+            //otherdamage
+            if (OthersSayRegex.IsMatch(message)) {
+                //Logger.WriteToChat("cast a spell");
+                match = OthersSayRegex.Match(message.Trim());
+                spell = match.Groups["spell"].Value;
+                foreach (string damagespell in damagespells) {
+                    if (spell.Contains(damagespell)) {
+                        return ChatType.OtherCastsDamageSpell;
                     }
                 }
             }
@@ -267,51 +374,71 @@ namespace UtilityBelt.Tools {
                 return ChatType.DamageSpellOnYou;
             }
             if (HealKitRegex.IsMatch(message)) {
-                var match = HealKitRegex.Match(message.Trim());
+                match = HealKitRegex.Match(message.Trim());
                 return ChatType.HealKit;
             }
             if (TestTagRegex.IsMatch(message)) {
                 return ChatType.TestTag;
             }
             if (YouEvadedRegex.IsMatch(message)) {
-                var match = YouEvadedRegex.Match(message.Trim());
+                match = YouEvadedRegex.Match(message.Trim());
                 return ChatType.YouEvaded;
             }
             if (BurnedCompsRegex.IsMatch(message)) {
-                var match = BurnedCompsRegex.Match(message.Trim());
+                match = BurnedCompsRegex.Match(message.Trim());
                 return ChatType.BurnedComps;
             }
             if (YouResistSpellRegex.IsMatch(message)) {
-                var match = YouResistSpellRegex.Match(message.Trim());
+                match = YouResistSpellRegex.Match(message.Trim());
                 return ChatType.YouResistSpell;
             }
+            if (GiveAndTakeRegex.IsMatch(message)) {
+                match = GiveAndTakeRegex.Match(message.Trim());
+                return ChatType.GiveAndTake;
+            }
             if (YouCastRegex.IsMatch(message)) {
-                var match = YouCastRegex.Match(message.Trim());
+                match = YouCastRegex.Match(message.Trim());
                 return ChatType.YouCast;
             }
             if (YourSpellResistedRegex.IsMatch(message)) {
-                var match = YourSpellResistedRegex.Match(message.Trim());
+                match = YourSpellResistedRegex.Match(message.Trim());
                 return ChatType.YourSpellResisted;
             }
             if (YouFailToAffectRegex.IsMatch(message)) {
-                var match = YouFailToAffectRegex.Match(message.Trim());
+                match = YouFailToAffectRegex.Match(message.Trim());
                 return ChatType.YouFailToAffect;
             }
             if (FailsToAffectYouRegex.IsMatch(message)) {
-                var match = FailsToAffectYouRegex.Match(message.Trim());
+                match = FailsToAffectYouRegex.Match(message.Trim());
                 return ChatType.FailsToAffectYou;
             }
             if (SpellFizzleRegex.IsMatch(message)) {
-                var match = SpellFizzleRegex.Match(message.Trim());
+                match = SpellFizzleRegex.Match(message.Trim());
                 return ChatType.SpellFizzle;
             }
             if (DirtyFightingRegex.IsMatch(message)) {
-                var match = DirtyFightingRegex.Match(message.Trim());
+                match = DirtyFightingRegex.Match(message.Trim());
                 return ChatType.DirtyFighting;
             }
             if (AetheriaSurgeRegex.IsMatch(message)) {
-                var match = AetheriaSurgeRegex.Match(message.Trim());
+                match = AetheriaSurgeRegex.Match(message.Trim());
                 return ChatType.AetheriaSurge;
+            }
+            if (SpellExpiredRegex.IsMatch(message)) {
+                match = SpellExpiredRegex.Match(message.Trim());
+                return ChatType.SpellExpired;
+            }
+            if (PeriodicHealingRegex.IsMatch(message)) {
+                match = PeriodicHealingRegex.Match(message.Trim());
+                return ChatType.PeriodicHealing;
+            }
+            if (PhiltreRegex.IsMatch(message)) {
+                match = PhiltreRegex.Match(message.Trim());
+                return ChatType.Philtre;
+            }
+            if (FieldRationRegex.IsMatch(message)) {
+                match = FieldRationRegex.Match(message.Trim());
+                return ChatType.FieldRation;
             }
             if (deathMessages.Count != 0 && deathMessages.Contains(message.Trim())) {
                 //Logger.WriteToChat("chat death message: " + message.Trim());
@@ -322,6 +449,9 @@ namespace UtilityBelt.Tools {
             return ChatType.Unknown;
         }
 
+        //PeriodicHealingRegex
+        //PhiltreRegex
+        //FieldRationRegex
 
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {

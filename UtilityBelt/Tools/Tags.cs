@@ -32,6 +32,7 @@ When enabled, this will draw damage received above your character.
         public override void Init() {
             base.Init();
             UB.ChatHandler.DamageMessage += Current_DamageMessage;
+            UB.ChatHandler.RechargeMessage += Current_RechargeMessage;
         }
 
 
@@ -80,15 +81,31 @@ When enabled, this will draw damage received above your character.
 
         private void Current_DamageMessage(object sender, MyDamageEventArgs e) {
             
-            SendTag(e.Damage);
+            SendTag(-e.Damage, -65536);
             //Logger.WriteToChat("chatfilter" + e.Damage.ToString());
         }
 
-        public void SendTag(int d) {
+        private void Current_RechargeMessage(object sender, MyRechargeEventArgs e) {
+            //Logger.WriteToChat("found a recharge message");
+            //Logger.WriteToChat(e.ChatMessageType.ToString());
+            //Logger.WriteToChat(e.Points.ToString());
+            //Logger.WriteToChat(e.RechargeType.ToString());
+            int color = 0;
+            if (e.RechargeType.ToLower() == "health") {
+                color = -65536;
+            }
+            else if (e.RechargeType.ToLower() == "stamina") {
+                color = -256;
+            }
+            else if (e.RechargeType.ToLower() == "mana") {
+                color = -16776961;
+            }
+            SendTag(e.Points, color);
+        }
+
+        public void SendTag(int d, int color) {
             lugianOffset = GetOffset();
-            CreateTag(d);
-
-
+            CreateTag(d, color);
             if (damageTags.Count < 0) return;
 
         }
@@ -118,15 +135,21 @@ When enabled, this will draw damage received above your character.
             else if (position == 3) {
                 return -.3f;
             }
+            else if (position == 4) {
+                return .15f;
+            }
+            else if (position == 5) {
+                return -.15f;
+            }
             else {
                 return 0f;
             }
         }
 
 
-        private void MoveUp(D3DObj tag, float XOffset, float ZOffSet, int d) {
-            tag.Color = -65536;
-            tag.Color2 = 0x000000;
+        private void MoveUp(D3DObj tag, float XOffset, float ZOffSet, int d, int color) {
+            //tag.Color = -65536;
+            //tag.Color2 = 0x000000;
             //get scale size based on damage received
             tag.Scale(GetTagSize(d));
             //Logger.WriteToChat(lugianOffset.ToString());
@@ -150,6 +173,12 @@ When enabled, this will draw damage received above your character.
                     break;
                 case 3:
                     damageTag.Anchor(me.Id, lugianOffset + 1.22f, -.3f, .0003f, 0f);
+                    break;
+                case 4:
+                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, .15f, .0004f, 0f);
+                    break;
+                case 5:
+                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, -.15f, .0005f, 0f);
                     break;
                 default:
                     Logger.WriteToChat("didn't match a position");
@@ -202,7 +231,7 @@ When enabled, this will draw damage received above your character.
         private int GetNextPosition() {
             int pos = 1;
             if (damageTags.Count > 0) {
-                for (int i = 1; i <= 3; i++) {
+                for (int i = 1; i <= 5; i++) {
                     var check = damageTags.FirstOrDefault(x => x.position == i);
                     if (check == null) {
                         pos = i;
@@ -213,7 +242,7 @@ When enabled, this will draw damage received above your character.
             return pos;
         }
 
-        private void CreateTag(int d) {
+        private void CreateTag(int d, int c) {
             //int pos = 0;
             int pos = GetNextPosition();
             //Logger.WriteToChat(pos.ToString());
@@ -221,7 +250,7 @@ When enabled, this will draw damage received above your character.
             //pos = damageTags.Count + 1;
             damageTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, d.ToString(), "Arial", 3);
 
-            damageTag.Color = -65536;
+            damageTag.Color = c; //-65536;
             //get scale size based on damage received
             damageTag.Scale(GetTagSize(d));
             //damageTag.Scale(0.50f);
@@ -239,7 +268,8 @@ When enabled, this will draw damage received above your character.
                 tag = damageTag,
                 time = DateTime.Now,
                 position = pos,
-                damage = d
+                damage = d,
+                color = c
             });
         }
 
@@ -256,7 +286,7 @@ When enabled, this will draw damage received above your character.
                     double Zstart = GetZOffset(d.position);
                     float XOffset = GetXOffset(d.position);
                     //Logger.WriteToChat("YOffset: " + YOffset.ToString());
-                    MoveUp(d.tag, XOffset, (float)(ZOffset * .2), d.damage);
+                    MoveUp(d.tag, XOffset, (float)(ZOffset * .2), d.damage, d.color);
                 }
 
 
@@ -279,6 +309,7 @@ When enabled, this will draw damage received above your character.
             if (!disposedValue) {
                 if (disposing) {
                     UB.ChatHandler.DamageMessage -= Current_DamageMessage;
+                    UB.ChatHandler.RechargeMessage -= Current_RechargeMessage;
                     UB.Core.RenderFrame -= Core_RenderFrame;
                     base.Dispose(disposing);
                 }

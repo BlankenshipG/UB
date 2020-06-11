@@ -13,6 +13,7 @@ using UtilityBelt.Tools;
 using UtilityBelt.Lib.Chat;
 using uTank2;
 using Decal.Adapter.Wrappers;
+using System.Reflection;
 
 namespace UtilityBelt.Tools {
     [Name("ChatFilter")]
@@ -130,9 +131,15 @@ namespace UtilityBelt.Tools {
         }
         [Summary("Filter buffs cast on yourself")]
         [DefaultValue(false)]
-        public bool Buffs {
-            get { return (bool)GetSetting("Buffs"); }
-            set { UpdateSetting("Buffs", value); }
+        public bool SelfBuffs {
+            get { return (bool)GetSetting("SelfBuffs"); }
+            set { UpdateSetting("SelfBuffs", value); }
+        }
+        [Summary("Filter others buffs cast")]
+        [DefaultValue(false)]
+        public bool OtherBuffs {
+            get { return (bool)GetSetting("OtherBuffs"); }
+            set { UpdateSetting("OtherBuffs", value); }
         }
         [Summary("Filter fizzled spells")]
         [DefaultValue(false)]
@@ -142,9 +149,15 @@ namespace UtilityBelt.Tools {
         }
         [Summary("Filter damage spell cast on target")]
         [DefaultValue(false)]
-        public bool DamageSpells {
-            get { return (bool)GetSetting("DamageSpells"); }
-            set { UpdateSetting("DamageSpells", value); }
+        public bool YouCastDamageSpell {
+            get { return (bool)GetSetting("YouCastDamageSpell"); }
+            set { UpdateSetting("YouCastDamageSpell", value); }
+        }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool OtherCastsDamageSpell {
+            get { return (bool)GetSetting("OtherCastsDamageSpell"); }
+            set { UpdateSetting("OtherCastsDamageSpell", value); }
         }
         [Summary("Filter damage spell cast on target")]
         [DefaultValue(false)]
@@ -152,6 +165,31 @@ namespace UtilityBelt.Tools {
             get { return (bool)GetSetting("TestTag"); }
             set { UpdateSetting("TestTag", value); }
         }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool SpellExpired {
+            get { return (bool)GetSetting("SpellExpired"); }
+            set { UpdateSetting("SpellExpired", value); }
+        }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool PeriodicHealing {
+            get { return (bool)GetSetting("PeriodicHealing"); }
+            set { UpdateSetting("PeriodicHealing", value); }
+        }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool Philtre {
+            get { return (bool)GetSetting("Philtre"); }
+            set { UpdateSetting("Philtre", value); }
+        }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool FieldRation {
+            get { return (bool)GetSetting("FieldRation"); }
+            set { UpdateSetting("FieldRation", value); }
+        }
+        //FieldRationRegex
 
         #endregion
 
@@ -185,7 +223,11 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("ate AetheriaSurge");
                 e.DecalEvent.Eat = true;
             }
-            if (Buffs && e.ChatMessageType == ChatType.BuffOnTarget) {
+            if (SelfBuffs && e.ChatMessageType == ChatType.SelfBuffs) {
+                Logger.Debug("ate BuffOnTarget");
+                e.DecalEvent.Eat = true;
+            }
+            if (OtherBuffs && e.ChatMessageType == ChatType.OtherBuffs) {
                 Logger.Debug("ate BuffOnTarget");
                 e.DecalEvent.Eat = true;
             }
@@ -205,7 +247,11 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("ate DamageSpellOnYou");
                 e.DecalEvent.Eat = true;
             }
-            if (DamageSpells && e.ChatMessageType == ChatType.DamageSpells) {
+            if (YouCastDamageSpell && e.ChatMessageType == ChatType.YouCastDamageSpell) {
+                Logger.Debug("ate DamageSpells");
+                e.DecalEvent.Eat = true;
+            }
+            if (OtherCastsDamageSpell && e.ChatMessageType == ChatType.OtherCastsDamageSpell) {
                 Logger.Debug("ate DamageSpells");
                 e.DecalEvent.Eat = true;
             }
@@ -261,15 +307,50 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("ate YourSpellResisted");
                 e.DecalEvent.Eat = true;
             }
+            if (SpellExpired && e.ChatMessageType == ChatType.SpellExpired) {
+                Logger.Debug("ate SpellExpired");
+                e.DecalEvent.Eat = true;
+            }
+            if (PeriodicHealing && e.ChatMessageType == ChatType.PeriodicHealing) {
+                Logger.Debug("ate PeriodicHealing");
+                e.DecalEvent.Eat = true;
+            }
+            if (Philtre && e.ChatMessageType == ChatType.Philtre) {
+                Logger.Debug("ate Philtre");
+                e.DecalEvent.Eat = true;
+            }
+            if (FieldRation && e.ChatMessageType == ChatType.FieldRation) {
+                Logger.Debug("ate FieldRation");
+                e.DecalEvent.Eat = true;
+            }
         }
 
-
         public void FilterAll() {
-            HealKit = DamageOnTarget = DamageSpellOnYou = DamageMeleeOnYou = YouEvaded = BurnedComps = SpellFizzle = DamageSpells = Buffs = YouCast = YouResistSpell = YourSpellResisted = FailsToAffectYou = YouFailToAffect = DeathMessages = YouCast = AetheriaSurge = DirtyFighting = SpellFizzle = true;
+            PropertyInfo[] properties = typeof(ChatFilter).GetProperties();
+            foreach (PropertyInfo property in properties) {
+                if (property.GetIndexParameters().Length == 0) {
+                    //Logger.WriteToChat(property.ToString());
+                    //Logger.WriteToChat(property.PropertyType.Name.ToString());
+                    //Logger.WriteToChat(property.GetValue(this, null).ToString());
+                    if (property.PropertyType.Name == "Boolean") {
+                        property.SetValue(this, true, null);
+                    }
+                }
+            }
         }
 
         public void UnfilterAll() {
-            HealKit = DamageOnTarget = DamageSpellOnYou = DamageMeleeOnYou = YouEvaded = BurnedComps = SpellFizzle = DamageSpells = Buffs = YouCast = YouResistSpell = YourSpellResisted = FailsToAffectYou = YouFailToAffect = DeathMessages = YouCast = AetheriaSurge = DirtyFighting = SpellFizzle = false;
+            PropertyInfo[] properties = typeof(ChatFilter).GetProperties();
+            foreach (PropertyInfo property in properties) {
+                if (property.GetIndexParameters().Length == 0) {
+                    //Logger.WriteToChat(property.ToString());
+                    //Logger.WriteToChat(property.PropertyType.Name.ToString());
+                    //Logger.WriteToChat(property.GetValue(this, null).ToString());
+                    if (property.PropertyType.Name == "Boolean") {
+                        property.SetValue(this, false, null);
+                    }
+                }
+            }
         }
 
         protected override void Dispose(bool disposing) {
