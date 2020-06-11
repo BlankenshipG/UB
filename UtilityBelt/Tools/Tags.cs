@@ -66,6 +66,12 @@ When enabled, this will draw damage received above your character.
                 UpdateSetting("DamageTagMaxTextSize", value);
             }
         }
+        [Summary("Ignore Zero's")]
+        [DefaultValue(false)]
+        public bool IgnoreZero {
+            get { return (bool)GetSetting("IgnoreZero"); }
+            set { UpdateSetting("IgnoreZero", value); }
+        }
 
         #endregion
 
@@ -80,7 +86,9 @@ When enabled, this will draw damage received above your character.
         }
 
         private void Current_DamageMessage(object sender, MyDamageEventArgs e) {
-            
+            if (IgnoreZero && e.Damage == 0) {
+                return;
+            }
             SendTag(-e.Damage, -65536);
             //Logger.WriteToChat("chatfilter" + e.Damage.ToString());
         }
@@ -90,9 +98,12 @@ When enabled, this will draw damage received above your character.
             //Logger.WriteToChat(e.ChatMessageType.ToString());
             //Logger.WriteToChat(e.Points.ToString());
             //Logger.WriteToChat(e.RechargeType.ToString());
+            if (IgnoreZero && e.Points == 0) {
+                return;
+            }
             int color = 0;
             if (e.RechargeType.ToLower() == "health") {
-                color = -65536;
+                color = -16711936;
             }
             else if (e.RechargeType.ToLower() == "stamina") {
                 color = -256;

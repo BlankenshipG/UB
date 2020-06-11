@@ -63,7 +63,7 @@ namespace UtilityBelt.Tools {
         string[] damages = new string[] { "hit", "mangle", "slash", "cut", "scratch", "gore", "impale", "stab", "nick", "crush", "smash", "bash", "graze", "incinerate", "burn", "scorch", "singe", "freeze", "frost", "chill", "numb", "dissolve", "corrode", "sear", "blister", "blast", "jolt", "shock", "spark", "eradicate", "wither", "twist", "scar", "deplete", "siphon", "exhaust", "drain" };
         string[] buffspells = new string[] { "Malar" };
         string[] damagespells = new string[] { "Volae", "Jevak", "Zojak", "Tugak" };
-        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack! |Recklessness! |Critical (H|h)it! )+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$$", RegexOptions.Compiled);
+        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack! |Recklessness! |Critical (H|h)it! )+)?(\s+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$$", RegexOptions.Compiled);
         Regex DamageSpellOnYouRegex = new Regex(@"^(?!You).*(?<attackVerb>.*) you for (?<damage>\d+) points with (?<spell>.*)\.$", RegexOptions.Compiled);
         Regex DamageMeleeOnYouRegex = new Regex(@"^(?!You).* your (?<location>.*) for (?<damage>\d+) points? of ?(?<damageType>.*) damage\!$", RegexOptions.Compiled);
         Regex YouEvadedRegex = new Regex(@"^You evaded (?<mob>[\s\S]+)\!$", RegexOptions.Compiled);
@@ -84,8 +84,12 @@ namespace UtilityBelt.Tools {
         Regex OthersSayRegex = new Regex(@"^(?<name>.*) says, ""(?<spell>.*)""$", RegexOptions.Compiled);
         Regex SpellExpiredRegex = new Regex(@".* has expired\.$", RegexOptions.Compiled);
         Regex PeriodicHealingRegex = new Regex(@"You receive (?<points>\d+) points of periodic healing.$", RegexOptions.Compiled);
-        Regex PhiltreRegex = new Regex(@"The .* restores (?<points>\d+) points of your Health.$", RegexOptions.Compiled);
-        Regex FieldRationRegex = new Regex(@"The .* restores (?<points>\d+) points of your Stamina.$", RegexOptions.Compiled);
+        Regex PhiltreRegex = new Regex(@"The .* Philtre restores (?<points>\d+) points of your .*$", RegexOptions.Compiled);
+        Regex FieldRationRegex = new Regex(@"The .* restores (?<points>\d+) points of your .*$", RegexOptions.Compiled);
+        Regex HealedByOtherRegex = new Regex(@"(?<charName>.*) casts (?<spell>.*) and restores (?<points>\d+) points of your (?<gain>.*).$", RegexOptions.Compiled);
+        Regex ConsumableRegex = new Regex(@"The (?<consumable>.*) restores (?<points>\d+) points of your (?<gain>.*).$", RegexOptions.Compiled);
+        //You cast Adja's Intervention and restore 3 points of your health.
+        Regex HealSelfRegex = new Regex(@"^You cast (?<spell>.*) and restore (?<points>\d+) points of your (?<gain>.*).$", RegexOptions.Compiled);
 
         //You heal yourself for 0 Health points. Your Plentiful Healing Kit has 79 uses left.
         //You receive (?<points>\d+) points of periodic healing.
@@ -186,13 +190,27 @@ namespace UtilityBelt.Tools {
                     chatType = ChatType.PeriodicHealing;
                     match = PeriodicHealingRegex.Match(e.Text.Trim());
                 }
-                if (GetChatType(e.Text) == ChatType.Philtre) {
-                    chatType = ChatType.Philtre;
-                    match = PhiltreRegex.Match(e.Text.Trim());
+                if (GetChatType(e.Text) == ChatType.Consumable) {
+                    chatType = ChatType.Consumable;
+                    match = ConsumableRegex.Match(e.Text.Trim());
+                    //Logger.WriteToChat("Consumable");
                 }
-                if (GetChatType(e.Text) == ChatType.FieldRation) {
-                    chatType = ChatType.FieldRation;
-                    match = FieldRationRegex.Match(e.Text.Trim());
+                //if (GetChatType(e.Text) == ChatType.Philtre) {
+                //    chatType = ChatType.Philtre;
+                //    match = PhiltreRegex.Match(e.Text.Trim());
+                //}
+                //if (GetChatType(e.Text) == ChatType.FieldRation) {
+                //    chatType = ChatType.FieldRation;
+                //    match = FieldRationRegex.Match(e.Text.Trim());
+                //}
+                if (GetChatType(e.Text) == ChatType.HealedByOther) {
+                    chatType = ChatType.HealedByOther;
+                    match = HealedByOtherRegex.Match(e.Text.Trim());
+                }
+                if (GetChatType(e.Text) == ChatType.HealSelf) {
+                    chatType = ChatType.HealSelf;
+                    match = HealSelfRegex.Match(e.Text.Trim());
+                    //Logger.WriteToChat("heal self");
                 }
                 if (GetChatType(e.Text) == ChatType.DamageOnTarget) {
                     chatType = ChatType.DamageOnTarget;
@@ -203,23 +221,30 @@ namespace UtilityBelt.Tools {
                     Match match = HealKitRegex.Match(e.Text.Trim());
                 }
                 if (GetChatType(e.Text) == ChatType.HealKit || GetChatType(e.Text) == ChatType.FieldRation ||
-                    GetChatType(e.Text) == ChatType.PeriodicHealing || GetChatType(e.Text) == ChatType.Philtre) {
+                    GetChatType(e.Text) == ChatType.PeriodicHealing || GetChatType(e.Text) == ChatType.Philtre ||
+                    GetChatType(e.Text) == ChatType.HealedByOther || GetChatType(e.Text) == ChatType.HealSelf ||
+                    GetChatType(e.Text) == ChatType.Consumable) {
+                    //Logger.WriteToChat(e.Text.ToString());
                     string rechargeType = "";
                     string points = match.Groups["points"].Value;
+                    string gain = match.Groups["gain"].Value;
                     int.TryParse(points, out int p);
-                    if (e.Text.Contains("heal")) {
+                    string message = e.Text.ToLower();
+                    if (message.Contains("heal") || gain.Contains("heal")) {
                         rechargeType = "health";
                     }
-                    else if (e.Text.Contains("stam")) {
+                    else if (message.Contains("stam") || gain.Contains("stam")) {
                         rechargeType = "stamina";
                     }
-                    else if (e.Text.Contains("mana")) {
+                    else if (message.Contains("mana") || gain.Contains("mana")) {
                         rechargeType = "mana";
                     }
                     else {
                         Logger.WriteToChat("didn't find recharge type");
                     }
-                    RechargeMessage?.Invoke(this, new MyRechargeEventArgs(ref e, chatType, rechargeType, p));
+                    if (!string.IsNullOrEmpty(rechargeType)) {
+                        RechargeMessage?.Invoke(this, new MyRechargeEventArgs(ref e, chatType, rechargeType, p));
+                    }
                 }
                 if (GetChatType(e.Text) == ChatType.GiveAndTake) {
                     chatType = ChatType.GiveAndTake;
@@ -305,8 +330,11 @@ namespace UtilityBelt.Tools {
                 //}
                 if (GetChatType(e.Text) != ChatType.Unknown) {
                     //chatType = ChatType.DamageSpells;
-                    //Logger.WriteToChat("Chat Handler: what?");
+                    //Logger.WriteToChat(e.Text.ToString());
                     DefaultMessage?.Invoke(this, new MyBaseEventArgs(ref e, chatType));
+                }
+                else {
+                    //Logger.WriteToChat(e.Text.ToString());
                 }
 
             }
@@ -396,6 +424,26 @@ namespace UtilityBelt.Tools {
                 match = GiveAndTakeRegex.Match(message.Trim());
                 return ChatType.GiveAndTake;
             }
+            if (ConsumableRegex.IsMatch(message)) {
+                match = ConsumableRegex.Match(message.Trim());
+                return ChatType.Consumable;
+            }
+            //if (PhiltreRegex.IsMatch(message)) {
+            //    match = PhiltreRegex.Match(message.Trim());
+            //    return ChatType.Philtre;
+            //}
+            //if (FieldRationRegex.IsMatch(message)) {
+            //    match = FieldRationRegex.Match(message.Trim());
+            //    return ChatType.FieldRation;
+            //}
+            if (HealedByOtherRegex.IsMatch(message)) {
+                match = HealedByOtherRegex.Match(message.Trim());
+                return ChatType.HealedByOther;
+            }
+            if (HealSelfRegex.IsMatch(message)) {
+                match = HealSelfRegex.Match(message.Trim());
+                return ChatType.HealSelf;
+            }
             if (YouCastRegex.IsMatch(message)) {
                 match = YouCastRegex.Match(message.Trim());
                 return ChatType.YouCast;
@@ -431,14 +479,6 @@ namespace UtilityBelt.Tools {
             if (PeriodicHealingRegex.IsMatch(message)) {
                 match = PeriodicHealingRegex.Match(message.Trim());
                 return ChatType.PeriodicHealing;
-            }
-            if (PhiltreRegex.IsMatch(message)) {
-                match = PhiltreRegex.Match(message.Trim());
-                return ChatType.Philtre;
-            }
-            if (FieldRationRegex.IsMatch(message)) {
-                match = FieldRationRegex.Match(message.Trim());
-                return ChatType.FieldRation;
             }
             if (deathMessages.Count != 0 && deathMessages.Contains(message.Trim())) {
                 //Logger.WriteToChat("chat death message: " + message.Trim());

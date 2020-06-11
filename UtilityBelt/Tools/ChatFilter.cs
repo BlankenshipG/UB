@@ -189,6 +189,24 @@ namespace UtilityBelt.Tools {
             get { return (bool)GetSetting("FieldRation"); }
             set { UpdateSetting("FieldRation", value); }
         }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool HealSelf {
+            get { return (bool)GetSetting("HealSelf"); }
+            set { UpdateSetting("HealSelf", value); }
+        }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool GiveAndTake {
+            get { return (bool)GetSetting("GiveAndTake"); }
+            set { UpdateSetting("GiveAndTake", value); }
+        }
+        [Summary("Filter damage spell cast on target")]
+        [DefaultValue(false)]
+        public bool Consumable {
+            get { return (bool)GetSetting("Consumable"); }
+            set { UpdateSetting("Consumable", value); }
+        }
         //FieldRationRegex
 
         #endregion
@@ -220,107 +238,119 @@ namespace UtilityBelt.Tools {
 
         private void Current_DefaultMessage(object sender, MyBaseEventArgs e) {
             if (AetheriaSurge && e.ChatMessageType == ChatType.AetheriaSurge) {
-                Logger.Debug("ate AetheriaSurge");
+                //Logger.Debug("ate AetheriaSurge");
                 e.DecalEvent.Eat = true;
             }
             if (SelfBuffs && e.ChatMessageType == ChatType.SelfBuffs) {
-                Logger.Debug("ate BuffOnTarget");
+                //Logger.Debug("ate BuffOnTarget");
                 e.DecalEvent.Eat = true;
             }
             if (OtherBuffs && e.ChatMessageType == ChatType.OtherBuffs) {
-                Logger.Debug("ate BuffOnTarget");
+                //Logger.Debug("ate BuffOnTarget");
                 e.DecalEvent.Eat = true;
             }
             if (BurnedComps && e.ChatMessageType == ChatType.BurnedComps) {
-                Logger.Debug("ate BurnedComps");
+                //Logger.Debug("ate BurnedComps");
                 e.DecalEvent.Eat = true;
             }
             if (DamageMeleeOnYou && e.ChatMessageType == ChatType.DamageMeleeOnYou) {
-                Logger.Debug("ate DamageMeleeOnYou");
+                //Logger.Debug("ate DamageMeleeOnYou");
                 e.DecalEvent.Eat = true;
             }
             if (DamageOnTarget && e.ChatMessageType == ChatType.DamageOnTarget) {
-                Logger.Debug("ate DamageOnTarget");
+                //Logger.Debug("ate DamageOnTarget");
                 e.DecalEvent.Eat = true;
             }
             if (DamageSpellOnYou && e.ChatMessageType == ChatType.DamageSpellOnYou) {
-                Logger.Debug("ate DamageSpellOnYou");
+                //Logger.Debug("ate DamageSpellOnYou");
                 e.DecalEvent.Eat = true;
             }
             if (YouCastDamageSpell && e.ChatMessageType == ChatType.YouCastDamageSpell) {
-                Logger.Debug("ate DamageSpells");
+                //Logger.Debug("ate DamageSpells");
                 e.DecalEvent.Eat = true;
             }
             if (OtherCastsDamageSpell && e.ChatMessageType == ChatType.OtherCastsDamageSpell) {
-                Logger.Debug("ate DamageSpells");
+                //Logger.Debug("ate DamageSpells");
                 e.DecalEvent.Eat = true;
             }
             if (DeathMessages && e.ChatMessageType == ChatType.Death) {
-                Logger.Debug("ate Death");
+                //Logger.Debug("ate Death");
                 e.DecalEvent.Eat = true;
             }
             if (DebuffOnTarget && e.ChatMessageType == ChatType.DebuffOnTarget) {
-                Logger.Debug("ate DebuffOnTarget");
+                //Logger.Debug("ate DebuffOnTarget");
                 e.DecalEvent.Eat = true;
             }
             if (DebuffOnYou && e.ChatMessageType == ChatType.DebuffOnYou) {
-                Logger.Debug("ate DebuffOnYou");
+                //Logger.Debug("ate DebuffOnYou");
                 e.DecalEvent.Eat = true;
             }
             if (DirtyFighting && e.ChatMessageType == ChatType.DirtyFighting) {
-                Logger.Debug("ate DirtyFighting");
+                //Logger.Debug("ate DirtyFighting");
                 e.DecalEvent.Eat = true;
             }
             if (FailsToAffectYou && e.ChatMessageType == ChatType.FailsToAffectYou) {
-                Logger.Debug("ate FailsToAffectYou");
+                //Logger.Debug("ate FailsToAffectYou");
                 e.DecalEvent.Eat = true;
             }
             if (HealKit && e.ChatMessageType == ChatType.HealKit) {
-                Logger.Debug("ate HealKit");
+                //Logger.Debug("ate HealKit");
                 e.DecalEvent.Eat = true;
             }
             if (SpellFizzle && e.ChatMessageType == ChatType.SpellFizzle) {
-                Logger.Debug("ate SpellFizzle");
+                //Logger.Debug("ate SpellFizzle");
                 e.DecalEvent.Eat = true;
             }
             if (TestTag && e.ChatMessageType == ChatType.TestTag) {
-                Logger.Debug("ate TestTag");
+                //Logger.Debug("ate TestTag");
                 e.DecalEvent.Eat = true;
             }
             if (YouCast && e.ChatMessageType == ChatType.YouCast) {
-                Logger.Debug("ate YouCast");
+                //Logger.Debug("ate YouCast");
                 e.DecalEvent.Eat = true;
             }
             if (YouEvaded && e.ChatMessageType == ChatType.YouEvaded) {
-                Logger.Debug("ate YouEvaded");
+                //Logger.Debug("ate YouEvaded");
                 e.DecalEvent.Eat = true;
             }
             if (YouFailToAffect && e.ChatMessageType == ChatType.YouFailToAffect) {
-                Logger.Debug("ate YouFailToAffect");
+                //Logger.Debug("ate YouFailToAffect");
                 e.DecalEvent.Eat = true;
             }
             if (YouResistSpell && e.ChatMessageType == ChatType.YouResistSpell) {
-                Logger.Debug("ate YouResistSpell");
+                //Logger.Debug("ate YouResistSpell");
                 e.DecalEvent.Eat = true;
             }
             if (YourSpellResisted && e.ChatMessageType == ChatType.YourSpellResisted) {
-                Logger.Debug("ate YourSpellResisted");
+                //Logger.Debug("ate YourSpellResisted");
                 e.DecalEvent.Eat = true;
             }
             if (SpellExpired && e.ChatMessageType == ChatType.SpellExpired) {
-                Logger.Debug("ate SpellExpired");
+                //Logger.Debug("ate SpellExpired");
                 e.DecalEvent.Eat = true;
             }
             if (PeriodicHealing && e.ChatMessageType == ChatType.PeriodicHealing) {
-                Logger.Debug("ate PeriodicHealing");
+                //Logger.Debug("ate PeriodicHealing");
                 e.DecalEvent.Eat = true;
             }
             if (Philtre && e.ChatMessageType == ChatType.Philtre) {
-                Logger.Debug("ate Philtre");
+                //Logger.Debug("ate Philtre");
                 e.DecalEvent.Eat = true;
             }
             if (FieldRation && e.ChatMessageType == ChatType.FieldRation) {
-                Logger.Debug("ate FieldRation");
+                //Logger.Debug("ate FieldRation");
+                e.DecalEvent.Eat = true;
+            }
+            if (HealSelf && e.ChatMessageType == ChatType.HealSelf) {
+                //Logger.Debug("ate HealSelf");
+                e.DecalEvent.Eat = true;
+            }
+            if (GiveAndTake && e.ChatMessageType == ChatType.GiveAndTake) {
+                //Logger.Debug("ate GiveAndTake");
+                e.DecalEvent.Eat = true;
+            }
+            if (Consumable && e.ChatMessageType == ChatType.Consumable) {
+                //Logger.Debug("ate Consumables");
                 e.DecalEvent.Eat = true;
             }
         }

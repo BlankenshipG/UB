@@ -18,6 +18,7 @@ namespace UtilityBelt.Lib.Chat {
     public enum ChatType {
         AetheriaSurge,
         BuffOnTarget,
+        Consumable,
         SelfBuffs,
         OtherBuffs,
         BurnedComps,
@@ -33,6 +34,8 @@ namespace UtilityBelt.Lib.Chat {
         FailsToAffectYou,
         GiveAndTake,
         HealKit,
+        HealSelf,
+        HealedByOther,
         SpellFizzle,
         SpellExpired,
         PeriodicHealing,
