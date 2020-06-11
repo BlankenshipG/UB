@@ -42,7 +42,12 @@ When enabled, this will draw damage received above your character.
         [DefaultValue(1000f)]
         public float DamageTagMinDuration {
             get { return (float)GetSetting("DamageTagMinDuration"); }
-            set { UpdateSetting("DamageTagMinDuration", value); }
+            set {
+
+                if (DamageTagMaxDuration < value) {
+                    DamageTagMaxDuration = value;
+                }
+                UpdateSetting("DamageTagMinDuration", value); }
         }
         [Summary("Max amount of time for each damage tag animation")]
         [DefaultValue(2000f)]
@@ -54,16 +59,21 @@ When enabled, this will draw damage received above your character.
         [DefaultValue(.3f)]
         public float DamageTagMinTextSize {
             get { return (float)GetSetting("DamageTagMinTextSize"); }
-            set { UpdateSetting("DamageTagMinTextSize", value); }
+            set { 
+                if (DamageTagMaxTextSize < value) {
+                    DamageTagMaxTextSize = value;
+                }
+                UpdateSetting("DamageTagMinTextSize", value); }
         }
         [Summary("DamageTagMaxTextSize")]
         [DefaultValue(.6f)]
         public float DamageTagMaxTextSize {
             get { return (float)GetSetting("DamageTagMaxTextSize"); }
             set {
-                if (DamageTagMinTextSize > value)
-                    DamageTagMinTextSize = value;
-                UpdateSetting("DamageTagMaxTextSize", value);
+                try {
+                    UpdateSetting("DamageTagMaxTextSize", value);
+                }
+                catch (Exception ex) { Logger.LogException(ex); }
             }
         }
         [Summary("Ignore Zero's")]
@@ -213,28 +223,21 @@ When enabled, this will draw damage received above your character.
         }
 
         private float GetTagSize(int d) {
-            //double.TryParse(damage, out double d);
-            //Logger.WriteToChat("damage: " + d.ToString());
             double maxHealth = CoreManager.Current.CharacterFilter.EffectiveVital[CharFilterVitalType.Health];
-            double PofHealth = ((float)d / maxHealth);
-            //Logger.WriteToChat("maxHealth: " + maxHealth.ToString());
-            //Logger.WriteToChat("PofHealth: " + PofHealth.ToString());
-            
-            //float maxSize = 0.50f;
-            float calcSize = (float)(DamageTagMaxTextSize * PofHealth);
-            //Logger.WriteToChat("calcSize: " + calcSize);
+            //Logger.WriteToChat(maxHealth.ToString());
+            double PofHealth = ((float)Math.Abs(d) / maxHealth);
+            //Logger.WriteToChat(PofHealth.ToString());
+            float calcSize = (float)((DamageTagMaxTextSize * PofHealth) + DamageTagMinTextSize);
+            //Logger.WriteToChat(calcSize.ToString());
             float finalSize = Math.Max(DamageTagMinTextSize, calcSize);
-            //Logger.WriteToChat("final size: " + finalSize);
+            //Logger.WriteToChat(finalSize.ToString());
             return finalSize;
         }
 
         private float GetTagDuration(int d) {
             double maxHealth = CoreManager.Current.CharacterFilter.EffectiveVital[CharFilterVitalType.Health];
-            double PofHealth = ((double)d / maxHealth);
-            //Logger.WriteToChat(PofHealth.ToString());
-            //Logger.WriteToChat(d.ToString());
-            double calcSize = (double)(DamageTagMaxDuration * PofHealth);
-            //Logger.WriteToChat("calcSize: " + calcSize);
+            double PofHealth = ((double)Math.Abs(d) / maxHealth);
+            double calcSize = (double)((DamageTagMaxDuration * PofHealth) + 1);
             double finalSize = Math.Max(DamageTagMinDuration, calcSize);
             return (float)finalSize;
         }

@@ -160,10 +160,11 @@ namespace UtilityBelt.Tools {
                 chatType = ChatType.Unknown;
                 if (GetChatType(e.Text) == ChatType.TestTag) {
                     match = TestTagRegex.Match(e.Text.Trim());
-                    //Logger.Debug("test tag");
+                    Logger.Debug("test tag");
                     string damage = match.Groups["damage"].Value;
                     int.TryParse(damage, out int d);
                     DamageMessage?.Invoke(this, new MyDamageEventArgs(ref e, chatType, d));
+                    return;
                     //Logger.WriteToChat("Chat Handler: damage on target");
                 }
                 if (GetChatType(e.Text) == ChatType.DamageSpellOnYou) {
@@ -356,6 +357,9 @@ namespace UtilityBelt.Tools {
                 return ChatType.Unknown;
             }
             //selfbuff
+            if (TestTagRegex.IsMatch(message)) {
+                return ChatType.TestTag;
+            }
             if (YouSayRegex.IsMatch(message)) {
                 match = YouSayRegex.Match(message.Trim());
                 spell = match.Groups["spell"].Value;
@@ -404,9 +408,6 @@ namespace UtilityBelt.Tools {
             if (HealKitRegex.IsMatch(message)) {
                 match = HealKitRegex.Match(message.Trim());
                 return ChatType.HealKit;
-            }
-            if (TestTagRegex.IsMatch(message)) {
-                return ChatType.TestTag;
             }
             if (YouEvadedRegex.IsMatch(message)) {
                 match = YouEvadedRegex.Match(message.Trim());
