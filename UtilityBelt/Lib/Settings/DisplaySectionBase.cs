@@ -7,12 +7,20 @@ using System.Reflection;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using UtilityBelt.Lib.Settings.Chat;
 
 namespace UtilityBelt.Lib.Settings {
     public abstract class DisplaySectionBase : SectionBase {
         private Dictionary<string, ColorToggleOption> colorToggleOptions = new Dictionary<string, ColorToggleOption>();
         private Dictionary<string, MarkerToggleOption> markerToggleOptions = new Dictionary<string, MarkerToggleOption>();
         private Dictionary<string, PluginMessageDisplay> messageDisplayOptions = new Dictionary<string, PluginMessageDisplay>();
+        private Dictionary<string, ChatFilterTestOption> chatFilterTestOptions = new Dictionary<string, ChatFilterTestOption>();
+        private Dictionary<string, RechargeOption> chatFilterRechargeOptions = new Dictionary<string, RechargeOption>();
+        private Dictionary<string, OthersCastOption> chatFilterOthersCastOptions = new Dictionary<string, OthersCastOption>();
+        private Dictionary<string, YouCastOption> chatFilterYouCastOptions = new Dictionary<string, YouCastOption>();
+        private Dictionary<string, MiscOption> chatFilterMiscOptions = new Dictionary<string, MiscOption>();
+        private Dictionary<string, AttackOnTargetOption> chatFilterAttackOnTargetOptions = new Dictionary<string, AttackOnTargetOption>();
+        private Dictionary<string, AttackOnYouOption> chatFilterAttackOnYouOptions = new Dictionary<string, AttackOnYouOption>();
 
         public DisplaySectionBase(SectionBase parent) : base(parent) {
             InitProperties();
@@ -47,6 +55,27 @@ namespace UtilityBelt.Lib.Settings {
                 else if (prop.PropertyType == typeof(PluginMessageDisplay)) {
                     return GetPluginMessageDisplayOption(prop);
                 }
+                else if (prop.PropertyType == typeof(ChatFilterTestOption)) {
+                    return GetChatFilterTestOption(prop);
+                }
+                else if (prop.PropertyType == typeof(RechargeOption)) {
+                    return GetChatFilterRechargeOption(prop);
+                }
+                else if (prop.PropertyType == typeof(OthersCastOption)) {
+                    return GetChatFilterOthersCastOption(prop);
+                }
+                else if (prop.PropertyType == typeof(YouCastOption)) {
+                    return GetChatFilterYouCastOption(prop);
+                }
+                else if (prop.PropertyType == typeof(MiscOption)) {
+                    return GetChatFilterMiscOption(prop);
+                }
+                else if (prop.PropertyType == typeof(AttackOnTargetOption)) {
+                    return GetChatFilterAttackOnTargetOption(prop);
+                }
+                else if (prop.PropertyType == typeof(AttackOnTargetOption)) {
+                    return GetChatFilterAttackOnYouOption(prop);
+                }
                 else {
                     return base.GetSetting(propName);
                 }
@@ -73,14 +102,187 @@ namespace UtilityBelt.Lib.Settings {
                     defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
                 }
 
-                var defaultColorAttr = prop.GetCustomAttributes(typeof(DefaultChatColorAttribute), true);
-                if (defaultColorAttr.Length == 1) {
-                    defaultColor = ((DefaultChatColorAttribute)defaultColorAttr[0]).Color;
-                }
-
                 var messageOption = new PluginMessageDisplay(this, defaultEnabled, defaultColor);
                 messageOption.Name = prop.Name;
                 messageDisplayOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+
+        private ChatFilterTestOption GetChatFilterTestOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterTestOptions.ContainsKey(prop.Name)) {
+                return chatFilterTestOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterTestOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new ChatFilterTestOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterTestOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+
+        private RechargeOption GetChatFilterRechargeOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterRechargeOptions.ContainsKey(prop.Name)) {
+                return chatFilterRechargeOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterRechargeOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new RechargeOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterRechargeOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+        private OthersCastOption GetChatFilterOthersCastOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterOthersCastOptions.ContainsKey(prop.Name)) {
+                return chatFilterOthersCastOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterOthersCastOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new OthersCastOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterOthersCastOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+
+        private YouCastOption GetChatFilterYouCastOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterYouCastOptions.ContainsKey(prop.Name)) {
+                return chatFilterYouCastOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterYouCastOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new YouCastOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterYouCastOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+        private MiscOption GetChatFilterMiscOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterMiscOptions.ContainsKey(prop.Name)) {
+                return chatFilterMiscOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterMiscOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new MiscOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterMiscOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+        private AttackOnTargetOption GetChatFilterAttackOnTargetOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterAttackOnTargetOptions.ContainsKey(prop.Name)) {
+                return chatFilterAttackOnTargetOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterAttackOnTargetOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new AttackOnTargetOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterAttackOnTargetOptions.Add(prop.Name, messageOption);
+
+                return messageOption;
+            }
+
+            return null;
+        }
+        private AttackOnYouOption GetChatFilterAttackOnYouOption(PropertyInfo prop) {
+            if (prop == null) return null;
+
+            if (chatFilterAttackOnTargetOptions.ContainsKey(prop.Name)) {
+                return chatFilterAttackOnYouOptions[prop.Name];
+            }
+
+            // no value has been set, so make a new ColorToggleOption instance
+            if (!chatFilterAttackOnYouOptions.ContainsKey(prop.Name)) {
+                var defaultEnabled = true;
+
+                var defaultEnabledAttr = prop.GetCustomAttributes(typeof(DefaultEnabledAttribute), true);
+                if (defaultEnabledAttr.Length == 1) {
+                    defaultEnabled = ((DefaultEnabledAttribute)defaultEnabledAttr[0]).Enabled;
+                }
+
+                var messageOption = new AttackOnYouOption(this, defaultEnabled);
+                messageOption.Name = prop.Name;
+                chatFilterAttackOnYouOptions.Add(prop.Name, messageOption);
 
                 return messageOption;
             }

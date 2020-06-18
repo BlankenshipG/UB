@@ -40,6 +40,8 @@ namespace UtilityBelt.Lib.Chat {
         SpellExpired,
         PeriodicHealing,
         Philtre,
+        RegenSpell,
+        StamRegenSpell,
         FieldRation,
         TestTag,
         YouCast,
@@ -47,6 +49,7 @@ namespace UtilityBelt.Lib.Chat {
         YouFailToAffect,
         YouResistSpell,
         YourSpellResisted,
+        Debuff,
         Unknown
     }
 }

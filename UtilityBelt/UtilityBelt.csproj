@@ -127,6 +127,13 @@
     <Compile Include="Lib\Models\Weenie.cs" />
     <Compile Include="Lib\Models\WeenieAttribute.cs" />
     <Compile Include="Lib\Models\WeenieSpawn.cs" />
+    <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
+    <Compile Include="Lib\Settings\Chat\AttackOnYou.cs" />
+    <Compile Include="Lib\Settings\Chat\ChatFilterTestOption.cs" />
+    <Compile Include="Lib\Settings\Chat\MiscOption.cs" />
+    <Compile Include="Lib\Settings\Chat\OthersCastOption.cs" />
+    <Compile Include="Lib\Settings\Chat\RechargeOptions.cs" />
+    <Compile Include="Lib\Settings\Chat\YouCastOption.cs" />
     <Compile Include="Lib\Settings\PluginMessageDisplay.cs" />
     <Compile Include="Lib\Spells.cs" />
     <Compile Include="Lib\TextureCache.cs" />

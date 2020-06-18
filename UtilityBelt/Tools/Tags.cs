@@ -10,6 +10,9 @@ using System.Runtime.Remoting.Channels;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.ComponentModel;
+using UtilityBelt.Lib.Models;
+using UBHelper;
+using System.Drawing;
 
 namespace UtilityBelt.Tools {
     [Name("Tags")]
@@ -20,30 +23,55 @@ When enabled, this will draw damage received above your character.
     public class Tags : ToolBase {
 
         private List<DamageTag> damageTags = new List<DamageTag>();
-        private D3DObj damageTag;
         private WorldObject me;
         private float lugianOffset;
-        private string damage;
+        private bool mSubscribed;
 
         public Tags(UtilityBeltPlugin ub, string name) : base(ub, name) {
             UB.Core.RenderFrame += Core_RenderFrame;
         }
 
         public override void Init() {
+            if (!ShowTags) return;
             base.Init();
-            UB.ChatHandler.DamageMessage += Current_DamageMessage;
-            UB.ChatHandler.RechargeMessage += Current_RechargeMessage;
+            //UB.ChatHandler.DamageMessage += Current_DamageMessage;
+            //UB.ChatHandler.RechargeMessage += Current_RechargeMessage;
         }
+
+        private void Subscribe(bool enabled) {
+            if (!enabled) {
+                //Logger.WriteToChat("unsubscribed");
+                UB.ChatHandler.DamageMessage -= Current_DamageMessage;
+                UB.ChatHandler.RechargeMessage -= Current_RechargeMessage;
+            }
+            else if (!mSubscribed) {
+                //Logger.WriteToChat("subscribed");
+                UB.ChatHandler.DamageMessage += Current_DamageMessage;
+                UB.ChatHandler.RechargeMessage += Current_RechargeMessage;
+            }
+
+            mSubscribed = enabled;
+        }
+
+
 
 
         #region Config
 
+        [Summary("ShowTags")]
+        [DefaultValue(true)]
+        public bool ShowTags {
+            get {return (bool)GetSetting("ShowTags"); }
+            set {
+                Subscribe(value);
+                UpdateSetting("ShowTags", value);
+            }
+        }
         [Summary("Minimum amount of time for each damage tag animation")]
         [DefaultValue(1000f)]
         public float DamageTagMinDuration {
             get { return (float)GetSetting("DamageTagMinDuration"); }
             set {
-
                 if (DamageTagMaxDuration < value) {
                     DamageTagMaxDuration = value;
                 }
@@ -82,11 +110,74 @@ When enabled, this will draw damage received above your character.
             get { return (bool)GetSetting("IgnoreZero"); }
             set { UpdateSetting("IgnoreZero", value); }
         }
+        [Summary("DamageSpacing")]
+        [DefaultValue(.25f)]
+        public float DamageSpacing {
+            get { return (float)GetSetting("DamageSpacing"); }
+            set { UpdateSetting("DamageSpacing", value); }
+        }
 
         #endregion
 
 
 
+        private float GetXOffset(int position) {
+            if (position == 1) {
+                return 0f;
+            }
+            else if (position == 2) {
+                return DamageSpacing*2;
+            }
+            else if (position == 3) {
+                return -DamageSpacing*2;
+            }
+            else if (position == 4) {
+                return DamageSpacing;
+            }
+            else if (position == 5) {
+                return -DamageSpacing;
+            }
+            else {
+                return 0f;
+            }
+        }
+
+
+        private void UpdateTag(DamageTag existingTag, float XOffset, float ZOffset) {
+            double faceDirection = UB.Core.Actions.Heading;
+            PointF rotatedPoint = Util.RotatePoint(new PointF(XOffset * 100, 0f), new PointF(0, 0), 360f - faceDirection);
+            float TrevX = rotatedPoint.X / 100;
+            float TrevY = rotatedPoint.Y / 100;
+            existingTag.obj.Anchor(me.Id, lugianOffset + 1.12f, (float)TrevX, TrevY, ZOffset);
+            existingTag.obj.OrientToCamera(true);
+            existingTag.obj.SetText(D3DTextType.Text3D, existingTag.damage.ToString(), "Arial", 0);
+
+        }
+
+        private void UpdateTag(int damage, int position, int color) {
+            D3DObj newtag = null;
+            float XOffset = 0;
+            if (position > 0) {
+                newtag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, damage.ToString(), "Arial", 3);
+                newtag.Color = color;
+                newtag.Scale(GetTagSize(damage));
+                XOffset = GetXOffset(position);
+                newtag.Anchor(me.Id, lugianOffset + 1.12f, XOffset, .0f, .0f);
+                newtag.OrientToCamera(false);
+                newtag.SetText(D3DTextType.Text3D, damage.ToString(), "Arial", 0);
+                newtag.DrawBackface = true;
+                newtag.Visible = true;
+                Logger.Debug("created tag for " + damage);
+                damageTags.Add(new DamageTag() {
+                    obj = newtag,
+                    time = DateTime.Now,
+                    position = position,
+                    damage = damage,
+                    color = color,
+                    xoffset = XOffset
+                });
+            }
+        }
         private float GetOffset() {
             me = CoreManager.Current.WorldFilter[CoreManager.Current.CharacterFilter.Id];
             var heritage = me.Values(LongValueKey.Heritage, -1);
@@ -96,18 +187,15 @@ When enabled, this will draw damage received above your character.
         }
 
         private void Current_DamageMessage(object sender, MyDamageEventArgs e) {
+            //Logger.WriteToChat("damage message");
             if (IgnoreZero && e.Damage == 0) {
                 return;
             }
-            SendTag(-e.Damage, -65536);
-            //Logger.WriteToChat("chatfilter" + e.Damage.ToString());
+            NewTag(-e.Damage, -65536);
         }
 
         private void Current_RechargeMessage(object sender, MyRechargeEventArgs e) {
-            //Logger.WriteToChat("found a recharge message");
-            //Logger.WriteToChat(e.ChatMessageType.ToString());
-            //Logger.WriteToChat(e.Points.ToString());
-            //Logger.WriteToChat(e.RechargeType.ToString());
+          
             if (IgnoreZero && e.Points == 0) {
                 return;
             }
@@ -121,90 +209,16 @@ When enabled, this will draw damage received above your character.
             else if (e.RechargeType.ToLower() == "mana") {
                 color = -16776961;
             }
-            SendTag(e.Points, color);
+            NewTag(e.Points, color);
         }
 
-        public void SendTag(int d, int color) {
+        public void NewTag(int d, int color) {
+            if (IgnoreZero && d == 0) return;
+            if (!ShowTags) return;
             lugianOffset = GetOffset();
-            CreateTag(d, color);
+            int pos = GetNextPosition();
+            UpdateTag(d, pos, color);
             if (damageTags.Count < 0) return;
-
-        }
-
-        private float GetZOffset(int position) {
-            if (position == 1) {
-                return 0f;
-            }
-            else if (position == 2) {
-                return .3f;
-            }
-            else if (position ==3) {
-                return .6f;
-            }
-            else {
-                return 0f;
-            }
-        }
-
-        private float GetXOffset(int position) {
-            if (position == 1) {
-                return 0f;
-            }
-            else if (position == 2) {
-                return .3f;
-            }
-            else if (position == 3) {
-                return -.3f;
-            }
-            else if (position == 4) {
-                return .15f;
-            }
-            else if (position == 5) {
-                return -.15f;
-            }
-            else {
-                return 0f;
-            }
-        }
-
-
-        private void MoveUp(D3DObj tag, float XOffset, float ZOffSet, int d, int color) {
-            //tag.Color = -65536;
-            //tag.Color2 = 0x000000;
-            //get scale size based on damage received
-            tag.Scale(GetTagSize(d));
-            //Logger.WriteToChat(lugianOffset.ToString());
-            tag.Anchor(me.Id, lugianOffset + 1.12f, XOffset, .0f, ZOffSet);
-            //damageTag.OrientToCamera(true);
-            tag.OrientToCamera(true);
-            //damageTag.OrientToCoords((float)me.RawCoordinates().X, (float)me.RawCoordinates().Y, (float)me.RawCoordinates().Z, false);
-            //damageTag.HBounce = 5.0f;
-            tag.SetText(D3DTextType.Text3D, d.ToString(), "Arial", 0);
-            //return tag;
-        }
-
-
-        private void SetPosition(int position) {
-            switch (position) {
-                case 1:
-                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, .0f, .001f, 0f);
-                    break;
-                case 2:
-                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, .3f, .0002f, 0f);
-                    break;
-                case 3:
-                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, -.3f, .0003f, 0f);
-                    break;
-                case 4:
-                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, .15f, .0004f, 0f);
-                    break;
-                case 5:
-                    damageTag.Anchor(me.Id, lugianOffset + 1.22f, -.15f, .0005f, 0f);
-                    break;
-                default:
-                    Logger.WriteToChat("didn't match a position");
-                    break;
-            }
         }
 
         private double easeOutBounce(double progress) {
@@ -256,67 +270,26 @@ When enabled, this will draw damage received above your character.
             return pos;
         }
 
-        private void CreateTag(int d, int c) {
-            //int pos = 0;
-            int pos = GetNextPosition();
-            //Logger.WriteToChat(pos.ToString());
-            //Logger.WriteToChat("position: " + pos.ToString());
-            //pos = damageTags.Count + 1;
-            damageTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, d.ToString(), "Arial", 3);
-
-            damageTag.Color = c; //-65536;
-            //get scale size based on damage received
-            damageTag.Scale(GetTagSize(d));
-            //damageTag.Scale(0.50f);
-            //get position here
-            SetPosition(pos);
-            //damageTag.Anchor(me.Id, lugianOffset + 1.22f, .2f, .2f, 0f);
-            damageTag.OrientToCamera(false);
-            //damageTag.OrientToPlayer(true);
-            damageTag.SetText(D3DTextType.Text3D, d.ToString(), "Arial", 3);
-            damageTag.DrawBackface = true;
-            damageTag.Visible = true;
-            Logger.Debug("created tag for " + d);
-            //damageTag.HBounce = 5f;
-            damageTags.Add(new DamageTag() {
-                tag = damageTag,
-                time = DateTime.Now,
-                position = pos,
-                damage = d,
-                color = c
-            });
-        }
-
         private void Core_RenderFrame(object sender, EventArgs e) {
             foreach (DamageTag d in damageTags) {
                 TimeSpan span = DateTime.Now - d.time;
                 float ms = (int)span.TotalMilliseconds;
                 float duration = GetTagDuration(d.damage);
-                //Logger.WriteToChat(duration.ToString());
                 
                 double progress = 1- ((duration/*duration*/ - ms) / duration/*duration*/);
                 if (progress > 0 && progress <= 1) {
                     double ZOffset = easeOutBounce(progress);
-                    double Zstart = GetZOffset(d.position);
                     float XOffset = GetXOffset(d.position);
-                    //Logger.WriteToChat("YOffset: " + YOffset.ToString());
-                    MoveUp(d.tag, XOffset, (float)(ZOffset * .2), d.damage, d.color);
+                    UpdateTag(d, XOffset, (float)(ZOffset * .2));
+                    Util.WriteToDebugLog(d.xoffset.ToString());
                 }
 
 
                 if ((DateTime.Now - d.time) > TimeSpan.FromMilliseconds(duration)) {
-                    d.tag.Dispose();
+                    d.obj.Dispose();
                     damageTags.Remove(d);
                 }
             }
-        }
-
-        private void UpdateTag(DamageTag tag, string d) {
-
-        }
-
-        private void DeleteTag() {
-
         }
 
         protected override void Dispose(bool disposing) {
