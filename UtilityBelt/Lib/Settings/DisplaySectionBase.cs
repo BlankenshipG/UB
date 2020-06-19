@@ -73,7 +73,7 @@ namespace UtilityBelt.Lib.Settings {
                 else if (prop.PropertyType == typeof(AttackOnTargetOption)) {
                     return GetChatFilterAttackOnTargetOption(prop);
                 }
-                else if (prop.PropertyType == typeof(AttackOnTargetOption)) {
+                else if (prop.PropertyType == typeof(AttackOnYouOption)) {
                     return GetChatFilterAttackOnYouOption(prop);
                 }
                 else {
@@ -267,7 +267,7 @@ namespace UtilityBelt.Lib.Settings {
         private AttackOnYouOption GetChatFilterAttackOnYouOption(PropertyInfo prop) {
             if (prop == null) return null;
 
-            if (chatFilterAttackOnTargetOptions.ContainsKey(prop.Name)) {
+            if (chatFilterAttackOnYouOptions.ContainsKey(prop.Name)) {
                 return chatFilterAttackOnYouOptions[prop.Name];
             }
 

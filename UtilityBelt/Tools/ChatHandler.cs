@@ -67,8 +67,6 @@ namespace UtilityBelt.Tools {
         string[] regens = new string[] { "Malar Zhapaj", "Malar Zhavik" };
         string stamregen = "Puish";
 
-
-
         //Attacks/Damage on you
         Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
         Regex DamageSpellOnYouRegex = new Regex(@"^(?!You ).*(?<attackVerb>.*) you for (?<damage>\d+) points with (?<spell>.*)\.$", RegexOptions.Compiled);
@@ -110,6 +108,12 @@ namespace UtilityBelt.Tools {
 
 
         public ChatHandler(UtilityBeltPlugin ub, string name) : base(ub, name) {
+        }
+
+
+        public override void Init() {
+            base.Init();
+
             UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
             UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
         }
@@ -169,8 +173,6 @@ namespace UtilityBelt.Tools {
 
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
-                //Logger.WriteToChat("current chat box message");
-                //Logger.WriteToChat(e.Text.ToString());
                 chatType = ChatType.Unknown;
                 if (GetChatType(e.Text) == ChatType.TestTag) {
                     match = TestTagRegex.Match(e.Text.Trim());
@@ -343,7 +345,6 @@ namespace UtilityBelt.Tools {
                 }
                 if (GetChatType(e.Text) != ChatType.Unknown) {
                     //chatType = ChatType.DamageSpells;
-                    //Logger.WriteToChat(e.Text.ToString());
                     DefaultMessage?.Invoke(this, new MyBaseEventArgs(ref e, chatType));
                 }
                 else {

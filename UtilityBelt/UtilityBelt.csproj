@@ -128,7 +128,7 @@
     <Compile Include="Lib\Models\WeenieAttribute.cs" />
     <Compile Include="Lib\Models\WeenieSpawn.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
-    <Compile Include="Lib\Settings\Chat\AttackOnYou.cs" />
+    <Compile Include="Lib\Settings\Chat\AttackOnYouOption.cs" />
     <Compile Include="Lib\Settings\Chat\ChatFilterTestOption.cs" />
     <Compile Include="Lib\Settings\Chat\MiscOption.cs" />
     <Compile Include="Lib\Settings\Chat\OthersCastOption.cs" />
