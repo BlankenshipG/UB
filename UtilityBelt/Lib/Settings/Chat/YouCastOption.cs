@@ -6,6 +6,19 @@ using System.ComponentModel;
 
 namespace UtilityBelt.Lib.Settings.Chat {
     public class YouCastOption : SectionBase {
+
+        private bool youCast;
+        [DefaultValue(true)]
+        [Summary("Enabled / Disabled")]
+        public bool YouCast {
+            get { return youCast; }
+            set {
+                if (youCast == value) return;
+                youCast = value;
+                OnPropertyChanged("YouCast");
+            }
+        }
+
         private bool youFailToAffect;
         [DefaultValue(true)]
         [Summary("Enabled / Disabled")]
@@ -102,7 +115,7 @@ namespace UtilityBelt.Lib.Settings.Chat {
         }
 
         new public string ToString() {
-            return $"YouFailToAffect:{YouFailToAffect}, SpellFizzle:{SpellFizzle}, SelfBuffs:{SelfBuffs}, HealSelf:{HealSelf}, GiveAndTake:{GiveAndTake}, YouCastDamageSpell:{YouCastDamageSpell}, Debuffs:{Debuffs}";
+            return $"YouCast:{YouCast}, YouFailToAffect:{YouFailToAffect}, SpellFizzle:{SpellFizzle}, SelfBuffs:{SelfBuffs}, HealSelf:{HealSelf}, GiveAndTake:{GiveAndTake}, YouCastDamageSpell:{YouCastDamageSpell}, Debuffs:{Debuffs}";
             //return $"Enabled:{HealKit}";
         }
 

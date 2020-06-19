@@ -68,14 +68,15 @@ namespace UtilityBelt.Tools {
         string stamregen = "Puish";
 
         //Attacks/Damage on you
-        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
         Regex DamageSpellOnYouRegex = new Regex(@"^(?!You ).*(?<attackVerb>.*) you for (?<damage>\d+) points with (?<spell>.*)\.$", RegexOptions.Compiled);
         Regex DamageMeleeOnYouRegex = new Regex(@"^(?!You ).* your (?<location>.*) for (?<damage>\d+) points? of ?(?<damageType>.*) damage\!$", RegexOptions.Compiled);
         Regex YouEvadedRegex = new Regex(@"^You evaded (?<mob>[\s\S]+)\!$", RegexOptions.Compiled);
         Regex YouResistSpellRegex = new Regex(@"^You resist.*$", RegexOptions.Compiled);
         Regex FailsToAffectYouRegex = new Regex(@"^.* fails to affect you.*$", RegexOptions.Compiled);
+        Regex OthersCastRegex = new Regex(@"^(?!You ).*casts? .* you.*$", RegexOptions.Compiled);
         
         //Your attacks on target
+        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
         Regex YourSpellResistedRegex = new Regex(@"^.* resists your spell.*$", RegexOptions.Compiled);
 
         //Misc
@@ -280,6 +281,10 @@ namespace UtilityBelt.Tools {
                     chatType = ChatType.YouCast;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
+                if (GetChatType(e.Text) == ChatType.OthersCast) {
+                    chatType = ChatType.OthersCast;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
                 if (GetChatType(e.Text) == ChatType.YouResistSpell) {
                     chatType = ChatType.YouResistSpell;
                     //Logger.WriteToChat("Chat Handler: what?");
@@ -479,6 +484,10 @@ namespace UtilityBelt.Tools {
             if (YouCastRegex.IsMatch(message)) {
                 match = YouCastRegex.Match(message.Trim());
                 return ChatType.YouCast;
+            }
+            if (OthersCastRegex.IsMatch(message)) {
+                match = OthersCastRegex.Match(message.Trim());
+                return ChatType.OthersCast;
             }
             if (YourSpellResistedRegex.IsMatch(message)) {
                 match = YourSpellResistedRegex.Match(message.Trim());

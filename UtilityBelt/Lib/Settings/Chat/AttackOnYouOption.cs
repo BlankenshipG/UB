@@ -6,6 +6,19 @@ using System.ComponentModel;
 
 namespace UtilityBelt.Lib.Settings.Chat {
     public class AttackOnYouOption : SectionBase {
+
+        private bool othersCast;
+        [DefaultValue(true)]
+        [Summary("Enabled / Disabled")]
+        public bool OthersCast {
+            get { return othersCast; }
+            set {
+                if (othersCast == value) return;
+                othersCast = value;
+                OnPropertyChanged("OthersCast");
+            }
+        }
+
         private bool damageSpellOnYou;
         [DefaultValue(true)]
         [Summary("Enabled / Disabled")]
@@ -88,7 +101,7 @@ namespace UtilityBelt.Lib.Settings.Chat {
         }
 
         new public string ToString() {
-            return $"DamageSpellOnYou:{DamageSpellOnYou}, DamageMeleeOnYou:{DamageMeleeOnYou}, YouEvaded:{YouEvaded}, YouResistSpell:{YouResistSpell},FailsToAffectYou:{FailsToAffectYou},DebuffOnYou:{DebuffOnYou}";
+            return $"OthersCast:{OthersCast}, DamageSpellOnYou:{DamageSpellOnYou}, DamageMeleeOnYou:{DamageMeleeOnYou}, YouEvaded:{YouEvaded}, YouResistSpell:{YouResistSpell},FailsToAffectYou:{FailsToAffectYou},DebuffOnYou:{DebuffOnYou}";
             //return $"Enabled:{HealKit}";
         }
 

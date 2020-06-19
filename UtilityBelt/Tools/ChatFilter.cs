@@ -250,10 +250,14 @@ namespace UtilityBelt.Tools {
                     Logger.WriteToChat("ate TestTag");
                     e.DecalEvent.Eat = true;
                 }
-                //if (YouCast && e.ChatMessageType == ChatType.YouCast) {
-                //    //Logger.Debug("ate YouCast");
-                //    e.DecalEvent.Eat = true;
-                //}
+                if (YouCast.YouCast && e.ChatMessageType == ChatType.YouCast) {
+                    //Logger.Debug("ate YouCast");
+                    e.DecalEvent.Eat = true;
+                }
+                if (AttackOnYou.OthersCast && e.ChatMessageType == ChatType.OthersCast) {
+                    //Logger.Debug("ate YouCast");
+                    e.DecalEvent.Eat = true;
+                }
                 if (AttackOnYou.YouEvaded && e.ChatMessageType == ChatType.YouEvaded) {
                     //Logger.Debug("ate YouEvaded");
                     e.DecalEvent.Eat = true;

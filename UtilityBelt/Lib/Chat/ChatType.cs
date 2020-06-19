@@ -38,6 +38,7 @@ namespace UtilityBelt.Lib.Chat {
         HealedByOther,
         SpellFizzle,
         SpellExpired,
+        OthersCast,
         PeriodicHealing,
         Philtre,
         RegenSpell,
