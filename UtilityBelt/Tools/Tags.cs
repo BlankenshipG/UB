@@ -40,12 +40,12 @@ When enabled, this will draw damage received above your character.
 
         private void Subscribe(bool enabled) {
             if (!enabled) {
-                //Logger.WriteToChat("unsubscribed");
+                Logger.WriteToChat("unsubscribed");
                 UB.ChatHandler.DamageMessage -= Current_DamageMessage;
                 UB.ChatHandler.RechargeMessage -= Current_RechargeMessage;
             }
             else if (!mSubscribed) {
-                //Logger.WriteToChat("subscribed");
+                Logger.WriteToChat("subscribed");
                 UB.ChatHandler.DamageMessage += Current_DamageMessage;
                 UB.ChatHandler.RechargeMessage += Current_RechargeMessage;
             }
@@ -61,7 +61,8 @@ When enabled, this will draw damage received above your character.
         [Summary("ShowTags")]
         [DefaultValue(true)]
         public bool ShowTags {
-            get {return (bool)GetSetting("ShowTags"); }
+            get {Subscribe((bool)GetSetting("ShowTags"));
+                return (bool)GetSetting("ShowTags"); }
             set {
                 Subscribe(value);
                 UpdateSetting("ShowTags", value);
