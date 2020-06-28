@@ -117,6 +117,7 @@ namespace UtilityBelt.Tools {
 
             UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
             UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+            UB.Core.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
         }
 
         #region expressions
@@ -164,6 +165,49 @@ namespace UtilityBelt.Tools {
                             filterme = e.Message.Value<string>("text").Trim();
                         }
                         //Logger.WriteToChat("event: " + filterme + "chatType: " + messageType.ToString());
+                        break;
+
+                    case 0xF755: // Physics Change
+                        int obj = e.Message.Value<int>("object");
+                        int eff = e.Message.Value<int>("effect");
+                        float speed = e.Message.Value<int>("speed");
+                        //Logger.WriteToChat("obj: " + obj.ToString() + " eff: " + eff.ToString() + " speed: " + speed.ToString());
+                        //Logger.WriteToChat("event: " + filterme + "chatType: " + messageType.ToString());
+                        break;
+
+                    case 0xF7B1:
+                        //Logger.WriteToChat("found action");
+                        //Logger.WriteToChat(e.Message.Value<int>("action").ToString());
+                        switch (e.Message.Value<int>("action")) {
+                            case 0x004A: // Physics Change
+                                int target = e.Message.Value<int>("target");
+                                int spell = e.Message.Value<int>("spell");
+                                //Logger.WriteToChat("target: " + target.ToString() + " spell: " + spell.ToString());
+                                //Logger.WriteToChat("event: " + filterme + "chatType: " + messageType.ToString());
+                                break;
+                        }
+                        break;
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void EchoFilter_ClientDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
+            try {
+                switch (e.Message.Type) {
+                    case 0xF7B1:
+                        //Logger.WriteToChat("found action");
+                        //Logger.WriteToChat(e.Message.Value<int>("action").ToString());
+                        switch (e.Message.Value<int>("action")) {
+                            case 0x004A: // Physics Change
+                                int target = e.Message.Value<int>("target");
+                                int spell = e.Message.Value<int>("spell");
+                                Logger.WriteToChat("target: " + target.ToString() + " spell: " + spell.ToString());
+                                //Logger.WriteToChat("event: " + filterme + "chatType: " + messageType.ToString());
+                                break;
+                        }
                         break;
                 }
             }

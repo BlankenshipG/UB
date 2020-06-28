@@ -21,11 +21,13 @@ using System.Data;
 
 namespace UtilityBelt.Tools {
     [Name("ChatFilter")]
+    [Summary("Filters various chat messages")]
+    [FullDescription(@"
+Choose specific filters to hide chat line messages.
+    ")]
     public class ChatFilter : ToolBase {
 
         public ChatFilter(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            //objectToSubscribeTo = new 
-            //UB.ChatHandler.DefaultMessage += Current_DefaultMessage;
         }
 
         public List<PropertyInfo[]> options = new List<PropertyInfo[]>();  
