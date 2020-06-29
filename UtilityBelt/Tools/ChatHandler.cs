@@ -204,7 +204,7 @@ namespace UtilityBelt.Tools {
                             case 0x004A: // Physics Change
                                 int target = e.Message.Value<int>("target");
                                 int spell = e.Message.Value<int>("spell");
-                                Logger.WriteToChat("target: " + target.ToString() + " spell: " + spell.ToString());
+                                //Logger.WriteToChat("target: " + target.ToString() + " spell: " + spell.ToString());
                                 //Logger.WriteToChat("event: " + filterme + "chatType: " + messageType.ToString());
                                 break;
                         }
