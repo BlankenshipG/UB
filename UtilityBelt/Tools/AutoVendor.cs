@@ -66,7 +66,11 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
     ")]
     public class AutoVendor : ToolBase {
         private const int MAX_VENDOR_BUY_COUNT = 5000;
-        private const int PYREAL_STACK_SIZE = 25000;
+        // this defaults to 25000, but will be updated with the value read from pyreals.MaxStackSize as available
+        // to support custom content servers
+        private int PYREAL_STACK_SIZE = 25000;
+        private bool hasUpdatedPyrealStackSize = false;
+        private bool isWaitingForPyrealStackSize = false;
         private DateTime lastEvent = DateTime.MinValue;
         private DateTime vendorOpened = DateTime.MinValue;
         private DateTime bailTimer = DateTime.MinValue;
@@ -300,6 +304,70 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             } catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        public override void Init() {
+            base.Init();
+
+            if (UB.Core.CharacterFilter.LoginStatus != 3)
+                UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
+            else
+                CheckPyrealMaxStack();
+        }
+
+        private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
+            try {
+                CheckPyrealMaxStack();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void CheckPyrealMaxStack() {
+            if (hasUpdatedPyrealStackSize) {
+                isWaitingForPyrealStackSize = false;
+                UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
+                return;
+            }
+
+            var inv = new List<int>();
+            UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.AllItems);
+            foreach (var item in inv) {
+                var weenie = new UBHelper.Weenie(item);
+                if (weenie.WCID == 273) { // pyreals
+                    PYREAL_STACK_SIZE = weenie.StackMax;
+                    hasUpdatedPyrealStackSize = true;
+                    break;
+                }
+            }
+
+            if (!hasUpdatedPyrealStackSize && !isWaitingForPyrealStackSize) {
+                isWaitingForPyrealStackSize = true;
+                UB.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
+            }
+        }
+
+        private void WorldFilter_CreateObject(object sender, CreateObjectEventArgs e) {
+            try {
+                if (e.New.Values(LongValueKey.Type, 0) == 273/* pyreals */) {
+                    CheckPyrealMaxStack();
+                    UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
+
+                    if (!hasUpdatedPyrealStackSize) {
+                        UB.Core.RenderFrame += Core_RenderFramePyrealStackCheck;
+                    }
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void Core_RenderFramePyrealStackCheck(object sender, EventArgs e) {
+            try {
+                CheckPyrealMaxStack();
+                if (hasUpdatedPyrealStackSize) {
+                    UB.Core.RenderFrame -= Core_RenderFramePyrealStackCheck;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
         private void Reset_pendingBuy() {
             if (pendingBuy.Count > 0) {
                 LogError($"pendingBuy reset while it still contained {pendingBuy.Count:n0} items!");
@@ -339,8 +407,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             }
         }
         private void CheckDone() {
-            //Util.WriteToChat($"CheckDone {((double)((DateTime.UtcNow.ToFileTimeUtc() - 116444736000000000) / 10) / 1000000):n6} expectedPyreals:{expectedPyreals} pendingSell({pendingSell.Count}):{string.Join(",",pendingSell.Select(x=>x.ToString("X8")).ToArray())} pendingBuy({pendingBuy.Count}):{string.Join(",", pendingBuy.Select(x=>x.Key.ToString("X8")+"*"+x.Value).ToArray())}");
-            if (Math.Abs(expectedPyreals) < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0) {
+            //Logger.WriteToChat($"CheckDone {((double)((DateTime.UtcNow.ToFileTimeUtc() - 116444736000000000) / 10) / 1000000):n6} expectedPyreals:{expectedPyreals} pendingSell({pendingSell.Count}):{string.Join(",",pendingSell.Select(x=>x.ToString("X8")).ToArray())} pendingBuy({pendingBuy.Count}):{string.Join(",", pendingBuy.Select(x=>x.Key.ToString("X8")+"*"+x.Value).ToArray())}");
+            if (expectedPyreals < 50 && pendingSell.Count() == 0 && pendingBuy.Count() == 0) {
                 lastEvent = DateTime.MinValue;
                 shouldAutoStack = UB.InventoryManager.AutoStack;
                 shouldAutoCram = UB.InventoryManager.AutoCram;
@@ -371,7 +439,9 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022 && (int)e.Message["container"] != UB.Core.CharacterFilter.Id) {  // ACE Item Remove Handling
                     if (myPyreals.ContainsKey((int)e.Message["item"])) {
                         if (Math.Abs(expectedPyreals) > 50) {
+                            //Logger.WriteToChat($"expectedPyreals 0x0022 += {myPyreals[(int)e.Message["item"]]}");
                             expectedPyreals += myPyreals[(int)e.Message["item"]];
+                            //Logger.WriteToChat($"expectedPyreals = {expectedPyreals}");
                             CheckDone();
                         }
                     } else if (pendingSell.Contains((int)e.Message["item"])) {
@@ -380,34 +450,38 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     }
                 }
                 if (e.Message.Type == 0x0024) { // GDLE Item Remove Handling
-                    if (myPyreals.ContainsKey((int)e.Message["object"])) {
-                        if (Math.Abs(expectedPyreals) > 50) { //fix for GDLE taking out too many pyreals (MR #517)
-                            expectedPyreals += myPyreals[(int)e.Message["object"]];
-                            CheckDone();
-                        }
-                    } else if (pendingSell.Contains((int)e.Message["object"])) {
+                    if (pendingSell.Contains((int)e.Message["object"])) {
                         pendingSell.Remove((int)e.Message["object"]);
                         CheckDone();
                     }
                 }
+
                 if (e.Message.Type == 0x0197 && UB.Core.WorldFilter[(int)e.Message["item"]] != null && UB.Core.WorldFilter[(int)e.Message["item"]].Type == 273) { // GDLE Stack Size Handling
                     var newStackSize = (int)e.Message["count"];
                     myPyreals.TryGetValue((int)e.Message["item"], out int oldStackSize);
                     var stackChange = newStackSize - oldStackSize;
                     if (Math.Abs(expectedPyreals) > 50) { //fix for GDLE taking out too many pyreals (MR #517)
+                        //Logger.WriteToChat($"expectedPyreals 0x0197 -= {stackChange}");
                         expectedPyreals -= stackChange;
+                        //Logger.WriteToChat($"expectedPyreals = {expectedPyreals}");
                         CheckDone();
                     }
                 }
+
                 if (e.Message.Type == 0x02DA && (int)e.Message["key"] == 2 && (int)e.Message["value"] == UB.Core.CharacterFilter.Id && UB.Core.WorldFilter[(int)e.Message["object"]] != null) { // GDLE Item Add Handling
                     var wo = UB.Core.WorldFilter[(int)e.Message["object"]];
+                    var stackCount = (new UBHelper.Weenie(wo.Id)).StackCount;
+                    if (stackCount == 0)
+                        stackCount = wo.Values(LongValueKey.StackCount, 1);
                     if (wo.Type == 273) { // Pyreal
                         if (Math.Abs(expectedPyreals) > 50) {
-                            expectedPyreals -= wo.Values(LongValueKey.StackCount, 1);
+                            //Logger.WriteToChat($"expectedPyreals 0x02DA -= {stackCount}");
+                            expectedPyreals -= stackCount;
+                            //Logger.WriteToChat($"expectedPyreals = {expectedPyreals}");
                             CheckDone();
                         }
                     } else if (pendingBuy.TryGetValue(wo.Type, out int pbq)) {
-                        pbq -= wo.Values(LongValueKey.StackCount, 1);
+                        pbq -= stackCount;
                         if (pbq <= 0) {
                             pendingBuy.Remove(wo.Type);
                             CheckDone();
@@ -416,15 +490,35 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                         }
                     }
                 }
+                if (e.Message.Type == 0xF745) {
+                    //Logger.WriteToChat($"0x745 exist {UB.Core.WorldFilter[(int)e.Message["object"]]} {UB.Core.WorldFilter[(int)e.Message["object"]].Container} {UB.Core.WorldFilter[(int)e.Message["object"]].Container == UB.Core.CharacterFilter.Id}");
+                    if (((int)e.Message.Struct("game")["flags1"] & 0x00004000) != 0) {
+                        var container = (int)e.Message.Struct("game")["container"];
+                        //Logger.WriteToChat($"Found container: {container}");
+                    }
+                }
                 if (e.Message.Type == 0xF745 && UB.Core.WorldFilter[(int)e.Message["object"]] != null && UB.Core.WorldFilter[(int)e.Message["object"]].Container == UB.Core.CharacterFilter.Id) { // ACE Item Add Handling
                     var wo = UB.Core.WorldFilter[(int)e.Message["object"]];
+                    var obj = e.Message.Struct("game");
+                    var stackCount = (new UBHelper.Weenie(wo.Id)).StackCount;
+                    if (stackCount == 0)
+                        stackCount = 1;
+                    // handle stacks larger than short.max
+                    if (((int)obj["flags1"] & 0x00001000) != 0) {
+                        stackCount = (short)obj["stack"];
+                        if (stackCount < 0)
+                            stackCount += 65536;
+                    }
                     if (wo.Type == 273) { // Pyreal
                         if (Math.Abs(expectedPyreals) > 50) {
-                            expectedPyreals -= wo.Values(LongValueKey.StackCount, 1);
+                            //Logger.WriteToChat($"expectedPyreals 0xF745 -= {stackCount}");
+                            expectedPyreals -= stackCount;
+                            //Logger.WriteToChat($"expectedPyreals = {expectedPyreals}");
                             CheckDone();
                         }
                     } else if (pendingBuy.TryGetValue(wo.Type, out int pbq)) {
-                        pbq -= wo.Values(LongValueKey.StackCount, 1);
+                        //Logger.WriteToChat($"pbq stackCount = {stackCount} ... pqb now is {pbq - stackCount}");
+                        pbq -= stackCount;
                         if (pbq <= 0) {
                             pendingBuy.Remove(wo.Type);
                             CheckDone();
@@ -435,7 +529,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                         waitingForSplit = false;
                     }
                 }
-            } catch { }
+            } catch (Exception ex) { Logger.Debug(ex.ToString()); }
         }
         private void WorldFilter_ApproachVendor(object sender, ApproachVendorEventArgs e) {
             try {
@@ -669,11 +763,13 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                         if (needsToBuy) {
                             needsToBuy = false;
                             UB.Core.Actions.VendorBuyAll();
+                            //Logger.Debug("VendorBuyAll");
                             CheckDone();
                         }
                         else if (needsToSell) {
                             needsToSell = false;
                             UB.Core.Actions.VendorSellAll();
+                            //Logger.Debug("VendorSellAll");
                             CheckDone();
                         }
                         else {
@@ -772,6 +868,12 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     var value = GetVendorBuyPrice(item);
                     var stackSize = item.Values(LongValueKey.StackCount, 1);
                     bool nestedBreak = false;
+
+                    if (stackSize < 0) {
+                        stackSize = (new UBHelper.Weenie(item.Id)).StackCount;
+                        if (stackSize == 0)
+                            stackSize = 1;
+                    }
 
                     // dont sell notes if we are trying to buy notes...
                     if (((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && item.ObjectClass == ObjectClass.TradeNote) {
@@ -894,7 +996,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             List<BuyItem> buyItems = new List<BuyItem>();
 
             if (vendor == null) {
-                Logger.Error("Vendor is null");
+                if (!TestMode)
+                    Logger.Error("Vendor is null");
                 return buyItems;
             }
 
@@ -986,6 +1089,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
         private void DoTestMode() {
             // TODO: string builder and write to chat once
+            Logger.WriteToChat("AutoVendor TEST MODE");
             Logger.WriteToChat("Buy Items:");
             foreach (BuyItem bi in GetBuyItems()) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(bi.Item.Id);
@@ -1021,6 +1125,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             if (!disposed) {
                 if (disposing) {
                     UBHelper.Vendor.VendorClosed -= UBHelper_VendorClosed;
+                    UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
+                    UB.Core.RenderFrame -= Core_RenderFramePyrealStackCheck;
                     Decal.Adapter.CoreManager.Current.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                     Decal.Adapter.CoreManager.Current.RenderFrame -= Core_RenderFrame;
                     Decal.Adapter.CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
