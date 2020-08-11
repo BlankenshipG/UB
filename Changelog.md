@@ -1,8 +1,8 @@
 ## 0.1.6 (TBD)
 - Fix getitemcountininventorybynamerx[] and getitemcountininventorybyname[] now properly search salvage names like `Silk Salvage (100)`
 - Fix coordinateparse[] inverting ordinal directions
-<<<<<<< HEAD
 - Added ChatFilter
+- Added tags for changes in vitals
 - Added option to display vitals above your character
 - Add expressions `getheadingto[wobject obj]` and `getheading[wobject obj]` to get the heading *to* or *of* and object
 - Add math expressions: `acos, asin, atan, atan2, cos, cosh, sin, sinh, sqrt, tan, tanh`
