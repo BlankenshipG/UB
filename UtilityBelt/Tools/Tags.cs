@@ -170,7 +170,6 @@ When enabled, this will draw damage received above your character.
                             }
                         }
                         if (existing == false) {
-                            Logger.WriteToChat("targetTag is nulls");
                             targetTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, damage.ToString(), "Arial", 3);
                         }
                     }
