@@ -13,6 +13,7 @@ using System.ComponentModel;
 using UtilityBelt.Lib.Models;
 using UBHelper;
 using System.Drawing;
+using System.Linq;
 
 namespace UtilityBelt.Tools {
     [Name("Tags")]
@@ -156,28 +157,81 @@ When enabled, this will draw damage received above your character.
         }
 
         private void UpdateTag(int damage, int position, int color) {
-            D3DObj newtag = null;
-            float XOffset = 0;
-            if (position > 0) {
-                newtag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, damage.ToString(), "Arial", 3);
-                newtag.Color = color;
-                newtag.Scale(GetTagSize(damage));
-                XOffset = GetXOffset(position);
-                newtag.Anchor(me.Id, lugianOffset + 1.12f, XOffset, .0f, .0f);
-                newtag.OrientToCamera(false);
-                newtag.SetText(D3DTextType.Text3D, damage.ToString(), "Arial", 0);
-                newtag.DrawBackface = true;
-                newtag.Visible = true;
-                Logger.Debug("created tag for " + damage);
-                damageTags.Add(new DamageTag() {
-                    obj = newtag,
-                    time = DateTime.Now,
-                    position = position,
-                    damage = damage,
-                    color = color,
-                    xoffset = XOffset
-                });
+            try {
+                float XOffset = 0;
+                D3DObj targetTag = null;
+                bool existing = false;
+                //Logger.WriteToChat("UpdateTag position: " + position);
+                if (position > 0) {
+                    //Logger.WriteToChat("position is greater than 0s");
+                    if (damageTags.Count > 0) {
+                        //Logger.WriteToChat("damageTags count is greater than 0");
+                        foreach (DamageTag t in damageTags) {
+                            if (t.position == position) {
+                                //Logger.WriteToChat("already exists");
+                                targetTag = t.obj;
+                                existing = true;
+                                break;
+                            }
+                            else {
+                                //Logger.WriteToChat("doesn't exist");
+                            }
+                        }
+                        if (existing == false) {
+                            Logger.WriteToChat("targetTag is nulls");
+                            targetTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, damage.ToString(), "Arial", 3);
+                        }
+                        else {
+                            //Logger.WriteToChat("targetTag is not null");
+                        }
+                    }
+                    else {
+                        //Logger.WriteToChat("new tag");
+                        targetTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, damage.ToString(), "Arial", 3);
+                    }
+                    if (targetTag != null) Logger.WriteToChat("about to draw, targetTag is not null");
+                    if (targetTag != null) {
+                        //targetTag = CoreManager.Current.D3DService.MarkObjectWith3DText(me.Id, damage.ToString(), "Arial", 3);
+                        targetTag.Color = color;
+                        targetTag.Scale(GetTagSize(damage));
+                        XOffset = GetXOffset(position);
+                        targetTag.Anchor(me.Id, lugianOffset + 1.12f, XOffset, .0f, .0f);
+                        targetTag.OrientToCamera(false);
+                        targetTag.SetText(D3DTextType.Text3D, damage.ToString(), "Arial", 0);
+                        targetTag.DrawBackface = true;
+                        targetTag.Visible = true;
+                        //Logger.Debug("created tag for " + damage);
+                        if (!existing) {
+                            //Logger.WriteToChat("new --- setting to falses");
+                            damageTags.Add(new DamageTag() {
+                                obj = targetTag,
+                                time = DateTime.Now,
+                                position = position,
+                                available = false,
+                                damage = damage,
+                                color = color,
+                                xoffset = XOffset
+                            });
+                            //Logger.WriteToChat("successsfully added to damageTags");
+                        }
+                        else {
+                            //Logger.WriteToChat("existing --- ???");
+                            DamageTag existingTag = damageTags.FirstOrDefault(x => x.position == position);
+                            if (existingTag == null) Logger.WriteToChat("blarg");
+                            existingTag.time = DateTime.Now;
+                            //Logger.WriteToChat(existingTag.time.ToString());
+                            existingTag.available = false;
+                            existingTag.damage = damage;
+                            existingTag.color = color;
+                            existingTag.xoffset = XOffset;
+                        }
+                    }
+                    else {
+                        Logger.WriteToChat("targetTag is null");
+                    }
+                }
             }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
         private float GetOffset() {
             me = CoreManager.Current.WorldFilter[CoreManager.Current.CharacterFilter.Id];
@@ -258,17 +312,19 @@ When enabled, this will draw damage received above your character.
         }
 
         private int GetNextPosition() {
-            int pos = 1;
-            if (damageTags.Count > 0) {
-                for (int i = 1; i <= 5; i++) {
-                    var check = damageTags.FirstOrDefault(x => x.position == i);
-                    if (check == null) {
-                        pos = i;
+            int position = 1;
+            if (damageTags.Count() > 0 && damageTags.Count() < 5) {
+                position = damageTags.Count() + 1;
+                foreach (DamageTag t in damageTags) {
+                    if (t.available == true) {
+                        //Logger.WriteToChat("position " + t.position + " is not in use");
+                        position = t.position;
                         break;
                     }
                 }
             }
-            return pos;
+            //Logger.WriteToChat("position: " + position.ToString());
+            return position;
         }
 
         private void Core_RenderFrame(object sender, EventArgs e) {
@@ -286,11 +342,18 @@ When enabled, this will draw damage received above your character.
                 }
 
 
-                if ((DateTime.Now - d.time) > TimeSpan.FromMilliseconds(duration)) {
-                    d.obj.Dispose();
-                    damageTags.Remove(d);
+                if (d.available == false && (DateTime.Now - d.time) > TimeSpan.FromMilliseconds(duration)) {
+                    //d.obj.Dispose();
+                    resetPosition(d);
+                    //damageTags.Remove(d);
                 }
             }
+        }
+
+        private void resetPosition(DamageTag tag) {
+            tag.available = true;
+            //Logger.WriteToChat("available changed to " + tag.available.ToString());
+            tag.obj.Visible = false;
         }
 
         protected override void Dispose(bool disposing) {

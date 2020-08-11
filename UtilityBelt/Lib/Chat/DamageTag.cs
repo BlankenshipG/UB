@@ -10,6 +10,7 @@ namespace UtilityBelt.Lib.Chat {
         public D3DObj obj { get; set; }
         public DateTime time = DateTime.Now;
         public int position;
+        public bool available;
         public float xoffset;
         public float yoffset;
         public float zoffset;

@@ -97,16 +97,16 @@ namespace UtilityBelt.Lib.Tinker {
                 //Logger.WriteToChat(nextSalvage.ToString());
                 tinkeringItemName = Util.GetObjectName(tinkeringItem.Id);
                 tinkeringSalvage = CoreManager.Current.WorldFilter[nextSalvage];
-                tinkeringSalvageName = Util.GetObjectName(tinkeringSalvage.Id).Replace("Salvage ", "").Replace("Salvage", "").Trim();
+                tinkeringSalvageName = Util.GetObjectName(tinkeringSalvage.Id).Replace("Salvage ", "").Replace("Salvage", "").Replace("(100)", "").Trim();
                 tinkeringSalvageWorkmanship = tinkeringSalvage.Values(DoubleValueKey.SalvageWorkmanship);
                 CoreManager.Current.Actions.SelectItem(nextSalvage);
 
                 //Logger.WriteToChat("isRunning: " + isRunning);
                 if (CoreManager.Current.Actions.CurrentSelection == nextSalvage && isRunning) {
-                    
+
                     //Logger.WriteToChat("successChance: " + tinkerCalc.DoCalc(nextSalvage, tinkeringItem, tinkerCount).ToString());
                     //Logger.WriteToChat("Do tinks: Applying " + nextSalvage.ToString() + " to " + activeJob.itemID.ToString());
-                    
+
                     //Logger.WriteToChat(CoreManager.Current.WorldFilter[nextSalvage].Values(DoubleValueKey.SalvageWorkmanship).ToString("0.00"));
                     UBHelper.ConfirmationRequest.ConfirmationRequestEvent += UBHelper_ConfirmationRequest;
                     CoreManager.Current.ChatBoxMessage += Current_ChatBoxMessage;
