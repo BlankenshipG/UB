@@ -276,6 +276,22 @@ Choose specific filters to hide chat line messages.
                     //Logger.Debug("ate YourSpellResisted");
                     e.DecalEvent.Eat = true;
                 }
+                if (AttackOnTarget.MissileAttackMissed && e.ChatMessageType == ChatType.MissileAttackMissed) {
+                    //Logger.Debug("ate YourSpellResisted");
+                    e.DecalEvent.Eat = true;
+                }
+                if (Misc.SpellExpired && e.ChatMessageType == ChatType.SpellExpired) {
+                    //Logger.Debug("ate SpellExpired");
+                    e.DecalEvent.Eat = true;
+                }
+                if (Misc.Cloak && e.ChatMessageType == ChatType.Cloak) {
+                    //Logger.Debug("ate SpellExpired");
+                    e.DecalEvent.Eat = true;
+                }
+                if (Misc.Salvage && e.ChatMessageType == ChatType.Salvage) {
+                    //Logger.Debug("ate SpellExpired");
+                    e.DecalEvent.Eat = true;
+                }
                 if (Misc.SpellExpired && e.ChatMessageType == ChatType.SpellExpired) {
                     //Logger.Debug("ate SpellExpired");
                     e.DecalEvent.Eat = true;

@@ -32,7 +32,7 @@ When enabled, this will draw damage received above your character.
         }
 
         public override void Init() {
-            if (!ShowTags) return;
+            if (!Enabled) return;
             base.Init();
             //UB.ChatHandler.DamageMessage += Current_DamageMessage;
             //UB.ChatHandler.RechargeMessage += Current_RechargeMessage;
@@ -58,14 +58,14 @@ When enabled, this will draw damage received above your character.
 
         #region Config
 
-        [Summary("ShowTags")]
+        [Summary("Enabled")]
         [DefaultValue(true)]
-        public bool ShowTags {
-            get {Subscribe((bool)GetSetting("ShowTags"));
-                return (bool)GetSetting("ShowTags"); }
+        public bool Enabled {
+            get {Subscribe((bool)GetSetting("Enabled"));
+                return (bool)GetSetting("Enabled"); }
             set {
                 Subscribe(value);
-                UpdateSetting("ShowTags", value);
+                UpdateSetting("Enabled", value);
             }
         }
         [Summary("Minimum amount of time for each damage tag animation")]
@@ -244,7 +244,7 @@ When enabled, this will draw damage received above your character.
 
         public void NewTag(int d, int color) {
             if (IgnoreZero && d == 0) return;
-            if (!ShowTags) return;
+            if (!Enabled) return;
             lugianOffset = GetOffset();
             int pos = GetNextPosition();
             UpdateTag(d, pos, color);

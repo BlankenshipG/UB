@@ -29,6 +29,19 @@ namespace UtilityBelt.Lib.Settings.Chat {
                 OnPropertyChanged("YourSpellResisted");
             }
         }
+
+        private bool missileAttackMissed;
+        [DefaultValue(true)]
+        [Summary("Enabled / Disabled")]
+        public bool MissileAttackMissed {
+            get { return missileAttackMissed; }
+            set {
+                if (missileAttackMissed == value) return;
+                missileAttackMissed = value;
+                OnPropertyChanged("MissileAttackMissed");
+            }
+        }
+
         private bool debuffOnTarget;
         [DefaultValue(true)]
         [Summary("Enabled / Disabled")]
@@ -56,12 +69,13 @@ namespace UtilityBelt.Lib.Settings.Chat {
         public AttackOnTargetOption(SectionBase parent, bool show) : base(parent) {
             DamageOnTarget = show;
             YourSpellResisted = show;
+            MissileAttackMissed = show;
             DebuffOnTarget = show;
             DeathMessages = show;
         }
 
         new public string ToString() {
-            return $"DamageOnTarget:{DamageOnTarget}, YourSpellResisted:{YourSpellResisted}, DebuffOnTarget:{DebuffOnTarget}, DeathMessages:{DeathMessages}";
+            return $"DamageOnTarget:{DamageOnTarget}, YourSpellResisted:{YourSpellResisted}, MissileAttackMissed:{MissileAttackMissed}, DebuffOnTarget:{DebuffOnTarget}, DeathMessages:{DeathMessages}";
             //return $"Enabled:{HealKit}";
         }
 

@@ -29,6 +29,19 @@ namespace UtilityBelt.Lib.Settings.Chat {
                 OnPropertyChanged("AetheriaSurge");
             }
         }
+
+        private bool cloak;
+        [DefaultValue(true)]
+        [Summary("Enabled / Disabled")]
+        public bool Cloak {
+            get { return cloak; }
+            set {
+                if (cloak == value) return;
+                cloak = value;
+                OnPropertyChanged("Cloak");
+            }
+        }
+
         private bool dirtyFighting;
         [DefaultValue(true)]
         [Summary("Enabled / Disabled")]
@@ -38,6 +51,18 @@ namespace UtilityBelt.Lib.Settings.Chat {
                 if (dirtyFighting == value) return;
                 dirtyFighting = value;
                 OnPropertyChanged("DirtyFighting");
+            }
+        }
+
+        private bool salvage;
+        [DefaultValue(true)]
+        [Summary("Enabled / Disabled")]
+        public bool Salvage {
+            get { return salvage; }
+            set {
+                if (salvage == value) return;
+                salvage = value;
+                OnPropertyChanged("Salvage");
             }
         }
 
@@ -56,12 +81,13 @@ namespace UtilityBelt.Lib.Settings.Chat {
         public MiscOption(SectionBase parent, bool show) : base(parent) {
             BurnedComps = show;
             AetheriaSurge = show;
+            Cloak = show;
             DirtyFighting = show;
             SpellExpired = show;
         }
 
         new public string ToString() {
-            return $"BurnedComps:{BurnedComps}, AetheriaSurge:{AetheriaSurge}, DirtyFighting:{DirtyFighting}, SpellExpired:{SpellExpired}";
+            return $"BurnedComps:{BurnedComps}, AetheriaSurge:{AetheriaSurge}, Cloak:{Cloak}, DirtyFighting:{DirtyFighting}, SpellExpired:{SpellExpired}, Salvage:{Salvage}";
             //return $"Enabled:{HealKit}";
         }
 

@@ -63,13 +63,13 @@ namespace UtilityBelt.Tools {
         string[] damages = new string[] { "hit", "mangle", "slash", "cut", "scratch", "gore", "impale", "stab", "nick", "crush", "smash", "bash", "graze", "incinerate", "burn", "scorch", "singe", "freeze", "frost", "chill", "numb", "dissolve", "corrode", "sear", "blister", "blast", "jolt", "shock", "spark", "eradicate", "wither", "twist", "scar", "deplete", "siphon", "exhaust", "drain" };
         string[] debuffs = new string[] { "Cruath", "Equin", "Yanoi"     };
         string[] buffspells = new string[] { "Malar", "Helkas", "Boquar", "Puish" };
-        string[] damagespells = new string[] { "Volae", "Jevak", "Zojak", "Tugak", "Slavu", "Feazh" };
+        string[] damagespells = new string[] { "Volae", "Jevak", "Zojak", "Tugak", "Slavu", "Feazh", "Quavosh" };
         string[] regens = new string[] { "Malar Zhapaj", "Malar Zhavik" };
         string stamregen = "Puish";
 
         //Attacks/Damage on you
         Regex DamageSpellOnYouRegex = new Regex(@"^(?!You ).*(?<attackVerb>.*) you for (?<damage>\d+) points with (?<spell>.*)\.$", RegexOptions.Compiled);
-        Regex DamageMeleeOnYouRegex = new Regex(@"^(?!You ).* your (?<location>.*) for (?<damage>\d+) points? of ?(?<damageType>.*) damage\!$", RegexOptions.Compiled);
+        Regex DamageMeleeOnYouRegex = new Regex(@"^(?!You ).* your (?<location>.*) for (?<damage>\d+) points? of ?(?<damageType>.*) damage\!.*$", RegexOptions.Compiled);
         Regex YouEvadedRegex = new Regex(@"^You evaded (?<mob>[\s\S]+)\!$", RegexOptions.Compiled);
         Regex YouResistSpellRegex = new Regex(@"^You resist.*$", RegexOptions.Compiled);
         Regex FailsToAffectYouRegex = new Regex(@"^.* fails to affect you.*$", RegexOptions.Compiled);
@@ -78,12 +78,15 @@ namespace UtilityBelt.Tools {
         //Your attacks on target
         Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
         Regex YourSpellResistedRegex = new Regex(@"^.* resists your spell.*$", RegexOptions.Compiled);
+        Regex MissileAttackMissedRegex = new Regex(@"^Your missile attack hit the environment\.$", RegexOptions.Compiled);
 
         //Misc
         Regex BurnedCompsRegex = new Regex(@"^The spell consumed the following components\:.*$", RegexOptions.Compiled);
         Regex DirtyFightingRegex = new Regex(@"^Dirty Fighting! .* delivers a .* to (?<targetMob>.*)\!$", RegexOptions.Compiled);
         Regex AetheriaSurgeRegex = new Regex(@"^Aetheria surges on.*$", RegexOptions.Compiled);
         Regex SpellExpiredRegex = new Regex(@".* has expired\.$", RegexOptions.Compiled);
+        Regex CloakRegex = new Regex(@"^The cloak of.*$", RegexOptions.Compiled);
+        Regex SalvageRegex = new Regex(@"^You obtain \d+ .* using your knowledge of Salvaging\.$", RegexOptions.Compiled);
 
         //You cast spells
         Regex YouSayRegex = new Regex(@"^You say, ""(?<spell>.*)""$", RegexOptions.Compiled);
@@ -352,6 +355,18 @@ namespace UtilityBelt.Tools {
                     chatType = ChatType.AetheriaSurge;
                     //Logger.WriteToChat("Chat Handler: what?");
                 }
+                if (GetChatType(e.Text) == ChatType.Cloak) {
+                    chatType = ChatType.Cloak;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
+                if (GetChatType(e.Text) == ChatType.MissileAttackMissed) {
+                    chatType = ChatType.MissileAttackMissed;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
+                if (GetChatType(e.Text) == ChatType.Salvage) {
+                    chatType = ChatType.Salvage;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
                 if (GetChatType(e.Text) == ChatType.SelfBuffs) {
                     chatType = ChatType.SelfBuffs;
                     //Logger.WriteToChat("Chat Handler: what?");
@@ -537,6 +552,10 @@ namespace UtilityBelt.Tools {
                 match = YourSpellResistedRegex.Match(message.Trim());
                 return ChatType.YourSpellResisted;
             }
+            if (MissileAttackMissedRegex.IsMatch(message)) {
+                match = MissileAttackMissedRegex.Match(message.Trim());
+                return ChatType.MissileAttackMissed;
+            }
             if (YouFailToAffectRegex.IsMatch(message)) {
                 match = YouFailToAffectRegex.Match(message.Trim());
                 return ChatType.YouFailToAffect;
@@ -560,6 +579,14 @@ namespace UtilityBelt.Tools {
             if (SpellExpiredRegex.IsMatch(message)) {
                 match = SpellExpiredRegex.Match(message.Trim());
                 return ChatType.SpellExpired;
+            }
+            if (CloakRegex.IsMatch(message)) {
+                match = CloakRegex.Match(message.Trim());
+                return ChatType.Cloak;
+            }
+            if (SalvageRegex.IsMatch(message)) {
+                match = SalvageRegex.Match(message.Trim());
+                return ChatType.Salvage;
             }
             if (PeriodicHealingRegex.IsMatch(message)) {
                 match = PeriodicHealingRegex.Match(message.Trim());
