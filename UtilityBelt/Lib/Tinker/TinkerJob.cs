@@ -137,6 +137,7 @@ namespace UtilityBelt.Lib.Tinker {
             isRunning = false;
             activeJob = null;
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
+            UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
         }
 
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
