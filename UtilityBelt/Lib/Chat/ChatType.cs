@@ -42,6 +42,7 @@ namespace UtilityBelt.Lib.Chat {
         MissileAttackMissed,
         OthersCast,
         PeriodicHealing,
+        PeriodicDamage,
         Philtre,
         RegenSpell,
         Salvage,

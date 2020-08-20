@@ -79,6 +79,19 @@ namespace UtilityBelt.Lib.Settings.Chat {
         }
 
 
+        private bool periodicDamage;
+        [DefaultValue(true)]
+        [Summary("Enabled / Disabled")]
+        public bool PeriodicDamage {
+            get { return periodicDamage; }
+            set {
+                if (periodicDamage == value) return;
+                periodicDamage = value;
+                OnPropertyChanged("PeriodicDamage");
+            }
+        }
+
+
         private bool debuffOnYou;
         [DefaultValue(true)]
         [Summary("Enabled / Disabled")]
@@ -101,7 +114,7 @@ namespace UtilityBelt.Lib.Settings.Chat {
         }
 
         new public string ToString() {
-            return $"OthersCast:{OthersCast}, DamageSpellOnYou:{DamageSpellOnYou}, DamageMeleeOnYou:{DamageMeleeOnYou}, YouEvaded:{YouEvaded}, YouResistSpell:{YouResistSpell},FailsToAffectYou:{FailsToAffectYou},DebuffOnYou:{DebuffOnYou}";
+            return $"OthersCast:{OthersCast}, DamageSpellOnYou:{DamageSpellOnYou}, DamageMeleeOnYou:{DamageMeleeOnYou}, YouEvaded:{YouEvaded}, YouResistSpell:{YouResistSpell},FailsToAffectYou:{FailsToAffectYou},DebuffOnYou:{DebuffOnYou},PeriodicDamage:{PeriodicDamage}";
             //return $"Enabled:{HealKit}";
         }
 

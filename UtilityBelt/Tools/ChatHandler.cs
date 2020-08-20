@@ -74,9 +74,10 @@ namespace UtilityBelt.Tools {
         Regex YouResistSpellRegex = new Regex(@"^You resist.*$", RegexOptions.Compiled);
         Regex FailsToAffectYouRegex = new Regex(@"^.* fails to affect you.*$", RegexOptions.Compiled);
         Regex OthersCastRegex = new Regex(@"^(?!You ).*casts? .* you.*$", RegexOptions.Compiled);
-        
+        Regex PeriodicDamageRegex = new Regex(@"^You receive (?<damage>\d+)  points of periodic.*damage.*$", RegexOptions.Compiled);
+
         //Your attacks on target
-        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
+        Regex DamageOnTargetRegex = new Regex(@" ^ ((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
         Regex YourSpellResistedRegex = new Regex(@"^.* resists your spell.*$", RegexOptions.Compiled);
         Regex MissileAttackMissedRegex = new Regex(@"^Your missile attack hit the environment\.$", RegexOptions.Compiled);
 
@@ -247,6 +248,16 @@ namespace UtilityBelt.Tools {
                     string damage = match.Groups["damage"].Value;
                     int.TryParse(damage, out int d);
                     chatType = ChatType.DamageMeleeOnYou;
+                    DamageMessage?.Invoke(this, new MyDamageEventArgs(ref e, chatType, d));
+                    //e.Eat = true;
+                    //Logger.WriteToChat("Chat Handler: what?");
+                }
+                if (GetChatType(e.Text) == ChatType.PeriodicDamage) {
+                    match = PeriodicDamageRegex.Match(e.Text.Trim());
+                    //Logger.Debug("damage melee on you tag");
+                    string damage = match.Groups["damage"].Value;
+                    int.TryParse(damage, out int d);
+                    chatType = ChatType.PeriodicDamage;
                     DamageMessage?.Invoke(this, new MyDamageEventArgs(ref e, chatType, d));
                     //e.Eat = true;
                     //Logger.WriteToChat("Chat Handler: what?");
@@ -423,6 +434,9 @@ namespace UtilityBelt.Tools {
         public ChatType GetChatType(string message) {
             if (DamageMeleeOnYouRegex.IsMatch(message)) {
                 return ChatType.DamageMeleeOnYou;
+            }
+            if (PeriodicDamageRegex.IsMatch(message)) {
+                return ChatType.PeriodicDamage;
             }
             if (DamageOnTargetRegex.IsMatch(message)) {
                 match = DamageOnTargetRegex.Match(message.Trim());

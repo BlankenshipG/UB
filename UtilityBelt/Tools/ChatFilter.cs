@@ -203,6 +203,10 @@ Choose specific filters to hide chat line messages.
                     //Logger.Debug("ate DamageMeleeOnYou");
                     e.DecalEvent.Eat = true;
                 }
+                if (AttackOnYou.PeriodicDamage && e.ChatMessageType == ChatType.PeriodicDamage) {
+                    //Logger.Debug("ate DamageMeleeOnYou");
+                    e.DecalEvent.Eat = true;
+                }
                 if (AttackOnTarget.DamageOnTarget && e.ChatMessageType == ChatType.DamageOnTarget) {
                     Logger.Debug("ate DamageOnTarget");
                     e.DecalEvent.Eat = true;
