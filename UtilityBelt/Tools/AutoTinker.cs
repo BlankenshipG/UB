@@ -755,8 +755,18 @@ The Rend All button will automatically do the following:
             return maxDamage;
         }
 
+        private bool CheckSettings() {
+            if ((UB.Core.CharacterFilter.CharacterOptions & 0x80000000) == 0) {
+                Logger.WriteToChat("Error: You must enable the UseCraftSuccessDialog setting!");
+                return false;
+            }
+            return true;
+        }
+
+
         private void Start() {
             try {
+                if (!CheckSettings()) return;
                 if (isRunning) {
                     Logger.WriteToChat("already running");
                     return;
