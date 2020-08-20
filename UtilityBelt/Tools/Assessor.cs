@@ -241,7 +241,13 @@ namespace UtilityBelt.Tools {
                     jobs.ForEach(j => {
                         if (j == null) Logger.LogException("j is null");
                         if (DateTime.UtcNow > j.nextSpam) {
-                            Logger.WriteToChat($"Assessor waiting to ID {j.ids.Count} of {j.initialCount} items. This will take about {(j.ids.Count * ((float)assessDelay / 1000f)):n2} seconds.");
+                            if (j.initialCount > 10) {
+                                Logger.WriteToChat($"Assessor waiting to ID {j.ids.Count} of {j.initialCount} items. This will take about {(j.ids.Count * ((float)assessDelay / 1000f)):n2} seconds.");
+                            }
+                            else {
+                                Logger.Debug($"Assessor waiting to ID {j.ids.Count} of {j.initialCount} items. This will take about {(j.ids.Count * ((float)assessDelay / 1000f)):n2} seconds.");
+                            }
+                            
                             j.nextSpam = DateTime.UtcNow + TimeSpan.FromSeconds(10);
                         }
                     });
@@ -299,7 +305,12 @@ namespace UtilityBelt.Tools {
                 this.assessor = assessor;
                 heartBeat = DateTime.UtcNow + TimeSpan.FromSeconds(1);
                 nextSpam = DateTime.MinValue;
-                Logger.WriteToChat($"new Assessor.Job initialized with {ids.Count} items...");
+                if (ids.Count > 10) {
+                    Logger.WriteToChat($"new Assessor.Job initialized with {ids.Count} items...");
+                }
+                else {
+                    Logger.Debug($"new Assessor.Job initialized with {ids.Count} items...");
+                }
                 assessor.Register(this);
                 CheckDone();
             }

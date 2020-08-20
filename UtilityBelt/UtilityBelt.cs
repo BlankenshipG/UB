@@ -145,6 +145,7 @@ namespace UtilityBelt {
         public HealthTracker HealthTracker { get; private set; }
         public InventoryManager InventoryManager { get; private set; }
         public Jumper Jumper { get; private set; }
+        public Looter Looter { get; private set; }
         public LSD LSD { get; private set; }
         public Nametags Nametags { get; private set; }
         public Professors Professors { get; private set; }

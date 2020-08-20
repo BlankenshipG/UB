@@ -147,6 +147,7 @@
     <Compile Include="Lib\VHS_Connector.cs" />
     <Compile Include="Tools\ChatFilter.cs" />
     <Compile Include="Tools\ChatHandler.cs" />
+    <Compile Include="Tools\Looter.cs" />
     <Compile Include="Tools\Tags.cs" />
     <Compile Include="Tools\DungeonMaps.cs" />
     <Compile Include="Tools\FellowshipManager.cs" />
