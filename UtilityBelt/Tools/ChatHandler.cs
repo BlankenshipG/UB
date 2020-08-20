@@ -74,10 +74,10 @@ namespace UtilityBelt.Tools {
         Regex YouResistSpellRegex = new Regex(@"^You resist.*$", RegexOptions.Compiled);
         Regex FailsToAffectYouRegex = new Regex(@"^.* fails to affect you.*$", RegexOptions.Compiled);
         Regex OthersCastRegex = new Regex(@"^(?!You ).*casts? .* you.*$", RegexOptions.Compiled);
-        Regex PeriodicDamageRegex = new Regex(@"^You receive (?<damage>\d+)  points of periodic.*damage.*$", RegexOptions.Compiled);
+        Regex PeriodicDamageRegex = new Regex(@"^You receive (?<damage>\d+) points of periodic.*damage.*$", RegexOptions.Compiled);
 
         //Your attacks on target
-        Regex DamageOnTargetRegex = new Regex(@" ^ ((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
+        Regex DamageOnTargetRegex = new Regex(@"^((Sneak Attack!|Recklessness!|Critical (H|h)it!|\s+)+)?You (?<attackVerb>\S+) (?<targetMob>[\S\s]+?) for (?<damage>\d+) points? (with|of) (?<spell>.*)(\.|\!)$", RegexOptions.Compiled);
         Regex YourSpellResistedRegex = new Regex(@"^.* resists your spell.*$", RegexOptions.Compiled);
         Regex MissileAttackMissedRegex = new Regex(@"^Your missile attack hit the environment\.$", RegexOptions.Compiled);
 
