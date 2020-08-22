@@ -31,6 +31,7 @@ namespace UtilityBelt.Tools {
         private VTClassic.LootCore lootProfile;
         private int itemsInContainer = 0;
         DateTime lastLootScan;
+        private bool EnableCorpses = false;
 
 
         [Summary("EnableChests")]
@@ -40,12 +41,12 @@ namespace UtilityBelt.Tools {
             set { UpdateSetting("EnableChests", value); }
         }
 
-        [Summary("EnableCorpses")]
-        [DefaultValue(false)]
-        public bool EnableCorpses {
-            get { return (bool)GetSetting("EnableCorpses"); }
-            set { UpdateSetting("EnableCorpses", value); }
-        }
+        //[Summary("EnableCorpses")]
+        //[DefaultValue(false)]
+        //public bool EnableCorpses {
+        //    get { return (bool)GetSetting("EnableCorpses"); }
+        //    set { UpdateSetting("EnableCorpses", value); }
+        //}
 
         [Summary("EnableMyCorpse")]
         [DefaultValue(false)]
@@ -80,7 +81,10 @@ namespace UtilityBelt.Tools {
                                     itemsInContainer = e.Message.Value<int>("itemCount");
                                     Logger.Debug("Items in Chest: " + itemsInContainer.ToString());
                                     int containerID = e.Message.Value<int>("container");
+                                    //Logger.WriteToChat(containerID.ToString());
                                     WorldObject containerWO = UB.Core.WorldFilter[containerID];
+                                    //Logger.WriteToChat(containerWO.Name.ToString());
+                                    //Logger.WriteToChat("Corpse of " + UB.Core.CharacterFilter.Name);
                                     if (EnableChests && containerWO.ObjectClass == ObjectClass.Container) {
                                         Logger.Debug("chest");
                                         if (containerWO.Values(LongValueKey.HookType, 0) >= 1) {
@@ -88,13 +92,12 @@ namespace UtilityBelt.Tools {
                                             break;
                                         }
                                     }
-                                    if (!EnableCorpses && containerWO.ObjectClass == ObjectClass.Corpse) {
-                                        Logger.Debug("corpse");
+
+                                    if (!EnableMyCorpse && containerWO.Name == string.Concat("Corpse of ",UB.Core.CharacterFilter.Name)) {
                                         break;
                                     }
-                                    if (!EnableMyCorpse && containerWO.Name == UB.Core.CharacterFilter.Name) {
-                                        Logger.WriteToChat("Opened My Corpse");
-                                        break;
+                                    if (EnableMyCorpse && containerWO.Name == string.Concat("Corpse of ", UB.Core.CharacterFilter.Name)) {
+                                        Logger.Debug("Opened My Corpse");
                                     }
                                     //GetContainerItems(e.Message.Value<int>("container"));
                                     chestOpen = true;
