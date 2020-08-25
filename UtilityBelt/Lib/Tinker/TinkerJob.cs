@@ -5,6 +5,7 @@ using UtilityBelt.Lib.Salvage;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Decal.Filters;
 
 namespace UtilityBelt.Lib.Tinker {
     public class MyEventArgs : EventArgs {
@@ -95,9 +96,11 @@ namespace UtilityBelt.Lib.Tinker {
                 lastSkill = currentSkill;
 
                 //Logger.WriteToChat(nextSalvage.ToString());
-                tinkeringItemName = Util.GetObjectName(tinkeringItem.Id);
+                FileService service = CoreManager.Current.Filter<FileService>();
+                var material = service.MaterialTable.GetById(tinkeringItem.Values(LongValueKey.Material, 0));
+                tinkeringItemName = string.Format("{0} {1}", material.Name.Trim(), tinkeringItem.Name);
                 tinkeringSalvage = CoreManager.Current.WorldFilter[nextSalvage];
-                tinkeringSalvageName = Util.GetObjectName(tinkeringSalvage.Id).Replace("Salvage ", "").Replace("Salvage", "").Replace("(100)", "").Trim();
+                tinkeringSalvageName = Util.GetObjectName(tinkeringSalvage.Id).Replace("Salvaged ", "").Replace("Salvage ", "").Replace("Salvage", "").Replace("(100)", "").Trim();
                 tinkeringSalvageWorkmanship = tinkeringSalvage.Values(DoubleValueKey.SalvageWorkmanship);
                 CoreManager.Current.Actions.SelectItem(nextSalvage);
 
