@@ -311,7 +311,7 @@ When enabled, this will draw damage received above your character.
                     double ZOffset = easeOutBounce(progress);
                     float XOffset = GetXOffset(d.position);
                     UpdateTag(d, XOffset, (float)(ZOffset * .2));
-                    Util.WriteToDebugLog(d.xoffset.ToString());
+                    //Util.WriteToDebugLog(d.xoffset.ToString());
                 }
 
 

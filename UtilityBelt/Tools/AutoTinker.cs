@@ -330,6 +330,7 @@ The Rend All button will automatically do the following:
 
         public void AutoTinkMaxTinksCombo_Change(object sender, EventArgs e) {
             try {
+                Stop();
                 if (storedTargetItem == null) {
                     //Logger.WriteToChat("select an item first");
                     return;

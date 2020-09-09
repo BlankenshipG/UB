@@ -38,9 +38,9 @@ namespace UtilityBelt.Lib.Tinker {
         public void StartTinkering(TinkerJob job) {
             isRunning = true;
             activeJob = job;
-            Logger.Debug(Util.GetObjectName(activeJob.itemID));
+            Logger.Debug("Autotinker: " + Util.GetObjectName(activeJob.itemID));
             int i = 0;
-            Logger.Debug(activeJob.salvageToBeApplied.Count.ToString());
+            Logger.Debug("Autotinker: " + activeJob.salvageToBeApplied.Count.ToString());
             //salvagesto.First();
             //foreach (int s in activeJob.salvageToBeApplied) {
             //    i++;
