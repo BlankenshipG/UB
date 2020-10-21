@@ -35,6 +35,7 @@ namespace UtilityBelt.Tools {
         bool looting = false;
         bool readyToLoot = false;
         private List<int> containerItems = new List<int>();
+        private List<int> lootItems = new List<int>();
         private int itemsInContainerCount = 0;
         int containerID;
         //private bool EnableCorpses = false;
@@ -132,6 +133,10 @@ namespace UtilityBelt.Tools {
                                 //if container is open, start checking things
                                 if (!containerOpen) {
                                     Logger.Debug("opened container");
+                                    containerID = e.Message.Value<int>("container");
+                                    if (containerID == UB.Core.CharacterFilter.Id) {
+                                        break;
+                                    }
 
                                     //store container things
                                     itemsInContainerCount = e.Message.Value<int>("itemCount");
@@ -142,8 +147,8 @@ namespace UtilityBelt.Tools {
                                         Logger.WriteToChat(items.Struct(i).Value<int>("item").ToString());
                                         containerItems.Add(items.Struct(i).Value<int>("item"));
                                     }
-                                    Logger.WriteToChat(itemsInContainer.Count().ToString());
-                                    containerID = e.Message.Value<int>("container");
+                                    Logger.WriteToChat("containerItems: " + containerItems.Count().ToString());
+                                    Logger.WriteToChat("itemsInContainerCount: " + itemsInContainerCount.ToString());
                                     WorldObject containerWO = UB.Core.WorldFilter[containerID];
 
                                     //determine type of object I'm opening
@@ -170,9 +175,9 @@ namespace UtilityBelt.Tools {
                                 }
                                 break;
                             case 0x0052: //container closed
-                                Logger.WriteToChat("container closed");
                                 int closedObj = e.Message.Value<int>("object");
                                 if (containerOpen) {
+                                    Logger.WriteToChat("container closed");
                                     DoneLooting();
                                     if (closedObj == myCorpse) {
                                         UnLockThings();
@@ -303,24 +308,30 @@ namespace UtilityBelt.Tools {
 
         private List<int> GetLootItems() {
             try {
+                Logger.WriteToChat("getting loot items");
                 foreach (int item in containerItems) {
                     if (lootAll) {
                         // do nothing
                         Logger.WriteToChat("looting all");
+                        readyToLoot = true;
+                        return containerItems;
                     }
                     else {
+                        Logger.WriteToChat("test");
                         var result = uTank2.PluginCore.PC.FLootPluginClassifyImmediate(item);
-                        if (result.IsKeep || result.IsKeepUpTo) {
+                        Logger.WriteToChat(result.SimpleAction.ToString());
+                        if (!result.IsKeep && !result.IsKeepUpTo) {
                             continue;
                         }
-                        else {
-                            Logger.Debug("looting: " + item.ToString());
-                            containerItems.Remove(item);
-                        }
                     }
+                    Logger.Debug("want to loot: " + item.ToString());
+                    lootItems.Add(item);
+                    Logger.WriteToChat("made it past stuff");
                 }
+                //Logger.WriteToChat("I want to loot: " + containerItems.Count().ToString());
+
                 readyToLoot = true;
-                return containerItems;
+                return lootItems;
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -404,8 +415,9 @@ namespace UtilityBelt.Tools {
 
 
                     //scan items on corpse
-                    if (running && containerOpen && containerItems.Count() > 0 && UB.Core.Actions.BusyState == 0 && !VtankBusy()) {
-                    Logger.WriteToChat("scanner: 1");
+                if (running && containerOpen && containerItems.Count() > 0 && UB.Core.Actions.BusyState == 0 && !VtankBusy()) {
+                    //Logger.WriteToChat("scanner: 1");
+
                     if (!readyToLoot && containerItems.Count() == itemsInContainerCount) {
                         Logger.WriteToChat("scanner: 2");
                         if (!scanning) {
@@ -418,6 +430,7 @@ namespace UtilityBelt.Tools {
                                 GetLootItems();
                             });
                         }
+                        Logger.WriteToChat("done scanning");
                     }
                     if (EnableMyCorpse && containerOpen && readyToLoot && !VtankBusy()) {
                         targetItem = GetNextItem();
@@ -429,18 +442,30 @@ namespace UtilityBelt.Tools {
                 }
                 else if (running && containerOpen && !VtankBusy() && !doneLootingMyCorpse && containerItems.Count() <= 0 && UB.Core.Actions.BusyState == 0) {
                     Logger.WriteToChat("Looter: Done Looting");
-                    if (containerType == 2) {
-                        if (DateTime.UtcNow - lastCloseAttempt > TimeSpan.FromMilliseconds(1000)) {
-                            lastCloseAttempt = DateTime.UtcNow;
-                            Logger.WriteToChat("closing corpse");
-                            UB.Core.Actions.UseItem(myCorpse, 0);
-                            doneLootingMyCorpse = true;
+                    if (!doneLootingMyCorpse) {
+                        if (containerType == 2) {
+                            if (DateTime.UtcNow - lastCloseAttempt > TimeSpan.FromMilliseconds(1000)) {
+                                lastCloseAttempt = DateTime.UtcNow;
+                                Logger.WriteToChat("closing corpse");
+                                UB.Core.Actions.UseItem(myCorpse, 0);
+                                doneLootingMyCorpse = true;
+                            }
+                        UnLockThings();
+                        }
+                    }
+                }
+                if (EnableChests && containerOpen && readyToLoot && !VtankBusy()) {
+                    if (lootItems.Count() > 0) {
+                        targetItem = GetNextItem();
+                        if (targetItem != 0 && !movingItem) {
+                            Logger.WriteToChat("looting items");
+                            lootItem(targetItem);
                         }
                     }
                     else {
-                        doneLootingMyCorpse = true;
+                        Logger.WriteToChat("nothing to loot");
+                        DoneLooting();
                     }
-                    UnLockThings();
                 }
                                              
                 if (EnableMyCorpse) {
