@@ -1,0 +1,51 @@
+﻿<UserControl x:Class="UBLauncher.Views.Settings.GlobalDefaultsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:UBLauncher.Views.Settings"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Style="{StaticResource Form}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="AC Client Path:" />
+        <Grid Grid.Row="0" Grid.Column="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ACClientPath" Grid.Column="0" />
+            <Button x:Name="BrowseACClientPath" Content="Browse..." Grid.Column="1" />
+        </Grid>
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="AC Prefs Path:" />
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="ACClientPrefsPath" Grid.Column="0" />
+            <Button x:Name="BrowseACClientPrefsPath" Content="Browse..." Grid.Column="1" />
+        </Grid>
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Capture AC Windows:" />
+        <CheckBox x:Name="CaptureACClientWindows" Grid.Row="2" Grid.Column="1" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Client Launch Interval (ms):"/>
+        <TextBox x:Name="ClientLaunchIntervalMilliseconds" Grid.Row="3" Grid.Column="1" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="Client Re-Launch Delay (ms):" />
+        <TextBox x:Name="ClientRelaunchDelayMilliseconds" Grid.Row="4" Grid.Column="1" />
+    </Grid>
+</UserControl>

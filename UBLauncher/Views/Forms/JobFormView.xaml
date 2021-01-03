@@ -1,0 +1,364 @@
+﻿<Window x:Class="UBLauncher.Views.Forms.JobFormView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UBLauncher.Views"
+        mc:Ignorable="d"
+        xmlns:models="clr-namespace:UBLauncher.Models"
+        xmlns:vm="clr-namespace:UBLauncher.ViewModels"
+        xmlns:rules="clr-namespace:UBLauncher.Models.LoginRules"
+        xmlns:lib="clr-namespace:UBLauncher.Lib"
+        xmlns:icons="clr-namespace:UBLauncher.Views.Icons"
+        xmlns:cal="http://www.caliburnproject.org"
+        xmlns:i="clr-namespace:System.Windows.Interactivity;assembly=System.Windows.Interactivity"
+        xmlns:dd="urn:gong-wpf-dragdrop"
+        WindowStartupLocation="CenterScreen"
+        cal:Bind.AtDesignTime="True"
+        Title="{Binding WindowTitle}" Height="500" Width="800">
+
+    <Window.Resources>
+        <Style TargetType="Border">
+            <Setter Property="BorderThickness" Value="3,0,0,1" />
+            <Setter Property="BorderBrush" Value="LightGray"/>
+        </Style>
+        <Style TargetType="icons:RemoveCommand">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32"/>
+        </Style>
+        <Style TargetType="TreeView">
+            <Style.Resources>
+                <Style TargetType="ComboBox">
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Height" Value="22" />
+                </Style>
+                <Style TargetType="Button">
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Padding" Value="3"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+    </Window.Resources>
+    <Border>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="auto"/>
+                <RowDefinition Height="auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="5,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Job Name: "/>
+                <TextBox Grid.Column="1" x:Name="Name"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="5,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="If " FontWeight="Bold" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Path=RootCondition.ConditionTypes}" SelectedItem="{Binding Path=RootCondition.ConditionType}"/>
+                <TextBlock Grid.Column="2" Text=" of the following conditions are " FontWeight="Bold" />
+                <ComboBox Grid.Column="3" ItemsSource="{Binding Path=RootCondition.ExpectedResultTypes}" SelectedItem="{Binding Path=RootCondition.ExpectedResult}"/>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Margin="0,0,5,0" Padding="0" BorderThickness="0" Background="Transparent">
+                        <i:Interaction.Behaviors>
+                            <lib:DropDownButtonBehavior/>
+                        </i:Interaction.Behaviors>
+                        <Button.Content>
+                            <icons:AddCommand />
+                        </Button.Content>
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Multiple (Any/All)" cal:Message.Attach="NewMultipleRule" DataContext="{Binding Path=RootCondition}"/>
+                                <Separator/>
+                                <MenuItem Header="Character Level" cal:Message.Attach="NewCharacterLevelRule" DataContext="{Binding Path=RootCondition}"/>
+                                <MenuItem Header="Character Name" cal:Message.Attach="NewCharacterNameRule" DataContext="{Binding Path=RootCondition}"/>
+                                <MenuItem Header="Quest Flag" cal:Message.Attach="NewQuestRule" DataContext="{Binding Path=RootCondition}"/>
+                                <Separator/>
+                                <MenuItem Header="Always" cal:Message.Attach="NewAlwaysRule" DataContext="{Binding Path=RootCondition}"/>
+                                <MenuItem Header="Never" cal:Message.Attach="NewNeverRule" DataContext="{Binding Path=RootCondition}"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <icons:TestRun Margin="0,0,2,0">
+                    </icons:TestRun>
+                </StackPanel>
+            </Grid>
+
+            <TreeView x:Name="RootCondition_Children" Grid.Row="2" Grid.RowSpan="3">
+                <TreeView.Resources>
+                    <HierarchicalDataTemplate DataType="{x:Type rules:MultipleCondition}" ItemsSource="{Binding Children}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding ConditionTypes}" SelectedItem="{Binding ConditionType, Mode=TwoWay}"/>
+                                <TextBlock Grid.Column="1" Text=" of the following conditions are "/>
+                                <ComboBox Grid.Column="2" ItemsSource="{Binding ExpectedResultTypes}" SelectedItem="{Binding ExpectedResult, Mode=TwoWay}"/>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <i:Interaction.Behaviors>
+                                            <lib:DropDownButtonBehavior/>
+                                        </i:Interaction.Behaviors>
+                                        <Button.Content>
+                                            <icons:AddCommand />
+                                        </Button.Content>
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Multiple (Any/All)" cal:Message.Attach="NewMultipleRule"/>
+                                                <Separator/>
+                                                <MenuItem Header="Character Level" cal:Message.Attach="NewCharacterLevelRule"/>
+                                                <MenuItem Header="Character Name" cal:Message.Attach="NewCharacterNameRule"/>
+                                                <MenuItem Header="Quest Flag" cal:Message.Attach="NewQuestRule"/>
+                                                <Separator/>
+                                                <MenuItem Header="Always" cal:Message.Attach="NewAlwaysRule"/>
+                                                <MenuItem Header="Never" cal:Message.Attach="NewNeverRule"/>
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </HierarchicalDataTemplate>
+                    <DataTemplate DataType="{x:Type rules:AlwaysCondition}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Always" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type rules:NeverCondition}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Never" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type rules:CharacterLevelCondition}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Character Level is "/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ComparisonTypes}" SelectedItem="{Binding ComparisonOperator, Mode=TwoWay}"/>
+                                <TextBox Width="50" Grid.Column="2" Text="{Binding CharacterLevel, Mode=TwoWay}" />
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type rules:CharacterNameCondition}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="1" Text="Character Name is "/>
+                                <ComboBox Grid.Column="2" ItemsSource="{Binding ComparisonTypes}" SelectedItem="{Binding ComparisonType, Mode=TwoWay}"/>
+                                <TextBox Width="200" Grid.Column="3" Text="{Binding CharacterName, Mode=TwoWay}" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type rules:ItemCountCondition}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Item "/>
+                                <TextBox Width="50" Grid.Column="1" Text="{Binding ItemName, Mode=TwoWay}" />
+                                <TextBlock Grid.Column="2" Text=" count is "/>
+                                <ComboBox Grid.Column="3" ItemsSource="{Binding ComparisonTypes}" SelectedItem="{Binding ComparisonOperator, Mode=TwoWay}"/>
+                                <TextBox Width="50" Grid.Column="4" Text="{Binding ItemCount, Mode=TwoWay}" />
+                                <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type rules:PackSpaceCondition}" >
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Free pack space is "/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding ComparisonTypes}" SelectedItem="{Binding ComparisonOperator, Mode=TwoWay}"/>
+                                <TextBox Width="50" Grid.Column="2" Text="{Binding FreeSpace, Mode=TwoWay}" />
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type rules:QuestCondition}">
+                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
+                            <Grid Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Quest " />
+                                <TextBox Grid.Column="1" Text="{Binding QuestFlag, Mode=TwoWay}" Width="200" />
+                                <TextBlock Grid.Column="2" Text=" "/>
+                                <ComboBox Grid.Column="3" ItemsSource="{Binding ConditionTypes}" SelectedItem="{Binding ConditionType, Mode=TwoWay}"/>
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" cal:Message.Attach="Remove">
+                                        <icons:RemoveCommand Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:TestRun Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </TreeView.Resources>
+                <TreeView.ItemContainerStyle>
+                    <Style TargetType="{x:Type TreeViewItem}">
+                        <Setter Property="IsExpanded" Value="True"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="TreeViewItem">
+                                    <Border>
+                                    <StackPanel>
+                                        <ContentPresenter ContentSource="Header" />
+                                        <ItemsPresenter Name="ItemsHost" Margin="30,0,0,0" />
+                                    </StackPanel>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </TreeView.ItemContainerStyle>
+            </TreeView>
+
+            <Grid Grid.Row="5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Perform the following Actions:" FontWeight="Bold" Margin="5"/>
+                <Button x:Name="AddAction" Grid.Column="1" Content="Add Action" HorizontalAlignment="Right" />
+            </Grid>
+            <DataGrid Grid.RowSpan="2" Grid.Row="6" x:Name="Actions" CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserResizeRows="False" CanUserReorderColumns="False"
+                  AutoGenerateColumns="False" CanUserSortColumns="False" IsReadOnly="True"
+                  dd:DragDrop.DropHandler="{Binding}" dd:DragDrop.IsDragSource="True"
+                  dd:DragDrop.IsDropTarget="True" ItemBindingGroup="{Binding UpdateBindingGroup, Mode=OneWay}"
+                  SelectionMode="Single" SelectionUnit="FullRow" RowHeaderWidth="0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Type" Width="80" Binding="{Binding Path=ActionType}"/>
+                    <DataGridTextColumn Header="Data" Width="*" Binding="{Binding Path=Data}"/>
+                    <DataGridTemplateColumn Width="auto" Header="Actions">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Edit" Margin="2" Padding="2" cal:Message.Attach="EditLoginAction($dataContext)"/>
+                                    <Button Content="Remove" Margin="2" Padding="2" cal:Message.Attach="RemoveLoginAction($dataContext)"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <StackPanel Orientation="Horizontal" Grid.Row="8" HorizontalAlignment="Right">
+                <Button x:Name="Save" Content="Save Job" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

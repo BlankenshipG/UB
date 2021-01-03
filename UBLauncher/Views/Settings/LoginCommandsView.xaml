@@ -1,0 +1,46 @@
+﻿<UserControl x:Class="UBLauncher.Views.Settings.LoginCommandsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:UBLauncher.Views"
+             xmlns:i="clr-namespace:System.Windows.Interactivity;assembly=System.Windows.Interactivity"
+             xmlns:cal="http://www.caliburnproject.org"
+             mc:Ignorable="d" 
+             xmlns:dd="urn:gong-wpf-dragdrop"
+             d:DesignHeight="300" d:DesignWidth="500">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="0" HorizontalAlignment="Right">
+            <Button x:Name="NewLoginCommand" Content="New Login Command"/>
+        </StackPanel>
+
+        <DataGrid x:Name="LoginCommands" ItemBindingGroup="{Binding UpdateBindingGroup, Mode=OneWay}"
+                  dd:DragDrop.DropHandler="{Binding}" dd:DragDrop.IsDragSource="True"
+                  dd:DragDrop.IsDropTarget="True" CanUserAddRows="False" CanUserDeleteRows="True"
+                  CanUserResizeRows="False" CanUserReorderColumns="False" Grid.Row="1"
+                  AutoGenerateColumns="False" dd:DragDrop.DragDirectlySelectedOnly="True"
+                  CanUserSortColumns="False" SelectedItem="{Binding Path=SelectedItem}"
+                  IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"  RowHeaderWidth="0">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Command" Binding="{Binding Path=Command, Mode=TwoWay}" Width="*"/>
+                <DataGridTextColumn Header="When" Binding="{Binding Path=LoginCommandType, Mode=TwoWay}" Width="100"/>
+                <DataGridTemplateColumn Header="Remove" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Edit" cal:Message.Attach="EditLoginCommand($dataContext)"/>
+                                <Button Content="Remove" cal:Message.Attach="RemoveLoginCommand($dataContext)"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

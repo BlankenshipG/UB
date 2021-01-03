@@ -1,0 +1,110 @@
+﻿<Window x:Class="UBLauncher.Views.ShellView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UBLauncher.Views"
+        xmlns:tb="http://www.hardcodet.net/taskbar"
+        xmlns:cal="http://www.caliburnproject.org"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterScreen"
+        Title="UBLauncher" Height="450" Width="800">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <tb:TaskbarIcon x:Name="myNotifyIcon"
+                    Visibility="Visible"
+                    ToolTipText="UBLauncher"
+                    IconSource="/UBLauncher;component/utilitybelt.ico"
+                    MenuActivation="LeftOrRightClick">
+            <tb:TaskbarIcon.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Exit" cal:Message.Attach="AppExit" />
+                </ContextMenu>
+            </tb:TaskbarIcon.ContextMenu>
+        </tb:TaskbarIcon>
+
+        <Border BorderBrush="#FF1700FF" BorderThickness="0,0,0,0" Grid.Row="0">
+            <Grid Style="{StaticResource Header}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Status Icon -->
+                <Grid x:Name="StatusIcon" Margin="10">
+                    <!-- Idle Icon -->
+                    <Rectangle x:Name="StatusIconIdle" Width="32" Height="32" Visibility="{Binding Path=ShouldShowIdle, Converter={StaticResource BoolToVisConverter} }">
+                        <Rectangle.Fill>
+                            <DrawingBrush>
+                                <DrawingBrush.Drawing>
+                                    <DrawingGroup>
+                                        <DrawingGroup.Children>
+                                            <GeometryDrawing Brush="#FFF6F6F6" Geometry="F1M0.0283,8C0.0283,3.582 3.6103,0 8.0283,0 12.4463,0 16.0283,3.582 16.0283,8 16.0283,12.418 12.4463,16 8.0283,16 3.6103,16 0.0283,12.418 0.0283,8" />
+                                            <GeometryDrawing Brush="#FF414141" Geometry="F1M6.0283,12L6.0283,4 12.0283,8z M8.0283,1C4.1633,1 1.0283,4.134 1.0283,8 1.0283,11.865 4.1633,15 8.0283,15 11.8933,15 15.0283,11.865 15.0283,8 15.0283,4.134 11.8933,1 8.0283,1" />
+                                            <GeometryDrawing Brush="#FFF0EFF1" Geometry="F1M6.0283,4L12.0283,8 6.0283,12z" />
+                                        </DrawingGroup.Children>
+                                    </DrawingGroup>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+
+                    <!-- Running Icon -->
+                    <Rectangle x:Name="StatusIconRunning" Width="32" Height="32"  Visibility="{Binding Path=ShouldShowRunning, Converter={StaticResource BoolToVisConverter} }">
+                        <Rectangle.Fill>
+                            <DrawingBrush>
+                                <DrawingBrush.Drawing>
+                                    <DrawingGroup>
+                                        <DrawingGroup.Children>
+                                            <GeometryDrawing Brush="#FFF6F6F6" Geometry="F1M0,8C0,3.582 3.582,0 8,0 12.418,0 16,3.582 16,8 16,12.418 12.418,16 8,16 3.582,16 0,12.418 0,8" />
+                                            <GeometryDrawing Brush="#FF329932" Geometry="F1M6,12L6,4 12,8z M8,1C4.135,1 1,4.134 1,8 1,11.865 4.135,15 8,15 11.865,15 15,11.865 15,8 15,4.134 11.865,1 8,1" />
+                                            <GeometryDrawing Brush="#FFFFFFFF" Geometry="F1M6,4L12,8 6,12z" />
+                                        </DrawingGroup.Children>
+                                    </DrawingGroup>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                </Grid>
+
+                <!-- Status Panel -->
+                <StackPanel Orientation="Vertical" Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" Margin="0">
+                    <TextBlock x:Name="Status" Text="Idle" Foreground="#FF28C904" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Uptime: "/>
+                        <TextBlock x:Name="Uptime" Text="0s"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="ClientCount" Text="0"/>
+                        <TextBlock Text=" clients connected"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Header Navigation -->
+                <Menu HorizontalAlignment="Right" Grid.Column="3" Grid.Row="0" VerticalAlignment="Center">
+                    <MenuItem x:Name="ShowProfiles" Header="Profiles" />
+                    <MenuItem x:Name="ShowQuickLaunch" Header="Quick Launch" />
+                    <MenuItem x:Name="ShowRemote" Header="Remote" />
+                    <!--
+                    <MenuItem x:Name="ShowInventory" Header="Inventory" />
+                    <MenuItem x:Name="ShowChat" Header="Chat"/>
+                    <MenuItem x:Name="ShowLog" Header="Log" />
+                    -->
+                    <MenuItem x:Name="ShowSettings" Header="Settings" />
+                </Menu>
+            </Grid>
+        </Border>
+
+        <!-- Sub Views Container -->
+        <ContentControl x:Name="ActiveItem" Grid.Row="1" />
+    </Grid>
+</Window>

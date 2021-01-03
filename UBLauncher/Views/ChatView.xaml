@@ -1,0 +1,126 @@
+﻿<UserControl x:Class="UBLauncher.Views.ChatView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:UBLauncher.Views"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+    </UserControl.Resources>
+    <Grid Style="{StaticResource MainContent}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Hidden">
+            <StackPanel Orientation="Vertical" Style="{StaticResource SideBar}">
+                <StackPanel Orientation="Vertical">
+                    <Button Style="{StaticResource SideNavigationLink}" Click="NavItem_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="All"/>
+                            <Border Grid.Column="1" Margin="10,0,0,0" Background="Red" CornerRadius="999" Padding="3" HorizontalAlignment="Right">
+                                <TextBlock Foreground="White" FontWeight="Bold" FontSize="10">348</TextBlock>
+                            </Border>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Button Content="Coldeve" Style="{StaticResource SideNavigationLink}" Click="NavItem_Click" />
+                    <Button Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFF1F12E">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="[T] Magic Missile"/>
+                            <Border Grid.Column="1" Margin="10,0,0,0" Background="Red" CornerRadius="999" Padding="3" HorizontalAlignment="Right">
+                                <TextBlock Foreground="White" FontWeight="Bold" FontSize="10">2</TextBlock>
+                            </Border>
+                        </Grid>
+                    </Button>
+                    <Button Content="[T] Alastor" Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFF1F12E" />
+                    <Button Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFEC971D">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="[A] NSFW"/>
+                            <Border Grid.Column="1" Margin="10,0,0,0" Background="Red" CornerRadius="999" Padding="3" HorizontalAlignment="Right">
+                                <TextBlock Foreground="White" FontWeight="Bold" FontSize="10">16</TextBlock>
+                            </Border>
+                        </Grid>
+                    </Button>
+                    <Button Content="[A] Snow" Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFEC971D" />
+                    <Button Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFA7C1EE">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="General"/>
+                            <Border Grid.Column="1" Margin="10,0,0,0" Background="Red" CornerRadius="999" Padding="3" HorizontalAlignment="Right">
+                                <TextBlock Foreground="White" FontWeight="Bold" FontSize="10">330</TextBlock>
+                            </Border>
+                        </Grid>
+                    </Button>
+                    <Button Content="Trade" Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFA7C1EE" />
+                </StackPanel>
+                <StackPanel Orientation="Vertical">
+                    <Button Content="Reefcull" Style="{StaticResource SideNavigationLink}" Click="NavItem_Click" />
+                    <Button Content="[A] Cool Dudes" Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFEC971D" />
+                    <Button Content="General" Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFA7C1EE" />
+                    <Button Content="Trade" Style="{StaticResource SideSubNavigationLink}" Click="NavItem_Click" Foreground="#FFA7C1EE" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Column="1">
+            <TextBlock Text="{Binding Count, StringFormat='{}{0} Items'}"
+               DockPanel.Dock="Top"/>
+
+            <ItemsControl x:Name="LogEntries" Style="{StaticResource LogViewerStyle}">
+                <ItemsControl.Template>
+                    <ControlTemplate>
+                        <ScrollViewer CanContentScroll="True"  ScrollChanged="ScrollViewer_ScrollChanged">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </ControlTemplate>
+                </ItemsControl.Template>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel IsItemsHost="True"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid IsSharedSizeScope="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition SharedSizeGroup="Index" Width="Auto"/>
+                                <ColumnDefinition SharedSizeGroup="Date" Width="Auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="{Binding DateTime}" Grid.Column="0"
+                       FontWeight="Bold" Margin="5,0,5,0"/>
+
+                            <TextBlock Text="{Binding Index}" Grid.Column="1"
+                       FontWeight="Bold" Margin="0,0,2,0" />
+
+                            <TextBlock Text="{Binding Message}" Grid.Column="2"
+                       TextWrapping="Wrap"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </Grid>
+</UserControl>

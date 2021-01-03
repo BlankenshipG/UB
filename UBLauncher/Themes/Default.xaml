@@ -1,0 +1,176 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:UBLauncher.Themes"
+                    xmlns:views="clr-namespace:UBLauncher.Views">
+
+    <!-- Header -->
+    <Style TargetType="Grid" x:Key="Header">
+        <Setter Property="Background" Value="#FF333333" />
+        
+        <Style.Resources>
+            <!-- Default TextBlock -->
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#FFAAAAAA" />
+            </Style>
+
+            <!-- Header Navigation Links -->
+            <Style TargetType="Menu">
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Background" Value="Transparent"/>
+            </Style>
+            <Style TargetType="MenuItem">
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="Padding" Value="14,16,14,17" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="GreenYellow"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type MenuItem}">
+                            <TextBlock Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}">
+                        <ContentPresenter
+                                          x:Name="HeaderHost"
+                                          RecognizesAccessKey="True"
+                                          ContentSource="Header"/>
+                            </TextBlock>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver"  Value="True">
+                        <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                        <Setter Property="Background" Value="#FF3F3F46"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Style.Resources>
+    </Style>
+
+    <!-- Forms -->
+    <Style x:Key="Form">
+        <Style.Resources>
+        </Style.Resources>
+    </Style>
+    <Style TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="Padding" Value="10,5,10,5"/>
+    </Style>
+    <Style TargetType="TextBox">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="Height" Value="22" />
+    </Style>
+    <Style TargetType="PasswordBox">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="Height" Value="22" />
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="Height" Value="22" />
+    </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style TargetType="CheckBox">
+        <Setter Property="Margin" Value="5" />
+        <Setter Property="Height" Value="22" />
+    </Style>
+    <Style TargetType="DataGrid">
+        <Setter Property="Margin" Value="5" />
+        <Style.Resources>
+            <Style TargetType="Button">
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="Padding" Value="2"/>
+            </Style>
+        </Style.Resources>
+    </Style>
+
+    <!-- Side bar -->
+    <Style TargetType="StackPanel" x:Key="SideBar">
+        <Setter Property="Background" Value="#FF2D2D30" />
+    </Style>
+    <Style TargetType="ItemsControl" x:Key="SideBarItemsControl">
+        <Setter Property="Background" Value="#FF2D2D30" />
+    </Style>
+
+    <!-- Side Navigation Links -->
+    <Style TargetType="Button" x:Key="SideNavigationLink" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Background" Value="#FF2D2D30"/>
+        <Setter Property="Foreground" Value="LightGray" />
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="#FF444444" BorderThickness="0,0,0,1">
+                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                <Setter Property="Background" Value="#FF3F3F46"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Side Sub Navigation Links -->
+    <Style TargetType="Button" x:Key="SideSubNavigationLink" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Background" Value="#FF2D2D30"/>
+        <Setter Property="Foreground" Value="LightGray" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="#FF444444" BorderThickness="0,0,0,1">
+                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" Margin="30,8,8,8" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                <Setter Property="Background" Value="#FF3F3F46"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- MainContent -->
+    <Style TargetType="Grid" x:Key="MainContent">
+    </Style>
+    
+    <!-- Chat logs -->
+
+    <Style TargetType="ItemsControl" x:Key="LogViewerStyle">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <ScrollViewer CanContentScroll="True">
+                        <ItemsPresenter/>
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <VirtualizingStackPanel IsItemsHost="True"/>
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
