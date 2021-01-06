@@ -6,7 +6,7 @@ using System.Text;
 
 namespace UtilityBelt.Lib.Networking.Messages {
     [ProtoContract]
-    class PlayerUpdateMessage {
+    public class PlayerUpdateMessage {
         [ProtoMember(1)]
         public int PlayerID { get; set; }
 

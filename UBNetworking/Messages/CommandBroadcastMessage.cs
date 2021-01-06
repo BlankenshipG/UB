@@ -6,7 +6,7 @@ using System.Text;
 
 namespace UtilityBelt.Lib.Networking.Messages {
     [ProtoContract]
-    class CommandBroadcastMessage {
+    public class CommandBroadcastMessage {
         [ProtoMember(1)]
         public string Command { get; set; }
 

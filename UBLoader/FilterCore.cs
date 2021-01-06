@@ -14,6 +14,8 @@ using UBLoader.Lib.Settings;
 using Exceptionless;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Collections.Concurrent;
+using UBNetworking;
 
 namespace UBLoader {
     [FriendlyName("UtilityBelt")]
@@ -28,6 +30,7 @@ namespace UBLoader {
         private bool needsReload = false;
         private DateTime lastFileChange = DateTime.UtcNow;
         private static bool hasLoaded = false;
+        private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
 
         public static string PluginName { get { return "UtilityBelt"; } }
         public static string PluginAssemblyNamespace { get { return "UtilityBelt.UtilityBeltPlugin"; } }
@@ -52,24 +55,33 @@ namespace UBLoader {
             }
         }
 
+        public static NetworkClientHost UBNet { get; private set; }
+
         #region Global Settings
         public class GlobalSettings : ISetting {
             [Summary("Plugin storage directory path")]
-            public Setting<string> PluginStorageDirectory = new Setting<string>(System.IO.Path.Combine(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Decal Plugins"), PluginName));
+            public readonly Setting<string> PluginStorageDirectory = new Setting<string>(System.IO.Path.Combine(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Decal Plugins"), PluginName));
 
             [Summary("Database storage file path")]
-            public Setting<string> DatabaseFile = new Setting<string>(System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Decal Plugins"), PluginName), "utilitybelt.db"));
+            public readonly Setting<string> DatabaseFile = new Setting<string>(System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Decal Plugins"), PluginName), "utilitybelt.db"));
 
             [Summary("Enable plugin hot reloading when utilitybelt.dll changes")]
-            public Setting<bool> HotReload = new Setting<bool>(false);
+            public readonly Setting<bool> HotReload = new Setting<bool>(false);
 
             [Summary("Global frame rate limit. Set to 0 to disable.")]
-            public Setting<int> FrameRate = new Setting<int>(0);
+            public readonly Setting<int> FrameRate = new Setting<int>(0);
 
             [Summary("Upload exceptions to the mothership")]
-            public Setting<bool> UploadExceptions = new Setting<bool>(true);
+            public readonly Setting<bool> UploadExceptions = new Setting<bool>(true);
+
+            [Summary("Networking server host")]
+            public readonly Setting<string> ServerHost = new Setting<string>("127.0.0.1");
+
+            [Summary("Networking server port")]
+            public readonly Setting<int> ServerPort = new Setting<int>(42163);
         }
-        public static GlobalSettings Global = new GlobalSettings();
+
+        public readonly static GlobalSettings Global = new GlobalSettings();
         #endregion Global Settings
 
         public FilterCore() {
@@ -81,6 +93,10 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("ProtobufSerializer"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("NetworkCommsDotNet"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
+        }
+
+        public void RunOnGameThread(Action action) {
+            GameThreadActionQueue.Enqueue(action);
         }
 
         /// <summary>
@@ -105,6 +121,9 @@ namespace UBLoader {
 
                 if (!Global.FrameRate.IsDefault)
                     UBHelper.SimpleFrameLimiter.globalMax = Global.FrameRate;
+
+                UBNet = new NetworkClientHost(Global.ServerHost, Global.ServerPort, LogException, RunOnGameThread);
+                Core.RenderFrame += Core_RenderFrameGameThreadActions;
             }
             catch (Exception ex) { LogException(ex); }
         }
@@ -113,6 +132,15 @@ namespace UBLoader {
             e.Cancel = true;
             e.ShouldShowUI = false;
             LogException(e.Exception);
+        }
+
+        private void Core_RenderFrameGameThreadActions(object sender, EventArgs e) {
+            try {
+                while (GameThreadActionQueue.TryDequeue(out Action action)) {
+                    action.Invoke();
+                }
+            }
+            catch (Exception ex) { LogException(ex); }
         }
 
         private void FrameRate_Changed(object sender, SettingChangedEventArgs e) {
@@ -256,6 +284,7 @@ namespace UBLoader {
                 Global.FrameRate.Changed -= FrameRate_Changed;
                 Settings.Dispose();
                 UBHelper.Core.GameStateChanged -= Core_GameStateChanged;
+                Core.RenderFrame -= Core_RenderFrameGameThreadActions;
                 UnloadPluginAssembly();
                 UBHelper.Core.FilterShutdown();
             }

@@ -167,11 +167,6 @@
     <Compile Include="Lib\Models\Weenie.cs" />
     <Compile Include="Lib\Models\WeenieAttribute.cs" />
     <Compile Include="Lib\Models\WeenieSpawn.cs" />
-    <Compile Include="Lib\Networking\Messages\CastAttemptMessage.cs" />
-    <Compile Include="Lib\Networking\Messages\CastSuccessMessage.cs" />
-    <Compile Include="Lib\Networking\Messages\CommandBroadcastMessage.cs" />
-    <Compile Include="Lib\Networking\Messages\LoginMessage.cs" />
-    <Compile Include="Lib\Networking\Messages\PlayerUpdateMessage.cs" />
     <Compile Include="Lib\PerfMonitor.cs" />
     <Compile Include="Lib\Settings\PluginMessageDisplay.cs" />
     <Compile Include="Lib\Spells.cs" />
@@ -1003,6 +998,11 @@
     <ProjectReference Include="..\UBLoader\UBLoader.csproj">
       <Project>{bb14f564-6e92-4fd0-9394-120e517ea5ba}</Project>
       <Name>UBLoader</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
+      <Project>{578333c9-6197-4695-86ba-b583e03bca0c}</Project>
+      <Name>UBNetworking</Name>
+      <Private>False</Private>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

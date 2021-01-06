@@ -87,7 +87,7 @@ namespace UBLauncher.ViewModels.Forms {
             this.eventAggregator = eventAggregator;
         }
 
-        async protected override void OnActivate() {
+        protected override void OnActivate() {
             base.OnActivate();
         }
 

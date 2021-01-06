@@ -6,7 +6,7 @@ using System.Text;
 
 namespace UtilityBelt.Lib.Networking.Messages {
     [ProtoContract]
-    class LoginMessage {
+    public class LoginMessage {
         [ProtoMember(1)]
         public string Name { get; set; }
 

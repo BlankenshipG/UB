@@ -6,7 +6,7 @@ using System.Text;
 
 namespace UtilityBelt.Lib.Networking.Messages {
     [ProtoContract]
-    class CastSuccessMessage {
+    public class CastAttemptMessage {
         [ProtoMember(1)]
         public int SpellId { get; set; }
 
@@ -14,14 +14,14 @@ namespace UtilityBelt.Lib.Networking.Messages {
         public int Target { get; set; }
 
         [ProtoMember(3)]
-        public int Duration { get; set; }
+        public int Skill { get; set; }
 
-        public CastSuccessMessage() { }
+        public CastAttemptMessage() { }
 
-        public CastSuccessMessage(int spellId, int target, int duration) {
+        public CastAttemptMessage(int spellId, int target, int skill) {
             SpellId = spellId;
             Target = target;
-            Duration = duration;
+            Skill = skill;
         }
     }
 }
