@@ -45,16 +45,21 @@ namespace UBLoader.Tools {
             CoreManager.Current.RenderFrame += Core_RenderFrameGameThreadActions;
             networkStarted = true;
 
-            UBNet.SendObject(new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
-            FilterCore.LogError($"Sending ClientInit: {Process.GetCurrentProcess().Id}");
+            UBNet.SendObject("ClientInitMessage", new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
         }
 
         private void UBNet_Connected(object sender, EventArgs e) {
-
+            FilterCore.LogError($"UBNet_Connected");
         }
 
         private void UBNet_Disconnected(object sender, EventArgs e) {
-
+            FilterCore.LogError($"UBNet_Disconnected");
+            UBNet.Connected -= UBNet_Connected;
+            UBNet.Disconnected -= UBNet_Disconnected;
+            CoreManager.Current.RenderFrame -= Core_RenderFrameGameThreadActions;
+            UBNet.Dispose();
+            UBNet = null;
+            networkStarted = false;
         }
 
         private void Core_RenderFrameGameThreadActions(object sender, EventArgs e) {

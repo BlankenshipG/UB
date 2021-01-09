@@ -23,7 +23,7 @@ namespace UBNetworking.Messages {
         }
 
         public ForwardedMessage(ClientInfo sender, BaseMessage message) {
-            SenderClientId = sender.ClientId;
+            SenderClientId = sender == null ? 0 : sender.ClientId;
             MessageType = message.GetType().ToString().Split('.').Last();
             Message = message;
         }

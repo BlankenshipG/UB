@@ -6,6 +6,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -81,6 +82,10 @@ namespace UBNetworking {
         private Action<Action> RunOnGameThreadFunc = null;
 
         public UBNetClient(string host, int port, Action<Exception> logExceptionFunc, Action<Action> runOnGameThreadFunc) {
+            // dont start networking when in visual studio design mode...
+            if (Process.GetCurrentProcess().ProcessName == "devenv")
+                return;
+            
             Host = host;
             Port = port;
             LogExceptionFunc = logExceptionFunc;
@@ -95,8 +100,11 @@ namespace UBNetworking {
 
         #region Public API
         public void SendObject(object obj) {
-            LogException(new Exception($"Client.SendObject: {obj.GetType().ToString().Split('.').Last()}"));
             SendQueue.Enqueue(() => connection?.SendObject(obj.GetType().ToString().Split('.').Last(), obj));
+        }
+
+        public void SendObject(string packetType, object obj) {
+            SendQueue.Enqueue(() => connection?.SendObject(packetType, obj));
         }
 
         public bool TryGetClient(int clientId, out ClientInfo client) {
@@ -190,7 +198,6 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnClientInitMessage(object sender, NetworkMessageEventArgs e) {
-            LogException(new Exception($"Client Got Message: ClientInitMessage"));
             var initMessage = e.Message as ClientInitMessage;
             var client = new ClientInfo(initMessage.ClientId);
             Clients.Add(client);
@@ -199,9 +206,9 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnClientPartedMessage(object sender, NetworkMessageEventArgs e) {
-            LogException(new Exception($"Client Got Message: ClientPartedMessage"));
             var partedMessage = e.Message as ClientPartedMessage;
-            if (!TryGetClient(e.SenderClientId, out ClientInfo client))
+            LogException(new Exception($"Got ClientPartedMessage for {partedMessage.ClientId}"));
+            if (!TryGetClient(partedMessage.ClientId, out ClientInfo client))
                 return;
 
             Clients.Remove(client);
@@ -209,7 +216,6 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnLoginMessage(object sender, NetworkMessageEventArgs e) {
-            LogException(new Exception($"Client Got Message: LoginMessage"));
             var loginMessage = e.Message as LoginMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
@@ -217,14 +223,12 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnLogoffMessage(object sender, NetworkMessageEventArgs e) {
-            LogException(new Exception($"Client Got Message: LogoffMessage"));
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
             client.SetACClientCharacter(0, "");
         }
 
         private void UBNetClient_OnServerInfoMessage(object sender, NetworkMessageEventArgs e) {
-            LogException(new Exception($"Client Got Message: ServerInfoMessage"));
             var serverInfoMessage = e.Message as ServerInfoMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
@@ -263,7 +267,6 @@ namespace UBNetworking {
                         }
 
                         while (connection?.ConnectionInfo?.ConnectionState == ConnectionState.Established && SendQueue.TryDequeue(out Action action)) {
-                            LogException(new Exception($"Dequeue item"));
                             action.Invoke();
                         }
                     }
@@ -289,6 +292,10 @@ namespace UBNetworking {
                 BackgroundWorker.DoWork -= BackgroundWorker_DoWork;
                 BackgroundWorker.CancelAsync();
                 BackgroundWorker.Dispose();
+            }
+            if (connection != null) {
+                connection?.CloseConnection(false);
+                connection?.Dispose();
             }
             if (IsServer) {
                 StopServer();
