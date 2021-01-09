@@ -24,19 +24,12 @@ namespace UBLauncher.Lib {
             this.eventManager = eventManager;
             this.eventManager.Subscribe(this);
             this.UBNet = UBNet;
-
-            UBNet.OnServerInfoMessage += UBNet_OnServerInfoMessage;
+            UBNet.OnForwardedMessage += UBNet_OnForwardedMessage;
         }
 
-        private void UBNet_OnServerInfoMessage(object sender, UBNetClient.NetworkMessageEventArgs e) {
-            var infoMessage = e.Message as ServerInfoMessage;
-            var client = Clients.Where(c => c.ACProcess?.Id == e.SenderClientId).First();
-            if (client != null) {
-                if (!string.IsNullOrEmpty(client.CharacterName)) {
-                    UBNet.SendObject("LoginCommandMessage", new LoginCommandMessage(e.SenderClientId, client.Character.CharacterId, client.Character.Name));
-                    Logger.Log($"Got ClientInit: Id:{e.SenderClientId}, sending Login Command: {client.Character.CharacterId}//{client.Character.Name}");
-                }
-            }
+        private void UBNet_OnForwardedMessage(object sender, UBNetClient.NetworkMessageEventArgs e) {
+            var client = Clients.Where(c => c.Id == e.SenderClientId).FirstOrDefault();
+            client?.HandleNetworkMessage(e.Message);
         }
 
         public ClientInstance FindByServerAccount(string server, string username) {
@@ -66,14 +59,14 @@ namespace UBLauncher.Lib {
                 }
             }
 
-            var client = new ClientInstance(message.Server, message.Account, message.Character, Database.Settings.ACClientPath, Database.Settings.ACClientPrefsPath);
+            var client = new ClientInstance(UBNet, message.Server, message.Account, message.Character, Database.Settings.ACClientPath, Database.Settings.ACClientPrefsPath);
             client.Closed += Client_Closed;
             Clients.Add(client);
             client.Launch();
         }
 
         private void Client_Closed(object sender, EventArgs e) {
-            UBNet.OnServerInfoMessage -= UBNet_OnServerInfoMessage;
+            UBNet.OnForwardedMessage -= UBNet_OnForwardedMessage;
             ((ClientInstance)sender).Closed -= Client_Closed;
             Clients.Remove((ClientInstance)sender);
         }

@@ -55,6 +55,8 @@ namespace UBNetworking {
         public event EventHandler<NetworkMessageEventArgs> OnLoginMessage;
         public event EventHandler<NetworkMessageEventArgs> OnLogoffMessage;
 
+        public event EventHandler<NetworkMessageEventArgs> OnForwardedMessage;
+
         private ConcurrentQueue<Action> SendQueue = new ConcurrentQueue<Action>();
         private TCPConnection connection;
         private double lastConnectionAttempt;
@@ -172,6 +174,10 @@ namespace UBNetworking {
             var ev = GetType().GetField("On" + message.MessageType, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
             eventDelegateCache.Add(message.MessageType, ev == null ? null : (Delegate)ev.GetValue(this));
             RunMessageEventDelegate(message);
+
+            RunOnGameThread(() => {
+                OnForwardedMessage?.Invoke(this, new NetworkMessageEventArgs(message.SenderClientId, message.MessageType, message.Message));
+            });
         }
 
         private void RunMessageEventDelegate(ForwardedMessage message) {

@@ -10,9 +10,12 @@ using UBLauncher.Models;
 using SQLiteNetExtensionsAsync.Extensions;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
+using UBNetworking.Messages;
+using UBNetworking;
 
 namespace UBLauncher.Lib {
     public class ClientInstance {
+        public int Id { get; private set; }
         public string ACClientPath { get; private set; }
 
         public string ACClientPrefsPath { get; private set; }
@@ -23,6 +26,8 @@ namespace UBLauncher.Lib {
         public DateTime LastPacketSent { get; private set; } = DateTime.UtcNow;
 
         private string _serverName;
+        private UBNetClient UBNet;
+
         public string ServerName {
             get {
                 if (Server != null)
@@ -72,13 +77,16 @@ namespace UBLauncher.Lib {
         public event EventHandler Disconnected;
         public event EventHandler Closed;
 
-        public ClientInstance(string server, string account, int acProcessId) {
+        public ClientInstance(UBNetClient net, string server, string account, int acProcessId) {
+            UBNet = net;
             ServerName = server;
             AccountName = account;
             ACProcess = Process.GetProcessById(acProcessId);
+            Id = acProcessId;
         }
 
-        public ClientInstance(Server server, Account account, Character character, string acClientPath, string acClientPrefsPath) {
+        public ClientInstance(UBNetClient net, Server server, Account account, Character character, string acClientPath, string acClientPrefsPath) {
+            UBNet = net;
             Server = server;
             Account = account;
             Character = character;
@@ -110,6 +118,7 @@ namespace UBLauncher.Lib {
             string decalInjectPath = DecalHelpers.GetDecalLocation();
 
             var targetPID = Injector.RunSuspendedCommaInjectCommaAndResume(ACClientPath, args, decalInjectPath, "DecalStartup", 0);
+            Id = targetPID;
             ACProcess = Process.GetProcessById(targetPID);
             ACProcess.EnableRaisingEvents = true;
             ACProcess.Exited += LauncherProc_Exited;
@@ -129,7 +138,15 @@ namespace UBLauncher.Lib {
                 SendMessage((IntPtr)Hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
             }
         }
-        
+
+        internal void HandleNetworkMessage(BaseMessage message) {
+            if (message is ServerInfoMessage serverInfoMessage) {
+                if (!string.IsNullOrEmpty(CharacterName)) {
+                    UBNet.SendObject("LoginCommandMessage", new LoginCommandMessage(Id, Character == null ? 0 : Character.CharacterId, CharacterName));
+                }
+            }
+        }
+
         /*
         async private void UpdateAccountCharacters(ClientInit characterSet) {
             var ids = characterSet.Characters.Select(c => c.Id);
