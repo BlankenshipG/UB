@@ -6,7 +6,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using NetworkCommsDotNet.Connections;
-using UBLauncher.Lib.NetworkMessages;
 using UBLauncher.Models;
 using SQLiteNetExtensionsAsync.Extensions;
 using System.Windows.Forms;
@@ -65,6 +64,8 @@ namespace UBLauncher.Lib {
         public Connection Connection { get; internal set; }
         public int Hwnd { get; private set; }
 
+        public bool ClientRunning { get => ACProcess != null && !ACProcess.HasExited; }
+
         public event EventHandler Connected;
         public event EventHandler Login;
         public event EventHandler LoginComplete;
@@ -97,7 +98,7 @@ namespace UBLauncher.Lib {
         #endregion //imports
 
         public bool Launch() {
-            if (ACProcess != null && !ACProcess.HasExited)
+            if (ClientRunning)
                 return false;
 
             var args = "";
@@ -112,55 +113,24 @@ namespace UBLauncher.Lib {
             ACProcess = Process.GetProcessById(targetPID);
             ACProcess.EnableRaisingEvents = true;
             ACProcess.Exited += LauncherProc_Exited;
+            Logger.Log($"Launched PID: {targetPID} for {ServerName}//{AccountName}//{CharacterName}");
             return true;
         }
 
         private void LauncherProc_Exited(object sender, EventArgs e) {
-            //MessageBox.Show("Closed");
             if (Connection != null)
                 Connection.CloseConnection(false);
+            Logger.Log($"PID exited: {ACProcess.Id} for {ServerName}//{AccountName}//{CharacterName}");
             Closed?.Invoke(this, new EventArgs());
         }
 
         public void Close(string reason = "Unknown") {
-            if (ACProcess != null && !ACProcess.HasExited) {
+            if (ClientRunning && (IntPtr)Hwnd != IntPtr.Zero) {
                 SendMessage((IntPtr)Hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
             }
         }
-
-        public bool HasClientRunning() {
-            return (ACProcess != null && !ACProcess.HasExited);
-        }
-
-        #region Network message handlers
-        internal void HandleClientInit(ClientInit characterSet) {
-            Hwnd = characterSet.Hwnd;
-            SetWindowText((IntPtr)Hwnd, $"{AccountName}-{CharacterName}");
-            UpdateAccountCharacters(characterSet);
-
-            if (Character != null) {
-                // instruct ubloader to log in to a specific character
-                Connection.SendObject("Login", new Login(Character.CharacterId, Character.Name));
-            }
-        }
-
-        internal void HandleLoginComplete(LoginComplete incomingObject) {
-            LoginComplete?.Invoke(this, new EventArgs());
-        }
-
-        internal void HandleLogin(Login incomingObject) {
-            Login?.Invoke(this, new EventArgs());
-        }
-
-        internal void HandleClientDispatch(ClientDispatch incomingObject) {
-
-        }
-
-        internal void HandleServerDispatch(ServerDispatch incomingObject) {
-
-        }
-        #endregion //network message handlers
         
+        /*
         async private void UpdateAccountCharacters(ClientInit characterSet) {
             var ids = characterSet.Characters.Select(c => c.Id);
             var foundCharacters = new List<int>();
@@ -192,5 +162,6 @@ namespace UBLauncher.Lib {
                 await Database.Accounts.Update(Account);
             }
         }
+        */
     }
 }

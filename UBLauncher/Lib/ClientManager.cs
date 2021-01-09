@@ -7,18 +7,37 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using UBLauncher.Events;
+using UBNetworking;
+using UBNetworking.Messages;
+using System.Collections.Concurrent;
 
 namespace UBLauncher.Lib {
     public class ClientManager : IHandle<QuickLaunchEvent> {
         public ObservableCollection<ClientInstance> Clients = new ObservableCollection<ClientInstance>();
         private IEventAggregator eventManager;
+        private UBNetClient UBNet;
 
         public static ClientManager instance;
 
-        public void Init(IEventAggregator eventManager) {
+        public void Init(IEventAggregator eventManager, UBNetClient UBNet) {
             instance = this;
             this.eventManager = eventManager;
             this.eventManager.Subscribe(this);
+            this.UBNet = UBNet;
+
+            UBNet.OnClientInitMessage += UBNet_OnClientInitMessage;
+        }
+
+        private void UBNet_OnClientInitMessage(object sender, EventArgs e) {
+            if (sender is ClientInitMessage initMessage) {
+                var client = Clients.Where(c => c.ACProcess?.Id == initMessage.ClientId).First();
+                if (client != null) {
+                    if (client.CharacterName != null) {
+                        UBNet.SendObject("LoginCommandMessage", new LoginCommandMessage(initMessage.ClientId, client.Character.CharacterId, client.Character.Name));
+                        Logger.Log($"Got ClientInit: Id:{initMessage.ClientId}, sending Login Command: {client.Character.CharacterId}//{client.Character.Name}");
+                    }
+                }
+            }
         }
 
         public ClientInstance FindByServerAccount(string server, string username) {

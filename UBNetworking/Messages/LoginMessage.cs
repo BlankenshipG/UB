@@ -4,15 +4,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace UtilityBelt.Lib.Networking.Messages {
+namespace UBNetworking.Messages {
     [ProtoContract]
-    public class LoginMessage {
+    public class LoginMessage : BaseMessage {
         [ProtoMember(1)]
+        public int Id { get; set; }
+
+        [ProtoMember(2)]
         public string Name { get; set; }
 
         public LoginMessage() { }
 
-        public LoginMessage(string name) {
+        public LoginMessage(int id, string name) {
+            Id = id;
             Name = name;
         }
     }

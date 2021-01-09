@@ -1,6 +1,7 @@
 ﻿using Caliburn.Micro;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -12,12 +13,14 @@ using UBLauncher.Lib;
 using UBLauncher.Models;
 using UBLauncher.ViewModels;
 using UBLauncher.ViewModels.Importers;
+using UBNetworking;
+using UBNetworking.Messages;
 
 namespace UBLauncher {
     public class Bootstrapper : BootstrapperBase {
         private readonly SimpleContainer _container = new SimpleContainer();
         private readonly ClientManager _clientManager = new ClientManager();
-        private NetworkServer _networkServer;
+        private UBNetClient _ubnet;
 
         public Bootstrapper() {
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
@@ -32,9 +35,11 @@ namespace UBLauncher {
         }
 
         protected override void Configure() {
+            _ubnet = new UBNetClient("127.0.0.1", 42163, LogException, RunOnGameThread);
+
             _container.Instance(_container);
             _container.Instance(_clientManager);
-            _container.Instance(_networkServer);
+            _container.Instance(_ubnet);
 
             _container
                 .Singleton<IEventAggregator, EventAggregator>()
@@ -49,7 +54,7 @@ namespace UBLauncher {
                     _container.RegisterPerRequest(type, type.ToString(), type);
                 });
 
-            _clientManager.Init(_container.GetInstance<IEventAggregator>());
+            _clientManager.Init(_container.GetInstance<IEventAggregator>(), _container.GetInstance<UBNetClient>());
         }
 
         protected override void OnStartup(object sender, StartupEventArgs e) {
@@ -62,7 +67,9 @@ namespace UBLauncher {
 
         async private void DoStartup() {
             await Database.Initialize();
-            _networkServer = new NetworkServer(_clientManager);
+
+            _ubnet.SendObject("ClientInitMessage", new ClientInitMessage(Process.GetCurrentProcess().Id, 0, "UBLauncher", ClientInitMessage.ClientTypeEnum.Launcher, null));
+
             DisplayRootViewFor<ShellViewModel>();
             //DisplayRootViewFor<TestViewModel>();
 
@@ -74,6 +81,14 @@ namespace UBLauncher {
                     DisplayRootViewFor<ThwargLauncherImporterViewModel>();
                 }
             }
+        }
+
+        private void LogException(Exception ex) {
+            Logger.Log(ex.ToString());
+        }
+
+        private void RunOnGameThread(System.Action action) {
+            Application.Dispatcher.Invoke(action);
         }
 
         protected override object GetInstance(Type service, string key) {

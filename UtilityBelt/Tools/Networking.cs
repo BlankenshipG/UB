@@ -10,11 +10,11 @@ using NetworkCommsDotNet;
 using System.Collections.Concurrent;
 using NetworkCommsDotNet.Connections.TCP;
 using NetworkCommsDotNet.Connections;
-using UtilityBelt.Lib.Networking.Messages;
 using NetworkCommsDotNet.DPSBase;
 using System.Text.RegularExpressions;
 using System.Threading;
 using UBNetworking;
+using UBNetworking.Messages;
 
 namespace UtilityBelt.Tools {
     [Name("Networking")]
@@ -54,10 +54,6 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
             UBLoader.FilterCore.UBNet.OnCommandBroadcastMessage += NetworkClient_OnCommandBroadcastMessage;
-        }
-
-        private void NetworkClient_Connected(object sender, EventArgs e) {
-            UBLoader.FilterCore.UBNet.SendObject("LoginMessage", new LoginMessage(UB.Core.CharacterFilter.Name));
         }
 
         private void NetworkClient_OnCommandBroadcastMessage(object sender, EventArgs e) {

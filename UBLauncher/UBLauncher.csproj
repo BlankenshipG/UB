@@ -50,6 +50,10 @@
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Exceptionless, Version=1.5.2121.0, Culture=neutral, PublicKeyToken=fc181f0a46f65747, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\bin\Exceptionless.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="ProtobufSerializer">
       <HintPath>Deps\ProtobufSerializer.dll</HintPath>
@@ -109,13 +113,6 @@
     <Compile Include="Lib\Injector.cs" />
     <Compile Include="Lib\ItemHelper.cs" />
     <Compile Include="Lib\Logger.cs" />
-    <Compile Include="Lib\NetworkMessages\ChatCommand.cs" />
-    <Compile Include="Lib\NetworkMessages\ClientDispatch.cs" />
-    <Compile Include="Lib\NetworkMessages\ClientInit.cs" />
-    <Compile Include="Lib\NetworkMessages\Login.cs" />
-    <Compile Include="Lib\NetworkMessages\LoginComplete.cs" />
-    <Compile Include="Lib\NetworkMessages\ServerDispatch.cs" />
-    <Compile Include="Lib\NetworkServer.cs" />
     <Compile Include="Lib\SkinResourceDictionary.cs" />
     <Compile Include="Models\Account.cs" />
     <Compile Include="Models\Character.cs" />
@@ -443,6 +440,12 @@
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3.v110_xp">
       <Version>1.1.13</Version>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
+      <Project>{578333c9-6197-4695-86ba-b583e03bca0c}</Project>
+      <Name>UBNetworking</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

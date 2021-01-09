@@ -16,6 +16,8 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Collections.Concurrent;
 using UBNetworking;
+using UBNetworking.Messages;
+using UBLoader.Lib;
 
 namespace UBLoader {
     [FriendlyName("UtilityBelt")]
@@ -30,7 +32,6 @@ namespace UBLoader {
         private bool needsReload = false;
         private DateTime lastFileChange = DateTime.UtcNow;
         private static bool hasLoaded = false;
-        private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
 
         public static string PluginName { get { return "UtilityBelt"; } }
         public static string PluginAssemblyNamespace { get { return "UtilityBelt.UtilityBeltPlugin"; } }
@@ -55,7 +56,8 @@ namespace UBLoader {
             }
         }
 
-        public static NetworkClientHost UBNet { get; private set; }
+        public static Network Net { get; private set; }
+        public static UBNetClient UBNet { get => FilterCore.Net?.UBNet; }
 
         #region Global Settings
         public class GlobalSettings : ISetting {
@@ -98,10 +100,6 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
         }
 
-        public void RunOnGameThread(Action action) {
-            GameThreadActionQueue.Enqueue(action);
-        }
-
         /// <summary>
         /// This is called when the plugin is started up. This happens only once.
         /// </summary>
@@ -125,8 +123,7 @@ namespace UBLoader {
                 if (!Global.FrameRate.IsDefault)
                     UBHelper.SimpleFrameLimiter.globalMax = Global.FrameRate;
 
-                UBNet = new NetworkClientHost(Global.ServerHost, Global.ServerPort, LogException, RunOnGameThread);
-                Core.RenderFrame += Core_RenderFrameGameThreadActions;
+                Net = new Network();
             }
             catch (Exception ex) { LogException(ex); }
         }
@@ -135,15 +132,6 @@ namespace UBLoader {
             e.Cancel = true;
             e.ShouldShowUI = false;
             LogException(e.Exception);
-        }
-
-        private void Core_RenderFrameGameThreadActions(object sender, EventArgs e) {
-            try {
-                while (GameThreadActionQueue.TryDequeue(out Action action)) {
-                    action.Invoke();
-                }
-            }
-            catch (Exception ex) { LogException(ex); }
         }
 
         private void FrameRate_Changed(object sender, SettingChangedEventArgs e) {
@@ -287,8 +275,8 @@ namespace UBLoader {
                 Global.FrameRate.Changed -= FrameRate_Changed;
                 Settings.Dispose();
                 UBHelper.Core.GameStateChanged -= Core_GameStateChanged;
-                Core.RenderFrame -= Core_RenderFrameGameThreadActions;
                 UnloadPluginAssembly();
+                Net.Dispose();
                 UBHelper.Core.FilterShutdown();
             }
             catch (Exception ex) { LogException(ex); }

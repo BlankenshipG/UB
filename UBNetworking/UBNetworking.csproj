@@ -55,12 +55,19 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ClientInfo.cs" />
+    <Compile Include="Messages\BaseMessage.cs" />
     <Compile Include="Messages\CastAttemptMessage.cs" />
     <Compile Include="Messages\CastSuccessMessage.cs" />
+    <Compile Include="Messages\ClientInitMessage.cs" />
     <Compile Include="Messages\CommandBroadcastMessage.cs" />
+    <Compile Include="Messages\ForwardedMessage.cs" />
+    <Compile Include="Messages\LoginCommandMessage.cs" />
+    <Compile Include="Messages\LoginCompleteMessage.cs" />
     <Compile Include="Messages\LoginMessage.cs" />
+    <Compile Include="Messages\LogoffMessage.cs" />
     <Compile Include="Messages\PlayerUpdateMessage.cs" />
-    <Compile Include="NetworkClientHost.cs" />
+    <Compile Include="UBNetClient.cs" />
+    <Compile Include="UBNetHost.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

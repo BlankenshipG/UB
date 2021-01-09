@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace UtilityBelt.Lib.Networking.Messages {
+namespace UBNetworking.Messages {
     [ProtoContract]
-    public class PlayerUpdateMessage {
+    public class PlayerUpdateMessage : BaseMessage {
         [ProtoMember(1)]
         public int PlayerID { get; set; }
 

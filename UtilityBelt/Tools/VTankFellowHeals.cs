@@ -11,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using System.ComponentModel;
 using UBLoader.Lib.Settings;
-using UtilityBelt.Lib.Networking.Messages;
+using UBNetworking.Messages;
 
 namespace UtilityBelt.Tools {
     [Name("VTankFellowHeals")]
@@ -22,8 +22,6 @@ If enabled, this will automatically share vital information for all clients on t
 This allows VTank to heal/restam/remana characters on your same pc, even when they do not share in ingame fellowship.
     ")]
     public class VTankFellowHeals : ToolBase {
-        DateTime lastThought = DateTime.UtcNow;
-        DateTime lastUpdate = DateTime.MinValue;
         private bool isRunning;
 
         public int LastAttemptedSpellId { get; private set; }
