@@ -19,21 +19,50 @@ namespace UBNetworking {
         public event EventHandler Connected;
         public event EventHandler Disconnected;
 
-        public event EventHandler OnClientInitMessage;
-        public event EventHandler OnPlayerUpdateMessage;
-        public event EventHandler OnCastAttemptMessage;
-        public event EventHandler OnCastSuccessMessage;
-        public event EventHandler OnCommandBroadcastMessage;
+        public class ClientEventArgs : EventArgs {
+            public ClientInfo Client { get; private set; }
+
+            public ClientEventArgs(ClientInfo client) {
+                Client = client;
+            }
+        }
+
+        public event EventHandler<ClientEventArgs> ClientJoined;
+        public event EventHandler<ClientEventArgs> ClientParted;
+
+        public class NetworkMessageEventArgs : EventArgs {
+            public BaseMessage Message { get; private set; }
+            public string MessageType { get; private set; }
+            public int SenderClientId { get; private set; }
+
+            public NetworkMessageEventArgs(int senderClientId, string messageType, BaseMessage message) {
+                SenderClientId = senderClientId;
+                MessageType = messageType;
+                Message = message;
+            
+            }
+        }
+
+        public event EventHandler<NetworkMessageEventArgs> OnClientInitMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnClientPartedMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnPlayerUpdateMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnCastAttemptMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnCastSuccessMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnCommandBroadcastMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnLoginCommandMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnGameStateChangeMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnServerInfoMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnLoginMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnLogoffMessage;
 
         private ConcurrentQueue<Action> SendQueue = new ConcurrentQueue<Action>();
         private TCPConnection connection;
         private double lastConnectionAttempt;
         private double connectionRetryTimeout = 3;
 
-        private ConcurrentDictionary<Connection, ClientInfo> ConnectedClients = new ConcurrentDictionary<Connection, ClientInfo>();
         private Dictionary<string, Delegate> eventDelegateCache = new Dictionary<string, Delegate>();
 
-        public ClientInfo[] Clients => ConnectedClients.Values.ToArray();
+        public List<ClientInfo> Clients = new List<ClientInfo>();
 
         private BackgroundWorker BackgroundWorker;
 
@@ -54,12 +83,21 @@ namespace UBNetworking {
             LogExceptionFunc = logExceptionFunc;
             RunOnGameThreadFunc = runOnGameThreadFunc;
             OnClientInitMessage += UBNetClient_OnClientInitMessage;
+            OnClientPartedMessage += UBNetClient_OnClientPartedMessage;
+            OnServerInfoMessage += UBNetClient_OnServerInfoMessage;
+            OnLoginMessage += UBNetClient_OnLoginMessage;
+            OnLogoffMessage += UBNetClient_OnLogoffMessage;
             StartBackgroundWorker();
         }
 
         #region Public API
         public void SendObject(string packetType, object obj) {
             SendQueue.Enqueue(() => connection?.SendObject(packetType, obj));
+        }
+
+        public bool TryGetClient(int clientId, out ClientInfo client) {
+            client = Clients.Find(c => c.ClientId == clientId);
+            return client != null;
         }
         #endregion Public API
 
@@ -88,8 +126,7 @@ namespace UBNetworking {
                 connection.EstablishConnection();
                 connection.AppendShutdownHandler(Client_Shutdown);
                 connection.AppendIncomingPacketHandler<ForwardedMessage>("ForwardedMessage", Client_ForwardedMessage);
-                var connected = Connected;
-                RunOnGameThread(() => { connected?.Invoke(this, EventArgs.Empty); });
+                RunOnGameThread(() => { Connected?.Invoke(this, EventArgs.Empty); });
             }
             catch (ConnectionSetupException ex) {
                 if (connection != null) connection.Dispose();
@@ -138,20 +175,47 @@ namespace UBNetworking {
         }
 
         private void RunMessageEventDelegate(ForwardedMessage message) {
-            Delegate del = null;
-            if (eventDelegateCache.ContainsKey(message.MessageType))
-                del = eventDelegateCache[message.MessageType];
-            if (del != null)
-                RunOnGameThread(() => { del?.DynamicInvoke(new object[] { message.Message, EventArgs.Empty }); });
+            if (eventDelegateCache.TryGetValue(message.MessageType, out Delegate del) && del != null)
+                RunOnGameThread(() => {
+                    del?.DynamicInvoke(new object[] { this, new NetworkMessageEventArgs(message.SenderClientId, message.MessageType, message.Message) });
+                });
         }
 
-        private void UBNetClient_OnClientInitMessage(object sender, EventArgs e) {
-            if (!(sender is ClientInitMessage))
-                return;
-            var initMessage = sender as ClientInitMessage;
+        private void UBNetClient_OnClientInitMessage(object sender, NetworkMessageEventArgs e) {
+            var initMessage = e.Message as ClientInitMessage;
             var client = new ClientInfo(initMessage.ClientId);
+            Clients.Add(client);
             client.Authenticate(initMessage.ClientId, initMessage.Hwnd, initMessage.ClientName, initMessage.ClientType);
-            ConnectedClients.TryAdd(connection, client);
+            RunOnGameThread(() => { ClientJoined?.Invoke(this, new ClientEventArgs(client)); });
+        }
+
+        private void UBNetClient_OnClientPartedMessage(object sender, NetworkMessageEventArgs e) {
+            var partedMessage = e.Message as ClientPartedMessage;
+            if (!TryGetClient(e.SenderClientId, out ClientInfo client))
+                return;
+
+            Clients.Remove(client);
+            RunOnGameThread(() => { ClientParted?.Invoke(this, new ClientEventArgs(client)); });
+        }
+
+        private void UBNetClient_OnLoginMessage(object sender, NetworkMessageEventArgs e) {
+            var loginMessage = e.Message as LoginMessage;
+            if (!TryGetClient(e.SenderClientId, out ClientInfo client))
+                return;
+            client.SetACClientCharacter(loginMessage.Id, loginMessage.Name);
+        }
+
+        private void UBNetClient_OnLogoffMessage(object sender, NetworkMessageEventArgs e) {
+            if (!TryGetClient(e.SenderClientId, out ClientInfo client))
+                return;
+            client.SetACClientCharacter(0, "");
+        }
+
+        private void UBNetClient_OnServerInfoMessage(object sender, NetworkMessageEventArgs e) {
+            var serverInfoMessage = e.Message as ServerInfoMessage;
+            if (!TryGetClient(e.SenderClientId, out ClientInfo client))
+                return;
+            client.SetACClientInfo(serverInfoMessage.ServerName, serverInfoMessage.Account, serverInfoMessage.Characters);
         }
 
         private void Client_Shutdown(Connection connection) {
@@ -160,10 +224,12 @@ namespace UBNetworking {
                 this.connection.RemoveShutdownHandler(Client_Shutdown);
                 this.connection.Dispose();
                 this.connection = null;
-                Disconnected?.Invoke(this, EventArgs.Empty);
+
+                RunOnGameThread(() => { Disconnected?.Invoke(this, EventArgs.Empty); });
             }
         }
         #endregion Client Events
+
         #region BackgroundWorker
         private void StartBackgroundWorker() {
             BackgroundWorker = new BackgroundWorker();
@@ -201,6 +267,10 @@ namespace UBNetworking {
 
         public void Dispose() {
             OnClientInitMessage -= UBNetClient_OnClientInitMessage;
+            OnClientPartedMessage -= UBNetClient_OnClientPartedMessage;
+            OnLoginMessage -= UBNetClient_OnLoginMessage;
+            OnLogoffMessage -= UBNetClient_OnLogoffMessage;
+            OnServerInfoMessage += UBNetClient_OnServerInfoMessage;
             if (BackgroundWorker != null) {
                 BackgroundWorker.DoWork -= BackgroundWorker_DoWork;
                 BackgroundWorker.CancelAsync();

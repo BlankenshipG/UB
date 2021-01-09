@@ -25,17 +25,16 @@ namespace UBLauncher.Lib {
             this.eventManager.Subscribe(this);
             this.UBNet = UBNet;
 
-            UBNet.OnClientInitMessage += UBNet_OnClientInitMessage;
+            UBNet.OnServerInfoMessage += UBNet_OnServerInfoMessage;
         }
 
-        private void UBNet_OnClientInitMessage(object sender, EventArgs e) {
-            if (sender is ClientInitMessage initMessage) {
-                var client = Clients.Where(c => c.ACProcess?.Id == initMessage.ClientId).First();
-                if (client != null) {
-                    if (client.CharacterName != null) {
-                        UBNet.SendObject("LoginCommandMessage", new LoginCommandMessage(initMessage.ClientId, client.Character.CharacterId, client.Character.Name));
-                        Logger.Log($"Got ClientInit: Id:{initMessage.ClientId}, sending Login Command: {client.Character.CharacterId}//{client.Character.Name}");
-                    }
+        private void UBNet_OnServerInfoMessage(object sender, UBNetClient.NetworkMessageEventArgs e) {
+            var infoMessage = e.Message as ServerInfoMessage;
+            var client = Clients.Where(c => c.ACProcess?.Id == e.SenderClientId).First();
+            if (client != null) {
+                if (!string.IsNullOrEmpty(client.CharacterName)) {
+                    UBNet.SendObject("LoginCommandMessage", new LoginCommandMessage(e.SenderClientId, client.Character.CharacterId, client.Character.Name));
+                    Logger.Log($"Got ClientInit: Id:{e.SenderClientId}, sending Login Command: {client.Character.CharacterId}//{client.Character.Name}");
                 }
             }
         }
@@ -74,6 +73,7 @@ namespace UBLauncher.Lib {
         }
 
         private void Client_Closed(object sender, EventArgs e) {
+            UBNet.OnServerInfoMessage -= UBNet_OnServerInfoMessage;
             ((ClientInstance)sender).Closed -= Client_Closed;
             Clients.Remove((ClientInstance)sender);
         }

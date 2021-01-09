@@ -73,27 +73,19 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
             isRunning = false;
         }
 
-        private void Networking_OnPlayerUpdateMessage(object sender, EventArgs e) {
-            if (sender is PlayerUpdateMessage message)
-                UpdateVTankVitalInfo(message);
+        private void Networking_OnPlayerUpdateMessage(object sender, UBNetworking.UBNetClient.NetworkMessageEventArgs e) {
+            var message = e.Message as PlayerUpdateMessage;
+            UpdateVTankVitalInfo(message);
         }
 
-        private void Networking_OnCastAttemptMessage(object sender, EventArgs e) {
-            if (sender is CastAttemptMessage message) {
-                try {
-                    UBHelper.vTank.Instance?.LogCastAttempt(message.SpellId, message.Target, message.Skill);
-                }
-                catch { }
-            }
+        private void Networking_OnCastAttemptMessage(object sender, UBNetworking.UBNetClient.NetworkMessageEventArgs e) {
+            var message = e.Message as CastAttemptMessage;
+            UBHelper.vTank.Instance?.LogCastAttempt(message.SpellId, message.Target, message.Skill);
         }
 
-        private void Networking_OnCastSuccessMessage(object sender, EventArgs e) {
-            if (sender is CastSuccessMessage message) {
-                try {
-                    UBHelper.vTank.Instance?.LogSpellCast(message.Target, message.SpellId, message.Duration);
-                }
-                catch { }
-            }
+        private void Networking_OnCastSuccessMessage(object sender, UBNetworking.UBNetClient.NetworkMessageEventArgs e) {
+            var message = e.Message as CastSuccessMessage;
+            UBHelper.vTank.Instance?.LogSpellCast(message.Target, message.SpellId, message.Duration);
         }
 
         private void Core_RadarUpdate(double uptime) {

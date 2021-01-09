@@ -25,17 +25,13 @@ namespace UBNetworking.Messages {
         [ProtoMember(4)]
         public int Hwnd { get; private set; }
 
-        [ProtoMember(5)]
-        public Dictionary<int, string> Characters { get; private set; } = new Dictionary<int, string>();
-
         public ClientInitMessage() { }
 
-        public ClientInitMessage(int id, int hwnd, string clientName, ClientTypeEnum clientType, Dictionary<int, string> characters) {
+        public ClientInitMessage(int id, int hwnd, string clientName, ClientTypeEnum clientType) {
             ClientId = id;
             Hwnd = hwnd;
             ClientName = clientName;
             ClientType = clientType;
-            Characters = characters;
         }
     }
 }

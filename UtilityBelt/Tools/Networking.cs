@@ -56,9 +56,9 @@ namespace UtilityBelt.Tools {
             UBLoader.FilterCore.UBNet.OnCommandBroadcastMessage += NetworkClient_OnCommandBroadcastMessage;
         }
 
-        private void NetworkClient_OnCommandBroadcastMessage(object sender, EventArgs e) {
-            if (sender is CommandBroadcastMessage incomingObject)
-                UB.Plugin.AddDelayedCommand(incomingObject.Command, incomingObject.DelayMsBetweenClients * incomingObject.ClientIndex);
+        private void NetworkClient_OnCommandBroadcastMessage(object sender, UBNetClient.NetworkMessageEventArgs e) {
+            var message = e.Message as CommandBroadcastMessage;
+            UB.Plugin.AddDelayedCommand(message.Command, message.DelayMsBetweenClients * message.ClientIndex);
         }
 
         protected override void Dispose(bool disposing) {

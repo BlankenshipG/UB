@@ -91,7 +91,8 @@
   <ItemGroup>
     <Compile Include="Lib\File.cs" />
     <Compile Include="FilterCore.cs" />
-    <Compile Include="Lib\Network.cs" />
+    <Compile Include="Lib\InputManager.cs" />
+    <Compile Include="Tools\Network.cs" />
     <Compile Include="Lib\ObservableDictionary.cs" />
     <Compile Include="Lib\Settings\CharacterState.cs" />
     <Compile Include="Lib\Settings\ISetting.cs" />
@@ -107,6 +108,7 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <Compile Include="Tools\LoginManager.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -135,6 +137,7 @@
       <Private>True</Private>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\MSBuildTasks.1.5.0.235\build\MSBuildTasks.targets" Condition="Exists('..\packages\MSBuildTasks.1.5.0.235\build\MSBuildTasks.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

@@ -18,6 +18,7 @@ using System.Collections.Concurrent;
 using UBNetworking;
 using UBNetworking.Messages;
 using UBLoader.Lib;
+using UBLoader.Tools;
 
 namespace UBLoader {
     [FriendlyName("UtilityBelt")]
@@ -58,6 +59,8 @@ namespace UBLoader {
 
         public static Network Net { get; private set; }
         public static UBNetClient UBNet { get => FilterCore.Net?.UBNet; }
+
+        public static LoginManager LoginManager { get; private set; }
 
         #region Global Settings
         public class GlobalSettings : ISetting {
@@ -124,6 +127,7 @@ namespace UBLoader {
                     UBHelper.SimpleFrameLimiter.globalMax = Global.FrameRate;
 
                 Net = new Network();
+                LoginManager = new LoginManager();
             }
             catch (Exception ex) { LogException(ex); }
         }
@@ -276,6 +280,7 @@ namespace UBLoader {
                 Settings.Dispose();
                 UBHelper.Core.GameStateChanged -= Core_GameStateChanged;
                 UnloadPluginAssembly();
+                LoginManager?.Dispose();
                 Net.Dispose();
                 UBHelper.Core.FilterShutdown();
             }

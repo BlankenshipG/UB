@@ -6,14 +6,18 @@ using System.Text;
 
 namespace UBNetworking.Messages {
     [ProtoContract]
-    [ProtoInclude(100001, typeof(CastAttemptMessage))]
-    [ProtoInclude(100002, typeof(CastSuccessMessage))]
-    [ProtoInclude(100003, typeof(ClientInitMessage))]
-    [ProtoInclude(100004, typeof(CommandBroadcastMessage))]
-    [ProtoInclude(100005, typeof(LoginMessage))]
-    [ProtoInclude(100006, typeof(LoginCompleteMessage))]
-    [ProtoInclude(100007, typeof(LogoffMessage))]
-    [ProtoInclude(100008, typeof(PlayerUpdateMessage))]
+    [ProtoInclude(1001, typeof(CastAttemptMessage))]
+    [ProtoInclude(1002, typeof(CastSuccessMessage))]
+    [ProtoInclude(1003, typeof(ClientInitMessage))]
+    [ProtoInclude(1004, typeof(CommandBroadcastMessage))]
+    [ProtoInclude(1005, typeof(LoginMessage))]
+    [ProtoInclude(1006, typeof(LoginCompleteMessage))]
+    [ProtoInclude(1007, typeof(LogoffMessage))]
+    [ProtoInclude(1008, typeof(PlayerUpdateMessage))]
+    [ProtoInclude(1009, typeof(LoginCommandMessage))]
+    [ProtoInclude(1010, typeof(GameStateChangeMessage))]
+    [ProtoInclude(1011, typeof(ClientPartedMessage))]
+    [ProtoInclude(1012, typeof(ServerInfoMessage))]
     public class BaseMessage {
     }
 }

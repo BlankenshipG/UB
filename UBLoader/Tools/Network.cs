@@ -8,7 +8,7 @@ using System.Text;
 using UBNetworking;
 using UBNetworking.Messages;
 
-namespace UBLoader.Lib {
+namespace UBLoader.Tools {
     public class Network : IDisposable {
         public UBNetClient UBNet { get; private set; }
         private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
@@ -17,14 +17,22 @@ namespace UBLoader.Lib {
 
         public Network() {
             UBHelper.Core.GameStateChanged += Core_GameStateChanged;
+            TryStartNetwork();
         }
 
         private void Core_GameStateChanged(UBHelper.GameState previous, UBHelper.GameState new_state) {
             switch (new_state) {
                 case UBHelper.GameState.Character_Select_Screen:
-                    TryStartNetwork();
+                    UBNet.SendObject("ServerInfoMessage", new ServerInfoMessage("server-TODO", "account-TODO", UBHelper.Core.CharacterSet));
+                    break;
+                case UBHelper.GameState.Entering_Game:
+                    UBNet.SendObject("LoginMessage", new LoginMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
+                    break;
+                case UBHelper.GameState.Logging_Out:
+                    UBNet.SendObject("LogoutMessage", new LogoffMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
                     break;
             }
+            UBNet.SendObject("GameStateChangeMessage", new GameStateChangeMessage((GameStateChangeMessage.GameStateType)new_state));
         }
 
         private void TryStartNetwork() {
@@ -36,10 +44,12 @@ namespace UBLoader.Lib {
             UBNet.Disconnected += UBNet_Disconnected;
             CoreManager.Current.RenderFrame += Core_RenderFrameGameThreadActions;
             networkStarted = true;
+
+            UBNet.SendObject("ClientInitMessage", new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
         }
 
         private void UBNet_Connected(object sender, EventArgs e) {
-            UBNet.SendObject("ClientInitMessage", new ClientInitMessage(Process.GetCurrentProcess().Id, (int)CoreManager.Current.Decal.Hwnd, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient, UBHelper.Core.CharacterSet));
+
         }
 
         private void UBNet_Disconnected(object sender, EventArgs e) {
