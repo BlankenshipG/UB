@@ -68,7 +68,7 @@ namespace UBLauncher {
         async private void DoStartup() {
             await Database.Initialize();
 
-            _ubnet.SendObject("ClientInitMessage", new ClientInitMessage(Process.GetCurrentProcess().Id, 0, "UBLauncher", ClientInitMessage.ClientTypeEnum.Launcher));
+            _ubnet.SendObject(new ClientInitMessage(Process.GetCurrentProcess().Id, 0, "UBLauncher", ClientInitMessage.ClientTypeEnum.Launcher));
 
             DisplayRootViewFor<ShellViewModel>();
             //DisplayRootViewFor<TestViewModel>();

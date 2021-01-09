@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// All messages that the server retransmits are wrapped in this
+    /// </summary>
     [ProtoContract]
     public class ForwardedMessage {
         [ProtoMember(1)]
@@ -19,9 +22,9 @@ namespace UBNetworking.Messages {
         public ForwardedMessage() {
         }
 
-        public ForwardedMessage(ClientInfo sender, string type, BaseMessage message) {
+        public ForwardedMessage(ClientInfo sender, BaseMessage message) {
             SenderClientId = sender.ClientId;
-            MessageType = type;
+            MessageType = message.GetType().ToString().Split('.').Last();
             Message = message;
         }
     }

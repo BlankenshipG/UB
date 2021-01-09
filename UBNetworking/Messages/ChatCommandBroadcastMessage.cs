@@ -5,8 +5,11 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Used to broadcast a chat command to all clients
+    /// </summary>
     [ProtoContract]
-    public class CommandBroadcastMessage : BaseMessage {
+    public class ChatCommandBroadcastMessage : BaseMessage {
         [ProtoMember(1)]
         public string Command { get; set; }
 
@@ -16,9 +19,9 @@ namespace UBNetworking.Messages {
         [ProtoMember(3)]
         public int ClientIndex { get; set; }
 
-        public CommandBroadcastMessage() { }
+        public ChatCommandBroadcastMessage() { }
 
-        public CommandBroadcastMessage(string command, int delayMsBetweenClients=0) {
+        public ChatCommandBroadcastMessage(string command, int delayMsBetweenClients=0) {
             Command = command;
             DelayMsBetweenClients = delayMsBetweenClients;
         }

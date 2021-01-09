@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent from ACClients when a character logs in
+    /// </summary>
     [ProtoContract]
     public class LoginMessage : BaseMessage {
         [ProtoMember(1)]

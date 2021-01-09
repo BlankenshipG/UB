@@ -64,18 +64,15 @@ namespace UtilityBelt {
         }
 
         public static void WriteToChat(string message, LogMessageType messageType=LogMessageType.Generic, bool addUBTag = true, bool sendToVTank = true) {
-            try {
-                message = (addUBTag && !message.StartsWith("[UB]") ? "[UB] " : "") + message;
-                var color = GetChatColor(messageType);
-                var shouldShow = GetChatShouldShow(messageType);
+            message = (addUBTag && !message.StartsWith("[UB]") ? "[UB] " : "") + message;
+            var color = GetChatColor(messageType);
+            var shouldShow = GetChatShouldShow(messageType);
 
-                if (shouldShow)
-                    MyClasses.VCS_Connector.SendChatTextCategorized(messageType.ToString(), message, color, 0);
-                if (sendToVTank)
-                    UBHelper.vTank.Tell(message, color, 0);
-                Util.WriteToDebugLog(message);
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
+            if (shouldShow)
+                MyClasses.VCS_Connector.SendChatTextCategorized(messageType.ToString(), message, color, 0);
+            if (sendToVTank)
+                UBHelper.vTank.Tell(message, color, 0);
+            Util.WriteToDebugLog(message);
         }
 
         private static bool GetChatShouldShow(LogMessageType messageType) {

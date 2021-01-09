@@ -5,6 +5,10 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent when a client first starts up. No messages will be broadcast to a client
+    /// until they register to the server with this message.
+    /// </summary>
     [ProtoContract]
     public class ClientInitMessage : BaseMessage {
         public enum ClientTypeEnum {

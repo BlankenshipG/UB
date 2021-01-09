@@ -55,16 +55,6 @@ namespace UBLauncher.ViewModels {
             }
         }
 
-        public int ConnectedClients {
-            get { return 9; }
-            set { }
-        }
-
-        public int TotalClients {
-            get { return 10; }
-            set { }
-        }
-
         public ShellViewModel(IWindowManager windowManager, SimpleContainer container, IEventAggregator eventAggregator, ClientManager clientManager) {
             this.clientManager = clientManager;
             this.windowManager = windowManager;
@@ -124,6 +114,10 @@ namespace UBLauncher.ViewModels {
 
         public void ShowSettings() {
             ActivateItem(container.GetInstance<SettingsViewModel>());
+        }
+
+        public void ShowDebug() {
+            ActivateItem(container.GetInstance<DebugViewModel>());
         }
 
         public void AppExit() {

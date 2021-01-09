@@ -27,9 +27,6 @@ namespace UBNetworking {
             }
         }
 
-        public event EventHandler<ClientEventArgs> ClientJoined;
-        public event EventHandler<ClientEventArgs> ClientParted;
-
         public class NetworkMessageEventArgs : EventArgs {
             public BaseMessage Message { get; private set; }
             public string MessageType { get; private set; }
@@ -43,13 +40,17 @@ namespace UBNetworking {
             }
         }
 
+        public event EventHandler<ClientEventArgs> ClientJoined;
+        public event EventHandler<ClientEventArgs> ClientParted;
+
         public event EventHandler<NetworkMessageEventArgs> OnClientInitMessage;
         public event EventHandler<NetworkMessageEventArgs> OnClientPartedMessage;
         public event EventHandler<NetworkMessageEventArgs> OnPlayerUpdateMessage;
         public event EventHandler<NetworkMessageEventArgs> OnCastAttemptMessage;
         public event EventHandler<NetworkMessageEventArgs> OnCastSuccessMessage;
-        public event EventHandler<NetworkMessageEventArgs> OnCommandBroadcastMessage;
-        public event EventHandler<NetworkMessageEventArgs> OnLoginCommandMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnChatCommandBroadcastMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnChatCommandMessage;
+        public event EventHandler<NetworkMessageEventArgs> OnLoginCharacterCommandMessage;
         public event EventHandler<NetworkMessageEventArgs> OnGameStateChangeMessage;
         public event EventHandler<NetworkMessageEventArgs> OnServerInfoMessage;
         public event EventHandler<NetworkMessageEventArgs> OnLoginMessage;
@@ -93,8 +94,9 @@ namespace UBNetworking {
         }
 
         #region Public API
-        public void SendObject(string packetType, object obj) {
-            SendQueue.Enqueue(() => connection?.SendObject(packetType, obj));
+        public void SendObject(object obj) {
+            LogException(new Exception($"Client.SendObject: {obj.GetType().ToString().Split('.').Last()}"));
+            SendQueue.Enqueue(() => connection?.SendObject(obj.GetType().ToString().Split('.').Last(), obj));
         }
 
         public bool TryGetClient(int clientId, out ClientInfo client) {
@@ -188,6 +190,7 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnClientInitMessage(object sender, NetworkMessageEventArgs e) {
+            LogException(new Exception($"Client Got Message: ClientInitMessage"));
             var initMessage = e.Message as ClientInitMessage;
             var client = new ClientInfo(initMessage.ClientId);
             Clients.Add(client);
@@ -196,6 +199,7 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnClientPartedMessage(object sender, NetworkMessageEventArgs e) {
+            LogException(new Exception($"Client Got Message: ClientPartedMessage"));
             var partedMessage = e.Message as ClientPartedMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
@@ -205,6 +209,7 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnLoginMessage(object sender, NetworkMessageEventArgs e) {
+            LogException(new Exception($"Client Got Message: LoginMessage"));
             var loginMessage = e.Message as LoginMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
@@ -212,12 +217,14 @@ namespace UBNetworking {
         }
 
         private void UBNetClient_OnLogoffMessage(object sender, NetworkMessageEventArgs e) {
+            LogException(new Exception($"Client Got Message: LogoffMessage"));
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
             client.SetACClientCharacter(0, "");
         }
 
         private void UBNetClient_OnServerInfoMessage(object sender, NetworkMessageEventArgs e) {
+            LogException(new Exception($"Client Got Message: ServerInfoMessage"));
             var serverInfoMessage = e.Message as ServerInfoMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
@@ -255,7 +262,8 @@ namespace UBNetworking {
                             continue;
                         }
 
-                        while (connection != null && SendQueue.TryDequeue(out Action action)) {
+                        while (connection?.ConnectionInfo?.ConnectionState == ConnectionState.Established && SendQueue.TryDequeue(out Action action)) {
+                            LogException(new Exception($"Dequeue item"));
                             action.Invoke();
                         }
                     }

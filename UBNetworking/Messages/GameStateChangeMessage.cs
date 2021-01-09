@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent whenever an ACClient changes GameState
+    /// </summary>
     [ProtoContract]
     public class GameStateChangeMessage : BaseMessage {
         public enum GameStateType {

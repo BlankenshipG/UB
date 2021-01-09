@@ -42,7 +42,7 @@ namespace UtilityBelt.Tools {
 
             Logger.WriteToChat($"Broadcasting command to all clients: \"{command}\" with delay inbetween of {delay}ms");
 
-            UBLoader.FilterCore.UBNet.SendObject("CommandBroadcastMessage", new CommandBroadcastMessage(command, delay));
+            UBLoader.FilterCore.UBNet.SendObject(new ChatCommandBroadcastMessage(command, delay));
         }
         #endregion /ub bc <millisecondDelay> <command>
         #endregion Commands
@@ -53,17 +53,17 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             base.Init();
-            UBLoader.FilterCore.UBNet.OnCommandBroadcastMessage += NetworkClient_OnCommandBroadcastMessage;
+            UBLoader.FilterCore.UBNet.OnChatCommandBroadcastMessage += NetworkClient_OnCommandBroadcastMessage;
         }
 
         private void NetworkClient_OnCommandBroadcastMessage(object sender, UBNetClient.NetworkMessageEventArgs e) {
-            var message = e.Message as CommandBroadcastMessage;
+            var message = e.Message as ChatCommandBroadcastMessage;
             UB.Plugin.AddDelayedCommand(message.Command, message.DelayMsBetweenClients * message.ClientIndex);
         }
 
         protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
-            UBLoader.FilterCore.UBNet.OnCommandBroadcastMessage -= NetworkClient_OnCommandBroadcastMessage;
+            UBLoader.FilterCore.UBNet.OnChatCommandBroadcastMessage -= NetworkClient_OnCommandBroadcastMessage;
         }
     }
 }

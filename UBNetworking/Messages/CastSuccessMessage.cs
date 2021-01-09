@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent when a spell cast has been successful
+    /// </summary>
     [ProtoContract]
     public class CastSuccessMessage : BaseMessage {
         [ProtoMember(1)]

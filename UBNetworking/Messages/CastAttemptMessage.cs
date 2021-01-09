@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent immediately when a character is attempting to cast a spell
+    /// </summary>
     [ProtoContract]
     public class CastAttemptMessage : BaseMessage {
         [ProtoMember(1)]

@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent from ACClients when server/charlist info has been received
+    /// </summary>
     [ProtoContract]
     public class ServerInfoMessage : BaseMessage {
         [ProtoMember(1)]

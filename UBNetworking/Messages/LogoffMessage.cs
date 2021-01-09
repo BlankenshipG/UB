@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent from ACClients when a character logs off
+    /// </summary>
     [ProtoContract]
     public class LogoffMessage : BaseMessage {
         [ProtoMember(1)]

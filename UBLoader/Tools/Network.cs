@@ -23,16 +23,16 @@ namespace UBLoader.Tools {
         private void Core_GameStateChanged(UBHelper.GameState previous, UBHelper.GameState new_state) {
             switch (new_state) {
                 case UBHelper.GameState.Character_Select_Screen:
-                    UBNet.SendObject("ServerInfoMessage", new ServerInfoMessage("server-TODO", "account-TODO", UBHelper.Core.CharacterSet));
+                    UBNet.SendObject(new ServerInfoMessage("server-TODO", "account-TODO", UBHelper.Core.CharacterSet));
                     break;
                 case UBHelper.GameState.Entering_Game:
-                    UBNet.SendObject("LoginMessage", new LoginMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
+                    UBNet.SendObject(new LoginMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
                     break;
                 case UBHelper.GameState.Logging_Out:
-                    UBNet.SendObject("LogoutMessage", new LogoffMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
+                    UBNet.SendObject(new LogoffMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
                     break;
             }
-            UBNet.SendObject("GameStateChangeMessage", new GameStateChangeMessage((GameStateChangeMessage.GameStateType)new_state));
+            UBNet.SendObject(new GameStateChangeMessage((GameStateChangeMessage.GameStateType)new_state));
         }
 
         private void TryStartNetwork() {
@@ -45,7 +45,8 @@ namespace UBLoader.Tools {
             CoreManager.Current.RenderFrame += Core_RenderFrameGameThreadActions;
             networkStarted = true;
 
-            UBNet.SendObject("ClientInitMessage", new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
+            UBNet.SendObject(new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
+            FilterCore.LogError($"Sending ClientInit: {Process.GetCurrentProcess().Id}");
         }
 
         private void UBNet_Connected(object sender, EventArgs e) {

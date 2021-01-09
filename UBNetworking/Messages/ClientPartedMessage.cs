@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent by the server when a client disconnects
+    /// </summary>
     [ProtoContract]
     public class ClientPartedMessage : BaseMessage {
 

@@ -60,12 +60,12 @@
     <Compile Include="Messages\CastSuccessMessage.cs" />
     <Compile Include="Messages\ClientInitMessage.cs" />
     <Compile Include="Messages\ClientPartedMessage.cs" />
+    <Compile Include="Messages\ChatCommandMessage.cs" />
     <Compile Include="Messages\ServerInfoMessage.cs" />
-    <Compile Include="Messages\CommandBroadcastMessage.cs" />
+    <Compile Include="Messages\ChatCommandBroadcastMessage.cs" />
     <Compile Include="Messages\ForwardedMessage.cs" />
     <Compile Include="Messages\GameStateChangeMessage.cs" />
-    <Compile Include="Messages\LoginCommandMessage.cs" />
-    <Compile Include="Messages\LoginCompleteMessage.cs" />
+    <Compile Include="Messages\LoginCharacterCommandMessage.cs" />
     <Compile Include="Messages\LoginMessage.cs" />
     <Compile Include="Messages\LogoffMessage.cs" />
     <Compile Include="Messages\PlayerUpdateMessage.cs" />

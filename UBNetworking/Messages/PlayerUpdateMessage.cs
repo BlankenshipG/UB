@@ -5,6 +5,9 @@ using System.Linq;
 using System.Text;
 
 namespace UBNetworking.Messages {
+    /// <summary>
+    /// Sent from ACClient characters, contains vitals / etc
+    /// </summary>
     [ProtoContract]
     public class PlayerUpdateMessage : BaseMessage {
         [ProtoMember(1)]

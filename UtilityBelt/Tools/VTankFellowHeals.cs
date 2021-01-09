@@ -109,7 +109,7 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
                     var target = e.Message.Value<int>("target");
                     var spellId = e.Message.Value<int>("spell");
                     var skill = Spells.GetEffectiveSkillForSpell(spellId);
-                    UBLoader.FilterCore.UBNet.SendObject("CastAttemptMessage", new CastAttemptMessage(spellId, target, skill));
+                    UBLoader.FilterCore.UBNet.SendObject(new CastAttemptMessage(spellId, target, skill));
                     LastAttemptedSpellId = spellId;
                     LastAttemptedTarget = target;
                 }
@@ -121,7 +121,7 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
             try {
                 if (LastAttemptedSpellId != 0 && e.Text.StartsWith("You cast ")) {
                     var duration = Spells.GetSpellDuration(LastAttemptedSpellId) * 1000;
-                    UBLoader.FilterCore.UBNet.SendObject("CastSuccessMessage", new CastSuccessMessage(LastAttemptedSpellId, LastAttemptedTarget, duration));
+                    UBLoader.FilterCore.UBNet.SendObject(new CastSuccessMessage(LastAttemptedSpellId, LastAttemptedTarget, duration));
 
                     LastAttemptedSpellId = 0;
                 }
@@ -133,7 +133,7 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
             if (UBHelper.vTank.Instance == null || !UB.VTank.VitalSharing)
                 return;
 
-            UBLoader.FilterCore.UBNet.SendObject("PlayerUpdateMessage", GetMyPlayerUpdate());
+            UBLoader.FilterCore.UBNet.SendObject(GetMyPlayerUpdate());
         }
 
         private void UpdateVTankVitalInfo(PlayerUpdateMessage update) {

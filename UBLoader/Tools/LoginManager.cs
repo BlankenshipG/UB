@@ -16,11 +16,11 @@ namespace UBLoader.Tools {
         }
 
         public LoginManager() {
-            FilterCore.UBNet.OnLoginCommandMessage += UBNet_OnLoginCommandMessage;
+            FilterCore.UBNet.OnLoginCharacterCommandMessage += UBNet_OnLoginCommandMessage;
         }
 
         private void UBNet_OnLoginCommandMessage(object sender, UBNetworking.UBNetClient.NetworkMessageEventArgs e) {
-            var loginCommand = e.Message as LoginCommandMessage;
+            var loginCommand = e.Message as LoginCharacterCommandMessage;
             if (UBHelper.Core.GameState != UBHelper.GameState.Character_Select_Screen) {
                 FilterCore.LogError($"LoginManager: Got LoginCommandMessage for {loginCommand.ClientId}//{loginCommand.CharacterId}//{loginCommand.CharacterName} when GameState=={UBHelper.Core.GameState}");
                 return;
@@ -61,7 +61,7 @@ namespace UBLoader.Tools {
         }
 
         public void Dispose() {
-            FilterCore.UBNet.OnLoginCommandMessage -= UBNet_OnLoginCommandMessage;
+            FilterCore.UBNet.OnLoginCharacterCommandMessage -= UBNet_OnLoginCommandMessage;
         }
     }
 }
