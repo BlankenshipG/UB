@@ -5,6 +5,7 @@ using NetworkCommsDotNet.DPSBase;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
@@ -66,7 +67,7 @@ namespace UBNetworking {
 
         private Dictionary<string, Delegate> eventDelegateCache = new Dictionary<string, Delegate>();
 
-        public List<ClientInfo> Clients = new List<ClientInfo>();
+        public ObservableCollection<ClientInfo> Clients = new ObservableCollection<ClientInfo>();
 
         private BackgroundWorker BackgroundWorker;
 
@@ -108,7 +109,7 @@ namespace UBNetworking {
         }
 
         public bool TryGetClient(int clientId, out ClientInfo client) {
-            client = Clients.Find(c => c.ClientId == clientId);
+            client = Clients.Where(c => c.ClientId == clientId).FirstOrDefault();
             return client != null;
         }
         #endregion Public API

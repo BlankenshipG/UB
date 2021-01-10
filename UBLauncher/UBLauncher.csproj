@@ -109,6 +109,11 @@
     <Compile Include="Lib\Database.cs" />
     <Compile Include="Lib\DecalHelpers.cs" />
     <Compile Include="Lib\DropDownButtonBehavior.cs" />
+    <Compile Include="Lib\DWM\BlurBehind.cs" />
+    <Compile Include="Lib\DWM\Composition.cs" />
+    <Compile Include="Lib\DWM\FormAttributes.cs" />
+    <Compile Include="Lib\DWM\Messages.cs" />
+    <Compile Include="Lib\DWM\Thumbnail.cs" />
     <Compile Include="Lib\FormatHelpers.cs" />
     <Compile Include="Lib\Injector.cs" />
     <Compile Include="Lib\ItemHelper.cs" />

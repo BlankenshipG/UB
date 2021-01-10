@@ -74,7 +74,6 @@ namespace UBLauncher.Lib {
         public event EventHandler Connected;
         public event EventHandler Login;
         public event EventHandler LoginComplete;
-        public event EventHandler Disconnected;
         public event EventHandler Closed;
 
         public ClientInstance(UBNetClient net, string server, string account, int acProcessId) {
