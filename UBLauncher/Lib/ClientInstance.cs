@@ -139,7 +139,10 @@ namespace UBLauncher.Lib {
         }
 
         internal void HandleNetworkMessage(BaseMessage message) {
-            if (message is ServerInfoMessage serverInfoMessage) {
+            if (message is ClientInitMessage clientInitMessage) {
+                Hwnd = clientInitMessage.Hwnd;
+            }
+            else if (message is ServerInfoMessage serverInfoMessage) {
                 if (!string.IsNullOrEmpty(CharacterName)) {
                     UBNet.SendObject(new LoginCharacterCommandMessage(Id, Character == null ? 0 : Character.CharacterId, CharacterName));
                 }

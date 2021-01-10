@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
 using UBLauncher.Lib;
 using UBLauncher.Models;
 using UBLauncher.ViewModels;
@@ -71,6 +72,7 @@ namespace UBLauncher {
             _ubnet.SendObject(new ClientInitMessage(Process.GetCurrentProcess().Id, 0, "UBLauncher", ClientInitMessage.ClientTypeEnum.Launcher));
 
             DisplayRootViewFor<ShellViewModel>();
+            _container.Instance(new WindowInteropHelper(Application.MainWindow));
             //DisplayRootViewFor<TestViewModel>();
 
             if (await Database.db.Table<Server>().CountAsync() == 0) {
