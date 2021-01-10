@@ -52,12 +52,15 @@ Section "" CoreSection
 	
 	File "${BUILDPATH}\${ASSEMBLY}"
 	File "${BUILDPATH}\${APPNAME}.pdb"
+	File "${BUILDPATH}\UBNetworking.dll"
+	File "${BUILDPATH}\UBNetworking.pdb"
 	File "${BUILDPATH}\UtilityBelt.dll"
 	File "${BUILDPATH}\UtilityBelt.pdb"
-	File "${BUILDPATH}\0Harmony.dll"
-	File "${BUILDPATH}\Exceptionless.dll"
-	File "${BUILDPATH}\Exceptionless.Models.dll"
+	File "${BUILDPATH}\UBLauncher.exe"
+	File "${BUILDPATH}\UBLauncher.pdb"
 
+	SetOutPath "$INSTDIR\x86"
+	File "${BUILDPATH}\x86\e_sqlite3.dll"
 SectionEnd
 
 Section -FinishSection
@@ -101,6 +104,9 @@ Section -FinishSection
 	Delete "$INSTDIR\Resources\quests.xml"
 	RMDir "$INSTDIR\Resources\"
 	Delete "$INSTDIR\UBHelper.dll"
+	Delete "$INSTDIR\0Harmony.dll"
+	Delete "$INSTDIR\Exceptionless.dll"
+	Delete "$INSTDIR\Exceptionless.Models.dll"
 
 SectionEnd
 
@@ -125,11 +131,17 @@ Section Uninstall
 	Delete "$INSTDIR\UBLoader.pdb"
 	Delete "$INSTDIR\UtilityBelt.dll"
 	Delete "$INSTDIR\UtilityBelt.pdb"
+	Delete "$INSTDIR\UBNetworking.dll"
+	Delete "$INSTDIR\UBNetworking.pdb"
+	Delete "$INSTDIR\UBLauncher.exe"
+	Delete "$INSTDIR\UBLauncher.pdb"
 	Delete "$INSTDIR\0Harmony.dll"
 	Delete "$INSTDIR\SharedMemory.dll"
 	Delete "$INSTDIR\Newtonsoft.Json.dll"
 	Delete "$INSTDIR\Exceptionless.dll"
 	Delete "$INSTDIR\Exceptionless.Models.dll"
+	Delete "$INSTDIR\x86\e_sqlite3.dll"
+	RMDir "$INSTDIR\x86\"
 	Delete "${BUILDPATH}\Resources\tiles\*.bmp"
 	Delete "${BUILDPATH}\Resources\quests.xml"
 	RMDir "$INSTDIR\"
