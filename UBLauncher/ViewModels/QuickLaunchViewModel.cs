@@ -70,6 +70,8 @@ namespace UBLauncher.ViewModels {
         }
 
         private void DrawThumbnails() {
+            // TODO: finish this
+            return;
             foreach (var thumb in Thumbnails) {
                 thumb.SetVisible(false);
                 thumb.Dispose();

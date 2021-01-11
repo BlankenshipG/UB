@@ -36,7 +36,7 @@ namespace UBLauncher {
         }
 
         protected override void Configure() {
-            _ubnet = new UBNetClient("127.0.0.1", 42163, LogException, RunOnGameThread);
+            _ubnet = new UBNetClient("127.0.0.1", 42163, LogException, RunOnAppThread);
 
             _container.Instance(_container);
             _container.Instance(_clientManager);
@@ -63,6 +63,8 @@ namespace UBLauncher {
         }
 
         protected override void OnExit(object sender, EventArgs e) {
+            _clientManager.Dispose();
+            _ubnet.Dispose();
             base.OnExit(sender, e);
         }
 
@@ -89,8 +91,13 @@ namespace UBLauncher {
             Logger.Log(ex.ToString());
         }
 
-        private void RunOnGameThread(System.Action action) {
-            Application.Dispatcher.Invoke(action);
+        private void RunOnAppThread(System.Action action) {
+            try {
+                Application.Dispatcher.Invoke(action);
+            }
+            catch (TaskCanceledException ex) {
+                // this can happen when shutting down
+            }
         }
 
         protected override object GetInstance(Type service, string key) {

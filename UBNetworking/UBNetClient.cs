@@ -13,6 +13,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using UBNetworking.Messages;
+using UBNetworking.Models;
 
 namespace UBNetworking {
     public class UBNetClient : IDisposable {
@@ -104,10 +105,6 @@ namespace UBNetworking {
             SendQueue.Enqueue(() => connection?.SendObject(obj.GetType().ToString().Split('.').Last(), obj));
         }
 
-        public void SendObject(string packetType, object obj) {
-            SendQueue.Enqueue(() => connection?.SendObject(packetType, obj));
-        }
-
         public bool TryGetClient(int clientId, out ClientInfo client) {
             client = Clients.Where(c => c.ClientId == clientId).FirstOrDefault();
             return client != null;
@@ -183,12 +180,8 @@ namespace UBNetworking {
             }
 
             var ev = GetType().GetField("On" + message.MessageType, BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance);
-            eventDelegateCache.Add(message.MessageType, ev == null ? null : (Delegate)ev.GetValue(this));
+            eventDelegateCache.Add(message.MessageType, ev == null ? null : (Delegate)ev?.GetValue(this));
             RunMessageEventDelegate(message);
-
-            RunOnGameThread(() => {
-                OnForwardedMessage?.Invoke(this, new NetworkMessageEventArgs(message.SenderClientId, message.MessageType, message.Message));
-            });
         }
 
         private void RunMessageEventDelegate(ForwardedMessage message) {
@@ -196,11 +189,19 @@ namespace UBNetworking {
                 RunOnGameThread(() => {
                     del?.DynamicInvoke(new object[] { this, new NetworkMessageEventArgs(message.SenderClientId, message.MessageType, message.Message) });
                 });
+
+            RunOnGameThread(() => {
+                OnForwardedMessage?.Invoke(this, new NetworkMessageEventArgs(message.SenderClientId, message.MessageType, message.Message));
+            });
         }
 
         private void UBNetClient_OnClientInitMessage(object sender, NetworkMessageEventArgs e) {
             var initMessage = e.Message as ClientInitMessage;
-            var client = new ClientInfo(initMessage.ClientId);
+            ClientInfo client;
+            if (initMessage.ClientType == ClientInitMessage.ClientTypeEnum.ACClient)
+                client = new ACClientInfo(initMessage.ClientId);
+            else
+                client = new ClientInfo(initMessage.ClientId);
             Clients.Add(client);
             client.Authenticate(initMessage.ClientId, initMessage.Hwnd, initMessage.ClientName, initMessage.ClientType);
             RunOnGameThread(() => { ClientJoined?.Invoke(this, new ClientEventArgs(client)); });
@@ -208,10 +209,8 @@ namespace UBNetworking {
 
         private void UBNetClient_OnClientPartedMessage(object sender, NetworkMessageEventArgs e) {
             var partedMessage = e.Message as ClientPartedMessage;
-            LogException(new Exception($"Got ClientPartedMessage for {partedMessage.ClientId}"));
             if (!TryGetClient(partedMessage.ClientId, out ClientInfo client))
                 return;
-
             Clients.Remove(client);
             RunOnGameThread(() => { ClientParted?.Invoke(this, new ClientEventArgs(client)); });
         }
@@ -220,20 +219,23 @@ namespace UBNetworking {
             var loginMessage = e.Message as LoginMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
-            client.SetACClientCharacter(loginMessage.Id, loginMessage.Name);
+            if (client is ACClientInfo acClient)
+                acClient.SetACClientCharacter(loginMessage.Id, loginMessage.Name);
         }
 
         private void UBNetClient_OnLogoffMessage(object sender, NetworkMessageEventArgs e) {
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
-            client.SetACClientCharacter(0, "");
+            if (client is ACClientInfo acClient)
+                acClient.SetACClientCharacter(0, "");
         }
 
         private void UBNetClient_OnServerInfoMessage(object sender, NetworkMessageEventArgs e) {
             var serverInfoMessage = e.Message as ServerInfoMessage;
             if (!TryGetClient(e.SenderClientId, out ClientInfo client))
                 return;
-            client.SetACClientInfo(serverInfoMessage.ServerName, serverInfoMessage.Account, serverInfoMessage.Characters);
+            if (client is ACClientInfo acClient)
+                acClient.SetACClientInfo(serverInfoMessage.ServerName, serverInfoMessage.Account, serverInfoMessage.Characters);
         }
 
         private void Client_Shutdown(Connection connection) {
@@ -242,7 +244,7 @@ namespace UBNetworking {
                 this.connection.RemoveShutdownHandler(Client_Shutdown);
                 this.connection.Dispose();
                 this.connection = null;
-
+                Clients.Clear();
                 RunOnGameThread(() => { Disconnected?.Invoke(this, EventArgs.Empty); });
             }
         }

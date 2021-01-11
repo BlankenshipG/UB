@@ -12,7 +12,7 @@ using UBNetworking.Messages;
 using System.Collections.Concurrent;
 
 namespace UBLauncher.Lib {
-    public class ClientManager : IHandle<QuickLaunchEvent> {
+    public class ClientManager : IHandle<QuickLaunchEvent>, IDisposable {
         public ObservableCollection<ClientInstance> Clients = new ObservableCollection<ClientInstance>();
         private IEventAggregator eventManager;
         private UBNetClient UBNet;
@@ -66,9 +66,15 @@ namespace UBLauncher.Lib {
         }
 
         private void Client_Closed(object sender, EventArgs e) {
-            UBNet.OnForwardedMessage -= UBNet_OnForwardedMessage;
             ((ClientInstance)sender).Closed -= Client_Closed;
             Clients.Remove((ClientInstance)sender);
+        }
+
+        public void Dispose() {
+            UBNet.OnForwardedMessage -= UBNet_OnForwardedMessage;
+            this.eventManager.Unsubscribe(this);
+            foreach (var client in Clients)
+                client.Dispose();
         }
     }
 }

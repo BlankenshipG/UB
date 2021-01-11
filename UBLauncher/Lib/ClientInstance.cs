@@ -14,7 +14,7 @@ using UBNetworking.Messages;
 using UBNetworking;
 
 namespace UBLauncher.Lib {
-    public class ClientInstance {
+    public class ClientInstance : IDisposable {
         public int Id { get; private set; }
         public string ACClientPath { get; private set; }
 
@@ -66,7 +66,6 @@ namespace UBLauncher.Lib {
         public Account Account { get; private set; }
         public Server Server { get; private set; }
         public Character Character { get; private set; }
-        public Connection Connection { get; internal set; }
         public int Hwnd { get; private set; }
 
         public bool ClientRunning { get => ACProcess != null && !ACProcess.HasExited; }
@@ -126,8 +125,6 @@ namespace UBLauncher.Lib {
         }
 
         private void LauncherProc_Exited(object sender, EventArgs e) {
-            if (Connection != null)
-                Connection.CloseConnection(false);
             Logger.Log($"PID exited: {ACProcess.Id} for {ServerName}//{AccountName}//{CharacterName}");
             Closed?.Invoke(this, new EventArgs());
         }
@@ -147,6 +144,10 @@ namespace UBLauncher.Lib {
                     UBNet.SendObject(new LoginCharacterCommandMessage(Id, Character == null ? 0 : Character.CharacterId, CharacterName));
                 }
             }
+        }
+
+        public void Dispose() {
+
         }
 
         /*

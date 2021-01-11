@@ -59,7 +59,8 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ClientInfo.cs" />
+    <Compile Include="Models\ACClientInfo.cs" />
+    <Compile Include="Models\ClientInfo.cs" />
     <Compile Include="Messages\BaseMessage.cs" />
     <Compile Include="Messages\CastAttemptMessage.cs" />
     <Compile Include="Messages\CastSuccessMessage.cs" />
