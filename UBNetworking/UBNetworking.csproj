@@ -59,6 +59,7 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Messages\ACClientStateMessage.cs" />
     <Compile Include="Models\ACClientInfo.cs" />
     <Compile Include="Models\ClientInfo.cs" />
     <Compile Include="Messages\BaseMessage.cs" />
@@ -72,8 +73,6 @@
     <Compile Include="Messages\ForwardedMessage.cs" />
     <Compile Include="Messages\GameStateChangeMessage.cs" />
     <Compile Include="Messages\LoginCharacterCommandMessage.cs" />
-    <Compile Include="Messages\LoginMessage.cs" />
-    <Compile Include="Messages\LogoffMessage.cs" />
     <Compile Include="Messages\PlayerUpdateMessage.cs" />
     <Compile Include="UBNetClient.cs" />
     <Compile Include="UBNetHost.cs" />
