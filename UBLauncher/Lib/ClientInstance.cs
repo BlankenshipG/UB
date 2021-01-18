@@ -139,9 +139,10 @@ namespace UBLauncher.Lib {
             if (message is ClientInitMessage clientInitMessage) {
                 Hwnd = clientInitMessage.Hwnd;
             }
-            else if (message is ServerInfoMessage serverInfoMessage) {
-                if (!string.IsNullOrEmpty(CharacterName)) {
+            else if (message is ACClientStateMessage clientStateMessage) {
+                if (clientStateMessage.GameState == ACClientStateMessage.GameStateType.Character_Select_Screen) {
                     UBNet.SendObject(new LoginCharacterCommandMessage(Id, Character == null ? 0 : Character.CharacterId, CharacterName));
+                    UpdateAccountCharacters(clientStateMessage);
                 }
             }
         }
@@ -150,9 +151,8 @@ namespace UBLauncher.Lib {
 
         }
 
-        /*
-        async private void UpdateAccountCharacters(ClientInit characterSet) {
-            var ids = characterSet.Characters.Select(c => c.Id);
+        async private void UpdateAccountCharacters(ACClientStateMessage clientState) {
+            var ids = clientState.Characters.Select(c => c.Key);
             var foundCharacters = new List<int>();
             var needsAccountUpdate = false;
             var chars = Account.Characters.ToArray();
@@ -164,24 +164,19 @@ namespace UBLauncher.Lib {
                 foundCharacters.Add(character.CharacterId);
             }
 
-            foreach (var character in characterSet.Characters) {
-                if (foundCharacters.Contains(character.Id))
+            foreach (var kv in clientState.Characters) {
+                if (foundCharacters.Contains(kv.Key))
                     continue;
 
                 var newCharacter = new Character() {
-                    Name = character.Name,
-                    CharacterId = character.Id,
+                    Name = kv.Value,
+                    CharacterId = kv.Key,
                     AccountId = Account.Id
                 };
 
                 await Database.Characters.Add(newCharacter);
                 needsAccountUpdate = true;
             }
-
-            if (needsAccountUpdate) {
-                await Database.Accounts.Update(Account);
-            }
         }
-        */
     }
 }

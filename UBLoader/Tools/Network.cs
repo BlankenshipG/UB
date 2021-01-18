@@ -7,11 +7,14 @@ using System.Linq;
 using System.Text;
 using UBNetworking;
 using UBNetworking.Messages;
+using UBNetworking.Models;
 
 namespace UBLoader.Tools {
     public class Network : IDisposable {
         public UBNetClient UBNet { get; private set; }
         private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
+
+        private ACClientStateMessage clientState = new ACClientStateMessage();
 
         private bool networkStarted = false;
         private bool hasSentServerInfo = false;
@@ -22,18 +25,11 @@ namespace UBLoader.Tools {
         }
 
         private void Core_GameStateChanged(UBHelper.GameState previous, UBHelper.GameState new_state) {
-            switch (new_state) {
-                case UBHelper.GameState.Character_Select_Screen:
-                    SendServerInfo();
-                    break;
-                case UBHelper.GameState.Entering_Game:
-                    SendLoginMessage();
-                    break;
-                case UBHelper.GameState.Logging_Out:
-                    UBNet.SendObject(new LogoffMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
-                    break;
-            }
-            SendGameState();
+            clientState.GameState = (ACClientStateMessage.GameStateType)new_state;
+            clientState.Characters = UBHelper.Core.CharacterSet;
+            clientState.WorldName = UBHelper.Core.WorldName;
+            clientState.CurrentCharacter = UBHelper.Core.LoginCharacterID;
+            UBNet.SendObject(clientState);
         }
 
         private void TryStartNetwork() {
@@ -52,9 +48,6 @@ namespace UBLoader.Tools {
             FilterCore.LogError($"UBNet_Connected");
 
             UBNet.SendObject(new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
-            SendServerInfo();
-            SendLoginMessage();
-            SendGameState();
         }
 
         private void UBNet_Disconnected(object sender, EventArgs e) {
@@ -72,24 +65,6 @@ namespace UBLoader.Tools {
 
         public void RunOnGameThread(Action action) {
             GameThreadActionQueue.Enqueue(action);
-        }
-
-        private void SendServerInfo() {
-            if (hasSentServerInfo)
-                return;
-            if (!string.IsNullOrEmpty(UBHelper.Core.WorldName)) {
-                UBNet.SendObject(new ServerInfoMessage("server-TODO", "account-TODO", UBHelper.Core.CharacterSet));
-                hasSentServerInfo = true;
-            }
-        }
-
-        private void SendLoginMessage() {
-            if (UBHelper.Core.CharacterSet.ContainsKey(UBHelper.Core.LoginCharacterID))
-                UBNet.SendObject(new LoginMessage(UBHelper.Core.LoginCharacterID, UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID]));
-        }
-
-        private void SendGameState() {
-            UBNet.SendObject(new GameStateChangeMessage((GameStateChangeMessage.GameStateType)UBHelper.Core.GameState));
         }
 
         public void Dispose() {

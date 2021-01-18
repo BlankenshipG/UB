@@ -7,17 +7,21 @@ using System.Text;
 using UBNetworking.Messages;
 
 namespace UBNetworking.Models {
-    class ACClientInfo : ClientInfo {
-        public event EventHandler GameStateChanged;
+    public class ACClientInfo : ClientInfo {
         public event EventHandler ClientInfoReceived;
         public event EventHandler CharacterChanged;
 
-        public string ServerName { get; private set; }
-        public string Account { get; private set; }
+        public string WorldName { get; private set; }
         public Dictionary<int, string> Characters { get; private set; }
-        public GameStateChangeMessage.GameStateType GameState { get; private set; }
-        public string CharacterName { get; private set; }
+        public ACClientStateMessage.GameStateType GameState { get; private set; }
         public int CharacterId { get; private set; }
+        public string CharacterName {
+            get {
+                if (Characters.ContainsKey(CharacterId))
+                    return Characters[CharacterId];
+                return null;
+            }
+        }
 
         public ACClientInfo(Connection connection) : base(connection) {
 
@@ -27,27 +31,23 @@ namespace UBNetworking.Models {
 
         }
 
-        internal void SetACClientInfo(string serverName, string account, Dictionary<int, string> characters) {
-            ServerName = serverName;
-            Account = account;
+        internal void SetACClientInfo(string worldName, Dictionary<int, string> characters) {
+            WorldName = worldName;
             Characters = characters;
             ClientInfoReceived?.Invoke(this, EventArgs.Empty);
-            NotifyOfPropertyChange("ServerName");
-            NotifyOfPropertyChange("Account");
+            NotifyOfPropertyChange("WorldName");
             NotifyOfPropertyChange("Characters");
         }
 
-        internal void SetACClientGameState(GameStateChangeMessage.GameStateType gameState) {
+        internal void SetACClientGameState(ACClientStateMessage.GameStateType gameState) {
             if (GameState != gameState) {
                 GameState = gameState;
-                GameStateChanged?.Invoke(this, EventArgs.Empty);
                 NotifyOfPropertyChange("GameState");
             }
         }
 
-        internal void SetACClientCharacter(int id, string name) {
+        internal void SetACClientCharacter(int id) {
             CharacterId = id;
-            CharacterName = name;
             CharacterChanged?.Invoke(this, EventArgs.Empty);
             NotifyOfPropertyChange("CharacterId");
             NotifyOfPropertyChange("CharacterName");

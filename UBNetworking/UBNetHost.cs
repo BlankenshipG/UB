@@ -29,10 +29,7 @@ namespace UBNetworking {
             NetworkComms.AppendGlobalIncomingPacketHandler<ChatCommandBroadcastMessage>("ChatCommandBroadcastMessage", Server_ChatCommandBroadcastMessage);
             NetworkComms.AppendGlobalIncomingPacketHandler<ChatCommandMessage>("ChatCommandMessage", Server_ChatCommandMessage);
             NetworkComms.AppendGlobalIncomingPacketHandler<LoginCharacterCommandMessage>("LoginCharacterCommandMessage", Server_LoginCharacterCommandMessage);
-            NetworkComms.AppendGlobalIncomingPacketHandler<GameStateChangeMessage>("GameStateChangeMessage", Server_GameStateChangeMessage);
-            NetworkComms.AppendGlobalIncomingPacketHandler<ServerInfoMessage>("ServerInfoMessage", Server_ServerInfoMessage);
-            NetworkComms.AppendGlobalIncomingPacketHandler<LoginMessage>("LoginMessage", Server_LoginMessage);
-            NetworkComms.AppendGlobalIncomingPacketHandler<LogoffMessage>("LogoffMessage", Server_LogoffMessage);
+            NetworkComms.AppendGlobalIncomingPacketHandler<ACClientStateMessage>("ACClientStateMessage", Server_ACClientStateMessage);
         }
 
         private bool TryGetClient(Connection connection, out ClientInfo client) {
@@ -167,40 +164,17 @@ namespace UBNetworking {
             SendObject(targetClient.Connection, new ForwardedMessage(client, incomingObject));
         }
 
-        private void Server_GameStateChangeMessage(PacketHeader packetHeader, Connection connection, GameStateChangeMessage incomingObject) {
+        private void Server_ACClientStateMessage(PacketHeader packetHeader, Connection connection, ACClientStateMessage incomingObject) {
             if (!TryGetClient(connection, out ClientInfo client) || !client.IsAuthenticated)
                 return;
-            if (client is ACClientInfo acClient) {
-                acClient.SetACClientGameState(incomingObject.GameState);
-                Broadcast(incomingObject, client);
-            }
-        }
-
-        private void Server_ServerInfoMessage(PacketHeader packetHeader, Connection connection, ServerInfoMessage incomingObject) {
-            if (!TryGetClient(connection, out ClientInfo client) || !client.IsAuthenticated)
+            if (!(client is ACClientInfo acClient))
                 return;
-            if (client is ACClientInfo acClient) {
-                acClient.SetACClientInfo(incomingObject.ServerName, incomingObject.Account, incomingObject.Characters);
-                Broadcast(incomingObject, client);
+            acClient.SetACClientGameState(incomingObject.GameState);
+            if (incomingObject.Characters != null) {
+                acClient.SetACClientInfo(incomingObject.WorldName, incomingObject.Characters);
+                acClient.SetACClientCharacter(incomingObject.CurrentCharacter);
             }
-        }
-
-        private void Server_LoginMessage(PacketHeader packetHeader, Connection connection, LoginMessage incomingObject) {
-            if (!TryGetClient(connection, out ClientInfo client) || !client.IsAuthenticated)
-                return;
-            if (client is ACClientInfo acClient) {
-                acClient.SetACClientCharacter(incomingObject.Id, incomingObject.Name);
-                Broadcast(incomingObject, client);
-            }
-        }
-
-        private void Server_LogoffMessage(PacketHeader packetHeader, Connection connection, LogoffMessage incomingObject) {
-            if (!TryGetClient(connection, out ClientInfo client) || !client.IsAuthenticated)
-                return;
-            if (client is ACClientInfo acClient) {
-                acClient.SetACClientCharacter(0, "");
-                Broadcast(incomingObject, client);
-            }
+            Broadcast(incomingObject, client);
         }
         #endregion Server Events
 
@@ -215,10 +189,7 @@ namespace UBNetworking {
             NetworkComms.RemoveGlobalIncomingPacketHandler<ChatCommandBroadcastMessage>("ChatCommandBroadcastMessage", Server_ChatCommandBroadcastMessage);
             NetworkComms.RemoveGlobalIncomingPacketHandler<ChatCommandMessage>("ChatCommandMessage", Server_ChatCommandMessage);
             NetworkComms.RemoveGlobalIncomingPacketHandler<LoginCharacterCommandMessage>("LoginCharacterCommandMessage", Server_LoginCharacterCommandMessage);
-            NetworkComms.RemoveGlobalIncomingPacketHandler<GameStateChangeMessage>("GameStateChangeMessage", Server_GameStateChangeMessage);
-            NetworkComms.RemoveGlobalIncomingPacketHandler<ServerInfoMessage>("ServerInfoMessage", Server_ServerInfoMessage);
-            NetworkComms.RemoveGlobalIncomingPacketHandler<LoginMessage>("LoginMessage", Server_LoginMessage);
-            NetworkComms.RemoveGlobalIncomingPacketHandler<LogoffMessage>("LogoffMessage", Server_LogoffMessage);
+            NetworkComms.RemoveGlobalIncomingPacketHandler<ACClientStateMessage>("ACClientStateMessage", Server_ACClientStateMessage);
         }
     }
 }
