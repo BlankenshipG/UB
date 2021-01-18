@@ -25,6 +25,7 @@ namespace UBLoader.Lib.Settings {
         private double lastSettingsChange = 0;
         public static BindingFlags BindingFlags { get => BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static; }
         private string _settingsPath;
+        public JsonSerializerSettings SerializerSettings;
 
         #region Public Properties
         public bool IsLoaded { get; set; } = false;
@@ -35,6 +36,8 @@ namespace UBLoader.Lib.Settings {
         public string SettingsPath {
             get => _settingsPath;
             set {
+                if (_settingsPath == value)
+                    return;
                 if (NeedsSave)
                     Save();
                 _settingsPath = value;
@@ -58,6 +61,12 @@ namespace UBLoader.Lib.Settings {
             DefaultSettingsPath = defaultSettingsPath;
             ShouldSerializeCheck = serializeTest;
             Changed += Settings_Changed;
+
+            SerializerSettings = new JsonSerializerSettings() {
+                TypeNameHandling = TypeNameHandling.All,
+                TypeNameAssemblyFormatHandling = TypeNameAssemblyFormatHandling.Simple,
+                SerializationBinder = new SerializationBinder()
+            };
         }
 
         #region Event Handlers
@@ -73,7 +82,7 @@ namespace UBLoader.Lib.Settings {
         }
 
         private void Settings_Changed(object sender, SettingChangedEventArgs e) {
-            if (ShouldSave && IsLoaded) {
+            if (ShouldSave && IsLoaded && !IsLoading) {
                 if (ShouldSerializeCheck == null || ShouldSerializeCheck(e.Setting)) {
                     NeedsSave = true;
                     lastSettingsChange = UBHelper.Core.Uptime;
@@ -248,6 +257,7 @@ namespace UBLoader.Lib.Settings {
                 }
 
                 if (IsLoaded) {
+                    EventsEnabled = true;
                     // on reload, ensure settings no longer in the json are reset to default
                     foreach (var kv in optionResultCache) {
                         if (!deserializedSettings.Contains(kv.Value.Setting.FullName) && !kv.Value.Setting.IsContainer) {
@@ -268,7 +278,6 @@ namespace UBLoader.Lib.Settings {
             try {
                 if (!ShouldSave || IsLoading || string.IsNullOrEmpty(SettingsPath))
                     return;
-
                 settingsFileWatcher.EnableRaisingEvents = false;
 
                 var jObj = new JObject();
@@ -295,6 +304,7 @@ namespace UBLoader.Lib.Settings {
             if (jToken.Type == JTokenType.Object) {
                 if (setting is ISetting && !((ISetting)setting).IsContainer) {
                     var dict = ((ISetting)setting).GetValue() as ObservableDictionary<string, string>;
+                    deserializedSettings.Add(((ISetting)setting).FullName);
                     dict.Clear();
                     foreach (var kv in (JObject)jToken) {
                         dict.Add(kv.Key, kv.Value.ToString());
@@ -315,13 +325,14 @@ namespace UBLoader.Lib.Settings {
                 var value = ((ISetting)setting).GetValue();
                 var collection = value as IList;
                 if (collection != null) {
-                    collection.Clear();
                     Type typeParameter = value.GetType().GetGenericArguments().Single();
+                    var eventsEnabled = EventsEnabled;
                     EventsEnabled = false;
+                    collection.Clear();
                     foreach (var item in (JArray)jToken) {
                         if (typeParameter.GetConstructor(new Type[0]) != null) {
                             object newInstance = Activator.CreateInstance(typeParameter);
-                            JsonConvert.PopulateObject(item.ToString(), newInstance);
+                            JsonConvert.PopulateObject(item.ToString(), newInstance, SerializerSettings);
                             collection.Add(newInstance);
                         }
                         else {
@@ -335,7 +346,8 @@ namespace UBLoader.Lib.Settings {
                                 collection.Add(item.ToObject<string>());
                         }
                     }
-                    EventsEnabled = true;
+                    EventsEnabled = eventsEnabled;
+                    deserializedSettings.Add(((ISetting)setting).FullName);
                     ((ISetting)setting).InvokeChange();
                 }
             }
@@ -364,7 +376,9 @@ namespace UBLoader.Lib.Settings {
                     var collection = setting.GetValue() as IList;
                     var jArray = new JArray();
                     foreach (var item in collection) {
-                        jArray.Add(JToken.FromObject(item));
+                        // ugly... but not sure how else to get type definitions serialized
+                        var json = JsonConvert.SerializeObject(item, SerializerSettings);
+                        jArray.Add(JToken.Parse(json));
                     }
                     jObj.Add(setting.Name, jArray);
                 }
@@ -377,7 +391,9 @@ namespace UBLoader.Lib.Settings {
                     jObj.Add(setting.Name, dObj);
                 }
                 else {
-                    jObj.Add(setting.Name, JToken.FromObject(setting.GetValue()));
+                    // ugly... but not sure how else to get type definitions serialized
+                    var json = JsonConvert.SerializeObject(setting.GetValue(), SerializerSettings);
+                    jObj.Add(setting.Name, JToken.Parse(json));
                 }
             }
             return true;

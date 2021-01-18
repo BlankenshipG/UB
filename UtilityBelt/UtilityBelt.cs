@@ -130,6 +130,8 @@ namespace UtilityBelt {
         public Settings State;
         public Settings ClientUISettings;
         public Settings PlayerOptionsSettings;
+        public Settings AliasSettings;
+        public Settings GameEventsSettings;
         internal Database Database;
         internal UBHudManager Huds;
 
@@ -137,6 +139,7 @@ namespace UtilityBelt {
 
         #region Tools
         public Plugin Plugin;
+        public Aliases Aliases;
         public Arrow Arrow;
         public Assessor Assessor;
         public AutoSalvage AutoSalvage;
@@ -151,6 +154,7 @@ namespace UtilityBelt {
         public DungeonMaps DungeonMaps;
         public EquipmentManager EquipmentManager;
         public FellowshipManager FellowshipManager;
+        public GameEvents GameEvents;
         public HealthTracker HealthTracker;
         public InventoryManager InventoryManager;
         public Jumper Jumper;
@@ -192,7 +196,6 @@ namespace UtilityBelt {
                 if (UBLoader.FilterCore.Global.UploadExceptions) {
                     Exceptionless.ExceptionlessClient.Current.Configuration.IncludePrivateInformation = false;
                     Exceptionless.ExceptionlessClient.Current.Startup();
-                    Exceptionless.ExceptionlessClient.Current.UnhandledExceptionReporting += Current_UnhandledExceptionReporting;
                 }
                 Core = core;
                 Host = host;
@@ -215,12 +218,6 @@ namespace UtilityBelt {
                 }
             }
 			catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private void Current_UnhandledExceptionReporting(object sender, Exceptionless.UnhandledExceptionReportingEventArgs e) {
-            e.Cancel = true;
-            e.ShouldShowUI = false;
-            Logger.LogException(e.Exception);
         }
 
         private void CharacterFilter_Login(object sender, EventArgs e) {
@@ -266,10 +263,10 @@ namespace UtilityBelt {
 
             LoadTools();
             InitSettings();
-            InitTools();
             InitCommands();
             InitHotkeys();
             InitExpressions();
+            InitTools();
 
             MainView.Init();
             ItemGiverView.Init();
@@ -306,6 +303,12 @@ namespace UtilityBelt {
 
             PlayerOptionsSettings = new Settings(PlayerOptions.PlayerOption, PlayerOptions.CharacterOptionsProfilePath, p => p.SettingType == SettingType.CharacterSettings, null, "PlayerOptions");
             PlayerOptionsSettings.Load();
+
+            AliasSettings = new Settings(Aliases, Aliases.AliasesProfilePath, p => p.SettingType == SettingType.Alias, null, "Aliases");
+            AliasSettings.Load();
+
+            GameEventsSettings = new Settings(GameEvents, GameEvents.GameEventsProfilePath, p => p.SettingType == SettingType.GameEvent, null, "GameEvents");
+            GameEventsSettings.Load();
         }
 
         private void State_Changed(object sender, SettingChangedEventArgs e) {
@@ -511,6 +514,7 @@ namespace UtilityBelt {
 
         private static List<string> expressionExceptions = new List<string>();
 
+
         /// <summary>
         /// Runs a registered expression method
         /// </summary>
@@ -586,6 +590,10 @@ namespace UtilityBelt {
                     ClientUISettings.Save();
                 if (PlayerOptionsSettings != null && PlayerOptionsSettings.NeedsSave)
                     PlayerOptionsSettings.Save();
+                if (AliasSettings != null && AliasSettings.NeedsSave)
+                    AliasSettings.Save();
+                if (GameEventsSettings != null && GameEventsSettings.NeedsSave)
+                    GameEventsSettings.Save();
 
                 if (Core != null) {
                     Core.CommandLineText -= Core_CommandLineText;
@@ -611,6 +619,8 @@ namespace UtilityBelt {
                 State?.Dispose();
                 ClientUISettings?.Dispose();
                 PlayerOptionsSettings?.Dispose();
+                AliasSettings?.Dispose();
+                GameEventsSettings?.Dispose();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

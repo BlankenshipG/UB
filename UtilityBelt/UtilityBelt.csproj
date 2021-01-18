@@ -5,7 +5,7 @@
   <PropertyGroup>
     <Major>0</Major>
     <Minor>2</Minor>
-    <Build>2</Build>
+    <Build>3</Build>
     <Revision>0</Revision>
     <Branch>master</Branch>
   </PropertyGroup>
@@ -136,6 +136,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Lib\ActionQueue.cs" />
+    <Compile Include="Lib\Actions\ChatCommandAction.cs" />
+    <Compile Include="Lib\Actions\ChatExpressionAction.cs" />
+    <Compile Include="Lib\Actions\ExpressionAction.cs" />
     <Compile Include="Lib\Attributes.cs" />
     <Compile Include="Lib\Constants\WeenieType.cs" />
     <Compile Include="Lib\Coordinate.cs" />
@@ -150,6 +153,12 @@
     <Compile Include="Lib\Expressions\ExpressionUIControl.cs" />
     <Compile Include="Lib\Expressions\ExpressionVisitor.cs" />
     <Compile Include="Lib\Expressions\ExpressionWorldObject.cs" />
+    <Compile Include="Lib\GameEvents\BaseGameEvent.cs" />
+    <Compile Include="Lib\GameEvents\CharacterDeathGameEvent.cs" />
+    <Compile Include="Lib\GameEvents\LoginCompleteGameEvent.cs" />
+    <Compile Include="Lib\GameEvents\LoginGameEvent.cs" />
+    <Compile Include="Lib\GameEvents\LogoutGameEvent.cs" />
+    <Compile Include="Lib\GameEvents\UBGameEvent.cs" />
     <Compile Include="Lib\HotkeyWrapper.cs" />
     <Compile Include="Lib\Inventory.cs" />
     <Compile Include="Lib\Maps\markers\BaseMarker.cs" />
@@ -180,11 +189,14 @@
     <Compile Include="Lib\Tinker\TinkerJobManager.cs" />
     <Compile Include="Lib\ToolBase.cs" />
     <Compile Include="Lib\Database.cs" />
+    <Compile Include="Lib\Actions\BaseAction.cs" />
     <Compile Include="Lib\UBHud.cs" />
     <Compile Include="Lib\UBHudManager.cs" />
     <Compile Include="Lib\VCS_Connector.cs" />
     <Compile Include="Lib\VHS_Connector.cs" />
+    <Compile Include="Tools\Aliases.cs" />
     <Compile Include="Tools\Arrow.cs" />
+    <Compile Include="Tools\GameEvents.cs" />
     <Compile Include="Tools\Networking.cs" />
     <Compile Include="Tools\PlayerOptions.cs" />
     <Compile Include="Tools\Client.cs" />
@@ -262,6 +274,7 @@
     <Compile Include="Views\LandscapeMapsView.cs" />
     <Compile Include="Views\ListEditor.cs" />
     <Compile Include="Views\DungeonMapsView.cs" />
+    <Compile Include="Views\LongStringEditor.cs" />
     <Compile Include="Views\MainView.cs" />
     <Compile Include="Views\SettingsView.cs" />
     <Compile Include="Views\TextEditPopup.cs" />
@@ -1024,6 +1037,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Views\TextEditPopup.xml" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Views\LongStringEditor.xml" />
+  </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
@@ -1044,7 +1060,7 @@
   </Target>
   <Target Name="BeforeBuild">
     <ItemGroup>
-      <AssemblyLines Include="[assembly: Exceptionless.Configuration.Exceptionless(&quot;Jm0e1o3VZVdfYA7dMCq5Cm7qZUVREOQ52pt0wTm0&quot;, EnableSSL=false, ServerUrl=&quot;http://ex.utilitybelt.ga/&quot;)]" />
+      <AssemblyLines Include="[assembly: Exceptionless.Configuration.Exceptionless(&quot;B94a7v4HvLtiUr10Dvgx7zyQs8hbsJGmDgKCvg9B&quot;, EnableSSL=false, ServerUrl=&quot;http://ex.utilitybelt.ga/&quot;)]" />
     </ItemGroup>
     <GitVersion LocalPath="$(MSBuildProjectDirectory)">
       <Output TaskParameter="CommitHash" PropertyName="Revision" />

@@ -1,4 +1,7 @@
-## 0.2.2 (TBD)
+## 0.2.3 (TBD)
+- Fix `cleargvar[]` expression wasn't actually clearing vars
+
+## 0.2.2 (2021-01-16) [UtilityBeltInstaller-0.2.2.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/a597bed6c0330841d223ce2a762ca99d/UtilityBeltInstaller-0.2.2.exe)
 - Revert Fix `-` character must now be escaped in expression strings
 - Fix hotkeys not working
 - Fix misc exceptions
@@ -9,6 +12,10 @@
 - Add settings to Nametags to adjust text sizes
 - UB expression patch now properly patches VTOptGet and VTOptSet meta actions
 - Add Nametags for allegiance members now have a unique color
+- Add `getworldname[]` expression to return the name of the currently connected world / server
+- Add Alias tool for manipulating chat input. See https://utilitybelt.gitlab.io/docs/tools/aliases/
+- Add GameEvents tool for running actions when certain game events happen
+- Fix issue that was causing vtank funkiness (broken autovendor / keep # loot rules)
 
 ## 0.2.1 (2021-01-02) [UtilityBeltInstaller-0.2.1.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/8552636461a1e2d1ec0c8c140cc7c9dd/UtilityBeltInstaller-0.2.1.exe)
 - Disabled character options profiles -- too buggy

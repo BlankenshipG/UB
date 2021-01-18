@@ -489,13 +489,16 @@ namespace UtilityBelt.Tools {
         [Usage("/ub mexec <expression>")]
         [Example("/ub mexec <expression>", "Evaluates expression")]
         [CommandPattern("mexec", @"^(?<Expression>.*)?$")]
-        public void EvaluateExpression(string command, Match args) {
-            var watch = new System.Diagnostics.Stopwatch();
+        public void EvaluateExpressionCommand(string command, Match args) {
+            EvaluateExpression(args.Groups["Expression"].Value);
+        }
+
+        public void EvaluateExpression(string expression) {
             try {
-                var input = args.Groups["Expression"].Value;
-                Logger.WriteToChat($"Evaluating expression: \"{input}\"", Logger.LogMessageType.Expression, true, false);
+                var watch = new System.Diagnostics.Stopwatch();
+                Logger.WriteToChat($"Evaluating expression: \"{expression}\"", Logger.LogMessageType.Expression, true, false);
                 watch.Start();
-                var res = UB.VTank.EvaluateExpression(input);
+                var res = UB.VTank.EvaluateExpression(expression);
                 watch.Stop();
                 Logger.WriteToChat($"Result: [{ExpressionVisitor.GetFriendlyType(res.GetType())}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Expression);
             }
@@ -762,6 +765,15 @@ namespace UtilityBelt.Tools {
             return UB.Core.CharacterFilter.Vitae;
         }
         #endregion //vitae[]
+        #region getworldname[]
+        [ExpressionMethod("getworldname")]
+        [ExpressionReturn(typeof(string), "Returns the name of the current world/server")]
+        [Summary("Gets the name of the currently connected world/server")]
+        [Example("getworldname[]", "Returns the name of the current world/server")]
+        public object Getworldname() {
+            return UBHelper.Core.WorldName;
+        }
+        #endregion //getworldname[]
         #region wobjectfindnearestbytemplatetype[int templatetype]
         [ExpressionMethod("wobjectfindnearestbytemplatetype")]
         [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
@@ -981,7 +993,7 @@ namespace UtilityBelt.Tools {
         [ExpressionParameter(1, typeof(double), "index", "Index to remove from the list.")]
         [ExpressionReturn(typeof(ExpressionList), "Returns the list object")]
         [Summary("Removes the specified index from the list")]
-        [Example("listremove[getvar[myList]1]", "Removes the second item from the list stored in `myList` variable")]
+        [Example("listremoveat[getvar[myList],1]", "Removes the second item from the list stored in `myList` variable")]
         public object ListRemoveAt(ExpressionList list, double index) {
             if (index > list.Items.Count - 1) {
                 throw new Exception($"Attempted to remove item at index {index} of list, but list only has {list.Items.Count} items");

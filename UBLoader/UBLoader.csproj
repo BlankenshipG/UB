@@ -4,7 +4,7 @@
   <PropertyGroup>
     <Major>0</Major>
     <Minor>2</Minor>
-    <Build>2</Build>
+    <Build>3</Build>
     <Revision>0</Revision>
   </PropertyGroup>
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
@@ -95,9 +95,12 @@
     <Compile Include="Lib\InputManager.cs" />
     <Compile Include="Tools\Network.cs" />
     <Compile Include="Lib\ObservableDictionary.cs" />
+    <Compile Include="Lib\Settings\Alias.cs" />
     <Compile Include="Lib\Settings\CharacterState.cs" />
+    <Compile Include="Lib\Settings\GameEvent.cs" />
     <Compile Include="Lib\Settings\ISetting.cs" />
     <Compile Include="Lib\Settings\OptionResult.cs" />
+    <Compile Include="Lib\Settings\SerializationBinder.cs" />
     <Compile Include="Lib\Settings\Setting.cs" />
     <Compile Include="Lib\Settings\SettingAttributes.cs" />
     <Compile Include="Lib\Settings\SettingChangedEventArgs.cs" />
@@ -151,7 +154,7 @@
   </Target>
   <Target Name="BeforeBuild">
     <ItemGroup>
-      <AssemblyLines Include="[assembly: Exceptionless.Configuration.Exceptionless(&quot;Jm0e1o3VZVdfYA7dMCq5Cm7qZUVREOQ52pt0wTm0&quot;, EnableSSL=false, ServerUrl=&quot;http://ex.utilitybelt.ga/&quot;)]" />
+      <AssemblyLines Include="[assembly: Exceptionless.Configuration.Exceptionless(&quot;B94a7v4HvLtiUr10Dvgx7zyQs8hbsJGmDgKCvg9B&quot;, EnableSSL=false, ServerUrl=&quot;http://ex.utilitybelt.ga/&quot;)]" />
     </ItemGroup>
     <GitVersion LocalPath="$(MSBuildProjectDirectory)">
       <Output TaskParameter="CommitHash" PropertyName="Revision" />

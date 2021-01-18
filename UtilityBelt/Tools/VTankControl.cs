@@ -423,9 +423,6 @@ namespace UtilityBelt.Tools {
             return variable != null;
         }
         #endregion //testgvar[string varname]
-
-        public Dictionary<string, object> GlobalVariables = new Dictionary<string, object>();
-
         #region getgvar[string varname]
         [ExpressionMethod("getgvar")]
         [ExpressionParameter(0, typeof(string), "varname", "Variable name to get")]
@@ -528,7 +525,7 @@ namespace UtilityBelt.Tools {
         [ExpressionReturn(typeof(double), "Returns 1 if the variable was defined, 0 otherwise")]
         [Example("cleargvar[myvar]", "Clears the value stored in `myvar` global variable")]
         public object Cleargvar(string varname) {
-            if ((bool)Testpvar(varname)) {
+            if ((bool)Testgvar(varname)) {
                 UB.Database.GlobalVariables.Delete(
                     LiteDB.Query.And(
                         LiteDB.Query.EQ("Name", varname),
@@ -1295,7 +1292,7 @@ namespace UtilityBelt.Tools {
         #endregion //cstr[int number]
         #region strlen[string tocheck]
         [ExpressionMethod("strlen")]
-        [ExpressionParameter(0, typeof(double), "tocheck", "string to check")]
+        [ExpressionParameter(0, typeof(string), "tocheck", "string to check")]
         [ExpressionReturn(typeof(double), "Returns the length of tocheck string")]
         [Summary("Gets the length of a string")]
         [Example("strlen[test]", "Returns a length of 4")]
@@ -1305,7 +1302,7 @@ namespace UtilityBelt.Tools {
         #endregion //strlen[string tocheck]
         #region getobjectinternaltype[object tocheck]
         [ExpressionMethod("getobjectinternaltype")]
-        [ExpressionParameter(0, typeof(double), "tocheck", "object to check")]
+        [ExpressionParameter(0, typeof(object), "tocheck", "object to check")]
         [ExpressionReturn(typeof(double), "Values are: 0=none, 1=number, 3=string, 7=object")]
         [Summary("Gets internal type of an object, as a number")]
         [Example("getobjectinternaltype[test]", "Returns a length of 4")]
