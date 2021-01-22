@@ -125,14 +125,19 @@ namespace UBLauncher.ViewModels {
 
         private void FilterCharacters() {
             FilteredCharacters = new BindableCollection<Character>(Database.Characters.Items.Where(c => {
-                return c.Name.ToLower().Contains(CharacterFilter.ToLower());
+                return c.Name.ToLower().Contains(CharacterFilter.ToLower()) ||
+                c.Account.FriendlyName.ToLower().Contains(CharacterFilter.ToLower()) ||
+                c.Account.Username.ToLower().Contains(CharacterFilter.ToLower()) || 
+                c.Account.Server.Name.ToLower().Contains(CharacterFilter.ToLower());
             }));
             NotifyOfPropertyChange(() => FilteredCharacters);
         }
 
         private void FilterAccounts() {
             FilteredAccounts = new BindableCollection<Account>(Database.Accounts.Items.Where(c => {
-                return c.FriendlyName.ToLower().Contains(AccountFilter.ToLower()) || c.Username.ToLower().Contains(AccountFilter.ToLower());
+                return c.FriendlyName.ToLower().Contains(AccountFilter.ToLower()) ||
+                c.Username.ToLower().Contains(AccountFilter.ToLower()) ||
+                c.Server.Name.ToLower().Contains(AccountFilter.ToLower());
             }));
             NotifyOfPropertyChange(() => FilteredAccounts);
         }
