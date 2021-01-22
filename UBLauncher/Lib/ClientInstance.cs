@@ -12,13 +12,26 @@ using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using UBNetworking.Messages;
 using UBNetworking;
+using System.IO;
 
 namespace UBLauncher.Lib {
     public class ClientInstance : IDisposable {
         public int Id { get; private set; }
-        public string ACClientPath { get; private set; }
+        public string ACClientPath {
+            get {
+                if (Account != null && Account.UseACClientPath)
+                    return Account.ACClientPath;
+                return Database.Settings.ACClientPath;
+            }
+        }
 
-        public string ACClientPrefsPath { get; private set; }
+        public string ACClientPrefsPath {
+            get {
+                if (Account != null && Account.UseACClientPrefsPath)
+                    return Account.ACClientPrefsPath;
+                return Database.Settings.ACClientPrefsPath;
+            }
+        }
         public bool IsManaged { get; private set; }
         public Process ACProcess { get; set; }
 
@@ -83,13 +96,11 @@ namespace UBLauncher.Lib {
             Id = acProcessId;
         }
 
-        public ClientInstance(UBNetClient net, Server server, Account account, Character character, string acClientPath, string acClientPrefsPath) {
+        public ClientInstance(UBNetClient net, Server server, Account account, Character character) {
             UBNet = net;
             Server = server;
             Account = account;
             Character = character;
-            ACClientPath = acClientPath;
-            ACClientPrefsPath = acClientPrefsPath;
             IsManaged = true;
         }
 
@@ -107,21 +118,31 @@ namespace UBLauncher.Lib {
             if (ClientRunning)
                 return false;
 
+            CopyUserPreferences();
+            DisableDecalPlugins();
+
             var args = "";
             if (Server.ServerType == ServerType.GDLE)
                 args = $"-h {Server.Host} -p {Server.Port} -a {Account.Username}:{Account.Password} -rodat";
             else
                 args = $"-h {Server.Host} -p {Server.Port} -a {Account.Username} -v {Account.Password} -rodat";
 
-            string decalInjectPath = DecalHelpers.GetDecalLocation();
-
-            var targetPID = Injector.RunSuspendedCommaInjectCommaAndResume(ACClientPath, args, decalInjectPath, "DecalStartup", 0);
-            Id = targetPID;
-            ACProcess = Process.GetProcessById(targetPID);
+            Id = Injector.RunSuspendedCommaInjectCommaAndResume(ACClientPath, args, DecalHelpers.GetDecalLocation(), "DecalStartup", 0);
+            ACProcess = Process.GetProcessById(Id);
             ACProcess.EnableRaisingEvents = true;
             ACProcess.Exited += LauncherProc_Exited;
-            Logger.Log($"Launched PID: {targetPID} for {ServerName}//{AccountName}//{CharacterName}");
+            Logger.Log($"Launched PID: {Id} for {ServerName}//{AccountName}//{CharacterName}");
             return true;
+        }
+
+        private void CopyUserPreferences() {
+            var defaultPrefsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Asheron's Call", "UserPreferences.ini");
+            if (ACClientPrefsPath != defaultPrefsPath && File.Exists(ACClientPrefsPath))
+                File.Copy(ACClientPrefsPath, defaultPrefsPath, true);
+        }
+
+        private void DisableDecalPlugins() {
+            //throw new NotImplementedException();
         }
 
         private void LauncherProc_Exited(object sender, EventArgs e) {

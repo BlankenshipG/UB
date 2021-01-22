@@ -43,5 +43,14 @@ namespace UBLauncher.Models {
                 NotifyOfPropertyChange("ProfileId");
             }
         }
+
+        private int _accountId;
+        public int AccountId {
+            get => _accountId;
+            set {
+                _accountId = value;
+                NotifyOfPropertyChange("AccountId");
+            }
+        }
     }
 }

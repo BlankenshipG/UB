@@ -165,7 +165,7 @@
                   CanUserSortColumns="False"
                   SelectionMode="Single" SelectionUnit="FullRow"  RowHeaderWidth="0">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="Enabled" Width="55">
+                                <DataGridTemplateColumn Header="Disable" Width="55">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding Path=Blacklisted, UpdateSourceTrigger=PropertyChanged}" Margin="0" Padding="0"/>
@@ -184,7 +184,7 @@
                   CanUserSortColumns="False"
                   SelectionMode="Single" SelectionUnit="FullRow"  RowHeaderWidth="0">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="Enabled" Width="55">
+                                <DataGridTemplateColumn Header="Disable" Width="55">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding Path=Blacklisted, UpdateSourceTrigger=PropertyChanged}" Margin="0" Padding="0"/>

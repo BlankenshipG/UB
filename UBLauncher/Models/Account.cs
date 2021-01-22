@@ -3,6 +3,7 @@ using SQLite;
 using SQLiteNetExtensions.Attributes;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
@@ -90,6 +91,131 @@ namespace UBLauncher.Models {
             }
         }
 
+        #region setting overrides
+        [Ignore]
+        public IEnumerable<DecalPlugin> DecalPlugins { get => Database.DecalPlugins.Items.Where(dp => dp.AccountId == Id); }
+
+        [Ignore]
+        public IEnumerable<DecalNetworkFilter> DecalNetworkFilters { get => Database.DecalNetworkFilters.Items.Where(dnf => dnf.AccountId == Id); }
+
+        private bool _useShouldEatClients;
+        public bool UseShouldEatClients {
+            get => _useShouldEatClients;
+            set {
+                _useShouldEatClients = value;
+                NotifyOfPropertyChange("UseShouldEatClients");
+            }
+        }
+
+        private bool _shouldEatClients { get; set; }
+        public bool ShouldEatClients {
+            get {
+                if (UseShouldEatClients)
+                    return _shouldEatClients;
+                else
+                    return Database.Settings.ShouldEatClients;
+            }
+            set {
+                _shouldEatClients = value;
+                NotifyOfPropertyChange("ShouldEatClients");
+            }
+        }
+
+        private bool _useACClientPath;
+        public bool UseACClientPath {
+            get => _useACClientPath;
+            set {
+                _useACClientPath = value;
+                NotifyOfPropertyChange("UseACClientPath");
+            }
+        }
+
+        private string _acClientPath { get; set; }
+        public string ACClientPath {
+            get {
+                if (UseACClientPath)
+                    return _acClientPath;
+                else
+                    return Database.Settings.ACClientPath;
+            }
+            set {
+                _acClientPath = value;
+                NotifyOfPropertyChange("ACClientPath");
+            }
+        }
+
+
+        private bool _useACClientPrefsPath;
+        public bool UseACClientPrefsPath {
+            get => _useACClientPrefsPath;
+            set {
+                _useACClientPrefsPath = value;
+                NotifyOfPropertyChange("UseACClientPrefsPath");
+            }
+        }
+
+        private string _acClientPrefsPath { get; set; }
+        public string ACClientPrefsPath {
+            get {
+                if (UseACClientPrefsPath)
+                    return _acClientPrefsPath;
+                else
+                    return Database.Settings.ACClientPrefsPath;
+            }
+            set {
+                _acClientPrefsPath = value;
+                NotifyOfPropertyChange("ACClientPrefsPath");
+            }
+        }
+
+        private bool _useClientRelaunchDelayMilliseconds;
+        public bool UseClientRelaunchDelayMilliseconds {
+            get => _useClientRelaunchDelayMilliseconds;
+            set {
+                _useClientRelaunchDelayMilliseconds = value;
+                NotifyOfPropertyChange("UseClientRelaunchDelayMilliseconds");
+            }
+        }
+
+        private int _clientRelaunchDelayMilliseconds { get; set; }
+        public int ClientRelaunchDelayMilliseconds {
+            get {
+                if (UseClientRelaunchDelayMilliseconds)
+                    return _clientRelaunchDelayMilliseconds;
+                else
+                    return Database.Settings.ClientRelaunchDelayMilliseconds;
+            }
+            set {
+                _clientRelaunchDelayMilliseconds = value;
+                NotifyOfPropertyChange("ClientRelaunchDelayMilliseconds");
+            }
+        }
+
+
+        private bool _useClientLaunchIntervalMilliseconds;
+        public bool UseClientLaunchIntervalMilliseconds {
+            get => _useClientLaunchIntervalMilliseconds;
+            set {
+                _useClientLaunchIntervalMilliseconds = value;
+                NotifyOfPropertyChange("UseClientLaunchIntervalMilliseconds");
+            }
+        }
+
+        private int _clientLaunchIntervalMilliseconds { get; set; }
+        public int ClientLaunchIntervalMilliseconds {
+            get {
+                if (UseClientLaunchIntervalMilliseconds)
+                    return _clientLaunchIntervalMilliseconds;
+                else
+                    return Database.Settings.ClientLaunchIntervalMilliseconds;
+            }
+            set {
+                _clientLaunchIntervalMilliseconds = value;
+                NotifyOfPropertyChange("ClientLaunchIntervalMilliseconds");
+            }
+        }
+        #endregion setting overrides
+
         public string Validate() {
             if (Database.Accounts.Items.Where(a => a.Id != Id && a.ServerId == ServerId && a.Username == Username).Count() != 0)
                 return "An account with that username already exists for this server.";
@@ -102,6 +228,8 @@ namespace UBLauncher.Models {
 
         public Account() {
             Database.Characters.Items.CollectionChanged += Accounts_CollectionChanged;
+            Database.DecalPlugins.Items.CollectionChanged += DecalPlugins_CollectionChanged;
+            Database.DecalNetworkFilters.Items.CollectionChanged += DecalNetworkFilters_CollectionChanged;
         }
 
         private void Accounts_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
@@ -120,8 +248,42 @@ namespace UBLauncher.Models {
                     }
         }
 
+        private void DecalNetworkFilters_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e) {
+            if (e.NewItems != null)
+                foreach (var item in e.NewItems)
+                    if (item is DecalNetworkFilter pc && pc.ProfileId == Id) {
+                        NotifyOfPropertyChange("DecalNetworkFilters");
+                        return;
+                    }
+
+            if (e.OldItems != null)
+                foreach (var item in e.OldItems)
+                    if (item is DecalNetworkFilter pc && pc.ProfileId == Id) {
+                        NotifyOfPropertyChange("DecalNetworkFilters");
+                        return;
+                    }
+        }
+
+        private void DecalPlugins_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
+            if (e.NewItems != null)
+                foreach (var item in e.NewItems)
+                    if (item is DecalPlugin pc && pc.ProfileId == Id) {
+                        NotifyOfPropertyChange("DecalPlugins");
+                        return;
+                    }
+
+            if (e.OldItems != null)
+                foreach (var item in e.OldItems)
+                    if (item is DecalPlugin pc && pc.ProfileId == Id) {
+                        NotifyOfPropertyChange("DecalPlugins");
+                        return;
+                    }
+        }
+
         public override void Dispose() {
             Database.Characters.Items.CollectionChanged -= Accounts_CollectionChanged;
+            Database.DecalPlugins.Items.CollectionChanged -= DecalPlugins_CollectionChanged;
+            Database.DecalNetworkFilters.Items.CollectionChanged -= DecalNetworkFilters_CollectionChanged;
             base.Dispose();
         }
     }

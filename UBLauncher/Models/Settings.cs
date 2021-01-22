@@ -15,14 +15,14 @@ namespace UBLauncher.Models {
 
         public string ACClientPath { get; set; } = @"C:\Turbine\Asheron's Call\acclient.exe";
 
-        public string ACClientPrefsPath { get; set; }
+        public string ACClientPrefsPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Asheron's Call", "UserPreferences.ini");
 
         public int ClientRelaunchDelayMilliseconds { get; set; } = 10000;
 
         public int ClientLaunchIntervalMilliseconds { get; set; } = 5000;
 
         public Settings() {
-            ACClientPrefsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Asheron's Call", "UserPreferences.ini");
+
         }
     }
 }

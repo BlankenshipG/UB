@@ -7,7 +7,7 @@
         xmlns:ublib="clr-namespace:UBLauncher.Lib"
         mc:Ignorable="d"
         WindowStartupLocation="CenterOwner"
-        Title="{Binding WindowTitle}" Height="225" Width="400">
+        Title="{Binding WindowTitle}" Height="350" Width="600">
     <Grid Style="{StaticResource Form}" Margin="10">
         <Grid.Resources>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
@@ -15,13 +15,11 @@
         </Grid.Resources>
         
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="auto"/>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="auto"/>
         </Grid.ColumnDefinitions>
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="auto"/>
             <RowDefinition Height="auto"/>
             <RowDefinition Height="auto"/>
@@ -33,36 +31,178 @@
 
         <ContentControl Visibility="Collapsed" Content="{StaticResource ProxyElement}"/>
 
-        <TextBlock Grid.Row="0" Grid.Column="0" Text="Friendly Name:"/>
-        <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="FriendlyName" />
+        <TabControl Grid.Row="0">
+            <TabItem Header="Account Details">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
 
-        <TextBlock Grid.Row="1" Grid.Column="0" Text="Username:" />
-        <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Username" />
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Friendly Name:"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="FriendlyName" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Password:" />
-        <PasswordBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Username:" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="Username" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Password:" />
+                    <PasswordBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
                          ublib:BoundPasswordBox.BoundPassword="{Binding Password,
                             Mode=TwoWay,
                             UpdateSourceTrigger=PropertyChanged,
                             NotifyOnValidationError=True,
                             ValidatesOnDataErrors=True}" />
-        <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                    <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
                          x:Name="Password"
                          Visibility="{Binding ShowPassword, Converter={StaticResource
                                             BooleanToVisibilityConverter}}"/>
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="Server:" />
-        <ComboBox x:Name="Servers" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="5"
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Server:" />
+                    <ComboBox x:Name="Servers" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="5"
                       SelectedItem="{Binding Path=SelectedServer, Mode=TwoWay}">
-            <ComboBox.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock Text="{Binding Path=Name}" Margin="0" Padding="0"/>
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Path=Name}" Margin="0" Padding="0"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
 
-        <CheckBox x:Name="ShowPassword" Grid.Row="4" Grid.ColumnSpan="2" Content="Show Password" Margin="0" />
+                    <CheckBox x:Name="ShowPassword" Grid.Row="4" Grid.ColumnSpan="2" Content="Show Password" Margin="0" />
+                    </Grid>
+                </TabItem>
+            <TabItem Header="Decal Plugins">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
 
+                    <TextBlock TextAlignment="Center" Text="Prevent the following decal plugins from loading:"/>
+
+                    <Grid Grid.Row="1" Margin="0,5,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Plugins:" Margin="5,0,0,0"/>
+                        <DataGrid x:Name="DecalPlugins"
+                  CanUserDeleteRows="False" CanUserAddRows="False"
+                  CanUserResizeRows="False" CanUserReorderColumns="False" Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  CanUserSortColumns="False"
+                  SelectionMode="Single" SelectionUnit="FullRow"  RowHeaderWidth="0">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Disable" Width="55">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Path=Blacklisted, UpdateSourceTrigger=PropertyChanged}" Margin="0" Padding="0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Path=Name}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="Network Filters:" Margin="5,0,0,0" Grid.Column="1"/>
+                        <DataGrid x:Name="DecalNetworkFilters"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserResizeRows="False" CanUserReorderColumns="False" Grid.Row="1" Grid.Column="1"
+                  AutoGenerateColumns="False"
+                  CanUserSortColumns="False"
+                  SelectionMode="Single" SelectionUnit="FullRow"  RowHeaderWidth="0">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Disable" Width="55">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding Path=Blacklisted, UpdateSourceTrigger=PropertyChanged}" Margin="0" Padding="0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Path=Name}" Width="*" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Settings">
+                <Grid Style="{StaticResource Form}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="AC Client Path:" />
+                    <Grid Grid.Row="0" Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="ACClientPath" Grid.Column="0" IsEnabled="{Binding Path=UseACClientPath}" />
+                        <Button x:Name="BrowseACClientPath" Content="Browse..." Grid.Column="1" IsEnabled="{Binding Path=UseACClientPath}" />
+                    </Grid>
+                    <CheckBox IsChecked="{Binding Path=UseACClientPath, Mode=TwoWay}"  HorizontalAlignment="Right" Grid.Row="0" Grid.Column="2">Override Default</CheckBox>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="AC Prefs Path:" />
+                    <Grid Grid.Row="1" Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto"/>
+                            <RowDefinition Height="auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="ACClientPrefsPath" Grid.Column="0" IsEnabled="{Binding Path=UseACClientPrefsPath}" />
+                        <Button x:Name="BrowseACClientPrefsPath" Content="Browse..." Grid.Column="1" IsEnabled="{Binding Path=UseACClientPrefsPath}" />
+                    </Grid>
+                    <CheckBox IsChecked="{Binding Path=UseACClientPrefsPath, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="1" Grid.Column="2">Override Default</CheckBox>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Capture AC Windows:" />
+                    <CheckBox x:Name="CaptureACClientWindows" Grid.Row="2" Grid.Column="1" IsEnabled="{Binding Path=UseCaptureACClientWindows}" />
+                    <CheckBox IsChecked="{Binding Path=UseCaptureACClientWindows, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="2" Grid.Column="2">Override Default</CheckBox>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Client Launch Interval (ms):"/>
+                    <TextBox x:Name="ClientLaunchIntervalMilliseconds" Grid.Row="3" Grid.Column="1" IsEnabled="{Binding Path=UseClientLaunchIntervalMilliseconds}" />
+                    <CheckBox IsChecked="{Binding Path=UseClientLaunchIntervalMilliseconds, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="3" Grid.Column="2">Override Default</CheckBox>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Client Re-Launch Delay (ms):" />
+                    <TextBox x:Name="ClientRelaunchDelayMilliseconds" Grid.Row="4" Grid.Column="1" IsEnabled="{Binding Path=UseClientRelaunchDelayMilliseconds}" />
+                    <CheckBox IsChecked="{Binding Path=UseClientRelaunchDelayMilliseconds, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="4" Grid.Column="2">Override Default</CheckBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
         <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="2">
             <Button x:Name="Cancel" Content="Cancel" HorizontalAlignment="Right" />
             <Button x:Name="Save" Content="Save" HorizontalAlignment="Right" />

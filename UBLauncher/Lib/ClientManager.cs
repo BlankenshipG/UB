@@ -59,7 +59,7 @@ namespace UBLauncher.Lib {
                 }
             }
 
-            var client = new ClientInstance(UBNet, message.Server, message.Account, message.Character, Database.Settings.ACClientPath, Database.Settings.ACClientPrefsPath);
+            var client = new ClientInstance(UBNet, message.Server, message.Account, message.Character);
             client.Closed += Client_Closed;
             Clients.Add(client);
             client.Launch();
