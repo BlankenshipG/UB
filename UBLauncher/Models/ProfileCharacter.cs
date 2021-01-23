@@ -56,5 +56,23 @@ namespace UBLauncher.Models {
                 NotifyOfPropertyChange("Order");
             }
         }
+
+        private int _windowPositionX = int.MinValue;
+        public int WindowPositionX {
+            get => _windowPositionX;
+            set {
+                _windowPositionX = value;
+                NotifyOfPropertyChange("WindowPositionX");
+            }
+        }
+
+        private int _windowPositionY = int.MinValue;
+        public int WindowPositionY {
+            get => _windowPositionY;
+            set {
+                _windowPositionY = value;
+                NotifyOfPropertyChange("WindowPositionY");
+            }
+        }
     }
 }

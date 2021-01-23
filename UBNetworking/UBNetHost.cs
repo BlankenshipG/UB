@@ -31,6 +31,7 @@ namespace UBNetworking {
             NetworkComms.AppendGlobalIncomingPacketHandler<LoginCharacterCommandMessage>("LoginCharacterCommandMessage", Server_LoginCharacterCommandMessage);
             NetworkComms.AppendGlobalIncomingPacketHandler<ACClientStateMessage>("ACClientStateMessage", Server_ACClientStateMessage);
             NetworkComms.AppendGlobalIncomingPacketHandler<PluginsLifcycleMessage>("PluginsLifcycleMessage", Server_PluginsLifcycleMessage);
+            NetworkComms.AppendGlobalIncomingPacketHandler<ClientPositionMessage>("ClientPositionMessage", Server_ClientPositionMessage);
         }
 
         private bool TryGetClient(Connection connection, out ClientInfo client) {
@@ -181,6 +182,10 @@ namespace UBNetworking {
         private void Server_PluginsLifcycleMessage(PacketHeader packetHeader, Connection connection, PluginsLifcycleMessage incomingObject) {
             BroadCastClientMessage(connection, incomingObject);
         }
+
+        private void Server_ClientPositionMessage(PacketHeader packetHeader, Connection connection, ClientPositionMessage incomingObject) {
+            BroadCastClientMessage(connection, incomingObject);
+        }
         #endregion Server Events
 
         public void Dispose() {
@@ -196,6 +201,7 @@ namespace UBNetworking {
             NetworkComms.RemoveGlobalIncomingPacketHandler<LoginCharacterCommandMessage>("LoginCharacterCommandMessage", Server_LoginCharacterCommandMessage);
             NetworkComms.RemoveGlobalIncomingPacketHandler<ACClientStateMessage>("ACClientStateMessage", Server_ACClientStateMessage);
             NetworkComms.RemoveGlobalIncomingPacketHandler<PluginsLifcycleMessage>("PluginsLifcycleMessage", Server_PluginsLifcycleMessage);
+            NetworkComms.RemoveGlobalIncomingPacketHandler<ClientPositionMessage>("ClientPositionMessage", Server_ClientPositionMessage);
         }
     }
 }

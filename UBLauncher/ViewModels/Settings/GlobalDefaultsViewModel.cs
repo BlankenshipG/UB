@@ -33,40 +33,25 @@ namespace UBLauncher.ViewModels.Settings {
             }
         }
 
-        public bool CaptureACClientWindows {
+        public bool RememberClientPosition {
             get {
-                return Database.Settings.ShouldEatClients;
+                return Database.Settings.RememberClientPosition;
             }
             set {
-                Database.Settings.ShouldEatClients = value;
+                Database.Settings.RememberClientPosition = value;
                 Database.SaveSettings().AsResult();
-                NotifyOfPropertyChange(() => CaptureACClientWindows);
+                NotifyOfPropertyChange(() => RememberClientPosition);
             }
         }
 
-        public string ClientRelaunchDelayMilliseconds {
+        public int MaxClients {
             get {
-                return Database.Settings.ClientRelaunchDelayMilliseconds.ToString();
+                return Database.Settings.MaxClients;
             }
             set {
-                if (!Int32.TryParse(value, out int result))
-                    return;
-                Database.Settings.ClientRelaunchDelayMilliseconds = result;
+                Database.Settings.MaxClients = value;
                 Database.SaveSettings().AsResult();
-                NotifyOfPropertyChange(() => ClientRelaunchDelayMilliseconds);
-            }
-        }
-
-        public string ClientLaunchIntervalMilliseconds {
-            get {
-                return Database.Settings.ClientLaunchIntervalMilliseconds.ToString();
-            }
-            set {
-                if (!Int32.TryParse(value, out int result))
-                    return;
-                Database.Settings.ClientLaunchIntervalMilliseconds = result;
-                Database.SaveSettings().AsResult();
-                NotifyOfPropertyChange(() => ClientLaunchIntervalMilliseconds);
+                NotifyOfPropertyChange(() => MaxClients);
             }
         }
 

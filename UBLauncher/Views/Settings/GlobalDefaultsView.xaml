@@ -39,13 +39,10 @@
             <Button x:Name="BrowseACClientPrefsPath" Content="Browse..." Grid.Column="1" />
         </Grid>
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Text="Capture AC Windows:" />
-        <CheckBox x:Name="CaptureACClientWindows" Grid.Row="2" Grid.Column="1" />
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="Max Clients:"/>
+        <TextBox x:Name="MaxClients" Grid.Row="2" Grid.Column="1" />
 
-        <TextBlock Grid.Row="3" Grid.Column="0" Text="Client Launch Interval (ms):"/>
-        <TextBox x:Name="ClientLaunchIntervalMilliseconds" Grid.Row="3" Grid.Column="1" />
-
-        <TextBlock Grid.Row="4" Grid.Column="0" Text="Client Re-Launch Delay (ms):" />
-        <TextBox x:Name="ClientRelaunchDelayMilliseconds" Grid.Row="4" Grid.Column="1" />
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="Remember Client Positions:" />
+        <CheckBox x:Name="RememberClientPosition" Grid.Row="3" Grid.Column="1" />
     </Grid>
 </UserControl>

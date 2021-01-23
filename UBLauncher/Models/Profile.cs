@@ -62,26 +62,26 @@ namespace UBLauncher.Models {
         [Ignore]
         public IEnumerable<DecalNetworkFilter> DecalNetworkFilters { get => Database.DecalNetworkFilters.Items.Where(dnf => dnf.ProfileId == Id); }
 
-        private bool _useShouldEatClients;
-        public bool UseShouldEatClients {
-            get => _useShouldEatClients;
+        private bool _useRememberClientPosition;
+        public bool UseRememberClientPosition {
+            get => _useRememberClientPosition;
             set {
-                _useShouldEatClients = value;
-                NotifyOfPropertyChange("UseShouldEatClients");
+                _useRememberClientPosition = value;
+                NotifyOfPropertyChange("UseRememberClientPosition");
             }
         }
 
-        private bool _shouldEatClients { get; set; }
-        public bool ShouldEatClients {
+        private bool _rememberClientPosition { get; set; }
+        public bool RememberClientPosition {
             get {
-                if (UseShouldEatClients)
-                    return _shouldEatClients;
+                if (UseRememberClientPosition)
+                    return _rememberClientPosition;
                 else
-                    return Database.Settings.ShouldEatClients;
+                    return Database.Settings.RememberClientPosition;
             }
             set {
-                _shouldEatClients = value;
-                NotifyOfPropertyChange("ShouldEatClients");
+                _rememberClientPosition = value;
+                NotifyOfPropertyChange("RememberClientPosition");
             }
         }
 
@@ -129,53 +129,6 @@ namespace UBLauncher.Models {
             set {
                 _acClientPrefsPath = value;
                 NotifyOfPropertyChange("ACClientPrefsPath");
-            }
-        }
-        
-        private bool _useClientRelaunchDelayMilliseconds;
-        public bool UseClientRelaunchDelayMilliseconds {
-            get => _useClientRelaunchDelayMilliseconds;
-            set {
-                _useClientRelaunchDelayMilliseconds = value;
-                NotifyOfPropertyChange("UseClientRelaunchDelayMilliseconds");
-            }
-        }
-
-        private int _clientRelaunchDelayMilliseconds { get; set; }
-        public int ClientRelaunchDelayMilliseconds {
-            get {
-                if (UseClientRelaunchDelayMilliseconds)
-                    return _clientRelaunchDelayMilliseconds;
-                else
-                    return Database.Settings.ClientRelaunchDelayMilliseconds;
-            }
-            set {
-                _clientRelaunchDelayMilliseconds = value;
-                NotifyOfPropertyChange("ClientRelaunchDelayMilliseconds");
-            }
-        }
-
-
-        private bool _useClientLaunchIntervalMilliseconds;
-        public bool UseClientLaunchIntervalMilliseconds {
-            get => _useClientLaunchIntervalMilliseconds;
-            set {
-                _useClientLaunchIntervalMilliseconds = value;
-                NotifyOfPropertyChange("UseClientLaunchIntervalMilliseconds");
-            }
-        }
-
-        private int _clientLaunchIntervalMilliseconds { get; set; }
-        public int ClientLaunchIntervalMilliseconds {
-            get {
-                if (UseClientLaunchIntervalMilliseconds)
-                    return _clientLaunchIntervalMilliseconds;
-                else
-                    return Database.Settings.ClientLaunchIntervalMilliseconds;
-            }
-            set {
-                _clientLaunchIntervalMilliseconds = value;
-                NotifyOfPropertyChange("ClientLaunchIntervalMilliseconds");
             }
         }
 

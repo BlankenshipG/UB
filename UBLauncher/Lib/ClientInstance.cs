@@ -38,6 +38,18 @@ namespace UBLauncher.Lib {
                 return Database.Settings.ACClientPrefsPath;
             }
         }
+
+        public bool RememberClientPosition {
+            get {
+                if (Account != null && Account.UseRememberClientPosition)
+                    return Account.RememberClientPosition;
+                if (Profile != null && Profile.UseRememberClientPosition)
+                    return Profile.RememberClientPosition;
+                return Database.Settings.RememberClientPosition;
+            }
+        }
+
+
         public bool IsManaged { get; private set; }
         public Process ACProcess { get; set; }
 
@@ -121,7 +133,18 @@ namespace UBLauncher.Lib {
         static extern IntPtr SendMessage(IntPtr hWnd, UInt32 Msg, IntPtr wParam, IntPtr lParam);
 
         [DllImport("user32.dll")]
-        static extern int SetWindowText(IntPtr hWnd, string text);
+        static extern int SetWindowText(IntPtr hWnd, string text);[DllImport("user32.dll", SetLastError = true)]
+        static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool GetWindowRect(IntPtr hWnd, ref RECT lpRect);
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
         #endregion //imports
 
         private void NotifyPropertyChanged(string propertName) {
@@ -243,6 +266,17 @@ namespace UBLauncher.Lib {
                 Hwnd = clientInitMessage.Hwnd;
                 RestoreUserPreferences();
                 RestoreDecalFilters();
+                RestoreWindowPosition();
+            }
+            else if (message is ACClientStateMessage clientStateMessage) {
+                switch (clientStateMessage.GameState) {
+                    case ACClientStateMessage.GameStateType.Character_Select_Screen:
+                        UpdateAccountCharacters(clientStateMessage);
+                        break;
+                    case ACClientStateMessage.GameStateType.Logging_Out:
+                        IsLoggedIn = false;
+                        break;
+                }
             }
             else if (message is PluginsLifcycleMessage pluginLifecycleMessage) {
                 switch (pluginLifecycleMessage.Event) {
@@ -252,16 +286,25 @@ namespace UBLauncher.Lib {
                         break;
                 }
             }
-            else if (message is ACClientStateMessage clientStateMessage) {
-                Logger.Log($"Client {Id} got {clientStateMessage.GameState}");
-                switch (clientStateMessage.GameState) {
-                    case ACClientStateMessage.GameStateType.Character_Select_Screen:
-                        UpdateAccountCharacters(clientStateMessage);
-                        break;
-                    case ACClientStateMessage.GameStateType.Logging_Out:
-                        IsLoggedIn = false;
-                        break;
-                }
+            else if (message is ClientPositionMessage clientPositionMessage) {
+                SaveWindowPosition(clientPositionMessage.X, clientPositionMessage.Y);
+            }
+        }
+
+        private void SaveWindowPosition(int x, int y) {
+            if (RememberClientPosition && Account != null) {
+                Account.WindowPositionX = x;
+                Account.WindowPositionY = y;
+                Database.Accounts.Update(Account);
+                Logger.Log($"Storing client position: {Id}: x:{x} y:{y}");
+            }
+        }
+
+        private void RestoreWindowPosition() {
+            if (RememberClientPosition && Account != null && Account.WindowPositionX != int.MinValue && Account.WindowPositionY != int.MinValue) {
+                RECT rct = new RECT();
+                GetWindowRect((IntPtr)Hwnd, ref rct);
+                SetWindowPos((IntPtr)Hwnd, IntPtr.Zero, Account.WindowPositionX, Account.WindowPositionY, rct.Right - rct.Left, rct.Bottom - rct.Top, 0);
             }
         }
 
@@ -272,13 +315,10 @@ namespace UBLauncher.Lib {
         async private void UpdateAccountCharacters(ACClientStateMessage clientState) {
             var ids = clientState.Characters.Select(c => c.Key);
             var foundCharacters = new List<int>();
-            var needsAccountUpdate = false;
             var chars = Account.Characters.ToArray();
             foreach (var character in chars) {
-                if (!ids.Contains(character.CharacterId)) {
+                if (!ids.Contains(character.CharacterId))
                     await Database.Characters.Remove(character);
-                    needsAccountUpdate = true;
-                }
                 foundCharacters.Add(character.CharacterId);
             }
 
@@ -293,7 +333,6 @@ namespace UBLauncher.Lib {
                 };
 
                 await Database.Characters.Add(newCharacter);
-                needsAccountUpdate = true;
             }
         }
     }

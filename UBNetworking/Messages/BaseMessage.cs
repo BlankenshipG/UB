@@ -16,6 +16,7 @@ namespace UBNetworking.Messages {
     [ProtoInclude(1008, typeof(ChatCommandMessage))]
     [ProtoInclude(1009, typeof(ACClientStateMessage))]
     [ProtoInclude(1010, typeof(PluginsLifcycleMessage))]
+    [ProtoInclude(1011, typeof(ClientPositionMessage))]
     public class BaseMessage {
     }
 }

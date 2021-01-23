@@ -56,7 +56,7 @@ namespace UBLauncher.Lib {
                 var item = LaunchQueue.Peek();
 
                 // launch timeout?
-                if (item.LaunchedAt != DateTime.MinValue && DateTime.UtcNow - item.LaunchedAt > TimeSpan.FromSeconds(4)) {
+                if (item.LaunchedAt != DateTime.MinValue && DateTime.UtcNow - item.LaunchedAt > TimeSpan.FromSeconds(15)) {
                     // ...should we close the client here?
                     if (item.Client.IsManaged)
                         item.Client.Close();
@@ -85,7 +85,7 @@ namespace UBLauncher.Lib {
                 var item = LoginQueue.Peek();
 
                 // login timeout?
-                if (item.LaunchedAt != DateTime.MinValue && DateTime.UtcNow - item.LaunchedAt > TimeSpan.FromSeconds(8)) {
+                if (item.LaunchedAt != DateTime.MinValue && DateTime.UtcNow - item.LaunchedAt > TimeSpan.FromSeconds(25)) {
                     // ...should we close the client here?
                     if (item.Client.IsManaged)
                         item.Client.Close();

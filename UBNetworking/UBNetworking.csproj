@@ -60,6 +60,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Messages\ACClientStateMessage.cs" />
+    <Compile Include="Messages\ClientPositionMessage.cs" />
     <Compile Include="Messages\PluginsLifecycleMessage.cs" />
     <Compile Include="Models\ACClientInfo.cs" />
     <Compile Include="Models\ClientInfo.cs" />

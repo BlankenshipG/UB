@@ -245,17 +245,12 @@
                     </Grid>
                     <CheckBox IsChecked="{Binding Path=UseACClientPrefsPath, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="1" Grid.Column="2">Override Default</CheckBox>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Capture AC Windows:" />
-                    <CheckBox x:Name="CaptureACClientWindows" Grid.Row="2" Grid.Column="1" IsEnabled="{Binding Path=UseCaptureACClientWindows}" />
-                    <CheckBox IsChecked="{Binding Path=UseCaptureACClientWindows, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="2" Grid.Column="2">Override Default</CheckBox>
-
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Client Launch Interval (ms):"/>
-                    <TextBox x:Name="ClientLaunchIntervalMilliseconds" Grid.Row="3" Grid.Column="1" IsEnabled="{Binding Path=UseClientLaunchIntervalMilliseconds}" />
-                    <CheckBox IsChecked="{Binding Path=UseClientLaunchIntervalMilliseconds, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="3" Grid.Column="2">Override Default</CheckBox>
-
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Client Re-Launch Delay (ms):" />
-                    <TextBox x:Name="ClientRelaunchDelayMilliseconds" Grid.Row="4" Grid.Column="1" IsEnabled="{Binding Path=UseClientRelaunchDelayMilliseconds}" />
-                    <CheckBox IsChecked="{Binding Path=UseClientRelaunchDelayMilliseconds, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="4" Grid.Column="2">Override Default</CheckBox>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Max Clients:"/>
+                    <TextBox x:Name="MaxClients" Grid.Row="2" Grid.Column="1" />
+                    
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Remember Client Positions:" />
+                    <CheckBox x:Name="RememberClientPosition" Grid.Row="3" Grid.Column="1" IsEnabled="{Binding Path=UseRememberClientPosition}" />
+                    <CheckBox IsChecked="{Binding Path=UseRememberClientPosition, Mode=TwoWay}" HorizontalAlignment="Right" Grid.Row="3" Grid.Column="2">Override Default</CheckBox>
                 </Grid>
             </TabItem>
         </TabControl>

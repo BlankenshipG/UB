@@ -33,15 +33,11 @@ namespace UBLauncher.ViewModels {
             set {
                 _profile = value;
                 Name = _profile.Name;
-                UseCaptureACClientWindows = _profile.UseShouldEatClients;
-                CaptureACClientWindows = _profile.ShouldEatClients;
+                UseRememberClientPosition = _profile.UseRememberClientPosition;
+                RememberClientPosition = _profile.RememberClientPosition;
                 UseACClientPath = _profile.UseACClientPath;
                 ACClientPath = _profile.ACClientPath;
                 UseACClientPrefsPath = _profile.UseACClientPrefsPath;
-                UseClientLaunchIntervalMilliseconds = _profile.UseClientLaunchIntervalMilliseconds;
-                ClientLaunchIntervalMilliseconds = _profile.ClientLaunchIntervalMilliseconds;
-                UseClientRelaunchDelayMilliseconds = _profile.UseClientRelaunchDelayMilliseconds;
-                ClientRelaunchDelayMilliseconds = _profile.ClientRelaunchDelayMilliseconds;
                 LoginCommands.Clear();
                 LoginCommands.AddRange(_profile.LoginCommands);
                 ProfileCharacters.Clear();
@@ -121,72 +117,26 @@ namespace UBLauncher.ViewModels {
             }
         }
 
-        private bool _useCaptureACClientWindows = false;
-        public bool UseCaptureACClientWindows {
-            get { return _useCaptureACClientWindows; }
+        private bool _useRememberClientPosition = false;
+        public bool UseRememberClientPosition {
+            get { return _useRememberClientPosition; }
             set {
-                _useCaptureACClientWindows = value;
-                NotifyOfPropertyChange(() => UseCaptureACClientWindows);
-                NotifyOfPropertyChange(() => CaptureACClientWindows);
+                _useRememberClientPosition = value;
+                NotifyOfPropertyChange(() => UseRememberClientPosition);
+                NotifyOfPropertyChange(() => RememberClientPosition);
             }
         }
-        private bool _captureACClientWindows = Database.Settings.ShouldEatClients;
-        public bool CaptureACClientWindows {
+        private bool _rememberClientPosition = Database.Settings.RememberClientPosition;
+        public bool RememberClientPosition {
             get {
-                if (UseCaptureACClientWindows)
-                    return _captureACClientWindows;
+                if (UseRememberClientPosition)
+                    return _rememberClientPosition;
                 else
-                    return Database.Settings.ShouldEatClients;
+                    return Database.Settings.RememberClientPosition;
             }
             set {
-                _captureACClientWindows = value;
-                NotifyOfPropertyChange(() => CaptureACClientWindows);
-            }
-        }
-
-        private bool _useClientRelaunchDelayMilliseconds = false;
-        public bool UseClientRelaunchDelayMilliseconds {
-            get { return _useClientRelaunchDelayMilliseconds; }
-            set {
-                _useClientRelaunchDelayMilliseconds = value;
-                NotifyOfPropertyChange(() => UseClientRelaunchDelayMilliseconds);
-                NotifyOfPropertyChange(() => ClientRelaunchDelayMilliseconds);
-            }
-        }
-        private int _clientRelaunchDelayMilliseconds = Database.Settings.ClientRelaunchDelayMilliseconds;
-        public int ClientRelaunchDelayMilliseconds {
-            get {
-                if (UseClientRelaunchDelayMilliseconds)
-                    return _clientRelaunchDelayMilliseconds;
-                else
-                    return Database.Settings.ClientRelaunchDelayMilliseconds;
-            }
-            set {
-                _clientRelaunchDelayMilliseconds = value;
-                NotifyOfPropertyChange(() => ClientRelaunchDelayMilliseconds);
-            }
-        }
-
-        private bool _useClientLaunchIntervalMilliseconds = false;
-        public bool UseClientLaunchIntervalMilliseconds {
-            get { return _useClientLaunchIntervalMilliseconds; }
-            set {
-                _useClientLaunchIntervalMilliseconds = value;
-                NotifyOfPropertyChange(() => UseClientLaunchIntervalMilliseconds);
-                NotifyOfPropertyChange(() => ClientLaunchIntervalMilliseconds);
-            }
-        }
-        private int _clientLaunchIntervalMilliseconds = Database.Settings.ClientLaunchIntervalMilliseconds;
-        public int ClientLaunchIntervalMilliseconds {
-            get {
-                if (UseClientLaunchIntervalMilliseconds)
-                    return _clientLaunchIntervalMilliseconds;
-                else
-                    return Database.Settings.ClientLaunchIntervalMilliseconds;
-            }
-            set {
-                _clientLaunchIntervalMilliseconds = value;
-                NotifyOfPropertyChange(() => ClientLaunchIntervalMilliseconds);
+                _rememberClientPosition = value;
+                NotifyOfPropertyChange(() => RememberClientPosition);
             }
         }
         #endregion
@@ -392,12 +342,8 @@ namespace UBLauncher.ViewModels {
             Profile.ACClientPath = ACClientPath;
             Profile.UseACClientPrefsPath = UseACClientPrefsPath;
             Profile.ACClientPrefsPath = ACClientPrefsPath;
-            Profile.UseShouldEatClients = UseCaptureACClientWindows;
-            Profile.ShouldEatClients = CaptureACClientWindows;
-            Profile.UseClientLaunchIntervalMilliseconds = UseClientLaunchIntervalMilliseconds;
-            Profile.ClientLaunchIntervalMilliseconds = ClientLaunchIntervalMilliseconds;
-            Profile.UseClientRelaunchDelayMilliseconds = UseClientRelaunchDelayMilliseconds;
-            Profile.ClientRelaunchDelayMilliseconds = ClientRelaunchDelayMilliseconds;
+            Profile.UseRememberClientPosition = UseRememberClientPosition;
+            Profile.RememberClientPosition = RememberClientPosition;
 
             var error = Profile.Validate();
             if (!string.IsNullOrEmpty(error)) {
