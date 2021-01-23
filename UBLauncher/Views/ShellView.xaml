@@ -80,10 +80,6 @@
                 <StackPanel Orientation="Vertical" Grid.Column="2" Grid.Row="0" VerticalAlignment="Center" Margin="0">
                     <TextBlock x:Name="Status" Text="Idle" Foreground="#FF28C904" />
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Uptime: "/>
-                        <TextBlock x:Name="Uptime" Text="0s"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
                         <TextBlock x:Name="ClientCount" Text="0"/>
                         <TextBlock Text=" clients connected"/>
                     </StackPanel>
@@ -91,16 +87,16 @@
 
                 <!-- Header Navigation -->
                 <Menu HorizontalAlignment="Right" Grid.Column="3" Grid.Row="0" VerticalAlignment="Center">
-                    <MenuItem x:Name="ShowProfiles" Header="Profiles" />
-                    <MenuItem x:Name="ShowQuickLaunch" Header="Quick Launch" />
-                    <MenuItem x:Name="ShowRemote" Header="Remote" />
+                    <MenuItem x:Name="ShowProfiles" Header="Profiles" Click="NavItem_Click" />
+                    <MenuItem x:Name="ShowQuickLaunch" Header="Quick Launch" Click="NavItem_Click" />
+                    <MenuItem x:Name="ShowRemote" Header="Remote" Click="NavItem_Click" />
                     <!--
-                    <MenuItem x:Name="ShowInventory" Header="Inventory" />
-                    <MenuItem x:Name="ShowChat" Header="Chat"/>
-                    <MenuItem x:Name="ShowLog" Header="Log" />
+                    <MenuItem x:Name="ShowInventory" Header="Inventory" Click="NavItem_Click" />
+                    <MenuItem x:Name="ShowChat" Header="Chat" Click="NavItem_Click"/>
+                    <MenuItem x:Name="ShowLog" Header="Log" Click="NavItem_Click" />
                     -->
-                    <MenuItem x:Name="ShowSettings" Header="Settings" />
-                    <MenuItem x:Name="ShowDebug" Header="Debug" />
+                    <MenuItem x:Name="ShowSettings" Header="Settings" Click="NavItem_Click" />
+                    <MenuItem x:Name="ShowDebug" Header="Debug" Click="NavItem_Click" />
                 </Menu>
             </Grid>
         </Border>

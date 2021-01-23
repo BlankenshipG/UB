@@ -17,7 +17,6 @@ namespace UBLauncher.ViewModels {
         private readonly SimpleContainer container;
         private readonly IEventAggregator eventAggregator;
         public readonly DateTime StartedAt = DateTime.UtcNow;
-        private readonly DispatcherTimer timer;
 
         public string Status {
             get {
@@ -60,21 +59,14 @@ namespace UBLauncher.ViewModels {
             this.windowManager = windowManager;
             this.container = container;
             this.eventAggregator = eventAggregator;
-            timer = new DispatcherTimer {
-                Interval = TimeSpan.FromSeconds(1)
-            };
         }
 
         protected override void OnActivate() {
             clientManager.Clients.CollectionChanged += Clients_CollectionChanged;
-            timer.Tick += Timer_Tick;
-            timer.Start();
             base.OnActivate();
         }
 
         protected override void OnDeactivate(bool close) {
-            timer.Tick -= Timer_Tick;
-            timer.Stop();
             clientManager.Clients.CollectionChanged -= Clients_CollectionChanged;
             base.OnDeactivate(close);
         }

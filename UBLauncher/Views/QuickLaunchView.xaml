@@ -101,21 +101,5 @@
                 </DataGrid>
             </Grid>
         </TabItem>
-        <TabItem Header="Running Clients">
-            <Grid Style="{StaticResource MainContent}" Margin="5">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <ItemsControl Grid.Row="0" x:Name="RunningClients">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border BorderBrush="Aqua" BorderThickness="2">
-                                <TextBlock Text="{Binding CharacterName}"/>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Grid>
-        </TabItem>
     </TabControl>
 </UserControl>

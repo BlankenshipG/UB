@@ -178,7 +178,7 @@ namespace UBLauncher.Lib {
         /// <remarks>
         /// This function was cleverly named by parad0x, one of the developers of Decal for Asheron's Call.
         /// </remarks>
-        public static int RunSuspendedCommaInjectCommaAndResume(string fileName, string arguments, string pathOfDllToInject, string dllFunctionToExecute = null, int PanelHwnd = 0) {
+        public static int RunSuspendedCommaInjectCommaAndResume(string fileName, string arguments, string pathOfDllToInject, string dllFunctionToExecute = null, int PanelHwnd = 0, int x = 0, int y = 0) {
             // Reference: https://docs.microsoft.com/en-us/windows/desktop/procthread/process-creation-flags
             const uint CREATE_SUSPENDED = 0x00000004;
 
@@ -188,9 +188,10 @@ namespace UBLauncher.Lib {
             tSec.nLength = Marshal.SizeOf(tSec);
             STARTUPINFO sInfo = new STARTUPINFO();
 
-            sInfo.wShowWindow = 4;
-            sInfo.dwFlags = 0x00000001 | 0x00000080;
-            sInfo.lpTitle = "Butts";
+            sInfo.wShowWindow = 0;
+            sInfo.dwX = x;
+            sInfo.dwY = y;
+            sInfo.dwFlags = 0x00000001 | 0x00000080 | 0x00000040;
 
             if (!CreateProcess(null, fileName + " " + arguments, ref pSec, ref tSec, false, CREATE_SUSPENDED, IntPtr.Zero, Path.GetDirectoryName(fileName), ref sInfo, out var pInfo))
                 return 0;
