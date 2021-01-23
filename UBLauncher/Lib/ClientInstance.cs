@@ -13,14 +13,18 @@ using System.Runtime.InteropServices;
 using UBNetworking.Messages;
 using UBNetworking;
 using System.IO;
+using Microsoft.Win32;
+using System.ComponentModel;
 
 namespace UBLauncher.Lib {
-    public class ClientInstance : IDisposable {
+    public class ClientInstance : IDisposable, INotifyPropertyChanged {
         public int Id { get; private set; }
         public string ACClientPath {
             get {
                 if (Account != null && Account.UseACClientPath)
                     return Account.ACClientPath;
+                if (Profile != null && Profile.UseACClientPath)
+                    return Profile.ACClientPath;
                 return Database.Settings.ACClientPath;
             }
         }
@@ -29,17 +33,18 @@ namespace UBLauncher.Lib {
             get {
                 if (Account != null && Account.UseACClientPrefsPath)
                     return Account.ACClientPrefsPath;
+                if (Profile != null && Profile.UseACClientPrefsPath)
+                    return Profile.ACClientPrefsPath;
                 return Database.Settings.ACClientPrefsPath;
             }
         }
         public bool IsManaged { get; private set; }
         public Process ACProcess { get; set; }
 
-        public DateTime LastPacketReceived { get; private set; } = DateTime.UtcNow;
-        public DateTime LastPacketSent { get; private set; } = DateTime.UtcNow;
-
         private string _serverName;
         private UBNetClient UBNet;
+        private bool hasDecalPluginsRegistryChangesWritten = false;
+        private bool hasDecalFiltersRegistryChangesWritten = false;
 
         public string ServerName {
             get {
@@ -76,17 +81,21 @@ namespace UBLauncher.Lib {
             }
         }
 
-        public Account Account { get; private set; }
-        public Server Server { get; private set; }
-        public Character Character { get; private set; }
+        public Account Account { get; }
+        public Server Server { get; }
+        public Character Character { get; }
+        public Profile Profile { get; }
+        public bool IsInitialized { get; private set; }
+        public bool IsLoggedIn { get; private set; }
         public int Hwnd { get; private set; }
 
         public bool ClientRunning { get => ACProcess != null && !ACProcess.HasExited; }
 
-        public event EventHandler Connected;
-        public event EventHandler Login;
-        public event EventHandler LoginComplete;
         public event EventHandler Closed;
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public Dictionary<string, bool> ModifiedDecalFilters = new Dictionary<string, bool>();
+        public Dictionary<string, bool> ModifiedDecalPlugins = new Dictionary<string, bool>();
 
         public ClientInstance(UBNetClient net, string server, string account, int acProcessId) {
             UBNet = net;
@@ -96,12 +105,13 @@ namespace UBLauncher.Lib {
             Id = acProcessId;
         }
 
-        public ClientInstance(UBNetClient net, Server server, Account account, Character character) {
+        public ClientInstance(UBNetClient net, Server server, Account account, Character character, Profile profile=null) {
             UBNet = net;
             Server = server;
             Account = account;
             Character = character;
-            IsManaged = true;
+            Profile = profile;
+            IsManaged = Profile != null;
         }
 
         #region imports
@@ -114,12 +124,16 @@ namespace UBLauncher.Lib {
         static extern int SetWindowText(IntPtr hWnd, string text);
         #endregion //imports
 
+        private void NotifyPropertyChanged(string propertName) {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertName));
+        }
+
         public bool Launch() {
             if (ClientRunning)
                 return false;
 
             CopyUserPreferences();
-            DisableDecalPlugins();
+            DisableDecalFilters();
 
             var args = "";
             if (Server.ServerType == ServerType.GDLE)
@@ -132,44 +146,127 @@ namespace UBLauncher.Lib {
             ACProcess.EnableRaisingEvents = true;
             ACProcess.Exited += LauncherProc_Exited;
             Logger.Log($"Launched PID: {Id} for {ServerName}//{AccountName}//{CharacterName}");
+            NotifyPropertyChanged("ClientRunning");
             return true;
+        }
+
+        public void Login() {
+            DisableDecalPlugins();
+            UBNet.SendObject(new LoginCharacterCommandMessage(Id, Character == null ? 0 : Character.CharacterId, CharacterName));
         }
 
         private void CopyUserPreferences() {
             var defaultPrefsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Asheron's Call", "UserPreferences.ini");
-            if (ACClientPrefsPath != defaultPrefsPath && File.Exists(ACClientPrefsPath))
+            if (ACClientPrefsPath != defaultPrefsPath && File.Exists(ACClientPrefsPath)) {
+                if (File.Exists(defaultPrefsPath))
+                    File.Move(defaultPrefsPath, defaultPrefsPath + ".bak");
                 File.Copy(ACClientPrefsPath, defaultPrefsPath, true);
+            }
         }
 
-        private void DisableDecalPlugins() {
-            //throw new NotImplementedException();
+        private void RestoreUserPreferences() {
+            var defaultPrefsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Asheron's Call", "UserPreferences.ini");
+            if (ACClientPrefsPath != defaultPrefsPath && File.Exists(defaultPrefsPath + ".bak"))
+                File.Move(defaultPrefsPath + ".bak", defaultPrefsPath);
+        }
+
+        internal void DisableDecalFilters() {
+            if (hasDecalFiltersRegistryChangesWritten)
+                return;
+            var filtersToDisable = Account.DecalNetworkFilters.Where(f => f.Blacklisted == true);
+            foreach (var x in filtersToDisable) {
+                if (DecalHelpers.SetFilterValue(x.Guid, false, out bool oldValue) && !ModifiedDecalFilters.ContainsKey(x.Guid)) {
+                    ModifiedDecalFilters.Add(x.Guid, oldValue);
+                }
+            }
+            hasDecalFiltersRegistryChangesWritten = true;
+        }
+
+        internal void RestoreDecalFilters() {
+            if (!hasDecalFiltersRegistryChangesWritten)
+                return;
+            Logger.Log("Restoring decal filters");
+            var keys = ModifiedDecalFilters.Keys.ToArray();
+            foreach (var key in keys) {
+                Logger.Log($"Restoring decal filter: {key} to {ModifiedDecalFilters[key]}");
+                DecalHelpers.SetFilterValue(key, ModifiedDecalFilters[key], out bool oldValue);
+                ModifiedDecalFilters.Remove(key);
+            }
+            hasDecalFiltersRegistryChangesWritten = false;
+        }
+
+        internal void DisableDecalPlugins() {
+            if (hasDecalPluginsRegistryChangesWritten)
+                return;
+            var pluginsToDisable = Account.DecalPlugins.Where(f => f.Blacklisted == true);
+            foreach (var x in pluginsToDisable) {
+                if (DecalHelpers.SetPluginValue(x.Guid, false, out bool oldValue) && !ModifiedDecalPlugins.ContainsKey(x.Guid)) {
+                    ModifiedDecalPlugins.Add(x.Guid, oldValue);
+                }
+            }
+            hasDecalPluginsRegistryChangesWritten = true;
+        }
+
+        internal void RestoreDecalPlugins() {
+            if (!hasDecalPluginsRegistryChangesWritten)
+                return;
+            var keys = ModifiedDecalPlugins.Keys.ToArray();
+            foreach (var key in keys) {
+                DecalHelpers.SetPluginValue(key, ModifiedDecalPlugins[key], out bool oldValue);
+                ModifiedDecalPlugins.Remove(key);
+            }
+            hasDecalPluginsRegistryChangesWritten = false;
         }
 
         private void LauncherProc_Exited(object sender, EventArgs e) {
             Logger.Log($"PID exited: {ACProcess.Id} for {ServerName}//{AccountName}//{CharacterName}");
-            Closed?.Invoke(this, new EventArgs());
+            Closed?.Invoke(this, EventArgs.Empty);
+            NotifyPropertyChanged("ClientRunning");
         }
 
         public void Close(string reason = "Unknown") {
-            if (ClientRunning && (IntPtr)Hwnd != IntPtr.Zero) {
-                SendMessage((IntPtr)Hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            RestoreDecalFilters();
+            RestoreDecalPlugins();
+            if (ACProcess != null) {
+                ACProcess.Kill();
+                ACProcess.Close();
+                ACProcess.Dispose();
+                ACProcess = null;
             }
+            Closed?.Invoke(this, EventArgs.Empty);
+            NotifyPropertyChanged("ClientRunning");
         }
 
         internal void HandleNetworkMessage(BaseMessage message) {
             if (message is ClientInitMessage clientInitMessage) {
+                IsInitialized = true;
                 Hwnd = clientInitMessage.Hwnd;
+                RestoreUserPreferences();
+                RestoreDecalFilters();
+            }
+            else if (message is PluginsLifcycleMessage pluginLifecycleMessage) {
+                switch (pluginLifecycleMessage.Event) {
+                    case PluginsLifcycleMessage.EventType.Startup:
+                        IsLoggedIn = true;
+                        RestoreDecalPlugins();
+                        break;
+                }
             }
             else if (message is ACClientStateMessage clientStateMessage) {
-                if (clientStateMessage.GameState == ACClientStateMessage.GameStateType.Character_Select_Screen) {
-                    UBNet.SendObject(new LoginCharacterCommandMessage(Id, Character == null ? 0 : Character.CharacterId, CharacterName));
-                    UpdateAccountCharacters(clientStateMessage);
+                Logger.Log($"Client {Id} got {clientStateMessage.GameState}");
+                switch (clientStateMessage.GameState) {
+                    case ACClientStateMessage.GameStateType.Character_Select_Screen:
+                        UpdateAccountCharacters(clientStateMessage);
+                        break;
+                    case ACClientStateMessage.GameStateType.Logging_Out:
+                        IsLoggedIn = false;
+                        break;
                 }
             }
         }
 
         public void Dispose() {
-
+            ACProcess?.Dispose();
         }
 
         async private void UpdateAccountCharacters(ACClientStateMessage clientState) {

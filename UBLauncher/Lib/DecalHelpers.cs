@@ -12,6 +12,11 @@ namespace UBLauncher.Lib {
     class DecalHelpers {
         public static string DecalRegistryKey = "SOFTWARE\\Decal";
 
+        enum DecalModuleType {
+            Plugins,
+            NetworkFilters
+        }
+
         public static string GetDecalLocation() {
             try {
                 RegistryKey sk1 = Registry.LocalMachine.OpenSubKey(DecalRegistryKey + "\\Agent");
@@ -20,6 +25,7 @@ namespace UBLauncher.Lib {
                 }
 
                 string decalInjectionFile = (string)sk1.GetValue("AgentPath", "");
+                sk1.Close();
                 if (string.IsNullOrEmpty(decalInjectionFile)) { throw new Exception("Decal AgentPath"); }
 
                 decalInjectionFile += "Inject.dll";
@@ -47,6 +53,7 @@ namespace UBLauncher.Lib {
                     continue;
 
                 var name = subKey.GetValue($"");
+                subKey.Close();
                 if (name == null)
                     continue;
 
@@ -56,9 +63,9 @@ namespace UBLauncher.Lib {
                 };
                 plugins.Add(dp);
             }
+            pluginKeys.Close();
 
             plugins.Sort((p1, p2) => p1.Name.CompareTo(p2.Name));
-
             return plugins;
         }
 
@@ -74,6 +81,7 @@ namespace UBLauncher.Lib {
                     continue;
 
                 var name = subKey.GetValue($"");
+                filterKeys.Close();
                 if (name == null)
                     continue;
 
@@ -87,6 +95,28 @@ namespace UBLauncher.Lib {
             plugins.Sort((p1, p2) => p1.Name.CompareTo(p2.Name));
 
             return plugins;
+        }
+
+        public static bool SetFilterValue(string guid, bool newValue, out bool oldValue) {
+            return SetDecalModuleValue(guid, DecalModuleType.NetworkFilters, newValue, out oldValue);
+        }
+
+        public static bool SetPluginValue(string guid, bool newValue, out bool oldValue) {
+            return SetDecalModuleValue(guid, DecalModuleType.Plugins, newValue, out oldValue);
+        }
+
+        private static bool SetDecalModuleValue(string guid, DecalModuleType type, bool newValue, out bool oldValue) {
+            var subKey = Registry.CurrentUser.OpenSubKey($"{DecalRegistryKey}\\{type}\\{guid}", true);
+            if (subKey == null) {
+                oldValue = false;
+                return false;
+            }
+            var enabled = subKey.GetValue("Enabled");
+            subKey.SetValue("Enabled", newValue, RegistryValueKind.DWord);
+            subKey.Close();
+
+            oldValue = ((int)enabled) == 1 ? true : false;
+            return true;
         }
     }
 }

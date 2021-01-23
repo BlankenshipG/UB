@@ -117,12 +117,5 @@ namespace UBLauncher.Lib {
             await db.UpdateAsync(Settings);
         }
         #endregion //Settings
-
-        #region Decal Plugins
-        //private static void LoadDecalPlugins() {
-        //    DecalPlugins = new ObservableCollection<DecalPlugin>(DecalHelpers.GetPlugins());
-        //    DecalNetworkFilters = new ObservableCollection<DecalNetworkFilter>(DecalHelpers.GetNetworkFilters());
-        //}
-        #endregion
     }
 }

@@ -12,15 +12,15 @@ using UBNetworking.Models;
 namespace UBLoader.Tools {
     public class Network : IDisposable {
         public UBNetClient UBNet { get; private set; }
+
         private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
-
         private ACClientStateMessage clientState = new ACClientStateMessage();
-
         private bool networkStarted = false;
-        private bool hasSentServerInfo = false;
 
         public Network() {
             UBHelper.Core.GameStateChanged += Core_GameStateChanged;
+            FilterCore.CM.PluginInitComplete += CM_PluginInitComplete;
+            FilterCore.CM.PluginTermComplete += CM_PluginTermComplete;
             TryStartNetwork();
         }
 
@@ -30,6 +30,14 @@ namespace UBLoader.Tools {
             clientState.WorldName = UBHelper.Core.WorldName;
             clientState.CurrentCharacter = UBHelper.Core.LoginCharacterID;
             UBNet.SendObject(clientState);
+        }
+
+        private void CM_PluginInitComplete(object sender, EventArgs e) {
+            UBNet.SendObject(new PluginsLifcycleMessage(PluginsLifcycleMessage.EventType.Startup));
+        }
+
+        private void CM_PluginTermComplete(object sender, EventArgs e) {
+            UBNet.SendObject(new PluginsLifcycleMessage(PluginsLifcycleMessage.EventType.Shutdown));
         }
 
         private void TryStartNetwork() {
@@ -44,14 +52,10 @@ namespace UBLoader.Tools {
         }
 
         private void UBNet_Connected(object sender, EventArgs e) {
-            hasSentServerInfo = false;
-            FilterCore.LogError($"UBNet_Connected");
-
             UBNet.SendObject(new ClientInitMessage(Process.GetCurrentProcess().Id, UBHelper.Core.Client_HWND, "ACClient Test", ClientInitMessage.ClientTypeEnum.ACClient));
         }
 
         private void UBNet_Disconnected(object sender, EventArgs e) {
-            FilterCore.LogError($"UBNet_Disconnected");
         }
 
         private void Core_RenderFrameGameThreadActions(object sender, EventArgs e) {
@@ -69,6 +73,8 @@ namespace UBLoader.Tools {
 
         public void Dispose() {
             UBHelper.Core.GameStateChanged -= Core_GameStateChanged;
+            FilterCore.CM.PluginInitComplete -= CM_PluginInitComplete;
+            FilterCore.CM.PluginTermComplete -= CM_PluginTermComplete;
             if (networkStarted) {
                 CoreManager.Current.RenderFrame -= Core_RenderFrameGameThreadActions;
                 UBNet.Connected -= UBNet_Connected;

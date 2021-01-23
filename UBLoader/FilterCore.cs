@@ -61,6 +61,7 @@ namespace UBLoader {
         public static UBNetClient UBNet { get => FilterCore.Net?.UBNet; }
 
         public static LoginManager LoginManager { get; private set; }
+        public static CoreManager CM { get; private set; }
 
         #region Global Settings
         public class GlobalSettings : ISetting {
@@ -105,6 +106,7 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("ProtobufSerializer"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("NetworkCommsDotNet"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
+            CM = Core;
         }
 
         /// <summary>
