@@ -1,4 +1,7 @@
-## 0.2.3 (TBD)
+## 0.2.4 (TBD)
+- Changes go here
+
+## 0.2.3 (2021-01-30) [UtilityBeltInstaller-0.2.3.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/fee6e8ec9b64ef0aa33535e98fe3ed3d/UtilityBeltInstaller-0.2.3.exe)
 - Fix `cleargvar[]` expression wasn't actually clearing vars
 - Add list expressions: listlastindexof, listreverse, listinsert
 - Add expressions: uiviewvisible and uiviewexists
@@ -7,6 +10,11 @@
 - Fix issue where alias text was getting trimmed before regex match
 - Add getregexmatch expression
 - Fix AutoTinker now allows gold to be added to Armor/Clothing
+- Fix bug where newly inscribed items were not seen by ub, allowing them to be sold/salvaged
+- Fix landscape maps icon no longer shows when disabled
+- Add questtracker list headers are now clickable, to modify sorting
+- Add ability to patch vtank for classic (pre-tod) servers. enable with setting `VTank.PatchForClassic`.
+- Fix `InventoryManager.WatchLootProfile` to wait until vtank is loaded to setup filewatcher
 
 ## 0.2.2 (2021-01-16) [UtilityBeltInstaller-0.2.2.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/a597bed6c0330841d223ce2a762ca99d/UtilityBeltInstaller-0.2.2.exe)
 - Revert Fix `-` character must now be escaped in expression strings
