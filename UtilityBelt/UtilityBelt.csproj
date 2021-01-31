@@ -168,6 +168,7 @@
     <Compile Include="Lib\Maps\markers\LabelMarker.cs" />
     <Compile Include="Lib\Maps\markers\LineMarker.cs" />
     <Compile Include="Lib\Models\Angles.cs" />
+    <Compile Include="Lib\Models\Character.cs" />
     <Compile Include="Lib\Models\Frame.cs" />
     <Compile Include="Lib\Models\GlobalVariable.cs" />
     <Compile Include="Lib\Models\Landblock.cs" />
