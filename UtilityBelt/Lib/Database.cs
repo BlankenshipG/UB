@@ -53,13 +53,28 @@ namespace UtilityBelt.Lib {
                 return questFlags;
             }
         }
+        private LiteCollection<Character> characters;
+        internal LiteCollection<Character> Characters {
+            get {
+                if (characters == null)
+                    Init();
+                return characters;
+            }
+        }
         public static string DBPath { get; private set; }
+
+        private Character character;
+        internal Character Character {
+            get {
+                return character;
+            }
+        }
 
         public Database(string dbPath) {
             DBPath = dbPath;
         }
 
-        private void Init() {
+        internal void Init() {
             try {
                 if (ldb != null)
                     ldb.Dispose();
@@ -70,6 +85,7 @@ namespace UtilityBelt.Lib {
                 persistentVariables = ldb.GetCollection<PersistentVariable>("persistent_variables");
                 globalVariables = ldb.GetCollection<GlobalVariable>("global_variables");
                 questFlags = ldb.GetCollection<QuestFlag>("quest_flags");
+                characters = ldb.GetCollection<Character>("characters");
 
                 persistentVariables.EnsureIndex("Server");
                 persistentVariables.EnsureIndex("Character");
@@ -81,21 +97,41 @@ namespace UtilityBelt.Lib {
                 questFlags.EnsureIndex("Server");
                 questFlags.EnsureIndex("Character");
                 questFlags.EnsureIndex("Key");
+
+                character = characters.FindOne(Query.And(
+                    Query.EQ("CharacterId", UBHelper.Core.LoginCharacterID),
+                    Query.EQ("WorldName", UBHelper.Core.WorldName)
+                ));
+                if (character == null) {
+                    character = new Character() {
+                        CharacterId = UBHelper.Core.LoginCharacterID,
+                        WorldName = UBHelper.Core.WorldName,
+                        LastUpdated = DateTime.UtcNow
+                    };
+                    Characters.Insert(character);
+                }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
                 if (!didInitRetry) {
-                    Logger.LogException($"Deleting corrupt database file: {DBPath}");
-                    try {
-                        File.Move(DBPath, $"{DBPath}.corruptBackup");
-                    }
-                    catch (Exception innerEx) {
-                        Logger.LogException(innerEx);
+                    if (!(ex is System.IO.IOException)) {
+                        Logger.LogException($"Deleting corrupt database file: {DBPath}");
+                        try {
+                            File.Move(DBPath, $"{DBPath}.corruptBackup");
+                        }
+                        catch (Exception innerEx) {
+                            Logger.LogException(innerEx);
+                        }
                     }
                     didInitRetry = true;
                     Init();
                 }
             }
+        }
+
+        internal void UpdateCharacter() {
+            Character.LastUpdated = DateTime.UtcNow;
+            Characters.Update(Character);
         }
 
         #region IDisposable Support

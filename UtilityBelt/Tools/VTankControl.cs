@@ -32,7 +32,6 @@ namespace UtilityBelt.Tools {
 
         public static Regex castRe = new Regex("^You cast (?<spellname>.*) on .*$", RegexOptions.Compiled);
         public Dictionary<string, string> PatchedAuraSpells { get; private set; }
-        public Dictionary<int, int> PlayerDescSkillState { get; private set; } = new Dictionary<int, int>();
 
         #region Config
         [Summary("VitalSharing")]
@@ -1565,40 +1564,6 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
-            try {
-                if (e.Message.Type == 0x02DD) {
-                    var key = e.Message.Value<int>("key");
-                    var skill = e.Message.Struct("value");
-                    var state = skill.Value<int>("state");
-                    if (PlayerDescSkillState.ContainsKey(key))
-                        PlayerDescSkillState[key] = state;
-                    else
-                        PlayerDescSkillState.Add(key, state);
-                    UBHelper.vTank.UpdateVTankClassicSkills(PlayerDescSkillState);
-                }
-                else if (e.Message.Type == 0xF7B0 && e.Message.Value<int>("event") == 0x0013) {
-                    var vectors = e.Message.Struct("vectors");
-                    var flags = vectors.Value<int>("flags");
-                    if ((flags & 0x00000002) != 0) {
-                        var skillCount = vectors.Value<short>("skillCount");
-                        var skills = vectors.Struct("skills");
-                        for (var i = 0; i < skillCount; i++) {
-                            var key = skills.Struct(i).Value<short>("key");
-                            var skill = skills.Struct(i).Struct("value");
-                            var state = skill.Value<int>("state");
-                            if (PlayerDescSkillState.ContainsKey(key))
-                                PlayerDescSkillState[key] = state;
-                            else
-                                PlayerDescSkillState.Add(key, state);
-                        }
-                        UBHelper.vTank.UpdateVTankClassicSkills(PlayerDescSkillState);
-                    }
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
         class ExpressionErrorListener : DefaultErrorStrategy {
             public override void ReportError(Parser recognizer, RecognitionException e) {
                 var error = e.GetType() == typeof(Antlr4.Runtime.NoViableAltException) ? "Syntax Error" : e.Message;
@@ -1662,12 +1627,10 @@ namespace UtilityBelt.Tools {
             try {
                 if (PatchForClassic && !isClassicPatched) {
                     UBHelper.vTank.PatchVTankClassic();
-                    UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
                     isClassicPatched = true;
                 }
                 else if (!PatchForClassic && isClassicPatched) {
                     UBHelper.vTank.UnpatchVTankClassic();
-                    UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                     isClassicPatched = false;
                 }
             }
@@ -1774,7 +1737,6 @@ namespace UtilityBelt.Tools {
                     PatchForClassic.Changed -= VTankControl_PropertyChanged;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
                     UB.Core.CharacterFilter.Logoff -= CharacterFilter_Logoff;
-                    UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
 
                     if (isFixingPortalLoops)
                         UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;

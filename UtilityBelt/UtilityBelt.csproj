@@ -169,6 +169,7 @@
     <Compile Include="Lib\Maps\markers\LineMarker.cs" />
     <Compile Include="Lib\Models\Angles.cs" />
     <Compile Include="Lib\Models\Character.cs" />
+    <Compile Include="Lib\Models\CharacterSkill.cs" />
     <Compile Include="Lib\Models\Frame.cs" />
     <Compile Include="Lib\Models\GlobalVariable.cs" />
     <Compile Include="Lib\Models\Landblock.cs" />
@@ -198,6 +199,7 @@
     <Compile Include="Lib\VHS_Connector.cs" />
     <Compile Include="Tools\Aliases.cs" />
     <Compile Include="Tools\Arrow.cs" />
+    <Compile Include="Tools\CharacterTracker.cs" />
     <Compile Include="Tools\GameEvents.cs" />
     <Compile Include="Tools\Networking.cs" />
     <Compile Include="Tools\PlayerOptions.cs" />

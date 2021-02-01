@@ -146,6 +146,7 @@ namespace UtilityBelt {
         public AutoTinker AutoTinker;
         public AutoTrade AutoTrade;
         public AutoVendor AutoVendor;
+        public CharacterTracker CharacterTracker;
         public ChatLogger ChatLogger;
         public ChatNameClickHandler ChatNameClickHandler;
         public Client Client;
@@ -253,6 +254,7 @@ namespace UtilityBelt {
             Huds = new UBHudManager();
 
             Database = new Database(DatabaseFile);
+            Database.Init();
 
             MainView = new MainView(this);
             ItemGiverView = new ItemGiverView(this);
