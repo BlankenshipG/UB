@@ -101,8 +101,37 @@ namespace UtilityBelt.Tools {
             UB.Core.RenderFrame += Core_RenderFrame;
         }
 
+        private readonly struct RateLimiterData {
+
+            public RateLimiterData(string packetType, object networkMessage) {
+                PacketType = packetType;
+                NetworkMessage = networkMessage;
+                CreateTime = DateTime.UtcNow;
+            }
+
+            public string PacketType { get; }
+            public object NetworkMessage { get; }
+            public DateTime CreateTime { get; }
+        }
+
+        private readonly ConcurrentDictionary<string, RateLimiterData> LastMessages =
+            new ConcurrentDictionary<string, RateLimiterData>();
+
+        public void RateLimit(string packetType, object obj) {
+            if (LastMessages.TryGetValue(packetType, out RateLimiterData rld)) {
+                if ((DateTime.UtcNow - rld.CreateTime).TotalMilliseconds <= 100) {
+                    //just dropping the message to reduce the spam overwhelming the server
+                    //todo add a packet comparator to force sending if necessary?
+                    return;
+                }
+            }
+
+            LastMessages[packetType] = new RateLimiterData(packetType, obj);
+            connection?.SendObject(packetType, obj);
+        }
+
         public void SendObject(string packetType, object obj) {
-            SendQueue.Enqueue(() => connection?.SendObject(packetType, obj));
+            SendQueue.Enqueue(() => RateLimit(packetType, obj));
         }
 
         private void StartClient() {
