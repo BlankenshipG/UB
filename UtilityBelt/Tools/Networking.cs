@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using UtilityBelt.Lib;
 using System.ComponentModel;
-using System.Windows.Forms;
+using System.Threading;
 using UBLoader.Lib.Settings;
 using NetworkCommsDotNet;
 using System.Collections.Concurrent;
@@ -13,7 +10,6 @@ using NetworkCommsDotNet.Connections;
 using UtilityBelt.Lib.Networking.Messages;
 using NetworkCommsDotNet.DPSBase;
 using System.Text.RegularExpressions;
-using System.Threading;
 
 namespace UtilityBelt.Tools {
     [Name("Networking")]
@@ -114,14 +110,14 @@ namespace UtilityBelt.Tools {
             public DateTime CreateTime { get; }
         }
 
-        private readonly ConcurrentDictionary<string, RateLimiterData> LastMessages =
+        private static readonly ConcurrentDictionary<string, RateLimiterData> LastMessages =
             new ConcurrentDictionary<string, RateLimiterData>();
 
         public void RateLimit(string packetType, object obj) {
             if (LastMessages.TryGetValue(packetType, out RateLimiterData rld)) {
-                if ((DateTime.UtcNow - rld.CreateTime).TotalMilliseconds <= 100) {
+                if ((DateTime.UtcNow - rld.CreateTime).TotalMilliseconds <= 1000) {
                     //just dropping the message to reduce the spam overwhelming the server
-                    //todo add a packet comparator to force sending if necessary?
+                    //todo add a packet comparator to force sending if necessary? maybe breakout rate limiting by type
                     return;
                 }
             }
@@ -250,11 +246,11 @@ namespace UtilityBelt.Tools {
         }
 
         private void Broadcast(string type, object message, ClientInfo sender = null) {
-            foreach (var con in ConnectedClients.Keys) {
-                if (!GetClient(con, out ClientInfo conClient) || !conClient.IsAuthenticated || (sender != null && conClient.Id == sender.Id))
+            foreach (var con in ConnectedClients) {
+                if (!GetClient(con.Key, out ClientInfo conClient) || !conClient.IsAuthenticated || (sender != null && conClient.Id == sender.Id))
                     continue;
 
-                con.SendObject(type, message);
+                con.Key.SendObject(type, message);
             }
         }
 
