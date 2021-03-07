@@ -1,0 +1,68 @@
+﻿<Window x:Class="UBLootEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UBLootEditor"
+        mc:Ignorable="d"
+        Title="UB Loot Editor" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <ToolBarTray>
+                <ToolBar Band="1" BandIndex="1">
+                    <Button>
+                        <TextBlock Text="Test" />
+                    </Button>
+                </ToolBar>
+            </ToolBarTray>
+        </Grid>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240"/>
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Filter:" />
+                    <TextBox Grid.Column="1" Text="Filter Text" IsEnabled="false" />
+                </Grid>
+                <TreeView Name="LootRulesList" Height="auto" Grid.Row="1">
+                    <TreeViewItem Header="Trophies" IsSelected="True" IsExpanded="True">
+                        <TreeViewItem Header="Aged Legendary Key"/>
+                        <TreeViewItem Header="Pyreal Mote"/>
+                    </TreeViewItem>
+                    <TreeViewItem Header="Weapons" IsExpanded="True">
+                        <TreeViewItem Header="Heavy Weapons" IsExpanded="True">
+                            <TreeViewItem Header="Max dmg 430 wield"/>
+                            <TreeViewItem Header="Max dmg 420 wield"/>
+                        </TreeViewItem>
+                        <TreeViewItem Header="Armor" IsExpanded="True">
+                            <TreeViewItem Header="Legendary Sets">
+                                <TreeViewItem Header="Decent AL"/>
+                                <TreeViewItem Header="xcvb"/>
+                            </TreeViewItem>
+                            <TreeViewItem Header="Tailoring" IsExpanded="True">
+                                <TreeViewItem Header="Celdon"/>
+                                <TreeViewItem Header="Amuli"/>
+                            </TreeViewItem>
+                        </TreeViewItem>
+                    </TreeViewItem>
+                </TreeView>
+            </Grid>
+            <Grid Grid.Column="1">
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
