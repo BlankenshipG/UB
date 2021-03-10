@@ -29,6 +29,8 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Core" />
@@ -47,6 +49,22 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Lib\UTLParser.cs" />
+    <Compile Include="Lib\VTClassic\ColorXML.cs" />
+    <Compile Include="Lib\VTClassic\Constants.cs" />
+    <Compile Include="Lib\VTClassic\CountedStreamWriter.cs" />
+    <Compile Include="Lib\VTClassic\FileVersioning.cs" />
+    <Compile Include="Lib\VTClassic\LootRules.cs" />
+    <Compile Include="Lib\VTClassic\UTLBlock_SalvageCombine.cs" />
+    <Compile Include="Lib\VTClassic\UTLFileExtraBlockManager.cs" />
+    <Compile Include="Models\LootDirectoryEntry.cs" />
+    <Compile Include="Models\LootProfileEntry.cs" />
+    <Compile Include="Models\LootProfile.cs" />
+    <Compile Include="Models\LootRuleEntry.cs" />
+    <Compile Include="ViewModels\LootDirectoryViewModel.cs" />
+    <Compile Include="ViewModels\LootProfileEntryViewModel.cs" />
+    <Compile Include="ViewModels\LootProfileViewModel.cs" />
+    <Compile Include="ViewModels\LootRuleViewModel.cs" />
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -61,6 +79,10 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Models\LootConditions\AlwaysCondition.cs" />
+    <Compile Include="Models\LootConditions\LootConditionBase.cs" />
+    <Compile Include="Models\LootConditions\MultipleCondition.cs" />
+    <Compile Include="Models\LootConditions\NeverCondition.cs" />
     <Compile Include="Properties\AssemblyInfo.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -86,5 +108,6 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
