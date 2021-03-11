@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:UBLootEditor"
         xmlns:vms="clr-namespace:UBLootEditor.ViewModels"
+        xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
         mc:Ignorable="d"
         Title="UB Loot Editor" Height="450" Width="800">
     <Grid>
@@ -22,6 +23,13 @@
                     <MenuItem Header="_Save As" />
                     <Separator />
                     <MenuItem Header="_Exit" />
+                </MenuItem>
+                <MenuItem Header="_Edit">
+                    <MenuItem Header="_New Rule" />
+                    <MenuItem Header="_Copy Rule" />
+                    <MenuItem Header="_Paste Rule" />
+                </MenuItem>
+                <MenuItem Header="_Settings">
                 </MenuItem>
             </Menu>
         </Grid>
@@ -41,7 +49,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Search:" Margin="5" />
-                    <TextBox Grid.Column="1" Text="{Binding Path=Count}" Margin="0,5" />
+                    <TextBox Grid.Column="1" Text="" Margin="0,5,5,5" />
                 </Grid>
                 <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding Rules}">
                     <TreeView.ItemContainerStyle>
@@ -79,26 +87,16 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Rule Name:" Margin="0,0,5,0" />
-                    <TextBox Grid.Column="1" Text="Some Weapon Rule" Width="auto" />
+                    <TextBox Grid.Column="1" Text="(T) Aetheria (5)" Width="auto" />
                 </Grid>
                 <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" Height="20" HorizontalAlignment="Right" Margin="5">
-                    <TextBlock Text="Rule Type: " Height="20" VerticalAlignment="Top" />
-                    <Button>
-                        <TextBlock Text="Trophy"/>
-                    </Button>
-                    <Button>
-                        <TextBlock Text="Armor"/>
-                    </Button>
-                    <Button>
-                        <TextBlock Text="Weapon"/>
-                    </Button>
-                    <Button>
-                        <TextBlock Text="Advanced"/>
-                    </Button>
+                    <CheckBox Height="20" VerticalAlignment="Center">
+                        <TextBlock Text="Enabled" Height="20" VerticalAlignment="Center" />
+                    </CheckBox>
                 </StackPanel>
 
 
-                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="5">
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="1" Orientation="Horizontal" Margin="5">
                     <TextBlock Text="If " FontWeight="Bold" />
                     <ComboBox>
                         <ComboBoxItem IsSelected="True">
@@ -155,30 +153,67 @@
                         </Button>
                     </StackPanel>
                 </StackPanel>
+                <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
+                    <icons:AddCommand Width="20" Height="20" />
+                </StackPanel>
                 <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Vertical">
-                    <StackPanel Orientation="Horizontal" Margin="25,5,5,5">
-                        <ComboBox>
-                            <ComboBoxItem>
-                                <TextBlock Text="String Value" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Int Value" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Double Value" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Bool Value" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Object Class" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Color" />
-                            </ComboBoxItem>
-                        </ComboBox>
-                        <TextBlock Text="test" />
-                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Grid.Column="0" LastChildFill="True" Margin="25,5,5,5">
+                            <TextBlock Text="String Value " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Name" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Matches Regex" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBox Width="Auto" Text="Aetheria"/>
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
+                            <icons:RemoveCommand Width="20" Height="20" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Grid.Column="0" LastChildFill="True" Margin="25,5,5,5">
+                            <TextBlock Text="Long Value " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="IconOverlay" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Equals" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <ComboBox>
+                                <ComboBoxItem IsSelected="True">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Width="16" Margin="0,0,5,0">
+                                            <Image.Source>
+                                                <BitmapImage DecodePixelWidth="20" UriSource="/Resources/acicons/06006C38.png" />
+                                            </Image.Source>
+                                        </Image>
+                                        <TextBlock Text="27704 (0x06006C38)" />
+                                    </StackPanel>
+                                </ComboBoxItem>
+                            </ComboBox>
+                        </DockPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
+                            <icons:RemoveCommand Width="20" Height="20" />
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
             </Grid>
         </Grid>
