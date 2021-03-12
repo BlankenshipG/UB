@@ -1,0 +1,31 @@
+﻿<UserControl x:Class="UBLootEditor.Views.Icons.TestRun"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:UBLootEditor.Views.Icons"
+             mc:Ignorable="d"
+             d:DesignHeight="22" d:DesignWidth="22">
+    <Rectangle Width="22" Height="22">
+        <Rectangle.Fill>
+            <DrawingBrush>
+                <DrawingBrush.Drawing>
+                    <DrawingGroup>
+                        <DrawingGroup.Children>
+                            <GeometryDrawing Brush="#00FFFFFF" Geometry="F1M16,16L0,16 0,0 16,0z" />
+                            <GeometryDrawing Brush="#FFF6F6F6" Geometry="F1M16,8C16,12.418 12.418,16 8,16 3.582,16 0,12.418 0,8 0,3.582 3.582,0 8,0 12.418,0 16,3.582 16,8" />
+                            <GeometryDrawing Brush="#FF414141" Geometry="F1M8,14.1504C4.691,14.1504 1.85,11.3084 1.85,8.0004 1.85,4.6914 4.691,1.8504 8,1.8504 11.309,1.8504 14.15,4.6914 14.15,8.0004 14.15,11.3084 11.309,14.1504 8,14.1504 M8,1.0004C4.134,1.0004 1,4.1334 1,8.0004 1,11.8664 4.134,15.0004 8,15.0004 11.866,15.0004 15,11.8664 15,8.0004 15,4.1334 11.866,1.0004 8,1.0004" />
+                            <GeometryDrawing Brush="#FFF0EFF1" Geometry="F1M12,9L4,9 4,7 12,7z M8,1.85C4.691,1.85 1.85,4.691 1.85,8 1.85,11.309 4.691,14.15 8,14.15 11.309,14.15 14.15,11.309 14.15,8 14.15,4.691 11.309,1.85 8,1.85" />
+                            <GeometryDrawing Brush="#00FFFFFF" Geometry="F1M16,16L0,16 0,0 16,0z" />
+                            <GeometryDrawing Brush="#FFF6F6F6" Geometry="F1M8.7203,9.9238L14.8023,5.8688 6.0003,0.000799999999999912 6.0003,4.9998 2.0003,4.9998 2.0003,7.9998 3.0003,7.9998 3.0003,8.7228 1.0513,11.9708C0.6753,12.5978 0.6663,13.3508 1.0263,13.9858 1.3853,14.6208 2.0363,14.9998 2.7663,14.9998L8.2333,14.9998C8.9643,14.9998 9.6143,14.6208 9.9743,13.9858 10.3343,13.3498 10.3243,12.5968 9.9483,11.9708z" />
+                            <GeometryDrawing Brush="#FFEFEFF0" Geometry="F1M6,7L6,9.303 6.968,11 4.032,11 5,9.303 5,7z" />
+                            <GeometryDrawing Brush="#FF388934" Geometry="F1M7,5L7,1.869 13,5.869 8.194,9.073 8,8.734 8,8 9,8 9,5z" />
+                            <GeometryDrawing Brush="#FF424242" Geometry="F1M4.0322,11L5.0002,9.303 5.0002,7 6.0002,7 6.0002,9.303 6.9682,11z M7.0002,9L7.0002,7 8.0002,7 8.0002,6 3.0002,6 3.0002,7 4.0002,7 4.0002,9 1.9082,12.486C1.5092,13.152,1.9892,14,2.7662,14L8.2342,14C9.0112,14,9.4912,13.152,9.0912,12.486z" />
+                        </DrawingGroup.Children>
+                    </DrawingGroup>
+                </DrawingBrush.Drawing>
+            </DrawingBrush>
+        </Rectangle.Fill>
+    </Rectangle>
+</UserControl>
+
