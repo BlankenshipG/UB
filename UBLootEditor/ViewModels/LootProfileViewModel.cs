@@ -12,7 +12,16 @@ namespace UBLootEditor.ViewModels {
 
     public class LootProfileViewModel : INotifyPropertyChanged {
         public ObservableCollection<LootProfileEntryViewModel> Rules { get; } = new ObservableCollection<LootProfileEntryViewModel>();
-        public int Count { get; set; } = 0;
+        private string _searchText;
+        public string SearchText {
+            get => _searchText;
+            set {
+                _searchText = value;
+                OnPropertyChanged("SearchText");
+                FilterRules();
+            }
+        }
+
         private LootProfile profile;
 
         public LootProfileViewModel(LootProfile profile) {
@@ -22,9 +31,15 @@ namespace UBLootEditor.ViewModels {
                     Rules.Add(new LootDirectoryViewModel(lootDirectoryEntry));
                 else if (child is LootRuleEntry lootRuleEntry)
                     Rules.Add(new LootRuleViewModel(lootRuleEntry));
-                Count++;
             }
-            OnPropertyChanged("Count");
+            //FilterRules();
+        }
+
+        private void FilterRules() {
+            var lower = SearchText.ToLower();
+            foreach (var rule in Rules) {
+                rule.CheckVisibility(lower);
+            }
         }
 
         #region Update Command

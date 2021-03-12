@@ -27,6 +27,29 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        private bool visibleSelf = true;
+        public bool VisibleSelf {
+            get => visibleSelf;
+            set {
+                visibleSelf = value;
+                OnPropertyChanged("VisibleSelf");
+            }
+        }
+
+        private bool visibleChildOrSelf = true;
+        public bool VisibleChildOrSelf {
+            get => visibleChildOrSelf;
+            set {
+                visibleChildOrSelf = value;
+                OnPropertyChanged("VisibleChildOrSelf");
+            }
+        }
+
+        internal virtual void CheckVisibility(string searchText) {
+            VisibleSelf = string.IsNullOrEmpty(searchText) || Name.ToLower().Contains(searchText);
+            VisibleChildOrSelf = VisibleSelf;
+        }
+
         #region INotifyPropertyChanged Members
         public event PropertyChangedEventHandler PropertyChanged;
 

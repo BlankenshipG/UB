@@ -5,8 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 namespace UBLootEditor.Models {
     public class LootProfileEntry {
-        public string Name { get; set; }
+        public string Name { get; set; } = "New";
 
-        public bool IsEnabled { get; set; }
+        public bool IsEnabled { get; set; } = true;
     }
 }

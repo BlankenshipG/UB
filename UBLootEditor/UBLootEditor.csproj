@@ -68,6 +68,9 @@
     <Compile Include="Views\Icons\AddCommand.xaml.cs">
       <DependentUpon>AddCommand.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Icons\FolderClosed.xaml.cs">
+      <DependentUpon>FolderClosed.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Icons\RemoveCommand.xaml.cs">
       <DependentUpon>RemoveCommand.xaml</DependentUpon>
     </Compile>
@@ -87,6 +90,10 @@
       <SubType>Code</SubType>
     </Compile>
     <Page Include="Views\Icons\AddCommand.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\FolderClosed.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

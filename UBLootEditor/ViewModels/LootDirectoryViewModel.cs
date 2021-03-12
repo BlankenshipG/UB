@@ -25,5 +25,14 @@ namespace UBLootEditor.ViewModels {
                     Children.Add(new LootRuleViewModel(lootRuleEntry));
             }
         }
+
+        internal override void CheckVisibility(string searchText) {
+            base.CheckVisibility(searchText);
+
+            foreach (var child in Children) {
+                child.CheckVisibility(searchText);
+                VisibleChildOrSelf |= child.VisibleChildOrSelf;
+            }
+        }
     }
 }
