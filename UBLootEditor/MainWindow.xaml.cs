@@ -21,12 +21,66 @@ namespace UBLootEditor {
     /// Interaction logic for MainWindow.xaml
     /// </summary>
     public partial class MainWindow : Window {
+        private Point startPoint;
+
         public MainWindow() {
-            var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl");
-            var profile = parser.Parse();
-            LootProfileViewModel VM = new LootProfileViewModel(profile);
-            DataContext = VM;
+            DataContext = new AppViewModel();
             InitializeComponent();
+        }
+
+        private static TreeViewItem FindAncestor(DependencyObject current) {
+            do {
+                if (current is TreeViewItem) {
+                    return (TreeViewItem)current;
+                }
+                current = VisualTreeHelper.GetParent(current);
+            }
+            while (current != null);
+            return null;
+        }
+
+        private void TreeView_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
+            startPoint = e.GetPosition(null);
+        }
+
+        private void TreeView_PreviewMouseMove(object sender, MouseEventArgs e) {
+            if (e.LeftButton == MouseButtonState.Pressed) {
+                var mousePos = e.GetPosition(null);
+                var diff = startPoint - mousePos;
+
+                if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance
+                    || Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance) {
+                    var treeView = sender as TreeView;
+                    var treeViewItem = FindAncestor((DependencyObject)e.OriginalSource);
+
+                    if (treeView == null || treeViewItem == null)
+                        return;
+
+                    var folderViewModel = treeView.SelectedItem as LootProfileEntryViewModel;
+                    if (folderViewModel == null)
+                        return;
+
+                    var dragData = new DataObject(folderViewModel);
+                    DragDrop.DoDragDrop(treeViewItem, dragData, DragDropEffects.Move);
+                }
+            }
+        }
+
+        private void TreeView_Drop(object sender, DragEventArgs e) {
+            if (e.Data.GetDataPresent(typeof(LootDirectoryViewModel))) {
+                var dropItem = e.Data.GetData(typeof(LootDirectoryViewModel)) as LootDirectoryViewModel;
+                var treeViewItem = FindAncestor((DependencyObject)e.OriginalSource);
+
+                if (treeViewItem.Header is LootDirectoryViewModel dropTarget) {
+                    dropTarget.AddChild(dropItem);
+                }
+            }
+        }
+
+        private void TreeView_DragEnter(object sender, DragEventArgs e) {
+            if (!e.Data.GetDataPresent(typeof(LootDirectoryViewModel))) {
+                e.Effects = DragDropEffects.None;
+            }
         }
     }
 }

@@ -32,14 +32,15 @@ namespace UBLootEditor.ViewModels {
                 else if (child is LootRuleEntry lootRuleEntry)
                     Rules.Add(new LootRuleViewModel(lootRuleEntry));
             }
-            //FilterRules();
         }
 
-        private void FilterRules() {
+        private async void FilterRules() {
             var lower = SearchText.ToLower();
-            foreach (var rule in Rules) {
-                rule.CheckVisibility(lower);
-            }
+            await Task.Run(() => {
+                foreach (var rule in Rules) {
+                    rule.CheckVisibility(lower);
+                }
+            });
         }
 
         #region Update Command

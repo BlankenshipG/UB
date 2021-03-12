@@ -17,6 +17,14 @@ namespace UBLootEditor.ViewModels {
                 OnPropertyChanged("Name");
             }
         }
+        private LootDirectoryViewModel parent = null;
+        public LootDirectoryViewModel Parent {
+            get => parent;
+            set {
+                parent = value;
+                OnPropertyChanged("Parent");
+            }
+        }
 
         private bool isEnabled = true;
         public bool IsEnabled {
@@ -24,6 +32,24 @@ namespace UBLootEditor.ViewModels {
             set {
                 isEnabled = value;
                 OnPropertyChanged("IsEnabled");
+            }
+        }
+
+        private bool isSelected = true;
+        public bool IsSelected {
+            get => isSelected;
+            set {
+                isSelected = value;
+                OnPropertyChanged("IsSelected");
+            }
+        }
+
+        private bool isExpanded = true;
+        public bool IsExpanded {
+            get => isExpanded;
+            set {
+                isExpanded = value;
+                OnPropertyChanged("IsExpanded");
             }
         }
 

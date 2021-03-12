@@ -61,6 +61,7 @@
     <Compile Include="Models\LootProfileEntry.cs" />
     <Compile Include="Models\LootProfile.cs" />
     <Compile Include="Models\LootRuleEntry.cs" />
+    <Compile Include="ViewModels\AppViewModel.cs" />
     <Compile Include="ViewModels\LootDirectoryViewModel.cs" />
     <Compile Include="ViewModels\LootProfileEntryViewModel.cs" />
     <Compile Include="ViewModels\LootProfileViewModel.cs" />
@@ -68,11 +69,32 @@
     <Compile Include="Views\Icons\AddCommand.xaml.cs">
       <DependentUpon>AddCommand.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Icons\Copy.xaml.cs">
+      <DependentUpon>Copy.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Exit.xaml.cs">
+      <DependentUpon>Exit.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Icons\FolderClosed.xaml.cs">
       <DependentUpon>FolderClosed.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Icons\NewFile.xaml.cs">
+      <DependentUpon>NewFile.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\OpenFile.xaml.cs">
+      <DependentUpon>OpenFile.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Paste.xaml.cs">
+      <DependentUpon>Paste.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Icons\RemoveCommand.xaml.cs">
       <DependentUpon>RemoveCommand.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Save.xaml.cs">
+      <DependentUpon>Save.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\SaveAs.xaml.cs">
+      <DependentUpon>SaveAs.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Icons\TestRun.xaml.cs">
       <DependentUpon>TestRun.xaml</DependentUpon>
@@ -93,11 +115,39 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Icons\Copy.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Exit.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Icons\FolderClosed.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Icons\NewFile.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\OpenFile.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Paste.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Icons\RemoveCommand.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Save.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\SaveAs.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

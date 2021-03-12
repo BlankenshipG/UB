@@ -48,11 +48,12 @@ namespace UBLootEditor.Lib {
 
                     if (indent == 0)
                         directoryStack.Clear();
-                    if (directoryStack.Count > 0)
+                    if (directoryStack.Count > 0) {
                         directoryStack.Last().Children.Add(lootDirectory);
-                    else
+                    }
+                    else {
                         profile.Rules.Add(lootDirectory);
-
+                    }
                     lastDirectoryIndent = indent;
                     directoryStack.Add(lootDirectory);
                 }
@@ -63,10 +64,12 @@ namespace UBLootEditor.Lib {
                     //if (directoryStack.Count > 0 && !cLootRule.name.StartsWith(" "))
                     //    directoryStack.Remove(directoryStack.Last());
 
-                    if (directoryStack.Count > 0)
+                    if (directoryStack.Count > 0) {
                         directoryStack.Last().Children.Add(lootRule);
-                    else
+                    }
+                    else {
                         profile.Rules.Add(lootRule);
+                    }
 
                     lootRule.Name = cLootRule.name.Trim();
                     lootRule.IsEnabled = cLootRule.IntRules.Where(c => c.GetRuleType() == eLootRuleType.DisabledRule).Count() == 0;

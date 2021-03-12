@@ -26,6 +26,13 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        public void AddChild(LootProfileEntryViewModel child) {
+            if (child.Parent != null)
+                child.Parent.Children.Remove(child);
+            child.Parent = this;
+            Children.Add(child);
+        }
+
         internal override void CheckVisibility(string searchText) {
             base.CheckVisibility(searchText);
 
