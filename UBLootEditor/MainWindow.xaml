@@ -107,12 +107,10 @@
                             <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Above}">
-                                    <Setter Property="Background" Value="LightBlue"/>
                                     <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
                                     <Setter Property="BorderBrush" Value="Black"/>
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Below}">
-                                    <Setter Property="Background" Value="LightBlue"/>
                                     <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
                                     <Setter Property="BorderBrush" Value="Black"/>
                                 </DataTrigger>
