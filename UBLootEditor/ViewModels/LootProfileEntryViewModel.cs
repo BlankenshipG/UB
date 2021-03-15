@@ -9,10 +9,18 @@ using UBLootEditor.Models;
 
 namespace UBLootEditor.ViewModels {
     public class LootProfileEntryViewModel : INotifyPropertyChanged {
+        public enum DragOverStates {
+            None = 0,
+            Above = 1,
+            Below = 2
+        }
+
         private string name = "New";
         public string Name {
             get => name;
             set {
+                if (name == value)
+                    return;
                 name = value;
                 OnPropertyChanged("Name");
             }
@@ -21,6 +29,8 @@ namespace UBLootEditor.ViewModels {
         public LootDirectoryViewModel Parent {
             get => parent;
             set {
+                if (parent == value)
+                    return;
                 parent = value;
                 OnPropertyChanged("Parent");
             }
@@ -30,8 +40,21 @@ namespace UBLootEditor.ViewModels {
         public bool IsEnabled {
             get => isEnabled;
             set {
+                if (isEnabled == value)
+                    return;
                 isEnabled = value;
                 OnPropertyChanged("IsEnabled");
+            }
+        }
+
+        private DragOverStates dragOverState = DragOverStates.None;
+        public DragOverStates DragOverState {
+            get => dragOverState;
+            set {
+                if (dragOverState == value)
+                    return;
+                dragOverState = value;
+                OnPropertyChanged("DragOverState");
             }
         }
 
@@ -39,6 +62,8 @@ namespace UBLootEditor.ViewModels {
         public bool IsSelected {
             get => isSelected;
             set {
+                if (isSelected == value)
+                    return;
                 isSelected = value;
                 OnPropertyChanged("IsSelected");
             }
@@ -48,6 +73,8 @@ namespace UBLootEditor.ViewModels {
         public bool IsExpanded {
             get => isExpanded;
             set {
+                if (isExpanded == value)
+                    return;
                 isExpanded = value;
                 OnPropertyChanged("IsExpanded");
             }
@@ -57,6 +84,8 @@ namespace UBLootEditor.ViewModels {
         public bool VisibleSelf {
             get => visibleSelf;
             set {
+                if (visibleSelf == value)
+                    return;
                 visibleSelf = value;
                 OnPropertyChanged("VisibleSelf");
             }
@@ -66,6 +95,8 @@ namespace UBLootEditor.ViewModels {
         public bool VisibleChildOrSelf {
             get => visibleChildOrSelf;
             set {
+                if (visibleChildOrSelf == value)
+                    return;
                 visibleChildOrSelf = value;
                 OnPropertyChanged("VisibleChildOrSelf");
             }
@@ -80,9 +111,7 @@ namespace UBLootEditor.ViewModels {
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected void OnPropertyChanged(string propertyName) {
-            if (PropertyChanged != null) {
-                PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
-            }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
         #endregion INotifyPropertyChanged Members
     }

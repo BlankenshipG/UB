@@ -6,12 +6,17 @@
         xmlns:local="clr-namespace:UBLootEditor"
         xmlns:vms="clr-namespace:UBLootEditor.ViewModels"
         xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
+        xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
         mc:Ignorable="d"
-        Title="UB Loot Editor" Height="450" Width="800">
+        Title="UB Loot Editor" Height="450" Width="850">
+    <Window.Resources>
+        <converters:ThicknessConverter x:Key="thicknessConverter"/>
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
         </Grid.RowDefinitions>
         <Grid Grid.Row="0">
             <Menu DockPanel.Dock="Top">
@@ -45,6 +50,22 @@
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Edit">
+                    <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" IsEnabled="{Binding CanUndo}">
+                        <MenuItem.Icon>
+                            <icons:Undo />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Redo" InputGestureText="Ctrl+Y" IsEnabled="{Binding CanRedo}">
+                        <MenuItem.Icon>
+                            <icons:Redo />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="_Cut Selected" InputGestureText="Ctrl+X">
+                        <MenuItem.Icon>
+                            <icons:Cut />
+                        </MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="_Copy Selected" InputGestureText="Ctrl+C">
                         <MenuItem.Icon>
                             <icons:Copy />
@@ -62,7 +83,7 @@
         </Grid>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="240"/>
+                <ColumnDefinition Width="300"/>
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0">
@@ -78,25 +99,64 @@
                     <TextBlock Grid.Column="0" Text="Search:" Margin="5" />
                     <TextBox Grid.Column="1" Text="{Binding Profile.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" />
                 </Grid>
-                <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding Profile.Rules}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True">
+                <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding Profile.RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver">
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="{x:Type TreeViewItem}">
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                            <!-- <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" /> -->
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding VisibleChildOrSelf}" Value="false">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding VisibleSelf}" Value="false">
-                                    <Setter Property="Foreground" Value="Gray"/>
-                                </DataTrigger>
-                            </Style.Triggers>
+                            <EventSetter Event="PreviewMouseRightButtonDown" Handler="TreeViewItem_PreviewMouseRightButtonDown" />
+                            <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" />
                         </Style>
                     </TreeView.ItemContainerStyle>
                     <TreeView.Resources>
-                        <HierarchicalDataTemplate DataType="{x:Type vms:LootDirectoryViewModel}" ItemsSource="{Binding Children}">
-                            <StackPanel Orientation="Horizontal">
-                                <StackPanel Orientation="Horizontal">
+                        <HierarchicalDataTemplate DataType="{x:Type vms:LootDirectoryViewModel}" ItemsSource="{Binding VisibleChildren}">
+                            <Border BorderThickness="{Binding DragOverState, Converter={StaticResource thicknessConverter}}">
+                                <Border.BorderBrush>
+                                    <DrawingBrush Viewport="0,0,8,8" ViewportUnits="Absolute" TileMode="Tile">
+                                        <DrawingBrush.Drawing>
+                                            <DrawingGroup>
+                                                <GeometryDrawing Brush="Black">
+                                                    <GeometryDrawing.Geometry>
+                                                        <GeometryGroup>
+                                                            <RectangleGeometry Rect="0,0,50,50" />
+                                                            <RectangleGeometry Rect="50,50,50,50" />
+                                                        </GeometryGroup>
+                                                    </GeometryDrawing.Geometry>
+                                                </GeometryDrawing>
+                                            </DrawingGroup>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Border.BorderBrush>
+                                <StackPanel Orientation="Horizontal" Width="auto">
+                                    <StackPanel.ContextMenu>
+                                        <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                                            <MenuItem Header="_Cut Folder" InputGestureText="Ctrl+X">
+                                                <MenuItem.Icon>
+                                                    <icons:Cut />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="_Copy Folder" InputGestureText="Ctrl+C">
+                                                <MenuItem.Icon>
+                                                    <icons:Copy />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="_Paste Below" InputGestureText="Ctrl+V">
+                                                <MenuItem.Icon>
+                                                    <icons:Paste />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="_Paste Inside" InputGestureText="Ctrl+Shift+V">
+                                                <MenuItem.Icon>
+                                                    <icons:Paste />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Delete Folder" InputGestureText="Del">
+                                                <MenuItem.Icon>
+                                                    <icons:Delete />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </StackPanel.ContextMenu>
                                     <icons:FolderClosed Width="16" Height="16" Margin="0,0,5,0" />
                                     <TextBlock Text="{Binding Name}" Margin="0,0,5,0">
                                         <TextBlock.Style>
@@ -110,22 +170,81 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                 </StackPanel>
-                            </StackPanel>
+                            </Border>
                         </HierarchicalDataTemplate>
                         <DataTemplate DataType="{x:Type vms:LootRuleViewModel}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Name}" Margin="5,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsEnabled}" Value="False">
-                                                    <Setter Property="TextDecorations" Value="Strikethrough" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
+                            <Border BorderThickness="{Binding DragOverState, Converter={StaticResource thicknessConverter}}">
+                                <Border.BorderBrush>
+                                    <DrawingBrush Viewport="0,0,8,8" ViewportUnits="Absolute" TileMode="Tile">
+                                        <DrawingBrush.Drawing>
+                                            <DrawingGroup>
+                                                <GeometryDrawing Brush="Black">
+                                                    <GeometryDrawing.Geometry>
+                                                        <GeometryGroup>
+                                                            <RectangleGeometry Rect="0,0,50,50" />
+                                                            <RectangleGeometry Rect="50,50,50,50" />
+                                                        </GeometryGroup>
+                                                    </GeometryDrawing.Geometry>
+                                                </GeometryDrawing>
+                                            </DrawingGroup>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Border.BorderBrush>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel.ContextMenu>
+                                        <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                                            <MenuItem Header="_Cut Rule" InputGestureText="Ctrl+X">
+                                                <MenuItem.Icon>
+                                                    <icons:Cut />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="_Copy Rule" InputGestureText="Ctrl+C">
+                                                <MenuItem.Icon>
+                                                    <icons:Copy />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="_Paste Below" InputGestureText="Ctrl+V">
+                                                <MenuItem.Icon>
+                                                    <icons:Paste />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="_Toggle Rule" InputGestureText="Space">
+                                                <MenuItem.Icon>
+                                                    <icons:ToggleButton />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                            <Separator />
+                                            <MenuItem Header="Delete Rule" InputGestureText="Del">
+                                                <MenuItem.Icon>
+                                                    <icons:Delete />
+                                                </MenuItem.Icon>
+                                            </MenuItem>
+                                        </ContextMenu>
+                                    </StackPanel.ContextMenu>
+                                    <TextBlock Text="{Binding Name}" Margin="5,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                        <Setter Property="FontWeight" Value="Medium" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                        <Setter Property="Foreground" Value="Gray" />
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                        <Setter Property="Foreground" Value="Green" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsHighlighted}" Value="False">
+                                                        <Setter Property="Foreground" Value="Black" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
                         </DataTemplate>
                     </TreeView.Resources>
                 </TreeView>
@@ -146,10 +265,10 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Rule Name:" Margin="0,0,5,0" />
-                    <TextBox Grid.Column="1" Text="(T) Aetheria (5)" Width="auto" />
+                    <TextBox Grid.Column="1" Text="Some Test Rule" Width="auto" />
                 </Grid>
                 <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" Height="20" HorizontalAlignment="Right" Margin="5">
-                    <CheckBox Height="20" VerticalAlignment="Center">
+                    <CheckBox Height="20" VerticalAlignment="Center" IsChecked="True">
                         <TextBlock Text="Enabled" Height="20" VerticalAlignment="Center" />
                     </CheckBox>
                 </StackPanel>
@@ -233,7 +352,7 @@
                                     <TextBlock Text="Matches Regex" />
                                 </ComboBoxItem>
                             </ComboBox>
-                            <TextBox Width="Auto" Text="Aetheria"/>
+                            <TextBox Width="Auto" Text="^Something$"/>
                         </DockPanel>
                         <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
                             <icons:RemoveCommand Width="20" Height="20" />
@@ -259,11 +378,6 @@
                             <ComboBox>
                                 <ComboBoxItem IsSelected="True">
                                     <StackPanel Orientation="Horizontal">
-                                        <Image Width="16" Margin="0,0,5,0">
-                                            <Image.Source>
-                                                <BitmapImage DecodePixelWidth="20" UriSource="/Resources/acicons/06006C38.png" />
-                                            </Image.Source>
-                                        </Image>
                                         <TextBlock Text="27704 (0x06006C38)" />
                                     </StackPanel>
                                 </ComboBoxItem>
@@ -273,8 +387,87 @@
                             <icons:RemoveCommand Width="20" Height="20" />
                         </StackPanel>
                     </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Grid.Column="0" LastChildFill="False" Margin="50,5,5,5">
+                            <TextBlock Text="If " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Any" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBlock Text=" of the below are " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="True" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBlock Text=":" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
+                            <icons:RemoveCommand Width="20" Height="20" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Grid.Column="0" LastChildFill="True" Margin="75,5,5,5">
+                            <TextBlock Text="Character " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="FreePackSpace" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBlock Text="is " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Greater Than" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBox Width="Auto" Text="5"/>
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
+                            <icons:RemoveCommand Width="20" Height="20" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="auto"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Grid.Column="0" LastChildFill="True" Margin="75,5,5,5">
+                            <TextBlock Text="Character " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Burden" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBlock Text="is " DockPanel.Dock="Left" VerticalAlignment="Center"/>
+                            <ComboBox Margin="0,0,5,0">
+                                <ComboBoxItem IsSelected="True">
+                                    <TextBlock Text="Less Than" />
+                                </ComboBoxItem>
+                            </ComboBox>
+                            <TextBox Width="Auto" Text="120"/>
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
+                            <icons:RemoveCommand Width="20" Height="20" />
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
             </Grid>
+        </Grid>
+        <Grid Grid.Row="2">
+            <StatusBar BorderThickness="0,1,0,0" BorderBrush="DarkGray">
+                <StatusBarItem>
+                    <TextBlock Text="{Binding StatusText}" />
+                </StatusBarItem>
+            </StatusBar>
         </Grid>
     </Grid>
 </Window>

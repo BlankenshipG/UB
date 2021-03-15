@@ -19,10 +19,40 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        private bool canUndo;
+        public bool CanUndo {
+            get => canUndo;
+            set {
+                canUndo = value;
+                OnPropertyChanged("CanUndo");
+            }
+        }
+
+        private bool canRedo;
+        public bool CanRedo {
+            get => canRedo;
+            set {
+                canRedo = value;
+                OnPropertyChanged("CanRedo");
+            }
+        }
+
+        private string statusText = "This is some test status text";
+        public string StatusText {
+            get => statusText;
+            set {
+                if (statusText == value)
+                    return;
+                statusText = value;
+                OnPropertyChanged("StatusText");
+            }
+        }
+
         public AppViewModel() {
             var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl");
             var profile = parser.Parse();
             Profile = new LootProfileViewModel(profile);
+            //Profile = new LootProfileViewModel(new Models.LootProfile());
         }
 
         #region NewFile Command

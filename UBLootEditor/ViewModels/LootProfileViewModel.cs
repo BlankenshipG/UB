@@ -11,8 +11,7 @@ using UBLootEditor.Models;
 namespace UBLootEditor.ViewModels {
 
     public class LootProfileViewModel : INotifyPropertyChanged {
-        public ObservableCollection<LootProfileEntryViewModel> Rules { get; } = new ObservableCollection<LootProfileEntryViewModel>();
-        private string _searchText;
+        private string _searchText = "";
         public string SearchText {
             get => _searchText;
             set {
@@ -23,23 +22,25 @@ namespace UBLootEditor.ViewModels {
         }
 
         private LootProfile profile;
+        public LootDirectoryViewModel RootDirectory { get; private set; } = new LootDirectoryViewModel(new LootDirectoryEntry());
 
         public LootProfileViewModel(LootProfile profile) {
             this.profile = profile;
+            var root = new LootDirectoryViewModel(new LootDirectoryEntry());
             foreach (var child in profile.Rules) {
                 if (child is LootDirectoryEntry lootDirectoryEntry)
-                    Rules.Add(new LootDirectoryViewModel(lootDirectoryEntry));
+                    root.AddChild(new LootDirectoryViewModel(lootDirectoryEntry) { Parent = root });
                 else if (child is LootRuleEntry lootRuleEntry)
-                    Rules.Add(new LootRuleViewModel(lootRuleEntry));
+                    root.AddChild(new LootRuleViewModel(lootRuleEntry) { Parent = root });
             }
+            RootDirectory = root;
+            FilterRules();
+            OnPropertyChanged("RootDirectory");
         }
 
-        private async void FilterRules() {
-            var lower = SearchText.ToLower();
-            await Task.Run(() => {
-                foreach (var rule in Rules) {
-                    rule.CheckVisibility(lower);
-                }
+        internal void FilterRules() {
+            Task.Run(() => {
+                RootDirectory.CheckVisibility(SearchText.ToLower());
             });
         }
 
