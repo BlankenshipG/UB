@@ -360,6 +360,26 @@ namespace UtilityBelt.Tools {
             WriteToChat($"Background FrameRate Limited to {frameRate} fps, and saved to Plugin.BackgroundFrameLimit");
         }
         #endregion
+
+        #region /ub logoff
+        [Summary("logs character out of game")]
+        [Usage("/ub logoff")]
+        [CommandPattern("logoff", @"^ *(?<null>.*)$")]
+        public void LogOff(string _, Match args) {
+            Logger.WriteToChat("logging off");
+            UB.Core.Actions.Logout();
+        }
+        #endregion
+
+        #region /ub logout
+        [Summary("logs character out of game")]
+        [Usage("/ub logout")]
+        [CommandPattern("logout", @"^ *(?<null>.*)$")]
+        public void LogOut(string _, Match args) {
+            Logger.WriteToChat("logging off");
+            UB.Core.Actions.Logout();
+        }
+        #endregion
         #endregion Commands
 
         public Client(UtilityBeltPlugin ub, string name) : base(ub, name) {
