@@ -6,6 +6,7 @@ using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("Counter")]
@@ -32,6 +33,11 @@ Counter is used to count items based on text or utl profiles as well as players 
         [Example("/ub count recomp.utl", "Counts the number of items matching recomp.utl in your inventory, thinking to yourself when finished")]
         [CommandPattern("count", @"^ *(?<Command>(item|profile|player)) (?<Name>.*?) ?(?<Options>(debug|think|\s)*)$")]
         public void DoCount(string command, Match args) {
+            if (isRunning) {
+                LogError("Counter already running.");
+                return;
+            }
+
             itemList.Clear();
 
             if (args.Groups["Command"].Value.ToLower() == "item") {
@@ -105,8 +111,15 @@ Counter is used to count items based on text or utl profiles as well as players 
                         return;
                     }
                 }
-                ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
+                try {
+                    ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
+                }
+                catch (Exception ex) {
+                    LogError("Unable to load loot profile. Ensure that no profile is loaded in Virindi Item Tool.");
+                    return;
+                }
                 isRunning = true;
+                UB.Core.RenderFrame += Core_RenderFrame;
                 lastScanUpdate = DateTime.UtcNow;
                 matchedWOList = CountItems();
             }
@@ -135,13 +148,15 @@ Counter is used to count items based on text or utl profiles as well as players 
         #endregion
 
         public Counter(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            UB.Core.RenderFrame += Core_RenderFrame;
+
         }
 
         public void Core_RenderFrame(object sender, EventArgs e) {
             try {
-                if (!isRunning)
+                if (!isRunning) {
+                    UB.Core.RenderFrame -= Core_RenderFrame;
                     return;
+                }
 
                 if (DateTime.UtcNow - lastScanUpdate > TimeSpan.FromSeconds(10)) {
                     lastScanUpdate = DateTime.UtcNow;
@@ -183,6 +198,7 @@ Counter is used to count items based on text or utl profiles as well as players 
                     matchedWOList.Clear();
                     matchedRule.Clear();
                     isRunning = false;
+                    UB.Core.RenderFrame -= Core_RenderFrame;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }

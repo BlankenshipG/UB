@@ -9,7 +9,9 @@ using System.Text.RegularExpressions;
 using UBHelper;
 using uTank2.LootPlugins;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
 using VTClassic;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("InventoryManager")]
@@ -39,7 +41,7 @@ Provides a command-line interface to inventory management.
         private static readonly Dictionary<int, int> giveObjects = new Dictionary<int, int>();
         private List<int> idItems = new List<int>();
         private static DateTime lastIdSpam = DateTime.MinValue, bailTimer = DateTime.MinValue, reloadLootProfileTS = DateTime.MinValue, lastAction = DateTime.MinValue;
-        public bool IGRunning = false;
+        internal bool IGRunning = false;
         private static bool givePartialItem, isRegex = false;
         private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven, lastIdCount, pendingGiveCount, giveDelay;
         private LootCore lootProfile = null;
@@ -49,82 +51,57 @@ Provides a command-line interface to inventory management.
         private Stopwatch giveTimer;
         private Assessor.Job assessor = null;
         private static FileSystemWatcher profilesWatcher = null;
+        private bool subscribedToReloadLootRenderFrame;
+        private bool subscribedToRadarUpdateInscription;
+
+        private struct InscriptionAssessInfo {
+            public double LastInscribeTime { get; set; }
+            public double LastAssessTime { get; set; }
+
+            public InscriptionAssessInfo(double lastInscribeTime, double lastAssessTime = 0) {
+                LastInscribeTime = lastInscribeTime;
+                LastAssessTime = lastAssessTime;
+            }
+        }
+
+        private Dictionary<int, InscriptionAssessInfo> inscriptionAssessTimes = new Dictionary<int, InscriptionAssessInfo>();
 
         public event EventHandler Started;
         public event EventHandler Finished;
 
         #region Config
         [Summary("Automatically cram items into side packs")]
-        [DefaultValue(false)]
-        public bool AutoCram {
-            get { return (bool)GetSetting("AutoCram"); }
-            set { UpdateSetting("AutoCram", value); }
-        }
+        public readonly Setting<bool> AutoCram = new Setting<bool>(false);
 
         [Summary("Automatically combine stacked items")]
-        [DefaultValue(false)]
-        public bool AutoStack {
-            get { return (bool)GetSetting("AutoStack"); }
-            set { UpdateSetting("AutoStack", value); }
-        }
+        public readonly Setting<bool> AutoStack = new Setting<bool>(false);
 
         [Summary("Think to yourself when ItemGiver Finishes")]
-        [DefaultValue(false)]
-        public bool IGThink {
-            get { return (bool)GetSetting("IGThink"); }
-            set { UpdateSetting("IGThink", value); }
-        }
+        public readonly Setting<bool> IGThink = new Setting<bool>(false);
+
         [Summary("Item Failure Count to fail ItemGiver")]
-        [DefaultValue(3)]
-        public int IGFailure {
-            get { return (int)GetSetting("IGFailure"); }
-            set { UpdateSetting("IGFailure", value); }
-        }
+        public readonly Setting<int> IGFailure = new Setting<int>(3);
+
         [Summary("Busy Count to fail ItemGiver give")]
-        [DefaultValue(10)]
-        public int IGBusyCount {
-            get { return (int)GetSetting("IGBusyCount"); }
-            set { UpdateSetting("IGBusyCount", value); }
-        }
+        public readonly Setting<int> IGBusyCount = new Setting<int>(10);
+
         [Summary("Maximum Range for ItemGiver commands")]
-        [DefaultValue(15f)]
-        public float IGRange {
-            get { return (float)GetSetting("IGRange"); }
-            set { UpdateSetting("IGRange", value); }
-        }
+        public readonly Setting<float> IGRange = new Setting<float>(15f);
+
         [Summary("Enable the ItemGiver UI window")]
-        [DefaultValue(true)]
-        public bool IGUIEnabled {
-            get { return (bool)GetSetting("IGUIEnabled"); }
-            set { UpdateSetting("IGUIEnabled", value); }
-        }
+        public readonly Setting<bool> IGUIEnabled = new Setting<bool>(true);
+
         [Summary("ItemGiver window X position")]
-        [DefaultValue(250)]
-        public int IGWindowX {
-            get { return (int)GetSetting("IGWindowX"); }
-            set { UpdateSetting("IGWindowX", value); }
-        }
+        public readonly CharacterState<int> IGWindowX = new CharacterState<int>(250);
+
         [Summary("ItemGiver window Y position")]
-        [DefaultValue(250)]
-        public int IGWindowY {
-            get { return (int)GetSetting("IGWindowY"); }
-            set { UpdateSetting("IGWindowY", value); }
-        }
+        public readonly CharacterState<int> IGWindowY = new CharacterState<int>(250);
+
         [Summary("Treat stacks as single item")]
-        [DefaultValue(true)]
-        public bool TreatStackAsSingleItem {
-            get { return (bool)GetSetting("TreatStackAsSingleItem"); }
-            set { UpdateSetting("TreatStackAsSingleItem", value); }
-        }
+        public readonly Setting<bool> TreatStackAsSingleItem = new Setting<bool>(true);
+
         [Summary("Watch VTank Loot Profile for changes, and reload")]
-        [DefaultValue(false)]
-        public bool WatchLootProfile {
-            get { return (bool)GetSetting("WatchLootProfile"); }
-            set {
-                UpdateSetting("WatchLootProfile", value);
-                WatchLootProfile_Changed(value);
-            }
-        }
+        public readonly Setting<bool> WatchLootProfile = new Setting<bool>(false);
         #endregion
 
         #region Commands
@@ -308,7 +285,13 @@ Provides a command-line interface to inventory management.
                 }
             }
 
-            lootProfile.LoadProfile(Path.Combine(profilePath, utlProfile), false);
+            try {
+                lootProfile.LoadProfile(Path.Combine(profilePath, utlProfile), false);
+            }
+            catch (Exception ex) {
+                LogError("Unable to load loot profile. Ensure that no profile is loaded in Virindi Item Tool.");
+                return;
+            }
 
             UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(30000));
             UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.ItemUse, TimeSpan.FromMilliseconds(30000));
@@ -413,8 +396,7 @@ Provides a command-line interface to inventory management.
         [Usage("/ub autostack")]
         [CommandPattern("autostack", @"^$")]
         public void DoAutoStack(string _, Match _1) {
-            if (UBHelper.InventoryManager.AutoStack()) {
-                UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent_AutoStack;
+            if (Lib.Inventory.AutoStack(didSomething => { if (didSomething) Logger.WriteToChat("AutoStack complete."); })) {
                 Logger.WriteToChat("AutoStack running");
             }
             else {
@@ -422,34 +404,38 @@ Provides a command-line interface to inventory management.
             }
         }
 
-        private void ActionQueue_InventoryEvent_AutoStack(object sender, EventArgs e) {
-            try {
-                Logger.WriteToChat("AutoStack complete.");
-                UBHelper.ActionQueue.InventoryEvent -= ActionQueue_InventoryEvent_AutoStack;
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
         #endregion
         #region /ub autocram
         [Summary("Auto Cram into side packs")]
         [Usage("/ub autocram")]
         [CommandPattern("autocram", @"^$")]
         public void DoAutoCram(string _, Match _1) {
-            if (UBHelper.InventoryManager.AutoCram()) {
-                UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent_AutoCram;
+            if (Lib.Inventory.AutoCram(didSomething => { if (didSomething) Logger.WriteToChat("AutoCram complete."); })) {
                 Logger.WriteToChat("AutoCram running");
             }
             else {
                 Logger.WriteToChat("AutoCram - nothing to do");
             }
         }
+        #endregion
 
-        private void ActionQueue_InventoryEvent_AutoCram(object sender, EventArgs e) {
-            try {
-                Logger.WriteToChat("AutoCram complete.");
-                UBHelper.ActionQueue.InventoryEvent -= ActionQueue_InventoryEvent_AutoCram;
+        /// <summary>
+        /// NOT PUBLIC - DO NOT LEAVE THIS IN FOR RELEASE
+        /// (not secret, but completely useless, outside of testing)
+        /// </summary>
+        /// <param name="_"></param>
+        /// <param name="_1"></param>
+        #region /ub unstack
+        [Summary("Unstack olive the things")]
+        [Usage("/ub unstack")]
+        [CommandPattern("unstack", @"^$")]
+        public void DoUnStack(string _, Match _1) {
+            if (Lib.Inventory.UnStack(didSomething => { if (didSomething) Logger.WriteToChat("Unstack complete."); })) {
+                Logger.WriteToChat("Unstack running");
             }
-            catch (Exception ex) { Logger.LogException(ex); }
+            else {
+                Logger.WriteToChat("Unstack - nothing to do");
+            }
         }
         #endregion
 
@@ -459,7 +445,7 @@ Provides a command-line interface to inventory management.
         [CommandPattern("clearbugged", @"^$")]
         public void DoClearBugged(string _, Match _1) {
             List<int> inv = new List<int>();
-            UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.AllItems, UBHelper.Weenie.INVENTORY_LOC.ALL_LOC);
+            UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.Everything, UBHelper.Weenie.INVENTORY_LOC.ALL_LOC);
             WriteToChat($"ClearBugged: Identifying {inv.Count} items, to check for bugged items...");
             new Assessor.Job(UB.Assessor, ref inv, null, () => { WriteToChat($"ClearBugged: Done!"); }, false);
         }
@@ -476,7 +462,7 @@ Provides a command-line interface to inventory management.
         public object Getitemcountininventorybyname(string name) {
             double count = 0;
             List<int> weenies = new List<int>();
-            UBHelper.InventoryManager.GetInventory(ref weenies, UBHelper.InventoryManager.GetInventoryType.AllItems);
+            UBHelper.InventoryManager.GetInventory(ref weenies, UBHelper.InventoryManager.GetInventoryType.Everything, Weenie.INVENTORY_LOC.ALL_LOC);
 
             foreach (var id in weenies) {
                 var weenie = new Weenie(id);
@@ -498,7 +484,7 @@ Provides a command-line interface to inventory management.
             Regex re = new Regex(namerx, RegexOptions.Compiled | RegexOptions.IgnoreCase);
             double count = 0;
             List<int> weenies = new List<int>();
-            UBHelper.InventoryManager.GetInventory(ref weenies, UBHelper.InventoryManager.GetInventoryType.AllItems);
+            UBHelper.InventoryManager.GetInventory(ref weenies, UBHelper.InventoryManager.GetInventoryType.Everything, Weenie.INVENTORY_LOC.ALL_LOC);
             foreach (var id in weenies) {
                 var weenie = new Weenie(id);
                 if (re.IsMatch(Util.GetObjectName(weenie.Id))) {
@@ -537,53 +523,93 @@ Provides a command-line interface to inventory management.
 
         // TODO: support AutoPack profiles when cramming
         public InventoryManager(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            profilePath = Path.Combine(Util.GetPluginDirectory(), "itemgiver");
-            Directory.CreateDirectory(profilePath);
-
-            UB.Core.WorldFilter.ChangeObject += WorldFilter_ChangeObject;
+            
         }
 
         public override void Init() {
             base.Init();
 
-            if (UB.Core.CharacterFilter.LoginStatus != 0) {
-                WatchLootProfile_Changed(WatchLootProfile);
+            profilePath = Path.Combine(Util.GetPluginDirectory(), "itemgiver");
+            Directory.CreateDirectory(profilePath);
+
+            UB.Core.WorldFilter.ChangeObject += WorldFilter_ChangeObject;
+            WatchLootProfile.Changed += WatchLootProfile_Changed;
+            UB.Core.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
+            IGRunning = false;
+
+            if (UB.Core.CharacterFilter.LoginStatus == 3) {
+                TryStartLootProfileWatch();
             }
             else {
-                UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
+                UBHelper.Core.RadarUpdate += Core_RadarUpdate;
             }
         }
 
-        private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
-            try {
-                UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
-                WatchLootProfile_Changed(WatchLootProfile);
+        private void Core_RadarUpdate(double uptime) {
+            string loadedProfile = UBHelper.vTank.Instance?.GetLootProfile();
+            if (UBHelper.Core.GameState == GameState.In_Game && !string.IsNullOrEmpty(loadedProfile)) {
+                UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
+                TryStartLootProfileWatch();
             }
-            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void EchoFilter_ClientDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
+            if (e.Message.Type == 0xF7B1 && BitConverter.ToInt32(e.Message.RawData, 8) == 0x00BF) { // Writing_SetInscription
+                var itemId = BitConverter.ToInt32(e.Message.RawData, 12);
+                if (inscriptionAssessTimes.ContainsKey(itemId))
+                    inscriptionAssessTimes[itemId] = new InscriptionAssessInfo(UBHelper.Core.Uptime);
+                else
+                    inscriptionAssessTimes.Add(itemId, new InscriptionAssessInfo(UBHelper.Core.Uptime));
+
+                if (!subscribedToRadarUpdateInscription) {
+                    subscribedToRadarUpdateInscription = true;
+                    UBHelper.Core.RadarUpdate += Core_RadarUpdate_Inscriptions;
+                }
+            }
+        }
+
+        private void Core_RadarUpdate_Inscriptions(double uptime) {
+            var keys = inscriptionAssessTimes.Keys.ToArray();
+            foreach (var k in keys) {
+                // assess items 1-2 seconds after they have been inscribed, to update wf data
+                if (uptime - inscriptionAssessTimes[k].LastInscribeTime > 1 && uptime - inscriptionAssessTimes[k].LastAssessTime > 5) {
+                    var items = new List<int>() { k };
+                    new Assessor.Job(UB.Assessor, ref items, null, () => {
+                        inscriptionAssessTimes.Remove(k);
+                    }, false, true);
+                    inscriptionAssessTimes[k] = new InscriptionAssessInfo(inscriptionAssessTimes[k].LastInscribeTime, uptime);
+                }
+            }
+
+            if (inscriptionAssessTimes.Count == 0) {
+                subscribedToRadarUpdateInscription = false;
+                UBHelper.Core.RadarUpdate -= Core_RadarUpdate_Inscriptions;
+            }
         }
 
         #region Loot Profile Watcher
-        private bool PC_LootProfileChanged_Registered = false;
-        // Handle settings changes while running
-        public void WatchLootProfile_Changed(bool enabled) {
-            if (UB.Core.CharacterFilter.LoginStatus == 0)
-                return;
+        private void WatchLootProfile_Changed(object sender, SettingChangedEventArgs e) {
+            TryStartLootProfileWatch();
+        }
 
-            if (profilesWatcher != null)
+        // Handle settings changes while running
+        public void TryStartLootProfileWatch() {
+            if (profilesWatcher != null) {
                 profilesWatcher.Dispose();
-            if (enabled) {
-                if (!PC_LootProfileChanged_Registered) {
-                    uTank2.PluginCore.PC.LootProfileChanged += PC_LootProfileChanged;
-                    PC_LootProfileChanged_Registered = true;
-                }
+            }
+            uTank2.PluginCore.PC.LootProfileChanged -= PC_LootProfileChanged;
+
+            if (WatchLootProfile) {
                 string profilePath = Util.GetVTankProfilesDirectory();
                 if (!Directory.Exists(profilePath)) {
                     LogError($"WatchLootProfile_Changed(true) Error: {profilePath} does not exist!");
-                    WatchLootProfile = false;
+                    WatchLootProfile.Value = false;
                     return;
                 }
+                uTank2.PluginCore.PC.LootProfileChanged += PC_LootProfileChanged;
                 string loadedProfile = UBHelper.vTank.Instance?.GetLootProfile();
-                if (string.IsNullOrEmpty(loadedProfile)) return;
+                if (string.IsNullOrEmpty(loadedProfile))
+                    return;
 
                 profilesWatcher = new FileSystemWatcher {
                     NotifyFilter = NotifyFilters.LastWrite,
@@ -592,11 +618,6 @@ Provides a command-line interface to inventory management.
                     EnableRaisingEvents = true
                 };
                 profilesWatcher.Changed += LootProfile_Changed;
-            } else {
-                if (PC_LootProfileChanged_Registered) {
-                    uTank2.PluginCore.PC.LootProfileChanged -= PC_LootProfileChanged;
-                    PC_LootProfileChanged_Registered = false;
-                }
             }
         }
 
@@ -604,14 +625,17 @@ Provides a command-line interface to inventory management.
             try {
                 string loadedProfile = UBHelper.vTank.Instance?.GetLootProfile();
                 if (!string.IsNullOrEmpty(loadedProfile))
-                    WatchLootProfile_Changed(WatchLootProfile);
+                    TryStartLootProfileWatch();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void LootProfile_Changed(object sender, FileSystemEventArgs e) {
-            UB.Core.RenderFrame += Core_RenderFrame_ReloadProfile;
             reloadLootProfileTS = DateTime.UtcNow;
+            if (subscribedToReloadLootRenderFrame)
+                return;
+            subscribedToReloadLootRenderFrame = true;
+            UB.Core.RenderFrame += Core_RenderFrame_ReloadProfile;
         }
         private void Core_RenderFrame_ReloadProfile(object sender, EventArgs e) {
             try {
@@ -620,6 +644,7 @@ Provides a command-line interface to inventory management.
                         LogDebug($"/vt loot load {profilesWatcher.Filter}");
                         Util.Decal_DispatchOnChatCommand($"/vt loot load {profilesWatcher.Filter}");
                         UB.Core.RenderFrame -= Core_RenderFrame_ReloadProfile;
+                        subscribedToReloadLootRenderFrame = false;
                     }
                 }
             }
@@ -736,10 +761,13 @@ Provides a command-line interface to inventory management.
         protected override void Dispose(bool disposing) {
             if (!disposed) {
                 if (disposing) {
-                    if (UB.Core != null) {
-                        if (UB.Core.WorldFilter != null) {
-                            UB.Core.WorldFilter.ChangeObject -= WorldFilter_ChangeObject;
-                        }
+                    if (subscribedToRadarUpdateInscription)
+                        UBHelper.Core.RadarUpdate -= Core_RadarUpdate_Inscriptions;
+                    UB.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+                    WatchLootProfile.Changed -= WatchLootProfile_Changed;
+                    UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
+                    if (UB.Core != null && UB.Core.WorldFilter != null) {
+                        UB.Core.WorldFilter.ChangeObject -= WorldFilter_ChangeObject;
                     }
                     if (profilesWatcher != null) {
                         profilesWatcher.Dispose();

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Exceptionless;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -9,7 +10,7 @@ using System.Text.RegularExpressions;
 namespace UtilityBelt {
     public static class Logger {
         private const int MAX_LOG_SIZE = 1024 * 1024 * 20; // 20mb
-        private const int MAX_LOG_AGE = 14; // in days
+        private const int MAX_LOG_AGE = 7; // in days
         private const int MAX_LOG_EXCEPTION = 50;
         private static uint exceptionCount = 0;
 
@@ -18,6 +19,16 @@ namespace UtilityBelt {
             Expression = 2,
             Debug = 3,
             Error = 4
+        }
+
+        public class ExceptionlessUserData {
+            public string WorldName { get; set; }
+            public string UBVersion { get; set; }
+
+            public ExceptionlessUserData() {
+                WorldName = UBHelper.Core.WorldName;
+                UBVersion = Util.GetVersion(true);
+            }
         }
 
         public static void Init() {
@@ -52,7 +63,7 @@ namespace UtilityBelt {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        public static void WriteToChat(string message, LogMessageType messageType=LogMessageType.Generic, bool addUBTag = true, bool sendToVTank = true) {
+        public static void WriteToChat(string message, LogMessageType messageType=LogMessageType.Generic, bool addUBTag = true, bool sendToVTank = true, bool writeToLog=true) {
             try {
                 message = (addUBTag && !message.StartsWith("[UB]") ? "[UB] " : "") + message;
                 var color = GetChatColor(messageType);
@@ -62,7 +73,8 @@ namespace UtilityBelt {
                     MyClasses.VCS_Connector.SendChatTextCategorized(messageType.ToString(), message, color, 0);
                 if (sendToVTank)
                     UBHelper.vTank.Tell(message, color, 0);
-                Util.WriteToDebugLog(message);
+                if (writeToLog)
+                    Util.WriteToDebugLog(message);
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -87,19 +99,19 @@ namespace UtilityBelt {
                 return 5;
             switch (messageType) {
                 case LogMessageType.Debug:
-                    return UtilityBeltPlugin.Instance.Plugin.DebugMessageDisplay.Color;
+                    return (int)UtilityBeltPlugin.Instance.Plugin.DebugMessageDisplay.Color.Value;
                 case LogMessageType.Error:
-                    return UtilityBeltPlugin.Instance.Plugin.ErrorMessageDisplay.Color;
+                    return (int)UtilityBeltPlugin.Instance.Plugin.ErrorMessageDisplay.Color.Value;
                 case LogMessageType.Expression:
-                    return UtilityBeltPlugin.Instance.Plugin.ExpressionMessageDisplay.Color;
+                    return (int)UtilityBeltPlugin.Instance.Plugin.ExpressionMessageDisplay.Color.Value;
                 default:
-                    return UtilityBeltPlugin.Instance.Plugin.GenericMessageDisplay.Color;
+                    return (int)UtilityBeltPlugin.Instance.Plugin.GenericMessageDisplay.Color.Value;
             }
         }
 
-        internal static void Error(string message) {
+        internal static void Error(string message, bool sendToVTank=true, bool writeLog=true) {
             try {
-                Logger.WriteToChat("Error: " + message, LogMessageType.Error);
+                Logger.WriteToChat("Error: " + message, LogMessageType.Error, true, sendToVTank, writeLog);
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -109,28 +121,27 @@ namespace UtilityBelt {
         }
 
         private static void PruneLogDirectory(string logDirectory) {
-            try {
-                string[] files = Directory.GetFiles(logDirectory, "*.txt", SearchOption.TopDirectoryOnly);
+            if (!Directory.Exists(logDirectory))
+                return;
+            string[] files = Directory.GetFiles(logDirectory, "*.txt", SearchOption.TopDirectoryOnly);
 
-                var logFileRe = new Regex(@"^\w+\.(?<date>\d+\-\d+\-\d+)\.txt$");
+            var logFileRe = new Regex(@"^\w+\.(?<date>\d+\-\d+\-\d+)\.txt$");
 
-                foreach (var file in files) {
-                    var fName = file.Split('\\').Last();
-                    var match = logFileRe.Match(fName);
-                    if (match.Success) {
-                        DateTime.TryParse(match.Groups["date"].ToString(), out DateTime logDate);
+            foreach (var file in files) {
+                var fName = file.Split('\\').Last();
+                var match = logFileRe.Match(fName);
+                if (match.Success) {
+                    DateTime.TryParse(match.Groups["date"].ToString(), out DateTime logDate);
 
-                        if (logDate != null && (DateTime.Now - logDate).TotalDays > MAX_LOG_AGE) {
-                            File.Delete(file);
-                        }
+                    if (logDate != null && (DateTime.Now - logDate).TotalDays > MAX_LOG_AGE) {
+                        File.Delete(file);
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogException(ex); }
         }
-
+        private static string exceptionsLog => Path.Combine(UBLoader.FilterCore.Global.LogDirectory, "exceptions.txt");
         private static void TruncateLogFiles() {
-            TruncateLogFile(Path.Combine(Util.GetPluginDirectory(), "exceptions.txt"));
+            TruncateLogFile(exceptionsLog);
         }
 
         private static void TruncateLogFile(string logFile) {
@@ -146,39 +157,24 @@ namespace UtilityBelt {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        public static void LogException(Exception ex) {
+        public static void LogException(Exception ex, bool logToMothership=true) {
+            if (exceptionCount > MAX_LOG_EXCEPTION) return;
+            exceptionCount++;
+
+            UBLoader.Lib.File.TryWrite(exceptionsLog, $"== {DateTime.Now} ==================================================\r\n{ex.ToString()}\r\n============================================================================\r\n\r\n", true);
+
             try {
-
-                if (exceptionCount > MAX_LOG_EXCEPTION) return;
-
-                exceptionCount++;
-
-                using (StreamWriter writer = new StreamWriter(Path.Combine(Util.GetPluginDirectory(), "exceptions.txt"), true)) {
-
-                    writer.WriteLine($"== {DateTime.Now} ==================================================");
-                    writer.WriteLine(ex.ToString());
-                    writer.WriteLine("============================================================================");
-                    writer.WriteLine("");
-                    writer.Close();
+                if (logToMothership && UBLoader.FilterCore.Global.UploadExceptions && !UBLoader.FilterCore.IsDevelopmentVersion()) {
+                    ex.ToExceptionless(false)
+                        .SetUserName(UBLoader.FilterCore.GetAnonymousUserId())
+                        .AddObject(new ExceptionlessUserData())
+                        .Submit();
                 }
             }
-            catch {
-            }
+            catch { }
         }
-
         public static void LogException(string ex) {
-            try {
-                using (StreamWriter writer = new StreamWriter(Path.Combine(Util.GetPluginDirectory(), "exceptions.txt"), true)) {
-
-                    writer.WriteLine("============================================================================");
-                    writer.WriteLine(ex);
-                    writer.WriteLine("============================================================================");
-                    writer.WriteLine("");
-                    writer.Close();
-                }
-            }
-            catch {
-            }
+            UBLoader.Lib.File.TryWrite(exceptionsLog, $"== {DateTime.Now} {ex}\r\n", true);
         }
     }
 }

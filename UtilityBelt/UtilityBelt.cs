@@ -6,10 +6,13 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
+using Newtonsoft.Json;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Tools;
 using UtilityBelt.Views;
+using UBLoader.Lib.Settings;
+using UtilityBelt.Lib.Expressions;
 
 namespace UtilityBelt {
 
@@ -17,15 +20,15 @@ namespace UtilityBelt {
     public class Command {
         public string Verb { get; }
         public Regex ArgumentRegex { get; }
-        public PropertyInfo PropInfo { get; }
+        public FieldInfo FieldInfo { get; }
         public MethodInfo Method { get; }
         public bool AllowPartialVerbMatch { get; }
         public string Usage { get; }
         public Dictionary<string, string> Examples = new Dictionary<string, string>();
         public string Summary { get; }
 
-        public Command(PropertyInfo propInfo, MethodInfo method) {
-            PropInfo = propInfo;
+        public Command(FieldInfo fieldInfo, MethodInfo method) {
+            FieldInfo = fieldInfo;
             Method = method;
 
             var commandPatternAttrs = method.GetCustomAttributes(typeof(CommandPatternAttribute), true);
@@ -58,14 +61,15 @@ namespace UtilityBelt {
         public string Name { get; }
         public Type[] ArgumentTypes { get; }
         public Type ReturnType { get; }
-        public PropertyInfo PropInfo { get; }
+        public FieldInfo FieldInfo { get; }
         public MethodInfo Method { get; }
         public string Usage { get; }
         public Dictionary<string, string> Examples = new Dictionary<string, string>();
         public string Summary { get; }
+        public string Signature { get => $"{Name}[{string.Join(", ", ArgumentTypes.Select(t => ExpressionVisitor.GetFriendlyType(t)).ToArray())}]"; }
 
-        public ExpressionMethod(PropertyInfo propInfo, MethodInfo method) {
-            PropInfo = propInfo;
+        public ExpressionMethod(FieldInfo fieldInfo, MethodInfo method) {
+            FieldInfo = fieldInfo;
             Method = method;
 
             var expressionMethodAttrs = method.GetCustomAttributes(typeof(ExpressionMethodAttribute), true);
@@ -105,6 +109,7 @@ namespace UtilityBelt {
 
     public class UtilityBeltPlugin {
         internal static UtilityBeltPlugin Instance;
+        private PerfMonitor PerfMonitor;
         private bool didInit = false;
         internal delegate void CommandHandlerDelegate(string verb, Match args);
         internal readonly Dictionary<string, Command> RegisteredCommands = new Dictionary<string, Command>();
@@ -115,50 +120,68 @@ namespace UtilityBelt {
         internal NetServiceHost Host;
         internal string PluginName = "UtilityBelt";
         internal string DatabaseFile;
-        internal string AccountName;
-        internal string ServerName;
+        internal string WorldName;
         internal string CharacterName;
         internal MainView MainView;
         internal ItemGiverView ItemGiverView;
-        internal MapView MapView;
-        internal Settings Settings;
+        internal DungeonMapsView DungeonMapView;
+        internal LandscapeMapsView LandscapeMapView;
+        public Settings Settings;
+        public Settings State;
+        public Settings ClientUISettings;
+        public Settings PlayerOptionsSettings;
+        public Settings AliasSettings;
+        public Settings GameEventsSettings;
         internal Database Database;
+        internal UBHudManager Huds;
 
         internal List<ToolBase> LoadedTools = new List<ToolBase>();
 
         #region Tools
-        public Plugin Plugin { get; private set; }
-        public Assessor Assessor { get; private set; }
-        //public AutoImbue AutoImbue { get; private set; }
-        public AutoSalvage AutoSalvage { get; private set; }
-        public AutoTinker AutoTinker { get; private set; }
-        public AutoTrade AutoTrade { get; private set; }
-        public AutoVendor AutoVendor { get; private set; }
-        public ChatFilter ChatFilter { get; private set; }
-        public ChatHandler ChatHandler { get; private set; }
-        public ChatLogger ChatLogger { get; private set; }
-        public ChatNameClickHandler ChatNameClickHandler { get; private set; }
-        public Counter Counter { get; private set; }
-        public DungeonMaps DungeonMaps { get; private set; }
-        public EquipmentManager EquipmentManager { get; private set; }
-        public FellowshipManager FellowshipManager { get; private set; }
-        public HealthTracker HealthTracker { get; private set; }
-        public InventoryManager InventoryManager { get; private set; }
-        public Jumper Jumper { get; private set; }
-        public Looter Looter { get; private set; }
-        public LSD LSD { get; private set; }
-        public Nametags Nametags { get; private set; }
-        public Professors Professors { get; private set; }
-        public QuestTracker QuestTracker { get; private set; }
-        public Tags Tags { get; private set; }
-        public VisualNav VisualNav { get; private set; }
-        public VTankControl VTank { get; private set; }
-        public VTankFellowHeals VTankFellowHeals { get; private set; }
-        public PrepClick PrepClick { get; private set; }
+        public Plugin Plugin;
+        public Aliases Aliases;
+        public Arrow Arrow;
+        public Assessor Assessor;
+        public AutoSalvage AutoSalvage;
+        public AutoTinker AutoTinker;
+        public AutoTrade AutoTrade;
+        public AutoVendor AutoVendor;
+        public ChatFilter ChatFilter;
+        public ChatHandler ChatHandler;
+        public ChatLogger ChatLogger;
+        public ChatNameClickHandler ChatNameClickHandler;
+        public Client Client;
+        public Counter Counter;
+        public DerethTime DerethTime;
+        public DungeonMaps DungeonMaps;
+        public EquipmentManager EquipmentManager;
+        public FellowshipManager FellowshipManager;
+        public GameEvents GameEvents;
+        public HealthTracker HealthTracker;
+        public InventoryManager InventoryManager;
+        public Jumper Jumper;
+        public LandscapeMaps LandscapeMaps;
+        public Looter Looter;
+        public LSD LSD;
+        public Nametags Nametags;
+        public Networking Networking;
+        public NetworkUI NetworkUI;
+        public PlayerOptions PlayerOptions;
+        public Professors Professors;
+        public QuestTracker QuestTracker;
+        //public Tags Tags { get; private set; }
+        public VisualNav VisualNav;
+        public VTankControl VTank;
+        public VTankFellowHeals VTankFellowHeals;
+        public PrepClick PrepClick;
         #endregion
 
         public UtilityBeltPlugin() {
             Instance = this;
+            PerfMonitor = new PerfMonitor();
+
+            //this will kill performance, it hooks every method in Tools/Lib
+            //PerfMonitor.HookAll();
         }
 
 
@@ -173,24 +196,26 @@ namespace UtilityBelt {
         /// <param name="accountName">Account name for the current session</param>
         /// <param name="characterName">Name of the logged in character</param>
         /// <param name="serverName">Name of the server currently logged in to</param>
-        public void Startup(string assemblyLocation, string storagePath, string databaseFile, NetServiceHost host, CoreManager core, string accountName, string characterName, string serverName) {
+        public void Startup(string assemblyLocation, string storagePath, string databaseFile, NetServiceHost host, CoreManager core) {
 			try {
+                if (UBLoader.FilterCore.Global.UploadExceptions) {
+                    Exceptionless.ExceptionlessClient.Current.Configuration.IncludePrivateInformation = false;
+                    Exceptionless.ExceptionlessClient.Current.Startup();
+                }
                 Core = core;
                 Host = host;
                 DatabaseFile = databaseFile;
-                AccountName = accountName;
-                ServerName = serverName;
-                CharacterName = characterName;
+                WorldName = UBHelper.Core.WorldName;
+                CharacterName = UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID];
 
                 Util.Init(this, assemblyLocation, storagePath); //static classes can not have constructors, but still need to init variables.
-
-                UBHelper.Core.Startup(assemblyLocation, storagePath, characterName);
+                UBHelper.Core.Startup(CharacterName);
 
                 Core.CommandLineText += Core_CommandLineText;
 
                 // if we are logged in already, we need to init manually.
                 // this happens during hot reloads while logged in.
-                if (Core.CharacterFilter.LoginStatus != 0) {
+                if (UBHelper.Core.GameState == UBHelper.GameState.In_Game) {
                     Init();
                 }
                 else {
@@ -209,12 +234,12 @@ namespace UtilityBelt {
         }
 
         /// <summary>
-        /// Returns a list of PropertyInfo's for all the loaded tools.
+        /// Returns a list of FieldInfo's for all the loaded tools.
         /// </summary>
-        /// <returns>A list of PropertyInfo's for all the loaded tools.</returns>
-        public IEnumerable<PropertyInfo> GetToolProps() {
-            return GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public).Where(
-                p => p.PropertyType.IsSubclassOf(typeof(ToolBase))
+        /// <returns>A list of FieldInfo's for all the loaded tools.</returns>
+        public IEnumerable<FieldInfo> GetToolInfos() {
+            return GetType().GetFields(BindingFlags.Instance | BindingFlags.Public).Where(
+                p => p.FieldType.IsSubclassOf(typeof(ToolBase))
             );
         }
 
@@ -230,31 +255,80 @@ namespace UtilityBelt {
             didInit = true;
 
             Logger.Init();
-            Settings = new Settings();
+            Huds = new UBHudManager();
+
             Database = new Database(DatabaseFile);
 
             MainView = new MainView(this);
             ItemGiverView = new ItemGiverView(this);
-            MapView = new MapView(this);
+            DungeonMapView = new DungeonMapsView(this);
+            LandscapeMapView = new LandscapeMapsView(this);
 
             HotkeyWrapperManager.Startup("UB");
 
             LoadTools();
-            Settings.Load();
-            InitTools();
+            InitSettings();
             InitCommands();
             InitHotkeys();
             InitExpressions();
+            InitTools();
 
             MainView.Init();
             ItemGiverView.Init();
-            MapView.Init();
+            DungeonMapView.Init();
+            LandscapeMapView.Init();
 
             Logger.Debug($"UB Initialized {DateTime.UtcNow} v{Util.GetVersion(true)}.");
 
             if (Plugin.CheckForUpdates) {
                 UpdateChecker.CheckForUpdate();
             }
+            
+            if (UBHelper.Core.version < 2020112000) {
+                Logger.Error($"UBHelper.dll is out of date. 2020112000 Expected, received {UBHelper.Core.version}");
+            }
+
+            Settings.Changed += Settings_Changed;
+            State.Changed += State_Changed;
+            UBLoader.FilterCore.Settings.Changed += FilterSettings_Changed;
+        }
+
+        private void InitSettings() {
+            var defaultSettingsPath = System.IO.Path.Combine(Util.AssemblyDirectory, "settings.default.json");
+            var statePath = System.IO.Path.Combine(Util.GetCharacterDirectory(), "state.json");
+
+            State = new Settings(this, statePath, p => p.SettingType == SettingType.State, null, "State");
+            State.Load();
+
+            Settings = new Settings(this, Plugin.SettingsProfilePath, p => p.SettingType == SettingType.Profile, defaultSettingsPath, "Settings");
+            Settings.Load();
+
+            ClientUISettings = new Settings(Client.ClientUI, Client.ClientUIProfilePath, p => p.SettingType == SettingType.ClientUI, null, "ClientUI");
+            ClientUISettings.Load();
+
+            PlayerOptionsSettings = new Settings(PlayerOptions.PlayerOption, PlayerOptions.CharacterOptionsProfilePath, p => p.SettingType == SettingType.CharacterSettings, null, "PlayerOptions");
+            PlayerOptionsSettings.Load();
+
+            AliasSettings = new Settings(Aliases, Aliases.AliasesProfilePath, p => p.SettingType == SettingType.Alias, null, "Aliases");
+            AliasSettings.Load();
+
+            GameEventsSettings = new Settings(GameEvents, GameEvents.GameEventsProfilePath, p => p.SettingType == SettingType.GameEvent, null, "GameEvents");
+            GameEventsSettings.Load();
+        }
+
+        private void State_Changed(object sender, SettingChangedEventArgs e) {
+            if (State.ShouldSave || (State.IsLoaded && State.IsLoading))
+                Logger.Debug(e.Setting.FullDisplayValue());
+        }
+
+        private void FilterSettings_Changed(object sender, SettingChangedEventArgs e) {
+            if (UBLoader.FilterCore.Settings.ShouldSave || (UBLoader.FilterCore.Settings.IsLoaded && UBLoader.FilterCore.Settings.IsLoading))
+                Logger.Debug(e.Setting.FullDisplayValue());
+        }
+
+        private void Settings_Changed(object sender, SettingChangedEventArgs e) {
+            if (Settings.ShouldSave || (Settings.IsLoaded && Settings.IsLoading))
+                Logger.Debug(e.Setting.FullDisplayValue());
         }
 
         /// <summary>
@@ -273,32 +347,34 @@ namespace UtilityBelt {
         ///  Called once on CharacterFiler_Login (or on a hot reload), this will iterate over all properties in the
         ///  class and automatically populate properties that inherit from ToolBase with a newly created instance.
         /// </summary>
-        private void LoadTools() {
-            var toolProps = GetToolProps();
+        public void LoadTools() {
+            var toolInfos = GetToolInfos();
 
-            foreach (var toolProp in toolProps) {
+            foreach (var toolInfo in toolInfos) {
                 try {
-                    var nameAttrs = toolProp.PropertyType.GetCustomAttributes(typeof(NameAttribute), true);
+                    var nameAttrs = toolInfo.FieldType.GetCustomAttributes(typeof(NameAttribute), true);
 
                     if (nameAttrs.Length == 1) {
-                        var tool = Activator.CreateInstance(toolProp.PropertyType, new object[] {
+                        var tool = Activator.CreateInstance(toolInfo.FieldType, new object[] {
                             this,
                             ((NameAttribute)nameAttrs[0]).Name
                         });
-
-                        toolProp.SetValue(this, tool, null);
+                        toolInfo.SetValue(this, tool);
                         LoadedTools.Add((ToolBase)tool);
-
-                        Settings.SetupSection((SectionBase)toolProp.GetValue(this, null)); 
                     }
                     else {
-                        throw new Exception($"{toolProp.PropertyType} has {nameAttrs.Length} NameAttributes defined, but requires exactly one.");
+                        throw new Exception($"{toolInfo.FieldType} has {nameAttrs.Length} NameAttributes defined, but requires exactly one.");
                     }
                 }
                 catch (Exception ex) {
-                    Logger.LogException(ex);
-                    Logger.Error(ex.ToString());
-                    Logger.Error($"Error loading tool: {toolProp.PropertyType}");
+                    if (didInit) {
+                        Logger.LogException(ex);
+                        Logger.Error(ex.ToString());
+                        Logger.Error($"Error loading tool: {toolInfo.FieldType}");
+                    }
+                    else {
+                        Console.WriteLine($"Unable to load {toolInfo.FieldType}: {ex.ToString()}");
+                    }
                 }
             }
         }
@@ -308,10 +384,10 @@ namespace UtilityBelt {
         /// Looks through all the loaded tools and initializes all defined commands
         /// </summary>
         private void InitCommands() {
-            var toolProps = GetToolProps();
+            var toolInfos = GetToolInfos();
 
-            foreach (var toolProp in toolProps) {
-                foreach (var method in toolProp.PropertyType.GetMethods()) {
+            foreach (var toolInfo in toolInfos) {
+                foreach (var method in toolInfo.FieldType.GetMethods()) {
                     var commandPatternAttrs = method.GetCustomAttributes(typeof(CommandPatternAttribute), true);
 
                     foreach (var attr in commandPatternAttrs) {
@@ -320,15 +396,15 @@ namespace UtilityBelt {
 
                         try {
                             if (RegisteredCommands.ContainsKey(verb)) {
-                                Logger.Error($"Unable to register {verb} from {toolProp.PropertyType} because it was already registered by {RegisteredCommands[verb].PropInfo.DeclaringType}.");
+                                Logger.Error($"Unable to register {verb} from {toolInfo.FieldType} because it was already registered by {RegisteredCommands[verb].FieldInfo.DeclaringType}.");
                                 continue;
                             }
 
-                            RegisteredCommands.Add(verb, new Command(toolProp, method));
+                            RegisteredCommands.Add(verb, new Command(toolInfo, method));
                         }
                         catch (Exception ex) {
                             Logger.LogException(ex);
-                            Logger.Error($"Unable to register command: {verb} from {toolProp.PropertyType} with regex: {argsPattern}");
+                            Logger.Error($"Unable to register command: {verb} from {toolInfo.FieldType} with regex: {argsPattern}");
                         }
                     }
                 }
@@ -375,7 +451,7 @@ namespace UtilityBelt {
             var argMatch = command.ArgumentRegex.Match(args);
 
             if (argMatch.Success) {
-                var instance = command.PropInfo.GetValue(this, null);
+                var instance = command.FieldInfo.GetValue(this);
                 var del = (CommandHandlerDelegate)Delegate.CreateDelegate(typeof(CommandHandlerDelegate), instance, command.Method);
                 del?.Invoke(verb, argMatch);
             }
@@ -414,38 +490,27 @@ namespace UtilityBelt {
         /// Looks through all the loaded tools and initializes all defined expression methods
         /// </summary>
         private void InitExpressions() {
-            var toolProps = GetToolProps();
+            var toolInfos = GetToolInfos();
 
-            foreach (var toolProp in toolProps) {
-                foreach (var method in toolProp.PropertyType.GetMethods()) {
+            foreach (var toolInfo in toolInfos) {
+                foreach (var method in toolInfo.FieldType.GetMethods()) {
                     var expressionMethodAttrs = method.GetCustomAttributes(typeof(ExpressionMethodAttribute), true);
 
                     foreach (var attr in expressionMethodAttrs) {
                         var name = ((ExpressionMethodAttribute)attr).Name;
-                        var key = $"{name}";
-
-
-                        var expressionParameterAttrs = method.GetCustomAttributes(typeof(ExpressionParameterAttribute), true);
-                        var argCount = 0;
-                        foreach (var expressionParameterAttr in expressionParameterAttrs) {
-                            argCount++;
-                            //key += $":{((ExpressionParameterAttribute)expressionParameterAttr).Type.ToString().Split('.').Last().ToLower()}";
-                        }
-
-                        key += $":{argCount}";
 
                         try {
-                            if (RegisteredExpressions.ContainsKey(key)) {
-                                Logger.Error($"Unable to register expression {key} from {toolProp.PropertyType} because it was already registered by {RegisteredExpressions[name].PropInfo.DeclaringType}.");
+                            if (RegisteredExpressions.ContainsKey(name)) {
+                                Logger.Error($"Unable to register expression {name} from {toolInfo.FieldType} because it was already registered by {RegisteredExpressions[name].FieldInfo.DeclaringType}.");
                                 continue;
                             }
 
-                            RegisteredExpressions.Add(key, new ExpressionMethod(toolProp, method));
+                            RegisteredExpressions.Add(name, new ExpressionMethod(toolInfo, method));
                         }
                         catch (Exception ex) {
                             Logger.LogException(ex);
                             Logger.Error(ex.ToString());
-                            Logger.Error($"Unable to register expression: {key} from {toolProp.PropertyType}");
+                            Logger.Error($"Unable to register expression: {name} from {toolInfo.FieldType}");
                         }
                     }
                 }
@@ -453,6 +518,8 @@ namespace UtilityBelt {
         }
 
         private static List<string> expressionExceptions = new List<string>();
+
+
         /// <summary>
         /// Runs a registered expression method
         /// </summary>
@@ -460,7 +527,7 @@ namespace UtilityBelt {
         /// <param name="args">method arguments</param>
         /// <returns></returns>
         public object RunExpressionMethod(ExpressionMethod expressionMethod, object[] args) {
-            var instance = expressionMethod.PropInfo.GetValue(this, null);
+            var instance = expressionMethod.FieldInfo.GetValue(this);
             return expressionMethod.Method.Invoke(instance, args);
         }
         #endregion
@@ -470,12 +537,13 @@ namespace UtilityBelt {
         /// Looks through all the loaded tools and initializes all defined hotkeys
         /// </summary>
         private void InitHotkeys() {
-            var toolProps = GetToolProps();
+            var toolInfos = GetToolInfos();
 
             // toggle boolean settings
-            foreach (var toolProp in toolProps) {
-                foreach (var prop in toolProp.PropertyType.GetProperties()) {
-                    var hotkeyAttrs = prop.GetCustomAttributes(typeof(HotkeyAttribute), true);
+            foreach (var toolInfo in toolInfos) {
+                var tool = toolInfo.GetValue(this);
+                foreach (var field in toolInfo.FieldType.GetFields()) {
+                    var hotkeyAttrs = field.GetCustomAttributes(typeof(HotkeyAttribute), true);
 
                     foreach (var attr in hotkeyAttrs) {
                         var title = ((HotkeyAttribute)attr).Title;
@@ -483,8 +551,10 @@ namespace UtilityBelt {
                         try {
                             delHotkeyAction del = () => {
                                 try {
-                                    prop.SetValue(toolProp.GetValue(this, null), !(bool)prop.GetValue(toolProp.GetValue(this, null), null), null);
-                                    Logger.WriteToChat($"Toggle Hotkey Pressed: {toolProp.Name}.{prop.Name} = {prop.GetValue(toolProp.GetValue(this, null), null)}");
+                                    var setting = ((ISetting)field.GetValue(tool));
+                                    setting.SetValue(!(bool)setting.GetValue());
+                                    if (!Plugin.Debug)
+                                        Logger.WriteToChat($"Toggle Hotkey Pressed: {toolInfo.Name}.{field.Name} = {field.GetValue(tool)}");
                                 }
                                 catch (Exception ex) {
                                     Logger.LogException(ex);
@@ -509,8 +579,31 @@ namespace UtilityBelt {
         /// </summary>
         public void Shutdown() {
             try {
-                if (Core != null)
+                UBLoader.FilterCore.Settings.Changed -= FilterSettings_Changed;
+                if (Settings != null) {
+                    Settings.Changed -= Settings_Changed;
+                    if (Settings.NeedsSave)
+                        Settings.Save();
+                }
+                if (State != null) {
+                    State.Changed -= State_Changed;
+                    if (State.NeedsSave)
+                        State.Save();
+                }
+
+                if (ClientUISettings != null && ClientUISettings.NeedsSave)
+                    ClientUISettings.Save();
+                if (PlayerOptionsSettings != null && PlayerOptionsSettings.NeedsSave)
+                    PlayerOptionsSettings.Save();
+                if (AliasSettings != null && AliasSettings.NeedsSave)
+                    AliasSettings.Save();
+                if (GameEventsSettings != null && GameEventsSettings.NeedsSave)
+                    GameEventsSettings.Save();
+
+                if (Core != null) {
                     Core.CommandLineText -= Core_CommandLineText;
+                    Core.CharacterFilter.Login -= CharacterFilter_Login;
+                }
                 HotkeyWrapperManager.Shutdown();
                 foreach (var tool in LoadedTools) {
                     try {
@@ -519,12 +612,20 @@ namespace UtilityBelt {
                     catch (Exception ex) { Logger.LogException(ex); }
                 }
 
-                if (MainView != null)
-                    MainView.Dispose();
-                if (MapView != null)
-                    MapView.Dispose();
-                if (ItemGiverView != null)
-                    ItemGiverView.Dispose();
+                MainView?.Dispose();
+                DungeonMapView?.Dispose();
+                LandscapeMapView?.Dispose();
+                ItemGiverView?.Dispose();
+
+                Lib.ActionQueue.Dispose();
+                PerfMonitor?.Dispose();
+                UBLoader.Lib.File.FlushFiles();
+                Settings?.Dispose();
+                State?.Dispose();
+                ClientUISettings?.Dispose();
+                PlayerOptionsSettings?.Dispose();
+                AliasSettings?.Dispose();
+                GameEventsSettings?.Dispose();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

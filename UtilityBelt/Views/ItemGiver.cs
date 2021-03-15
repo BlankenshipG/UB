@@ -7,9 +7,11 @@ using System.Linq;
 using System.Text;
 using System.Timers;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using VirindiViewService.XMLParsers;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Views {
     public class ItemGiverView : BaseView {
@@ -45,19 +47,11 @@ namespace UtilityBelt.Views {
 
                 timer.Elapsed += (s, e) => {
                     timer.Stop();
-                    UB.InventoryManager.IGWindowX = view.Location.X;
-                    UB.InventoryManager.IGWindowY = view.Location.Y;
+                    UB.InventoryManager.IGWindowX.Value = view.Location.X;
+                    UB.InventoryManager.IGWindowY.Value = view.Location.Y;
                 };
 
                 view.Moved += (s, e) => {
-                    try {
-                        if (timer.Enabled) timer.Stop();
-                        timer.Start();
-                    }
-                    catch (Exception ex) { Logger.LogException(ex); }
-                };
-
-                view.Resize += (s, e) => {
                     try {
                         if (timer.Enabled) timer.Stop();
                         timer.Start();
@@ -89,13 +83,20 @@ namespace UtilityBelt.Views {
                 LP_LootProfile.Change += LP_LootProfile_Change;
 
                 view.ShowInBar = UB.InventoryManager.IGUIEnabled;
-                UB.InventoryManager.PropertyChanged += InventoryManager_PropertyChanged;
+                UB.InventoryManager.IGUIEnabled.Changed += InventoryManager_PropertyChanged;
                 UB.InventoryManager.Started += InventoryManager_Started;
                 UB.InventoryManager.Finished += InventoryManager_Finished;
 
                 ItemGiverTabs.OpenTabChange += ItemGiverTabs_OpenTabChange;
+
+                UB.InventoryManager.IGWindowX.Changed += IGWindow_Changed;
+                UB.InventoryManager.IGWindowY.Changed += IGWindow_Changed;
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void IGWindow_Changed(object sender, SettingChangedEventArgs e) {
+            view.Location = new Point(UB.InventoryManager.IGWindowX, UB.InventoryManager.IGWindowY);
         }
 
         private void LP_LootProfile_Change(object sender, EventArgs e) {
@@ -205,13 +206,14 @@ namespace UtilityBelt.Views {
             LP_StartGiveItems.Text = "Start";
         }
 
-        private void InventoryManager_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) {
-            if (e.PropertyName != "IGUIEnabled")
-                return;
+        private void InventoryManager_PropertyChanged(object sender, SettingChangedEventArgs e) {
             view.ShowInBar = UB.InventoryManager.IGUIEnabled;
         }
 
         ~ItemGiverView() {
+            UB.InventoryManager.IGWindowX.Changed -= IGWindow_Changed;
+            UB.InventoryManager.IGWindowY.Changed -= IGWindow_Changed;
+            UB.InventoryManager.IGUIEnabled.Changed -= InventoryManager_PropertyChanged;
             if (timer != null) timer.Dispose();
         }
     }

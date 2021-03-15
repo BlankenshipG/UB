@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,182 +7,285 @@ using uTank2;
 using static uTank2.PluginCore;
 using Decal.Adapter.Wrappers;
 using System.Runtime.InteropServices;
-using SharedMemory;
 using UtilityBelt.Lib;
 using System.Threading;
 using System.Diagnostics;
 using System.ComponentModel;
+using UBLoader.Lib.Settings;
+using UtilityBelt.Lib.Networking.Messages;
+using UBNetworking.Lib;
+using UBNetworking.Messages;
+using UtilityBelt.Lib.Networking;
 
 namespace UtilityBelt.Tools {
     [Name("VTankFellowHeals")]
-    [Summary("Automatically forwards vital information to VTank.")]
+    [Summary("Automatically forwards vital and spellcasting information to VTank.")]
     [FullDescription(@"
-If enabled, this will automatically share vital information for all clients on the same PC with VTank.
+If enabled, this will automatically share vital information for all clients on the same PC with VTank.  Spell casting information will also be shared. If you have two characters vulning, they should choose different targets and not overlap spells.
 
 This allows VTank to heal/restam/remana characters on your same pc, even when they do not share in ingame fellowship.
     ")]
     public class VTankFellowHeals : ToolBase {
-        private BufferReadWrite sharedBuffer;
-        DateTime lastThought = DateTime.UtcNow;
-        DateTime lastUpdate = DateTime.MinValue;
+        DateTime lastVitalUpdate = DateTime.MinValue;
+        private DateTime lastCastAttempt = DateTime.MinValue;
+        private DateTime lastCastSuccess = DateTime.MinValue;
+        private bool isRunning;
+        private bool needsVitalUpdate;
+        private DateTime lastVitalChange = DateTime.MinValue;
+        private TimeSpan vitalReportDelay = TimeSpan.FromMilliseconds(50);
+        private TimeSpan vitalReportInterval = TimeSpan.FromSeconds(2);
+        private DateTime lastTrackedItemUpdate = DateTime.MinValue;
+        private TimeSpan trackedItemUpdateInterval = TimeSpan.FromSeconds(5);
+        private DateTime lastPositionUpdate = DateTime.MinValue;
+        private TimeSpan positionUpdateInterval = TimeSpan.FromMilliseconds(300);
 
-        private const string BUFFER_NAME = "UtilityBeltyVTankFellowHealsBuffer";
-        private const int UPDATE_TIMEOUT = 6000; // ms
-        private const int UPDATE_INTERVAL = 500; // ms
-        private int BUFFER_SIZE = 1024 * 1024;
+        private bool isInPortalSpace = true;
+
+        public int LastAttemptedSpellId { get; private set; }
+        public int LastAttemptedTarget { get; private set; }
+        public int LastCastSpellId { get; private set; }
 
         public VTankFellowHeals(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            try {
-                sharedBuffer = new SharedMemory.BufferReadWrite(BUFFER_NAME, BUFFER_SIZE);
 
-                // write a blank record count if we are the first ones here
-                var d = 0;
-                sharedBuffer.Write<int>(ref d);
-            }
-            catch {
-                sharedBuffer = new SharedMemory.BufferReadWrite(BUFFER_NAME);
-            }
+        }
 
+        public override void Init() {
+            base.Init();
+
+            if (UB.VTank.VitalSharing)
+                TryEnable();
+
+            UB.VTank.VitalSharing.Changed += VitalSharing_Changed;
+        }
+
+        private void VitalSharing_Changed(object sender, SettingChangedEventArgs e) {
+            if (UB.VTank.VitalSharing)
+                TryEnable();
+            else
+                Stop();
+        }
+
+        private void TryEnable() {
+            if (isRunning)
+                return;
             UB.Core.CharacterFilter.ChangeVital += CharacterFilter_ChangeVital;
+            UB.Core.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
+            UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
             UB.Core.RenderFrame += Core_RenderFrame;
+            UB.Core.CharacterFilter.ChangePortalMode += CharacterFilter_ChangePortalMode;
+            UB.Networking.AddMessageHandler<PlayerUpdateMessage>(Handle_PlayerUpdateMessage);
+            UB.Networking.AddMessageHandler<CastAttemptMessage>(Handle_CastAttemptMessage);
+            UB.Networking.AddMessageHandler<CastSuccessMessage>(Handle_CastSuccessMessage);
+            UB.Networking.AddMessageHandler<LoginMessage>(Handle_LoginMessage);
+            UB.Networking.OnConnected += Networking_OnConnected;
+            UB.Networking.OnRemoteClientConnected += Networking_OnRemoteClientConnected;
+            isRunning = true;
+        }
+
+        private void CharacterFilter_ChangePortalMode(object sender, ChangePortalModeEventArgs e) {
+            isInPortalSpace = e.Type == PortalEventType.EnterPortal;
+        }
+
+        private void Networking_OnConnected(object sender, EventArgs e) {
+            needsVitalUpdate = true;
+        }
+
+        private void Networking_OnRemoteClientConnected(object sender, RemoteClientConnectionEventArgs e) {
+            needsVitalUpdate = true;
+        }
+
+        private void Handle_PlayerUpdateMessage(MessageHeader header, PlayerUpdateMessage message) {
+            UpdateVTankVitalInfo(message);
+        }
+
+        private void Handle_CastSuccessMessage(MessageHeader header, CastSuccessMessage message) {
+            if (header.SendingClientId == UB.Networking.ClientId)
+                return;
+            UBHelper.vTank.Instance?.LogSpellCast(message.Target, message.SpellId, message.Duration);
+        }
+
+        private void Handle_CastAttemptMessage(MessageHeader header, CastAttemptMessage message) {
+            if (header.SendingClientId == UB.Networking.ClientId)
+                return;
+            UBHelper.vTank.Instance?.LogCastAttempt(message.SpellId, message.Target, message.Skill);
+        }
+
+        private void Handle_LoginMessage(MessageHeader arg1, LoginMessage arg2) {
+            needsVitalUpdate = true;
+        }
+
+        private void Stop() {
+            if (!isRunning)
+                return;
+            UB.Core.CharacterFilter.ChangeVital -= CharacterFilter_ChangeVital;
+            UB.Core.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+            UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
+            UB.Core.RenderFrame -= Core_RenderFrame;
+            UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
+            UB.Networking.RemoveMessageHandler<PlayerUpdateMessage>(Handle_PlayerUpdateMessage);
+            UB.Networking.RemoveMessageHandler<CastAttemptMessage>(Handle_CastAttemptMessage);
+            UB.Networking.RemoveMessageHandler<CastSuccessMessage>(Handle_CastSuccessMessage);
+            UB.Networking.RemoveMessageHandler<LoginMessage>(Handle_LoginMessage);
+            UB.Networking.OnConnected -= Networking_OnConnected;
+            UB.Networking.OnRemoteClientConnected -= Networking_OnRemoteClientConnected;
+            isRunning = false;
+        }
+
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                if (!UB.Networking.Connected)
+                    return;
+
+                // todo: we need inventory tracking so we dont have to poll tracked items
+                if (DateTime.UtcNow - lastTrackedItemUpdate > trackedItemUpdateInterval) {
+                    UpdateMyTrackedItems();
+                    lastTrackedItemUpdate = DateTime.UtcNow;
+                }
+                if (DateTime.UtcNow - lastPositionUpdate > positionUpdateInterval) {
+                    UpdateMyPosition();
+                    lastPositionUpdate = DateTime.UtcNow;
+                }
+                if ((needsVitalUpdate && DateTime.UtcNow - lastVitalUpdate > TimeSpan.FromMilliseconds(100) && DateTime.UtcNow - lastVitalChange > vitalReportDelay) || DateTime.UtcNow - lastVitalUpdate > vitalReportInterval) {
+                    lastVitalUpdate = DateTime.UtcNow;
+                    UpdateMySharedVitals();
+                    needsVitalUpdate = false;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void CharacterFilter_ChangeVital(object sender, ChangeVitalEventArgs e) {
             try {
-                UpdateMySharedVitals();
+                needsVitalUpdate = true;
+                if (DateTime.UtcNow - lastVitalChange > vitalReportDelay)
+                    lastVitalChange = DateTime.UtcNow;
             }
             catch (Exception ex) { Logger.LogException(ex);  }
         }
 
-        public void UpdateMySharedVitals() {
-            if (UBHelper.vTank.Instance == null || !UB.VTank.VitalSharing) return;
-
-            UBPlayerUpdate playerUpdate = GetMyPlayerUpdate();
-
+        private void EchoFilter_ClientDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
             try {
-                int recordCount = 0;
-                var updates = new List<UBPlayerUpdate>();
-                var i = 0;
-                int offset = sizeof(int);
-
-                using (var mutex = new Mutex(false, "UtilityBelt.VTankFellowHeals.SharedMemory")) {
-                    try {
-                        if (!mutex.WaitOne(TimeSpan.FromMilliseconds(20), true)) {
-                            return;
-                        }
-                    }
-                    catch (AbandonedMutexException) {
+                // Magic_CastTargetedSpell
+                if (e.Message.Type == 0xF7B1 && e.Message.Value<int>("action") == 0x004A) {
+                    var target = e.Message.Value<int>("target");
+                    var spellId = e.Message.Value<int>("spell");
+                    if (LastAttemptedSpellId == spellId && LastAttemptedTarget == target && DateTime.UtcNow - lastCastAttempt < TimeSpan.FromMilliseconds(1200))
                         return;
-                    }
 
-                    try {
-                        sharedBuffer.Read<int>(out recordCount, 0);
-                        while (i < recordCount && offset <= sharedBuffer.BufferSize) {
-                            UBPlayerUpdate update = new UBPlayerUpdate();
-                            offset = update.Deserialize(sharedBuffer, offset);
-
-                            if (update.PlayerID != UB.Core.CharacterFilter.Id && DateTime.UtcNow - update.lastUpdate <= TimeSpan.FromMilliseconds(UPDATE_TIMEOUT)) {
-                                updates.Add(update);
-                                UpdateVTankVitalInfo(update);
-                            }
-                            else if (update.PlayerID != UB.Core.CharacterFilter.Id) {
-                                //Util.WriteToChat("Marking player as invalid: " + update.PlayerID.ToString() + " on server " + update.Server);
-                                UBHelper.vTank.Instance?.HelperPlayerSetInvalid(update.PlayerID);
-                            }
-
-                            i++;
-                        }
-                    }
-                    catch {
-                        try {
-                            sharedBuffer.Write<int>(ref recordCount, 0);
-                        }
-                        catch { }
+                    var skill = Spells.GetEffectiveSkillForSpell(spellId);
+                    var spell = Spells.GetSpell(spellId);
+                    // we currently only send debuffs, nothing else is used
+                    if (!spell.IsDebuff)
                         return;
-                    }
-
-                    var newRecordCount = updates.Count + 1;
-
-                    //Util.WriteToChat($"Wrote newRecordCount:{newRecordCount} w/ id:{playerUpdate.PlayerID} stam:{playerUpdate.curStam}/{playerUpdate.maxStam}");
-
-                    try {
-                        sharedBuffer.Write(ref newRecordCount, 0);
-                        offset = playerUpdate.Serialize(sharedBuffer, sizeof(int));
-                        for (var x = 0; x < updates.Count; x++) {
-                            offset = updates[x].Serialize(sharedBuffer, offset);
-                        }
-                    }
-                    catch {
-                        newRecordCount = 0;
-                        try {
-                            sharedBuffer.Write<int>(ref recordCount, 0);
-                        }
-                        catch { }
-                    }
-
-                    lastUpdate = DateTime.UtcNow;
+                    lastCastAttempt = DateTime.UtcNow;
+                    UB.Networking.SendObject(new CastAttemptMessage(spellId, target, skill));
+                    LastAttemptedSpellId = spellId;
+                    LastAttemptedTarget = target;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void UpdateVTankVitalInfo(UBPlayerUpdate update) {
+        private void Core_ChatBoxMessage(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
+            try {
+                if (LastAttemptedSpellId != 0 && e.Text.StartsWith("You cast ")) {
+                    if (LastCastSpellId == LastAttemptedSpellId && DateTime.UtcNow - lastCastSuccess < TimeSpan.FromMilliseconds(50))
+                        return;
+                    lastCastSuccess = DateTime.UtcNow;
+                    LastCastSpellId = LastAttemptedSpellId;
+                    var spell = Spells.GetSpell(LastAttemptedSpellId);
+                    // we currently only send debuffs, nothing else is used
+                    if (!spell.IsDebuff)
+                        return;
+                    var duration = Spells.GetSpellDuration(LastAttemptedSpellId) * 1000;
+                    UB.Networking.SendObject(new CastSuccessMessage(LastAttemptedSpellId, LastAttemptedTarget, duration));
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        public void UpdateMySharedVitals() {
+            if (UBHelper.vTank.Instance == null || !UB.VTank.VitalSharing)
+                return;
+            var update = GetMyPlayerUpdate();
+            UB.Networking.SendObject(update);
+        }
+
+        public void UpdateMyPosition() {
+            if (isInPortalSpace)
+                return;
+            var me = UtilityBeltPlugin.Instance.Core.CharacterFilter.Id;
+            var pos = PhysicsObject.GetPosition(me);
+            var lc = PhysicsObject.GetLandcell(me);
+            var update = new CharacterPositionMessage() {
+                Z = pos.Z,
+                EW = Geometry.LandblockToEW((uint)lc, pos.X),
+                NS = Geometry.LandblockToNS((uint)lc, pos.Y),
+                Heading = UtilityBeltPlugin.Instance.Core.Actions.Heading
+            };
+            UB.Networking.SendObject(update);
+        }
+
+        private void UpdateMyTrackedItems() {
+            var trackedItems = new Dictionary<string, TrackedItemStatus>();
+
+            foreach (var item in UB.NetworkUI.TrackedItems.Value) {
+                if (!trackedItems.ContainsKey(item.Name))
+                    trackedItems.Add(item.Name, new TrackedItemStatus() {
+                        Name = item.Name,
+                        Icon = item.Icon,
+                        Count = 0
+                    });
+            }
+
+            var inv = new List<int>();
+            UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.Everything, UBHelper.Weenie.INVENTORY_LOC.ALL_LOC);
+
+            foreach (var id in inv) {
+                var item = new UBHelper.Weenie(id);
+                var name = item.GetName(UBHelper.NameType.NAME_SINGULAR);
+                if (trackedItems.ContainsKey(name))
+                    trackedItems[name].Count += Math.Max(item.StackCount, 1);
+            }
+
+            UB.Networking.SendObject(new TrackedItemUpdateMessage() {
+                TrackedItems = trackedItems.Select(kv => kv.Value).ToList()
+            });
+        }
+
+        private void UpdateVTankVitalInfo(PlayerUpdateMessage update) {
             try {
                 if (UBHelper.vTank.Instance == null || update == null) return;
-                if (update.Server != UB.Core.CharacterFilter.Server) return;
-
-                //Util.WriteToChat($"Updating vital info for {update.PlayerID} stam:{update.curStam}/{update.maxStam}");
-
                 var helperUpdate = new sPlayerInfoUpdate() {
-                    PlayerID = update.PlayerID,
-                    HasHealthInfo = update.HasHealthInfo,
-                    HasManaInfo = update.HasManaInfo,
-                    HasStamInfo = update.HasStamInfo,
-                    curHealth = update.curHealth,
-                    curMana = update.curMana,
-                    curStam = update.curStam,
-                    maxHealth = update.maxHealth,
-                    maxMana = update.maxMana,
-                    maxStam = update.maxStam
+                    PlayerID = update.PlayerId,
+                    HasHealthInfo = true,
+                    HasManaInfo = true,
+                    HasStamInfo = true,
+                    curHealth = update.CurHealth,
+                    curMana = update.CurMana,
+                    curStam = update.CurStam,
+                    maxHealth = update.MaxHealth,
+                    maxMana = update.MaxMana,
+                    maxStam = update.MaxStam
                 };
-
-                if (helperUpdate != null) {
+                try {
                     UBHelper.vTank.Instance.HelperPlayerUpdate(helperUpdate);
                 }
+                catch { }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        public void Core_RenderFrame(object sender, EventArgs e) {
-            try {
-                if (DateTime.UtcNow - lastUpdate > TimeSpan.FromMilliseconds(UPDATE_INTERVAL)) {
-                    if (UBHelper.vTank.Instance == null || !UB.VTank.VitalSharing) return;
+        private PlayerUpdateMessage GetMyPlayerUpdate() {
+            return new PlayerUpdateMessage {
+                PlayerId = UB.Core.CharacterFilter.Id,
+                CurHealth = UB.Core.Actions.Vital[VitalType.CurrentHealth],
+                CurStam = UB.Core.Actions.Vital[VitalType.CurrentStamina],
+                CurMana = UB.Core.Actions.Vital[VitalType.CurrentMana],
 
-                    UpdateMySharedVitals();
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private UBPlayerUpdate GetMyPlayerUpdate() {
-            return new UBPlayerUpdate {
-                PlayerID = UB.Core.CharacterFilter.Id,
-
-                HasHealthInfo = true,
-                HasManaInfo = true,
-                HasStamInfo = true,
-
-                curHealth = UB.Core.CharacterFilter.Vitals[CharFilterVitalType.Health].Current,
-                curMana = UB.Core.CharacterFilter.Vitals[CharFilterVitalType.Mana].Current,
-                curStam = UB.Core.CharacterFilter.Vitals[CharFilterVitalType.Stamina].Current,
-
-                maxHealth = UB.Core.CharacterFilter.EffectiveVital[CharFilterVitalType.Health],
-                maxMana = UB.Core.CharacterFilter.EffectiveVital[CharFilterVitalType.Mana],
-                maxStam = UB.Core.CharacterFilter.EffectiveVital[CharFilterVitalType.Stamina],
-
-                lastUpdate = DateTime.UtcNow,
-
-                Server = UB.Core.CharacterFilter.Server
+                MaxHealth = UB.Core.Actions.Vital[VitalType.MaximumHealth],
+                MaxStam = UB.Core.Actions.Vital[VitalType.MaximumStamina],
+                MaxMana = UB.Core.Actions.Vital[VitalType.MaximumMana],
             };
         }
 
@@ -189,10 +293,8 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
-                    UB.Core.CharacterFilter.ChangeVital -= CharacterFilter_ChangeVital;
-                    UB.Core.RenderFrame -= Core_RenderFrame;
-
-                    sharedBuffer.Dispose();
+                    UB.VTank.VitalSharing.Changed -= VitalSharing_Changed;
+                    Stop();
 
                     base.Dispose(disposing);
                 }

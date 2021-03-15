@@ -3,105 +3,49 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.ComponentModel;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings.Chat {
-    public class AttackOnYouOption : SectionBase {
+    public class AttackOnYouOption : ISetting {
 
-        private bool othersCast;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool OthersCast {
-            get { return othersCast; }
-            set {
-                if (othersCast == value) return;
-                othersCast = value;
-                OnPropertyChanged("OthersCast");
-            }
-        }
+        [Summary("A spell has been cast on you")]
+        public readonly Setting<bool> OthersCast = new Setting<bool>();
 
-        private bool damageSpellOnYou;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool DamageSpellOnYou {
-            get { return damageSpellOnYou; }
-            set {
-                if (damageSpellOnYou == value) return;
-                damageSpellOnYou = value;
-                OnPropertyChanged("DamageSpellOnYou");
-            }
-        }
+        [Summary("Sepll damage has been taken")]
+        public readonly Setting<bool> DamageSpellOnYou = new Setting<bool>();
 
-        private bool damageMeleeOnYou;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool DamageMeleeOnYou {
-            get { return damageMeleeOnYou; }
-            set {
-                if (damageMeleeOnYou == value) return;
-                damageMeleeOnYou = value;
-                OnPropertyChanged("DamageMeleeOnYou");
-            }
-        }
-        private bool youEvaded;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool YouEvaded {
-            get { return youEvaded; }
-            set {
-                if (youEvaded == value) return;
-                youEvaded = value;
-                OnPropertyChanged("YouEvaded");
-            }
-        }
+        [Summary("Melee/missile damage has been taken")]
+        public readonly Setting<bool> DamageMeleeOnYou = new Setting<bool>();
 
-        private bool youResistSpell;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool YouResistSpell {
-            get { return youResistSpell; }
-            set {
-                if (youResistSpell == value) return;
-                youResistSpell = value;
-                OnPropertyChanged("YouResistSpell");
-            }
-        }
+        [Summary("You evaded an attack")]
+        public readonly Setting<bool> YouEvaded = new Setting<bool>();
 
-        private bool failsToAffectYou;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool FailsToAffectYou {
-            get { return failsToAffectYou; }
-            set {
-                if (failsToAffectYou == value) return;
-                failsToAffectYou = value;
-                OnPropertyChanged("FailsToAffectYou");
-            }
-        }
+        [Summary("You resisted a spell")]
+        public readonly Setting<bool> YouResistSpell = new Setting<bool>();
 
+        [Summary("Fails to affect you messages")]
+        public readonly Setting<bool> FailsToAffectYou = new Setting<bool>();
 
-        private bool debuffOnYou;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool DebuffOnYou {
-            get { return debuffOnYou; }
-            set {
-                if (debuffOnYou == value) return;
-                debuffOnYou = value;
-                OnPropertyChanged("DebuffOnYou");
-            }
-        }
+        [Summary("Periodic damage on you")]
+        public readonly Setting<bool> PeriodicDamage = new Setting<bool>();
 
-        public AttackOnYouOption(SectionBase parent, bool show) : base(parent) {
-            DamageSpellOnYou = show;
-            DamageMeleeOnYou = show;
-            YouEvaded = show;
-            YouResistSpell = show;
-            FailsToAffectYou = show;
-            DebuffOnYou = show;
+        [Summary("Debuff spell has been cast on you")]
+        public readonly Setting<bool> DebuffOnYou = new Setting<bool>();
+
+        public AttackOnYouOption(bool othersCast, bool damageSpellOnYou, bool damageMeleeOnYou, bool youEvaded, bool youResistSpell,
+            bool failsToAffectYou, bool periodicDamage, bool debuffOnYou) {
+            OthersCast.Value = othersCast;
+            DamageSpellOnYou.Value = damageSpellOnYou;
+            DamageMeleeOnYou.Value = damageMeleeOnYou;
+            YouEvaded.Value = youEvaded;
+            YouResistSpell.Value = youResistSpell;
+            FailsToAffectYou.Value = failsToAffectYou;
+            PeriodicDamage.Value = periodicDamage;
+            DebuffOnYou.Value = debuffOnYou;
         }
 
         new public string ToString() {
-            return $"OthersCast:{OthersCast}, DamageSpellOnYou:{DamageSpellOnYou}, DamageMeleeOnYou:{DamageMeleeOnYou}, YouEvaded:{YouEvaded}, YouResistSpell:{YouResistSpell},FailsToAffectYou:{FailsToAffectYou},DebuffOnYou:{DebuffOnYou}";
+            return $"OthersCast:{OthersCast}, DamageSpellOnYou:{DamageSpellOnYou}, DamageMeleeOnYou:{DamageMeleeOnYou}, YouEvaded:{YouEvaded}, YouResistSpell:{YouResistSpell},FailsToAffectYou:{FailsToAffectYou},DebuffOnYou:{DebuffOnYou},PeriodicDamage:{PeriodicDamage}";
             //return $"Enabled:{HealKit}";
         }
 

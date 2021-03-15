@@ -28,7 +28,7 @@ namespace UtilityBelt.Lib.Chat {
         DamageSpellOnYou,
         YouCastDamageSpell,
         OtherCastsDamageSpell,
-        Death,
+        DeathMessages,
         DebuffOnTarget,
         DebuffOnYou,
         DirtyFighting,
@@ -42,6 +42,7 @@ namespace UtilityBelt.Lib.Chat {
         MissileAttackMissed,
         OthersCast,
         PeriodicHealing,
+        PeriodicDamage,
         Philtre,
         RegenSpell,
         Salvage,
@@ -54,6 +55,8 @@ namespace UtilityBelt.Lib.Chat {
         YouResistSpell,
         YourSpellResisted,
         Debuff,
+        NpcTells,
+        VendorTells,
         Unknown
     }
 }

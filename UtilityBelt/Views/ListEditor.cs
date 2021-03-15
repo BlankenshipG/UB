@@ -9,10 +9,11 @@ using System.Text;
 using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Views {
 
-    public class ListEditor : IDisposable {
+    public class ListEditor<T> : IDisposable {
         public VirindiViewService.ViewProperties properties;
         public VirindiViewService.ControlGroup controls;
         public VirindiViewService.HudView view;
@@ -23,22 +24,22 @@ namespace UtilityBelt.Views {
         private HudButton Cancel;
         private HudButton AddOrUpdate;
         private MainView mainView;
-        private OptionResult prop;
         private int selectedIndex = -1;
         private SettingsForm form;
-        private string Setting;
+        private ISetting Setting;
+        private ObservableCollection<T> Collection;
 
-        public ListEditor(MainView mainView, string setting) {
+        public ListEditor(MainView mainView, ISetting setting) {
             this.mainView = mainView;
-            this.prop = UtilityBeltPlugin.Instance.Settings.GetOptionProperty(setting);
             Setting = setting;
+            Collection = setting.GetValue() as ObservableCollection<T>;
 
             VirindiViewService.XMLParsers.Decal3XMLParser parser = new VirindiViewService.XMLParsers.Decal3XMLParser();
             parser.ParseFromResource("UtilityBelt.Views.ListEditor.xml", out properties, out controls);
 
             view = new VirindiViewService.HudView(properties, controls);
 
-            view.Title = $"Editing {setting}";
+            view.Title = $"Editing {Setting.Name}";
 
             int x = (mainView.view.Location.X + (mainView.view.Width / 2)) - (view.Width / 2);
             int y = (mainView.view.Location.Y + (mainView.view.Height / 2)) - (view.Height / 2);
@@ -59,7 +60,13 @@ namespace UtilityBelt.Views {
             AddOrUpdate.Hit += AddOrUpdate_Hit;
             ChildList.Click += ChildList_Click;
 
+            view.VisibleChanged += View_VisibleChanged;
+
             Redraw();
+        }
+
+        private void View_VisibleChanged(object sender, EventArgs e) {
+            Dispose();
         }
 
         private void ChildList_Click(object sender, int row, int col) {
@@ -79,9 +86,7 @@ namespace UtilityBelt.Views {
                         break;
 
                     case 1: // delete
-                        var bindingFlags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.InvokeMethod;
-                        var value = prop.Property.GetValue(prop.Parent, null);
-                        value.GetType().InvokeMember("RemoveAt", bindingFlags, null, value, new object[] { row });
+                        Collection.RemoveAt(row);
                         ResetForm();
                         break;
                 }
@@ -91,16 +96,12 @@ namespace UtilityBelt.Views {
 
         private void AddOrUpdate_Hit(object sender, EventArgs e) {
             try {
-                var bindingFlags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.InvokeMethod;
-                var value = prop.Property.GetValue(prop.Parent, null);
-
                 if (selectedIndex != -1) {
-                    value.GetType().InvokeMember("RemoveAt", bindingFlags, null, value, new object[] { selectedIndex });
-                    value.GetType().InvokeMember("Insert", bindingFlags, null, value, new object[] { selectedIndex, form.Value });
+                    Collection.RemoveAt(selectedIndex);
+                    Collection.Insert(selectedIndex, (T)form.Value);
                 }
                 else {
-                    value.GetType().InvokeMember("Add", bindingFlags, null, value, new object[] { form.Value });
-                    ChildList.ScrollPosition = ChildList.MaxScroll;
+                    Collection.Add((T)form.Value);
                 }
 
                 ResetForm();
@@ -132,12 +133,12 @@ namespace UtilityBelt.Views {
                 form = null;
             }
 
-            foreach (object child in (IEnumerable)prop.Property.GetValue(prop.Parent, null)) {
+            foreach (var child in Collection) {
                 var row = ChildList.AddRow();
 
                 if (selectedIndex == i) {
                     ((HudStaticText)row[0]).TextColor = Color.Red;
-                    form = new SettingsForm(Setting, SettingsFormLayout, prop.Object.GetType().GetGenericArguments().Single());
+                    form = new SettingsForm(Setting, SettingsFormLayout, typeof(T), Collection[selectedIndex]);
                 }
 
                 ((HudStaticText)row[0]).Text = child.ToString();
@@ -150,7 +151,13 @@ namespace UtilityBelt.Views {
             ChildList.ScrollPosition = scrollPosition;
 
             if (form == null) {
-                form = new SettingsForm(Setting, SettingsFormLayout, prop.Object.GetType().GetGenericArguments().Single());
+                if (typeof(T).GetConstructor(new Type[0]) != null) {
+                    object newInstance = Activator.CreateInstance(typeof(T));
+                    form = new SettingsForm(Setting, SettingsFormLayout, typeof(T), newInstance);
+                }
+                else {
+                    form = new SettingsForm(Setting, SettingsFormLayout, typeof(T), "");
+                }
             }
         }
 
@@ -162,6 +169,8 @@ namespace UtilityBelt.Views {
         protected virtual void Dispose(bool disposing) {
             if (!disposed) {
                 if (disposing) {
+                    view.VisibleChanged -= View_VisibleChanged;
+
                     if (view != null) view.Dispose();
                     if (Cancel != null) Cancel.Hit -= Cancel_Hit;
                     if (AddOrUpdate != null) AddOrUpdate.Hit += AddOrUpdate_Hit;

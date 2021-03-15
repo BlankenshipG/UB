@@ -12,6 +12,7 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Chat;
 using uTank2;
 using Decal.Adapter.Wrappers;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("Looter")]
@@ -34,25 +35,13 @@ namespace UtilityBelt.Tools {
 
 
         [Summary("EnableChests")]
-        [DefaultValue(false)]
-        public bool EnableChests {
-            get { return (bool)GetSetting("EnableChests"); }
-            set { UpdateSetting("EnableChests", value); }
-        }
+        public Setting<bool> EnableChests = new Setting<bool>(false);
 
         [Summary("EnableCorpses")]
-        [DefaultValue(false)]
-        public bool EnableCorpses {
-            get { return (bool)GetSetting("EnableCorpses"); }
-            set { UpdateSetting("EnableCorpses", value); }
-        }
+        public Setting<bool> EnableCorpses = new Setting<bool>(false);
 
         [Summary("EnableMyCorpse")]
-        [DefaultValue(false)]
-        public bool EnableMyCorpse {
-            get { return (bool)GetSetting("EnableMyCorpse"); }
-            set { UpdateSetting("EnableMyCorpse", value); }
-        }
+        public Setting<bool> EnableMyCorpse = new Setting<bool>(false);
 
         public Looter(UtilityBeltPlugin ub, string name) : base(ub, name) {
             UB.Core.RenderFrame += Core_RenderFrame;

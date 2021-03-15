@@ -1,8 +1,10 @@
 ﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -10,7 +12,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI;
+using UtilityBelt;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
+using UBLoader.Lib.Settings;
 
 namespace UBDocsGen {
     #region UB Attribute data
@@ -45,16 +50,19 @@ namespace UBDocsGen {
         public string Name { get; }
         public Type Type { get; }
         public string Description { get; }
+        public object DefaultValue { get; }
+
         public string FriendlyType {
             get {
-                return Type.ToString().ToLower().Split('.').Last().Split('+').Last().Replace("double", "number");
+                return UtilityBelt.Lib.Expressions.ExpressionVisitor.GetFriendlyType(Type);
             }
         }
 
-        public ExpressionParameterInfo(string name, Type type, string description) {
+        public ExpressionParameterInfo(string name, Type type, string description, object defaultValue) {
             Name = name;
             Type = type;
             Description = description;
+            DefaultValue = defaultValue;
         }
     }
 
@@ -63,7 +71,7 @@ namespace UBDocsGen {
         public string Description { get; }
         public string FriendlyType {
             get {
-                return Type.ToString().ToLower().Split('.').Last().Split('+').Last().Replace("double", "number");
+                return UtilityBelt.Lib.Expressions.ExpressionVisitor.GetFriendlyType(Type);
             }
         }
 
@@ -113,18 +121,18 @@ namespace UBDocsGen {
         static Dictionary<string, ToolInfo> AvailableTools = new Dictionary<string, ToolInfo>();
         static string RepoURL = "https://gitlab.com/utilitybelt/utilitybelt.gitlab.io";
 
+        public static string AssemblyPath { get; private set; }
+        public static string ProjectRoot { get; private set; }
+        public static UtilityBeltPlugin UB { get; private set; }
+        public static UBLoader.FilterCore Loader { get; private set; }
+        public static List<SettingInfo> GlobalSettingInfos { get; private set; }
+
         static void Main(string[] args) {
             try {
-                var UB = new UtilityBelt.UtilityBeltPlugin();
-                InitToolInfo(UB);
-
-                // TODO: fix these paths to be absolute
-                GenerateToolSummaries("./Site/layouts/partials/tool-summaries.html");
-                GenerateReleases("./Site/content/releases/", "./Site/layouts/partials/");
-                GenerateToolPages("./Site/content/docs/tools/");
-                GenerateSettingsPage("./Site/content/docs/plugin-settings.md");
-                GenerateCommandLinePage("./Site/content/docs/command-line.md");
-                GenerateExpressionsPage("./Site/content/docs/expressions.md");
+                AssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                ProjectRoot = Path.GetFullPath(Path.Combine(AssemblyPath, Path.Combine("..", "..")));
+                Console.WriteLine($"Project Root: {ProjectRoot}");
+                Init();
             }
             catch (Exception ex) {
                 LogException(ex);
@@ -132,31 +140,86 @@ namespace UBDocsGen {
             }
         }
 
+        private static void Init() {
+            Loader = new UBLoader.FilterCore();
+            UBLoader.FilterCore.Settings = new Settings(Loader, "");
+            UB = new UtilityBeltPlugin();
+            UB.Settings = new Settings(UB, "");
+            UB.LoadTools();
+
+            InitToolInfo(UB);
+            GlobalSettingInfos = GetSettings(Loader, "Global");
+
+            GenerateToolSummaries(Path.Combine(ProjectRoot, "Site/layouts/partials/tool-summaries.html"));
+            GenerateReleases(Path.Combine(ProjectRoot, "Site/content/releases/"), Path.Combine(ProjectRoot, "Site/layouts/partials/"));
+            GenerateToolPages(Path.Combine(ProjectRoot, "Site/content/docs/tools/"));
+            GenerateSettingsPage(Path.Combine(ProjectRoot, "Site/content/docs/plugin-settings.md"));
+            GenerateCommandLinePage(Path.Combine(ProjectRoot, "Site/content/docs/command-line.md"));
+            GenerateExpressionsPage(Path.Combine(ProjectRoot, "Site/content/docs/expressions.md"));
+
+            MakeFooter();
+        }
+
+        private static void MakeFooter() {
+            var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(AssemblyPath, "UtilityBelt.dll")).ProductVersion;
+            //0.1.7.bin-cleanup.3bcea54 (2020-11-25 00:13:21)
+            var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)\.(?<branch>[^\.]+)\.(?<commit>\S+) (?<releaseDate>.*)");
+            var matches = versionRe.Match(productVersion);
+
+            StringWriter stringWriter = new StringWriter();
+            using (HtmlTextWriter writer = new HtmlTextWriter(stringWriter)) {
+                writer.Write(matches.Groups["version"].Value);
+
+                writer.Write(".");
+
+                writer.AddAttribute(HtmlTextWriterAttribute.Href, $"{RepoURL}/-/tree/{matches.Groups["branch"].Value}");
+                writer.RenderBeginTag(HtmlTextWriterTag.A); // Begin a
+                writer.Write(matches.Groups["branch"].Value);
+                writer.RenderEndTag(); // End a
+
+                writer.Write(".");
+
+                writer.AddAttribute(HtmlTextWriterAttribute.Href, $"{RepoURL}/-/commit/{matches.Groups["commit"].Value}");
+                writer.RenderBeginTag(HtmlTextWriterTag.A); // Begin a
+                writer.Write(matches.Groups["commit"].Value);
+                writer.RenderEndTag(); // End a
+
+                writer.Write($" {matches.Groups["releaseDate"].Value}");
+            }
+
+            File.WriteAllText(Path.Combine(ProjectRoot, "Site/layouts/partials/footer_custom.html"), stringWriter.ToString());
+        }
+
         private static void InitToolInfo(UtilityBelt.UtilityBeltPlugin UB) {
-            var toolProps = UB.GetToolProps();
+            var toolProps = UB.GetToolInfos();
 
             foreach (var toolProp in toolProps) {
-                var nameAttrs = toolProp.PropertyType.GetCustomAttributes(typeof(NameAttribute), true);
+                var nameAttrs = toolProp.FieldType.GetCustomAttributes(typeof(NameAttribute), true);
 
                 if (nameAttrs.Length == 1) {
-                    var name = ((NameAttribute)nameAttrs[0]).Name;
-                    var summary = GetSummary(toolProp);
-                    var description = GetFullDescription(toolProp);
-                    var commands = GetCommands(toolProp);
-                    var settings = GetSettings(toolProp);
-                    var expressions = GetExpressions(toolProp);
+                    try {
+                        var name = ((NameAttribute)nameAttrs[0]).Name;
+                        var summary = GetSummary(toolProp);
+                        var description = GetFullDescription(toolProp);
+                        var commands = GetCommands(toolProp);
+                        var settings = GetSettings(toolProp.GetValue(UB), toolProp.Name);
+                        var expressions = GetExpressions(toolProp);
 
-                    var info = new ToolInfo(name, summary, description, commands, settings, expressions);
+                        var info = new ToolInfo(name, summary, description, commands, settings, expressions);
 
-                    AvailableTools.Add(name, info);
+                        AvailableTools.Add(name, info);
+                    }
+                    catch (Exception ex) {
+                        LogException(ex);
+                    }
                 }
             }
         }
 
         #region Attribute getters
-        private static string GetSummary(PropertyInfo prop) {
+        private static string GetSummary(FieldInfo prop) {
             var summary = "";
-            var attrs = prop.PropertyType.GetCustomAttributes(typeof(SummaryAttribute), true);
+            var attrs = prop.FieldType.GetCustomAttributes(typeof(SummaryAttribute), true);
 
             if (attrs.Length == 1) {
                 summary = ((SummaryAttribute)attrs[0]).Summary;
@@ -216,15 +279,16 @@ namespace UBDocsGen {
                 var name = ((ExpressionParameterAttribute)attr).Name;
                 var type = ((ExpressionParameterAttribute)attr).Type;
                 var description = ((ExpressionParameterAttribute)attr).Description;
-                parameters.Add(new ExpressionParameterInfo(name, type, description));
+                var defaultValue = ((ExpressionParameterAttribute)attr).DefaultValue;
+                parameters.Add(new ExpressionParameterInfo(name, type, description, defaultValue));
             }
 
             return parameters;
         }
 
-        private static string GetFullDescription(PropertyInfo toolProp) {
+        private static string GetFullDescription(FieldInfo toolProp) {
             var description = "";
-            var attrs = toolProp.PropertyType.GetCustomAttributes(typeof(FullDescriptionAttribute), true);
+            var attrs = toolProp.FieldType.GetCustomAttributes(typeof(FullDescriptionAttribute), true);
 
             if (attrs.Length == 1) {
                 description = ((FullDescriptionAttribute)attrs[0]).Description;
@@ -235,10 +299,10 @@ namespace UBDocsGen {
         #endregion
 
         #region Tool Reflectors
-        private static List<CommandInfo> GetCommands(PropertyInfo toolProp) {
+        private static List<CommandInfo> GetCommands(FieldInfo toolProp) {
             var commandInfos = new List<CommandInfo>();
 
-            foreach (var method in toolProp.PropertyType.GetMethods()) {
+            foreach (var method in toolProp.FieldType.GetMethods()) {
                 var commandPatternAttrs = method.GetCustomAttributes(typeof(CommandPatternAttribute), true);
 
                 foreach (var attr in commandPatternAttrs) {
@@ -257,33 +321,46 @@ namespace UBDocsGen {
             return commandInfos;
         }
 
-        private static List<SettingInfo> GetSettings(PropertyInfo toolProp) {
+        private static List<SettingInfo> GetSettings(object parent, string history="") {
             var settings = new List<SettingInfo>();
-
-            foreach (var prop in toolProp.PropertyType.GetProperties()) {
-                var defaultValueAttrs = prop.GetCustomAttributes(typeof(DefaultValueAttribute), true);
-
-                if (defaultValueAttrs.Length == 1) {
-                    var defaultValue = ((DefaultValueAttribute)defaultValueAttrs[0]).Value;
-                    var summaryAttrs = prop.GetCustomAttributes(typeof(SummaryAttribute), true);
-                    var summary = "";
-                    if (summaryAttrs.Length == 1 && defaultValue != null) {
-                        summary = ((SummaryAttribute)summaryAttrs[0]).Summary;
-
-                        var settingInfo = new SettingInfo($"{toolProp.Name}.{prop.Name}", defaultValue, summary);
-
-                        settings.Add(settingInfo);
-                    }
-                }
+            var children = parent.GetType().GetFields(Settings.BindingFlags)
+                .Where(f => typeof(ISetting).IsAssignableFrom(f.FieldType));
+            foreach (var field in children) {
+                var settingInfo = RegisterSetting(field, parent, history);
+                if (settingInfo != null)
+                    settings.Add(settingInfo);
             }
-
             return settings;
         }
 
-        private static List<ExpressionInfo> GetExpressions(PropertyInfo toolProp) {
+        private static SettingInfo RegisterSetting(FieldInfo settingField, object parent, string history="") {
+            var summaryAttrs = settingField.GetCustomAttributes(typeof(SummaryAttribute), true);
+            var summary = "";
+            var setting = ((ISetting)settingField.GetValue(parent));
+            var defaultValue = setting.GetDefaultValue();
+            var name = string.IsNullOrEmpty(history) ? settingField.Name : $"{history}.{settingField.Name}";
+
+            // these default paths get set to the environment variable on the build machine... so we need to override
+            if (name == "Global.PluginStorageDirectory") {
+                defaultValue = @"`[Environment.SpecialFolder.Personal]`\Decal Plugins\UtilityBelt";
+            }
+            else if (name == "Global.DatabaseFile") {
+                defaultValue = @"`[Environment.SpecialFolder.Personal]`\Decal Plugins\UtilityBelt\utilitybelt.db";
+            }
+
+            if (summaryAttrs.Length == 1 && defaultValue != null && !typeof(ISetting).IsAssignableFrom(defaultValue.GetType())) {
+                summary = ((SummaryAttribute)summaryAttrs[0]).Summary;
+
+                var settingInfo = new SettingInfo(name, defaultValue, summary);
+                return settingInfo;
+            }
+            return null;
+        }
+
+        private static List<ExpressionInfo> GetExpressions(FieldInfo toolProp) {
             var expresionInfos = new List<ExpressionInfo>();
 
-            foreach (var method in toolProp.PropertyType.GetMethods()) {
+            foreach (var method in toolProp.FieldType.GetMethods()) {
                 var expressionMethodAttrs = method.GetCustomAttributes(typeof(ExpressionMethodAttribute), true);
 
                 foreach (var attr in expressionMethodAttrs) {
@@ -336,8 +413,9 @@ namespace UBDocsGen {
         }
 
         private static Regex changelogTitleRe = new Regex(@"^## (?<version>\d+\.\d+\.\d+) ?\(?(?<releaseDate>[^)]+)\)? ?(?<downloadMarkdown>\[(?<downloadText>[^]]+)\])?(\((?<downloadLink>[^\)]+)\))?");
+
         private static void GenerateReleases(string releasePagesPath, string partialsPath) {
-            var changelog = File.ReadAllLines("./Changelog.md");
+            var changelog = File.ReadAllLines(Path.Combine(ProjectRoot, "./Changelog.md"));
 
             var stringWriter = new StringWriter();
             var title = "";
@@ -379,12 +457,13 @@ namespace UBDocsGen {
 
                     if (releaseDate == "TBD") {
                         // we want this to throw an exception if it fails, so the build will fail
-                        using (StreamReader file = File.OpenText(@"./bin/installer.json"))
+                        //*
+                        using (StreamReader file = File.OpenText(Path.Combine(ProjectRoot, @"bin/installer.json")))
                         using (JsonTextReader reader = new JsonTextReader(file)) {
                             JObject o2 = (JObject)JToken.ReadFrom(reader);
                             installerPath = RepoURL + o2["url"];
                         }
-
+                        //*/
                         releaseDate = DateTime.Now.ToString("yyyy-MM-dd");
                     }
                     else {
@@ -434,6 +513,10 @@ All settings take immediate effect on the plugin, and will save to your [charact
 
             WriteCommand(stringWriter, AvailableTools["Plugin"].Commands.Find(t => t.Verb == "opt"));
 
+            foreach (var setting in GlobalSettingInfos) {
+                WriteSetting(stringWriter, setting);
+            }
+
             foreach (var tool in AvailableTools) {
                 foreach (var setting in tool.Value.Settings) {
                     WriteSetting(stringWriter, setting);
@@ -462,7 +545,7 @@ All settings take immediate effect on the plugin, and will save to your [charact
 
             WritePageHeader(stringWriter, "Expressions", "", "");
 
-            stringWriter.WriteLine(File.ReadAllText(@"./Site/content/docs/_expressions_summary.md"));
+            stringWriter.WriteLine(File.ReadAllText(Path.Combine(ProjectRoot, @"Site/content/docs/_expressions_summary.md")));
 
             foreach (var tool in AvailableTools) {
                 foreach (var method in tool.Value.ExpressionMethods) {
@@ -477,11 +560,20 @@ All settings take immediate effect on the plugin, and will save to your [charact
         #region Template Writers
         private static void WriteSetting(StringWriter stringWriter, SettingInfo setting) {
             var type = setting.DefaultValue.GetType().ToString().Replace("System.", "");
+            var defaultValue = setting.DefaultValue.ToString();
+
+            if (typeof(IList).IsAssignableFrom(setting.DefaultValue.GetType())) {
+                type = "List";
+                defaultValue = ((IList)setting.DefaultValue).Count == 0 ? "Empty List" : "";
+                foreach (var item in ((IList)setting.DefaultValue)) {
+                    defaultValue += $"{item}, ";
+                }
+            }
 
             stringWriter.WriteLine($"#### {setting.Name}");
             stringWriter.WriteLine("> " + setting.Summary + "<br />");
             stringWriter.WriteLine("> **Type:** <span style=\"color:black\">" + type + "</span><br />");
-            stringWriter.WriteLine("> **Default Value:** <span style=\"color:black\">" + setting.DefaultValue.ToString() + "</span>");
+            stringWriter.WriteLine("> **Default Value:** <span style=\"color:black\">" + defaultValue + "</span>");
 
             stringWriter.WriteLine("");
         }
@@ -497,8 +589,9 @@ All settings take immediate effect on the plugin, and will save to your [charact
                 stringWriter.WriteLine("> ");
 
                 foreach (var example in command.Examples) {
-                    stringWriter.WriteLine($"> * ```{example.Key}``` - {example.Value}");
+                    stringWriter.WriteLine($">* &nbsp;```{example.Key}``` - {example.Value}");
                 }
+                stringWriter.WriteLine("> ");
             }
 
             stringWriter.WriteLine("");
@@ -507,7 +600,7 @@ All settings take immediate effect on the plugin, and will save to your [charact
         private static void WriteExpressionMethod(StringWriter stringWriter, ExpressionInfo method) {
             var parameters = new List<string>();
             foreach (var p in method.Parameters) {
-                parameters.Add($"<span style=\"color:#27436F\">{p.FriendlyType} {p.Name}</span>");
+                parameters.Add($"<span style=\"color:#27436F\">{p.FriendlyType} {p.Name}{(p.DefaultValue != null ? $"={p.DefaultValue}" : "")}</span>");
             }
 
             stringWriter.WriteLine($"#### {HttpUtility.HtmlEncode(method.MethodName)}[{string.Join(", ", parameters.ToArray())}]");
@@ -521,7 +614,7 @@ All settings take immediate effect on the plugin, and will save to your [charact
 
                 var i = 0;
                 foreach (var p in method.Parameters) {
-                    stringWriter.WriteLine($"> * Param #{i++}: {p.Name} ({p.FriendlyType}) - {p.Description}");
+                    stringWriter.WriteLine($"> * Param #{i++}: {p.Name} ({p.FriendlyType}) {(p.DefaultValue != null ? $"(Default: {p.DefaultValue})" : "")} - {p.Description}");
                 }
             }
 
@@ -535,7 +628,7 @@ All settings take immediate effect on the plugin, and will save to your [charact
                 stringWriter.WriteLine("> ");
 
                 foreach (var example in method.Examples) {
-                    stringWriter.WriteLine($"> * ```{example.Key}``` - {example.Value}");
+                    stringWriter.WriteLine($"> * &nbsp;```{example.Key}``` - {example.Value}");
                 }
             }
 

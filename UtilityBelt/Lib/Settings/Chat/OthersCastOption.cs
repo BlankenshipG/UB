@@ -3,69 +3,36 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.ComponentModel;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings.Chat {
-    public class OthersCastOption : SectionBase {
-        private bool otherBuffs;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool OtherBuffs {
-            get { return otherBuffs; }
-            set {
-                if (otherBuffs == value) return;
-                otherBuffs = value;
-                OnPropertyChanged("OtherBuffs");
-            }
-        }
+    public class OthersCastOption : ISetting {
 
-        private bool otherCastsDamageSpell;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool OtherCastsDamageSpell {
-            get { return otherCastsDamageSpell; }
-            set {
-                if (otherCastsDamageSpell == value) return;
-                otherCastsDamageSpell = value;
-                OnPropertyChanged("OtherCastsDamageSpell");
-            }
-        }
-        private bool regenSpell;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool RegenSpell {
-            get { return regenSpell; }
-            set {
-                if (regenSpell == value) return;
-                regenSpell = value;
-                OnPropertyChanged("RegenSpell");
-            }
-        }
+        [Summary("Others cast buff spell")]
+        public readonly Setting<bool> OtherBuffs = new Setting<bool>();
 
-        private bool stamRegenSpell;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool StamRegenSpell {
-            get { return stamRegenSpell; }
-            set {
-                if (stamRegenSpell == value) return;
-                stamRegenSpell = value;
-                OnPropertyChanged("StamRegenSpell");
-            }
-        }
+        [Summary("Others cast damage spell")]
+        public readonly Setting<bool> OtherCastsDamageSpell = new Setting<bool>();
 
-        public OthersCastOption(SectionBase parent, bool show) : base(parent) {
-            OtherBuffs = show;
-            OtherCastsDamageSpell = show;
-            RegenSpell = show;
-            StamRegenSpell = show;
+        [Summary("Others cast regen spell")]
+        public readonly Setting<bool> RegenSpell = new Setting<bool>();
+
+        [Summary("Others cast stam regen spell")]
+        public readonly Setting<bool> StamRegenSpell = new Setting<bool>();
+        
+
+        public OthersCastOption(bool otherBuffs, bool otherCastsDamageSpell, bool regenSpell, bool stamRegenSpell) {
+            OtherBuffs.Value = otherBuffs;
+            OtherCastsDamageSpell.Value = otherCastsDamageSpell;
+            RegenSpell.Value = regenSpell;
+            StamRegenSpell.Value = stamRegenSpell;
         }
 
         new public string ToString() {
             return $"OtherBuffs:{OtherBuffs}, OtherCastsDamageSpell:{OtherCastsDamageSpell}, RegenSpell:{RegenSpell}, StamRegenSpell:{StamRegenSpell}";
-            //return $"Enabled:{HealKit}";
         }
 
-        public bool Equals(ChatFilterTestOption obj) {
+        public bool Equals(OthersCastOption obj) {
             return ToString() == obj.ToString();
         }
     }

@@ -75,17 +75,17 @@ namespace UtilityBelt
         }
 
         public static string GetServerDirectory() {
-            return Path.Combine(GetPluginDirectory(), UB.ServerName);
+            return Path.Combine(GetPluginDirectory(), UB.WorldName);
         }
 
         public static string GetCharacterDirectory() {
-            String path = Path.Combine(GetPluginDirectory(), UB.ServerName);
+            String path = Path.Combine(GetPluginDirectory(), UB.WorldName);
             path = Path.Combine(path, UB.CharacterName);
             return path;
         }
 
-        private static string GetLogDirectory() {
-            return Path.Combine(GetCharacterDirectory(), "logs");
+        public static string GetProfilesDirectory() {
+            return Path.Combine(GetPluginDirectory(), "profiles");
         }
 
         internal static string GetResourcesDirectory() {
@@ -95,7 +95,7 @@ namespace UtilityBelt
         public static void CreateDataDirectories() {
             System.IO.Directory.CreateDirectory(GetPluginDirectory());
             System.IO.Directory.CreateDirectory(GetCharacterDirectory());
-            System.IO.Directory.CreateDirectory(GetLogDirectory());
+            System.IO.Directory.CreateDirectory(GetProfilesDirectory());
         }
 
         public static void WriteToDebugLog(string message) {
@@ -103,14 +103,10 @@ namespace UtilityBelt
         }
 
         public static void WriteToLogFile(string logName, string message, bool addTimestamp = false) {
-            var today = DateTime.Now.ToString("yyyy-MM-dd");
-            var logFileName = String.Format("{0}.{1}.txt", logName, today);
-
-            if (addTimestamp) {
-                message = String.Format("{0} {1}", DateTime.Now.ToString("yy/MM/dd H:mm:ss"), message);
-            }
-
-            File.AppendAllText(Path.Combine(Util.GetLogDirectory(), logFileName), message + Environment.NewLine);
+            string logFileName = $"{UBLoader.FilterCore.Global.LogDirectory}\\{logName}.{DateTime.Now.ToString("yyyy-MM-dd")}.txt";
+            string logMessage = $"{(addTimestamp?DateTime.Now.ToString("yy/MM/dd H:mm:ss "):null)}[{UBHelper.Core.WorldName}:{UBHelper.Core.UserName.GetHashCode():X8}] {message}\r\n";
+            UBLoader.Lib.File.TryWrite(logFileName, logMessage);
+            //File.AppendAllText(Path.Combine(Util.GetLogDirectory(), logFileName), message + Environment.NewLine);
         }
 
         internal static int UnixTimeStamp() {
@@ -407,12 +403,12 @@ namespace UtilityBelt
             }
             catch { }
 
-            searchname = searchname.ToLower();
-
             //try "selected"
             if (searchname.Equals("selected") && UB.Core.Actions.CurrentSelection != 0 && UB.Core.WorldFilter[UB.Core.Actions.CurrentSelection] != null && CheckObjectClassArray(UB.Core.WorldFilter[UB.Core.Actions.CurrentSelection].ObjectClass, oc)) {
                 return UB.Core.WorldFilter[UB.Core.Actions.CurrentSelection];
             }
+
+            searchname = searchname.ToLower();
             //try slow search...
             WorldObject found = null;
 
@@ -421,14 +417,14 @@ namespace UtilityBelt
             using (var woc = CoreManager.Current.WorldFilter.GetLandscape()) {
                 foreach (WorldObject thisOne in woc) {
                     if (!CheckObjectClassArray(thisOne.ObjectClass, oc)) continue;
-                    thisDistance = UB.Core.WorldFilter.Distance(CoreManager.Current.CharacterFilter.Id, thisOne.Id);
+                    thisDistance = UBHelper.Core.DirtyDistance(thisOne.Id);
                     if (thisOne.Id != UB.Core.CharacterFilter.Id && (found == null || lastDistance > thisDistance)) {
                         string thisLowerName = thisOne.Name.ToLower();
-                        if (partial && thisLowerName.Contains(searchname) && CheckObjectClassArray(thisOne.ObjectClass, oc)) {
+                        if (partial && (searchname.Length == 0 || thisLowerName.Contains(searchname)) && CheckObjectClassArray(thisOne.ObjectClass, oc)) {
                             found = thisOne;
                             lastDistance = thisDistance;
                         }
-                        else if (thisLowerName.Equals(searchname) && CheckObjectClassArray(thisOne.ObjectClass, oc)) {
+                        else if ((searchname.Length == 0 || thisLowerName.Equals(searchname)) && CheckObjectClassArray(thisOne.ObjectClass, oc)) {
                             found = thisOne;
                             lastDistance = thisDistance;
                         }
@@ -441,7 +437,7 @@ namespace UtilityBelt
         public static WorldObject FindClosestByObjectClass(ObjectClass objectclass) {
             WorldObject closest = null;
             var wos = UtilityBeltPlugin.Instance.Core.WorldFilter.GetByObjectClass(objectclass);
-            var closestDistance = float.MaxValue;
+            var closestDistance = double.MaxValue;
             foreach (var wo in wos) {
                 if (PhysicsObject.GetDistance(wo.Id) < closestDistance) {
                     closest = wo;

@@ -1,4 +1,113 @@
-## 0.1.6 (TBD)
+## 0.2.4 (TBD)
+- Fix classic server vtank patch, no longer patches non-itemenchantment auras
+- Fix unary minus in meta expressions
+- Fix Autotinker to handle retail bug with items that contain a material in the name
+- Fix /ub face extended pause when in route
+- Fix quest flag expressions are no longer case sensitive
+- Fix autovendor race condition with small autovendor profiles
+- Add warning when using ub tools that require loot profiles, and vit has a profile loaded.
+- Add ability to tag characters, and broadcast commands to specific tags with `/ub bct` command
+- Fix getobjectinternaltype[] to return 0 for invalid world objects
+- Add ChatFilter settings with CLI toggles
+- Add NetworkUI tool for visually showing/controlling network connected clients.
+- Add `/ub follow` command now enabled vtank navigation as well (since it uses it internally)
+- Fix EquipmentManager now equips items in order of lowest lore req first
+- Fix coordinategetz[] to be compatible with vtank z values
+- Fix ub jump command lockup issue after failing to jump, adjusted timeouts
+- Fix ub videopatch is now disabled when logging out
+- Add expressions getfellowids[] and getfellownames[] to get a sorted list of fellowship members
+- Fix issue with wobject physics position distances, could cause expressions that return nearest items to return stale items after portalling
+
+## 0.2.3 (2021-01-30) [UtilityBeltInstaller-0.2.3.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/fee6e8ec9b64ef0aa33535e98fe3ed3d/UtilityBeltInstaller-0.2.3.exe)
+- Fix `cleargvar[]` expression wasn't actually clearing vars
+- Add list expressions: listlastindexof, listreverse, listinsert
+- Add expressions: uiviewvisible and uiviewexists
+- Add dictionary support to expression, see expression documentation
+- Add chatboxpaste expression
+- Fix issue where alias text was getting trimmed before regex match
+- Add getregexmatch expression
+- Fix AutoTinker now allows gold to be added to Armor/Clothing
+- Fix bug where newly inscribed items were not seen by ub, allowing them to be sold/salvaged
+- Fix landscape maps icon no longer shows when disabled
+- Add questtracker list headers are now clickable, to modify sorting
+- Add ability to patch vtank for classic (pre-tod) servers. enable with setting `VTank.PatchForClassic`.
+- Fix `InventoryManager.WatchLootProfile` to wait until vtank is loaded to setup filewatcher
+
+## 0.2.2 (2021-01-16) [UtilityBeltInstaller-0.2.2.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/a597bed6c0330841d223ce2a762ca99d/UtilityBeltInstaller-0.2.2.exe)
+- Revert Fix `-` character must now be escaped in expression strings
+- Fix hotkeys not working
+- Fix misc exceptions
+- Add `Global.LogDirectory` setting for chaning where log files are stored
+- Fixed autotinkering cloth armor with AL
+- Add missing vtank meta view expressions: `uigetcontrol`, `uisetlabel`, `uisetvisible`
+- Fix `InventoryManager.WatchLootProfile` not always watching for changes / double loading
+- Add settings to Nametags to adjust text sizes
+- UB expression patch now properly patches VTOptGet and VTOptSet meta actions
+- Add Nametags for allegiance members now have a unique color
+- Add `getworldname[]` expression to return the name of the currently connected world / server
+- Add Alias tool for manipulating chat input. See https://utilitybelt.gitlab.io/docs/tools/aliases/
+- Add GameEvents tool for running actions when certain game events happen
+- Fix issue that was causing vtank funkiness (broken autovendor / keep # loot rules)
+
+## 0.2.1 (2021-01-02) [UtilityBeltInstaller-0.2.1.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/8552636461a1e2d1ec0c8c140cc7c9dd/UtilityBeltInstaller-0.2.1.exe)
+- Disabled character options profiles -- too buggy
+
+## 0.2.0 (2020-12-31) [UtilityBeltInstaller-0.2.0.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/61bc3860576e115c1b8b1b02cc93f526/UtilityBeltInstaller-0.2.0.exe)
+- Fix issue where calling get[gp]var expression would set an invalid value to the cache, causing test[gp]var to have incorrect results
+- Add Landscape Maps marker for current Arrow target
+- Fix getitemcountininventorybyname and getitemcountininventorybynamerx expressions now count containers and equipped items
+- Fix wobjectfindininventorybynamerx and wobjectfindininventorybyname to use generated ingame names, rather than the weenie name
+- Add Iron/Granite (max damage) to AutoTinker
+- Fix p(partial) flag on swearallegiance and breakallegiance commands
+- Add exposed global settings to plugin settings ui and ub opt commands
+- Fix corrupt db no longer breaks the plugin from loading, it is deleted and remade
+- Add new settings ui
+- Fix coordinates parsed from strings now read in Z data
+- Add shared settings profiles, check the new profiles tab
+- Add client ui profiles, for managing shared client ui window positions.
+- Add `/ub (get|set)ui` to get/set the client ui window positions as a string
+- Add profile support for player options
+- Add list support to expressions, see expression documentation
+- Add shortcut for getting expression variables ie `$myVariable`, see expression documentation
+- Fix `/ub tinkcalc` not showing output
+- Fix `getcharquadprop[]` luminance properties
+- Add friendlier error messages for expressions
+- Add `&&` and `||` expression operators now short-circuit (incompatible with vtank boolean operators)
+- Fix a number of expression parse issues
+- Fix `-` character must now be escaped in expression strings
+- Add hexadecimal number format support to expressions, ie `0xff`
+- Fix issue where plugin was not loading after creating a new character
+- Fix issue where plugin could load multiple times if another character was already in world
+- Fix issue where huds would stop rendering after a resolution change
+- Fix AutoTinker no longer tries to tinker untinkerable items
+- Add Networking - Now spellcast attempts / success are shared with vtank (vuln/imp overlapping)
+- Add `/ub bc [msDelayBetweenClients] <command>` for broadcasting commands to all open clients
+- Add Exceptions are now uploaded to the mothership by defualt, set `Global.UploadExceptions` to false to disable (pls dont, i want to fix bugs)
+
+## 0.1.8 (2020-11-30) [UtilityBeltInstaller-0.1.8.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/3914a8775e8d4643d4c967761ff9b9d2/UtilityBeltInstaller-0.1.8.exe)
+- Add expression `isrefreshingquests[]`
+- Add command `/ub myquests` - runs /myquests command and hides chat output
+- Fix issue where plugin could load multiple instances of itself
+- Fix issue where Plugin.VideoPatch could break physics
+
+## 0.1.7 (2020-11-27) [UtilityBeltInstaller-0.1.7.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/03886a9b9c41e8b05703da8ba237dae1/UtilityBeltInstaller-0.1.7.exe)
+- Fix salvage name check in autotinker
+- Add basic landscape maps (visualnav capable)
+- Fix ColorPicker view in settings
+- Fix issue where ItemGiver could get in a bugged state and prevent usage between relogs
+- Add pointable arrow. By default it will look for coordinates in the chatbox and make them clickable.
+- Add command `/ub arrow point <coordinates>` for pointing the arrow
+- Add command `/ub arrow face` to face your character in the same direction as the arrow
+- Add UtilityBelt version watermark to character selection screen
+- Fix bug in persistent expression variables where they could be serialized to settings
+- Add DerethTime hud that shows day/night cycles
+- Add DerethTime expressions: `getgameyear[]`, `getgamemonth[]`, `getgamemonthname[i]`, `getgameday[]`, `getgamehour[]`, `getgamehourname[i]`, `getminutesuntilday[]`, `getminutesuntilnight[]`, `getgameticks[]`, `getisday[]`, `getisnight[]`
+- Fix bug where multiple instances of the plugin could be loaded on ACE servers
+- add a very rudimentary frame rate limiter UBHelper.SimpleFrameLimiter
+- add `/ub globalframerate <frameRate>` and `FrameRate` in utilitybelt.dll.config, to globally limit frame rate (including login screen)
+- add `/ub bgframerate <frameRate>` and setting `Plugin.BackgroundFrameRate`, to limit frame rate while the client does not have focus
+
+## 0.1.6 (2020-11-08) [UtilityBeltInstaller-0.1.6.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/718dcc4607d717c7db6772edd033fcf3/UtilityBeltInstaller-0.1.6.exe)
 - Fix getitemcountininventorybynamerx[] and getitemcountininventorybyname[] now properly search salvage names like `Silk Salvage (100)`
 - Fix coordinateparse[] inverting ordinal directions
 - Added ChatFilter
@@ -13,6 +122,14 @@
 - Fix Wobjectfindnearestbynameandobjectclass[] is now returning *nearest* found wobject, instead of the first one it finds
 - Add caching to Persistent Expression Variables for better performance
 - Disable plugin hot reloading for general users
+- Fix global/persistent string storage expressions with special characters
+- add `/ub fellow create <Name>|quit|disband|open|close|status|recruit[p][ Name]|dismiss[p][ Name]|leader[p][ Name]`
+- add `/ub swearallegiance[p][ <name|id|selected>]`
+- add `/ub breakallegiance[p][ <name|id|selected>]` (TODO: scan Allegiance Heirarchy, instead of visible)
+- replace expressions `getfellowshipstatus[]`, `getfellowshipname[]`, with DMA methods (performance)
+- add expressions `getfellowshipcount[]`, `getfellowshipleaderid[]`, `getfellowid[x]`, `getfellowname[x]`, `getfellowshiplocked[]`, `getfellowshipisleader[]`, `getfellowshipisopen[]`, `getfellowshipisfull[]`, `getfellowshipcanrecruit[]`
+- add error on init, if UBHelper is out of date
+- Fix issue with Town Network causing bad dungeon maps lag in some instances
 
 ## 0.1.5 (2020-05-18) [UtilityBeltInstaller-0.1.5.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/f924bff1dc10218e007a73e8bf0d3f45/UtilityBeltInstaller-0.1.5.exe)
 - Fix AutoTinker now supports tinkering clothing with gold/linen/moonstone/pine

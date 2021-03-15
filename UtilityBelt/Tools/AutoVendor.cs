@@ -9,9 +9,11 @@ using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using UBHelper;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
 using UtilityBelt.Lib.VendorCache;
 using UtilityBelt.Views;
 using VirindiViewService.Controls;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("AutoVendor")]
@@ -102,69 +104,33 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
         #region Config
         [Summary("Enabled")]
-        [DefaultValue(true)]
         [Hotkey("AutoVendor", "Toggle AutoVendor functionality")]
-        public bool Enabled {
-            get { return (bool)GetSetting("Enabled"); }
-            set { UpdateSetting("Enabled", value); }
-        }
+        public readonly Setting<bool> Enabled = new Setting<bool>(true);
 
         [Summary("EnableBuying")]
-        [DefaultValue(true)]
-        public bool EnableBuying {
-            get { return (bool)GetSetting("EnableBuying"); }
-            set { UpdateSetting("EnableBuying", value); }
-        }
+        public readonly Setting<bool> EnableBuying = new Setting<bool>(true);
 
         [Summary("EnableSelling")]
-        [DefaultValue(true)]
-        public bool EnableSelling {
-            get { return (bool)GetSetting("EnableSelling"); }
-            set { UpdateSetting("EnableSelling", value); }
-        }
-
-        [Summary("Think to yourself when auto vendor is completed")]
-        [DefaultValue(false)]
-        public bool Think {
-            get { return (bool)GetSetting("Think"); }
-            set { UpdateSetting("Think", value); }
-        }
+        public readonly Setting<bool> EnableSelling = new Setting<bool>(true);
 
         [Summary("Test mode (don't actually sell/buy, just echo to the chat window)")]
-        [DefaultValue(false)]
         [Hotkey("AutoVendorTestMode", "Toggle AutoVendor TestMode functionality")]
-        public bool TestMode {
-            get { return (bool)GetSetting("TestMode"); }
-            set { UpdateSetting("TestMode", value); }
-        }
+        public readonly Setting<bool> TestMode = new Setting<bool>(false);
+
+        [Summary("Think to yourself when auto vendor is completed")]
+        public readonly Setting<bool> Think = new Setting<bool>(false);
 
         [Summary("Show merchant info on approach vendor")]
-        [DefaultValue(true)]
-        public bool ShowMerchantInfo {
-            get { return (bool)GetSetting("ShowMerchantInfo"); }
-            set { UpdateSetting("ShowMerchantInfo", value); }
-        }
+        public readonly Setting<bool> ShowMerchantInfo = new Setting<bool>(true);
 
         [Summary("Only vendor things in your main pack")]
-        [DefaultValue(false)]
-        public bool OnlyFromMainPack {
-            get { return (bool)GetSetting("OnlyFromMainPack"); }
-            set { UpdateSetting("OnlyFromMainPack", value); }
-        }
+        public readonly Setting<bool> OnlyFromMainPack = new Setting<bool>(false);
 
         [Summary("Attempts to open vendor on /ub vendor open[p]")]
-        [DefaultValue(4)]
-        public int Tries {
-            get { return (int)GetSetting("Tries"); }
-            set { UpdateSetting("Tries", value); }
-        }
+        public readonly Setting<int> Tries = new Setting<int>(4);
 
         [Summary("Tine between open vendor attempts (in milliseconds)")]
-        [DefaultValue(5000)]
-        public int TriesTime {
-            get { return (int)GetSetting("TriesTime"); }
-            set { UpdateSetting("TriesTime", value); }
-        }
+        public readonly Setting<int> TriesTime = new Setting<int>(5000);
         #endregion
 
         #region Commands
@@ -200,6 +166,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         private DateTime vendorTimestamp = DateTime.MinValue;
         private int vendorOpening = 0;
         private static WorldObject vendor = null;
+        private bool hasLootCore;
 
         public void UB_vendor(string parameters) {
             char[] stringSplit = { ' ' };
@@ -295,19 +262,21 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         #endregion
 
         public AutoVendor(UtilityBeltPlugin ub, string name) : base(ub, name) {
+
+        }
+
+        public override void Init() {
+            base.Init();
             try {
                 Directory.CreateDirectory(Path.Combine(Util.GetPluginDirectory(), "autovendor"));
                 Directory.CreateDirectory(Path.Combine(Util.GetCharacterDirectory(), "autovendor"));
                 Directory.CreateDirectory(Path.Combine(Util.GetServerDirectory(), "autovendor"));
 
                 UB.Core.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
-            } catch (Exception ex) { Logger.LogException(ex); }
-        }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
 
-        public override void Init() {
-            base.Init();
-
-            if (UB.Core.CharacterFilter.LoginStatus != 3)
+            if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
                 UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
             else
                 CheckPyrealMaxStack();
@@ -351,19 +320,18 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
 
                     if (!hasUpdatedPyrealStackSize) {
-                        UB.Core.RenderFrame += Core_RenderFramePyrealStackCheck;
+                        UBHelper.Core.RadarUpdate += Core_RadarUpdatePyrealStackCheck;
                     }
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void Core_RenderFramePyrealStackCheck(object sender, EventArgs e) {
+        private void Core_RadarUpdatePyrealStackCheck(double uptime) {
             try {
                 CheckPyrealMaxStack();
-                if (hasUpdatedPyrealStackSize) {
-                    UB.Core.RenderFrame -= Core_RenderFramePyrealStackCheck;
-                }
+                if (hasUpdatedPyrealStackSize)
+                    UBHelper.Core.RadarUpdate -= Core_RadarUpdatePyrealStackCheck;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -601,7 +569,6 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         }
 
         public void Start(int merchantId = 0, string useProfilePath = "") {
-            var hasLootCore = false;
             if (lootProfile == null) {
                 try {
                     lootProfile = new VTClassic.LootCore();
@@ -612,7 +579,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     LogError("Unable to load VTClassic, something went wrong.");
                     if (Enabled) {
                         WriteToChat("Disabled");
-                        Enabled = false;
+                        Enabled.Value = false;
                     }
                     return;
                 }
@@ -643,7 +610,14 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(1000));
 
             // Load our loot profile
-            lootProfile.LoadProfile(profilePath, false);
+            try {
+                lootProfile.LoadProfile(profilePath, false);
+            }
+            catch (Exception ex) {
+                LogError("Unable to load loot profile. Ensure that no profile is loaded in Virindi Item Tool.");
+                Stop();
+                return;
+            }
 
             itemsToId.Clear();
             List<int> inventory = new List<int>();
@@ -683,7 +657,6 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
             //UB.InventoryManager.Resume();
             isRunning = needsToBuy = needsToSell = false;
-            vendorId = 0;
 
             pendingBuy.Clear();
             pendingSell.Clear();
@@ -741,16 +714,14 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
                 if (shouldAutoStack) {
                     shouldAutoStack = false;
-                    if (UB.InventoryManager.AutoStack && UBHelper.InventoryManager.AutoStack()) {
-                        UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent;
+                    if (UB.InventoryManager.AutoStack && Lib.Inventory.AutoStack(didSomething => { if (didSomething) waitingForAutoStackCram = false; })) {
                         waitingForAutoStackCram = true;
                         return;
                     }
                 }
                 if (shouldAutoCram) {
                     shouldAutoCram = false;
-                    if (UB.InventoryManager.AutoCram && UBHelper.InventoryManager.AutoCram()) {
-                        UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent;
+                    if (UB.InventoryManager.AutoCram && Lib.Inventory.AutoCram(didSomething => { if (didSomething) waitingForAutoStackCram = false; })) {
                         waitingForAutoStackCram = true;
                         return;
                     }
@@ -782,14 +753,6 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                         Stop();
                     }
                 }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private void ActionQueue_InventoryEvent(object sender, EventArgs e) {
-            try {
-                waitingForAutoStackCram = false;
-                UBHelper.ActionQueue.InventoryEvent -= ActionQueue_InventoryEvent;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -956,24 +919,14 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 LogDebug("Attempted to split item while another split was in progress");
                 return;
             }
-            splitQueue = new UBHelper.ActionQueue.Item();
+            splitQueue = new Lib.ActionQueue.Item(_ => { splitQueue = null; });
             var weenie = new UBHelper.Weenie(item.Id);
-            UBHelper.ActionQueue.InventoryEvent += ActionQueue_InventoryEvent_DoSplit;
             weenie.Split(UB.Core.CharacterFilter.Id, 0, newStackSize);
             splitQueue.Queue(weenie.Id);
             waitingForSplit = true;
             LogDebug($"DoSplit Splitting {Util.GetObjectName(item.Id)}:{item.Id:X8}. old: {item.Values(LongValueKey.StackCount)} new: {newStackSize}");
         }
 
-        private void ActionQueue_InventoryEvent_DoSplit(object sender, EventArgs e) {
-            try {
-                if (sender.Equals(splitQueue)) {
-                    splitQueue = null;
-                    UBHelper.ActionQueue.InventoryEvent -= ActionQueue_InventoryEvent_DoSplit;
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
 
         private float GetVendorSellPrice(VendorItem item) {
             return (float)((int)(item.Value / item.StackCount) * (item.ObjectClass == ObjectClass.TradeNote ? 1.15f : vendorSellRate));
@@ -992,12 +945,12 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             if (!EnableBuying)
                 return new List<BuyItem>();
 
-            VendorInfo vendor = VendorCache.GetVendor(UBHelper.Vendor.Id);
+            VendorInfo vendor = VendorCache.GetVendor(vendorId);
             List<BuyItem> buyItems = new List<BuyItem>();
 
             if (vendor == null) {
                 if (!TestMode)
-                    Logger.Error("Vendor is null");
+                    Logger.Error($"Vendor is null: {vendorId:X8}");
                 return buyItems;
             }
 
@@ -1088,21 +1041,24 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         }
 
         private void DoTestMode() {
-            // TODO: string builder and write to chat once
+            StringBuilder test_mode = new StringBuilder();
             Logger.WriteToChat("AutoVendor TEST MODE");
-            Logger.WriteToChat("Buy Items:");
+            test_mode.Append("Buy Items:\n");
             foreach (BuyItem bi in GetBuyItems()) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(bi.Item.Id);
                 if (itemInfo == null) continue;
                 uTank2.LootPlugins.LootAction result = lootProfile.GetLootDecision(itemInfo);
                 if (result.IsKeepUpTo || result.IsKeep) {
                     string mc = (ShopItemListTypes.ContainsKey(bi.Item.Category) ? ShopItemListTypes[bi.Item.Category] : $"Unknown Category 0x{bi.Item.Category:X8}");
-                    Logger.WriteToChat($"  {mc} -> {bi.Item.Name} * {(bi.Amount == int.MaxValue ? "∞" : bi.Amount.ToString())} - {result.RuleName}");
+                    test_mode.Append($"  {mc} -> {bi.Item.Name} * {(bi.Amount == int.MaxValue ? "∞" : bi.Amount.ToString())} - {result.RuleName}\n");
                 }
             }
+            if (test_mode.Length == 11) test_mode.Append("  (Nothing)");
+            Logger.WriteToChat(test_mode.ToString());
+            test_mode = new StringBuilder();
             pendingBuy.Clear();
 
-            Logger.WriteToChat("Sell Items:");
+            test_mode.Append("Sell Items:\n");
             List<WorldObject> sellObjects = GetSellItems();
             sellObjects.Sort(delegate (WorldObject wo1, WorldObject wo2) { return Util.GetOverallSlot(wo1) - Util.GetOverallSlot(wo2); });
             foreach (WorldObject wo in sellObjects) {
@@ -1110,9 +1066,11 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 if (itemInfo == null) continue;
                 uTank2.LootPlugins.LootAction result = lootProfile.GetLootDecision(itemInfo);
                 if (result.IsSell) {
-                    Logger.WriteToChat($"  {Util.GetItemLocation(wo.Id)}: <Tell:IIDString:{Util.GetChatId()}:select|{wo.Id}>{Util.GetObjectName(wo.Id)}</Tell> - {result.RuleName}");
+                    test_mode.Append($"  {Util.GetItemLocation(wo.Id)}: <Tell:IIDString:{Util.GetChatId()}:select|{wo.Id}>{Util.GetObjectName(wo.Id)}</Tell> - {result.RuleName}\n");
                 }
             }
+            if (test_mode.Length == 12) test_mode.Append("  (Nothing)");
+            Logger.WriteToChat(test_mode.ToString());
             pendingSell.Clear();
             expectedPyreals = 0;
             lastEvent = DateTime.MinValue;
@@ -1126,12 +1084,15 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 if (disposing) {
                     UBHelper.Vendor.VendorClosed -= UBHelper_VendorClosed;
                     UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
-                    UB.Core.RenderFrame -= Core_RenderFramePyrealStackCheck;
+                    UBHelper.Core.RadarUpdate -= Core_RadarUpdatePyrealStackCheck;
                     Decal.Adapter.CoreManager.Current.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                     Decal.Adapter.CoreManager.Current.RenderFrame -= Core_RenderFrame;
                     Decal.Adapter.CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                     Decal.Adapter.CoreManager.Current.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
-                    if (lootProfile != null) lootProfile.UnloadProfile();
+                    try {
+                        if (hasLootCore && lootProfile != null) lootProfile.UnloadProfile();
+                    }
+                    catch { }
                     base.Dispose(disposing);
                 }
                 disposed = true;

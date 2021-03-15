@@ -8,6 +8,8 @@ using System.Linq;
 using System.Windows.Forms;
 using UtilityBelt.Lib.Quests;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("QuestTracker")]
@@ -20,6 +22,13 @@ namespace UtilityBelt.Tools {
 
         public bool ShouldEat { get; private set; }
 
+        HudStaticText UIQuestsListName;
+        HudStaticText UIQuestsListRepeatTime;
+        HudStaticText UIQuestsListSolveCount;
+        HudStaticText UIQuestsListKTName;
+        HudStaticText UIQuestsListKTProgress;
+        HudStaticText UIQuestsListKTRequired;
+
         HudTextBox UIQuestsListFilter;
         HudTabView UIQuestListNotebook;
         HudButton UIQuestListRefresh;
@@ -30,14 +39,11 @@ namespace UtilityBelt.Tools {
 
         Timer questRedrawTimer = new Timer();
         Dictionary<string, QuestFlag> questFlags = new Dictionary<string, QuestFlag>();
+        private QuestFlag.QuestSortType sortType = QuestFlag.QuestSortType.NameAscending;
 
         #region Config
         [Summary("Loads Quests from server on login")]
-        [DefaultValue(true)]
-        public bool AutoRequest {
-            get { return (bool)GetSetting("AutoRequest"); }
-            set { UpdateSetting("AutoRequest", value); }
-        }
+        public readonly Setting<bool> AutoRequest = new Setting<bool>(true);
         #endregion
 
         #region Commands
@@ -96,6 +102,16 @@ namespace UtilityBelt.Tools {
             }
         }
         #endregion
+        #region /ub myquests
+        [Summary("Refreshes your quest flags with /myquests, and hides the output.")]
+        [Usage("/ub myquests")]
+        [Example("/ub myquests", "Refreshes your quest flags with /myquests, and hides the output")]
+        [CommandPattern("myquests", @"")]
+        public void DoMyQuests(string command, Match args) {
+            WriteToChat($"Refreshing quests");
+            GetMyQuestsList(1, true, true);
+        }
+        #endregion
         //regaliamaskuber - 1 solves (1522807913)"Player has collected the mask from a Virinidi Profatrix." -1 72000
         #endregion
 
@@ -107,7 +123,7 @@ namespace UtilityBelt.Tools {
         [Summary("Checks if a quest flag has ever been completed. You must manually refresh `/myquests` after completing a quest, for these values to be up to date.  UB will call `/myquests` once on login automatically.")]
         [Example("testquestflag[spokenbobo]", "Checks if your character is flagged for bobo")]
         public object Testquestflag(string questflag) {
-            return questFlags.ContainsKey(questflag);
+            return questFlags.ContainsKey(questflag.ToLower());
         }
         #endregion //testquestflag[string questflag]
         #region getqueststatus[string questflag]
@@ -117,6 +133,7 @@ namespace UtilityBelt.Tools {
         [Summary("Checks if a quest flag has a timer on it. If there is a timer it returns 0, if it's ready it returns 0. You must manually refresh `/myquests` after completing a quest, for these values to be up to date.  UB will call `/myquests` once on login automatically.")]
         [Example("getqueststatus[blankaug]", "Checks if your character is ready to run the blankaug quest again.")]
         public object Getqueststatus(string questflag) {
+            questflag = questflag.ToLower();
             if (questFlags.ContainsKey(questflag)) {
                 return questFlags[questflag].IsReady();
             }
@@ -132,6 +149,7 @@ namespace UtilityBelt.Tools {
         [Summary("Checks progress of a killtask quest. You must manually refresh `/myquests` after completing a quest, for these values to be up to date.  UB will call `/myquests` once on login automatically.")]
         [Example("getquestktprogress[totalgolemmagmaexarchdead]", "Checks how many exarch kills you currently have")]
         public object Getquestktprogress(string questflag) {
+            questflag = questflag.ToLower();
             if (questFlags.ContainsKey(questflag)) {
                 return questFlags[questflag].Solves;
             }
@@ -146,6 +164,7 @@ namespace UtilityBelt.Tools {
         [Summary("Checks total required solves of a killtask quest.  If you have not started the killtask, this will return 0. You must manually refresh `/myquests` after completing a quest, for these values to be up to date.  UB will call `/myquests` once on login automatically.")]
         [Example("getquestktrequired[totalgolemmagmaexarchdead]", "Checks required total exarch kills for this kill task")]
         public object Getquestktrequired(string questflag) {
+            questflag = questflag.ToLower();
             if (questFlags.ContainsKey(questflag)) {
                 return questFlags[questflag].MaxSolves;
             }
@@ -153,9 +172,23 @@ namespace UtilityBelt.Tools {
             return 0;
         }
         #endregion //getquestktrequired[string questflag]
+        #region isrefreshingquests[]
+        [ExpressionMethod("isrefreshingquests")]
+        [ExpressionReturn(typeof(double), "Returns 1 if quests are currently being fetched and processed, 0 otherwise")]
+        [Summary("Checks if quests are currently being fetched or processed")]
+        [Example("isrefreshingquests[]", "Returns 1 if quests are currently being fetched and processed")]
+        public object Isrefreshingquests() {
+            return GettingQuests;
+        }
+        #endregion //isrefreshingquests[]
         #endregion
 
         public QuestTracker(UtilityBeltPlugin ub, string name) : base(ub, name) {
+        }
+
+        public override void Init() {
+            base.Init();
+
             UIQuestsListFilter = (HudTextBox)UB.MainView.view["QuestsListFilter"];
             UIQuestListNotebook = (HudTabView)UB.MainView.view["QuestListNotebook"];
             UIQuestListRefresh = (HudButton)UB.MainView.view["QuestListRefresh"];
@@ -163,17 +196,34 @@ namespace UtilityBelt.Tools {
             UITimedQuestList = (HudList)UB.MainView.view["TimedQuestList"];
             UIKillTaskQuestList = (HudList)UB.MainView.view["KillTaskQuestList"];
             UIOnceQuestList = (HudList)UB.MainView.view["OnceQuestList"];
-            
+
+            UIQuestsListName = (HudStaticText)UB.MainView.view["QuestsListName"];
+            UIQuestsListRepeatTime = (HudStaticText)UB.MainView.view["QuestsListRepeatTime"];
+            UIQuestsListSolveCount = (HudStaticText)UB.MainView.view["QuestsListSolveCount"];
+            UIQuestsListKTName = (HudStaticText)UB.MainView.view["QuestsListKTName"];
+            UIQuestsListKTProgress = (HudStaticText)UB.MainView.view["QuestsListKTProgress"];
+            UIQuestsListKTRequired = (HudStaticText)UB.MainView.view["QuestsListKTRequired"];
+
+            UIQuestsListName.Hit += UIQuestsListLabel_Hit;
+            UIQuestsListRepeatTime.Hit += UIQuestsListLabel_Hit;
+            UIQuestsListSolveCount.Hit += UIQuestsListLabel_Hit;
+            UIQuestsListKTName.Hit += UIQuestsListLabel_Hit;
+            UIQuestsListKTProgress.Hit += UIQuestsListLabel_Hit;
+            UIQuestsListKTRequired.Hit += UIQuestsListLabel_Hit;
+
             UIQuestsListFilter.Change += (s, e) => { DrawQuestLists(); };
 
-            UIQuestListRefresh.Hit += (s, e) => { GetMyQuestsList(1); };
+            UIQuestListRefresh.Hit += (s, e) => {
+                UITimedQuestList.ClearRows();
+                UIKillTaskQuestList.ClearRows();
+                UIOnceQuestList.ClearRows();
+                GetMyQuestsList(1);
+            };
 
             UITimedQuestList.Click += (s, r, c) => { HandleRowClicked(UITimedQuestList, r, c); };
             UIKillTaskQuestList.Click += (s, r, c) => { HandleRowClicked(UIKillTaskQuestList, r, c); };
             UIOnceQuestList.Click += (s, r, c) => { HandleRowClicked(UIOnceQuestList, r, c); };
-        }
 
-        public override void Init() {
             UB.MainView.view.VisibleChanged += MainView_VisibleChanged;
             questRedrawTimer.Tick += QuestRedrawTimer_Tick;
             questRedrawTimer.Interval = 1000;
@@ -181,11 +231,43 @@ namespace UtilityBelt.Tools {
             UB.Core.CommandLineText += Core_CommandLineText;
             UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
             if (AutoRequest) {
-                if (UB.Core.CharacterFilter.LoginStatus == 0)
+                if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
                     UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
                 else
                     GetMyQuestsList(3);
             } else UIQuestListRefresh.Text = "Load";
+        }
+
+        private void UIQuestsListLabel_Hit(object sender, EventArgs e) {
+            if (!(sender is HudStaticText label))
+                return;
+            if (label == UIQuestsListName || label == UIQuestsListKTName) {
+                if (sortType == QuestFlag.QuestSortType.NameAscending)
+                    sortType = QuestFlag.QuestSortType.NameDescending;
+                else
+                    sortType = QuestFlag.QuestSortType.NameAscending;
+            }
+            else if (label == UIQuestsListRepeatTime) {
+                if (sortType == QuestFlag.QuestSortType.CompletedOnAscending)
+                    sortType = QuestFlag.QuestSortType.CompletedOnDescending;
+                else
+                    sortType = QuestFlag.QuestSortType.CompletedOnAscending;
+            }
+            else if (label == UIQuestsListSolveCount || label == UIQuestsListKTProgress) {
+                if (sortType == QuestFlag.QuestSortType.SolvesDescending)
+                    sortType = QuestFlag.QuestSortType.SolvesAscending;
+                else
+                    sortType = QuestFlag.QuestSortType.SolvesDescending;
+            }
+            else if (label == UIQuestsListKTRequired) {
+                if (sortType == QuestFlag.QuestSortType.MaxSolvesDescending)
+                    sortType = QuestFlag.QuestSortType.MaxSolvesAscending;
+                else
+                    sortType = QuestFlag.QuestSortType.MaxSolvesDescending;
+            }
+            else
+                return;
+            DrawQuestLists();
         }
 
         private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
@@ -207,6 +289,7 @@ namespace UtilityBelt.Tools {
         private bool GettingQuests = false;
         private bool GotFirstQuest = false;
         private sbyte GetQuestTries = 0;
+
         private void GetMyQuestsList(sbyte tries = 1, bool doCommand=true, bool shouldEat=true) {
             if (GettingQuests) {
                 if (doCommand) LogError("GetMyQuestsList called while it was already running");
@@ -337,8 +420,9 @@ namespace UtilityBelt.Tools {
         private void HandleRowClicked(HudList uiList, int row, int col) {
             try {
                 var key = ((HudStaticText)uiList[row][0]).Text;
-
-                Logger.WriteToChat($"Quest Key: {key}");
+                if (!questFlags.ContainsKey(key))
+                    return;
+                Logger.WriteToChat($"Quest: {questFlags[key].ToString()}");
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -388,7 +472,7 @@ namespace UtilityBelt.Tools {
             UIKillTaskQuestList.ClearRows();
             UIOnceQuestList.ClearRows();
 
-            flags.Sort((p1, p2) => p1.CompareTo(p2));
+            flags.Sort((p1, p2) => p1.CompareTo(p2, sortType));
 
             foreach (var questFlag in flags) {
                 UpdateQuestFlag(questFlag);

@@ -8,7 +8,14 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 namespace UtilityBelt.Lib.Expressions {
-    class ExpressionVisitor : MetaExpressionsBaseVisitor<object> {
+    public class ExpressionVisitor : MetaExpressionsBaseVisitor<object> {
+        public class ExpressionState {
+            public Dictionary<string, object> PersistentVariables = new Dictionary<string, object>();
+            public Dictionary<string, object> GlobalVariables = new Dictionary<string, object>();
+        }
+
+        public ExpressionState State = new ExpressionState();
+
         /// <summary>
         /// Generic Visitor, this gets called on everything and will convert types to meta expression compatible types
         /// </summary>
@@ -24,6 +31,34 @@ namespace UtilityBelt.Lib.Expressions {
                 return (double)0;
             }
 
+            v = FixTypes(v);
+
+            return v;
+        }
+
+        /// <summary>
+        /// Returns a friendly version of the type, used for displaying to the user
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public static string GetFriendlyType(Type type) {
+            if (type == typeof(string))
+                return "string";
+            if (type == typeof(bool))
+                return "number";
+            if (type == typeof(float))
+                return "number";
+            if (type == typeof(int))
+                return "number";
+            if (type == typeof(double))
+                return "number";
+            if (type == typeof(ParamArrayAttribute))
+                return "...items";
+
+            return type.ToString().Split('.').Last().Replace("Expression","");
+        }
+
+        public static object FixTypes(object v) {
             if (v == null)
                 return (double)0;
 
@@ -67,7 +102,21 @@ namespace UtilityBelt.Lib.Expressions {
         /// <param name="context"></param>
         /// <returns></returns>
         public override object VisitNumericAtomExp(MetaExpressionsParser.NumericAtomExpContext context) {
-            return double.Parse(context.NUMBER().GetText(), System.Globalization.CultureInfo.InvariantCulture);
+            var parsed = double.Parse(context.NUMBER().GetText(), System.Globalization.CultureInfo.InvariantCulture);
+
+            if (context.MINUS() != null)
+                parsed *= -1;
+
+            return parsed;
+        }
+
+        /// <summary>
+        /// Handle hexidecimal atoms
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public override object VisitHexNumberAtomExp([NotNull] MetaExpressionsParser.HexNumberAtomExpContext context) {
+            return (double)Convert.ToInt32(context.HEXNUMBER().GetText(), 16);
         }
 
         /// <summary>
@@ -79,7 +128,7 @@ namespace UtilityBelt.Lib.Expressions {
         public override object VisitStringAtomExp(MetaExpressionsParser.StringAtomExpContext context) {
             var str = context.GetText();
             if (str.StartsWith("`"))
-                return str.Trim('`');
+                return str.Trim('`').Replace("\\`","`");
             else
                 return Regex.Replace(str, @"\\(.)", "$1");
         }
@@ -107,9 +156,8 @@ namespace UtilityBelt.Lib.Expressions {
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-
         public override object VisitFunctionCall([NotNull] MetaExpressionsParser.FunctionCallContext context) {
-            var methodName = context.ID().GetText().Replace("[", "");
+            var methodName = context.STRING().GetText();
             var arguments = new List<object>();
 
             for (var i = 0; i < context.expressionList().expression().Length; i++) {
@@ -117,21 +165,57 @@ namespace UtilityBelt.Lib.Expressions {
                 arguments.Add(val);
             }
 
-            var key = $"{methodName}:{arguments.Count}";
+            if (UtilityBeltPlugin.Instance.RegisteredExpressions.ContainsKey(methodName)) {
+                var expressionMethod = UtilityBeltPlugin.Instance.RegisteredExpressions[methodName];
+                var argTypes = expressionMethod.ArgumentTypes;
+                var parameters = expressionMethod.Method.GetParameters();
 
-            // TODO: argument type checking?
+                var isParamsKeyword = argTypes.Length > 0 && argTypes.Last() == typeof(ParamArrayAttribute);
+                var hasDefaults = parameters.Length > 0 && parameters.Last().IsOptional;
 
-            if (UtilityBeltPlugin.Instance.RegisteredExpressions.ContainsKey(key)) {
-                var v = UtilityBeltPlugin.Instance.RunExpressionMethod(UtilityBeltPlugin.Instance.RegisteredExpressions[key], arguments.ToArray());
+                for (var i=0; i < parameters.Length; i++) {
+                    // dependency injection
+                    if (parameters[i].ParameterType == typeof(ExpressionState)) {
+                        arguments.Insert(i, State);
+                        continue;
+                    }
 
-                if (v.GetType() == typeof(bool)) {
-                    return ((bool)v == true) ? 1 : 0;
+                    // object type means allow anything
+                    if (argTypes[i] == typeof(object))
+                        continue;
+
+                    // ParamArrayAttribute means params keyword for this argument
+                    if (argTypes[i] == typeof(ParamArrayAttribute)) {
+                        var paramArgs = arguments.Skip(i).ToArray();
+                        arguments = arguments.Take(i).ToList();
+                        arguments.Add(paramArgs);
+                        break;
+                    }
+
+                    // default param and it wasn't passed
+                    if (parameters[i].IsOptional && i > arguments.Count - 1) {
+                        arguments.Add(parameters[i].DefaultValue);
+                        continue;
+                    }
+
+                    if (i < arguments.Count && arguments[i].GetType() != argTypes[i]) {
+                        throw new Exception($"{expressionMethod.Signature} expects argument #{i + 1}/{argTypes.Length} to be a {GetFriendlyType(argTypes[i])} but a {GetFriendlyType(arguments[i].GetType())} was passed instead. Passed value: {arguments[i].ToString()}");
+                    }
                 }
 
-                return v;
+                if (arguments.Count == 0 && isParamsKeyword) {
+                    arguments = new List<object>(new object[] { null });
+                }
+
+                if (arguments.Count != parameters.Length && !isParamsKeyword) {
+                    throw new Exception($"{expressionMethod.Signature} expects {argTypes.Length} arguments. {arguments.Count} arguments were passed.");
+                }
+                var v = UtilityBeltPlugin.Instance.RunExpressionMethod(expressionMethod, arguments.ToArray());
+
+                return FixTypes(v);
             }
             else {
-                throw new Exception($"Unknown expression method: {key}");
+                throw new Exception($"Unknown expression method: {methodName}");
             }
         }
 
@@ -158,16 +242,17 @@ namespace UtilityBelt.Lib.Expressions {
         /// <param name="context"></param>
         /// <returns></returns>
         public override object VisitBooleanComparisonExp(MetaExpressionsParser.BooleanComparisonExpContext context) {
-            object left = Visit(context.expression(0));
-            object right = Visit(context.expression(1));
-
-            if (context.AND() != null) {
+            if (context.op.Text == "&&") {
+                object left = Visit(context.expression(0));
                 if (!IsTruthy(left)) return false;
+                object right = Visit(context.expression(1));
                 if (!IsTruthy(right)) return false;
                 return true;
             }
-            if (context.OR() != null) {
+            if (context.op.Text == "||") {
+                object left = Visit(context.expression(0));
                 if (IsTruthy(left)) return true;
+                object right = Visit(context.expression(1));
                 if (IsTruthy(right)) return true;
                 return false;
             }
@@ -184,12 +269,12 @@ namespace UtilityBelt.Lib.Expressions {
             object left = Visit(context.expression(0));
             object right = Visit(context.expression(1));
 
-            if (context.EQTO() != null) {
+            if (context.op.Text == "==") {
                 if (left.GetType() == typeof(string))
                     return left.ToString().ToLower().Equals(right.ToString().ToLower());
                 return left.Equals(right);
             }
-            if (context.NEQTO() != null) {
+            if (context.op.Text == "!=") {
                 if (left.GetType() == typeof(string))
                     return !left.ToString().ToLower().Equals(right.ToString().ToLower());
                 return !left.Equals(right);
@@ -198,13 +283,13 @@ namespace UtilityBelt.Lib.Expressions {
             if (left.GetType() != typeof(double) || right.GetType() != typeof(double))
                 throw new Exception("Invalid comparison of non number types");
 
-            if (context.LT() != null)
+            if (context.op.Text == "<")
                 return (double)left < (double)right;
-            if (context.GT() != null)
+            if (context.op.Text == ">")
                 return (double)left > (double)right;
-            if (context.LTEQTO() != null)
+            if (context.op.Text == "<=")
                 return (double)left <= (double)right;
-            if (context.GTEQTO() != null)
+            if (context.op.Text == ">=")
                 return (double)left >= (double)right;
 
             return false;
@@ -220,23 +305,19 @@ namespace UtilityBelt.Lib.Expressions {
             double right = (double)Visit(context.expression(1));
             double result = 0;
 
-            if (context.ASTERISK() != null)
-                result = left * right;
-            if (context.SLASH() != null)
-                result = left / right;
+            switch (context.op.Text) {
+                case "*":
+                    result = left * right;
+                    break;
+                case "/":
+                    result = left / right;
+                    break;
+                case "%":
+                    result = left % right;
+                    break;
+            }
 
             return result;
-        }
-
-        /// <summary>
-        /// Handle modulo operator
-        /// </summary>
-        /// <param name="context"></param>
-        /// <returns></returns>
-        public override object VisitModuloExp(MetaExpressionsParser.ModuloExpContext context) {
-            double left = (double)Visit(context.expression(0));
-            double right = (double)Visit(context.expression(1));
-            return left % right;
         }
 
         /// <summary>
@@ -248,18 +329,21 @@ namespace UtilityBelt.Lib.Expressions {
             object left = (object)Visit(context.expression(0));
             object right = (object)Visit(context.expression(1));
 
-            if (context.PLUS() != null) {
+            if (context.op.Text == "+") {
                 if (left.GetType() == typeof(double))
                     return (double)left + (double)right;
                 if (left.GetType() == typeof(string))
                     return (string)left + right.ToString();
             }
-
-            if (context.MINUS() != null && left.GetType() == typeof(double)) {
+            else if (context.op.Text == "-" && left.GetType() == typeof(double) && right.GetType() == typeof(double)) {
                 return (double)left - (double)right;
             }
+            // this is a dirty hack to fix dashes in strings, which vtank supports
+            else if (context.op.Text == "-" && left.GetType() == typeof(string) && right.GetType() == typeof(string)) {
+                return context.GetText();
+            }
 
-            return null;
+            throw new Exception($"Unable to {(context.op.Text == "+" ? "add" : "subtract")} type {GetFriendlyType(left.GetType())} {(context.op.Text == "+" ? "to" : "from")} type {GetFriendlyType(right.GetType())}");
         }
 
         /// <summary>
@@ -287,6 +371,24 @@ namespace UtilityBelt.Lib.Expressions {
             var matchstr = Visit(context.expression(1)).ToString();
             var re = new Regex(matchstr, RegexOptions.IgnoreCase);
             return re.IsMatch(inputstr);
+        }
+
+        /// <summary>
+        /// Shortcut for getting variables
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public override object VisitGetvarAtomExp([NotNull] MetaExpressionsParser.GetvarAtomExpContext context) {
+            var varname = Visit(context.expression());
+
+            if (context.id.Text == "$")
+                return UtilityBeltPlugin.Instance.VTank.Getvar(varname.ToString());
+            else if (context.id.Text == "@")
+                return UtilityBeltPlugin.Instance.VTank.Getpvar(varname.ToString(), State);
+            else if (context.id.Text == "&")
+                return UtilityBeltPlugin.Instance.VTank.Getgvar(varname.ToString(), State);
+            else
+                return null;
         }
         #endregion
 

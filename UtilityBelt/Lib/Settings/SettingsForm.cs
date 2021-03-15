@@ -7,43 +7,40 @@ using System.Text;
 using UtilityBelt.Views;
 using VirindiViewService;
 using VirindiViewService.Controls;
+using UBLoader.Lib.Settings;
+using UtilityBelt.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings {
     public class SettingsForm : IDisposable {
         public HudFixedLayout ParentLayout;
-        public string Setting;
+        public ISetting Setting;
         public object Value;
         public Type Type;
 
         public event EventHandler Changed;
 
         private List<HudControl> ChildViews = new List<HudControl>();
+        private static ACImage colorIcon;
+        private static Bitmap colorPreviewBitmap;
+        private LongStringEditor longStringEditor;
 
-        public SettingsForm(string setting, HudFixedLayout parentLayout, Type type=null) {
+        public SettingsForm(ISetting setting, HudFixedLayout parentLayout, Type type=null, object value=null) {
             Setting = setting;
             ParentLayout = parentLayout;
-            Type = type;
+            Type = type == null ? Setting.GetValue().GetType() : type;
+            Value = value == null ? setting.GetValue() : value;
 
-            if (Type == null) {
-                Value = UtilityBeltPlugin.Instance.Settings.Get(setting);
-                Type = UtilityBeltPlugin.Instance.Settings.GetOptionProperty(Setting).Object.GetType();
-            }
-            else {
-                Value = "";
-            }
-
-            ChildViews = DrawSettingsForm(parentLayout, setting);
+            ChildViews = DrawSettingsForm(parentLayout, Setting);
         }
 
-        internal void SetValue(string newValue) {
+        internal void SetValue(object newValue) {
             try {
-                Logger.WriteToChat("SetValue: " + newValue);
                 if (Type == typeof(string)) {
-                    Value = newValue;
+                    Value = ((string)newValue);
                     Changed?.Invoke(this, null);
                 }
                 else if (Type == typeof(bool)) {
-                    var lower = newValue.ToLower();
+                    var lower = ((string)newValue).ToLower();
                     if (lower == "on" || lower == "true" || lower == "enabled") {
                         Value = true;
                     }
@@ -52,76 +49,125 @@ namespace UtilityBelt.Lib.Settings {
                     }
                     Changed?.Invoke(this, null);
                 }
-                else if (Type == typeof(int) && int.TryParse(newValue, out int parsedInt)) {
+                else if (Type == typeof(int) && int.TryParse(((string)newValue), out int parsedInt)) {
                     Value = parsedInt;
                     Changed?.Invoke(this, null);
                 }
-                else if (Type == typeof(float) && float.TryParse(newValue, out float parsedFloat)) {
+                else if (Type == typeof(float) && float.TryParse(((string)newValue), out float parsedFloat)) {
                     Value = parsedFloat;
                     Changed?.Invoke(this, null);
                 }
-                else if (Type == typeof(double) && double.TryParse(newValue, out double parsedDouble)) {
+                else if (Type == typeof(double) && double.TryParse(((string)newValue), out double parsedDouble)) {
                     Value = parsedDouble;
                     Changed?.Invoke(this, null);
                 }
-                else if (Type == typeof(short) && short.TryParse(newValue, out short parsedShort)) {
+                else if (Type == typeof(short) && short.TryParse(((string)newValue), out short parsedShort)) {
                     Value = parsedShort;
                     Changed?.Invoke(this, null);
                 }
                 else {
-                    Logger.Error($"Error, can't parse {Type}: {newValue}");
+                    Value = newValue;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
         public static ACImage GetColorIcon(int v) {
-            if (colorIcon != null)
-                return colorIcon;
-            using (var bmp = new Bitmap(32, 32)) {
-                using (Graphics gfx = Graphics.FromImage(bmp)) {
-                    using (SolidBrush brush = new SolidBrush(Color.FromArgb(v))) {
-                        gfx.FillRectangle(brush, 0, 0, 32, 32);
-                    }
-                }
+            if (colorPreviewBitmap != null)
+                colorPreviewBitmap.Dispose();
+            colorPreviewBitmap = new Bitmap(32, 32);
 
-                colorIcon = new ACImage(bmp);
-                return colorIcon;
+            using (Graphics gfx = Graphics.FromImage(colorPreviewBitmap)) {
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(v))) {
+                    gfx.FillRectangle(brush, 0, 0, 32, 32);
+                }
             }
+            if (colorIcon != null)
+                colorIcon.Dispose();
+            colorIcon = new ACImage(colorPreviewBitmap);
+
+            return colorIcon;
         }
 
-        private List<HudControl> DrawSettingsForm(HudFixedLayout settingsForm, string setting) {
+        private List<HudControl> DrawSettingsForm(HudFixedLayout settingsForm, ISetting setting) {
+            //todo: fix this
             if (Type == typeof(bool)) {
-                return DrawBooleanSettingsForm(settingsForm, setting);
+                return DrawBooleanSettingsForm(settingsForm);
             }
             else if (Type.IsEnum) {
-                var prop = UtilityBeltPlugin.Instance.Settings.GetOptionProperty(setting);
-                var supportsFlagsAttributes = prop.Property.GetCustomAttributes(typeof(SupportsFlagsAttribute), true);
+                var supportsFlagsAttributes = Setting.FieldInfo.GetCustomAttributes(typeof(SupportsFlagsAttribute), true);
 
                 if (supportsFlagsAttributes.Length > 0) {
                     new EnumFlagEditor(UtilityBeltPlugin.Instance.MainView.view, setting);
                 }
                 else {
-                    return DrawEnumSettingsForm(settingsForm, setting);
+                    return DrawEnumSettingsForm(settingsForm);
                 }
             }
-            else if (Type == typeof(int) && setting.Contains("Color")) {
-                return DrawColorSettingsForm(settingsForm, setting);
+            else if (Type == typeof(int) && setting.Name.Contains("Color")) {
+                return DrawColorSettingsForm(settingsForm);
             }
             else if (Type == typeof(int) || Type == typeof(float) || Type == typeof(double) || Type == typeof(short)) {
-                return DrawNumberSettingsForm(settingsForm, setting);
+                return DrawNumberSettingsForm(settingsForm);
             }
             else if (Type == typeof(string)) {
-                return DrawStringSettingsForm(settingsForm, setting);
+                return DrawStringSettingsForm(settingsForm);
             }
-            else if (Type.GetInterfaces().Contains(typeof(IEnumerable))) {
-                new ListEditor(UtilityBeltPlugin.Instance.MainView, setting);
+            else if (Type == typeof(KeyValuePair<string, string>)) {
+                return DrawKeyValueSettingsForm(settingsForm);
+            }
+            else if (Type == typeof(TrackedItem)) {
+                return DrawTrackedItemSettingsForm(settingsForm);
+            }
+            else if (Type == typeof(System.Collections.ObjectModel.ObservableCollection<string>)) {
+                new ListEditor<string>(UtilityBeltPlugin.Instance.MainView, setting);
+            }
+            else if (Type == typeof(System.Collections.ObjectModel.ObservableCollection<TrackedItem>)) {
+                new ListEditor<TrackedItem>(UtilityBeltPlugin.Instance.MainView, setting);
+            }
+            else if (Type == typeof(Hellosam.Net.Collections.ObservableDictionary<string, string>)) {
+                new DictionaryEditor(UtilityBeltPlugin.Instance.MainView, setting);
             }
 
             return new List<HudControl>();
         }
 
-        private List<HudControl> DrawEnumSettingsForm(HudFixedLayout settingsForm, string setting) {
+        private List<HudControl> DrawTrackedItemSettingsForm(HudFixedLayout settingsForm) {
+            var childViews = new List<HudControl>();
+            var edit = new HudTextBox();
+            edit.Text = Value.ToString();
+            edit.Change += (s, e) => {
+                Value = edit.Text;
+                Changed?.Invoke(this, null);
+            };
+
+            Changed += (s, e) => {
+                edit.Text = Value.ToString();
+            };
+
+            var button = new HudButton();
+            button.Text = "Selected";
+            button.Hit += (s, e) => {
+                var selected = UtilityBeltPlugin.Instance.Core.Actions.CurrentSelection;
+                if (!UtilityBeltPlugin.Instance.Core.Actions.IsValidObject(selected)) {
+                    Logger.Error($"Nothing selected!");
+                    return;
+                }
+                var item = new UBHelper.Weenie(selected);
+                ((TrackedItem)Value).Icon = item.Icon;
+                ((TrackedItem)Value).Name = item.GetName(UBHelper.NameType.NAME_SINGULAR);
+                edit.Text = item.GetName(UBHelper.NameType.NAME_SINGULAR);
+            };
+
+            childViews.Add(edit);
+            childViews.Add(button);
+            settingsForm.AddControl(edit, new Rectangle(0, 0, 220, 20));
+            settingsForm.AddControl(button, new Rectangle(224, 0, 120, 20));
+
+            return childViews;
+        }
+
+        private List<HudControl> DrawEnumSettingsForm(HudFixedLayout settingsForm) {
             var childViews = new List<HudControl>();
             var combo = new HudCombo(new ControlGroup());
             var values = Enum.GetValues(Type);
@@ -168,7 +214,7 @@ namespace UtilityBelt.Lib.Settings {
             return childViews;
         }
 
-        private List<HudControl> DrawStringSettingsForm(HudFixedLayout settingsForm, string setting) {
+        private List<HudControl> DrawStringSettingsForm(HudFixedLayout settingsForm) {
             var childViews = new List<HudControl>();
             var edit = new HudTextBox();
             edit.Text = Value.ToString();
@@ -181,13 +227,65 @@ namespace UtilityBelt.Lib.Settings {
                 edit.Text = Value.ToString();
             };
 
+            var button = new HudButton();
+            button.Text = "E";
+            button.Hit += (s, e) => {
+                if (longStringEditor == null || longStringEditor.IsDisposed) {
+                    longStringEditor = new LongStringEditor(UtilityBeltPlugin.Instance.MainView.view, edit);
+                    longStringEditor.Saved += (s2, e2) => {
+                        Value = edit.Text;
+                        Changed?.Invoke(this, null);
+                    };
+                }
+            };
+
             childViews.Add(edit);
-            settingsForm.AddControl(edit, new Rectangle(0, 0, 350, 20));
+            childViews.Add(button);
+            settingsForm.AddControl(edit, new Rectangle(0, 0, 320, 20));
+            settingsForm.AddControl(button, new Rectangle(324, 0, 20, 20));
 
             return childViews;
         }
 
-        private List<HudControl> DrawColorSettingsForm(HudFixedLayout settingsForm, string setting) {
+        private List<HudControl> DrawKeyValueSettingsForm(HudFixedLayout settingsForm) {
+            var childViews = new List<HudControl>();
+            var keyEdit = new HudTextBox();
+            var valueEdit = new HudTextBox();
+            var keyLabel = new HudStaticText();
+            var valueLabel = new HudStaticText();
+
+            keyLabel.Text = "Key:";
+            valueLabel.Text = "Value:";
+
+            keyEdit.Text = ((KeyValuePair<string, string>)Value).Key;
+            keyEdit.Change += (s, e) => {
+                Value = new KeyValuePair<string, string>(keyEdit.Text, valueEdit.Text);
+                Changed?.Invoke(this, null);
+            };
+            valueEdit.Text = ((KeyValuePair<string, string>)Value).Value;
+            valueEdit.Change += (s, e) => {
+                Value = new KeyValuePair<string, string>(keyEdit.Text, valueEdit.Text);
+                Changed?.Invoke(this, null);
+            };
+
+            Changed += (s, e) => {
+                keyEdit.Text = ((KeyValuePair<string, string>)Value).Key;
+                valueEdit.Text = ((KeyValuePair<string, string>)Value).Value;
+            };
+
+            childViews.Add(keyEdit);
+            childViews.Add(valueEdit);
+            childViews.Add(keyLabel);
+            childViews.Add(valueLabel);
+            settingsForm.AddControl(keyLabel, new Rectangle(5, 0, 40, 20));
+            settingsForm.AddControl(valueLabel, new Rectangle(5, 20, 40, 20));
+            settingsForm.AddControl(keyEdit, new Rectangle(50, 0, 300, 20));
+            settingsForm.AddControl(valueEdit, new Rectangle(50, 20, 300, 20));
+
+            return childViews;
+        }
+
+        private List<HudControl> DrawColorSettingsForm(HudFixedLayout settingsForm) {
             var colorPickerPreview = new HudImageStack();
             var colorPickerRect = new Rectangle(0, 0, 20, 20);
             var childViews = new List<HudControl>();
@@ -202,6 +300,7 @@ namespace UtilityBelt.Lib.Settings {
                 if (int.TryParse(edit.Text, System.Globalization.NumberStyles.HexNumber, null, out int parsedInt)) {
                     colorPickerPreview.Clear();
                     colorPickerPreview.Add(colorPickerRect, GetColorIcon((int)Value));
+                    Setting.SetValue(parsedInt);
                     Value = parsedInt;
                     Changed?.Invoke(this, null);
                 }
@@ -216,21 +315,25 @@ namespace UtilityBelt.Lib.Settings {
                 var originalColor = Color.FromArgb((int)Value);
                 var picker = new ColorPicker(UtilityBeltPlugin.Instance.MainView, "Test", originalColor);
 
-                UtilityBeltPlugin.Instance.Settings.DisableSaving();
+                Setting.Settings.DisableSaving();
 
                 picker.RaiseColorPickerCancelEvent += (s, e) => {
                     // restore color
                     edit.Text = originalColor.ToArgb().ToString("X8");
+                    Setting.SetValue(originalColor.ToArgb());
                     Value = originalColor.ToArgb();
                     Changed?.Invoke(this, null);
                     colorPickerPreview.Clear();
                     colorPickerPreview.Add(colorPickerRect, GetColorIcon(originalColor.ToArgb()));
-                    UtilityBeltPlugin.Instance.Settings.EnableSaving();
+                    Setting.Settings.EnableSaving();
                     picker.Dispose();
                 };
 
                 picker.RaiseColorPickerSaveEvent += (s, e) => {
-                    UtilityBeltPlugin.Instance.Settings.EnableSaving();
+                    Setting.SetValue(originalColor.ToArgb());
+                    Value = originalColor.ToArgb();
+                    Setting.Settings.EnableSaving();
+                    Setting.SetValue(e.Color.ToArgb());
                     Value = e.Color.ToArgb();
                     Changed?.Invoke(this, null);
                     picker.Dispose();
@@ -238,6 +341,7 @@ namespace UtilityBelt.Lib.Settings {
 
                 picker.RaiseColorPickerChangeEvent += (s, e) => {
                     edit.Text = e.Color.ToArgb().ToString("X8");
+                    Setting.SetValue(e.Color.ToArgb());
                     Value = e.Color.ToArgb();
                     Changed?.Invoke(this, null);
                     colorPickerPreview.Clear();
@@ -247,11 +351,12 @@ namespace UtilityBelt.Lib.Settings {
                 picker.view.VisibleChanged += (s, e) => {
                     // restore color
                     edit.Text = originalColor.ToArgb().ToString("X8");
+                    Setting.SetValue(originalColor.ToArgb());
                     Value = originalColor.ToArgb();
                     Changed?.Invoke(this, null);
                     colorPickerPreview.Clear();
                     colorPickerPreview.Add(colorPickerRect, GetColorIcon(originalColor.ToArgb()));
-                    UtilityBeltPlugin.Instance.Settings.EnableSaving();
+                    Setting.Settings.EnableSaving();
                     if (!picker.view.Visible) {
                         picker.Dispose();
                     }
@@ -268,7 +373,7 @@ namespace UtilityBelt.Lib.Settings {
             return childViews;
         }
 
-        private List<HudControl> DrawNumberSettingsForm(HudFixedLayout settingsForm, string setting) {
+        private List<HudControl> DrawNumberSettingsForm(HudFixedLayout settingsForm) {
             var childViews = new List<HudControl>();
             var edit = new HudTextBox();
             edit.Text = Value.ToString();
@@ -300,7 +405,7 @@ namespace UtilityBelt.Lib.Settings {
             return childViews;
         }
 
-        private List<HudControl> DrawBooleanSettingsForm(HudFixedLayout settingsForm, string setting) {
+        private List<HudControl> DrawBooleanSettingsForm(HudFixedLayout settingsForm) {
             var enabled = new HudCheckBox();
             var disabled = new HudCheckBox();
             var childViews = new List<HudControl>();
@@ -309,6 +414,7 @@ namespace UtilityBelt.Lib.Settings {
             enabled.Checked = (bool)Value;
             enabled.Change += (s, e) => {
                 disabled.Checked = !enabled.Checked;
+                Setting.SetValue(enabled.Checked);
                 Value = enabled.Checked;
                 Changed?.Invoke(this, null);
             };
@@ -316,7 +422,8 @@ namespace UtilityBelt.Lib.Settings {
             disabled.Checked = !(bool)Value;
             disabled.Change += (s, e) => {
                 enabled.Checked = !disabled.Checked;
-                Value = !disabled.Checked;
+                Setting.SetValue(!disabled.Checked);
+                Value = enabled.Checked;
                 Changed?.Invoke(this, null);
             };
 
@@ -331,11 +438,11 @@ namespace UtilityBelt.Lib.Settings {
 
         #region IDisposable Support
         private bool disposedValue = false; // To detect redundant calls
-        private static ACImage colorIcon;
 
         protected virtual void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    longStringEditor?.Dispose();
                     foreach (var view in ChildViews) {
                         try {
                             view.Visible = false;

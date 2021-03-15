@@ -6,6 +6,8 @@ using System.Text.RegularExpressions;
 using VirindiViewService.Controls;
 using UtilityBelt.Lib;
 using System.ComponentModel;
+using UtilityBelt.Lib.Settings;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("Jumper")]
@@ -31,35 +33,20 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
         private TimeSpan enableNavTimer;
         private bool waitingForJump = false;
         private int jumpTries = 0;
+        private bool renderFrameSubscribed = false;
 
         #region Config
-        [Summary("PauseNav")]
-        [DefaultValue(true)]
-        public bool PauseNav {
-            get { return (bool)GetSetting("PauseNav"); }
-            set { UpdateSetting("PauseNav", value); }
-        }
+        [Summary("Pause Navigation while jumping")]
+        public readonly Setting<bool> PauseNav = new Setting<bool>(true);
 
-        [Summary("ThinkComplete")]
-        [DefaultValue(false)]
-        public bool ThinkComplete {
-            get { return (bool)GetSetting("ThinkComplete"); }
-            set { UpdateSetting("ThinkComplete", value); }
-        }
+        [Summary("Think to yourself when the jump is complete")]
+        public readonly Setting<bool> ThinkComplete = new Setting<bool>(false);
 
-        [Summary("ThinkFail")]
-        [DefaultValue(false)]
-        public bool ThinkFail {
-            get { return (bool)GetSetting("ThinkFail"); }
-            set { UpdateSetting("ThinkFail", value); }
-        }
+        [Summary("The to yourself when(if) the jump fails")]
+        public readonly Setting<bool> ThinkFail = new Setting<bool>(false);
 
-        [Summary("Attempts")]
-        [DefaultValue(3)]
-        public int Attempts {
-            get { return (int)GetSetting("Attempts"); }
-            set { UpdateSetting("Attempts", value); }
-        }
+        [Summary("Jump attempts before it gives up")]
+        public readonly Setting<int> Attempts = new Setting<int>(3);
         #endregion
 
         #region Commands
@@ -82,6 +69,9 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
             needToTurn = false;
             UBHelper.Core.TurnToHeading(targetDirection);
             LogDebug("Turning to " + targetDirection);
+            if (!renderFrameSubscribed) {
+                UB.Core.RenderFrame += Core_RenderFrame;
+            }
         }
         #endregion
 
@@ -97,7 +87,6 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 LogError("You are already jumping. try again later.");
                 return;
             }
-            needToJump = true;
 
             //set jump duration in ms
             if (!string.IsNullOrEmpty(args.Groups["msToHoldDown"].Value)) {
@@ -116,7 +105,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 needToTurn = true;
                 targetDirection = faceDirectionInt;
             }
-            else needToTurn = false;
+            else { needToTurn = false; targetDirection = (int)Math.Round(CoreManager.Current.Actions.Heading, 0); }
 
             //set jump direction
             if (command.Contains("w")) addW = true;
@@ -137,7 +126,9 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 needToTurn = false;
                 UBHelper.Core.TurnToHeading(targetDirection);
             }
-            UB.Core.RenderFrame += Core_RenderFrame;
+            if (!renderFrameSubscribed) {
+                UB.Core.RenderFrame += Core_RenderFrame;
+            }
         }
         #endregion
         #endregion
@@ -163,7 +154,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 }
 
                 //abort turning if takes longer than 15 seconds
-                if (isTurning && DateTime.UtcNow - turningSeconds >= TimeSpan.FromSeconds(15)) {
+                if (isTurning && DateTime.UtcNow - turningSeconds >= TimeSpan.FromSeconds(5)) {
                     isTurning = needToJump = false;
                     Util.ThinkOrWrite("Turning failed", ThinkFail);
                     UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);
@@ -172,9 +163,9 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 //Do the jump thing
                 if (needToJump && !isTurning) {
                     needToJump = false;
-                    enableNavTimer = TimeSpan.FromMilliseconds(msToHoldDown + 15000);
+                    enableNavTimer = TimeSpan.FromMilliseconds(msToHoldDown + 5000);
                     UBHelper.Jumper.JumpComplete += Jumper_JumpComplete;
-                    UBHelper.Jumper.Jump(((float)msToHoldDown / 1000), addShift, addW, addX, addZ, addC);
+                    UBHelper.Jumper.Jump(targetDirection, ((float)msToHoldDown / 1000), addShift, addW, addX, addZ, addC);
                     waitingForJump = true;
 
                     navSettingTimer = DateTime.UtcNow;
@@ -188,15 +179,17 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                         Logger.Debug("Timeout waiting for jump, trying again...");
                         if (PauseNav)
                             UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(15000));
-                        UBHelper.Jumper.Jump(((float)msToHoldDown / 1000), addShift, addW, addX, addZ, addC);
+                        UBHelper.Jumper.Jump(targetDirection, ((float)msToHoldDown / 1000), addShift, addW, addX, addZ, addC);
                     }
                     else {
                         Util.ThinkOrWrite("You have failed to jump too many times.", ThinkFail);
-
+                        UBHelper.Jumper.JumpCancel();
                         UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);
                         UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.CorpseOpenAttempt);
                         waitingForJump = false;
-                        UB.Core.RenderFrame -= Core_RenderFrame;
+                        if (renderFrameSubscribed) {
+                            UB.Core.RenderFrame -= Core_RenderFrame;
+                        }
                         //clear settings
                         addShift = addW = addZ = addX = addC = false;
                         jumpTries = 0;
@@ -210,7 +203,9 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
         private void Jumper_JumpComplete() {
             try {
                 UBHelper.Jumper.JumpComplete -= Jumper_JumpComplete;
-                UB.Core.RenderFrame -= Core_RenderFrame;
+                if (renderFrameSubscribed) {
+                    UB.Core.RenderFrame -= Core_RenderFrame;
+                }
                 if (ThinkComplete)
                     Util.Think("Jumper Success");
                 UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);

@@ -3,83 +3,32 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.ComponentModel;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings.Chat {
-    public class RechargeOption : SectionBase {
-        private bool healKit;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool HealKit {
-            get { return healKit; }
-            set {
-                if (healKit == value) return;
-                healKit = value;
-                OnPropertyChanged("HealKit");
-            }
-        }
+    public class RechargeOption : ISetting {
 
-        private bool periodicHealing;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool PeriodicHealing {
-            get { return periodicHealing; }
-            set {
-                if (periodicHealing == value) return;
-                periodicHealing = value;
-                OnPropertyChanged("PeriodicHealing");
-            }
-        }
-        private bool philtre;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool Philtre {
-            get { return philtre; }
-            set {
-                if (philtre == value) return;
-                philtre = value;
-                OnPropertyChanged("Philtre");
-            }
-        }
+        [Summary("Heal yourself with a healing kit")]
+        public readonly Setting<bool> HealKit = new Setting<bool>();
 
-        private bool fieldRation;
-        [DefaultValue(true)]
+        [Summary("Periodic healing messages")]
+        public readonly Setting<bool> PeriodicHealing = new Setting<bool>();
+
         [Summary("Enabled / Disabled")]
-        public bool FieldRation {
-            get { return fieldRation; }
-            set {
-                if (fieldRation == value) return;
-                fieldRation = value;
-                OnPropertyChanged("FieldRation");
-            }
-        }
+        public readonly Setting<bool> Consumable = new Setting<bool>();
 
-        private bool consumable;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool Consumable {
-            get { return consumable; }
-            set {
-                if (consumable == value) return;
-                consumable = value;
-                OnPropertyChanged("Consumable");
-            }
-        }
-
-
-        public RechargeOption(SectionBase parent, bool show) : base(parent) {
-            HealKit = show;
-            PeriodicHealing = show;
-            Philtre = show;
-            FieldRation = show;
-            Consumable = show;
+        public RechargeOption(bool healKit, bool periodicHealing, bool consumable) {
+            HealKit.Value = healKit;
+            PeriodicHealing.Value = periodicHealing;
+            Consumable.Value = consumable;
         }
 
         new public string ToString() {
-            return $"HealKit:{HealKit}, PeriodicHealing:{PeriodicHealing}, Philtre:{Philtre},  FieldRation:{FieldRation}, Consumable:{Consumable}";
+            return $"HealKit:{HealKit}, PeriodicHealing:{PeriodicHealing}, Consumable:{Consumable}";
             //return $"Enabled:{HealKit}";
         }
 
-        public bool Equals(ChatFilterTestOption obj) {
+        public bool Equals(RechargeOption obj) {
             return ToString() == obj.ToString();
         }
     }

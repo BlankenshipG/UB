@@ -13,6 +13,8 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Tinker;
 using System.ComponentModel;
 using UBHelper;
+using UtilityBelt.Lib.Settings;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("AutoTinker")]
@@ -63,24 +65,25 @@ The Rend All button will automatically do the following:
     public class AutoTinker : ToolBase {
 
         //AutoTinker Buttons
-        readonly HudButton AutoTinkAddSelectedButton;
-        readonly HudList AutoTinkerList;
-        readonly HudButton AutoTinkStartButton;
-        readonly HudButton AutoTinkStopButton;
-        readonly HudButton PopulateListButton;
-        readonly HudStaticText AutoTinkItemNameLabel;
-        readonly HudCombo AutoTinkCombo;
-        readonly HudTextBox AutoTinkMinPercentTextBox;
+        HudButton AutoTinkAddSelectedButton;
+        HudList AutoTinkerList;
+        HudButton AutoTinkStartButton;
+        HudButton AutoTinkStopButton;
+        HudButton PopulateListButton;
+        HudStaticText AutoTinkItemNameLabel;
+        HudCombo AutoTinkCombo;
+        HudCombo AutoTinkMaxTinksCombo;
+        HudTextBox AutoTinkMinPercentTextBox;
 
         //AutoImbue Stuff
-        readonly HudList AutoImbueList;
-        readonly HudButton AutoImbueStartButton;
-        readonly HudButton AutoImbueStopButton;
-        readonly HudCombo AutoImbueSalvageCombo;
-        readonly HudCombo AutoImbueDmgTypeCombo;
-        readonly HudButton AutoImbueRefreshListButton;
-        readonly HudButton AutoImbueAllButton;
-        readonly Dictionary<string, int> DefaultImbueList = new Dictionary<string, int>();
+        HudList AutoImbueList;
+        HudButton AutoImbueStartButton;
+        HudButton AutoImbueStopButton;
+        HudCombo AutoImbueSalvageCombo;
+        HudCombo AutoImbueDmgTypeCombo;
+        HudButton AutoImbueRefreshListButton;
+        HudButton AutoImbueAllButton;
+        Dictionary<string, int> DefaultImbueList = new Dictionary<string, int>();
 
         //private readonly TinkerJob tinkerJob = new TinkerJob();
         internal DataTable tinkerDT = new DataTable();
@@ -114,11 +117,7 @@ The Rend All button will automatically do the following:
 
         #region Config
         [Summary("Minimum percentage required to perform tinker")]
-        [DefaultValue(99.5f)]
-        public float MinPercentage {
-            get { return (float)GetSetting("MinPercentage"); }
-            set { UpdateSetting("MinPercentage", value); }
-        }
+        public readonly Setting<float> MinPercentage = new Setting<float>(99.5f);
 
         #endregion
 
@@ -196,11 +195,19 @@ The Rend All button will automatically do the following:
         #endregion
 
         public AutoTinker(UtilityBeltPlugin ub, string name) : base(ub, name) {
+
+        }
+
+        public override void Init() {
+            base.Init();
             try {
                 AutoTinkerList = (HudList)UB.MainView.view["AutoTinkerList"];
                 AutoTinkerList.Click += AutoTinkerList_Click;
 
                 AutoTinkCombo = (HudCombo)UB.MainView.view["AutoTinkCombo"];
+
+                AutoTinkMaxTinksCombo = (HudCombo)UB.MainView.view["AutoTinkMaxTinksCombo"];
+                AutoTinkMaxTinksCombo.Change += AutoTinkMaxTinksCombo_Change;
 
                 AutoTinkAddSelectedButton = (HudButton)UB.MainView.view["AutoTinkAddSelectedButton"];
                 AutoTinkAddSelectedButton.Hit += AutoTinkAddSelectedButton_Hit;
@@ -247,7 +254,7 @@ The Rend All button will automatically do the following:
 
                 tinkerCalc.BuildDifficultyTable();
 
-                UB.Core.RenderFrame += Core_RenderFrame;
+                PopulateAutoTinkMaxTinksCombo();
 
                 PopulateAutoImbueSalvageCombo();
                 PopulateAutoImbueDmgTypeCombo();
@@ -255,11 +262,10 @@ The Rend All button will automatically do the following:
 
                 HudStaticText c = (HudStaticText)(AutoImbueDmgTypeCombo[AutoImbueDmgTypeCombo.Current]);
                 SelectDefaultSalvage(c.Text.ToString());
-
-
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+
         private void SelectDefaultSalvage(string dmgType) {
             FileService service = CoreManager.Current.Filter<FileService>();
 
@@ -277,7 +283,6 @@ The Rend All button will automatically do the following:
         }
 
         public void CalculateBestDamage(WorldObject item) {
-            Logger.Debug("test");
             double fakeMaxDamage = 0;
             double fakeVariance = 0;
             double finalMaxDamage = 0;
@@ -296,8 +301,6 @@ The Rend All button will automatically do the following:
                     }
                     double ironDPS = GetDPS(fakeMaxDamage + 1, fakeVariance);
                     double graniteDPS = GetDPS(fakeMaxDamage, fakeVariance * .8);
-                    LogDebug("Dmg with Iron: " + ironDPS.ToString());
-                    LogDebug("Dmg with Granite: " + graniteDPS.ToString());
                     if (ironDPS >= graniteDPS) {
                         finalMaxDamage = ironDPS;
                         fakeMaxDamage = fakeMaxDamage + 1;
@@ -309,15 +312,82 @@ The Rend All button will automatically do the following:
                         granite++;
                     }
                 }
-                Logger.WriteToChat("final max damage: " + finalMaxDamage);
-                Logger.WriteToChat("granite: " + granite.ToString());
-                Logger.WriteToChat("iron: " + iron.ToString());
+                Logger.WriteToChat($"{(new Weenie(item.Id)).GetName()}: Final max damage: {finalMaxDamage:N2}, {granite} granite, {iron} iron");
             }
+            else
+                Logger.Error($"tinkcalc only currently works with melee weapons");
         }
 
         public void AutoImbueSalvageCombo_Change(object sender, EventArgs e) {
             try {
                 PopulateAutoImbue();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        public void AutoTinkMaxTinksCombo_Change(object sender, EventArgs e) {
+            try {
+                Stop();
+                if (storedTargetItem == null) {
+                    //Logger.WriteToChat("select an item first");
+                    return;
+                }
+                Logger.Debug("PopulateListButton_Hit");
+                runType = "single";
+                SetTinkerSkills();
+                if (isPopulating) {
+                    WriteToChat("is populating is running");
+                    return;
+                }
+                else {
+                    tinkerJobManager.Stop();
+                    isPopulating = true;
+                    List<int> rescanItem = new List<int>();
+                    List<int> matchingMaterial = new List<int>();
+                    AutoTinkerList.ClearRows();
+                    tinkerJobManager.ScanInventory();
+
+                    string selectedItem = AutoTinkItemNameLabel.Text.ToString();
+
+
+                    List<string> usableSalvageOnItem = new List<string>();
+                    if (tinkerJobManager.CanBeTinkered(storedTargetItem)) {
+                        UpdateNameLabel(storedTargetItem.Id);
+                        usableSalvageOnItem = tinkerJobManager.GetUsableSalvage(storedTargetItem.Id);
+                        FilterSalvageCombo(usableSalvageOnItem);
+                        usableSalvageOnItem = usableSalvageOnItem.Distinct().ToList();
+
+                        tinkerJobManager.CreatePossibleMaterialList(usableSalvageOnItem, false);
+
+                        if (selectedItem == "[None]") {
+                            WriteToChat("Select an item first");
+                            return;
+                        }
+                    }
+
+
+                    float.TryParse(AutoTinkMinPercentTextBox.Text, out float minPercent);
+                    //Logger.WriteToChat(minPercent.ToString());
+
+                    rescanItem.Add(storedTargetItem.Id);
+
+
+                    HudStaticText c = (HudStaticText)(AutoTinkCombo[AutoTinkCombo.Current]);
+                    string currentSalvageChoice = c.Text.ToString();
+                    HudStaticText maxTinksString = (HudStaticText)(AutoTinkMaxTinksCombo[AutoTinkMaxTinksCombo.Current]);
+                    int.TryParse(maxTinksString.Text, out int maxTinks);
+
+                    new Assessor.Job(UB.Assessor, ref rescanItem, (_) => { }, () => {
+                        tinkerJobManager.TinkerListFinished += TinkerList_Finished;
+                        tinkerJobManager.TinkerListChanged += TinkerList_Changed;
+                        //tinkerJobManager.PopulateTinkerList();
+                        tinkerJobManager.BuildSalvageToBeApplied(storedTargetItem, currentSalvageChoice, runType, maxTinks);
+                        //tinkerJobManager.WriteSalvageToBeApplied();
+                        tinkerJobManager.BuildTinkerList(storedTargetItem, minPercent, "single", maxTinks);
+                        rescanItem.Clear();
+                    });
+                    tinkerJob.minPercent = minPercent;
+                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -348,7 +418,7 @@ The Rend All button will automatically do the following:
             new Assessor.Job(UB.Assessor, ref itemsToId, (_) => { }, () => {
                 tinkerJobManager.AutoImbueListFinished += AutoImbueList_Finished;
                 tinkerJobManager.AutoImbueListChanged += AutoImbueList_Changed;
-                Logger.WriteToChat("done scanning");
+                WriteToChat("done scanning");
                 tinkerJobManager.CreatePossibleMaterialList(salList, false);
                 tinkerJobManager.CreateTinkerableItemsList(TinkerableItemDict, dmgType.Text, salType.Text);
                 itemsToId.Clear();
@@ -360,9 +430,8 @@ The Rend All button will automatically do the following:
 
         private void AutoImbueRefreshListButton_Hit(object sender, EventArgs e) {
             try {
-                Logger.Debug("AutoImbueRefreshListButton_Hit");
                 if (!isRunning) {
-                    Logger.WriteToChat("Be patient... Already made your life easy enough");
+                    WriteToChat("Be patient... Already made your life easy enough");
                     SetTinkerSkills();
                     PopulateAutoImbue();
                 }
@@ -382,7 +451,6 @@ The Rend All button will automatically do the following:
 
         private void AutoImbueStartButton_Hit(object sender, EventArgs e) {
             try {
-                Logger.Debug("AutoImbueStartButton_Hit");
                 if (CheckTinkerSkillChange()) {
                     Start();
                 }
@@ -391,7 +459,6 @@ The Rend All button will automatically do the following:
         }
 
         private void AutoImbueAllButton_Hit(object sender, EventArgs e) {
-            Logger.Debug("AutoImbueAllButton_Hit");
             SetTinkerSkills();
             tinkerJobManager.ClearAll();
             AutoImbueList.ClearRows();
@@ -402,14 +469,13 @@ The Rend All button will automatically do the following:
                 tinkerJobManager.AutoImbueListFinished += AutoImbueList_Finished;
                 tinkerJobManager.AutoImbueListChanged += AutoImbueList_Changed;
                 tinkerJobManager.CreatePossibleMaterialList(null, true);
-                Logger.WriteToChat("done scanning");
+                WriteToChat("done scanning");
                 tinkerJobManager.CreateTinkerableItemsList(TinkerableItemDict, null, null, true);
                 itemsToId.Clear();
             });
         }
 
         private void AutoImbueStopButton_Hit(object sender, EventArgs e) {
-            Logger.Debug("AutoImbueStopButton_Hit");
             try {
                 Stop();
             }
@@ -427,7 +493,7 @@ The Rend All button will automatically do the following:
                         wo.ObjectClass == ObjectClass.Salvage) {
                         FullSalvageDict.Add(wo.Id, wo.Values(DoubleValueKey.SalvageWorkmanship));
                     }
-                    if (CanBeTinkered(wo) && !TinkerableItemDict.ContainsKey(wo.Id)) {
+                    if (tinkerJobManager.CanBeTinkered(wo) && !TinkerableItemDict.ContainsKey(wo.Id)) {
                         TinkerableItemDict.Add(wo.Id, wo.Values(DoubleValueKey.SalvageWorkmanship));
                         itemsToId.Add(wo.Id);
                     }
@@ -436,7 +502,6 @@ The Rend All button will automatically do the following:
         }
 
         private void PopulateAutoImbueDmgTypeCombo() {
-
             var dmgTypes = Enum.GetValues(typeof(Lib.Constants.DamageTypes));
             foreach (var dmg in dmgTypes) {
                 dmgList.Add(dmg.ToString());
@@ -481,18 +546,8 @@ The Rend All button will automatically do the following:
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        public void Core_RenderFrame(object sender, EventArgs e) {
-            try {
-                if (!waitingForIds) {
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-
         private void AutoTinkStopButton_Hit(object sender, EventArgs e) {
             try {
-                Logger.Debug("AutoTinkStopButton_Hit");
                 Stop();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -514,6 +569,7 @@ The Rend All button will automatically do the following:
                 tinkerJobManager.Stop();
                 isRunning = false;
                 isPopulating = false;
+                isSelecting = false;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -539,7 +595,7 @@ The Rend All button will automatically do the following:
                     f = 0;
                 }
 
-                MinPercentage = f;
+                MinPercentage.Value = f;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -588,14 +644,13 @@ The Rend All button will automatically do the following:
         private void PopulateListButton_Hit(object sender, EventArgs e) {
             try {
                 if (storedTargetItem == null) {
-                    Logger.WriteToChat("select an item first");
+                    WriteToChat("select an item first");
                     return;
                 }
-                Logger.Debug("PopulateListButton_Hit");
                 runType = "single";
                 SetTinkerSkills();
                 if (isPopulating) {
-                    Logger.WriteToChat("is populating is running");
+                    WriteToChat("is populating is running");
                     return;
                 }
                 else {
@@ -619,7 +674,7 @@ The Rend All button will automatically do the following:
                         tinkerJobManager.CreatePossibleMaterialList(usableSalvageOnItem, false);
 
                         if (selectedItem == "[None]") {
-                            Logger.WriteToChat("Select an item first");
+                            WriteToChat("Select an item first");
                             return;
                         }
                     }
@@ -633,14 +688,16 @@ The Rend All button will automatically do the following:
 
                     HudStaticText c = (HudStaticText)(AutoTinkCombo[AutoTinkCombo.Current]);
                     string currentSalvageChoice = c.Text.ToString();
+                    HudStaticText maxTinksString = (HudStaticText)(AutoTinkMaxTinksCombo[AutoTinkMaxTinksCombo.Current]);
+                    int.TryParse(maxTinksString.Text, out int maxTinks);
 
                     new Assessor.Job(UB.Assessor, ref rescanItem, (_) => { }, () => {
                         tinkerJobManager.TinkerListFinished += TinkerList_Finished;
                         tinkerJobManager.TinkerListChanged += TinkerList_Changed;
                         //tinkerJobManager.PopulateTinkerList();
-                        tinkerJobManager.BuildSalvageToBeApplied(storedTargetItem, currentSalvageChoice, runType);
+                        tinkerJobManager.BuildSalvageToBeApplied(storedTargetItem, currentSalvageChoice, runType, maxTinks);
                         //tinkerJobManager.WriteSalvageToBeApplied();
-                        tinkerJobManager.BuildTinkerList(storedTargetItem, minPercent);
+                        tinkerJobManager.BuildTinkerList(storedTargetItem, minPercent, "single", maxTinks);
                         rescanItem.Clear();
                     });
                     tinkerJob.minPercent = minPercent;
@@ -665,10 +722,9 @@ The Rend All button will automatically do the following:
         private void AutoTinkAddSelectedButton_Hit(object sender, EventArgs e) {
             try {
                 ClearAllTinks();
-                Logger.Debug("AutoTinkAddSelectedButton_Hit");
                 runType = "single";
                 if (isSelecting) {
-                    Logger.WriteToChat("still selecting");
+                    WriteToChat("still selecting");
                     return;
                 }
                 else {
@@ -683,22 +739,30 @@ The Rend All button will automatically do the following:
                     tinkerJobManager.ScanInventory();
 
                     storedTargetItem = CoreManager.Current.WorldFilter[CoreManager.Current.Actions.CurrentSelection];
-                    scanItem.Add(storedTargetItem.Id);
-
-                    new Assessor.Job(UB.Assessor, ref scanItem, (_) => { }, () => {
+                    Logger.Debug("Selected item " + Util.GetObjectName(storedTargetItem.Id) + storedTargetItem.Id.ToString());
+                    if (!tinkerJobManager.CanBeTinkered(storedTargetItem)) {
+                        Logger.WriteToChat("Item cannot be tinkered");
                         isSelecting = false;
-                        storedTargetItem = CoreManager.Current.WorldFilter[CoreManager.Current.Actions.CurrentSelection];
-                        if (tinkerJobManager.CanBeTinkered(storedTargetItem)) {
-                            UpdateNameLabel(storedTargetItem.Id);
-                            usableSalvageOnItem = tinkerJobManager.GetUsableSalvage(storedTargetItem.Id);
-                            FilterSalvageCombo(usableSalvageOnItem);
-                            usableSalvageOnItem = usableSalvageOnItem.Distinct().ToList();
+                        Stop();
+                        return;
+                    }
+                    else {
+                        scanItem.Add(storedTargetItem.Id);
+                        new Assessor.Job(UB.Assessor, ref scanItem, (_) => { }, () => {
+                            isSelecting = false;
+                            storedTargetItem = CoreManager.Current.WorldFilter[CoreManager.Current.Actions.CurrentSelection];
+                            if (tinkerJobManager.CanBeTinkered(storedTargetItem)) {
+                                UpdateNameLabel(storedTargetItem.Id);
+                                usableSalvageOnItem = tinkerJobManager.GetUsableSalvage(storedTargetItem.Id);
+                                FilterSalvageCombo(usableSalvageOnItem);
+                                usableSalvageOnItem = usableSalvageOnItem.Distinct().ToList();
 
-                            tinkerJobManager.CreatePossibleMaterialList(usableSalvageOnItem, false);
-                            //tinkerJobManager.WritePossibleMaterialList();
-                            scanItem.Clear();
-                        }
-                    });
+                                tinkerJobManager.CreatePossibleMaterialList(usableSalvageOnItem, false);
+                                //tinkerJobManager.WritePossibleMaterialList();
+                                scanItem.Clear();
+                            }
+                        });
+                    }
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -729,7 +793,6 @@ The Rend All button will automatically do the following:
 
         private double GetMaxDamage(WorldObject targetItem) {
             double maxDamage = targetItem.Values(LongValueKey.MaxDamage);
-            Logger.WriteToChat("max damage: " + maxDamage.ToString());
             int spellCount = targetItem.SpellCount;
             for (int s = 0; s <= spellCount - 1; s++) {
                 int spell = GetSpellID(targetItem, s);
@@ -751,14 +814,23 @@ The Rend All button will automatically do the following:
                 }
             }
             maxDamage += 24;
-            Logger.WriteToChat(maxDamage.ToString());
             return maxDamage;
         }
 
+        private bool CheckSettings() {
+            if ((UB.Core.CharacterFilter.CharacterOptions & 0x80000000) == 0) {
+                LogError("You must enable the UseCraftSuccessDialog setting!");
+                return false;
+            }
+            return true;
+        }
+
+
         private void Start() {
             try {
+                if (!CheckSettings()) return;
                 if (isRunning) {
-                    Logger.WriteToChat("already running");
+                    WriteToChat("already running");
                     return;
                 }
                 tinkerJobManager.TinkerJobChanged += TinkerJob_Changed;
@@ -787,7 +859,7 @@ The Rend All button will automatically do the following:
         private int GetTargetItem() {
             foreach (var tinkerableItemID in TinkerableItemDict.OrderBy(i => i.Value)) {
                 WorldObject tinkerableItem = CoreManager.Current.WorldFilter[tinkerableItemID.Key];
-                if (CanBeTinkered(tinkerableItem)) {
+                if (tinkerJobManager.CanBeTinkered(tinkerableItem)) {
                     Logger.WriteToChat(Util.GetObjectName(tinkerableItemID.Key).ToString());
                     return tinkerableItemID.Key;
                 }
@@ -796,29 +868,6 @@ The Rend All button will automatically do the following:
                 }
             }
             return 0;
-        }
-
-
-        private static List<ObjectClass> ValidTinkeringObjectClasses = new List<ObjectClass>() {
-            ObjectClass.Armor,
-            ObjectClass.Clothing,
-            ObjectClass.Jewelry,
-            ObjectClass.MeleeWeapon,
-            ObjectClass.MissileWeapon,
-            ObjectClass.WandStaffOrb
-        };
-        
-        private bool CanBeTinkered(WorldObject wo) {
-            if (!ValidTinkeringObjectClasses.Contains(wo.ObjectClass))
-                return false;
-
-            if (wo.Values(DoubleValueKey.SalvageWorkmanship, 0) <= 0)
-                return false;
-
-            if (wo.Values(LongValueKey.NumberTimesTinkered, 0) >= 10)
-                return false;
-
-            return true;
         }
 
         private void FilterSalvageCombo(List<string> salvageArray) {
@@ -840,7 +889,6 @@ The Rend All button will automatically do the following:
         }
 
         private void AutoTinkStartButton_Hit(object sender, EventArgs e) {
-            Logger.Debug("AutoTinkStartButton_Hit");
             if (CheckTinkerSkillChange() && storedTargetItem != null) {
                 Start();
             }
@@ -934,19 +982,19 @@ The Rend All button will automatically do the following:
                 jackofalltradesbonus = 5;
             }
             if ((CoreManager.Current.CharacterFilter.EffectiveSkill[CharFilterSkillType.WeaponTinkering] + jackofalltradesbonus) < weaponTinkeringSkill) {
-                Logger.WriteToChat("weapon tinkering dropped... stopping tinkering");
+                WriteToChat("weapon tinkering dropped... stopping tinkering");
                 return false;
             }
             if ((CoreManager.Current.CharacterFilter.EffectiveSkill[CharFilterSkillType.MagicItemTinkering] + jackofalltradesbonus) < magicItemTinkeringSkill) {
-                Logger.WriteToChat("magic item tinkering dropped... stopping tinkering");
+                WriteToChat("magic item tinkering dropped... stopping tinkering");
                 return false;
             }
             if ((CoreManager.Current.CharacterFilter.EffectiveSkill[CharFilterSkillType.ArmorTinkering] + jackofalltradesbonus) < armorTinkeringSkill) {
-                Logger.WriteToChat("armor tinkering dropped... stopping tinkering");
+                WriteToChat("armor tinkering dropped... stopping tinkering");
                 return false;
             }
             if ((CoreManager.Current.CharacterFilter.EffectiveSkill[CharFilterSkillType.ItemTinkering] + jackofalltradesbonus) < itemTinkeringSkill) {
-                Logger.WriteToChat("item tinkering dropped... stopping tinkering");
+                WriteToChat("item tinkering dropped... stopping tinkering");
                 return false;
             }
             return true;
@@ -967,10 +1015,18 @@ The Rend All button will automatically do the following:
             var SortedSalvageList = AutoTinkerSalvageList.Keys.ToList();
             foreach (var item in AutoTinkerSalvageList.OrderBy(i => i.Key)) {
                     AutoTinkCombo.AddItem(item.Key.ToString(), null);
-                //Logger.WriteToChat(item.Key.ToString());
             }
             AutoTinkCombo.AddItem("Granite/Iron", null);
         } 
+
+        public void PopulateAutoTinkMaxTinksCombo() {
+            AutoTinkMaxTinksCombo.Clear();
+
+            for (int i = 1; i <= 10; i++) {
+                AutoTinkMaxTinksCombo.AddItem(i.ToString(), null);
+            }
+            AutoTinkMaxTinksCombo.Current = AutoTinkMaxTinksCombo.Count - 1;
+        }
 
         public double GetDPS(double maxDamage, double variance) {
             double minDmg = maxDamage * (1 - variance);
@@ -983,7 +1039,6 @@ The Rend All button will automatically do the following:
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
-                    UB.Core.RenderFrame -= Core_RenderFrame;
                     base.Dispose(disposing);
                 }
                 disposedValue = true;

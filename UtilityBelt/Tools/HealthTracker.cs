@@ -5,7 +5,10 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
 using static UtilityBelt.Tools.VTankControl;
+using UBLoader.Lib.Settings;
+using UtilityBelt.Lib.Expressions;
 
 namespace UtilityBelt.Tools {
     [Name("HealthTracker")]
@@ -14,21 +17,17 @@ namespace UtilityBelt.Tools {
 
         #region Config
         [Summary("Enable health tracking for players/mobs")]
-        [DefaultValue(true)]
-        public bool Enabled {
-            get { return (bool)GetSetting("Enabled"); }
-            set { UpdateSetting("Enabled", value); }
-        }
+        public readonly Setting<bool> Enabled = new Setting<bool>(true);
         #endregion //Config
 
         #region Expressions
         #region wobjectgethealth[wobject obj]
         [ExpressionMethod("wobjectgethealth")]
-        [ExpressionParameter(0, typeof(double), "obj", "World object to get health of")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get health of")]
         [ExpressionReturn(typeof(double), "Returns a value from 0-1 representing the objects current health percentage.  If the objects health is not currently being tracked this will return -1")]
         [Summary("Gets the specified mob/player wobject current health percentage.  Note: You must have the wobject selected in order to receive health updates")]
         [Example("wobjectgethealth[wobjectgetselection[]]", "Returns the health of the currently selected mob/player")]
-        public object wobjectgethealth(Wobject wobject) {
+        public object wobjectgethealth(ExpressionWorldObject wobject) {
             if (TrackedObjects.TryGetValue(wobject.Wo.Id, out double health))
                 return health;
 
@@ -38,11 +37,14 @@ namespace UtilityBelt.Tools {
         #endregion //Expressions
 
         public HealthTracker(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            try {
-                UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
-                UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
+
+        }
+
+        public override void Init() {
+            base.Init();
+
+            UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+            UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
         }
 
         private void WorldFilter_ReleaseObject(object sender, Decal.Adapter.Wrappers.ReleaseObjectEventArgs e) {

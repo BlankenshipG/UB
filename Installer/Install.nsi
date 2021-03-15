@@ -54,7 +54,12 @@ Section "" CoreSection
 	File "${BUILDPATH}\${APPNAME}.pdb"
 	File "${BUILDPATH}\UtilityBelt.dll"
 	File "${BUILDPATH}\UtilityBelt.pdb"
+	File "${BUILDPATH}\UBNetworking.dll"
+	File "${BUILDPATH}\UBNetworking.pdb"
+	File "${BUILDPATH}\UBNetServer.exe"
 	File "${BUILDPATH}\0Harmony.dll"
+	File "${BUILDPATH}\Exceptionless.dll"
+	File "${BUILDPATH}\Exceptionless.Models.dll"
 
 SectionEnd
 
@@ -98,6 +103,7 @@ Section -FinishSection
 	RMDir "$INSTDIR\Resources\tiles\"
 	Delete "$INSTDIR\Resources\quests.xml"
 	RMDir "$INSTDIR\Resources\"
+	Delete "$INSTDIR\UBHelper.dll"
 
 SectionEnd
 
@@ -122,9 +128,14 @@ Section Uninstall
 	Delete "$INSTDIR\UBLoader.pdb"
 	Delete "$INSTDIR\UtilityBelt.dll"
 	Delete "$INSTDIR\UtilityBelt.pdb"
+	Delete "$$INSTDIR\UBNetworking.dll"
+	Delete "$$INSTDIR\UBNetworking.pdb"
+	Delete "$$INSTDIR\UBNetServer.exe"
 	Delete "$INSTDIR\0Harmony.dll"
 	Delete "$INSTDIR\SharedMemory.dll"
 	Delete "$INSTDIR\Newtonsoft.Json.dll"
+	Delete "$INSTDIR\Exceptionless.dll"
+	Delete "$INSTDIR\Exceptionless.Models.dll"
 	Delete "${BUILDPATH}\Resources\tiles\*.bmp"
 	Delete "${BUILDPATH}\Resources\quests.xml"
 	RMDir "$INSTDIR\"

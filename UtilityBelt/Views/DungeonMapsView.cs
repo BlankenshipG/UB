@@ -7,17 +7,19 @@ using System.Linq;
 using System.Text;
 using System.Timers;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using VirindiViewService.XMLParsers;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Views {
-    public class MapView : BaseView {
+    public class DungeonMapsView : BaseView {
         Timer timer;
         HudFixedLayout DungeonMapsRenderContainer;
 
-        public MapView(UtilityBeltPlugin ub) : base(ub) {
-            CreateFromXMLResource("UtilityBelt.Views.MapView.xml");
+        public DungeonMapsView(UtilityBeltPlugin ub) : base(ub) {
+            CreateFromXMLResource("UtilityBelt.Views.DungeonMapsView.xml");
         }
 
         public void Init() {
@@ -31,18 +33,17 @@ namespace UtilityBelt.Views {
                 );
                 view.Width = UB.DungeonMaps.MapWindowWidth;
                 view.Height = UB.DungeonMaps.MapWindowHeight;
-                view.ForcedZOrder = -1;
 
                 DungeonMapsRenderContainer = (HudFixedLayout)view["DungeonMapsRenderContainer"];
 
                 timer = new Timer(2000);
 
                 timer.Elapsed += (s, e) => {
+                    UB.DungeonMaps.MapWindowX.Value = view.Location.X;
+                    UB.DungeonMaps.MapWindowY.Value = view.Location.Y;
+                    UB.DungeonMaps.MapWindowWidth.Value = view.Width;
+                    UB.DungeonMaps.MapWindowHeight.Value = view.Height;
                     timer.Stop();
-                    UB.DungeonMaps.MapWindowX = view.Location.X;
-                    UB.DungeonMaps.MapWindowY = view.Location.Y;
-                    UB.DungeonMaps.MapWindowWidth = view.Width;
-                    UB.DungeonMaps.MapWindowHeight = view.Height;
                 };
 
                 view.Moved += (s, e) => {
@@ -71,14 +72,24 @@ namespace UtilityBelt.Views {
                 };
 
                 view.ShowInBar = UB.DungeonMaps.Enabled;
-                UB.DungeonMaps.PropertyChanged += DungeonMaps_PropertyChanged;
+                UB.DungeonMaps.Enabled.Changed += DungeonMaps_EnabledChanged;
+                UB.DungeonMaps.MapWindowX.Changed += MapWindow_Changed;
+                UB.DungeonMaps.MapWindowY.Changed += MapWindow_Changed;
+                UB.DungeonMaps.MapWindowWidth.Changed += MapWindow_Changed;
+                UB.DungeonMaps.MapWindowHeight.Changed += MapWindow_Changed;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void DungeonMaps_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e) {
-            if (e.PropertyName != "Enabled")
+        private void MapWindow_Changed(object sender, SettingChangedEventArgs e) {
+            if (timer.Enabled)
                 return;
+            view.Location = new Point(UB.DungeonMaps.MapWindowX, UB.DungeonMaps.MapWindowY);
+            view.Width = UB.DungeonMaps.MapWindowWidth;
+            view.Height = UB.DungeonMaps.MapWindowHeight;
+        }
+
+        private void DungeonMaps_EnabledChanged(object sender, SettingChangedEventArgs e) {
             view.Icon = GetIcon();
             view.ShowInBar = UB.DungeonMaps.Enabled;
             if (UB.DungeonMaps.Enabled && !UB.DungeonMaps.DrawWhenClosed) {
@@ -96,7 +107,12 @@ namespace UtilityBelt.Views {
         internal override ACImage GetIcon() {
             return GetIcon("UtilityBelt.Resources.icons.dungeonmaps.png");
         }
-        ~MapView() {
+        ~DungeonMapsView() {
+            UB.DungeonMaps.Enabled.Changed -= DungeonMaps_EnabledChanged;
+            UB.DungeonMaps.MapWindowX.Changed -= MapWindow_Changed;
+            UB.DungeonMaps.MapWindowY.Changed -= MapWindow_Changed;
+            UB.DungeonMaps.MapWindowWidth.Changed -= MapWindow_Changed;
+            UB.DungeonMaps.MapWindowHeight.Changed -= MapWindow_Changed;
             if (timer != null) timer.Dispose();
         }
     }

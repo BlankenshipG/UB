@@ -5,6 +5,7 @@ using UtilityBelt.Lib.Salvage;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Decal.Filters;
 
 namespace UtilityBelt.Lib.Tinker {
     public class MyEventArgs : EventArgs {
@@ -37,9 +38,9 @@ namespace UtilityBelt.Lib.Tinker {
         public void StartTinkering(TinkerJob job) {
             isRunning = true;
             activeJob = job;
-            Logger.Debug(Util.GetObjectName(activeJob.itemID));
+            Logger.Debug("Autotinker: " + Util.GetObjectName(activeJob.itemID));
             int i = 0;
-            Logger.Debug(activeJob.salvageToBeApplied.Count.ToString());
+            Logger.Debug("Autotinker: " + activeJob.salvageToBeApplied.Count.ToString());
             //salvagesto.First();
             //foreach (int s in activeJob.salvageToBeApplied) {
             //    i++;
@@ -94,10 +95,17 @@ namespace UtilityBelt.Lib.Tinker {
                 lastTinkType = currentTinkType;
                 lastSkill = currentSkill;
 
-                //Logger.WriteToChat(nextSalvage.ToString());
-                tinkeringItemName = Util.GetObjectName(tinkeringItem.Id);
+                FileService service = CoreManager.Current.Filter<FileService>();
+                var material = service.MaterialTable.GetById(tinkeringItem.Values(LongValueKey.Material, 0));
+                if (tinkeringItem.Name.Contains(material.Name)) {
+                    tinkeringItemName = tinkeringItem.Name.Replace(material.Name, "");
+                }
+                else {
+                    tinkeringItemName = tinkeringItem.Name;
+                }
+                tinkeringItemName = string.Format("{0} {1}", material.Name.Trim(), tinkeringItemName);
                 tinkeringSalvage = CoreManager.Current.WorldFilter[nextSalvage];
-                tinkeringSalvageName = Util.GetObjectName(tinkeringSalvage.Id).Replace("Salvage ", "").Replace("Salvage", "").Replace("(100)", "").Trim();
+                tinkeringSalvageName = Util.GetObjectName(tinkeringSalvage.Id).Replace("Salvaged ", "").Replace("Salvage ", "").Replace("Salvage", "").Replace("(100)", "").Trim();
                 tinkeringSalvageWorkmanship = tinkeringSalvage.Values(DoubleValueKey.SalvageWorkmanship);
                 CoreManager.Current.Actions.SelectItem(nextSalvage);
 
@@ -137,6 +145,7 @@ namespace UtilityBelt.Lib.Tinker {
             isRunning = false;
             activeJob = null;
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
+            UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
         }
 
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
@@ -212,7 +221,7 @@ namespace UtilityBelt.Lib.Tinker {
 
         private void UBHelper_ConfirmationRequest(object sender, UBHelper.ConfirmationRequest.ConfirmationRequestEventArgs e) {
             try {
-                if (e.Confirm == 5) {
+                if (e.Confirm == UBHelper.ConfirmationType.CRAFT_INTERACTION) {
                     Logger.WriteToChat($"AutoTinker: Clicking Yes on {e.Text}");
                     e.ClickYes = true;
                     UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;

@@ -3,115 +3,45 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.ComponentModel;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings.Chat {
-    public class YouCastOption : SectionBase {
-
-        private bool youCast;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool YouCast {
-            get { return youCast; }
-            set {
-                if (youCast == value) return;
-                youCast = value;
-                OnPropertyChanged("YouCast");
-            }
-        }
-
-        private bool youFailToAffect;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool YouFailToAffect {
-            get { return youFailToAffect; }
-            set {
-                if (youFailToAffect == value) return;
-                youFailToAffect = value;
-                OnPropertyChanged("YouFailToAffect");
-            }
-        }
-
-        private bool spellFizzle;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool SpellFizzle {
-            get { return spellFizzle; }
-            set {
-                if (spellFizzle == value) return;
-                spellFizzle = value;
-                OnPropertyChanged("SpellFizzle");
-            }
-        }
-        private bool selfBuffs;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool SelfBuffs {
-            get { return selfBuffs; }
-            set {
-                if (selfBuffs == value) return;
-                selfBuffs = value;
-                OnPropertyChanged("SelfBuffs");
-            }
-        }
-
-        private bool healSelf;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool HealSelf {
-            get { return healSelf; }
-            set {
-                if (healSelf == value) return;
-                healSelf = value;
-                OnPropertyChanged("HealSelf");
-            }
-        }
+    public class YouCastOption : ISetting {
 
 
-        private bool giveAndTake;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool GiveAndTake {
-            get { return giveAndTake; }
-            set {
-                if (giveAndTake == value) return;
-                giveAndTake = value;
-                OnPropertyChanged("GiveAndTake");
-            }
-        }
+        [Summary("You cast messages")]
+        public readonly Setting<bool> YouCast = new Setting<bool>();
 
+        [Summary("You fail to affect messages")]
+        public readonly Setting<bool> YouFailToAffect = new Setting<bool>();
 
-        private bool youCastDamageSpell;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool YouCastDamageSpell {
-            get { return youCastDamageSpell; }
-            set {
-                if (youCastDamageSpell == value) return;
-                youCastDamageSpell = value;
-                OnPropertyChanged("YouCastDamageSpell");
-            }
-        }
+        [Summary("Your spell fizzled")]
+        public readonly Setting<bool> SpellFizzle = new Setting<bool>();
 
+        [Summary("Self buffs")]
+        public readonly Setting<bool> SelfBuffs = new Setting<bool>();
 
-        private bool debuffs;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool Debuffs {
-            get { return debuffs; }
-            set {
-                if (debuffs == value) return;
-                debuffs = value;
-                OnPropertyChanged("Debuffs");
-            }
-        }
-        public YouCastOption(SectionBase parent, bool show) : base(parent) {
-            YouFailToAffect = show;
-            SpellFizzle = show;
-            SelfBuffs = show;
-            HealSelf = show;
-            GiveAndTake = show;
-            YouCastDamageSpell = show;
-            Debuffs = show;
+        [Summary("Heal self messages")]
+        public readonly Setting<bool> HealSelf = new Setting<bool>();
+
+        [Summary("Stamina to mana, stamina to health, etc...")]
+        public readonly Setting<bool> GiveAndTake = new Setting<bool>();
+
+        [Summary("Damage spell words for cast")]
+        public readonly Setting<bool> YouCastDamageSpell = new Setting<bool>();
+
+        [Summary("Debuff spell words")]
+        public readonly Setting<bool> Debuffs = new Setting<bool>();
+
+        public YouCastOption(bool youCast, bool youFailToAffect, bool spellFizzle, bool selfBuffs, bool healSelf, bool giveAndTake, bool youCastDamageSpell, bool debuffs) {
+            YouCast.Value = youCast;
+            YouFailToAffect.Value = youFailToAffect;
+            SpellFizzle.Value = spellFizzle;
+            SelfBuffs.Value = selfBuffs;
+            HealSelf.Value = healSelf;
+            GiveAndTake.Value = giveAndTake;
+            YouCastDamageSpell.Value = youCastDamageSpell;
+            Debuffs.Value = debuffs;
         }
 
         new public string ToString() {
@@ -119,7 +49,7 @@ namespace UtilityBelt.Lib.Settings.Chat {
             //return $"Enabled:{HealKit}";
         }
 
-        public bool Equals(ChatFilterTestOption obj) {
+        public bool Equals(YouCastOption obj) {
             return ToString() == obj.ToString();
         }
     }

@@ -12,13 +12,13 @@ using UtilityBelt.Lib.ChatLog;
 using UtilityBelt.Lib.Constants;
 using UtilityBelt.Lib.Settings;
 using VirindiViewService.Controls;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
 
     public class ChatLogRule {
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public IEnumerable<ChatMessageType> Types { get; set; }
-
         public string MessageFilter { get; set; }
 
         public override string ToString() {
@@ -76,7 +76,7 @@ Chat logger supports the following message types:
         private string filter = null;
         private readonly ObservableCollection<ChatLog> chatLogList = new ObservableCollection<ChatLog>();
         private readonly ObservableCollection<ChatLog> filteredChatLogList = new ObservableCollection<ChatLog>();
-        private readonly Timer debounceTimer;
+        private Timer debounceTimer;
         private readonly ChatLogWriter writer = new ChatLogWriter();
         private readonly Dictionary<int, ChatMessageType> typeTable = new Dictionary<int, ChatMessageType>();
         private readonly List<ChatMessageType> currentSelectedTypes = new List<ChatMessageType>();
@@ -93,18 +93,11 @@ Chat logger supports the following message types:
 
         #region Config
         [Summary("Save chat log to disk")]
-        [DefaultValue(false)]
-        public bool SaveToFile {
-            get { return (bool)GetSetting("SaveToFile"); }
-            set { UpdateSetting("SaveToFile", value); }
-        }
+        public readonly Setting<bool> SaveToFile = new Setting<bool>(false);
 
-        //[Summary("List of message types to log")]
-        public ObservableCollection<ChatLogRule> Rules { get; set; } = new ObservableCollection<ChatLogRule>();
+        [Summary("List of message types to log")]
+        public readonly Setting<ObservableCollection<ChatLogRule>> Rules = new Setting<ObservableCollection<ChatLogRule>>(new ObservableCollection<ChatLogRule>());
 
-        private void Rules_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
-            base.OnPropertyChanged(nameof(Rules));
-        }
         #endregion
 
         internal string Filter {
@@ -130,6 +123,11 @@ Chat logger supports the following message types:
         }
 
         public ChatLogger(UtilityBeltPlugin ub, string name) : base(ub, name) {
+
+        }
+
+        public override void Init() {
+            base.Init();
             try {
                 UIChatLogFilter = (HudTextBox)UB.MainView.view["ChatLogFilterText"];
                 UIChatLogFilter.Change += UIChatLogFilter_Change;
@@ -185,12 +183,17 @@ Chat logger supports the following message types:
 
                 debounceTimer = new Timer(Timer_Tick);
 
-                PropertyChanged += (s, e) => UpdateUI();
-                Rules.CollectionChanged += Rules_CollectionChanged;
+                SaveToFile.Changed += (s, e) => UpdateUI();
 
                 UpdateUI();
+
+                Rules.Value.CollectionChanged += Rules_CollectionChanged;
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void Rules_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
+            UpdateUI();
         }
 
         private void UIChatLogRuleList_Click(object sender, int row, int col) {
@@ -202,10 +205,10 @@ Chat logger supports the following message types:
                         UIChatLogRuleAddButton.Text = "Add Rule";
                     }
 
-                    Rules.RemoveAt(row);
+                    Rules.Value.RemoveAt(row);
                 }
                 else if (col == 1) {
-                    Logger.WriteToChat("[" + string.Join(", ", Rules[row].Types.Select(t => t.ToString()).ToArray()) + "]");
+                    Logger.WriteToChat("[" + string.Join(", ", Rules.Value[row].Types.Select(t => t.ToString()).ToArray()) + "]");
                 }
                 else if (col == 2) {
                     if (editingRow.HasValue)
@@ -213,12 +216,12 @@ Chat logger supports the following message types:
 
                     var tRow = UIChatLogRuleList[row];
                     editingRow = row;
-                    UIChatLogMessageFilter.Text = Rules[row].MessageFilter;
+                    UIChatLogMessageFilter.Text = Rules.Value[row].MessageFilter;
 
                     currentSelectedTypes.Clear();
                     for (var i = 0; i < UIChatLogTypeList.RowCount; ++i) {
                         var r = UIChatLogTypeList[i];
-                        if (Rules[row].Types.Contains(typeTable[i])) {
+                        if (Rules.Value[row].Types.Contains(typeTable[i])) {
                             currentSelectedTypes.Add(typeTable[i]);
                             ((HudCheckBox)r[0]).Checked = true;
                         }
@@ -263,14 +266,14 @@ Chat logger supports the following message types:
                     Types = currentSelectedTypes.ToArray()
                 };
                 if (editingRow.HasValue) {
-                    Rules[editingRow.Value] = newRule;
+                    Rules.Value[editingRow.Value] = newRule;
                     ((HudStaticText)UIChatLogRuleList[editingRow.Value][2]).TextColor = System.Drawing.Color.White;
                     editingRow = null;
                     UIChatLogRuleAddButton.Text = "Add Rule";
                 }
                 else {
                     LogDebug($"New rule added: {newRule}");
-                    Rules.Add(newRule);
+                    Rules.Value.Add(newRule);
                 }
 
                 UIChatLogMessageFilter.Text = "";
@@ -285,7 +288,7 @@ Chat logger supports the following message types:
 
         private void UIChatLogSaveToFile_Change(object sender, EventArgs e) {
             try {
-                SaveToFile = UIChatLogSaveToFile.Checked;
+                SaveToFile.Value = UIChatLogSaveToFile.Checked;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -294,7 +297,7 @@ Chat logger supports the following message types:
             UIChatLogSaveToFile.Checked = SaveToFile;
 
             UIChatLogRuleList.ClearRows();
-            foreach (var rule in Rules) {
+            foreach (var rule in Rules.Value) {
                 var row = UIChatLogRuleList.AddRow();
                 ((HudPictureBox)row[0]).Image = 0x60011F8;
                 if (rule.Types.Count() == 1)
@@ -397,7 +400,7 @@ Chat logger supports the following message types:
                 if (Enum.IsDefined(typeof(ChatMessageType), (ChatMessageType)e.Color)) {
                     var type = (ChatMessageType)Enum.ToObject(typeof(ChatMessageType), e.Color);
                     var parentType = type.GetParent();
-                    if (Rules.Any(r => r.Types.Contains(parentType ?? type) && Regex.IsMatch(e.Text, r.MessageFilter))) {
+                    if (Rules.Value.Any(r => r.Types.Contains(parentType ?? type) && Regex.IsMatch(e.Text, r.MessageFilter))) {
                         chatLogList.Add(new ChatLog(type, e.Text.Trim()));
                     }
                 }
@@ -408,6 +411,7 @@ Chat logger supports the following message types:
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    Rules.Value.CollectionChanged -= Rules_CollectionChanged;
                     UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
                     chatLogList.CollectionChanged -= ChatLogList_CollectionChanged;
                     filteredChatLogList.CollectionChanged -= FilteredChatLogList_CollectionChanged;

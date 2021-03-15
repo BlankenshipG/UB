@@ -13,15 +13,6 @@ namespace UtilityBelt.Lib {
         }
     }
 
-    [AttributeUsage(AttributeTargets.Property | AttributeTargets.Class | AttributeTargets.Method)]
-    public class SummaryAttribute : Attribute {
-        public string Summary { get; }
-
-        public SummaryAttribute(string summary) {
-            Summary = summary;
-        }
-    }
-
     [AttributeUsage(AttributeTargets.Class)]
     public class SectionAttribute : Attribute {
         public string Section { get; }
@@ -109,10 +100,6 @@ namespace UtilityBelt.Lib {
         }
     }
 
-    [AttributeUsage(AttributeTargets.Property)]
-    public class SupportsFlagsAttribute : Attribute {
-    }
-
     [AttributeUsage(AttributeTargets.Class)]
     public class FullDescriptionAttribute : Attribute {
         public string Description { get; }
@@ -122,7 +109,7 @@ namespace UtilityBelt.Lib {
         }
     }
 
-    [AttributeUsage(AttributeTargets.Property)]
+    [AttributeUsage(AttributeTargets.Field)]
     public class HotkeyAttribute : Attribute {
         public string Title { get; }
         public string Description { get; }
@@ -148,12 +135,14 @@ namespace UtilityBelt.Lib {
         public Type Type { get; }
         public string Name { get; }
         public string Description { get; }
+        public object DefaultValue { get; }
 
-        public ExpressionParameterAttribute(int index, Type type, string name, string description) {
+        public ExpressionParameterAttribute(int index, Type type, string name, string description, object defaultValue=null) {
             Index = index;
             Type = type;
             Name = name;
             Description = description;
+            DefaultValue = defaultValue;
         }
     }
 

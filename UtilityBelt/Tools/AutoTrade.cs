@@ -9,6 +9,8 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Settings;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("AutoTrade")]
@@ -62,48 +64,27 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
 
         #region Settings
         [Summary("Enable AutoTrade when Trade Window is Opened")]
-        [DefaultValue(false)]
         [Hotkey("AutoTrade", "Toggle AutoTrade functionality")]
-        public bool Enabled {
-            get { return (bool)GetSetting("Enabled"); }
-            set { UpdateSetting("Enabled", value); }
-        }
+        public readonly Setting<bool> Enabled = new Setting<bool>(false);
 
         [Summary("Test mode (don't actually add to trade window, just echo to the chat window)")]
-        [DefaultValue(false)]
-        public bool TestMode {
-            get { return (bool)GetSetting("TestMode"); }
-            set { UpdateSetting("TestMode", value); }
-        }
+        public readonly Setting<bool> TestMode = new Setting<bool>(false);
 
         [Summary("Think to yourself when auto trade is completed")]
-        [DefaultValue(false)]
-        public bool Think {
-            get { return (bool)GetSetting("Think"); }
-            set { UpdateSetting("Think", value); }
-        }
+        public readonly Setting<bool> Think = new Setting<bool>(false);
 
         [Summary("Only trade things in your main pack")]
-        [DefaultValue(false)]
-        public bool OnlyFromMainPack {
-            get { return (bool)GetSetting("OnlyFromMainPack"); }
-            set { UpdateSetting("OnlyFromMainPack", value); }
-        }
+        public readonly Setting<bool> OnlyFromMainPack = new Setting<bool>(false);
 
         [Summary("Auto accept trade after all items added")]
-        [DefaultValue(false)]
-        public bool AutoAccept {
-            get { return (bool)GetSetting("AutoAccept"); }
-            set { UpdateSetting("AutoAccept", value); }
-        }
+        public readonly Setting<bool> AutoAccept = new Setting<bool>(false);
 
         [Summary("List of characters to auto-accept trade from")]
-        [DefaultValue(null)]
-        public ObservableCollection<string> AutoAcceptChars { get; set; } = new ObservableCollection<string>();
+        public readonly Setting<ObservableCollection<string>> AutoAcceptChars = new Setting<ObservableCollection<string>>(new ObservableCollection<string>());
 
         private void AutoAcceptChars_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
             try {
-                OnPropertyChanged(nameof(AutoAcceptChars));
+                //OnPropertyChanged(nameof(AutoAcceptChars));
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -142,6 +123,11 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
         #endregion
 
         public AutoTrade(UtilityBeltPlugin ub, string name) : base(ub, name) {
+
+        }
+
+        public override void Init() {
+            base.Init();
             try {
                 Directory.CreateDirectory(Path.Combine(Util.GetPluginDirectory(), "autotrade"));
                 Directory.CreateDirectory(Path.Combine(Util.GetCharacterDirectory(), "autotrade"));
@@ -152,9 +138,8 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
                 UB.Core.WorldFilter.AddTradeItem += WorldFilter_AddTradeItem;
                 UB.Core.WorldFilter.FailToAddTradeItem += WorldFilter_FailToAddTradeItem;
                 UB.Core.WorldFilter.AcceptTrade += WorldFilter_AcceptTrade;
-                UB.Core.RenderFrame += Core_RenderFrame;
 
-                AutoAcceptChars.CollectionChanged += AutoAcceptChars_CollectionChanged;
+                AutoAcceptChars.Value.CollectionChanged += AutoAcceptChars_CollectionChanged;
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -193,7 +178,7 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
             if (autoAcceptList.Count <= 0)
                 File.Delete(path);
             else
-                File.WriteAllText(path, JsonConvert.SerializeObject(autoAcceptList));
+                UBLoader.Lib.File.TryWrite(path, JsonConvert.SerializeObject(autoAcceptList), false);
         }
 
         private void WorldFilter_AcceptTrade(object sender, AcceptTradeEventArgs e) {
@@ -268,7 +253,11 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
         }
 
         public void Start(int traderId, string useProfilePath = "") {
-            running = true;
+            if (running) {
+                LogError("Already running.");
+                return;
+            }
+
             doAccept = false;
             pendingAddItems.Clear();
             keepUpToCounts.Clear();
@@ -309,7 +298,17 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
 
             // Load our loot profile
             LogDebug($"Loading loot profile at {profilePath}");
-            ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
+            try {
+                ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
+            }
+            catch (Exception ex) {
+                LogError("Unable to load loot profile. Ensure that no profile is loaded in Virindi Item Tool.");
+                Stop();
+                return;
+            }
+
+            running = true;
+            UB.Core.RenderFrame += Core_RenderFrame;
 
             itemsToId.Clear();
             using (var inventory = UB.Core.WorldFilter.GetInventory()) {
@@ -335,7 +334,7 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
             var serverChars = ReadAutoAcceptCharFile(Path.Combine(Path.Combine(Util.GetServerDirectory(), "autotrade"), AutoAcceptListFileName));
             var localChars = ReadAutoAcceptCharFile(Path.Combine(Path.Combine(Util.GetCharacterDirectory(), "autotrade"), AutoAcceptListFileName));
 
-            return globalChars.Union(serverChars).Union(localChars).Union(AutoAcceptChars);
+            return globalChars.Union(serverChars).Union(localChars).Union(AutoAcceptChars.Value);
         }
 
         private IEnumerable<string> ReadAutoAcceptCharFile(string file) {
@@ -349,8 +348,10 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
 
         //FIXME - unregister when not in use
         public void Core_RenderFrame(object sender, EventArgs e) {
-            if (!running)
+            if (!running) {
+                UB.Core.RenderFrame -= Core_RenderFrame;
                 return;
+            }
 
             try {
                 if (doAccept) {
@@ -466,6 +467,7 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
                 keepUpToCounts.Clear();
                 pendingAddItems.Clear();
                 addedItems.Clear();
+                UB.Core.RenderFrame -= Core_RenderFrame;
             }
         }
 

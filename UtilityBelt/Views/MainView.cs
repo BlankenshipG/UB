@@ -6,27 +6,40 @@ using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Timers;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using VirindiViewService.XMLParsers;
+using UBLoader.Lib.Settings;
+using Hellosam.Net.Collections;
 
 namespace UtilityBelt.Views {
     public class MainView : BaseView {
+        private Timer timer;
+        private FileSystemWatcher profilesWatcher;
+        private ConfirmationDialog confirmationPopup;
+        private TextEditPopup textEditPopup;
 
-        private HudList SettingsList;
-        private HudFixedLayout SettingEditLayout;
-        private int selectedIndex = -1;
-        private SettingsForm currentForm = null;
-        private HudStaticText SummaryText = null;
-        private HudFixedLayout FormLayout = null;
+        private HudCombo SettingsProfilesCombo;
+        private HudButton SettingsProfileCopyTo;
+        private HudButton SettingsProfileReset;
+
+        private HudCombo AliasesProfilesCombo;
+        private HudButton AliasesProfileCopyTo;
+        private HudButton AliasesProfileReset;
+
+        private HudCombo GameEventsProfilesCombo;
+        private HudButton GameEventsProfileCopyTo;
+        private HudButton GameEventsProfileReset;
+
         private HudButton CheckForUpdate;
         internal HudButton ExportPCap;
-        Timer timer;
         private ACImage icon;
-        private const int descriptionHeight = 40;
+        private SettingsView settingsView = null;
+        private HudButton SettingsButton;
 
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
                     { "AutoVendorEnable", "AutoVendor.Enabled" },
@@ -39,7 +52,12 @@ namespace UtilityBelt.Views {
                     { "VideoPatchFocusEnabled", "Plugin.VideoPatchFocus" },
                     { "VisualNavEnabled", "VisualNav.Enabled" },
                     { "VitalSharingEnabled", "VTank.VitalSharing" },
-                    { "Debug", "Plugin.Debug" }
+                    { "ArrowEnabled", "Arrow.Enabled" },
+                    { "DerethTimeEnabled", "DerethTime.Enabled" },
+                    { "LandscapeMapsEnabled", "LandscapeMaps.Enabled" },
+                    { "NetworkUIEnabled", "NetworkUI.Enabled" },
+                    { "Debug", "Plugin.Debug" },
+                    { "ChatFilterEnabled", "ChatFilter.Enabled" },
                 };
 
         public MainView(UtilityBeltPlugin ub) : base(ub) {
@@ -56,49 +74,127 @@ namespace UtilityBelt.Views {
                 timer = new Timer(2000);
 
                 timer.Elapsed += (s, e) => {
+                    UB.Plugin.WindowPositionX.Value = view.Location.X;
+                    UB.Plugin.WindowPositionY.Value = view.Location.Y;
                     timer.Stop();
-                    UB.Plugin.WindowPositionX = view.Location.X;
-                    UB.Plugin.WindowPositionY = view.Location.Y;
                 };
 
                 view.Moved += (s, e) => {
-                    try {
-                        if (timer.Enabled) timer.Stop();
-                        timer.Start();
-                    }
-                    catch (Exception ex) { Logger.LogException(ex); }
+                    if (timer.Enabled) timer.Stop();
+                    timer.Start();
                 };
 
-                SettingsList = (HudList)view["SettingsList"];
-                SettingEditLayout = (HudFixedLayout)view["SettingsForm"];
+                UB.Plugin.WindowPositionX.Changed += WindowPosition_Changed;
+                UB.Plugin.WindowPositionY.Changed += WindowPosition_Changed;
+
                 CheckForUpdate = (HudButton)view["CheckForUpdate"];
                 ExportPCap = (HudButton)view["ExportPCap"];
+                SettingsButton = (HudButton)view["Settings"];
+                SettingsProfilesCombo = (HudCombo)view["SettingsProfilesCombo"];
+                SettingsProfileCopyTo = (HudButton)view["SettingsProfileCopyTo"];
+                SettingsProfileReset = (HudButton)view["SettingsProfileReset"];
 
-                SettingsList.Click += SettingsList_Click;
+                AliasesProfilesCombo = (HudCombo)view["AliasesProfilesCombo"];
+                AliasesProfileCopyTo = (HudButton)view["AliasesProfileCopyTo"];
+                AliasesProfileReset = (HudButton)view["AliasesProfileReset"];
+
+                GameEventsProfilesCombo = (HudCombo)view["GameEventsProfilesCombo"];
+                GameEventsProfileCopyTo = (HudButton)view["GameEventsProfileCopyTo"];
+                GameEventsProfileReset = (HudButton)view["GameEventsProfileReset"];
+
+                SettingsProfilesCombo.Change += SettingsProfilesCombo_Change;
+                SettingsProfileCopyTo.Hit += SettingsProfileCopyTo_Hit;
+                SettingsProfileReset.Hit += SettingsProfileReset_Hit;
+
+                AliasesProfilesCombo.Change += AliasesProfilesCombo_Change;
+                AliasesProfileCopyTo.Hit += AliasesProfileCopyTo_Hit;
+                AliasesProfileReset.Hit += AliasesProfileReset_Hit;
+
+                GameEventsProfilesCombo.Change += GameEventsProfilesCombo_Change;
+                GameEventsProfileCopyTo.Hit += GameEventsProfileCopyTo_Hit;
+                GameEventsProfileReset.Hit += GameEventsProfileReset_Hit;
+
                 CheckForUpdate.Hit += CheckForUpdate_Hit;
                 ExportPCap.Hit += ExportPCap_Hit;
-                UB.Settings.Changed += Settings_Changed;
+                SettingsButton.Hit += SettingsButton_Hit;
+
+                UB.Plugin.PCap.Changed += PCap_Changed;
+                UB.Plugin.SettingsProfile.Changed += SettingsProfile_Changed;
+                UB.Aliases.Profile.Changed += AliasesProfile_Changed;
+                UB.GameEvents.Profile.Changed += GameEventsProfile_Changed;
 
                 foreach (var kv in buttons) {
                     UpdateButton(kv);
                     var hudButton = (HudButton)view[kv.Key];
+                    var setting = GetSettingPropFromText(kv.Value);
+
+                    if (setting == null) {
+                        Logger.WriteToChat($"Setting was null: {kv.Value}");
+                        continue;
+                    }
+
+                    setting.Setting.Changed += (s, e) => {
+                        try {
+                            UpdateButton(kv);
+                        }
+                        catch (Exception ex) { Logger.LogException(ex); }
+                    };
+
                     hudButton.Hit += (s, e) => {
                         try {
-                            var prop = UB.Settings.GetOptionProperty(kv.Value);
-                            prop.Property.SetValue(prop.Parent, !(bool)UB.Settings.Get(kv.Value), null);
+                            setting.Setting.SetValue(!(bool)setting.Setting.GetValue());
                             if (!UB.Plugin.Debug) {
-                                Logger.WriteToChat($"{kv.Value} = {UB.Settings.DisplayValue(kv.Value)}");
+                                Logger.WriteToChat(setting.Setting.FullDisplayValue());
                             }
                         }
                         catch (Exception ex) { Logger.LogException(ex); }
                     };
                 }
 
-                if (!UB.Plugin.PCap) ExportPCap.Visible = false;
-
-                PopulateSettings(UB, "");
+                ExportPCap.Visible = UB.Plugin.PCap;
+                PopulateProfiles(Tools.Plugin.SettingsProfileExtension, SettingsProfilesCombo, UB.Plugin.SettingsProfile);
+                PopulateProfiles(Tools.Client.ClientUIProfileExtension, UB.Client.ClientUIProfilesCombo, UB.Client.UIProfile);
+                PopulateProfiles(Tools.Aliases.AliasesProfileExtension, AliasesProfilesCombo, UB.Aliases.Profile);
+                PopulateProfiles(Tools.GameEvents.GameEventsProfileExtension, GameEventsProfilesCombo, UB.GameEvents.Profile);
+                SetupFileWatcher();
             }
             catch (Exception ex) { Logger.LogException(ex); }
+
+        }
+
+        private void SettingsButton_Hit(object sender, EventArgs e) {
+            if (settingsView == null) {
+                settingsView = new SettingsView(UB);
+                settingsView.Init();
+                settingsView.view.VisibleChanged += (s, ee) => {
+                    settingsView.view.ShowInBar = settingsView.view.Visible;
+                };
+            }
+            settingsView.view.Visible = !settingsView.view.Visible;
+        }
+
+        private void PCap_Changed(object sender, SettingChangedEventArgs e) {
+            ExportPCap.Visible = UB.Plugin.PCap;
+        }
+
+        private void SettingsProfile_Changed(object sender, SettingChangedEventArgs e) {
+            UB.Settings.SettingsPath = UB.Plugin.SettingsProfilePath;
+            PopulateProfiles(Tools.Plugin.SettingsProfileExtension, SettingsProfilesCombo, UB.Plugin.SettingsProfile);
+        }
+
+        private void AliasesProfile_Changed(object sender, SettingChangedEventArgs e) {
+            UB.AliasSettings.SettingsPath = UB.Aliases.AliasesProfilePath;
+            PopulateProfiles(Tools.Aliases.AliasesProfileExtension, AliasesProfilesCombo, UB.Aliases.Profile);
+        }
+
+        private void GameEventsProfile_Changed(object sender, SettingChangedEventArgs e) {
+            UB.GameEventsSettings.SettingsPath = UB.GameEvents.GameEventsProfilePath;
+            PopulateProfiles(Tools.GameEvents.GameEventsProfileExtension, GameEventsProfilesCombo, UB.GameEvents.Profile);
+        }
+
+        private void WindowPosition_Changed(object sender, SettingChangedEventArgs e) {
+            if (!timer.Enabled)
+                view.Location = new Point(UB.Plugin.WindowPositionX, UB.Plugin.WindowPositionY);
         }
 
         private void CheckForUpdate_Hit(object sender, EventArgs e) {
@@ -107,6 +203,7 @@ namespace UtilityBelt.Views {
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+
         private void ExportPCap_Hit(object sender, EventArgs e) {
             try {
                 string filename = $"{Util.GetPluginDirectory()}\\pkt_{DateTime.UtcNow:yyyy-M-d}_{(int)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds}_log.pcap";
@@ -115,131 +212,163 @@ namespace UtilityBelt.Views {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void Settings_Changed(object sender, EventArgs e) {
-            foreach (var kv in buttons) {
-                UpdateButton(kv);
-            }
-
-            ExportPCap.Visible = UB.Plugin.PCap;
-        }
-
         private void UpdateButton(KeyValuePair<string, string> kv) {
-            var hudButton = (HudButton)view[kv.Key];
-
-            hudButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
-            if ((bool)UB.Settings.Get(kv.Value)) {
-                hudButton.OverlayImage = 0x060069A1;
-            }
-            else {
-                hudButton.OverlayImage = 0x060069FA;
-            }
-        }
-
-        private void SettingsList_Click(object sender, int rowIndex, int colIndex) {
             try {
-                var row = ((HudList.HudListRowAccessor)SettingsList[rowIndex]);
-                var prop = UB.Settings.GetOptionProperty(((HudStaticText)row[0]).Text);
+                var hudButton = (HudButton)view[kv.Key];
+                if (hudButton == null)
+                    return;
 
-                if (selectedIndex >= 0 && SettingsList.RowCount > selectedIndex) {
-                    ((HudStaticText)((HudList.HudListRowAccessor)SettingsList[selectedIndex])[0]).TextColor = view.Theme.GetColor("ListText");
-                }
-
-                ((HudStaticText)row[0]).TextColor = Color.Red;
-                selectedIndex = rowIndex;
-
-                DrawSetting(((HudStaticText)row[0]).Text);
-
-                if (colIndex == 1 && prop.Object.GetType() == typeof(bool)) {
-                    prop.Property.SetValue(prop.Parent, !(bool)prop.Property.GetValue(prop.Parent, null), null);
-                    DrawSetting(((HudStaticText)row[0]).Text);
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private void DrawSetting(string setting) {
-            if (currentForm != null) {
-                currentForm.Dispose();
-                currentForm = null;
-            }
-            if (SummaryText == null) {
-                SummaryText = new HudStaticText();
-
-                SettingEditLayout.AddControl(SummaryText, new Rectangle(5, 5, 390, descriptionHeight));
-            }
-            if (FormLayout == null) {
-                FormLayout = new HudFixedLayout();
-                SettingEditLayout.AddControl(FormLayout, new Rectangle(5, descriptionHeight, 390, 25));
-            }
-            
-            var prop = UB.Settings.GetOptionProperty(setting);
-            SummaryText.TextAlignment = WriteTextFormats.WordBreak;
-
-            var d = prop.Property.GetCustomAttributes(typeof(SummaryAttribute), true);
-            if (d.Length == 1) {
-                SummaryText.Text = ((SummaryAttribute)d[0]).Summary;
-            }
-            else {
-                // no summary attribute, so we use the parent's
-                d = prop.ParentProperty.GetCustomAttributes(typeof(SummaryAttribute), true);
-                if (d.Length == 1) {
-                    SummaryText.Text = ((SummaryAttribute)d[0]).Summary + " " + prop.Property.Name;
+                hudButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
+                if ((bool)GetSettingPropFromText(kv.Value).Setting.GetValue()) {
+                    hudButton.OverlayImage = 0x060069A1;
                 }
                 else {
-                    SummaryText.Text = prop.Property.Name;
+                    hudButton.OverlayImage = 0x060011F8;
                 }
             }
+            catch (Exception ex) {
+                Logger.LogException(ex.ToString());
+            }
+        }
 
-            SummaryText.Text += " (" + prop.Object.GetType() + ")";
+        private OptionResult GetSettingPropFromText(string setting) {
+            if (setting.StartsWith("Global."))
+                return UBLoader.FilterCore.Settings.Get(setting);
+            else if (UB.Settings.Exists(setting))
+                return UB.Settings.Get(setting);
+            else
+                return UB.State.Get(setting);
+        }
 
-            currentForm = new SettingsForm(setting, FormLayout);
-            currentForm.Changed += (s, e) => {
-                prop.Property.SetValue(prop.Parent, currentForm.Value, null);
+        internal void PopulateProfiles(string profileExtension, HudCombo profilesCombo, string selected) {
+            profilesCombo.Clear();
+            profilesCombo.AddItem("[character]", "[character]");
+            profilesCombo.Current = 0;
+            string[] profiles = Directory.GetFiles(Util.GetProfilesDirectory(), $"*.{profileExtension}");
+            List<string> foundProfileNames = new List<string>();
+            foreach (var profile in profiles) {
+                var name = Path.GetFileName(profile).Replace("." + profileExtension, "");
+                profilesCombo.AddItem(name, name);
+                if (name == selected)
+                    profilesCombo.Current = profilesCombo.Count - 1;
+                foundProfileNames.Add(name);
+            }
+            if (selected != "[character]" && !foundProfileNames.Contains(selected)) {
+                profilesCombo.AddItem(selected, selected);
+                profilesCombo.Current = profilesCombo.Count - 1;
+            }
+        }
+
+        private void SetupFileWatcher() {
+            profilesWatcher = new FileSystemWatcher();
+            profilesWatcher.Path = Util.GetProfilesDirectory();
+            profilesWatcher.Filter = $"*.json";
+
+            profilesWatcher.Created += ProfilesWatcher_Changed;
+            profilesWatcher.Renamed += ProfilesWatcher_Changed;
+            profilesWatcher.Deleted += ProfilesWatcher_Changed;
+
+            profilesWatcher.EnableRaisingEvents = true;
+        }
+
+        private void ProfilesWatcher_Changed(object sender, FileSystemEventArgs e) {
+            PopulateProfiles(Tools.Plugin.SettingsProfileExtension, SettingsProfilesCombo, UB.Plugin.SettingsProfile);
+            PopulateProfiles(Tools.Client.ClientUIProfileExtension, UB.Client.ClientUIProfilesCombo, UB.Client.UIProfile);
+            PopulateProfiles(Tools.Aliases.AliasesProfileExtension, AliasesProfilesCombo, UB.Aliases.Profile);
+            PopulateProfiles(Tools.GameEvents.GameEventsProfileExtension, GameEventsProfilesCombo, UB.GameEvents.Profile);
+        }
+
+        private void SettingsProfileReset_Hit(object sender, EventArgs e) {
+            ResetProfile(SettingType.Profile, UB.Settings, UB.Plugin.SettingsProfile);
+        }
+
+
+        private void SettingsProfileCopyTo_Hit(object sender, EventArgs e) {
+            CopyProfile(UB.Plugin.SettingsProfile, UB.Plugin.SettingsProfilePath, (v) => {
+                return Path.Combine(Util.GetProfilesDirectory(), $"{v}.{Tools.Plugin.SettingsProfileExtension}");
+            });
+        }
+
+        private void SettingsProfilesCombo_Change(object sender, EventArgs e) {
+            UB.Plugin.SettingsProfile.Value = ((HudStaticText)SettingsProfilesCombo[SettingsProfilesCombo.Current]).Text;
+        }
+
+        private void AliasesProfileReset_Hit(object sender, EventArgs e) {
+            ResetProfile(SettingType.Alias, UB.AliasSettings, UB.Aliases.Profile);
+        }
+
+        private void AliasesProfileCopyTo_Hit(object sender, EventArgs e) {
+            CopyProfile(UB.Aliases.Profile, UB.Aliases.AliasesProfilePath, (v) => {
+                return Path.Combine(Util.GetProfilesDirectory(), $"{v}.{Tools.Aliases.AliasesProfileExtension}");
+            });
+        }
+
+        private void AliasesProfilesCombo_Change(object sender, EventArgs e) {
+            UB.Aliases.Profile.Value = ((HudStaticText)AliasesProfilesCombo[AliasesProfilesCombo.Current]).Text;
+        }
+
+        private void GameEventsProfileReset_Hit(object sender, EventArgs e) {
+            ResetProfile(SettingType.GameEvent, UB.GameEventsSettings, UB.GameEvents.Profile);
+        }
+
+        private void GameEventsProfileCopyTo_Hit(object sender, EventArgs e) {
+            CopyProfile(UB.GameEvents.Profile, UB.GameEvents.GameEventsProfilePath, (v) => {
+                return Path.Combine(Util.GetProfilesDirectory(), $"{v}.{Tools.GameEvents.GameEventsProfileExtension}");
+            });
+        }
+
+        private void GameEventsProfilesCombo_Change(object sender, EventArgs e) {
+            UB.GameEvents.Profile.Value = ((HudStaticText)GameEventsProfilesCombo[GameEventsProfilesCombo.Current]).Text;
+        }
+
+        internal void CopyProfile(ISetting profileSetting, string profilePath, Func<string, string> calcNewProfilePath) {
+            if (textEditPopup != null)
+                textEditPopup.Dispose();
+
+            textEditPopup = new TextEditPopup(UB.MainView.view, "", $"Copy profile '{profileSetting.GetValue()}' to:");
+            textEditPopup.ClickedOK += (s, te) => {
+                if (string.IsNullOrEmpty(textEditPopup.Value)) {
+                    Logger.Error($"Profile name must not be empty");
+                    return;
+                }
+
+                var newProfilePath = calcNewProfilePath(textEditPopup.Value);
+                if (File.Exists(newProfilePath)) {
+                    Logger.Error($"Profile already exists: {newProfilePath}");
+                }
+                else if (!File.Exists(profilePath)) {
+                    Logger.Error($"Existing profile does not exist: {profilePath}");
+                }
+                else {
+                    Logger.WriteToChat($"Copying profile '{profileSetting.GetValue()}' to new profile: {textEditPopup.Value}");
+                    File.Copy(profilePath, newProfilePath);
+                    profileSetting.SetValue(textEditPopup.Value);
+                }
             };
         }
 
-        private void PopulateSettings(object obj, string history) {
-            obj = obj ?? UB;
+        internal void ResetProfile(SettingType settingType, Settings settings, string profileName) {
+            if (confirmationPopup != null)
+                confirmationPopup.Dispose();
 
-            if (string.IsNullOrEmpty(history)) {
-                var props = UB.GetToolProps();
-
-                foreach (var prop in props) {
-                    PopulateSettings(prop.GetValue(UB, null), $"{history}{prop.Name}.");
+            confirmationPopup = new ConfirmationDialog(UB.MainView.view, "Are you sure you want to clear this profile and set it to entirely default values?");
+            confirmationPopup.ClickedOK += (s, ce) => {
+                foreach (var setting in settings.GetAll()) {
+                    if (setting.SettingType == settingType)
+                        setting.SetValue(setting.GetDefaultValue());
                 }
-            }
-            else {
-                var props = obj.GetType().GetProperties();
+                Logger.WriteToChat($"Reset profile to defaults: {profileName}");
+            };
+        }
 
-                foreach (var prop in props) {
-                    var summaryAttributes = prop.GetCustomAttributes(typeof(SummaryAttribute), true);
-                    var defaultValueAttributes = prop.GetCustomAttributes(typeof(DefaultValueAttribute), true);
+        internal void ImportProfile(Func<bool> ok) {
+            if (confirmationPopup != null)
+                confirmationPopup.Dispose();
 
-                    if (obj is SectionBase) {
-                        ((SectionBase)obj).PropertyChanged += (object sender, PropertyChangedEventArgs e) => {
-                            var fullName = history + e.PropertyName;
-
-                            for (var i = 0; i < SettingsList.RowCount; i++) {
-                                var row = ((HudList.HudListRowAccessor)SettingsList[i]);
-                                if (((HudStaticText)row[0]).Text == fullName) {
-                                    ((HudStaticText)row[1]).Text = UB.Settings.DisplayValue(fullName);
-                                    break;
-                                }
-                            }
-                        };
-                    }
-
-                    if (defaultValueAttributes.Length > 0) {
-                        var row = SettingsList.AddRow();
-                        ((HudStaticText)row[0]).Text = history + prop.Name;
-                        ((HudStaticText)row[1]).Text = UB.Settings.DisplayValue(history + prop.Name);
-                        ((HudStaticText)row[1]).TextAlignment = WriteTextFormats.Right;
-                    }
-                    else if (summaryAttributes.Length > 0) {
-                        PopulateSettings(prop.GetValue(obj, null), $"{history}{prop.Name}.");
-                    }
-                }
-            }
+            confirmationPopup = new ConfirmationDialog(UB.MainView.view, "Are you sure you want to clear this profile and import fresh values?");
+            confirmationPopup.ClickedOK += (s, ce) => {
+                ok();
+            };
         }
 
         internal override ACImage GetIcon() {
@@ -248,9 +377,17 @@ namespace UtilityBelt.Views {
             icon = GetIcon("UtilityBelt.Resources.icons.utilitybelt.png");
             return icon;
         }
-        ~MainView() {
-            if (timer != null) timer.Dispose();
+
+        new public void Dispose() {
+            base.Dispose();
             if (icon != null) icon.Dispose();
+            UB.Plugin.PCap.Changed -= PCap_Changed;
+            UB.Plugin.WindowPositionX.Changed -= WindowPosition_Changed;
+            UB.Plugin.WindowPositionY.Changed -= WindowPosition_Changed;
+            if (settingsView != null) settingsView.Dispose();
+            if (profilesWatcher != null) profilesWatcher.Dispose();
+            if (textEditPopup != null) textEditPopup.Dispose();
+            if (confirmationPopup != null) confirmationPopup.Dispose();
         }
     }
 }

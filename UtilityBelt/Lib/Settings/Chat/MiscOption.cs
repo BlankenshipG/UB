@@ -3,95 +3,44 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.ComponentModel;
+using UBLoader.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings.Chat {
-    public class MiscOption : SectionBase {
-        private bool burnedComps;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool BurnedComps {
-            get { return burnedComps; }
-            set {
-                if (burnedComps == value) return;
-                burnedComps = value;
-                OnPropertyChanged("BurnedComps");
-            }
-        }
+    public class MiscOption : ISetting {
 
-        private bool aetheriaSurge;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool AetheriaSurge {
-            get { return aetheriaSurge; }
-            set {
-                if (aetheriaSurge == value) return;
-                aetheriaSurge = value;
-                OnPropertyChanged("AetheriaSurge");
-            }
-        }
+        [Summary("Burned components messages")]
+        public readonly Setting<bool> BurnedComps = new Setting<bool>();
 
-        private bool cloak;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool Cloak {
-            get { return cloak; }
-            set {
-                if (cloak == value) return;
-                cloak = value;
-                OnPropertyChanged("Cloak");
-            }
-        }
+        [Summary("Aetheria surge")]
+        public readonly Setting<bool> AetheriaSurge = new Setting<bool>();
 
-        private bool dirtyFighting;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool DirtyFighting {
-            get { return dirtyFighting; }
-            set {
-                if (dirtyFighting == value) return;
-                dirtyFighting = value;
-                OnPropertyChanged("DirtyFighting");
-            }
-        }
+        [Summary("Cloak casts")]
+        public readonly Setting<bool> Cloak = new Setting<bool>();
 
-        private bool salvage;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool Salvage {
-            get { return salvage; }
-            set {
-                if (salvage == value) return;
-                salvage = value;
-                OnPropertyChanged("Salvage");
-            }
-        }
+        [Summary("Dirty fighting attack")]
+        public readonly Setting<bool> DirtyFighting = new Setting<bool>();
 
-        private bool spellExpired;
-        [DefaultValue(true)]
-        [Summary("Enabled / Disabled")]
-        public bool SpellExpired {
-            get { return spellExpired; }
-            set {
-                if (spellExpired == value) return;
-                spellExpired = value;
-                OnPropertyChanged("SpellExpired");
-            }
-        }
+        [Summary("You obtain x salvage")]
+        public readonly Setting<bool> Salvage = new Setting<bool>();
 
-        public MiscOption(SectionBase parent, bool show) : base(parent) {
-            BurnedComps = show;
-            AetheriaSurge = show;
-            Cloak = show;
-            DirtyFighting = show;
-            SpellExpired = show;
+        [Summary("Spell has expired")]
+        public readonly Setting<bool> SpellExpired = new Setting<bool>();
+
+        public MiscOption(bool burnedComps, bool aetheriaSurge, bool cloak, bool dirtyFighting, bool salvage, bool spellExpired) {
+            BurnedComps.Value = burnedComps;
+            AetheriaSurge.Value = aetheriaSurge;
+            Cloak.Value = cloak;
+            DirtyFighting.Value = dirtyFighting;
+            Salvage.Value = salvage;
+            SpellExpired.Value = spellExpired;
         }
 
         new public string ToString() {
-            return $"BurnedComps:{BurnedComps}, AetheriaSurge:{AetheriaSurge}, Cloak:{Cloak}, DirtyFighting:{DirtyFighting}, SpellExpired:{SpellExpired}, Salvage:{Salvage}";
+            return $"BurnedComps:{BurnedComps}, AetheriaSurge:{AetheriaSurge}, Cloak:{Cloak}, DirtyFighting:{DirtyFighting}, Salvage:{Salvage}, SpellExpired:{SpellExpired}";
             //return $"Enabled:{HealKit}";
         }
 
-        public bool Equals(ChatFilterTestOption obj) {
+        public bool Equals(MiscOption obj) {
             return ToString() == obj.ToString();
         }
     }

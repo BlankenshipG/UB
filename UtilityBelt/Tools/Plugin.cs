@@ -1,4 +1,4 @@
-﻿using Antlr4.Runtime;
+using Antlr4.Runtime;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using Decal.Filters;
@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
@@ -15,6 +16,9 @@ using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib.Settings;
 using static UtilityBelt.Tools.VTankControl;
+using UBLoader.Lib.Settings;
+using System.Collections.ObjectModel;
+using Hellosam.Net.Collections;
 
 namespace UtilityBelt.Tools {
     public class DelayedCommand {
@@ -35,150 +39,96 @@ namespace UtilityBelt.Tools {
 'The Junk Drawer of UtilityBelt' -Cosmic Jester
     ")]
     public class Plugin : ToolBase {
-        private readonly Mp3Player mediaPlayer;
+        private Mp3Player mediaPlayer;
 
         private DateTime portalTimestamp = DateTime.MinValue;
         private int portalAttempts = 0;
         private static WorldObject portal = null;
-
+        private bool isDelayListening;
         readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
+
+        /// <summary>
+        /// The default character settings path
+        /// </summary>
+        public string CharacterSettingsFile { get => Path.Combine(Util.GetCharacterDirectory(), SettingsProfileExtension); }
+
+        /// <summary>
+        /// The file path to the currently loaded settings profile
+        /// </summary>
+        public string SettingsProfilePath {
+            get {
+                if (SettingsProfile == "[character]")
+                    return CharacterSettingsFile;
+                else
+                    return Path.Combine(Util.GetProfilesDirectory(), $"{SettingsProfile}.{SettingsProfileExtension}");
+            }
+        }
+
+        public static readonly string SettingsProfileExtension = "settings.json";
 
         #region Config
         [Summary("Check for plugin updates on login")]
-        [DefaultValue(true)]
-        public bool CheckForUpdates {
-            get { return (bool)GetSetting("CheckForUpdates"); }
-            set { UpdateSetting("CheckForUpdates", value); }
-        }
+        public readonly Setting<bool> CheckForUpdates = new Setting<bool>(true);
 
         [Summary("Show debug messages")]
-        [DefaultValue(false)]
         [Hotkey("Debug", "Toggle Debug logging")]
-        public bool Debug {
-            get { return (bool)GetSetting("Debug"); }
-            set { UpdateSetting("Debug", value); }
-        }
+        public readonly Setting<bool> Debug = new Setting<bool>(false);
+
+        [Summary("Settings profile. Choose [character] to use a private copy of settings for this character.")]
+        public readonly CharacterState<string> SettingsProfile = new CharacterState<string>("[character]");
 
         [Summary("Main UB Window X position for this character (left is 0)")]
-        [DefaultValue(100)]
-        public int WindowPositionX {
-            get { return (int)GetSetting("WindowPositionX"); }
-            set { UpdateSetting("WindowPositionX", value); }
-        }
+        public readonly CharacterState<int> WindowPositionX = new CharacterState<int>(100);
 
         [Summary("Main UB Window Y position for this character (top is 0)")]
-        [DefaultValue(100)]
-        public int WindowPositionY {
-            get { return (int)GetSetting("WindowPositionY"); }
-            set { UpdateSetting("WindowPositionY", value); }
-        }
+        public readonly CharacterState<int> WindowPositionY = new CharacterState<int>(100);
+
+        [Summary("Settings Window X position for this character (left is 0)")]
+        public readonly CharacterState<int> SettingsWindowPositionX = new CharacterState<int>(140);
+
+        [Summary("Settings Window Y position for this character (top is 0)")]
+        public readonly CharacterState<int> SettingsWindowPositionY = new CharacterState<int>(140);
 
         [Summary("Think to yourself when portal use success/fail")]
-        [DefaultValue(false)]
-        public bool PortalThink {
-            get { return (bool)GetSetting("PortalThink"); }
-            set { UpdateSetting("PortalThink", value); }
-        }
+        public readonly Setting<bool> PortalThink = new Setting<bool>(false);
 
-        [Summary("Timeout to retry portal use")]
-        [DefaultValue(5000)]
-        public int PortalTimeout {
-            get { return (int)GetSetting("PortalTimeout"); }
-            set { UpdateSetting("PortalTimeout", value); }
-        }
+        [Summary("Timeout to retry portal use, in milliseconds")]
+        public readonly Setting<int> PortalTimeout = new Setting<int>(5000);
 
         [Summary("Attempts to retry using a portal")]
-        [DefaultValue(3)]
-        public int PortalAttempts {
-            get { return (int)GetSetting("PortalAttempts"); }
-            set { UpdateSetting("PortalAttempts", value); }
-        }
+        public readonly Setting<int> PortalAttempts = new Setting<int>(3);
 
         [Summary("Patches the client (in realtime) to disable 3d rendering")]
-        [DefaultValue(false)]
         [Hotkey("VideoPatch", "Toggle VideoPatch functionality")]
-        public bool VideoPatch {
-            get { return (bool)GetSetting("VideoPatch"); }
-            set {
-                UpdateSetting("VideoPatch", value);
-                VideoPatchToggle(value);
-            }
-        }
+        public readonly Setting<bool> VideoPatch = new Setting<bool>(false);
 
         [Summary("Disables VideoPatch while the client has focus")]
-        [DefaultValue(false)]
-        public bool VideoPatchFocus {
-            get { return (bool)GetSetting("VideoPatchFocus"); }
-            set {
-                UpdateSetting("VideoPatchFocus", value);
-                VideoPatchFocusToggle(value);
-            }
-        }
+        public readonly Setting<bool> VideoPatchFocus = new Setting<bool>(false);
+
+        [Summary("Limits frame while the client does not have focus")]
+        public readonly Setting<int> BackgroundFrameLimit = new Setting<int>(0);
 
         [Summary("Enables a rolling PCAP buffer, to export recent packets")]
-        [DefaultValue(false)]
-        public bool PCap {
-            get { return (bool)GetSetting("PCap"); }
-            set {
-                UpdateSetting("PCap", value);
-
-                if (UBHelper.Core.version < 1911220544) {
-                    Logger.Error($"Error UBHelper.dll is out of date!");
-                    return;
-                }
-
-                if (value) {
-                    UBHelper.PCap.Enable(PCapBufferDepth);
-                }
-                else {
-                    UBHelper.PCap.Disable();
-                }
-            }
-        }
+        public readonly Setting<bool> PCap = new Setting<bool>(false);
 
         [Summary("PCap rolling buffer depth")]
-        [DefaultValue(5000)]
-        public int PCapBufferDepth {
-            get { return (int)GetSetting("PCapBufferDepth"); }
-            set {
-                if (value < 200) value = 200;
-                else if (value > 524287) value = 524287;
-                UpdateSetting("PCapBufferDepth", value);
-                if (PCap) UBHelper.PCap.Enable(value);
-            }
-        }
+        public readonly Setting<int> PCapBufferDepth = new Setting<int>(5000, (value) => {
+            if (value < 200 || value > 524287)
+                return "Must be between 200-524287.";
+            return null;
+        });
 
         [Summary("Plugin generic messages")]
-        [DefaultEnabled(true)]
-        [DefaultChatColor(5)]
-        public PluginMessageDisplay GenericMessageDisplay {
-            get { return (PluginMessageDisplay)GetSetting("GenericMessageDisplay"); }
-            private set { UpdateSetting("GenericMessageDisplay", value); }
-        }
+        public readonly PluginMessageDisplay GenericMessageDisplay = new PluginMessageDisplay(true, ChatMessageType.System);
 
         [Summary("Plugin debug messages")]
-        [DefaultEnabled(true)]
-        [DefaultChatColor(14)]
-        public PluginMessageDisplay DebugMessageDisplay {
-            get { return (PluginMessageDisplay)GetSetting("DebugMessageDisplay"); }
-            private set { UpdateSetting("DebugMessageDisplay", value); }
-        }
+        public readonly PluginMessageDisplay DebugMessageDisplay = new PluginMessageDisplay(true, ChatMessageType.Abuse);
 
         [Summary("Plugin expression messages")]
-        [DefaultEnabled(true)]
-        [DefaultChatColor(5)]
-        public PluginMessageDisplay ExpressionMessageDisplay {
-            get { return (PluginMessageDisplay)GetSetting("ExpressionMessageDisplay"); }
-            private set { UpdateSetting("ExpressionMessageDisplay", value); }
-        }
+        public readonly PluginMessageDisplay ExpressionMessageDisplay = new PluginMessageDisplay(true, ChatMessageType.System);
 
         [Summary("Plugin error messages")]
-        [DefaultEnabled(true)]
-        [DefaultChatColor(15)]
-        public PluginMessageDisplay ErrorMessageDisplay {
-            get { return (PluginMessageDisplay)GetSetting("ErrorMessageDisplay"); }
-            private set { UpdateSetting("ErrorMessageDisplay", value); }
-        }
+        public readonly PluginMessageDisplay ErrorMessageDisplay = new PluginMessageDisplay(true, ChatMessageType.Help);
         #endregion
 
         #region Commands
@@ -222,10 +172,10 @@ namespace UtilityBelt.Tools {
         [Summary("Manage plugin settings from the command line")]
         [Usage("/ub opt {list | get <option> | set <option> <newValue> | toggle <options>}")]
         [Example("/ub opt list", "Lists all available settings.")]
-        [Example("/ub get Plugin.Debug", "Gets the current value for the \"Plugin.Debug\" setting")]
-        [Example("/ub toggle Plugin.Debug", "Toggles the current value for the \"Plugin.Debug\" setting")]
-        [Example("/ub set Plugin.Debug true", "Sets the \"Plugin.Debug\" setting to True")]
-        [CommandPattern("opt", @"^ *(?<params>(list|toggle \S+|get \S+|set \S+ \S+)) *$")]
+        [Example("/ub opt get Plugin.Debug", "Gets the current value for the \"Plugin.Debug\" setting")]
+        [Example("/ub opt toggle Plugin.Debug", "Toggles the current value for the \"Plugin.Debug\" setting")]
+        [Example("/ub opt set Plugin.Debug true", "Sets the \"Plugin.Debug\" setting to True")]
+        [CommandPattern("opt", @"^ *(?<params>(list|toggle \S+|get \S+|set \S+ .*)) *$")]
         public void DoOpt(string command, Match args) {
             UB_opt(args.Groups["params"].Value);
         }
@@ -234,50 +184,64 @@ namespace UtilityBelt.Tools {
         private void UB_opt(string args) {
             try {
                 if (args.ToLower().Trim() == "list") {
-                    Logger.WriteToChat("All Settings:\n" + ListOptions(UB, ""));
+                    Logger.WriteToChat("All Settings:\n" + ListOptions(UB, null, ""));
                     return;
                 }
 
                 if (!optionRe.IsMatch(args.Trim())) return;
 
                 var match = optionRe.Match(args.Trim());
-                var option = UB.Settings.GetOptionProperty(match.Groups["option"].Value);
-                string name = match.Groups["option"].Value;
+                string name = match.Groups["option"].Value.ToLower();
                 string newValue = match.Groups["value"].Value;
+                OptionResult option;
+                if (name.StartsWith("global."))
+                    option = UBLoader.FilterCore.Settings.Get(name);
+                else if (UB.Settings.Exists(name))
+                    option = UB.Settings.Get(name);
+                else
+                    option = UB.State.Get(name);
 
-                if (option == null || option.Object == null) {
+                if (option == null || option.Setting == null) {
                     Logger.Error("Invalid option: " + name);
                     return;
                 }
 
                 if (args.ToLower().Trim().StartsWith("toggle ")) {
                     try {
-                        option.Property.SetValue(option.Parent, Convert.ChangeType(!(bool)option.Property.GetValue(option.Parent, null), option.Property.PropertyType), null);
-                        if (!UB.Plugin.Debug) Logger.WriteToChat(name + " = " + UB.Settings.DisplayValue(name));
+                        option.Setting.SetValue(!(bool)option.Setting.GetValue());
+                        if (!UB.Plugin.Debug) Logger.WriteToChat(option.Setting.FullDisplayValue());
                     }
-                    catch (Exception ex) { Logger.Error($"Unable to toggle setting {name}: {ex.Message}"); }
+                    catch (Exception ex) { Logger.Error($"Unable to toggle setting {option.Setting.FullName}: {ex.Message}"); }
                     return;
                 }
 
-                if (option.Object is System.Collections.IList list) {
-                    var b = new StringBuilder();
+                if (option.Setting.GetValue() is System.Collections.IList list) {
                     if (!string.IsNullOrEmpty(newValue)) {
                         var parts = newValue.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
                         switch (parts[0].ToLower()) {
                             case "add":
                                 if (parts.Length < 2 || string.IsNullOrEmpty(parts[1].Trim())) {
-                                    Logger.Debug("Missing item to add");
+                                    Logger.Debug("Missing items to add");
                                     return;
                                 }
-                                list.Add(parts[1]);
+                                var subpartsa = parts[1].Split(new[] { ',' });
+                                foreach (var spa in subpartsa) {
+                                    //Logger.WriteToChat($"Add item: {spa}");
+                                    if (!list.Contains(spa))
+                                        list.Add(spa);
+                                }
                                 break;
 
                             case "remove":
                                 if (parts.Length < 2 || string.IsNullOrEmpty(parts[1].Trim())) {
-                                    Logger.Debug("Missing item to remove");
+                                    Logger.Debug("Missing items to remove");
                                     return;
                                 }
-                                list.Remove(parts[1]);
+                                var subparts = parts[1].Split(new[] { ',' });
+                                foreach (var sp in subparts) {
+                                    //Logger.WriteToChat($"Remove item: {sp}");
+                                    list.Remove(sp);
+                                }
                                 break;
 
                             case "clear":
@@ -289,25 +253,16 @@ namespace UtilityBelt.Tools {
                                 return;
                         }
                     }
-
-                    b.Append(name);
-                    b.Append(" = [ ");
-                    int i = 0;
-                    foreach (var o in list) {
-                        if (i++ > 0)
-                            b.Append(", ");
-                        b.Append(o);
-                    }
-                    b.Append(" ]");
-                    Logger.WriteToChat(b.ToString());
+                    Logger.WriteToChat(option.Setting.FullDisplayValue());
                 }
                 else if (string.IsNullOrEmpty(newValue)) {
-                    Logger.WriteToChat(name + " = " + UB.Settings.DisplayValue(name));
+                    Logger.WriteToChat(option.Setting.FullDisplayValue());
                 }
                 else {
                     try {
-                        option.Property.SetValue(option.Parent, Convert.ChangeType(newValue, option.Property.PropertyType), null);
-                        if (!UB.Plugin.Debug) Logger.WriteToChat(name + " = " + UB.Settings.DisplayValue(name));
+                        option.Setting.SetValue(newValue);
+                        if (!UB.Plugin.Debug)
+                            Logger.WriteToChat(option.Setting.FullDisplayValue());
                     }
                     catch (Exception ex) { Logger.LogException(ex); }
                 }
@@ -315,31 +270,22 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private string ListOptions(object obj, string history) {
+        private string ListOptions(object obj, object parentObj, string history) {
             var results = "";
-            obj = obj ?? UB;
+            var settings = UB.Settings.GetAll();
+            var state = UB.State.GetAll();
+            var globalSettings = UBLoader.FilterCore.Settings.GetAll();
 
-            if (string.IsNullOrEmpty(history)) {
-                var props = UB.GetToolProps();
-
-                foreach (var prop in props) {
-                    results += ListOptions(prop.GetValue(UB, null), $"{history}{prop.Name}.");
-                }
+            foreach (var setting in globalSettings) {
+                results += $"{setting.FullName} ({setting.SettingType}) = {setting.DisplayValue(true)}\n";
             }
-            else {
-                var props = obj.GetType().GetProperties();
 
-                foreach (var prop in props) {
-                    var summaryAttributes = prop.GetCustomAttributes(typeof(SummaryAttribute), true);
-                    var defaultValueAttributes = prop.GetCustomAttributes(typeof(DefaultValueAttribute), true);
+            foreach (var setting in settings) {
+                results += $"{setting.FullName} ({setting.SettingType}) = {setting.DisplayValue(true)}\n";
+            }
 
-                    if (defaultValueAttributes.Length > 0) {
-                        results += $"{history}{prop.Name} = {UB.Settings.DisplayValue(history + prop.Name, true)}\n";
-                    }
-                    else if (summaryAttributes.Length > 0) {
-                        results += ListOptions(prop.GetValue(obj, null), $"{history}{prop.Name}.");
-                    }
-                }
+            foreach (var setting in state) {
+                results += $"{setting.FullName} ({setting.SettingType}) = {setting.DisplayValue(true)}\n";
             }
             return results;
         }
@@ -372,9 +318,7 @@ namespace UtilityBelt.Tools {
         [Example("/ub delay 5000 /say hello", "Runs \"/say hello\" after a 3000ms delay (3 seconds)")]
         [CommandPattern("delay", @"^ *(?<params>\d+ .+) *$")]
         public void DoDelay(string _, Match args) {
-            UB_delay(args.Groups["params"].Value);
-        }
-        private void UB_delay(string theRest) {
+            var theRest = args.Groups["params"].Value;
             string[] rest = theRest.Split(' ');
             if (string.IsNullOrEmpty(theRest)
                 || rest.Length < 2
@@ -384,15 +328,21 @@ namespace UtilityBelt.Tools {
                 Logger.Error("Usage: /ub delay <milliseconds> <command>");
                 return;
             }
-
             var command = string.Join(" ", rest.Skip(1).ToArray());
-
+            AddDelayedCommand(command, delay);
+        }
+        public void AddDelayedCommand(string command, double delay) {
             Logger.Debug($"Scheduling command `{command}` with delay of {delay}ms");
 
             DelayedCommand delayed = new DelayedCommand(command, delay);
 
             delayedCommands.Add(delayed);
             delayedCommands.Sort((x, y) => x.RunAt.CompareTo(y.RunAt));
+
+            if (!isDelayListening) {
+                isDelayListening = true;
+                UB.Core.RenderFrame += Core_RenderFrame_Delay;
+            }
         }
         public void Core_RenderFrame_Delay(object sender, EventArgs e) {
             try {
@@ -401,6 +351,12 @@ namespace UtilityBelt.Tools {
                     Util.DispatchChatToBoxWithPluginIntercept(delayedCommands[0].Command);
                     delayedCommands.RemoveAt(0);
                 }
+
+                if (delayedCommands.Count == 0) {
+                    UB.Core.RenderFrame -= Core_RenderFrame_Delay;
+                    isDelayListening = false;
+                }
+
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -438,6 +394,17 @@ namespace UtilityBelt.Tools {
             portalTimestamp = DateTime.UtcNow - TimeSpan.FromMilliseconds(PortalTimeout - 250); // fudge timestamp so next think hits in 500ms
             UB.Core.Actions.SetAutorun(false);
             LogDebug("Attempting to use portal " + portal.Name);
+            UB.Core.RenderFrame += Core_RenderFrame_PortalOpen;
+            UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch_PortalOpen;
+
+        }
+        private void FinishPortal(bool success) {
+            Util.ThinkOrWrite((success? "portal used successfully" : "failed to use portal"), PortalThink);
+            portal = null;
+            portalAttempts = 0;
+            UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);
+            UB.Core.RenderFrame -= Core_RenderFrame_PortalOpen;
+            UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch_PortalOpen;
         }
         public void Core_RenderFrame_PortalOpen(object sender, EventArgs e) {
             try {
@@ -455,10 +422,7 @@ namespace UtilityBelt.Tools {
                     else {
                         WriteToChat("Unable to use portal " + portal.Name);
                         UB.Core.Actions.FaceHeading(UB.Core.Actions.Heading - 1, true); // Cancel the previous useitem call (don't ask)
-                        Util.ThinkOrWrite("failed to use portal", PortalThink);
-                        portal = null;
-                        portalAttempts = 0;
-                        UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);
+                        FinishPortal(false);
                     }
                 }
             }
@@ -467,10 +431,7 @@ namespace UtilityBelt.Tools {
         private void EchoFilter_ServerDispatch_PortalOpen(object sender, NetworkMessageEventArgs e) {
             try {
                 if (portalAttempts > 0 && e.Message.Type == 0xF74B && (int)e.Message["object"] == CoreManager.Current.CharacterFilter.Id && (short)e.Message["portalType"] == 17424) { //17424 is the magic sauce for entering a portal. 1032 is the magic sauce for exiting a portal.
-                    LogDebug("portal used successfully");
-                    portal = null;
-                    portalAttempts = 0;
-                    UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);
+                    FinishPortal(true);
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -505,17 +466,12 @@ namespace UtilityBelt.Tools {
                 if (!(bool)UBHelper.vTank.Instance.GetSetting("EnableNav"))
                     UBHelper.vTank.Instance.SetSetting("EnableNav", true);
                 Logger.WriteToChat($"Following {UB.Core.WorldFilter[id].Name}[0x{id:X8}]");
+                UBHelper.vTank.Instance.SetSetting("EnableNav", true);
             }
             catch {
                 Logger.Error($"Failed to follow {UB.Core.WorldFilter[id].Name}[0x{id:X8}] (is vTank loaded?)");
             }
 
-        }
-        private void CharacterFilter_Logoff_Follow(object sender, LogoffEventArgs e) {
-            try {
-                if (e.Type == LogoffEventType.Requested) UB_Follow_Clear();
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
         }
         private void CharacterFilter_LoginComplete_Follow(object sender, EventArgs e) {
             try {
@@ -524,8 +480,11 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
         private void UB_Follow_Clear() {
-            if (UBHelper.vTank.Instance != null && UBHelper.vTank.Instance.GetNavProfile().Equals("UBFollow"))
-                Util.Decal_DispatchOnChatCommand("/vt nav load ");
+            try {
+                if (UBHelper.vTank.Instance != null && UBHelper.vTank.Instance.GetNavProfile().Equals("UBFollow"))
+                    Util.Decal_DispatchOnChatCommand("/vt nav load ");
+            }
+            catch { }
         }
 
         #endregion
@@ -534,19 +493,21 @@ namespace UtilityBelt.Tools {
         [Usage("/ub mexec <expression>")]
         [Example("/ub mexec <expression>", "Evaluates expression")]
         [CommandPattern("mexec", @"^(?<Expression>.*)?$")]
-        public void EvaluateExpression(string command, Match args) {
-            var watch = new System.Diagnostics.Stopwatch();
-            watch.Start();
+        public void EvaluateExpressionCommand(string command, Match args) {
+            EvaluateExpression(args.Groups["Expression"].Value);
+        }
+
+        public void EvaluateExpression(string expression) {
             try {
-                var input = args.Groups["Expression"].Value;
-                Logger.WriteToChat($"Evaluating expression: \"{input}\"", Logger.LogMessageType.Expression, true, false);
-                var res = UB.VTank.EvaluateExpression(input);
+                var watch = new System.Diagnostics.Stopwatch();
+                Logger.WriteToChat($"Evaluating expression: \"{expression}\"", Logger.LogMessageType.Expression, true, false);
+                watch.Start();
+                var res = UB.VTank.EvaluateExpression(expression);
                 watch.Stop();
-                Logger.WriteToChat($"Result: [{res.GetType().ToString().Split('.').Last().ToLower()}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Expression);
+                Logger.WriteToChat($"Result: [{ExpressionVisitor.GetFriendlyType(res.GetType())}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Expression);
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
-                LogError(ex.ToString());
+                Logger.LogException(ex, false);
             }
         }
         #endregion
@@ -698,37 +659,6 @@ namespace UtilityBelt.Tools {
             }
         }
         #endregion
-        #region /ub playeroption <option> <on/true|off/false>
-        [Summary("Turns on/off acclient player options.")]
-        [Usage("/ub playeroption <option> {on | true | off | false}")]
-        [Example("/ub playeroption AutoRepeatAttack on", "Enables the AutoRepeatAttack player option.")]
-        [CommandPattern("playeroption", @"^ *(?<params>.+ (on|off|true|false)) *$")]
-        public void DoPlayerOption(string _, Match args) {
-            UB_playeroption(args.Groups["params"].Value);
-        }
-        public void UB_playeroption(string parameters) {
-            string[] p = parameters.Split(' ');
-            if (p.Length != 2) {
-                Logger.Error($"Usage: /ub playeroption <option> <on/true|off/false>");
-                return;
-            }
-            int option;
-            try {
-                option = (int)Enum.Parse(typeof(UBHelper.Player.PlayerOption), p[0], true);
-            }
-            catch {
-                Logger.Error($"Invalid option. Valid values are: {string.Join(", ", Enum.GetNames(typeof(UBHelper.Player.PlayerOption)))}");
-                return;
-            }
-            bool value = false;
-            string inval = p[1].ToLower();
-            if (inval.Equals("on") || inval.Equals("true"))
-                value = true;
-
-            UBHelper.Player.SetOption((UBHelper.Player.PlayerOption)option, value);
-            Logger.WriteToChat($"Setting {(((UBHelper.Player.PlayerOption)option).ToString())} = {value.ToString()}");
-        }
-        #endregion
         #region /ub playsound [volume] <filepath>
         [Summary("Play a sound from the client")]
         [Usage("/ub playsound [volume] <filepath>")]
@@ -771,111 +701,6 @@ namespace UtilityBelt.Tools {
         }
 
         #endregion
-        #region /ub pcap {enable [bufferDepth],disable,print}
-        [Summary("Manage packet captures")]
-        [Usage("/ub pcap {enable [bufferDepth] | disable | print}")]
-        [Example("/ub pcap enable", "Enable pcap functionality (nothing will be saved until you call /ub pcap print)")]
-        [Example("/ub pcap print", "Saves the current pcap buffer to a new file in your plugin storage directory.")]
-        [CommandPattern("pcap", @"^ *(?<params>(enable( \d+)?|disable|print)) *$")]
-        public void DoPcap(string _, Match args) {
-            UB_pcap(args.Groups["params"].Value);
-        }
-        public void UB_pcap(string parameters) {
-            if (UBHelper.Core.version < 1911220544) {
-                Logger.Error($"Error UBHelper.dll is out of date!");
-                return;
-            }
-            char[] stringSplit = { ' ' };
-            string[] parameter = parameters.Split(stringSplit, 2);
-            switch (parameter[0]) {
-                case "enable":
-                    if (parameter.Length == 2 && Int32.TryParse(parameter[1], out int parsedBufferDepth)) {
-                        PCapBufferDepth = parsedBufferDepth;
-                    }
-
-                    if (PCapBufferDepth > 65535)
-                        Logger.Error($"WARNING: Large buffers can have negative performance impacts on the game. Buffer depths between 1000 and 20000 are recommended.");
-                    Logger.WriteToChat($"Enabled rolling PCap logger with a bufferDepth of {PCapBufferDepth:n0}. This will consume {(PCapBufferDepth * 505):n0} bytes of memory.");
-                    Logger.WriteToChat($"Issue the command [/ub pcap print] to write this out to a .pcap file for submission!");
-                    PCap = true;
-                    break;
-                case "disable":
-                    PCap = false;
-                    break;
-                case "print":
-                    string filename = $"{Util.GetPluginDirectory()}\\pkt_{DateTime.UtcNow:yyyy-M-d}_{(int)(DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1))).TotalSeconds}_log.pcap";
-                    UBHelper.PCap.Print(filename);
-                    break;
-                default:
-                    Logger.Error("Usage: /ub pcap {enable,disable,print}");
-                    break;
-            }
-        }
-        #endregion
-        #region /ub resolution <width> <height>
-        [Summary("Set client resolution. This will take effect immediately, but will not change the settings page, or persist through relogging.")]
-        [Usage("/ub resolution <width> <height>")]
-        [Example("/ub resolution 640 600", "Set client resolution to 640 x 600")]
-        [CommandPattern("resolution", @"^(?<Width>\d+)[x ](?<Height>\d+)$")]
-        public void DoResolution(string _, Match args) {
-            Util.Rect windowStartRect = new Util.Rect();
-            DateTime lastResolutionChange = DateTime.MinValue;
-            ushort.TryParse(args.Groups["Width"].Value, out ushort width);
-            ushort.TryParse(args.Groups["Height"].Value, out ushort height);
-            if (height < 100 || height > 10000 || width < 100 || width > 10000) {
-                LogError($"Requested resolution was not valid ({width}x{height})");
-                return;
-            }
-
-            void core_WindowMessage(object sender, WindowMessageEventArgs e) {
-                try {
-                    var elapsed = DateTime.UtcNow - lastResolutionChange;
-                    var didMove = false;
-                    if ((e.Msg == 0x0046 || e.Msg == 0x0047) && elapsed < TimeSpan.FromSeconds(1)) {
-                        Util.Rect windowCurrentRect = new Util.Rect();
-                        Util.GetWindowRect(UB.Core.Decal.Hwnd, ref windowCurrentRect);
-                        if (windowCurrentRect.Left != windowStartRect.Left || windowCurrentRect.Top != windowStartRect.Top) {
-                            Util.SetWindowPos(UB.Core.Decal.Hwnd, 0, windowStartRect.Left, windowStartRect.Top, 0, 0, 0x0005);
-                            didMove = true;
-                        }
-                    }
-                    if (didMove || elapsed > TimeSpan.FromSeconds(1)) {
-                        UB.Core.WindowMessage -= core_WindowMessage;
-                    }
-                }
-                catch (Exception ex) { Logger.LogException(ex); }
-            }
-
-            Util.GetWindowRect(UB.Core.Decal.Hwnd, ref windowStartRect);
-            UB.Core.WindowMessage += core_WindowMessage;
-            lastResolutionChange = DateTime.UtcNow;
-
-            WriteToChat($"Setting Resolution {width}x{height}");
-            UBHelper.Core.SetResolution(width, height);
-        }
-        #endregion
-        #region /ub textures <landscape> <landscapeDetail> <environment> <environmentDetail> <sceneryDraw> <landscapeDraw>
-        [Summary("Sets Client texture options. This will take effect immediately, but will not change the settings page, or persist through relogging.")]
-        [Usage("/ub textures <landscape[0-4]> <landscapeDetail[0-1]> <environment[0-4]> <environmentDetail[0-1]> <sceneryDraw[1-25]> <landscapeDraw[1-25]>")]
-        [Example("/ub textures 0 1 0 1 25 25", "Sets max settings")]
-        [Example("/ub textures 4 0 4 0 1 1", "Sets min settings")]
-        [CommandPattern("textures", @"^(?<landscape>[0-4]) (?<landscapeDetail>[01]) (?<environment>[0-4]) (?<environmentDetail>[01]) (?<sceneryDraw>\d+) (?<landscapeDraw>\d+)$")]
-        public void DoTextures(string _, Match args) {
-            uint.TryParse(args.Groups["landscape"].Value, out uint landscape);
-            byte.TryParse(args.Groups["landscapeDetail"].Value, out byte landscapeDetail);
-            uint.TryParse(args.Groups["environment"].Value, out uint environment);
-            byte.TryParse(args.Groups["environmentDetail"].Value, out byte environmentDetail);
-            uint.TryParse(args.Groups["sceneryDraw"].Value, out uint sceneryDraw);
-            uint.TryParse(args.Groups["landscapeDraw"].Value, out uint landscapeDraw);
-
-            if (sceneryDraw > 25 || landscapeDraw > 25) {
-                LogError($"Requested Texture options were not valid");
-                return;
-            }
-            WriteToChat($"Setting Textures...");
-            UBHelper.Core.SetTextures(landscape, landscapeDetail, environment, environmentDetail, sceneryDraw, landscapeDraw);
-        }
-        #endregion
         #region /ub vitae
         [Summary("Thinks to yourself with your current vitae percentage")]
         [Usage("/ub vitae")]
@@ -887,87 +712,49 @@ namespace UtilityBelt.Tools {
             Util.Think($"My vitae is {UB.Core.CharacterFilter.Vitae}%");
         }
         #endregion
-        #region /ub videopatch {enable,disable,toggle}
-        [Summary("Disables rendering of the 3d world to conserve CPU")]
-        [Usage("/ub videopatch {enable | disable | toggle}")]
-        [Example("/ub videopatch enable", "Enables the video patch")]
-        [Example("/ub videopatch disable", "Disables the video patch")]
-        [Example("/ub videopatch toggle", "Toggles the video patch")]
-        [CommandPattern("videopatch", @"^ *(?<params>(enable|disable|toggle)) *$")]
-        public void DoVideoPatch(string _, Match args) {
-            UB_video(args.Groups["params"].Value);
-        }
-        public void UB_video(string parameters) {
-            if (UBHelper.Core.version < 1911140303) {
-                Logger.Error($"Error UBHelper.dll is out of date!");
+        #region /ub swearallegiance[p] <name|id|selected>
+        /// <summary>
+        /// Temporary Home. TODO: Finish Allegiance.cs
+        /// </summary>
+        /// <param name="command"></param>
+        /// <param name="args"></param>
+        [Summary("Swear Allegiance")]
+        [Usage("/ub swearallegiance[p][ <name|id|selected>]")]
+        [Example("/ub swearallegiance Yonneh", "Swear Allegiance to `Yonneh`")]
+        [Example("/ub swearallegiancep Yo", "Swear Allegiance to a character with a name partially matching `Yo`.")]
+        [Example("/ub swearallegiance", "Swear Allegiance to the closest character")]
+        [Example("/ub swearallegiance selected", "Swear Allegiance to the selected character")]
+        [CommandPattern("swearallegiance", @"^(?<charName>.+)?$", true)]
+        public void DoSwearAllegiance(string command, Match args) {
+            string charName = args.Groups["charName"].Value;
+            if (charName.Length == 0) charName = null;
+            WorldObject fellowChar = Util.FindName(charName, command.Replace("swearallegiance", "").Equals("p"), new ObjectClass[] { ObjectClass.Player });
+            if (fellowChar != null) {
+                Logger.WriteToChat($"Swearing Allegiance to {fellowChar.Name}[0x{fellowChar.Id:X8}]");
+                UBHelper.Allegiance.SwearAllegiance(fellowChar.Id);
                 return;
             }
-            char[] stringSplit = { ' ' };
-            string[] parameter = parameters.Split(stringSplit, 2);
-            switch (parameter[0]) {
-                case "enable":
-                    VideoPatch = true;
-                    break;
-
-                case "disable":
-                    VideoPatch = false;
-                    break;
-
-                case "toggle":
-                    VideoPatch = !VideoPatch;
-                    break;
-                default:
-                    Logger.Error("Usage: /ub videopatch {enable,disable,toggle}");
-                    break;
-            }
+            Logger.Error($"Could not find {(charName == null ? "closest player" : $"player {charName}")} Command:{command}");
         }
-        public void VideoPatchToggle(bool enabled) {
-            if (enabled) {
-                if (VideoPatchFocus) VideoPatchFocusToggle(true);
-                else UBHelper.VideoPatch.Enable();
+        #endregion
+        #region /ub breakallegiance[p] <name|id|selected>
+        [Summary("Break Allegiance (TODO: scan Allegiance Heirarchy, instead of visible)")]
+        [Usage("/ub breakallegiance[p][ <name|id|selected>]")]
+        [Example("/ub breakallegiance Yonneh", "Break your Allegiance to `Yonneh` (noooooooooooo)")]
+        [Example("/ub breakallegiancep Yo", "Break Allegiance from a character with a name partially matching `Yo`.")]
+        [Example("/ub breakallegiance", "Break Allegiance from the closest character")]
+        [Example("/ub breakallegiance selected", "Break Allegiance from the selected character")]
+        [CommandPattern("breakallegiance", @"^(?<charName>.+)?$", true)]
+        public void DoBreakAllegiance(string command, Match args) {
+            string charName = args.Groups["charName"].Value;
+            if (charName.Length == 0) charName = null;
+            WorldObject fellowChar = Util.FindName(charName, command.Replace("breakallegiance", "").Equals("p"), new ObjectClass[] { ObjectClass.Player });
+            if (fellowChar != null) {
+                Logger.WriteToChat($"Breaking Allegiance from {fellowChar.Name}[0x{fellowChar.Id:X8}]");
+                UBHelper.Allegiance.BreakAllegiance(fellowChar.Id);
+                return;
             }
-            else {
-                if (VideoPatchFocus) VideoPatchFocusToggle(false);
-                else UBHelper.VideoPatch.Disable();
-            }
-        }
-
-        private bool VideoPatchFocusEventRegistered = false;
-        public void VideoPatchFocusToggle(bool enabled) {
-            if (enabled) {
-                if (!VideoPatchFocusEventRegistered) {
-                    if (VideoPatch) {
-                        VideoPatchFocusEventRegistered = true;
-                        UB.Core.WindowMessage += Core_WindowMessage_VideoPatchFocusToggle;
-                        if (Util.IsClientActive()) UBHelper.VideoPatch.Disable();
-                        else UBHelper.VideoPatch.Enable();
-                    }
-                }
-            }
-            else {
-                if (VideoPatchFocusEventRegistered) {
-                    VideoPatchFocusEventRegistered = false;
-                    UB.Core.WindowMessage -= Core_WindowMessage_VideoPatchFocusToggle;
-                    if (VideoPatch) UBHelper.VideoPatch.Enable();
-                }
-            }
-        }
-        private void Core_WindowMessage_VideoPatchFocusToggle(object sender, WindowMessageEventArgs e) {
-            try {
-                switch (e.Msg) {
-                    case 0x0007: // WM_SETFOCUS
-                    case 0x0021: // WM_MOUSEACTIVATE
-                    case 0x0086: // WM_NCACTIVATE
-                        UBHelper.VideoPatch.Disable();
-                        break;
-                    case 0x0008: // WM_KILLFOCUS
-                        UBHelper.VideoPatch.Enable();
-                        break;
-                    default:
-                        break;
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
+            Logger.Error($"Could not find {(charName == null ? "closest player" : $"player {charName}")} Command:{command}");
         }
         #endregion
         #endregion
@@ -982,15 +769,24 @@ namespace UtilityBelt.Tools {
             return UB.Core.CharacterFilter.Vitae;
         }
         #endregion //vitae[]
+        #region getworldname[]
+        [ExpressionMethod("getworldname")]
+        [ExpressionReturn(typeof(string), "Returns the name of the current world/server")]
+        [Summary("Gets the name of the currently connected world/server")]
+        [Example("getworldname[]", "Returns the name of the current world/server")]
+        public object Getworldname() {
+            return UBHelper.Core.WorldName;
+        }
+        #endregion //getworldname[]
         #region wobjectfindnearestbytemplatetype[int templatetype]
         [ExpressionMethod("wobjectfindnearestbytemplatetype")]
         [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
-        [ExpressionReturn(typeof(Wobject), "Returns a worldobject")]
+        [ExpressionReturn(typeof(ExpressionWorldObject), "Returns a worldobject")]
         [Summary("Attempted to find the nearest landscape world object with the specified template type")]
         [Example("wobjectfindnearestbytemplatetype[42137]", "Returns a worldobject with templaye type 42137 (level 10 ice tachi warden)")]
         public object Wobjectfindnearestbytemplatetype(double templateType) {
             WorldObject closest = null;
-            var closestDistance = float.MaxValue;
+            var closestDistance = double.MaxValue;
             var wos = UtilityBeltPlugin.Instance.Core.WorldFilter.GetLandscape();
             var typeInt = Convert.ToInt32(templateType);
             foreach (var wo in wos) {
@@ -1006,29 +802,29 @@ namespace UtilityBelt.Tools {
             wos.Dispose();
 
             if (closest != null)
-                return new Wobject(closest.Id);
+                return new ExpressionWorldObject(closest.Id);
 
             return 0;
         }
         #endregion //wobjectfindnearestbytemplatetype[int templatetype]
         #region wobjectgetintprop[wobject obj, int property]
         [ExpressionMethod("wobjectgetintprop")]
-        [ExpressionParameter(0, typeof(Wobject), "obj", "World object to get intproperty of")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get intproperty of")]
         [ExpressionParameter(1, typeof(double), "property", "IntProperty to return")]
         [ExpressionReturn(typeof(double), "Returns an int property value")]
         [Summary("Returns an int property from a specific world object, or 0 if it's undefined")]
         [Example("wobjectgetintprop[wobjectgetselection[],218103808]", "Returns the template type of the currently selected object")]
-        public object Wobjectgetintprop(Wobject wobject, double property) {
+        public object Wobjectgetintprop(ExpressionWorldObject wobject, double property) {
             return wobject.Wo.Values((LongValueKey)Convert.ToInt32(property), 0);
         }
         #endregion //wobjectgetintprop[wobject obj, int property]
         #region wobjectgetheadingto[wobject obj]
         [ExpressionMethod("getheadingto")]
-        [ExpressionParameter(0, typeof(Wobject), "obj", "World object to calculate heading towards")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to calculate heading towards")]
         [ExpressionReturn(typeof(double), "Returns the heading in degrees from your player to the target object")]
         [Summary("Calculates the heading in degrees (0-360 clockwise, 0 is north) from your player to the target object")]
         [Example("getheadingto[wobjectgetselection[]]", "Returns the heading in degrees from your player to the target object")]
-        public object Getheadingto(Wobject wobject) {
+        public object Getheadingto(ExpressionWorldObject wobject) {
             var me = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
             var target = PhysicsObject.GetPosition(wobject.Wo.Id);
 
@@ -1037,11 +833,11 @@ namespace UtilityBelt.Tools {
         #endregion //wobjectgetheadingto[wobject obj]
         #region getheading[wobject obj]
         [ExpressionMethod("getheading")]
-        [ExpressionParameter(0, typeof(Wobject), "obj", "World object to get the heading of")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get the heading of")]
         [ExpressionReturn(typeof(double), "Returns the heading in degrees that the target object is facing")]
         [Summary("Returns the heading in degrees (0-360 clockwise, 0 is north) the target object is facing")]
         [Example("getheading[wobjectgetselection[]]", "Returns the heading in degrees that your current selection is facing")]
-        public object Wobjectgetheadingto(Wobject wobject) {
+        public object Wobjectgetheadingto(ExpressionWorldObject wobject) {
             var rot = PhysicsObject.GetRot(wobject.Wo.Id);
             var heading = Geometry.QuaternionToHeading(rot);
 
@@ -1153,19 +949,462 @@ namespace UtilityBelt.Tools {
         }
         #endregion //tanh[number d]
         #endregion Math
+        #region List Expressions
+        #region listcreate[...items]
+        [ExpressionMethod("listcreate")]
+        [ExpressionReturn(typeof(ExpressionList), "Creates and returns a new list")]
+        [ExpressionParameter(0, typeof(ParamArrayAttribute), "items", "items to isntantiate the list with")]
+        [Summary("Creates a new list object.  The list is empty by default.")]
+        [Example("listcreate[]", "Returns a new empty list")]
+        [Example("listcreate[1,2,3]", "Returns a new list with 3 items: 1,2,3")]
+        [Example("setvar[myList,listcreate[]]", "Creates a new list and stores it in `myList` variable")]
+        public object ListCreate(params object[] items) {
+            var list = new ExpressionList();
+            if (items != null && items.Length > 0) {
+                foreach(var item in items)
+                    list.Items.Add(item);
+            }
+            return list;
+        }
+        #endregion //listcreate[...items]
+        #region listadd[list list, object item]
+        [ExpressionMethod("listadd")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to add the item to")]
+        [ExpressionParameter(1, typeof(object), "item", "Item to add to list, can be any type. Lists cannot contain references to themselves.")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns the list object")]
+        [Summary("Adds an item to the end of a list")]
+        [Example("listadd[getvar[myList],`some value`]", "Adds `some value` string to the list stored in `myList` variable")]
+        public object ListAdd(ExpressionList list, object item) {
+            list.Items.Add(item);
+            return list;
+        }
+        #endregion //listadd[list list, object item]
+        #region listinsert[list list, object item, number index]
+        [ExpressionMethod("listinsert")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to add the item to")]
+        [ExpressionParameter(1, typeof(object), "item", "Item to add to list, can be any type. Lists cannot contain references to themselves.")]
+        [ExpressionParameter(0, typeof(double), "index", "The index in the list where the item should be inserted")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns the list object")]
+        [Summary("Inserts an item at the specified index of the list")]
+        [Example("listinsert[getvar[myList],`some value`,1]", "Inserts `some value` at index 1 (second item) in the list")]
+        public object ListInsert(ExpressionList list, object item, double index) {
+            if (index > list.Items.Count) {
+                throw new Exception($"Attempted to insert item at index {index} of list, but list only has {list.Items.Count} items");
+            }
+            list.Items.Insert((int)index, item);
+            return list;
+        }
+        #endregion listinsert[list list, object item, number index]
+        #region listremove[list list, object item]
+        [ExpressionMethod("listremove")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to remove the item from")]
+        [ExpressionParameter(1, typeof(object), "item", "Item to remove from the list.")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns the list object")]
+        [Summary("Removes the first occurance of an item from the list")]
+        [Example("listremove[getvar[myList],`some value`]", "Removes the first occurance of `some value` string from the list stored in `myList` variable")]
+        public object ListRemove(ExpressionList list, object item) {
+            list.Items.Remove(item);
+            return list;
+        }
+        #endregion //listremove[list list, object item]
+        #region listremoveat[list list, number index]
+        [ExpressionMethod("listremoveat")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to remove the item from")]
+        [ExpressionParameter(1, typeof(double), "index", "Index to remove from the list.")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns the list object")]
+        [Summary("Removes the specified index from the list")]
+        [Example("listremoveat[getvar[myList],1]", "Removes the second item from the list stored in `myList` variable")]
+        public object ListRemoveAt(ExpressionList list, double index) {
+            if (index > list.Items.Count - 1) {
+                throw new Exception($"Attempted to remove item at index {index} of list, but list only has {list.Items.Count} items");
+            }
+            list.Items.RemoveAt((int)index);
+            return list;
+        }
+        #endregion //listremoveat[list list, number index]
+        #region listgetitem[list list, number index]
+        [ExpressionMethod("listgetitem")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to retrieve the item from")]
+        [ExpressionParameter(1, typeof(double), "index", "Index to retrieve from the list. Lists are zero based, so the first item is at index 0")]
+        [ExpressionReturn(typeof(object), "Returns the item at the specified list index")]
+        [Summary("Retrieves the item at the specified list index. Lists are zero based, so the first item in the list is at index 0. If the index does not exist, it throws an error")]
+        [Example("listgetitem[getvar[myList],0]", "Retrieves the first item from the list stored in `myList` variable")]
+        public object ListGetItem(ExpressionList list, double index) {
+            if (index > list.Items.Count - 1) {
+                throw new Exception($"Attempted to get item at index {index} of list, but list only has {list.Items.Count} items");
+            }
+            return list.Items[(int)index];
+        }
+        #endregion //listgetitem[list list, number index]
+        #region listcontains[list list, object item]
+        [ExpressionMethod("listcontains")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to check")]
+        [ExpressionParameter(1, typeof(object), "item", "The item to check if the list contains")]
+        [ExpressionReturn(typeof(double), "Returns 1 if found, 0 otherwise")]
+        [Summary("Checks if the specified item is contained in the list")]
+        [Example("listcontains[getvar[myList],`some value`]", "Checks if the list stored in `myList` variable contains the string `some value`")]
+        public object ListContains(ExpressionList list, object item) {
+            return (double)(list.Items.Contains(item) ? 1 : 0);
+        }
+        #endregion //listremove[list list, object item]
+        #region listindexof[list list, object item]
+        [ExpressionMethod("listindexof")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to check")]
+        [ExpressionParameter(1, typeof(object), "item", "The item to check if the list contains")]
+        [ExpressionReturn(typeof(double), "Returns the index of the first occurence of the specified item, or -1 if not found")]
+        [Summary("Finds the index of the first occurance of an item in a list. Indexes are zero based.")]
+        [Example("listindexof[getvar[myList],`some value`]", "Returns the index of the first occurence of the string `some value`")]
+        public object ListIndexOf(ExpressionList list, object item) {
+            return (double)list.Items.IndexOf(item);
+        }
+        #endregion //listindexof[list list, object item]
+        #region listlastindexof[list list, object item]
+        [ExpressionMethod("listlastindexof")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to check")]
+        [ExpressionParameter(1, typeof(object), "item", "The item to check if the list contains")]
+        [ExpressionReturn(typeof(double), "Returns the index of the last occurence of the specified item, or -1 if not found")]
+        [Summary("Finds the index of the last occurance of an item in a list. Indexes are zero based.")]
+        [Example("listlastindexof[getvar[myList],`some value`]", "Returns the index of the last occurence of the string `some value`")]
+        public object ListLastIndexOf(ExpressionList list, object item) {
+            var reversedItems = list.Items.ToList();
+            reversedItems.Reverse();
+            return (double)((reversedItems.Count - 1) - reversedItems.IndexOf(item));
+        }
+        #endregion //listlastindexof[list list, object item]
+        #region listcopy[list list]
+        [ExpressionMethod("listcopy")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to copy")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a copy of the specified list")]
+        [Summary("Creates a copy of a list")]
+        [Example("setvar[myListTwo,listcopy[getvar[myList]]", "Copies the list stored in myList variable to a variable called myListTwo")]
+        public object ListCopy(ExpressionList list) {
+            var newList = new ExpressionList();
+            if (list.Items.Count > 0)
+                foreach (var item in list.Items)
+                    newList.Items.Add(item);
+            return newList;
+        }
+        #endregion //listcopy[list]
+        #region listreverse[list list]
+        [ExpressionMethod("listreverse")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to reverse")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a copy of the specified list, but the order is reversed")]
+        [Summary("Creates a copy of a list, and reverses the order")]
+        [Example("setvar[myListReversed,listreverse[getvar[myList]]", "Copies the list stored in myList variable, reverses it, and stores it to a variable called myListReversed")]
+        public object ListReverse(ExpressionList list) {
+            var reversedList = new ExpressionList();
+            for (var i = list.Items.Count - 1; i >= 0; i--)
+                reversedList.Items.Add(list.Items[i]);
+            return reversedList;
+        }
+        #endregion //listreverse[list]
+        #region listpop[list list, number? index]
+        [ExpressionMethod("listpop")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to pop the item from")]
+        [ExpressionParameter(1, typeof(double), "index", "Optional index to remove, if not provided, uses the index of the last item in the array", -1)]
+        [ExpressionReturn(typeof(object), "Returns the value removed from the array")]
+        [Summary("Removes the value at the specified index of the array and returns the item. If no index is passed, it uses the index of the last item in the array. Indexes are zero based.")]
+        [Example("listpop[getvar[myList]]", "Removes and returns the last item in the list stored in myList variable")]
+        [Example("listpop[getvar[myList],0]", "Removes and returns the first item in the list stored in myList variable")]
+        public object ListPop(ExpressionList list, double index=-1) {
+            if (index > list.Items.Count - 1) {
+                throw new Exception($"Attempted to pop item at index {index} of list, but list only has {list.Items.Count} items");
+            }
+            var item = index == -1 ? list.Items.Last() : list.Items[(int)index];
+            list.Items.RemoveAt((int)(index == -1 ? list.Items.Count-1 : index));
+            return item;
+        }
+        #endregion //listpop[list, number? index]
+        #region listcount[list list]
+        [ExpressionMethod("listcount")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to count the items in")]
+        [ExpressionReturn(typeof(double), "Returns a count of how many items are contained in the list")]
+        [Summary("Counts the number of items contained in a list")]
+        [Example("listcount[getvar[myList]]", "Returns the number of items stored in the list stored in `myList` variable")]
+        public object ListCount(ExpressionList list) {
+            return (double)list.Items.Count;
+        }
+        #endregion //listcount[list]
+        #region listclear[list list]
+        [ExpressionMethod("listclear")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to clear")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns the list")]
+        [Summary("Clears all items from the specified list")]
+        [Example("listclear[getvar[myList]]", "Removes all items from the list stored in the variable `myList`")]
+        public object ListClear(ExpressionList list) {
+            list.Items.Clear();
+            return list;
+        }
+        #endregion //lsitclear[list]
+        #endregion //List Expresions
+        #region Dictionary Expressions
+
+
+        #region dictcreate[...items]
+        [ExpressionMethod("dictcreate")]
+        [ExpressionReturn(typeof(ExpressionDictionary), "Creates and returns a new dictionary")]
+        [ExpressionParameter(0, typeof(ParamArrayAttribute), "items",
+            "items to instantiate the dictionary with. alternates keys and values")]
+        [Summary("Creates a new dictionary object.  The dictionary is empty by default. The list of arguments must be even and broken in key-value pairs. Keys must be strings. Values may be any type.")]
+        [Example("dictcreate[]", "Returns a new empty dictionary")]
+        [Example("dictcreate[a,2,b,listcreate[4,5]]", "Returns a new dictionary with 2 items: a=>2,b=>[4,5]")]
+        [Example("setvar[myDict,dictcreate[]]", "Creates a new empty dictionary and stores it in `myDict` variable")]
+        public object DictCreate(params object[] items) {
+            ExpressionDictionary result = new ExpressionDictionary();
+
+            if (items.Length > 0) {
+                if (items.Length % 2 == 1) {
+                    throw new Exception("You passed in an odd number of arguments which cannot be used to create a dictionary");
+                }
+
+                for (int i = 0; i < items.Length; i += 2) {
+                    if (items[i].GetType() != typeof(string)) {
+                        throw new Exception($"Error with key {items[i]}. Keys must be strings");
+                    }
+
+                    result.Items.Add((string)items[i], items[i + 1]);
+                }
+            }
+
+            return result;
+        }
+        #endregion
+
+        #region dictgetitem[dict dict, string key]
+        [ExpressionMethod("dictgetitem")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dict to retrieve the item from")]
+        [ExpressionParameter(1, typeof(string), "key", "Key to retrieve from the dict.")]
+        [ExpressionReturn(typeof(object), "Returns the item for the specified key")]
+        [Summary("Retrieves the item at the specified dictionary key. If the key does not exist, it throws an error")]
+        [Example("dictgetitem[getvar[myDict],foo]", "Retrieves the item stored in `myDict` for the key `foo`")]
+        public object DictionaryGetItem(ExpressionDictionary dict, string key) {
+            if (!dict.Items.ContainsKey(key)) {
+                throw new Exception($"Attempted to get item at for key {key} of dictionary but it was not found");
+            }
+            return dict.Items[key];
+        }
+        #endregion //dictgetitem[dict dict, string key]
+
+        #region dictadditem[dict dict, string key, object item]
+        [ExpressionMethod("dictadditem")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dict to add key item pair to")]
+        [ExpressionParameter(1, typeof(string), "key", "Key to add to the dict")]
+        [ExpressionParameter(2, typeof(object), "value", "Value to add to the dict")]
+        [ExpressionReturn(typeof(double), "Returns True if it overwrote a key, False otherwise")]
+        [Summary("Adds the Key Value pair to the dictionary. Returns true if it overwrote a key, false otherwise. Will throw an exception if the key is not a string")]
+        [Example("dictadditem[getvar[myDict],foo,1]", "adds a key foo to `myDict` and sets the value to 1")]
+        public double DictionaryAddItem(ExpressionDictionary dict, string key, object value) {
+            double result = 0;
+            if (dict.Items.ContainsKey(key)) {
+                result = 1;
+            }
+
+            dict.Items.Add(key, value);
+
+            return result;
+        }
+        #endregion //dictadditem[dict dict, string key, object item]
+
+        #region dicthaskey[dict dict, string key]
+        [ExpressionMethod("dicthaskey")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dict to check for a key")]
+        [ExpressionParameter(1, typeof(string), "key", "Key to look for")]
+        [ExpressionReturn(typeof(double), "Returns True if dictionary has the key, False otherwise")]
+        [Summary("Checks if the dictionary contains the key. Returns true if it does, false otherwise")]
+        [Example("dicthaskey[getvar[myDict],foo]", "Returns true if `myDict` has the key `foo`, false otherwise")]
+        public double DictionaryHasKey(ExpressionDictionary dict, string key) {
+            double result = 0;
+            if (dict.Items.ContainsKey(key)) {
+                result = 1;
+            }
+
+            if (key.GetType() != typeof(string)) {
+                throw new Exception($"Error with key {key}. Keys must be strings");
+            }
+
+            return result;
+        }
+        #endregion //dicthaskey[dict dict, string key]
+
+        #region dictremovekey[dict dict, string key]
+        [ExpressionMethod("dictremovekey")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dict to delete the key from")]
+        [ExpressionParameter(1, typeof(string), "key", "Key to remove")]
+        [ExpressionReturn(typeof(double), "Returns True if dictionary had the key, False otherwise")]
+        [Summary("Deletes the specified key from the dictionary.")]
+        [Example("dictremovekey[getvar[myDict],foo]", "Removes the key `foo` from the dictionary `myDict`")]
+        public double DictionaryRemoveKey(ExpressionDictionary dict, string key) {
+            double result = 0;
+            if (dict.Items.ContainsKey(key)) {
+                result = 1;
+            }
+
+            if (key.GetType() != typeof(string)) {
+                throw new Exception($"Error with key {key}. Keys must be strings");
+            }
+
+            dict.Items.Remove(key);
+
+            return result;
+        }
+        #endregion //dicthaskey[dict dict, string key]
+
+        #region dictkeys[dict dict]
+        [ExpressionMethod("dictkeys")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dictionary to return keys from")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a list of keys")]
+        [Summary("Returns a list of keys")]
+        [Example("dictkeys[getvar[myDict]]", "Returns a list of all the keys in `myDict`")]
+        public ExpressionList DictionaryKeys(ExpressionDictionary dict) {
+            ExpressionList result = new ExpressionList();
+
+            foreach (var key in dict.Items.Keys) {
+                result.Items.Add(key); //there's really no AddAll?
+            }
+
+            return result;
+        }
+        #endregion //dictkeys[dict dict]
+
+        #region dictvalues[dict dict]
+        [ExpressionMethod("dictvalues")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dictionary to return values from")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a list of values")]
+        [Summary("Returns a list of keys")]
+        [Example("dictkeys[getvar[myDict]]", "Returns a list of all the values in `myDict`")]
+        public ExpressionList DictionaryValues(ExpressionDictionary dict) {
+            ExpressionList result = new ExpressionList();
+
+            foreach (var key in dict.Items.Values) {
+                result.Items.Add(key); //there's really no AddAll?
+            }
+
+            return result;
+        }
+        #endregion //dictvalues[dict dict]
+
+        #region dictsize[dict dict]
+        [ExpressionMethod("dictsize")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dictionary to return size of")]
+        [ExpressionReturn(typeof(double), "Returns a number size")]
+        [Summary("Returns the size of the dictionary")]
+        [Example("dictsize[dictcreate[a,b,c,d]]", "Returns 2 as the example dict is `a=>b, c=>d`")]
+        public double DictionarySize(ExpressionDictionary dict) {
+            return dict.Items.Count();
+        }
+        #endregion //dictsize[dict dict]
+
+        #region dictclear[dict dict]
+        [ExpressionMethod("dictclear")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dictionary to clear")]
+        [ExpressionReturn(typeof(ExpressionDictionary), "Returns the dictionary")]
+        [Summary("Clears the dictionary contents and returns the dictionary")]
+        [Example("dictclear[getvar[myDict]]", "Returns the empty dictionary `myDict`")]
+        public ExpressionDictionary DictionaryClear(ExpressionDictionary dict) {
+            foreach (var key in dict.Items.Keys) {
+                //there is no clear or removeAll
+                dict.Items.Remove(key);
+            }
+
+            return dict;
+        }
+        #endregion //dictclear[dict dict]
+
+        #region dictcopy[dict dict]
+        [ExpressionMethod("dictcopy")]
+        [ExpressionParameter(0, typeof(ExpressionDictionary), "dict", "The dictionary copy")]
+        [ExpressionReturn(typeof(ExpressionDictionary), "Returns the new copy")]
+        [Summary("Creates a new dictionary and copies over all the key value pairs. This is a shallow copy.")]
+        [Example("setvar[myDict2,dictcopy[getvar[myDict]]]", "Creates a shallow copy of `myDict` and stores it in `myDict2`")]
+        public ExpressionDictionary DictionaryCopy(ExpressionDictionary dict) {
+            ExpressionDictionary result = new ExpressionDictionary();
+
+            foreach (var key in dict.Items.Keys) {
+                result.Items[key] = dict.Items[key];
+            }
+
+            return result;
+        }
+        #endregion //dictcopy[dict dict]
+        #endregion //Dictionar Expressions
+        #region getregexmatch[string text, string regex]
+        [ExpressionMethod("getregexmatch")]
+        [ExpressionParameter(0, typeof(string), "text", "The text to check the regex against")]
+        [ExpressionParameter(0, typeof(string), "regex", "The regex")]
+        [ExpressionReturn(typeof(string), "Returns the part of the text that matches the specified regex")]
+        [Summary("Returns the part of the text that matches the specified regex")]
+        [Example("getregexmatch[`test 123`,`\\d+`]", "Returns the string `123`")]
+        public object getregexmatch(string text, string regex) {
+            var re = new Regex(regex);
+            if (!re.IsMatch(text))
+                return false;
+
+            return re.Match(text).Value;
+        }
+        #endregion //getregexmatch[string text, string regex]
         #endregion //Expressions
 
         public Plugin(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            try {
-                // TODO: do we need to always be listening for these?
-                UB.Core.RenderFrame += Core_RenderFrame_PortalOpen;
-                UB.Core.RenderFrame += Core_RenderFrame_Delay;
-                UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch_PortalOpen;
-                UB.Core.CharacterFilter.Logoff += CharacterFilter_Logoff_Follow;
-                if (UB.Core.CharacterFilter.LoginStatus != 0) UB_Follow_Clear();
-                else UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete_Follow;
 
-                mediaPlayer = new Mp3Player(UB.Core);
+        }
+
+        public override void Init() {
+            base.Init();
+
+            UBHelper.Core.GameStateChanged += Core_GameStateChanged;
+            if (UBHelper.Core.GameState == UBHelper.GameState.In_Game) UB_Follow_Clear();
+            else UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete_Follow;
+
+            mediaPlayer = new Mp3Player(UB.Core);
+
+            BackgroundFrameLimit.Changed += BackgroundFrameLimit_Changed;
+            PCap.Changed += PCap_Changed;
+            PCapBufferDepth.Changed += PCapBufferDepth_Changed;
+            VideoPatch.Changed += VideoPatch_Changed;
+            VideoPatchFocus.Changed += VideoPatchFocus_Changed;
+
+            if (!Debug.IsDefault)
+                UBHelper.Core.Debug = Debug;
+            if (!VideoPatchFocus.IsDefault)
+                UBHelper.VideoPatch.bgOnly = VideoPatchFocus;
+            if (!VideoPatch.IsDefault)
+                UBHelper.VideoPatch.Enabled = VideoPatch;
+            if (!PCap.IsDefault)
+                UBHelper.PCap.Enable(PCapBufferDepth);
+            if (!BackgroundFrameLimit.IsDefault)
+                UBHelper.SimpleFrameLimiter.bgMax = BackgroundFrameLimit;
+        }
+
+        private void VideoPatchFocus_Changed(object sender, SettingChangedEventArgs e) {
+            UBHelper.VideoPatch.bgOnly = VideoPatchFocus;
+        }
+
+        private void VideoPatch_Changed(object sender, SettingChangedEventArgs e) {
+            UBHelper.VideoPatch.Enabled = VideoPatch;
+        }
+
+        private void PCapBufferDepth_Changed(object sender, SettingChangedEventArgs e) {
+            if (PCap)
+                UBHelper.PCap.Enable(PCapBufferDepth);
+        }
+
+        private void PCap_Changed(object sender, SettingChangedEventArgs e) {
+            if (PCap)
+                UBHelper.PCap.Enable(PCapBufferDepth);
+            else
+                UBHelper.PCap.Disable();
+        }
+
+        private void BackgroundFrameLimit_Changed(object sender, SettingChangedEventArgs e) {
+            UBHelper.SimpleFrameLimiter.bgMax = BackgroundFrameLimit;
+        }
+
+        private void Core_GameStateChanged(UBHelper.GameState previous, UBHelper.GameState new_state) {
+            try {
+                if (new_state == UBHelper.GameState.Logging_Out) {
+                    UB_Follow_Clear();
+                    UBHelper.VideoPatch.Enabled = false;
+                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -1173,12 +1412,15 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    VideoPatch.Changed -= VideoPatch_Changed;
+                    VideoPatchFocus.Changed -= VideoPatchFocus_Changed;
+                    BackgroundFrameLimit.Changed -= BackgroundFrameLimit_Changed;
+                    PCap.Changed -= PCap_Changed;
+                    PCapBufferDepth.Changed -= PCapBufferDepth_Changed;
                     UB.Core.RenderFrame -= Core_RenderFrame_PortalOpen;
                     UB.Core.RenderFrame -= Core_RenderFrame_Delay;
                     UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch_PortalOpen;
-                    UB.Core.CharacterFilter.Logoff -= CharacterFilter_Logoff_Follow;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete_Follow;
-                    UB.Core.WindowMessage -= Core_WindowMessage_VideoPatchFocusToggle;
                 }
                 disposedValue = true;
             }
