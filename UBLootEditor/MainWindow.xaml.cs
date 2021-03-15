@@ -102,23 +102,18 @@ namespace UBLootEditor {
                 return;
 
             if (treeViewItem.Header is LootRuleViewModel ruleTarget) {
-                var mod = (ruleTarget.Parent == dropItem.Parent && ruleTarget.Parent.Children.IndexOf(ruleTarget) > dropItem.Parent.Children.IndexOf(dropItem)) ? 0 : 1;
                 if (dragOverState == DragOverStates.Above)
-                    mod--;
-                ruleTarget.Parent.InsertChild(dropItem, ruleTarget.Parent.Children.IndexOf(ruleTarget) + mod);
+                    ruleTarget.Parent.InsertChildBefore(dropItem, ruleTarget);
+                else
+                    ruleTarget.Parent.InsertChildAfter(dropItem, ruleTarget);
             }
             else if (treeViewItem.Header is LootDirectoryViewModel directoryTarget) {
-                var mod = (directoryTarget.Parent == dropItem.Parent && directoryTarget.Parent.Children.IndexOf(directoryTarget) > dropItem.Parent.Children.IndexOf(dropItem)) ? -1 : 0;
                 if (dragOverState == DragOverStates.Above)
-                    directoryTarget.Parent.InsertChild(dropItem, directoryTarget.Parent.Children.IndexOf(directoryTarget) + mod);
+                    directoryTarget.Parent.InsertChildBefore(dropItem, directoryTarget);
                 else if (directoryTarget.IsExpanded)
-                    directoryTarget.InsertChild(dropItem, 0);
-                else if (directoryTarget.Parent.Children.IndexOf(directoryTarget) + 1 == dropItem.Parent.Children.IndexOf(dropItem))
-                    return;
-                else {
-                    mod = (directoryTarget.Parent == dropItem.Parent && directoryTarget.Parent.Children.IndexOf(directoryTarget) > dropItem.Parent.Children.IndexOf(dropItem)) ? 0 : 1;
-                    directoryTarget.Parent.InsertChild(dropItem, directoryTarget.Parent.Children.IndexOf(directoryTarget) + mod);
-                }
+                    directoryTarget.AddChild(dropItem, true);
+                else
+                    directoryTarget.Parent.InsertChildAfter(dropItem, directoryTarget);
             }
             dropItem.IsSelected = true;
             isDragging = false;

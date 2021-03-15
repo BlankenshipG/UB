@@ -28,20 +28,41 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
-        public void AddChild(LootProfileEntryViewModel child) {
+        public void AddChild(LootProfileEntryViewModel child, bool top=false) {
             if (child.Parent != null)
                 child.Parent.RemoveChild(child);
             child.Parent = this;
-            Children.Add(child);
-            VisibleChildren.Add(child);
+            if (top) {
+                Children.Insert(0, child);
+                VisibleChildren.Insert(0, child);
+            }
+            else {
+                Children.Add(child);
+                VisibleChildren.Add(child);
+            }
         }
 
-        internal void InsertChild(LootProfileEntryViewModel child, int position) {
+        internal void InsertChildBefore(LootProfileEntryViewModel child, LootProfileEntryViewModel target) {
+            var mod = 0;
+            if (child.Parent == target.Parent && child.Parent.Children.IndexOf(target) > child.Parent.Children.IndexOf(child)) {
+                mod = 0;
+            }
+            else {
+                mod = 0;
+            }
             if (child.Parent != null)
                 child.Parent.RemoveChild(child);
             child.Parent = this;
-            Children.Insert(position, child);
-            VisibleChildren.Insert(position, child);
+            Children.Insert(Children.IndexOf(target) + mod, child);
+            VisibleChildren.Insert(VisibleChildren.IndexOf(target) + mod, child);
+        }
+
+        internal void InsertChildAfter(LootProfileEntryViewModel child, LootProfileEntryViewModel target) {
+            if (child.Parent != null)
+                child.Parent.RemoveChild(child);
+            child.Parent = this;
+            Children.Insert(Children.IndexOf(target) + 1, child);
+            VisibleChildren.Insert(VisibleChildren.IndexOf(target) + 1, child);
         }
 
         public void RemoveChild(LootProfileEntryViewModel child) {
