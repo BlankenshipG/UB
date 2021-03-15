@@ -105,11 +105,23 @@
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                             <EventSetter Event="PreviewMouseRightButtonDown" Handler="TreeViewItem_PreviewMouseRightButtonDown" />
                             <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Above}">
+                                    <Setter Property="Background" Value="LightBlue"/>
+                                    <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
+                                    <Setter Property="BorderBrush" Value="Black"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Below}">
+                                    <Setter Property="Background" Value="LightBlue"/>
+                                    <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
+                                    <Setter Property="BorderBrush" Value="Black"/>
+                                </DataTrigger>
+                            </Style.Triggers>
                         </Style>
                     </TreeView.ItemContainerStyle>
                     <TreeView.Resources>
                         <HierarchicalDataTemplate DataType="{x:Type vms:LootDirectoryViewModel}" ItemsSource="{Binding VisibleChildren}">
-                            <Border BorderThickness="{Binding DragOverState, Converter={StaticResource thicknessConverter}}">
+                            <Border>
                                 <Border.BorderBrush>
                                     <DrawingBrush Viewport="0,0,8,8" ViewportUnits="Absolute" TileMode="Tile">
                                         <DrawingBrush.Drawing>
@@ -173,23 +185,7 @@
                             </Border>
                         </HierarchicalDataTemplate>
                         <DataTemplate DataType="{x:Type vms:LootRuleViewModel}">
-                            <Border BorderThickness="{Binding DragOverState, Converter={StaticResource thicknessConverter}}">
-                                <Border.BorderBrush>
-                                    <DrawingBrush Viewport="0,0,8,8" ViewportUnits="Absolute" TileMode="Tile">
-                                        <DrawingBrush.Drawing>
-                                            <DrawingGroup>
-                                                <GeometryDrawing Brush="Black">
-                                                    <GeometryDrawing.Geometry>
-                                                        <GeometryGroup>
-                                                            <RectangleGeometry Rect="0,0,50,50" />
-                                                            <RectangleGeometry Rect="50,50,50,50" />
-                                                        </GeometryGroup>
-                                                    </GeometryDrawing.Geometry>
-                                                </GeometryDrawing>
-                                            </DrawingGroup>
-                                        </DrawingBrush.Drawing>
-                                    </DrawingBrush>
-                                </Border.BorderBrush>
+                            <Border>
                                 <StackPanel Orientation="Horizontal">
                                     <StackPanel.ContextMenu>
                                         <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
@@ -232,12 +228,6 @@
                                                     <DataTrigger Binding="{Binding IsEnabled}" Value="False">
                                                         <Setter Property="Foreground" Value="Gray" />
                                                         <Setter Property="TextDecorations" Value="Strikethrough" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
-                                                        <Setter Property="Foreground" Value="Green" />
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsHighlighted}" Value="False">
-                                                        <Setter Property="Foreground" Value="Black" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>

@@ -108,10 +108,17 @@ namespace UBLootEditor {
                 ruleTarget.Parent.InsertChild(dropItem, ruleTarget.Parent.Children.IndexOf(ruleTarget) + mod);
             }
             else if (treeViewItem.Header is LootDirectoryViewModel directoryTarget) {
+                var mod = (directoryTarget.Parent == dropItem.Parent && directoryTarget.Parent.Children.IndexOf(directoryTarget) > dropItem.Parent.Children.IndexOf(dropItem)) ? -1 : 0;
                 if (dragOverState == DragOverStates.Above)
-                    directoryTarget.Parent.InsertChild(dropItem, directoryTarget.Parent.Children.IndexOf(directoryTarget));
-                else
+                    directoryTarget.Parent.InsertChild(dropItem, directoryTarget.Parent.Children.IndexOf(directoryTarget) + mod);
+                else if (directoryTarget.IsExpanded)
                     directoryTarget.InsertChild(dropItem, 0);
+                else if (directoryTarget.Parent.Children.IndexOf(directoryTarget) + 1 == dropItem.Parent.Children.IndexOf(dropItem))
+                    return;
+                else {
+                    mod = (directoryTarget.Parent == dropItem.Parent && directoryTarget.Parent.Children.IndexOf(directoryTarget) > dropItem.Parent.Children.IndexOf(dropItem)) ? 0 : 1;
+                    directoryTarget.Parent.InsertChild(dropItem, directoryTarget.Parent.Children.IndexOf(directoryTarget) + mod);
+                }
             }
             dropItem.IsSelected = true;
             isDragging = false;
@@ -121,11 +128,9 @@ namespace UBLootEditor {
             if (contextMenuOpened)
                 return;
             if (e.Data.GetDataPresent(typeof(LootDirectoryViewModel))) {
-                //(e.Data.GetData(typeof(LootDirectoryViewModel)) as LootDirectoryViewModel).IsHighlighted = true;
                 //(DataContext as AppViewModel).StatusText = $"Drag Enter: {(e.Data.GetData(typeof(LootDirectoryViewModel)) as LootDirectoryViewModel).Name}";
             }
             else if (e.Data.GetDataPresent(typeof(LootRuleViewModel))) {
-                //(e.Data.GetData(typeof(LootRuleViewModel)) as LootRuleViewModel).IsHighlighted = true;
                 //(DataContext as AppViewModel).StatusText = $"Drag Enter: {(e.Data.GetData(typeof(LootRuleViewModel)) as LootRuleViewModel).Name}";
             }
             else {
