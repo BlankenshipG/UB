@@ -17,7 +17,11 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
-            var selectedRule = AppViewModel.Instance.Profile.SelectedRule;
+            LootProfileEntryViewModel rule;
+            if (parameter is LootProfileEntryViewModel)
+                rule = parameter as LootProfileEntryViewModel;
+            else
+                rule = AppViewModel.Instance.Profile.SelectedRule;
             if (!Clipboard.ContainsData("UBLootEditor.Formats.Rule")) {
                 AppViewModel.Instance.StatusText = "Tried to paste invalid data. nothing happened.";
                 return;
@@ -28,14 +32,14 @@ namespace UBLootEditor.Commands {
                 int index;
                 LootDirectoryViewModel newParent;
                 // paste at the end of the selected directory
-                if (selectedRule is LootDirectoryViewModel lootDir) {
+                if (rule is LootDirectoryViewModel lootDir) {
                     newParent = lootDir;
                     index = lootDir.Children.Count;
                 }
                 // paste below selected rule
                 else {
-                    newParent = selectedRule.Parent;
-                    index = selectedRule.Position + 1;
+                    newParent = rule.Parent;
+                    index = rule.Position + 1;
                 }
                 lootEntry.FixAfterPasting();
                 AppViewModel.UndoRedo.PushCommand(new InsertRuleCommand(lootEntry, newParent, index));

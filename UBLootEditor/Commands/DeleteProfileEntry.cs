@@ -15,9 +15,13 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
-            var selected = AppViewModel.Instance.Profile.SelectedRule;
-            selected.GetPreviousEntry().IsSelected = true;
-            AppViewModel.UndoRedo.PushCommand(new RemoveRuleCommand(selected));
+            LootProfileEntryViewModel rule;
+            if (parameter is LootProfileEntryViewModel)
+                rule = parameter as LootProfileEntryViewModel;
+            else
+                rule = AppViewModel.Instance.Profile.SelectedRule;
+            rule.GetPreviousEntry().IsSelected = true;
+            AppViewModel.UndoRedo.PushCommand(new RemoveRuleCommand(rule));
         }
     }
 }

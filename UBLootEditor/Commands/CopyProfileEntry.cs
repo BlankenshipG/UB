@@ -18,7 +18,11 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
-            var rule = AppViewModel.Instance.Profile.SelectedRule;
+            LootProfileEntryViewModel rule;
+            if (parameter is LootProfileEntryViewModel)
+                rule = parameter as LootProfileEntryViewModel;
+            else
+                rule = AppViewModel.Instance.Profile.SelectedRule;
             // we do a dummy serialize because Clipboard.SetData fails silently if the object fails to serialize
             try {
                 IFormatter formatter = new BinaryFormatter();
