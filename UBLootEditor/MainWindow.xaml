@@ -12,6 +12,11 @@
     <Window.Resources>
         <converters:ThicknessConverter x:Key="thicknessConverter"/>
     </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="N" Command="{Binding NewFileCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="Z" Command="{Binding RedoCommand}" />
+    </Window.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
@@ -21,12 +26,12 @@
         <Grid Grid.Row="0">
             <Menu DockPanel.Dock="Top">
                 <MenuItem Header="_File">
-                    <MenuItem Header="_New" InputGestureText="Ctrl+N" Command="{Binding Path=NewFileCommand}">
+                    <MenuItem Header="_New" InputGestureText="Ctrl+N" Command="{Binding NewFileCommand}">
                         <MenuItem.Icon>
                             <icons:NewFile />
                         </MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="_Open" InputGestureText="Ctrl+O" Command="{Binding Path=OpenFileCommand}">
+                    <MenuItem Header="_Open" InputGestureText="Ctrl+O" Command="{Binding OpenFileCommand}">
                         <MenuItem.Icon>
                             <icons:OpenFile />
                         </MenuItem.Icon>
@@ -50,12 +55,12 @@
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Edit">
-                    <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" IsEnabled="{Binding CanUndo}">
+                    <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" IsEnabled="{Binding Path=UndoRedo.CanUndo}" Command="{Binding UndoCommand}">
                         <MenuItem.Icon>
                             <icons:Undo />
                         </MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="_Redo" InputGestureText="Ctrl+Y" IsEnabled="{Binding CanRedo}">
+                    <MenuItem Header="_Redo" InputGestureText="Ctrl+Shift+Z" IsEnabled="{Binding Path=UndoRedo.CanRedo}" Command="{Binding RedoCommand}">
                         <MenuItem.Icon>
                             <icons:Redo />
                         </MenuItem.Icon>
@@ -99,10 +104,11 @@
                     <TextBlock Grid.Column="0" Text="Search:" Margin="5" />
                     <TextBox Grid.Column="1" Text="{Binding Profile.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" />
                 </Grid>
-                <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding Profile.RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver">
+                <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding Profile.RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver" DragLeave="TreeView_DragLeave">
                     <TreeView.ItemContainerStyle>
                         <Style TargetType="{x:Type TreeViewItem}">
                             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                             <EventSetter Event="PreviewMouseRightButtonDown" Handler="TreeViewItem_PreviewMouseRightButtonDown" />
                             <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" />
                             <Style.Triggers>

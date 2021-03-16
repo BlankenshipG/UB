@@ -36,6 +36,8 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        public int Position { get => Parent.Children.IndexOf(this); }
+
         private bool isEnabled = true;
         public bool IsEnabled {
             get => isEnabled;
@@ -58,7 +60,7 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
-        private bool isSelected = true;
+        private bool isSelected = false;
         public bool IsSelected {
             get => isSelected;
             set {

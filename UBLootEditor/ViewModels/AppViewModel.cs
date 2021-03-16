@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Input;
 using UBLootEditor.Lib;
+using UBLootEditor.Lib.UndoRedo;
 
 namespace UBLootEditor.ViewModels {
     public class AppViewModel : INotifyPropertyChanged {
@@ -16,24 +17,6 @@ namespace UBLootEditor.ViewModels {
             set {
                 profile = value;
                 OnPropertyChanged("Profile");
-            }
-        }
-
-        private bool canUndo;
-        public bool CanUndo {
-            get => canUndo;
-            set {
-                canUndo = value;
-                OnPropertyChanged("CanUndo");
-            }
-        }
-
-        private bool canRedo;
-        public bool CanRedo {
-            get => canRedo;
-            set {
-                canRedo = value;
-                OnPropertyChanged("CanRedo");
             }
         }
 
@@ -48,80 +31,70 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        public UnDoRedo UndoRedo { get; } = new UnDoRedo();
+
         public AppViewModel() {
-            var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl");
+            var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl");
             var profile = parser.Parse();
             Profile = new LootProfileViewModel(profile);
             //Profile = new LootProfileViewModel(new Models.LootProfile());
         }
 
+        #region Commands
         #region NewFile Command
         private ICommand mNewFile;
         public ICommand NewFileCommand {
             get {
                 if (mNewFile == null)
-                    mNewFile = new NewFile(this);
+                    mNewFile = new Commands.NewFile(this);
                 return mNewFile;
             }
             set {
                 mNewFile = value;
             }
         }
-
-        private class NewFile : ICommand {
-            public event EventHandler CanExecuteChanged;
-            private AppViewModel appViewModel;
-
-            public NewFile(AppViewModel appViewModel) {
-                this.appViewModel = appViewModel;
-            }
-
-            public bool CanExecute(object parameter) {
-                return true;
-            }
-
-            public void Execute(object parameter) {
-                appViewModel.Profile = new LootProfileViewModel(new Models.LootProfile());
-            }
-        }
         #endregion NewFile Command
-
         #region OpenFile Command
         private ICommand mOpenFile;
         public ICommand OpenFileCommand {
             get {
                 if (mOpenFile == null)
-                    mOpenFile = new OpenFile(this);
+                    mOpenFile = new Commands.OpenFile(this);
                 return mOpenFile;
             }
             set {
                 mOpenFile = value;
             }
         }
+        #endregion OpenFile Command
 
-        private class OpenFile : ICommand {
-            public event EventHandler CanExecuteChanged;
-            private AppViewModel appViewModel;
-
-            public OpenFile(AppViewModel appViewModel) {
-                this.appViewModel = appViewModel;
+        #region Undo Command
+        private ICommand mUndo;
+        public ICommand UndoCommand {
+            get {
+                if (mUndo == null)
+                    mUndo = new Commands.Undo(this);
+                return mUndo;
             }
-
-            public bool CanExecute(object parameter) {
-                return true;
-            }
-
-            public void Execute(object parameter) {
-                OpenFileDialog openFileDialog = new OpenFileDialog();
-                openFileDialog.Filter = "All Loot Files (*.ubl;*.utl)|*.ubl;*.utl|UB Loot Files (*.ubl)|*.ubl|VTClassic Loot Files (*.utl)|*.utl";
-                if (openFileDialog.ShowDialog() == DialogResult.OK) {
-                    var parser = new UTLParser(openFileDialog.FileName);
-                    var profile = parser.Parse();
-                    appViewModel.Profile = new LootProfileViewModel(profile);
-                }
+            set {
+                mUndo = value;
             }
         }
-        #endregion NewFile Command
+        #endregion Undo Command
+        #region Redo Command
+        private ICommand mRedo;
+        public ICommand RedoCommand {
+            get {
+                if (mRedo == null)
+                    mRedo = new Commands.Redo(this);
+                return mRedo;
+            }
+            set {
+                mRedo = value;
+            }
+        }
+        #endregion Redo Command
+        #endregion Commands
 
         #region INotifyPropertyChanged Members
         public event PropertyChangedEventHandler PropertyChanged;

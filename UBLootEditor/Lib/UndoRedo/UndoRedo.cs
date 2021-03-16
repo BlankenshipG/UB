@@ -1,0 +1,70 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace UBLootEditor.Lib.UndoRedo {
+    public class UnDoRedo : INotifyPropertyChanged {
+        private Stack<IUndoRedoCommand> _Undocommands = new Stack<IUndoRedoCommand>();
+        private Stack<IUndoRedoCommand> _Redocommands = new Stack<IUndoRedoCommand>();
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public bool CanUndo { get => _Undocommands.Count > 0; }
+        public bool CanRedo { get => _Redocommands.Count > 0; }
+
+        public void Clear() {
+            _Undocommands.Clear();
+            _Redocommands.Clear();
+            OnPropertyChanged("CanUndo");
+            OnPropertyChanged("CanRedo");
+        }
+
+        public void Redo() {
+            if (_Redocommands.Count != 0) {
+                IUndoRedoCommand command = _Redocommands.Pop();
+                command.Execute();
+                _Undocommands.Push(command);
+                OnPropertyChanged("CanUndo");
+                OnPropertyChanged("CanRedo");
+            }
+        }
+
+
+        public void Redo(int levels) {
+            for (int i = 1; i <= levels; i++) {
+                Redo();
+            }
+        }
+
+        public void Undo() {
+            if (_Undocommands.Count != 0) {
+                IUndoRedoCommand command = _Undocommands.Pop();
+                command.UnExecute();
+                _Redocommands.Push(command);
+                OnPropertyChanged("CanUndo");
+                OnPropertyChanged("CanRedo");
+            }
+        }
+
+        public void Undo(int levels) {
+            for (int i = 1; i <= levels; i++) {
+                Undo();
+            }
+        }
+
+        public void PushCommand(IUndoRedoCommand command) {
+            command.Execute();
+            _Undocommands.Push(command);
+            _Redocommands.Clear();
+            OnPropertyChanged("CanUndo");
+            OnPropertyChanged("CanRedo");
+        }
+
+        private void OnPropertyChanged(string propertyName) {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+}

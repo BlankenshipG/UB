@@ -52,7 +52,16 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Commands\NewFile.cs" />
+    <Compile Include="Commands\OpenFile.cs" />
+    <Compile Include="Commands\Redo.cs" />
+    <Compile Include="Commands\Undo.cs" />
     <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\MultiCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\RemoveRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\IUndoRedoCommand.cs" />
+    <Compile Include="Lib\UndoRedo\UndoRedo.cs" />
     <Compile Include="Lib\UTLParser.cs" />
     <Compile Include="Lib\VTClassic\ColorXML.cs" />
     <Compile Include="Lib\VTClassic\Constants.cs" />
