@@ -25,12 +25,12 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
 
         public void Execute() {
             newParent.AddChild(rule, index);
-            lastActionText = $"Inserting {rule.DisplayName} into {rule.Parent.DisplayName}@{index}";
+            lastActionText = $"Inserted {rule.DisplayName} into {rule.Parent.DisplayName}@{index}";
         }
 
         public void UnExecute() {
             newParent.RemoveChild(rule);
-            lastActionText = $"Removing {rule.DisplayName} from {rule.Parent.DisplayName}@{index}";
+            lastActionText = $"Removed {rule.DisplayName} from {rule.Parent.DisplayName}@{index}";
         }
         #endregion
     }
