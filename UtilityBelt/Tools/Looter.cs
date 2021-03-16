@@ -94,6 +94,7 @@ namespace UtilityBelt.Tools {
                                 if (chestOpen) {
                                     Logger.Debug("closed chest");
                                     itemsToId.Clear();
+                                    scannedItems.Clear();
                                     lootItems.Clear();
                                     itemsInContainer = 0;
                                     chestOpen = false;
@@ -101,8 +102,9 @@ namespace UtilityBelt.Tools {
                                     scanning = false;
                                     movingItem = false;
                                     running = false;
+                                    looting = false;
                                     targetItem = 0;
-                                }
+    }
                                 break;
                         }
                         break;
