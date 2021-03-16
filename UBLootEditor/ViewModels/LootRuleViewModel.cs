@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using UBLootEditor.Models;
@@ -16,8 +17,10 @@ namespace UBLootEditor.ViewModels {
         Advanced = 5
     }
 
+    [Serializable]
     public class LootRuleViewModel : LootProfileEntryViewModel {
         private LootRuleType type = LootRuleType.Advanced;
+        [IgnoreDataMember]
         public LootRuleType Type {
             get => type;
             set {
@@ -26,14 +29,12 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [IgnoreDataMember]
         public IEnumerable<LootRuleType> AvailableTypes {
             get => (LootRuleType[])Enum.GetValues(typeof(LootRuleType));
         }
 
-        LootProfileEntry entry;
-
-        public LootRuleViewModel(LootRuleEntry entry) {
-            this.entry = entry;
+        public LootRuleViewModel(LootRuleEntry entry, LootProfileViewModel profile) : base(profile) {
             Name = entry.Name;
             IsEnabled = entry.IsEnabled;
         }

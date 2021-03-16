@@ -3,12 +3,30 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using UBLootEditor.Models;
 
 namespace UBLootEditor.ViewModels {
+    [Serializable]
     public class LootProfileEntryViewModel : INotifyPropertyChanged {
+        [IgnoreDataMember]
+        public LootProfileViewModel profile { get; set; }
+
+        public LootProfileEntryViewModel(LootProfileViewModel profile) {
+            this.profile = profile;
+        }
+
+        internal LootProfileEntryViewModel GetPreviousEntry() {
+            if (Position > 0)
+                return Parent.Children[Position - 1];
+            else if (Position == 0 && Parent.Children.Count > 1)
+                return Parent.Children[Position + 1];
+            else
+                return Parent;
+        }
+
         public enum DragOverStates {
             None = 0,
             Above = 1,
@@ -23,9 +41,16 @@ namespace UBLootEditor.ViewModels {
                     return;
                 name = value;
                 OnPropertyChanged("Name");
+                OnPropertyChanged("DisplayName");
             }
         }
+
+        [IgnoreDataMember]
+        public string DisplayName { get => (this is LootDirectoryViewModel) ? Name.Trim(new char[] { ' ', '*' }) : Name.Trim(); }
+
+        [NonSerialized]
         private LootDirectoryViewModel parent = null;
+        [IgnoreDataMember]
         public LootDirectoryViewModel Parent {
             get => parent;
             set {
@@ -36,6 +61,7 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [IgnoreDataMember]
         public int Position { get => Parent.Children.IndexOf(this); }
 
         private bool isEnabled = true;
@@ -49,7 +75,9 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [NonSerialized]
         private DragOverStates dragOverState = DragOverStates.None;
+        [IgnoreDataMember]
         public DragOverStates DragOverState {
             get => dragOverState;
             set {
@@ -60,7 +88,9 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [NonSerialized]
         private bool isSelected = false;
+        [IgnoreDataMember]
         public bool IsSelected {
             get => isSelected;
             set {
@@ -68,6 +98,7 @@ namespace UBLootEditor.ViewModels {
                     return;
                 isSelected = value;
                 OnPropertyChanged("IsSelected");
+                profile.SelectedRule = this;
             }
         }
 
@@ -82,7 +113,9 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [NonSerialized]
         private bool visibleSelf = true;
+        [IgnoreDataMember]
         public bool VisibleSelf {
             get => visibleSelf;
             set {
@@ -93,7 +126,9 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [NonSerialized]
         private bool visibleChildOrSelf = true;
+        [IgnoreDataMember]
         public bool VisibleChildOrSelf {
             get => visibleChildOrSelf;
             set {
@@ -109,7 +144,12 @@ namespace UBLootEditor.ViewModels {
             VisibleChildOrSelf = VisibleSelf;
         }
 
+        internal virtual void FixAfterPasting() {
+            this.profile = AppViewModel.Instance.Profile;
+        }
+
         #region INotifyPropertyChanged Members
+        [field: NonSerialized]
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected void OnPropertyChanged(string propertyName) {

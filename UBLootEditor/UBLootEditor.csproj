@@ -33,6 +33,7 @@
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="Microsoft.CSharp" />
@@ -52,14 +53,23 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Commands\CopyProfileEntry.cs" />
+    <Compile Include="Commands\CutProfileEntry.cs" />
+    <Compile Include="Commands\DeleteProfileEntry.cs" />
+    <Compile Include="Commands\DuplicateProfileEntry.cs" />
+    <Compile Include="Commands\ExitApplication.cs" />
     <Compile Include="Commands\NewFile.cs" />
+    <Compile Include="Commands\OpenDocumentation.cs" />
     <Compile Include="Commands\OpenFile.cs" />
+    <Compile Include="Commands\PasteProfileEntry.cs" />
     <Compile Include="Commands\Redo.cs" />
+    <Compile Include="Commands\ToggleProfileEntry.cs" />
     <Compile Include="Commands\Undo.cs" />
     <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
     <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
-    <Compile Include="Lib\UndoRedo\Commands\MultiCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\MoveRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\RemoveRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\ToggleRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\IUndoRedoCommand.cs" />
     <Compile Include="Lib\UndoRedo\UndoRedo.cs" />
     <Compile Include="Lib\UTLParser.cs" />
@@ -85,11 +95,17 @@
     <Compile Include="Views\Icons\Copy.xaml.cs">
       <DependentUpon>Copy.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Icons\CopyItem.xaml.cs">
+      <DependentUpon>CopyItem.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Icons\Cut.xaml.cs">
       <DependentUpon>Cut.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Icons\Delete.xaml.cs">
       <DependentUpon>Delete.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\DocumentCollection.xaml.cs">
+      <DependentUpon>DocumentCollection.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Icons\Exit.xaml.cs">
       <DependentUpon>Exit.xaml</DependentUpon>
@@ -118,6 +134,9 @@
     <Compile Include="Views\Icons\SaveAs.xaml.cs">
       <DependentUpon>SaveAs.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Icons\Settings.xaml.cs">
+      <DependentUpon>Settings.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Icons\TestRun.xaml.cs">
       <DependentUpon>TestRun.xaml</DependentUpon>
     </Compile>
@@ -126,6 +145,9 @@
     </Compile>
     <Compile Include="Views\Icons\Undo.xaml.cs">
       <DependentUpon>Undo.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\RuleList.xaml.cs">
+      <DependentUpon>RuleList.xaml</DependentUpon>
     </Compile>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -147,11 +169,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Icons\CopyItem.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Icons\Cut.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Icons\Delete.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\DocumentCollection.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -191,6 +221,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Icons\Settings.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Icons\TestRun.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -200,6 +234,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Icons\Undo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\RuleList.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

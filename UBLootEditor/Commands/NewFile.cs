@@ -22,7 +22,7 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
-            appViewModel.UndoRedo.Clear();
+            AppViewModel.UndoRedo.Clear();
             appViewModel.Profile = new LootProfileViewModel(new Models.LootProfile());
         }
     }

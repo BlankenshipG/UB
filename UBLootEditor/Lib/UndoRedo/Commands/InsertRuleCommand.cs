@@ -8,22 +8,29 @@ using UBLootEditor.ViewModels;
 namespace UBLootEditor.Lib.UndoRedo.Commands {
     class InsertRuleCommand : IUndoRedoCommand {
         private LootDirectoryViewModel newParent;
-        private LootProfileEntryViewModel child;
+        private LootProfileEntryViewModel rule;
         private int index = 0;
+        private string lastActionText = "";
 
-        public InsertRuleCommand(LootDirectoryViewModel newParent, LootProfileEntryViewModel child, int index) {
+        public InsertRuleCommand(LootProfileEntryViewModel rule, LootDirectoryViewModel newParent, int index) {
+            this.rule = rule;
             this.newParent = newParent;
-            this.child = child;
             this.index = index;
         }
 
         #region ICommand Members
+        public string LastActionText() {
+            return lastActionText;
+        }
+
         public void Execute() {
-            newParent.AddChild(child, index);
+            newParent.AddChild(rule, index);
+            lastActionText = $"Inserting {rule.DisplayName} into {rule.Parent.DisplayName}@{index}";
         }
 
         public void UnExecute() {
-            newParent.RemoveChild(child);
+            newParent.RemoveChild(rule);
+            lastActionText = $"Removing {rule.DisplayName} from {rule.Parent.DisplayName}@{index}";
         }
         #endregion
     }

@@ -8,5 +8,6 @@ namespace UBLootEditor.Lib.UndoRedo {
     public interface IUndoRedoCommand {
         void Execute();
         void UnExecute();
+        string LastActionText();
     }
 }

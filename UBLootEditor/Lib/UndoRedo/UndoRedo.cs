@@ -11,6 +11,7 @@ namespace UBLootEditor.Lib.UndoRedo {
         private Stack<IUndoRedoCommand> _Redocommands = new Stack<IUndoRedoCommand>();
 
         public event PropertyChangedEventHandler PropertyChanged;
+        public event EventHandler<UndoRedoEventArgs> ActionPerformed;
 
         public bool CanUndo { get => _Undocommands.Count > 0; }
         public bool CanRedo { get => _Redocommands.Count > 0; }
@@ -29,6 +30,7 @@ namespace UBLootEditor.Lib.UndoRedo {
                 _Undocommands.Push(command);
                 OnPropertyChanged("CanUndo");
                 OnPropertyChanged("CanRedo");
+                ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             }
         }
 
@@ -46,6 +48,7 @@ namespace UBLootEditor.Lib.UndoRedo {
                 _Redocommands.Push(command);
                 OnPropertyChanged("CanUndo");
                 OnPropertyChanged("CanRedo");
+                ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             }
         }
 
@@ -61,10 +64,18 @@ namespace UBLootEditor.Lib.UndoRedo {
             _Redocommands.Clear();
             OnPropertyChanged("CanUndo");
             OnPropertyChanged("CanRedo");
+            ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
         }
 
         private void OnPropertyChanged(string propertyName) {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+
+    public class UndoRedoEventArgs : EventArgs {
+        public IUndoRedoCommand Command { get; set; }
+        public UndoRedoEventArgs(IUndoRedoCommand command) {
+            Command = command;
         }
     }
 }

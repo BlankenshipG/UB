@@ -10,6 +10,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
         private LootDirectoryViewModel parent;
         private LootProfileEntryViewModel rule;
         private int originalIndex = 0;
+        private string lastActionText = "";
 
         public RemoveRuleCommand(LootProfileEntryViewModel rule) {
             this.rule = rule;
@@ -18,12 +19,19 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
         }
 
         #region ICommand Members
+        public string LastActionText() {
+            return lastActionText;
+        }
+
         public void Execute() {
+            var originalParentName = rule.Parent.DisplayName;
             parent.RemoveChild(rule);
+            lastActionText = $"Removing {rule.DisplayName} from {originalParentName}@{originalIndex}";
         }
 
         public void UnExecute() {
             parent.AddChild(rule, originalIndex);
+            lastActionText = $"Inserting {rule.DisplayName} into {rule.Parent.DisplayName}@{originalIndex}";
         }
         #endregion
     }

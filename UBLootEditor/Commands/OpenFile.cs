@@ -27,7 +27,7 @@ namespace UBLootEditor.Commands {
             if (openFileDialog.ShowDialog() == DialogResult.OK) {
                 var parser = new UTLParser(openFileDialog.FileName);
                 var profile = parser.Parse();
-                appViewModel.UndoRedo.Clear();
+                AppViewModel.UndoRedo.Clear();
                 appViewModel.Profile = new LootProfileViewModel(profile);
             }
         }

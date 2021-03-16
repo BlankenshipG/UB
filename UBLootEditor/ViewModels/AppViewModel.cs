@@ -31,13 +31,21 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
-        public UnDoRedo UndoRedo { get; } = new UnDoRedo();
+        public static UnDoRedo UndoRedo { get; } = new UnDoRedo();
+        public static AppViewModel Instance { get; private set; }
 
         public AppViewModel() {
+            Instance = this;
             var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl");
             var profile = parser.Parse();
             Profile = new LootProfileViewModel(profile);
             //Profile = new LootProfileViewModel(new Models.LootProfile());
+            UndoRedo.ActionPerformed += UndoRedo_ActionPerformed;
+        }
+
+        private void UndoRedo_ActionPerformed(object sender, UndoRedoEventArgs e) {
+            if (!string.IsNullOrEmpty(e.Command.LastActionText()))
+                StatusText = e.Command.LastActionText();
         }
 
         #region Commands
@@ -67,6 +75,33 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion OpenFile Command
+        #region ExitApplication Command
+        private ICommand mExitApplication;
+        public ICommand ExitApplicationCommand {
+            get {
+                if (mExitApplication == null)
+                    mExitApplication = new Commands.ExitApplication();
+                return mExitApplication;
+            }
+            set {
+                mExitApplication = value;
+            }
+        }
+        #endregion ExitApplication Command
+
+        #region OpenDocumentation Command
+        private ICommand mOpenDocumentation;
+        public ICommand OpenDocumentationCommand {
+            get {
+                if (mOpenDocumentation == null)
+                    mOpenDocumentation = new Commands.OpenDocumentation();
+                return mOpenDocumentation;
+            }
+            set {
+                mOpenDocumentation = value;
+            }
+        }
+        #endregion OpenDocumentation Command
 
         #region Undo Command
         private ICommand mUndo;

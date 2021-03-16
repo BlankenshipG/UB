@@ -43,7 +43,7 @@ namespace UBLootEditor.Lib {
                     var lootDirectory = new LootDirectoryEntry();
                     if (indent <= lastDirectoryIndent && directoryStack.Count > 0)
                         directoryStack.Remove(directoryStack.Last());
-                    lootDirectory.Name = cLootRule.name.Trim(new char[] { ' ', '*' });
+                    lootDirectory.Name = cLootRule.name;
                     lootDirectory.IsEnabled = true;
 
                     if (indent == 0)
@@ -71,7 +71,7 @@ namespace UBLootEditor.Lib {
                         profile.Rules.Add(lootRule);
                     }
 
-                    lootRule.Name = cLootRule.name.Trim();
+                    lootRule.Name = cLootRule.name;
                     lootRule.IsEnabled = cLootRule.IntRules.Where(c => c.GetRuleType() == eLootRuleType.DisabledRule).Count() == 0;
                 }
             }

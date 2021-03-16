@@ -20,7 +20,7 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
-            appViewModel.UndoRedo.Undo();
+            AppViewModel.UndoRedo.Undo();
         }
     }
 }
