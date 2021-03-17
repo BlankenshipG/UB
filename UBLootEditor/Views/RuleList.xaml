@@ -7,6 +7,7 @@
              xmlns:vms="clr-namespace:UBLootEditor.ViewModels"
              xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
              xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
+             xmlns:extensions="clr-namespace:UBLootEditor.Lib.Extensions"
              mc:Ignorable="d" 
              Focusable="True"
              d:DesignHeight="450" d:DesignWidth="400">
@@ -18,11 +19,16 @@
         <KeyBinding Modifiers="Ctrl" Key="X" Command="{Binding CutCommand}" CommandParameter="{Binding .}" />
         <KeyBinding Modifiers="Ctrl" Key="V" Command="{Binding PasteCommand}" CommandParameter="{Binding .}" />
         <KeyBinding Modifiers="Ctrl" Key="D" Command="{Binding DuplicateCommand}" CommandParameter="{Binding .}" />
+        
+        <KeyBinding Modifiers="Ctrl" Key="G" Command="{Binding NewFolderCommand}" CommandParameter="{Binding .}" />
+        <KeyBinding Modifiers="Ctrl" Key="R" Command="{Binding NewRuleCommand}" CommandParameter="{Binding .}" />
 
         <KeyBinding Key="Space" Command="{Binding ToggleCommand}" CommandParameter="{Binding .}" />
 
         <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding .}" />
         <KeyBinding Key="Backspace" Command="{Binding DeleteCommand}" CommandParameter="{Binding .}" />
+
+        <KeyBinding Modifiers="Ctrl" Key="F" Command="{Binding FindCommand}" CommandParameter="{Binding .}" />
     </UserControl.InputBindings>
     <Grid Background="White">
         <Grid.RowDefinitions>
@@ -35,7 +41,7 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <TextBlock Grid.Column="0" Text="Search:" Margin="5" />
-            <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" />
+            <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" extensions:FocusExtension.IsFocused="{Binding IsSearchFocused}" />
         </Grid>
         <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver" DragLeave="TreeView_DragLeave">
             <TreeView.ItemContainerStyle>
@@ -82,6 +88,17 @@
                                     </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />
+                                <MenuItem Header="_New Folder" InputGestureText="Ctrl+G" Command="{Binding profile.NewFolderCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFolder />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_New Rule" InputGestureText="Ctrl+R" Command="{Binding profile.NewRuleCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFile />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
                                 <MenuItem Header="Delete Folder" InputGestureText="Del" Command="{Binding profile.DeleteCommand}" CommandParameter="{Binding Path=.}">
                                     <MenuItem.Icon>
                                         <icons:Delete />
@@ -125,6 +142,17 @@
                                 <MenuItem Header="_Duplicate Rule" InputGestureText="Ctrl+D" Command="{Binding profile.DuplicateCommand}" CommandParameter="{Binding Path=.}">
                                     <MenuItem.Icon>
                                         <icons:CopyItem />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="_New Folder" InputGestureText="Ctrl+G" Command="{Binding profile.NewFolderCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFolder />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_New Rule" InputGestureText="Ctrl+R" Command="{Binding profile.NewRuleCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFile />
                                     </MenuItem.Icon>
                                 </MenuItem>
                                 <Separator />

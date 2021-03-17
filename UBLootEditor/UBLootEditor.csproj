@@ -58,7 +58,10 @@
     <Compile Include="Commands\DeleteProfileEntry.cs" />
     <Compile Include="Commands\DuplicateProfileEntry.cs" />
     <Compile Include="Commands\ExitApplication.cs" />
+    <Compile Include="Commands\Find.cs" />
     <Compile Include="Commands\NewFile.cs" />
+    <Compile Include="Commands\NewFolder.cs" />
+    <Compile Include="Commands\NewRule.cs" />
     <Compile Include="Commands\OpenDocumentation.cs" />
     <Compile Include="Commands\OpenFile.cs" />
     <Compile Include="Commands\PasteProfileEntry.cs" />
@@ -66,6 +69,8 @@
     <Compile Include="Commands\ToggleProfileEntry.cs" />
     <Compile Include="Commands\Undo.cs" />
     <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
+    <Compile Include="Lib\BindingConverters\VisibilityConverter.cs" />
+    <Compile Include="Lib\Extensions\FocusExtension.cs" />
     <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\MoveRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\RemoveRuleCommand.cs" />
@@ -116,6 +121,9 @@
     <Compile Include="Views\Icons\NewFile.xaml.cs">
       <DependentUpon>NewFile.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Icons\NewFolder.xaml.cs">
+      <DependentUpon>NewFolder.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Icons\OpenFile.xaml.cs">
       <DependentUpon>OpenFile.xaml</DependentUpon>
     </Compile>
@@ -145,6 +153,9 @@
     </Compile>
     <Compile Include="Views\Icons\Undo.xaml.cs">
       <DependentUpon>Undo.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\RuleForm.xaml.cs">
+      <DependentUpon>RuleForm.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\RuleList.xaml.cs">
       <DependentUpon>RuleList.xaml</DependentUpon>
@@ -197,6 +208,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Icons\NewFolder.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Icons\OpenFile.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -234,6 +249,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Icons\Undo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\RuleForm.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

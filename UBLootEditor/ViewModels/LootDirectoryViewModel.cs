@@ -19,13 +19,15 @@ namespace UBLootEditor.ViewModels {
 
 
         public LootDirectoryViewModel(LootDirectoryEntry entry, LootProfileViewModel profile) : base(profile) {
-            Name = entry.Name;
-            IsEnabled = entry.IsEnabled;
-            foreach (var child in entry.Children) {
-                if (child is LootDirectoryEntry dirEntry)
-                    Children.Add(new LootDirectoryViewModel(dirEntry, profile) { Parent = this });
-                else if (child is LootRuleEntry lootRuleEntry)
-                    Children.Add(new LootRuleViewModel(lootRuleEntry, profile) { Parent = this });
+            if (entry != null) {
+                Name = entry.Name;
+                IsEnabled = entry.IsEnabled;
+                foreach (var child in entry.Children) {
+                    if (child is LootDirectoryEntry dirEntry)
+                        Children.Add(new LootDirectoryViewModel(dirEntry, profile) { Parent = this });
+                    else if (child is LootRuleEntry lootRuleEntry)
+                        Children.Add(new LootRuleViewModel(lootRuleEntry, profile) { Parent = this });
+                }
             }
         }
 

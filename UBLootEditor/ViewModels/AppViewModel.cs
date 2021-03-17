@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -36,10 +38,14 @@ namespace UBLootEditor.ViewModels {
 
         public AppViewModel() {
             Instance = this;
-            var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl");
-            var profile = parser.Parse();
-            Profile = new LootProfileViewModel(profile);
-            //Profile = new LootProfileViewModel(new Models.LootProfile());
+            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl")) {
+                var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl");
+                var profile = parser.Parse();
+                Profile = new LootProfileViewModel(profile);
+            }
+            else {
+                Profile = new LootProfileViewModel(new Models.LootProfile());
+            }
             UndoRedo.ActionPerformed += UndoRedo_ActionPerformed;
         }
 
@@ -129,6 +135,24 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion Redo Command
+
+        #region Find Command
+        [NonSerialized]
+        private ICommand mFind;
+
+        [IgnoreDataMember]
+        public ICommand FindCommand {
+            get {
+                if (mFind == null) {
+                    mFind = new Commands.Find();
+                }
+                return mFind;
+            }
+            set {
+                mFind = value;
+            }
+        }
+        #endregion Find Command
         #endregion Commands
 
         #region INotifyPropertyChanged Members

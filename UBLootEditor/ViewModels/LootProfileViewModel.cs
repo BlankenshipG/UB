@@ -28,6 +28,17 @@ namespace UBLootEditor.ViewModels {
         public LootDirectoryViewModel RootDirectory { get; private set; }
 
         [NonSerialized]
+        private bool _isSearchFocused = false;
+        [IgnoreDataMember]
+        public bool IsSearchFocused {
+            get => _isSearchFocused;
+            set {
+                _isSearchFocused = value;
+                OnPropertyChanged("IsSearchFocused");
+            }
+        }
+
+        [NonSerialized]
         private LootProfileEntryViewModel _selectedRule = null;
         [IgnoreDataMember]
         public LootProfileEntryViewModel SelectedRule {
@@ -35,7 +46,19 @@ namespace UBLootEditor.ViewModels {
             set {
                 _selectedRule = value;
                 OnPropertyChanged("SelectedRule");
+                OnPropertyChanged("HasRuleSelected");
+                OnPropertyChanged("HasFolderSelected");
             }
+        }
+
+        [IgnoreDataMember]
+        public bool HasRuleSelected {
+            get => SelectedRule != null && SelectedRule is LootRuleViewModel;
+        }
+
+        [IgnoreDataMember]
+        public bool HasFolderSelected {
+            get => SelectedRule != null && SelectedRule is LootDirectoryViewModel;
         }
 
         public LootProfileViewModel(LootProfile profile) {
@@ -50,6 +73,8 @@ namespace UBLootEditor.ViewModels {
             RootDirectory = root;
             FilterRules();
             OnPropertyChanged("RootDirectory");
+            OnPropertyChanged("HasRuleSelected");
+            OnPropertyChanged("HasFolderSelected");
         }
 
         internal void FilterRules() {
@@ -163,6 +188,60 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion Toggle Command
+
+        #region NewFolder Command
+        [NonSerialized]
+        private ICommand mNewFolder;
+
+        [IgnoreDataMember]
+        public ICommand NewFolderCommand {
+            get {
+                if (mNewFolder == null) {
+                    mNewFolder = new Commands.NewFolder();
+                }
+                return mNewFolder;
+            }
+            set {
+                mNewFolder = value;
+            }
+        }
+        #endregion NewFolder Command
+
+        #region NewRule Command
+        [NonSerialized]
+        private ICommand mNewRule;
+
+        [IgnoreDataMember]
+        public ICommand NewRuleCommand {
+            get {
+                if (mNewRule == null) {
+                    mNewRule = new Commands.NewRule();
+                }
+                return mNewRule;
+            }
+            set {
+                mNewRule = value;
+            }
+        }
+        #endregion NewRule Command
+
+        #region Find Command
+        [NonSerialized]
+        private ICommand mFind;
+
+        [IgnoreDataMember]
+        public ICommand FindCommand {
+            get {
+                if (mFind == null) {
+                    mFind = new Commands.Find();
+                }
+                return mFind;
+            }
+            set {
+                mFind = value;
+            }
+        }
+        #endregion Find Command
 
         #region INotifyPropertyChanged Members
         [field: NonSerialized]

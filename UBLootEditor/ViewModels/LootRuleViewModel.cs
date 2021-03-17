@@ -35,8 +35,10 @@ namespace UBLootEditor.ViewModels {
         }
 
         public LootRuleViewModel(LootRuleEntry entry, LootProfileViewModel profile) : base(profile) {
-            Name = entry.Name;
-            IsEnabled = entry.IsEnabled;
+            if (entry != null) {
+                Name = entry.Name;
+                IsEnabled = entry.IsEnabled;
+            }
         }
     }
 }
