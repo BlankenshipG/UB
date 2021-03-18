@@ -3,11 +3,39 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using UBLootEditor.Models.LootConditions;
 using VTClassic;
 
 namespace UBLootEditor.Models {
     public class LootRuleEntry : LootProfileEntry {
-        public MultipleCondition RootCondition { get; set; }
+        public RootCondition RootCondition { get; set; } = new RootCondition();
+
+        #region VTClassic Conversions
+        public static explicit operator LootRuleEntry(cLootItemRule vtcRule) {
+            var lootRule = new LootRuleEntry() {
+                Name = vtcRule.name,
+                IsEnabled = vtcRule.IntRules.Where(c => c.GetRuleType() == eLootRuleType.DisabledRule).Count() == 0
+            };
+
+            lootRule.RootCondition.Action = (LootAction)vtcRule.Action();
+
+            foreach (var intrule in vtcRule.IntRules) {
+                var condition = (LootConditionBase)intrule;
+                if (condition != null) {
+                    lootRule.RootCondition.Children.Add(condition);
+                }
+            }
+
+            return lootRule;
+        }
+
+
+        public static explicit operator cLootItemRule(LootRuleEntry rule) {
+            return new cLootItemRule() {
+                name = rule.Name
+            };
+        }
+        #endregion VTClassic Conversions
     }
 }

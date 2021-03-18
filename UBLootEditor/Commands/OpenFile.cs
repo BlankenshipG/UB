@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Input;
 using UBLootEditor.Lib;
+using UBLootEditor.Models;
 using UBLootEditor.ViewModels;
 
 namespace UBLootEditor.Commands {
@@ -25,8 +26,7 @@ namespace UBLootEditor.Commands {
             OpenFileDialog openFileDialog = new OpenFileDialog();
             openFileDialog.Filter = "All Loot Files (*.ubl;*.utl)|*.ubl;*.utl|UB Loot Files (*.ubl)|*.ubl|VTClassic Loot Files (*.utl)|*.utl";
             if (openFileDialog.ShowDialog() == DialogResult.OK) {
-                var parser = new UTLParser(openFileDialog.FileName);
-                var profile = parser.Parse();
+                var profile = LootProfile.FromUtl(openFileDialog.FileName);
                 AppViewModel.UndoRedo.Clear();
                 appViewModel.Profile = new LootProfileViewModel(profile);
             }

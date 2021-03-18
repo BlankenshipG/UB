@@ -6,10 +6,14 @@ using System.Threading.Tasks;
 
 namespace UBLootEditor.Models.LootConditions {
     public enum LootConditionType {
-        Multiple = 1,
+        Root = 1,
+
+        Multiple = 10,
 
         Always = 100,
         Never = 101,
+
+        StringValue = 110,
     }
 
     public enum NumberComparisonOperator {
@@ -17,17 +21,32 @@ namespace UBLootEditor.Models.LootConditions {
         EqualTo = 2,
         GreaterThan = 3
     }
-    public class LootConditionBase {
-        public MultipleCondition Parent { get; set; }
 
+    public class LootConditionBase {
         public LootConditionType ConditionType { get; set; } = LootConditionType.Multiple;
 
         public LootConditionBase() {
 
         }
 
-        public LootConditionBase(MultipleCondition pp) {
-            Parent = pp;
+        #region VTClassic Conversions
+        public static explicit operator LootConditionBase(VTClassic.iLootRule iRule) {
+            switch (iRule.GetRuleType()) {
+                case VTClassic.eLootRuleType.StringValueMatch:
+                    return (StringValueCondition)(VTClassic.StringValueMatch)iRule;
+            }
+
+            return null;
         }
+
+        public virtual bool CanConvertToVTClassic() {
+            return true;
+        }
+
+        public static explicit operator VTClassic.iLootRule(LootConditionBase condition) {
+            //return new iLootRule();
+            return null;
+        }
+        #endregion VTClassic Conversions
     }
 }

@@ -39,7 +39,7 @@ using uTank2.LootPlugins;
 
 namespace VTClassic {
     #region iLootRule abstract class
-    internal abstract class iLootRule : iSettingsCollection, ICloneable {
+    public abstract class iLootRule : iSettingsCollection, ICloneable {
         //iSettingsCollection methods
         public abstract void Read(System.IO.StreamReader inf, int fileversion);
         public abstract void Write(CountedStreamWriter inf);
@@ -119,7 +119,7 @@ namespace VTClassic {
     }
     #endregion iLootRule abstract class
 
-    internal enum eLootRuleType {
+    public enum eLootRuleType {
         UnsupportedRequirement = -1,
 
         SpellNameMatch = 0,
@@ -160,7 +160,7 @@ namespace VTClassic {
         DisabledRule = 9999,
     }
 
-    internal static class LootRuleCreator {
+    public static class LootRuleCreator {
         public static iLootRule CreateLootRule(eLootRuleType t) {
             switch (t) {
                 case eLootRuleType.SpellNameMatch: return new SpellNameMatch();
@@ -207,7 +207,7 @@ namespace VTClassic {
     }
 
     #region UnsupportedRequirement special rule type
-    internal class cUnsupportedRequirement : iLootRule {
+    public class cUnsupportedRequirement : iLootRule {
         public char[] data;
 
         public override eLootRuleType GetRuleType() {
@@ -250,7 +250,7 @@ namespace VTClassic {
     #region LootRule classes
 
     #region SpellNameMatch
-    internal class SpellNameMatch : iLootRule {
+    public class SpellNameMatch : iLootRule {
         public System.Text.RegularExpressions.Regex rx = new Regex("");
 
         public SpellNameMatch() { }
@@ -312,7 +312,7 @@ namespace VTClassic {
     #endregion SpellNameMatch
 
     #region StringValueMatch
-    internal class StringValueMatch : iLootRule {
+    public class StringValueMatch : iLootRule {
         public System.Text.RegularExpressions.Regex rx = new Regex("");
         public StringValueKey vk = StringValueKey.FullDescription;
 
@@ -377,7 +377,7 @@ namespace VTClassic {
     #endregion StringValueMatch
 
     #region LongValKeyLE
-    internal class LongValKeyLE : iLootRule {
+    public class LongValKeyLE : iLootRule {
         public int keyval = 0;
         public IntValueKey vk = IntValueKey.ActivationReqSkillId;
 
@@ -472,7 +472,7 @@ namespace VTClassic {
     #endregion LongValKeyLE
 
     #region LongValKeyGE
-    internal class LongValKeyGE : iLootRule {
+    public class LongValKeyGE : iLootRule {
         public int keyval = 0;
         public IntValueKey vk = IntValueKey.ActivationReqSkillId;
 
@@ -567,7 +567,7 @@ namespace VTClassic {
     #endregion LongValKeyGE
 
     #region DoubleValKeyLE
-    internal class DoubleValKeyLE : iLootRule {
+    public class DoubleValKeyLE : iLootRule {
         public double keyval = 0d;
         public DoubleValueKey vk = DoubleValueKey.AcidProt;
 
@@ -632,7 +632,7 @@ namespace VTClassic {
     #endregion DoubleValKeyLE
 
     #region DoubleValKeyGE
-    internal class DoubleValKeyGE : iLootRule {
+    public class DoubleValKeyGE : iLootRule {
         public double keyval = 0d;
         public DoubleValueKey vk = DoubleValueKey.AcidProt;
 
@@ -697,7 +697,7 @@ namespace VTClassic {
     #endregion DoubleValKeyGE
 
     #region DamagePercentGE
-    internal class DamagePercentGE : iLootRule {
+    public class DamagePercentGE : iLootRule {
         public double keyval = 0d;
 
         public DamagePercentGE() { }
@@ -746,7 +746,7 @@ namespace VTClassic {
     #endregion DamagePercentGE
 
     #region ObjectClassE
-    internal class ObjectClassE : iLootRule {
+    public class ObjectClassE : iLootRule {
         public ObjectClass vk = ObjectClass.Armor;
 
         public ObjectClassE() { }
@@ -796,7 +796,7 @@ namespace VTClassic {
     #endregion ObjectClassE
 
     #region SpellCountGE
-    internal class SpellCountGE : iLootRule {
+    public class SpellCountGE : iLootRule {
         public int keyval = 0;
 
         public SpellCountGE() { }
@@ -853,7 +853,7 @@ namespace VTClassic {
     #endregion SpellCountGE
 
     #region SpellMatch
-    internal class SpellMatch : iLootRule {
+    public class SpellMatch : iLootRule {
         public Regex rxDoesMatch = new Regex("");
         public Regex rxDoesNotMatch = new Regex("");
         public int Count = 1;
@@ -940,7 +940,7 @@ namespace VTClassic {
     #endregion SpellMatch
 
     #region MinDamageGE
-    internal class MinDamageGE : iLootRule {
+    public class MinDamageGE : iLootRule {
         public double keyval = 0d;
 
         public MinDamageGE() { keyval = 0; }
@@ -997,7 +997,7 @@ namespace VTClassic {
     #endregion MinDamageGE
 
     #region LongValKeyFlagExists
-    internal class LongValKeyFlagExists : iLootRule {
+    public class LongValKeyFlagExists : iLootRule {
         public int keyval = 0;
         public IntValueKey vk = IntValueKey.ActivationReqSkillId;
 
@@ -1062,7 +1062,7 @@ namespace VTClassic {
     #endregion LongValKeyFlagExists
 
     #region CharacterSkillGE
-    internal class CharacterSkillGE : iLootRule {
+    public class CharacterSkillGE : iLootRule {
         public int keyval = 0;
         public VTCSkillID vk = VTCSkillID.Alchemy;
 
@@ -1130,7 +1130,7 @@ namespace VTClassic {
     #endregion CharacterSkillGE
 
     #region CharacterMainPackEmptySlotsGE
-    internal class CharacterMainPackEmptySlotsGE : iLootRule {
+    public class CharacterMainPackEmptySlotsGE : iLootRule {
         public int keyval = 0;
 
         public CharacterMainPackEmptySlotsGE() { }
@@ -1192,7 +1192,7 @@ namespace VTClassic {
     #endregion CharacterMainPackEmptySlotsGE
 
     #region LongValKeyE
-    internal class LongValKeyE : iLootRule {
+    public class LongValKeyE : iLootRule {
         public int keyval = 0;
         public IntValueKey vk = IntValueKey.ActivationReqSkillId;
 
@@ -1287,7 +1287,7 @@ namespace VTClassic {
     #endregion LongValKeyE
 
     #region LongValKeyNE
-    internal class LongValKeyNE : iLootRule {
+    public class LongValKeyNE : iLootRule {
         public int keyval = 0;
         public IntValueKey vk = IntValueKey.ActivationReqSkillId;
 
@@ -1382,7 +1382,7 @@ namespace VTClassic {
     #endregion LongValKeyNE
 
     #region CharacterLevelGE
-    internal class CharacterLevelGE : iLootRule {
+    public class CharacterLevelGE : iLootRule {
         public int keyval = 0;
 
         public CharacterLevelGE() { }
@@ -1431,7 +1431,7 @@ namespace VTClassic {
     #endregion CharacterLevelGE
 
     #region CharacterLevelLE
-    internal class CharacterLevelLE : iLootRule {
+    public class CharacterLevelLE : iLootRule {
         public int keyval = 0;
 
         public CharacterLevelLE() { }
@@ -1480,7 +1480,7 @@ namespace VTClassic {
     #endregion CharacterLevelLE
 
     #region CharacterBaseSkill
-    internal class CharacterBaseSkill : iLootRule {
+    public class CharacterBaseSkill : iLootRule {
         public VTCSkillID vk = VTCSkillID.Alchemy;
         public int minskill = 0;
         public int maxskill = 999;
@@ -1556,7 +1556,7 @@ namespace VTClassic {
     #endregion CharacterBaseSkill
 
     #region DisabledRule
-    internal class DisabledRule : iLootRule {
+    public class DisabledRule : iLootRule {
         public Boolean b = true;
 
         public DisabledRule() { }
@@ -1612,7 +1612,7 @@ namespace VTClassic {
     #endregion DisabledRule
 
     #region AnySimilarColor
-    internal class AnySimilarColor : iLootRule {
+    public class AnySimilarColor : iLootRule {
         public System.Drawing.Color EColor = System.Drawing.Color.White;
         public double MaxDifferenceSV = 0.1d;
         public double MaxDifferenceH = 10d;
@@ -1729,7 +1729,7 @@ namespace VTClassic {
     #endregion AnySimilarColor
 
     #region SimilarColorArmorType
-    internal class SimilarColorArmorType : iLootRule {
+    public class SimilarColorArmorType : iLootRule {
         public System.Drawing.Color EColor = System.Drawing.Color.White;
         public String ArmorGroup;
         public double MaxDifferenceSV = 0.1d;
@@ -1885,7 +1885,7 @@ namespace VTClassic {
     #endregion SimilarColorArmorType
 
     #region SlotSimilarColor
-    internal class SlotSimilarColor : iLootRule {
+    public class SlotSimilarColor : iLootRule {
         public System.Drawing.Color EColor = System.Drawing.Color.White;
         public double MaxDifferenceSV = 0.1d;
         public double MaxDifferenceH = 10d;
@@ -1996,7 +1996,7 @@ namespace VTClassic {
     #endregion SlotSimilarColor
 
     #region SlotExactPalette
-    internal class SlotExactPalette : iLootRule {
+    public class SlotExactPalette : iLootRule {
         public int Palette;
         public int Slot;
 
@@ -2060,7 +2060,7 @@ namespace VTClassic {
     #region Mag's computed requirements
 
     #region BuffedMedianDamageGE
-    internal class BuffedMedianDamageGE : iLootRule {
+    public class BuffedMedianDamageGE : iLootRule {
         public double keyval = 0d;
 
         public BuffedMedianDamageGE() { }
@@ -2121,7 +2121,7 @@ namespace VTClassic {
     #endregion BuffedMedianDamageGE
 
     #region BuffedMissileDamageGE
-    internal class BuffedMissileDamageGE : iLootRule {
+    public class BuffedMissileDamageGE : iLootRule {
         public double keyval = 0d;
 
         public BuffedMissileDamageGE() { }
@@ -2178,7 +2178,7 @@ namespace VTClassic {
     #endregion BuffedMissileDamageGE
 
     #region BuffedLongValKeyGE
-    internal class BuffedLongValKeyGE : iLootRule {
+    public class BuffedLongValKeyGE : iLootRule {
         public double keyval = 0d;
         public IntValueKey vk = IntValueKey.MaxDamage;
 
@@ -2244,7 +2244,7 @@ namespace VTClassic {
     #endregion BuffedLongValKeyGE
 
     #region BuffedDoubleValKeyGE
-    internal class BuffedDoubleValKeyGE : iLootRule {
+    public class BuffedDoubleValKeyGE : iLootRule {
         public double keyval = 0d;
         public DoubleValueKey vk = DoubleValueKey.AttackBonus;
 
@@ -2310,7 +2310,7 @@ namespace VTClassic {
     #endregion BuffedDoubleValKeyGE
 
     #region CalcdBuffedTinkedDamageGE
-    internal class CalcdBuffedTinkedDamageGE : iLootRule {
+    public class CalcdBuffedTinkedDamageGE : iLootRule {
         public double keyval = 0d;
 
         public CalcdBuffedTinkedDamageGE() { }
@@ -2367,7 +2367,7 @@ namespace VTClassic {
     #endregion CalcdBuffedTinkedDamageGE
 
     #region TotalRatingsGE
-    internal class TotalRatingsGE : iLootRule {
+    public class TotalRatingsGE : iLootRule {
         public double keyval = 0d;
 
         public TotalRatingsGE() { }
@@ -2426,7 +2426,7 @@ namespace VTClassic {
     #endregion TotalRatingsGE
 
     #region CalcedBuffedTinkedTargetMeleeGE
-    internal class CalcedBuffedTinkedTargetMeleeGE : iLootRule {
+    public class CalcedBuffedTinkedTargetMeleeGE : iLootRule {
         public double targetCalcedBuffedTinkedDoT;
         public double targetBuffedMeleeDefenseBonus;
         public double targetBuffedAttackBonus;
@@ -2501,7 +2501,7 @@ namespace VTClassic {
 
     #region cLootItemRule (requirement set) and cLootRules (rule set)
     //A set of rules with an action attached
-    internal class cLootItemRule : iSettingsCollection {
+    public class cLootItemRule : iSettingsCollection {
         public List<iLootRule> IntRules = new List<iLootRule>();
         public int pri = 0;
         public eLootAction act = eLootAction.Keep;
@@ -2653,7 +2653,7 @@ namespace VTClassic {
         #endregion
     }
 
-    internal class cLootRules {
+    public class cLootRules {
         public List<cLootItemRule> Rules = new List<cLootItemRule>();
         public UTLFileExtraBlockManager ExtraBlockManager = new UTLFileExtraBlockManager();
         public int UTLFileVersion = UTLVersionInfo.MAX_PROFILE_VERSION;

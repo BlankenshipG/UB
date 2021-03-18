@@ -33,13 +33,13 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace VTClassic {
-    internal interface IUTLFileBlockHandler {
+    public interface IUTLFileBlockHandler {
         string BlockTypeID { get; }
         void Read(System.IO.StreamReader inf, int len);
         void Write(CountedStreamWriter inf);
     }
 
-    internal class UTLFileExtraBlockManager {
+    public class UTLFileExtraBlockManager {
         static Dictionary<string, Type> BlockHandlerTypes = new Dictionary<string, Type>();
         static void AddHandlerType(Type t) {
             if (!typeof(IUTLFileBlockHandler).IsAssignableFrom(t)) throw new Exception("UTLFileExtraBlockManager: Cannot add handler type.");

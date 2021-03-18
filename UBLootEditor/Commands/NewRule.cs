@@ -26,7 +26,11 @@ namespace UBLootEditor.Commands {
             int index;
             LootDirectoryViewModel newParent;
             // paste at the end of the selected directory
-            if (rule is LootDirectoryViewModel lootDir) {
+            if (AppViewModel.Instance.Profile.RootDirectory.Children.Count == 0) {
+                index = 0;
+                newParent = AppViewModel.Instance.Profile.RootDirectory;
+            }
+            else if (rule is LootDirectoryViewModel lootDir) {
                 newParent = lootDir;
                 index = lootDir.Children.Count;
             }

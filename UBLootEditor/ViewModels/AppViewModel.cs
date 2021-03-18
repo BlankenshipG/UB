@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using System.Windows.Input;
 using UBLootEditor.Lib;
 using UBLootEditor.Lib.UndoRedo;
+using UBLootEditor.Models;
 
 namespace UBLootEditor.ViewModels {
     public class AppViewModel : INotifyPropertyChanged {
@@ -38,9 +39,8 @@ namespace UBLootEditor.ViewModels {
 
         public AppViewModel() {
             Instance = this;
-            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl")) {
-                var parser = new UTLParser(@"C:\Games\VirindiPlugins\VirindiTank\loottest.utl");
-                var profile = parser.Parse();
+            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl")) {
+                var profile = LootProfile.FromUtl(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl");
                 Profile = new LootProfileViewModel(profile);
             }
             else {

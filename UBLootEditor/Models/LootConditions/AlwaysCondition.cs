@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace UBLootEditor.Models.LootConditions {
     public class AlwaysCondition : LootConditionBase {
-        public AlwaysCondition(MultipleCondition parent) : base(parent) {
+        public AlwaysCondition() : base() {
             ConditionType = LootConditionType.Always;
         }
     }

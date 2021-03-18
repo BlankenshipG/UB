@@ -15,13 +15,13 @@ namespace UBLootEditor.Models.LootConditions {
         public bool ExpectedResult { get; set; } = true;
         public MultipleConditionType MutipleConditionType { get; set; } = MultipleConditionType.All;
 
-        public ObservableCollection<LootConditionBase> Children { get; set; } = new ObservableCollection<LootConditionBase>();
+        public List<LootConditionBase> Children { get; set; } = new List<LootConditionBase>();
 
         public IReadOnlyList<MultipleConditionType> MutipleConditionTypes { get; } = Enum.GetValues(typeof(MultipleConditionType)).Cast<MultipleConditionType>().ToList();
 
         public IReadOnlyList<bool> ExpectedResultTypes { get; } = new List<bool>() { true, false };
 
-        public MultipleCondition(MultipleCondition parent) : base(parent) {
+        public MultipleCondition() : base() {
             base.ConditionType = LootConditionType.Multiple;
     }
     }

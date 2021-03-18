@@ -250,7 +250,7 @@ namespace VTClassic {
         Scroll = 42,
     }
 
-    enum VTCSkillID {
+    public enum VTCSkillID {
         Axe = 1,
         Bow = 2,
         Crossbow = 3,
@@ -318,7 +318,7 @@ namespace VTClassic {
     }
 
     // maybe some key-value collection will actually be better...
-    internal class eLootActionTool {
+    public class eLootActionTool {
         public static string FriendlyName(eLootAction e) {
             switch (e) {
                 case eLootAction.Keep:
@@ -359,12 +359,12 @@ namespace VTClassic {
         }
     }
 
-    internal interface iSettingsCollection {
+    public interface iSettingsCollection {
         void Read(System.IO.StreamReader inf, int fileversion);
         void Write(CountedStreamWriter inf);
     }
 
-    internal class cUniqueID : IComparable<cUniqueID> {
+    public class cUniqueID : IComparable<cUniqueID> {
         static long last = 0;
         public static cUniqueID New(int t, TreeNode n) {
             return new cUniqueID(++last, t, n);
@@ -388,7 +388,7 @@ namespace VTClassic {
         #endregion
     }
 
-    internal static class GameInfo {
+    public static class GameInfo {
         public static double HaxConvertDouble(string s) {
             string ss = s.Replace(',', '.');
             double res;

@@ -20,6 +20,9 @@
         
         <KeyBinding Modifiers="Ctrl" Key="F" Command="{Binding FindCommand}" />
     </Window.InputBindings>
+    <Window.Resources>
+        <converters:VisibilityConverter x:Key="visibilityConverter"/>
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
@@ -89,8 +92,10 @@
                 <ColumnDefinition Width="300"/>
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <views:RuleList Grid.Column="0" DataContext="{Binding Profile}" Focusable="True" />
-            <views:RuleForm Grid.Column="1" DataContext="{Binding Profile.SelectedRule}" />
+            <views:RuleList Grid.Column="0" DataContext="{Binding Profile}" />
+            <Grid Grid.Column="1" Visibility="{Binding Profile.HasSelectedRule, Converter={StaticResource visibilityConverter}, Mode=OneWay}" >
+                <views:RuleForm DataContext="{Binding Profile.SelectedRule}"/>
+            </Grid>
         </Grid>
         <Grid Grid.Row="2">
             <StatusBar BorderThickness="0,1,0,0" BorderBrush="DarkGray">

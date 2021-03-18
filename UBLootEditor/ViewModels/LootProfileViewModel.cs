@@ -39,12 +39,24 @@ namespace UBLootEditor.ViewModels {
         }
 
         [NonSerialized]
+        private bool _hasSelectedRule = false;
+        [IgnoreDataMember]
+        public bool HasSelectedRule {
+            get => _hasSelectedRule;
+            set {
+                _hasSelectedRule = value;
+                OnPropertyChanged("HasSelectedRule");
+            }
+        }
+
+        [NonSerialized]
         private LootProfileEntryViewModel _selectedRule = null;
         [IgnoreDataMember]
         public LootProfileEntryViewModel SelectedRule {
             get => _selectedRule;
             set {
                 _selectedRule = value;
+                HasSelectedRule = true;
                 OnPropertyChanged("SelectedRule");
                 OnPropertyChanged("HasRuleSelected");
                 OnPropertyChanged("HasFolderSelected");
@@ -72,9 +84,6 @@ namespace UBLootEditor.ViewModels {
             }
             RootDirectory = root;
             FilterRules();
-            OnPropertyChanged("RootDirectory");
-            OnPropertyChanged("HasRuleSelected");
-            OnPropertyChanged("HasFolderSelected");
         }
 
         internal void FilterRules() {
@@ -82,6 +91,24 @@ namespace UBLootEditor.ViewModels {
                 RootDirectory.CheckVisibility(SearchText.ToLower());
             });
         }
+
+        #region Find Command
+        [NonSerialized]
+        private ICommand mFind;
+
+        [IgnoreDataMember]
+        public ICommand FindCommand {
+            get {
+                if (mFind == null) {
+                    mFind = new Commands.Find();
+                }
+                return mFind;
+            }
+            set {
+                mFind = value;
+            }
+        }
+        #endregion Find Command
 
         #region Cut Command
         [NonSerialized]
@@ -152,7 +179,6 @@ namespace UBLootEditor.ViewModels {
         }
         #endregion Paste Command
 
-
         #region Delete Command
         [NonSerialized]
         private ICommand mDelete;
@@ -170,7 +196,6 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion Delete Command
-
         #region Toggle Command
         [NonSerialized]
         private ICommand mToggle;
@@ -206,7 +231,6 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion NewFolder Command
-
         #region NewRule Command
         [NonSerialized]
         private ICommand mNewRule;
@@ -224,24 +248,6 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion NewRule Command
-
-        #region Find Command
-        [NonSerialized]
-        private ICommand mFind;
-
-        [IgnoreDataMember]
-        public ICommand FindCommand {
-            get {
-                if (mFind == null) {
-                    mFind = new Commands.Find();
-                }
-                return mFind;
-            }
-            set {
-                mFind = value;
-            }
-        }
-        #endregion Find Command
 
         #region INotifyPropertyChanged Members
         [field: NonSerialized]

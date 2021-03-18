@@ -32,7 +32,7 @@ using System;
 using System.IO;
 
 namespace VTClassic {
-    internal class CountedStreamWriter : StreamWriter {
+    public class CountedStreamWriter : StreamWriter {
         public CountedStreamWriter(Stream u)
             : base(u) {
 

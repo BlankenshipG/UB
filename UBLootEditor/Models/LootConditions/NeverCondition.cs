@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace UBLootEditor.Models.LootConditions {
     public class NeverCondition : LootConditionBase {
-        public NeverCondition(MultipleCondition parent) : base(parent) {
+        public NeverCondition() : base() {
             ConditionType = LootConditionType.Never;
         }
     }

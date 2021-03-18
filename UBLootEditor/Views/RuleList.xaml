@@ -62,6 +62,26 @@
                     </Style.Triggers>
                 </Style>
             </TreeView.ItemContainerStyle>
+            <TreeView.ContextMenu>
+                <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                    <MenuItem Header="_Paste" InputGestureText="Ctrl+V" Command="{Binding PasteCommand}" CommandParameter="{Binding Path=.}">
+                        <MenuItem.Icon>
+                            <icons:Paste />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="_New Folder" InputGestureText="Ctrl+G" Command="{Binding NewFolderCommand}" CommandParameter="{Binding Path=.}">
+                        <MenuItem.Icon>
+                            <icons:NewFolder />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_New Rule" InputGestureText="Ctrl+R" Command="{Binding NewRuleCommand}" CommandParameter="{Binding Path=.}">
+                        <MenuItem.Icon>
+                            <icons:NewFile />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </TreeView.ContextMenu>
             <TreeView.Resources>
                 <HierarchicalDataTemplate DataType="{x:Type vms:LootDirectoryViewModel}" ItemsSource="{Binding VisibleChildren}">
                     <StackPanel Orientation="Horizontal" Width="auto">

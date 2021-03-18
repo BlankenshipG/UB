@@ -68,8 +68,13 @@
     <Compile Include="Commands\Redo.cs" />
     <Compile Include="Commands\ToggleProfileEntry.cs" />
     <Compile Include="Commands\Undo.cs" />
+    <Compile Include="Lib\BindingConverters\EnumConverter.cs" />
     <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
     <Compile Include="Lib\BindingConverters\VisibilityConverter.cs" />
+    <Compile Include="Lib\Constants\ConditionFilterAttribute.cs" />
+    <Compile Include="Lib\Constants\RuleConditionFilter.cs" />
+    <Compile Include="Lib\Constants\StringValueKey.cs" />
+    <Compile Include="Lib\Extensions\EnumerationExtension.cs" />
     <Compile Include="Lib\Extensions\FocusExtension.cs" />
     <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\MoveRuleCommand.cs" />
@@ -77,7 +82,6 @@
     <Compile Include="Lib\UndoRedo\Commands\ToggleRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\IUndoRedoCommand.cs" />
     <Compile Include="Lib\UndoRedo\UndoRedo.cs" />
-    <Compile Include="Lib\UTLParser.cs" />
     <Compile Include="Lib\VTClassic\ColorXML.cs" />
     <Compile Include="Lib\VTClassic\Constants.cs" />
     <Compile Include="Lib\VTClassic\CountedStreamWriter.cs" />
@@ -85,6 +89,8 @@
     <Compile Include="Lib\VTClassic\LootRules.cs" />
     <Compile Include="Lib\VTClassic\UTLBlock_SalvageCombine.cs" />
     <Compile Include="Lib\VTClassic\UTLFileExtraBlockManager.cs" />
+    <Compile Include="Models\LootConditions\RootCondition.cs" />
+    <Compile Include="Models\LootConditions\StringValueCondition.cs" />
     <Compile Include="Models\LootDirectoryEntry.cs" />
     <Compile Include="Models\LootProfileEntry.cs" />
     <Compile Include="Models\LootProfile.cs" />

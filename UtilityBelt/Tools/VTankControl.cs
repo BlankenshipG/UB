@@ -52,6 +52,9 @@ namespace UtilityBelt.Tools {
         [Summary("PatchForClassic")]
         [Hotkey("PatchForClassic", "Patch vtank spells/skills for use on classic (pre-tod) servers.")]
         public readonly Setting<bool> PatchForClassic = new Setting<bool>(false);
+
+        [Summary("Enable logging VTank debug messages to the chat window")]
+        public readonly Setting<bool> Debug = new Setting<bool>(false);
         #endregion
 
         #region Commands
@@ -1544,6 +1547,7 @@ namespace UtilityBelt.Tools {
         private int lastPortalExitLandcell = 0;
         private List<string> expressionExceptions = new List<string>();
         private bool isClassicPatched;
+        private bool isDebugPatched;
 
         public VTankControl(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -1560,10 +1564,15 @@ namespace UtilityBelt.Tools {
             FixPortalLoops.Changed += VTankControl_PropertyChanged;
             PatchExpressionEngine.Changed += VTankControl_PropertyChanged;
             PatchForClassic.Changed += VTankControl_PropertyChanged;
+            Debug.Changed += VTankControl_PropertyChanged;
 
             if (FixPortalLoops) {
                 UB.Core.CharacterFilter.ChangePortalMode += CharacterFilter_ChangePortalMode;
                 isFixingPortalLoops = true;
+            }
+
+            if (Debug) {
+                
             }
         }
 
@@ -1675,6 +1684,22 @@ namespace UtilityBelt.Tools {
             }
             catch (Exception ex) { Logger.LogException(ex); Logger.Error(ex.ToString()); }
         }
+
+        private void DoVTankDebugPatches() {
+            try {
+                if (Debug && !isDebugPatched) {
+                    UBHelper.vTank.PatchVTankDebugMessages();
+                    isDebugPatched = true;
+                    Logger.WriteToChat($"PatchVTankDebugMessages isDebugPatched: {isDebugPatched}");
+                }
+                else if (!Debug && isDebugPatched) {
+                    UBHelper.vTank.UnpatchVTankDebugMessages();
+                    isDebugPatched = false;
+                    Logger.WriteToChat($"UnpatchVTankDebugMessages isDebugPatched: {isDebugPatched}");
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); Logger.Error(ex.ToString()); }
+        }
         #endregion
 
         #region Helpers
@@ -1715,6 +1740,9 @@ namespace UtilityBelt.Tools {
             }
             else if (e.PropertyName.Equals("PatchForClassic")) {
                 DoVTankClassicPatches();
+            }
+            else if (e.PropertyName.Equals("Debug")) {
+                DoVTankDebugPatches();
             }
         }
 
