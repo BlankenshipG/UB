@@ -20,7 +20,7 @@ namespace UBLootEditor.Lib.Constants {
         InscribedBy = 8,
 
         [Description("The name of the fellowship the character is in")]
-        [ConditionFilter(RuleConditionFilter.Player)]
+        [ConditionFilter(RuleConditionFilter.Players)]
         FellowshipName = 10,
 
         [ConditionFilter(RuleConditionFilter.Trophy)]
@@ -33,29 +33,29 @@ namespace UBLootEditor.Lib.Constants {
         FullDescription = 16,
 
         [Description("The name of the monarch of the player")]
-        [ConditionFilter(RuleConditionFilter.Player)]
+        [ConditionFilter(RuleConditionFilter.Players)]
         MonarchName = 21,
 
         [Description("The name of the player who is required to activate this item")]
-        [ConditionFilter(RuleConditionFilter.Weapon | RuleConditionFilter.Armor)]
+        [ConditionFilter(RuleConditionFilter.Equippable)]
         OnlyActivatedBy = 25,
 
         [Description("The name of the patron of the player")]
-        [ConditionFilter(RuleConditionFilter.Player)]
+        [ConditionFilter(RuleConditionFilter.Players)]
         Patron = 35,
 
         //[ConditionFilter(RuleConditionFilter.Item)]
         //PortalDestination = 38,
 
         [Description("The name of the player who last tinkered this item")]
-        [ConditionFilter(RuleConditionFilter.Item)]
+        [ConditionFilter(RuleConditionFilter.Tinkerable)]
         LastTinkeredBy = 39,
 
         [Description("The name of the player who imbued this item")]
-        [ConditionFilter(RuleConditionFilter.Item)]
+        [ConditionFilter(RuleConditionFilter.Tinkerable)]
         ImbuedBy = 40,
 
-        [ConditionFilter(RuleConditionFilter.Player)]
+        [ConditionFilter(RuleConditionFilter.Players)]
         DateBorn = 43,
 
         [ConditionFilter(RuleConditionFilter.All)]

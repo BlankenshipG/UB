@@ -3,29 +3,23 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
+using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models;
 
 namespace UBLootEditor.ViewModels {
     [Serializable]
     public class LootProfileEntryViewModel : INotifyPropertyChanged {
-        [IgnoreDataMember]
-        public LootProfileViewModel profile { get; set; }
+        protected bool ShouldUndoRedoActions => AppViewModel.Instance.ShouldUndoRedoActions && !AppViewModel.UndoRedo.IsExecuting;
 
-        public LootProfileEntryViewModel(LootProfileViewModel profile) {
-            this.profile = profile;
+        public LootProfileEntryViewModel() {
         }
 
-        internal LootProfileEntryViewModel GetPreviousEntry() {
-            if (Position > 0)
-                return Parent.Children[Position - 1];
-            else if (Position == 0 && Parent.Children.Count > 1)
-                return Parent.Children[Position + 1];
-            else
-                return Parent;
-        }
+        public LootProfileViewModel profile => AppViewModel.Instance.Profile;
 
         public enum DragOverStates {
             None = 0,
@@ -39,9 +33,15 @@ namespace UBLootEditor.ViewModels {
             set {
                 if (name == value)
                     return;
-                name = value;
-                OnPropertyChanged("Name");
-                OnPropertyChanged("DisplayName");
+
+                if (!ShouldUndoRedoActions) {
+                    name = value;
+                    OnPropertyChanged("Name");
+                    OnPropertyChanged("DisplayName");
+                }
+                else {
+                    AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "Name", value));
+                }
             }
         }
 
@@ -64,14 +64,24 @@ namespace UBLootEditor.ViewModels {
         [IgnoreDataMember]
         public int Position { get => Parent.Children.IndexOf(this); }
 
+        [NonSerialized]
         private bool isEnabled = true;
         public bool IsEnabled {
             get => isEnabled;
             set {
-                if (isEnabled == value)
-                    return;
-                isEnabled = value;
-                OnPropertyChanged("IsEnabled");
+                try {
+                    if (isEnabled == value)
+                        return;
+
+                    if (!ShouldUndoRedoActions) {
+                        isEnabled = value;
+                        OnPropertyChanged("IsEnabled");
+                    }
+                    else {
+                        AppViewModel.UndoRedo.PushCommand(new ToggleRuleCommand(this));
+                    }
+                }
+                catch (Exception ex) { MessageBox.Show(ex.ToString()); }
             }
         }
 
@@ -94,11 +104,10 @@ namespace UBLootEditor.ViewModels {
         public bool IsSelected {
             get => isSelected;
             set {
-                if (isSelected == value)
-                    return;
                 isSelected = value;
                 OnPropertyChanged("IsSelected");
-                profile.SelectedRule = this;
+                if (isSelected)
+                    AppViewModel.Instance.Profile.SelectedRule = this;
             }
         }
 
@@ -106,10 +115,16 @@ namespace UBLootEditor.ViewModels {
         public bool IsExpanded {
             get => isExpanded;
             set {
-                if (isExpanded == value)
+                if (isExpanded == value || !(this is LootDirectoryViewModel))
                     return;
-                isExpanded = value;
-                OnPropertyChanged("IsExpanded");
+
+                if (!ShouldUndoRedoActions) {
+                    isExpanded = value;
+                    OnPropertyChanged("IsExpanded");
+                }
+                else {
+                    AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "IsExpanded", value));
+                }
             }
         }
 
@@ -144,8 +159,17 @@ namespace UBLootEditor.ViewModels {
             VisibleChildOrSelf = VisibleSelf;
         }
 
+        internal LootProfileEntryViewModel GetPreviousEntry() {
+            if (Position > 0)
+                return Parent.Children[Position - 1];
+            else if (Position == 0 && Parent.Children.Count > 1)
+                return Parent.Children[Position + 1];
+            else
+                return Parent;
+        }
+
         internal virtual void FixAfterPasting() {
-            this.profile = AppViewModel.Instance.Profile;
+
         }
 
         #region INotifyPropertyChanged Members

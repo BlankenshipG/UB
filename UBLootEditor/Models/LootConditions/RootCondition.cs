@@ -6,25 +6,37 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace UBLootEditor.Models.LootConditions {
-    public enum LootAction : int {
-        //NoLoot = 0,
-        Keep = 1,
-        Salvage = 2,
-        Sell = 3,
-        Read = 4,
-        //User1 = 5,
-        //User2 = 6,
-        //User3 = 7,
-        //User4 = 8,
-        //User5 = 9,
-        KeepUpTo = 10,
-    }
 
     public class RootCondition : MultipleCondition {
+        public enum LootAction : int {
+            //NoLoot = 0,
+            Keep = 1,
+            Salvage = 2,
+            Sell = 3,
+            Read = 4,
+            //User1 = 5,
+            //User2 = 6,
+            //User3 = 7,
+            //User4 = 8,
+            //User5 = 9,
+            KeepUpTo = 10,
+        }
+
         public LootAction Action { get; set; } = LootAction.Keep;
 
         public RootCondition() : base() {
             ConditionType = LootConditionType.Root;
         }
+
+        #region Clone
+        public override LootConditionBase Clone() {
+            return new RootCondition() {
+                Action = Action,
+                ExpectedResult = ExpectedResult,
+                MultipleType = MultipleType,
+                Children = Children.Select(c => c.Clone()).ToList()
+            };
+        }
+        #endregion Clone
     }
 }

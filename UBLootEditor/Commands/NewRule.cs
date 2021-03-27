@@ -39,7 +39,7 @@ namespace UBLootEditor.Commands {
                 newParent = rule.Parent;
                 index = rule.Position + 1;
             }
-            var newRule = new LootRuleViewModel(null, newParent.profile) {
+            var newRule = new LootRuleViewModel() {
                 Name = "New Rule"
             };
             newRule.FixAfterPasting();

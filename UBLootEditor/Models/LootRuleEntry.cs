@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using UBLootEditor.Models.LootConditions;
 using VTClassic;
+using static UBLootEditor.Models.LootConditions.RootCondition;
 
 namespace UBLootEditor.Models {
     public class LootRuleEntry : LootProfileEntry {

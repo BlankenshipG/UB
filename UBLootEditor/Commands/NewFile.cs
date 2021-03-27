@@ -22,8 +22,14 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
+            if (AppViewModel.Instance.HasUnsavedChanges) {
+                var res = MessageBox.Show("You have unsaved changes, are you sure you want to create a new file? Unsaved changes will be lost!", "Warning", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
+                if (res != DialogResult.OK)
+                    return;
+            }
             AppViewModel.UndoRedo.Clear();
-            appViewModel.Profile = new LootProfileViewModel(new Models.LootProfile());
+            appViewModel.Profile = new LootProfileViewModel();
+            AppViewModel.Instance.StatusText = $"Created a new blank file";
         }
     }
 }

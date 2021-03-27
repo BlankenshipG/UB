@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 using UBLootEditor.ViewModels;
 
 namespace UBLootEditor.Lib.UndoRedo.Commands {
@@ -25,13 +26,16 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
 
         public void Execute() {
             var originalParentName = rule.Parent.DisplayName;
+            var prev = rule.GetPreviousEntry();
             parent.RemoveChild(rule);
-            lastActionText = $"Removed {rule.DisplayName} from {originalParentName}@{originalIndex}";
+            lastActionText = $"Removed {rule.DisplayName} from {originalParentName}@{originalIndex} (selected {prev.DisplayName})";
+            prev.IsSelected = true;
         }
 
         public void UnExecute() {
             parent.AddChild(rule, originalIndex);
             lastActionText = $"Inserted {rule.DisplayName} into {rule.Parent.DisplayName}@{originalIndex}";
+            rule.IsSelected = true;
         }
         #endregion
     }

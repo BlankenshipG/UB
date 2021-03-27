@@ -8,6 +8,7 @@
              xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
              xmlns:ext="clr-namespace:UBLootEditor.Lib.Extensions"
              xmlns:conditions="clr-namespace:UBLootEditor.Models.LootConditions"
+             xmlns:vmconditions="clr-namespace:UBLootEditor.ViewModels.Conditions"
              xmlns:const="clr-namespace:UBLootEditor.Lib.Constants"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
@@ -42,71 +43,60 @@
         <Grid Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
             <Border BorderBrush="LightGray" BorderThickness="5,0,0,2" Margin="5,0,0,0">
                 <Grid>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <TextBlock Text="If " FontWeight="Bold" />
-                        <ComboBox>
-                            <ComboBoxItem IsSelected="True">
-                                <TextBlock Text="All" />
-                            </ComboBoxItem>
-                            <ComboBoxItem IsEnabled="False">
-                                <TextBlock Text="Any" />
-                            </ComboBoxItem>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5" VerticalAlignment="Center">
+                        <TextBlock Text="If " FontWeight="Bold"  VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+MultipleConditionType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.MultipleType}" SelectedValuePath="Value">
+                            <ComboBox.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
                         </ComboBox>
-                        <TextBlock Text=" of the below conditions are " FontWeight="Bold" />
-                        <ComboBox>
-                            <ComboBoxItem IsSelected="True">
-                                <TextBlock Text="True" />
-                            </ComboBoxItem>
-                            <ComboBoxItem IsEnabled="False">
-                                <TextBlock Text="False" />
-                            </ComboBoxItem>
+                        <TextBlock Text=" of the below conditions are " FontWeight="Bold" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+ExpectedResultType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.ExpectedResult}" SelectedValuePath="Value">
+                            <ComboBox.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
                         </ComboBox>
-                        <TextBlock Text=" then " FontWeight="Bold" />
-                        <ComboBox>
-                            <ComboBoxItem IsSelected="True">
-                                <TextBlock Text="Loot" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Loot Up To" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Salvage" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Sell" />
-                            </ComboBoxItem>
-                            <ComboBoxItem>
-                                <TextBlock Text="Read" />
-                            </ComboBoxItem>
-                            <ComboBoxItem IsEnabled="False">
-                                <TextBlock Text="Ignore" />
-                            </ComboBoxItem>
+                        <TextBlock Text=" then " FontWeight="Bold" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:RootCondition+LootAction}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.Action}" SelectedValuePath="Value">
+                            <ComboBox.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
                         </ComboBox>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Margin="0,0,5,0" Padding="0" BorderThickness="0" Background="Transparent">
-                                <Button.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem Header="Multiple (All/Any)" />
-                                        <Separator/>
-                                        <MenuItem Header="Item Property" />
-                                        <MenuItem Header="Character Property"/>
-                                        <MenuItem Header="Expression" />
-                                        <Separator/>
-                                        <MenuItem Header="Always" />
-                                        <MenuItem Header="Never" />
-                                    </ContextMenu>
-                                </Button.ContextMenu>
-                            </Button>
-                        </StackPanel>
+                        <TextBlock Width="50" Text="{Binding RootCondition.KeepUpToCount}" Visibility="{Binding Path=RootCondition.IsKeepUpToAction, Converter={StaticResource visibilityConverter}, Mode=OneWay}" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Width="auto" Margin="0,0,5,0">
-                        <icons:AddCommand Width="20" Height="20" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                        <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                            <icons:TestRun Cursor="Hand" Width="20" Height="20"/>
+                        </Button>
+                        <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,1,0">
+                            <Button.Content>
+                                <icons:AddCommand Width="20" Height="20"/>
+                            </Button.Content>
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Multiple (Any/All)"/>
+                                    <Separator/>
+                                    <MenuItem Header="Always" />
+                                    <MenuItem Header="Never" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
         </Grid>
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="20,0,0,0" Orientation="Vertical" Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}}">
-            <TreeView Grid.Row="2" Grid.RowSpan="3" ItemsSource="{Binding Root.Children}" BorderThickness="0">
+            <TreeView Grid.Row="2" Grid.RowSpan="3" ItemsSource="{Binding RootCondition.Children}" BorderThickness="0">
                 <TreeView.Resources>
                     <HierarchicalDataTemplate DataType="{x:Type conditions:MultipleCondition}" ItemsSource="{Binding Children}" >
                         <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
@@ -144,45 +134,7 @@
                             </Grid>
                         </Border>
                     </HierarchicalDataTemplate>
-                    <DataTemplate DataType="{x:Type conditions:AlwaysCondition}" >
-                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
-                            <Grid Margin="5,0,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Always" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:RemoveCommand Cursor="Hand"/>
-                                    </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:TestRun Cursor="Hand"/>
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type conditions:NeverCondition}" >
-                        <Border BorderBrush="LightGray" BorderThickness="3,0,0,1">
-                            <Grid Margin="5,0,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Never" />
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:RemoveCommand Cursor="Hand"/>
-                                    </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:TestRun Cursor="Hand"/>
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type conditions:StringValueCondition}" >
+                    <DataTemplate DataType="{x:Type vmconditions:StringValueConditionViewModel}" >
                         <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
                             <Grid Margin="5,4,0,4">
                                 <Grid.ColumnDefinitions>
@@ -202,13 +154,116 @@
                                 </ComboBox>
                                 <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:StringValueCondition+StringValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
                                     <ComboBox.ItemContainerStyle>
-                                    <Style>
-                                        <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                    </Style>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
                                     </ComboBox.ItemContainerStyle>
                                 </ComboBox>
                                 <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:IntValueConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Int Value " VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:IntValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:IntValueCondition+IntValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:DoubleValueConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Double Value " VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:DoubleValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:DoubleValueCondition+DoubleValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:AnySimilarColorConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Any Color is " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Text="{Binding Color}" Width="100" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text=" with max hue diff: " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="3" Text="{Binding MaxDifferenceH}" Width="30" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text=" and max S/V diff: " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="5" Text="{Binding MaxDifferenceSV}" Width="30" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>

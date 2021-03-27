@@ -27,6 +27,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
                 return;
             rule.IsEnabled = !startState;
             lastActionText = $"{(rule.IsEnabled ? "Enabled" : "Disabled")} rule {rule.DisplayName}";
+            rule.IsSelected = true;
         }
 
         public void UnExecute() {
@@ -35,6 +36,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
                 return;
             rule.IsEnabled = startState;
             lastActionText = $"{(rule.IsEnabled ? "Enabled" : "Disabled")} rule {rule.DisplayName}";
+            rule.IsSelected = true;
         }
         #endregion
     }

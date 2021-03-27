@@ -16,6 +16,8 @@ namespace UBLootEditor.Lib.UndoRedo {
         public bool CanUndo { get => _Undocommands.Count > 0; }
         public bool CanRedo { get => _Redocommands.Count > 0; }
 
+        public bool IsExecuting { get; private set; } = false;
+
         public void Clear() {
             _Undocommands.Clear();
             _Redocommands.Clear();
@@ -24,6 +26,7 @@ namespace UBLootEditor.Lib.UndoRedo {
         }
 
         public void Redo() {
+            IsExecuting = true;
             if (_Redocommands.Count != 0) {
                 IUndoRedoCommand command = _Redocommands.Pop();
                 command.Execute();
@@ -32,6 +35,7 @@ namespace UBLootEditor.Lib.UndoRedo {
                 OnPropertyChanged("CanRedo");
                 ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             }
+            IsExecuting = false;
         }
 
 
@@ -42,6 +46,7 @@ namespace UBLootEditor.Lib.UndoRedo {
         }
 
         public void Undo() {
+            IsExecuting = true;
             if (_Undocommands.Count != 0) {
                 IUndoRedoCommand command = _Undocommands.Pop();
                 command.UnExecute();
@@ -50,6 +55,7 @@ namespace UBLootEditor.Lib.UndoRedo {
                 OnPropertyChanged("CanRedo");
                 ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             }
+            IsExecuting = false;
         }
 
         public void Undo(int levels) {
@@ -58,13 +64,16 @@ namespace UBLootEditor.Lib.UndoRedo {
             }
         }
 
-        public void PushCommand(IUndoRedoCommand command) {
-            command.Execute();
+        public void PushCommand(IUndoRedoCommand command, bool execute=true) {
+            IsExecuting = true;
+            if (execute)
+                command.Execute();
             _Undocommands.Push(command);
             _Redocommands.Clear();
             OnPropertyChanged("CanUndo");
             OnPropertyChanged("CanRedo");
             ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
+            IsExecuting = false;
         }
 
         private void OnPropertyChanged(string propertyName) {

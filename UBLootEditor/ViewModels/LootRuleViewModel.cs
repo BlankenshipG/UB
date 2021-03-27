@@ -6,44 +6,71 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
+using UBLootEditor.Lib.Constants;
+using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models;
 using UBLootEditor.Models.LootConditions;
+using UBLootEditor.ViewModels.Conditions;
 
 namespace UBLootEditor.ViewModels {
-    public enum LootRuleType {
-        Trophy = 1,
-        Weapon = 2,
-        Armor = 3,
-        Salvage = 4,
-        Advanced = 5
-    }
-
     [Serializable]
     public class LootRuleViewModel : LootProfileEntryViewModel {
-        private LootRuleType type = LootRuleType.Advanced;
+        private RuleConditionFilter type = RuleConditionFilter.All;
         [IgnoreDataMember]
-        public LootRuleType Type {
+        public RuleConditionFilter Type {
             get => type;
             set {
-                type = value;
-                OnPropertyChanged("Type");
+                if (type == value)
+                    return;
+
+                if (!ShouldUndoRedoActions) {
+                    type = value;
+                    OnPropertyChanged("Type");
+                }
+                else {
+                    AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "Type", value));
+                }
             }
         }
 
+        private RootConditionViewModel rootCondition = null;
         [IgnoreDataMember]
-        public IEnumerable<LootRuleType> AvailableTypes {
-            get => (LootRuleType[])Enum.GetValues(typeof(LootRuleType));
+        public RootConditionViewModel RootCondition {
+            get => rootCondition;
+            set {
+                if (rootCondition == value)
+                    return;
+                rootCondition = value;
+                OnPropertyChanged("RootCondition");
+            }
         }
 
-        public RootCondition Root { get; set; } = new RootCondition();
+        public LootRuleViewModel() : base() {
 
-        public LootRuleViewModel(LootRuleEntry entry, LootProfileViewModel profile) : base(profile) {
-            if (entry != null) {
-                Name = entry.Name;
-                IsEnabled = entry.IsEnabled;
-                foreach (var child in entry.RootCondition.Children)
-                    Root.Children.Add(child);
-            }
+        }
+
+        #region Model Conversions
+        public static explicit operator LootRuleViewModel(LootRuleEntry rule) {
+            var ruleVM = new LootRuleViewModel() {
+                Name = rule.Name,
+                IsEnabled = rule.IsEnabled,
+                RootCondition = (RootConditionViewModel)rule.RootCondition,
+                Type = RuleConditionFilter.All
+            };
+
+            return ruleVM;
+        }
+
+        public static explicit operator LootRuleEntry(LootRuleViewModel dirVM) {
+            //var vtcLootRules = new cLootRules();
+
+            //return vtcLootRules;
+            return null;
+        }
+        #endregion Model Conversions
+
+        public override string ToString() {
+            return DisplayName;
         }
     }
 }

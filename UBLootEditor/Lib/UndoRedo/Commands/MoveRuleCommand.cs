@@ -31,6 +31,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
             foreach (var command in commands)
                 command.Execute();
             lastActionText = $"Moved {rule.DisplayName} from {oldParentName}@{originalIndex} to {rule.Parent.DisplayName}@{rule.Position}";
+            rule.IsSelected = true;
         }
 
         public void UnExecute() {
@@ -38,6 +39,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
             foreach (var command in ((IEnumerable<IUndoRedoCommand>)commands).Reverse())
                 command.UnExecute();
             lastActionText = $"Moved {rule.DisplayName} from {newParent.DisplayName}@{originalIndex} to {rule.Parent.DisplayName}@{rule.Position}";
+            rule.IsSelected = true;
         }
         #endregion
     }

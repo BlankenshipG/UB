@@ -22,8 +22,6 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
-        [NonSerialized]
-        private LootProfile profile;
         [IgnoreDataMember]
         public LootDirectoryViewModel RootDirectory { get; private set; }
 
@@ -73,17 +71,8 @@ namespace UBLootEditor.ViewModels {
             get => SelectedRule != null && SelectedRule is LootDirectoryViewModel;
         }
 
-        public LootProfileViewModel(LootProfile profile) {
-            this.profile = profile;
-            var root = new LootDirectoryViewModel(new LootDirectoryEntry(), this) { Name = "Root" };
-            foreach (var child in profile.Rules) {
-                if (child is LootDirectoryEntry lootDirectoryEntry)
-                    root.AddChild(new LootDirectoryViewModel(lootDirectoryEntry, this) { Parent = root });
-                else if (child is LootRuleEntry lootRuleEntry)
-                    root.AddChild(new LootRuleViewModel(lootRuleEntry, this) { Parent = root });
-            }
-            RootDirectory = root;
-            FilterRules();
+        public LootProfileViewModel() {
+
         }
 
         internal void FilterRules() {
@@ -248,6 +237,36 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion NewRule Command
+
+        #region Profile Model Conversions
+        public static explicit operator LootProfileViewModel(LootProfile profile) {
+            var profileVM = new LootProfileViewModel();
+            var root = new LootDirectoryViewModel() { Name = "Root" };
+            foreach (var child in profile.Rules) {
+                if (child is LootDirectoryEntry lootDirectoryEntry) {
+                    var dir = (LootDirectoryViewModel)lootDirectoryEntry;
+                    dir.Parent = root;
+                    root.AddChild(dir);
+                }
+                else if (child is LootRuleEntry lootRuleEntry) {
+                    var rule = (LootRuleViewModel)lootRuleEntry;
+                    rule.Parent = root;
+                    root.AddChild(rule);
+                }
+            }
+
+            profileVM.RootDirectory = root;
+
+            return profileVM;
+        }
+
+        public static explicit operator LootProfile(LootProfileViewModel profileVM) {
+            //var vtcLootRules = new cLootRules();
+
+            //return vtcLootRules;
+            return null;
+        }
+        #endregion Profile Model Conversions
 
         #region INotifyPropertyChanged Members
         [field: NonSerialized]

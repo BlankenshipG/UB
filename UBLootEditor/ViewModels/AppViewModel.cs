@@ -34,24 +34,33 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        public bool HasUnsavedChanges {
+            get => UndoRedo.CanUndo;
+        }
+
         public static UnDoRedo UndoRedo { get; } = new UnDoRedo();
         public static AppViewModel Instance { get; private set; }
+
+        public bool ShouldUndoRedoActions { get; internal set; } = false;
 
         public AppViewModel() {
             Instance = this;
             if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl")) {
                 var profile = LootProfile.FromUtl(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl");
-                Profile = new LootProfileViewModel(profile);
+                Profile = (LootProfileViewModel)profile;
             }
             else {
-                Profile = new LootProfileViewModel(new Models.LootProfile());
+                Profile = new LootProfileViewModel();
             }
             UndoRedo.ActionPerformed += UndoRedo_ActionPerformed;
+            ShouldUndoRedoActions = true;
         }
 
         private void UndoRedo_ActionPerformed(object sender, UndoRedoEventArgs e) {
             if (!string.IsNullOrEmpty(e.Command.LastActionText()))
                 StatusText = e.Command.LastActionText();
+
+            OnPropertyChanged("HasUnsavedChanges");
         }
 
         #region Commands
@@ -108,6 +117,20 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion OpenDocumentation Command
+
+        #region OpenReportBug Command
+        private ICommand mOpenReportBug;
+        public ICommand OpenReportBugCommand {
+            get {
+                if (mOpenReportBug == null)
+                    mOpenReportBug = new Commands.OpenReportBug();
+                return mOpenReportBug;
+            }
+            set {
+                mOpenReportBug = value;
+            }
+        }
+        #endregion OpenReportBug Command
 
         #region Undo Command
         private ICommand mUndo;

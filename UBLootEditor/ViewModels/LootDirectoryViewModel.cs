@@ -17,18 +17,8 @@ namespace UBLootEditor.ViewModels {
         [IgnoreDataMember]
         public ObservableCollection<LootProfileEntryViewModel> VisibleChildren { get; set; } = new ObservableCollection<LootProfileEntryViewModel>();
 
+        public LootDirectoryViewModel() : base() {
 
-        public LootDirectoryViewModel(LootDirectoryEntry entry, LootProfileViewModel profile) : base(profile) {
-            if (entry != null) {
-                Name = entry.Name;
-                IsEnabled = entry.IsEnabled;
-                foreach (var child in entry.Children) {
-                    if (child is LootDirectoryEntry dirEntry)
-                        Children.Add(new LootDirectoryViewModel(dirEntry, profile) { Parent = this });
-                    else if (child is LootRuleEntry lootRuleEntry)
-                        Children.Add(new LootRuleViewModel(lootRuleEntry, profile) { Parent = this });
-                }
-            }
         }
 
         public void AddChild(LootProfileEntryViewModel child, int index=-1) {
@@ -83,6 +73,35 @@ namespace UBLootEditor.ViewModels {
                 child.Parent = this;
                 child.FixAfterPasting();
             }
+        }
+
+        #region Profile Directory Model Conversions
+        public static explicit operator LootDirectoryViewModel(LootDirectoryEntry dir) {
+            var dirVM = new LootDirectoryViewModel() {
+                Name = dir.Name,
+                IsEnabled = dir.IsEnabled
+            };
+
+            foreach (var child in dir.Children) {
+                if (child is LootDirectoryEntry dirEntry)
+                    dirVM.AddChild((LootDirectoryViewModel)dirEntry);
+                else if (child is LootRuleEntry lootRuleEntry)
+                    dirVM.AddChild((LootRuleViewModel)lootRuleEntry);
+            }
+
+            return dirVM;
+        }
+
+        public static explicit operator LootDirectoryEntry(LootDirectoryViewModel dirVM) {
+            //var vtcLootRules = new cLootRules();
+
+            //return vtcLootRules;
+            return null;
+        }
+        #endregion Profile Directory Model Conversions
+
+        public override string ToString() {
+            return DisplayName;
         }
     }
 }

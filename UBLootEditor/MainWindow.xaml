@@ -17,8 +17,10 @@
         <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding UndoCommand}" />
         <KeyBinding Modifiers="Ctrl+Shift" Key="Z" Command="{Binding RedoCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="Y" Command="{Binding RedoCommand}" />
-        
+
         <KeyBinding Modifiers="Ctrl" Key="F" Command="{Binding FindCommand}" />
+
+        <KeyBinding Modifiers="Ctrl" Key="F1" Command="{Binding OpenDocumentationCommand}" />
     </Window.InputBindings>
     <Window.Resources>
         <converters:VisibilityConverter x:Key="visibilityConverter"/>
@@ -73,15 +75,21 @@
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="_Settings">
+                    <MenuItem Header="_Settings" Command="{Binding OpenSettingsCommand}">
+                        <MenuItem.Icon>
+                            <icons:Settings />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Help">
                     <MenuItem Header="_Documentation" Command="{Binding OpenDocumentationCommand}">
                         <MenuItem.Icon>
                             <icons:DocumentCollection />
                         </MenuItem.Icon>
                     </MenuItem>
-                    <Separator />
-                    <MenuItem Header="_Settings" Command="{Binding OpenSettingsCommand}">
+                    <MenuItem Header="_Report a bug" Command="{Binding OpenReportBugCommand}">
                         <MenuItem.Icon>
-                            <icons:Settings />
+                            <icons:Bug />
                         </MenuItem.Icon>
                     </MenuItem>
                 </MenuItem>

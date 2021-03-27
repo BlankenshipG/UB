@@ -201,6 +201,7 @@ namespace UBLootEditor.Views {
         }
 
         private void TreeViewItem_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e) {
+            // todo: leaving this unhandled breaks things, but now we need to manually implement scrolling requested items into view
             e.Handled = true;
         }
     }

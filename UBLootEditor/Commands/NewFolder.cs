@@ -40,7 +40,7 @@ namespace UBLootEditor.Commands {
                 newParent = rule.Parent;
                 index = rule.Position + 1;
             }
-            var newFolder = new LootDirectoryViewModel(null, newParent.profile) {
+            var newFolder = new LootDirectoryViewModel() {
                 Name = "New Folder"
             };
             newFolder.FixAfterPasting();

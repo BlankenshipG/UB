@@ -1,28 +1,49 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace UBLootEditor.Models.LootConditions {
-    public enum MultipleConditionType : int {
-        Any = 1,
-        All = 2
-    }
-
     public class MultipleCondition : LootConditionBase {
-        public bool ExpectedResult { get; set; } = true;
-        public MultipleConditionType MutipleConditionType { get; set; } = MultipleConditionType.All;
+        public enum MultipleConditionType : int {
+            [Description("If *all* of the below conditions")]
+            All = 1,
+            /*
+            [Description("If *any* of the below conditions")]
+            Any = 2,
+            */
+        }
+        
+        public enum ExpectedResultType : int {
+            [Description("Evaluates to true")]
+            True = 1,
+            /*
+            [Description("Evaluates to false")]
+            [RequiresProfileFeature()]
+            False = 0,
+            */
+        }
+
+        public ExpectedResultType ExpectedResult { get; set; } = ExpectedResultType.True;
+        public MultipleConditionType MultipleType { get; set; } = MultipleConditionType.All;
 
         public List<LootConditionBase> Children { get; set; } = new List<LootConditionBase>();
 
-        public IReadOnlyList<MultipleConditionType> MutipleConditionTypes { get; } = Enum.GetValues(typeof(MultipleConditionType)).Cast<MultipleConditionType>().ToList();
-
-        public IReadOnlyList<bool> ExpectedResultTypes { get; } = new List<bool>() { true, false };
-
         public MultipleCondition() : base() {
-            base.ConditionType = LootConditionType.Multiple;
-    }
+            ConditionType = LootConditionType.Multiple;
+        }
+
+        #region Clone
+        public override LootConditionBase Clone() {
+            return new MultipleCondition() {
+                ExpectedResult = ExpectedResult,
+                MultipleType = MultipleType,
+                Children = Children.Select(c => c.Clone()).ToList()
+            };
+        }
+        #endregion Clone
     }
 }

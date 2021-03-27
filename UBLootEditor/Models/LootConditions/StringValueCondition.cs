@@ -21,6 +21,16 @@ namespace UBLootEditor.Models.LootConditions {
             ConditionType = LootConditionType.StringValue;
         }
 
+        #region Clone
+        public override LootConditionBase Clone() {
+            return new StringValueCondition() {
+                Operator = Operator,
+                Key = Key,
+                Value = Value
+            };
+        }
+        #endregion Clone
+
         #region VTClassic Conversions
         public static explicit operator StringValueCondition(VTClassic.StringValueMatch iRule) {
             return new StringValueCondition() {

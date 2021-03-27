@@ -37,9 +37,7 @@ namespace UBLootEditor.Commands {
                 return;
             }
 
-
             var selected = AppViewModel.Instance.Profile.SelectedRule;
-            selected.GetPreviousEntry().IsSelected = true;
             AppViewModel.UndoRedo.PushCommand(new RemoveRuleCommand(selected));
 
             Clipboard.SetData("UBLootEditor.Formats.Rule", rule);

@@ -26,6 +26,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
         public void Execute() {
             newParent.AddChild(rule, index);
             lastActionText = $"Inserted {rule.DisplayName} into {rule.Parent.DisplayName}@{index}";
+            rule.IsSelected = true;
         }
 
         public void UnExecute() {

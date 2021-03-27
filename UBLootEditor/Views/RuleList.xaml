@@ -8,6 +8,7 @@
              xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
              xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
              xmlns:extensions="clr-namespace:UBLootEditor.Lib.Extensions"
+             xmlns:behaviors="clr-namespace:UBLootEditor.Lib.Behaviors"
              mc:Ignorable="d" 
              Focusable="True"
              d:DesignHeight="450" d:DesignWidth="400">
@@ -43,13 +44,15 @@
             <TextBlock Grid.Column="0" Text="Search:" Margin="5" />
             <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" extensions:FocusExtension.IsFocused="{Binding IsSearchFocused}" />
         </Grid>
-        <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver" DragLeave="TreeView_DragLeave">
+        <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver" DragLeave="TreeView_DragLeave">
             <TreeView.ItemContainerStyle>
                 <Style TargetType="{x:Type TreeViewItem}">
+                    <Setter Property="behaviors:TreeViewItemBehavior.BringSelectedItemIntoView" Value="True" />
+
                     <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                     <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                     <EventSetter Event="PreviewMouseRightButtonDown" Handler="TreeViewItem_PreviewMouseRightButtonDown" />
-                    <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" />
+                    <!-- <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" /> -->
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Above}">
                             <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
