@@ -15,6 +15,7 @@
     <UserControl.Resources>
         <converters:VisibilityConverter x:Key="visibilityConverter"/>
         <converters:EnumConverter x:Key="enumConverter"/>
+        <converters:ColorConverter x:Key="colorConverter"/>
     </UserControl.Resources>
     <Grid Background="White">
         <Grid.RowDefinitions>
@@ -258,7 +259,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Any Color is " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Text="{Binding Color}" Width="100" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="100" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="2" Text=" with max hue diff: " VerticalAlignment="Center" />
                                 <TextBox Grid.Column="3" Text="{Binding MaxDifferenceH}" Width="30" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="4" Text=" and max S/V diff: " VerticalAlignment="Center" />

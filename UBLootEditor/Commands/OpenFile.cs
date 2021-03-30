@@ -23,6 +23,7 @@ namespace UBLootEditor.Commands {
         }
 
         public void Execute(object parameter) {
+            AppViewModel.Instance.Profile.IsSearchFocused = true;
             if (AppViewModel.Instance.HasUnsavedChanges) {
                 var res = MessageBox.Show("You have unsaved changes, are you sure you want to open a new file? Unsaved changes will be lost!", "Warning", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);
                 if (res != DialogResult.OK)

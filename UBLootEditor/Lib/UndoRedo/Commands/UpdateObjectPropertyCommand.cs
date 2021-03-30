@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UBLootEditor.ViewModels;
 using System.Reflection;
+using UBLootEditor.ViewModels.Conditions;
 
 namespace UBLootEditor.Lib.UndoRedo.Commands {
     class UpdateObjectPropertyCommand : IUndoRedoCommand {
@@ -31,11 +32,15 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
         public void Execute() {
             prop.SetValue(obj, newValue);
             lastActionText = $"Changed {prop.Name} from \"{originalValue}\" to \"{newValue}\" on {obj}";
+            if (obj is LootConditionBaseViewModel condition)
+                condition.ParentRule.IsSelected = true;
         }
 
         public void UnExecute() {
             prop.SetValue(obj, originalValue);
             lastActionText = $"Changed {prop.Name} from \"{newValue}\" to \"{originalValue}\" on {obj}";
+            if (obj is LootConditionBaseViewModel condition)
+                condition.ParentRule.IsSelected = true;
         }
         #endregion
     }

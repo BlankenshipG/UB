@@ -8,68 +8,89 @@ using System.Threading.Tasks;
 namespace UBLootEditor.Lib.Constants {
     public enum IntValueKey {
         [ConditionFilter(RuleConditionFilter.Creature)]
+        [RequiresServerData]
         Species = 2,
 
-        [ConditionFilter(RuleConditionFilter.Creature)]
+        [ConditionFilter(RuleConditionFilter.All)]
+        [RequiresServerData]
         Burden = 5,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         EquippedSlots = 10,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         RareId = 17,
 
         [ConditionFilter(RuleConditionFilter.Item)]
         Value = 19,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         TotalValue = 20,
 
         [ConditionFilter(RuleConditionFilter.Me)]
+        [RequiresServerData]
         SkillCreditsAvail = 24,
 
         [ConditionFilter(RuleConditionFilter.Creature)]
+        [RequiresServerData]
         CreatureLevel = 25,
 
+        [RequiresServerData]
         RestrictedToToD = 26,
 
         [ConditionFilter(RuleConditionFilter.Armor)]
+        [RequiresServerData]
         ArmorLevel = 28,
 
         [ConditionFilter(RuleConditionFilter.Players)]
+        [RequiresServerData]
         Rank = 30,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         Bonded = 33,
 
         [ConditionFilter(RuleConditionFilter.Players)]
+        [RequiresServerData]
         NumberFollowers = 35,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         Unenchantable = 36,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         LockpickDifficulty = 38,
 
         [ConditionFilter(RuleConditionFilter.Players)]
+        [RequiresServerData]
         Deaths = 43,
 
         [ConditionFilter(RuleConditionFilter.Weapons)]
+        [RequiresServerData]
         WandElemDmgType = 45,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         MinLevelRestrict = 86,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         MaxLevelRestrict = 87,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         LockpickSkillBonus = 88,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         AffectsVitalId = 89,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         AffectsVitalAmt = 90,
 
         [ConditionFilter(RuleConditionFilter.Item)]
@@ -79,69 +100,90 @@ namespace UBLootEditor.Lib.Constants {
         UsesRemaining = 92,
 
         [ConditionFilter(RuleConditionFilter.Players)]
+        [RequiresServerData]
         DateOfBirth = 98,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         Workmanship = 105,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         Spellcraft = 106,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         CurrentMana = 107,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         MaximumMana = 108,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [RequiresServerData]
         LoreRequirement = 109,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [RequiresServerData]
         RankRequirement = 110,
 
         [ConditionFilter(RuleConditionFilter.All)]
+        [RequiresServerData]
         PortalRestrictions = 111,
 
         [ConditionFilter(RuleConditionFilter.Creature)]
+        [RequiresServerData]
         Gender = 113,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         Attuned = 114,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [RequiresServerData]
         SkillLevelReq = 115,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         ManaCost = 117,
 
         [ConditionFilter(RuleConditionFilter.Players)]
+        [RequiresServerData]
         Age = 125,
 
         [ConditionFilter(RuleConditionFilter.Me)]
+        [RequiresServerData]
         XPForVPReduction = 129,
 
         [ConditionFilter(RuleConditionFilter.Weapons | RuleConditionFilter.Armor | RuleConditionFilter.Salvage)]
         Material = 131,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [RequiresServerData]
         WieldReqType = 158,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [RequiresServerData]
         WieldReqAttribute = 159,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [RequiresServerData]
         WieldReqValue = 160,
 
         [ConditionFilter(RuleConditionFilter.Weapons)]
+        [RequiresServerData]
         SlayerSpecies = 166,
 
         [ConditionFilter(RuleConditionFilter.Item)]
+        [RequiresServerData]
         CooldownSeconds = 167,
 
         [ConditionFilter(RuleConditionFilter.Salvage)]
+        [RequiresServerData]
         NumberItemsSalvagedFrom = 170,
 
         [ConditionFilter(RuleConditionFilter.Tinkerable)]
+        [RequiresServerData]
         NumberTimesTinkered = 171,
 
         [ConditionFilter(RuleConditionFilter.Item)]

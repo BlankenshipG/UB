@@ -58,6 +58,8 @@ namespace UBLootEditor.ViewModels {
                 Type = RuleConditionFilter.All
             };
 
+            ruleVM.RootCondition.SetParentRule(ruleVM);
+
             return ruleVM;
         }
 

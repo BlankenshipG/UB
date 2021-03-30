@@ -10,6 +10,12 @@ namespace UBLootEditor.ViewModels.Conditions {
     public class LootConditionBaseViewModel : INotifyPropertyChanged {
         protected bool ShouldUndoRedoActions => AppViewModel.Instance.ShouldUndoRedoActions && !AppViewModel.UndoRedo.IsExecuting;
 
+        public LootRuleViewModel ParentRule { get; protected set; }
+
+        internal virtual void SetParentRule(LootRuleViewModel lootRuleViewModel) {
+            ParentRule = lootRuleViewModel;
+        }
+
         #region LootCondition Model Conversions
         public static explicit operator LootConditionBaseViewModel(LootConditionBase baseCondition) {
             switch (baseCondition.ConditionType) {

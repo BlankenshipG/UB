@@ -70,6 +70,7 @@
     <Compile Include="Commands\ToggleProfileEntry.cs" />
     <Compile Include="Commands\Undo.cs" />
     <Compile Include="Lib\Behaviors\TreeViewItemBehavior.cs" />
+    <Compile Include="Lib\BindingConverters\ColorConverter.cs" />
     <Compile Include="Lib\BindingConverters\EnumConverter.cs" />
     <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
     <Compile Include="Lib\BindingConverters\VisibilityConverter.cs" />
@@ -77,6 +78,7 @@
     <Compile Include="Lib\Constants\DoubleValueKey.cs" />
     <Compile Include="Lib\Constants\IntValueKey.cs" />
     <Compile Include="Lib\Constants\ObjectClass.cs" />
+    <Compile Include="Lib\Constants\RequiresServerDataAttribute.cs" />
     <Compile Include="Lib\Constants\RuleConditionFilter.cs" />
     <Compile Include="Lib\Constants\Skill.cs" />
     <Compile Include="Lib\Constants\StringValueKey.cs" />

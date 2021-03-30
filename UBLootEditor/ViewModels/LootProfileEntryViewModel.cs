@@ -104,6 +104,8 @@ namespace UBLootEditor.ViewModels {
         public bool IsSelected {
             get => isSelected;
             set {
+                if (IsSelected == value)
+                    return;
                 isSelected = value;
                 OnPropertyChanged("IsSelected");
                 if (isSelected)

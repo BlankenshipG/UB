@@ -53,6 +53,13 @@ namespace UBLootEditor.ViewModels.Conditions {
             }
         }
 
+        internal override void SetParentRule(LootRuleViewModel lootRuleViewModel) {
+            base.SetParentRule(lootRuleViewModel);
+            foreach (var child in Children) {
+                child.SetParentRule(lootRuleViewModel);
+            } 
+        }
+
         private MultipleConditionType multipleType = MultipleConditionType.All;
         [IgnoreDataMember]
         public MultipleConditionType MultipleType {

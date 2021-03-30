@@ -54,7 +54,7 @@ namespace UBLootEditor.ViewModels {
             get => _selectedRule;
             set {
                 _selectedRule = value;
-                HasSelectedRule = true;
+                HasSelectedRule = HasSelectedRule || _selectedRule != null;
                 OnPropertyChanged("SelectedRule");
                 OnPropertyChanged("HasRuleSelected");
                 OnPropertyChanged("HasFolderSelected");
