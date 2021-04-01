@@ -464,6 +464,7 @@ namespace UtilityBelt
                 }
                 if (returnWO != null) break;
             }
+            UB.Core.WorldFilter.GetInventory().Dispose();
             return returnWO;
         }
         public static WorldObject FindContainerObjectByName(string name, bool partial = false, WorldObject excludeObject = null) {
@@ -480,6 +481,7 @@ namespace UtilityBelt
                     if (returnWO != null) break;
                 }
             }
+            CoreManager.Current.WorldFilter.GetByContainer(CoreManager.Current.Actions.OpenedContainer).Dispose();
             return returnWO;
         }
 
@@ -495,6 +497,7 @@ namespace UtilityBelt
                     wos.Add(item);
                 }
             }
+            UB.Core.WorldFilter.GetLandscape().Dispose();
             var closestDistance = double.MaxValue;
             foreach (var wo in wos) {
                 if (PhysicsObject.GetDistance(wo.Id) < closestDistance) {

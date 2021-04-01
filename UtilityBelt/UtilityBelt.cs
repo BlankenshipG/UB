@@ -143,6 +143,7 @@ namespace UtilityBelt {
         public Arrow Arrow;
         public Assessor Assessor;
         public AutoSalvage AutoSalvage;
+        public AutoThings AutoThings;
         public AutoTinker AutoTinker;
         public AutoTrade AutoTrade;
         public AutoVendor AutoVendor;
