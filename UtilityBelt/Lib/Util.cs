@@ -467,6 +467,7 @@ namespace UtilityBelt
             UB.Core.WorldFilter.GetInventory().Dispose();
             return returnWO;
         }
+
         public static WorldObject FindContainerObjectByName(string name, bool partial = false, WorldObject excludeObject = null) {
             WorldObject returnWO = null;
             if (CoreManager.Current.Actions.OpenedContainer != 0) {

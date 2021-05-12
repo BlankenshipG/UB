@@ -176,7 +176,9 @@
     <Compile Include="Lib\Networking\Messages\CharacterPositionMessage.cs" />
     <Compile Include="Lib\Networking\Messages\TrackedItemUpdateMessage.cs" />
     <Compile Include="Lib\Networking\TrackedItemStatus.cs" />
+    <Compile Include="Lib\Settings\AutoThings\CarveHearts.cs" />
     <Compile Include="Lib\Settings\AutoThings\Combine.cs" />
+    <Compile Include="Lib\Settings\AutoThings\RingKeys.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
     <Compile Include="Lib\Networking\Messages\CastAttemptMessage.cs" />
     <Compile Include="Lib\Networking\Messages\CastSuccessMessage.cs" />
@@ -204,6 +206,7 @@
     <Compile Include="Lib\UBHudManager.cs" />
     <Compile Include="Lib\VCS_Connector.cs" />
     <Compile Include="Lib\VHS_Connector.cs" />
+    <Compile Include="Lib\WorldObjectHelper\GetWO.cs" />
     <Compile Include="Tools\AutoThings.cs" />
     <Compile Include="Tools\ChatFilter.cs" />
     <Compile Include="Tools\ChatHandler.cs" />
@@ -1058,6 +1061,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Views\NetworkClientsView.xml" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

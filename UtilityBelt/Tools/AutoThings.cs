@@ -13,6 +13,8 @@ using System.Runtime;
 using Decal.Adapter.Wrappers;
 using System.Linq;
 using System.Security.Policy;
+using Decal.Interop.Input;
+using Antlr4.Runtime.Dfa;
 
 namespace UtilityBelt.Tools {
     [Name("AutoThings")]
@@ -23,17 +25,19 @@ Perform misc tasks to save on pack space and improve quality of life.
     public class AutoThings : ToolBase {
 
         public AutoThings(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            UB.Core.RenderFrame += Core_RenderFrame_Test;
+            //UB.Core.RenderFrame += Core_RenderFrame_Test;
         }
 
         public List<PropertyInfo[]> options = new List<PropertyInfo[]>();
         private Dictionary<string, ISetting> filterSettingsCache = new Dictionary<string, ISetting>();
-        private int lastState;
-        private DateTime thingsTimestamp = DateTime.MinValue;
         private string itemName = "";
         private UseType useType = 0;
-        private CombatState combatState;
-        bool running;
+        private CombatState combatState = 0;
+        private AutoThingsState state;
+        private TimerClass doThingsTimer_State;
+        private TimerClass doThingsTimer_vTank;
+        private int lastState;
+        private bool vTankSameState;
 
 
         public override void Init() {
@@ -44,6 +48,13 @@ Perform misc tasks to save on pack space and improve quality of life.
                     filterSettingsCache.Add(cSetting.Name, cSetting);
                 }
             }
+
+
+            UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+
+            doThingsTimer_vTank = new TimerClass();
+            doThingsTimer_vTank.Timeout += doThingsTimer_vTankTimeout;
+            doThingsTimer_vTank.Start(3000); // 15 fps max
         }
 
 
@@ -52,8 +63,17 @@ Perform misc tasks to save on pack space and improve quality of life.
         [Summary("Enabled")]
         public Setting<bool> Enabled = new Setting<bool>(false);
 
+        [Summary("TestEnabled")]
+        public Setting<bool> TestEnabled = new Setting<bool>(false);
+
         [Summary("Combine")]
-        public readonly Combine Combine = new Combine(false, false, false);
+        public readonly Combine Combine = new Combine(false, false, false, false, false, false, false, false, false);
+
+        [Summary("Combine")]
+        public readonly CarveHearts CarveHearts = new CarveHearts(false, false);
+
+        [Summary("RingKeys")]
+        public readonly RingKeys RingKeys = new RingKeys(false);
 
         #endregion
 
@@ -93,9 +113,28 @@ Perform misc tasks to save on pack space and improve quality of life.
         }
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
             try {
-                if (e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x01C7) {  // Use_Done
-                    Logger.WriteToChat("Use item");
+                if (state == AutoThingsState.Running && e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x01C7) {  // Use_Done
+                    Logger.WriteToChat("Done using item");
                     DoneDoingThings();
+                }
+                else if (TestEnabled && state != AutoThingsState.HasItems && e.Message.Type == 0xF7B0 && (int)e.Message["event"] == 0x0022) {  // Use_Done
+                    WorldObject itemWO = UB.Core.WorldFilter[(int)e.Message["item"]];
+                    if (IsItemInList(itemWO.Name)) {
+                        Logger.WriteToChat("found item in list");
+                        if (CanDoThings()) {
+                            state = AutoThingsState.HasItems;
+                            Logger.WriteToChat("can do things");
+                            doThingsTimer_State = new TimerClass();
+                            doThingsTimer_State.Timeout += doThingsTimer_StateTimeout;
+                            doThingsTimer_State.Start(1000 / 1); // 15 fps max
+                            //GetKeyringWoByName(GetKeyringByKeyName(item));
+
+                        }
+                    }
+
+                    else {
+                        Logger.WriteToChat("did not find item in list");
+                    }
                 }
 
             }
@@ -118,7 +157,7 @@ Perform misc tasks to save on pack space and improve quality of life.
             // 49 CorpseWait
             // 61 Navigate
             //
-            if (vTank.Instance.MacroEnabled && vTank.Instance.CurrentRulePriority == 0 | vTank.Instance.CurrentRulePriority == 55) {
+            if (vTank.Instance.MacroEnabled && vTank.Instance.CurrentRulePriority == 0 | vTank.Instance.CurrentRulePriority == 61) {
                 return false;
             }
             else if (!vTank.Instance.MacroEnabled && UB.Core.Actions.BusyState == 0) {
@@ -127,83 +166,244 @@ Perform misc tasks to save on pack space and improve quality of life.
             return true;
         }
 
-        public bool CheckCanDoThings() {
-            itemName = "";
-            //
-            foreach(var item in filterSettingsCache.Where(x => (bool)x.Value.GetValue() == true)) {
-                Logger.WriteToChat("CanDoThings: foreach... " + item.Key.ToString());
-                if (item.Value.GetName().Contains("Combine") && Util.GetItemCountInInventoryByName(Regex.Replace(item.Key, "(\\B[A-Z])", " $1")) >= 2) {
-                    itemName = Regex.Replace(item.Key, "(\\B[A-Z])", " $1");
-                    useType = UseType.Combine;
-                    Logger.WriteToChat("Have enough to combine " + item.Key);
+        private bool IsItemInList(string item) {
+
+            foreach (var f in filterSettingsCache.Where(x => (bool)x.Value.GetValue() == true)) {
+                //Logger.WriteToChat("CanDoThings: foreach... " + item.Key.ToString());
+                if (Regex.Replace(f.Key, "(\\B[A-Z])", " $1") == item) {
                     return true;
                 }
             }
             return false;
         }
 
-        private void DoneDoingThings() {
-
-            UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+        private void GetNextItem() {
             itemName = "";
             useType = 0;
+            foreach (var f in filterSettingsCache.Where(x => (bool)x.Value.GetValue() == true)) {
+                string item = Regex.Replace(f.Key, "(\\B[A-Z])", " $1");
+                //Logger.WriteToChat("itemloop: " + itemName.ToString());
 
-            if (Enabled && CheckCanDoThings() && !string.IsNullOrEmpty(itemName)) {
-                DoThings(itemName, useType);
-            }
-            else {
-                UB.Core.Actions.SetCombatMode(combatState);
-                running = false;
+                if (f.Value.GetName().Contains("Combine") && Util.GetItemCountInInventoryByName(item) >= 2) {
+                    Logger.WriteToChat("inside of combine");
+                    itemName = item;
+                    useType = UseType.Combine;
+                }
+                else if (f.Value.GetName().Contains("RingKeys") && Util.GetItemCountInInventoryByName(item) >= 1 &&
+                    Util.GetItemCountInInventoryByName(GetKeyringByKeyName(item)) >= 1) {
+                    Logger.WriteToChat("inside of RingKeys");
+                    itemName = item;
+                    useType = UseType.AutoRing;
+                }
+                else if (f.Value.GetName().Contains("CarveHeart") && Util.GetItemCountInInventoryByName(item) >= 1 &&
+                    Util.GetItemCountInInventoryByName("Intricate Carving Tool") >= 1) {
+                    Logger.WriteToChat("inside of CarveHeart");
+                    itemName = item;
+                    useType = UseType.AutoCarveHeart;
+                }
             }
         }
 
+        private bool CanDoThings() {
+            foreach (var f in filterSettingsCache.Where(x => (bool)x.Value.GetValue() == true)) {
+                string item = Regex.Replace(f.Key, "(\\B[A-Z])", " $1");
+                //Logger.WriteToChat("itemloop: " + itemName.ToString());
+                if (f.Value.GetName().Contains("Combine") && Util.GetItemCountInInventoryByName(item) >= 2) {
+                    return true;
+                }
+                else if (f.Value.GetName().Contains("RingKeys") && Util.GetItemCountInInventoryByName(item) >= 1 &&
+                    Util.GetItemCountInInventoryByName(GetKeyringByKeyName(item)) >= 1) {
+                    return true;
+                }
+                else if (f.Value.GetName().Contains("CarveHeart") && Util.GetItemCountInInventoryByName(item) >= 1 &&
+                    Util.GetItemCountInInventoryByName("Intricate Carving Tool") >= 1) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private string GetKeyringByKeyName(string key) {
+            switch (key) {
+                case "Aged Legendary Key":
+                    return "Burning Sands Keyring";
+                case "Mana Forge Key":
+                    return "Black Coral Keyring";
+            }
+            return null;
+        }
+        private WorldObject GetKeyringByName(string item) {
+            WorldObject returnWO = null;
+            foreach (var invItem in UB.Core.WorldFilter.GetInventory()) {
+                if (invItem.Name == item && CanHoldKeys(invItem)) {
+                    returnWO = invItem;
+                }
+                else {
+                    continue;
+                }
+            }
+            UB.Core.WorldFilter.GetInventory().Dispose();
+            return returnWO;
+        }
+
+        private bool CanHoldKeys(WorldObject keyring) {
+            if (keyring.Values(LongValueKey.KeysHeld) >= 24) return false;
+            if (keyring.Values(LongValueKey.UsesRemaining) <= 0) return false;
+            return true;
+        }
+
+        private bool CanRemoveKeys(WorldObject keyring) {
+            if (keyring.Values(LongValueKey.KeysHeld) >= 1) return true;
+            return false;
+        }
+
+
+        private void DoneDoingThings() {
+            if (TestEnabled) {
+                Logger.WriteToChat("done doing things: test enabled");
+                if (state == AutoThingsState.Running) {
+                    Logger.WriteToChat("done doing things running");
+                    GetNextItem();
+                    if (CanDoThings()) {
+                        state = AutoThingsState.CheckItems;
+                        //GetNextItem();
+                        //DoThings(itemName, useType);    
+                    }
+                    else {
+                        itemName = "";
+                        useType = 0;
+                        state = AutoThingsState.Idle;
+                        Logger.WriteToChat("done doing things");
+                        Logger.WriteToChat("setting combatstate to " + combatState.ToString());
+                        UB.Core.Actions.SetCombatMode(combatState);
+                        combatState = 0;
+                        vTank.Instance.Decision_UnLock(uTank2.ActionLockType.Navigation);
+                        Logger.WriteToChat("UNSUBSCRIBING TO TIMEOUT");
+                        doThingsTimer_State.Timeout -= doThingsTimer_StateTimeout;
+                    }
+                }
+                else {
+                    itemName = "";
+                    useType = 0;
+                    state = AutoThingsState.Idle;
+                    Logger.WriteToChat("done doing things");
+                    Logger.WriteToChat("setting combatstate to " + combatState.ToString());
+                    UB.Core.Actions.SetCombatMode(combatState);
+                    combatState = 0;
+                    vTank.Instance.Decision_UnLock(uTank2.ActionLockType.Navigation);
+                    doThingsTimer_State.Timeout -= doThingsTimer_StateTimeout;
+                }
+            }
+        }
+
+        private WorldObject GetObjectByNameAndMinKeysRemaining(string name, int minKeysRemaining) {
+            WorldObject returnWO = null;
+            foreach (var invItem in UB.Core.WorldFilter.GetInventory()) {
+                if (invItem.Name == name && invItem.Values(LongValueKey.KeysHeld) >= minKeysRemaining) {
+                    returnWO = invItem;
+                }
+                else {
+                    continue;
+                }
+            }
+            UB.Core.WorldFilter.GetInventory().Dispose();
+            return returnWO;
+        }
+
         private void DoThings(string item, UseType useT) {
-            running = true;
-            UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+            state = AutoThingsState.Running;
             switch (useT) {
                 case UseType.Combine:
                     UB.Plugin.UB_UseItem(item, Util.WOSearchFlags.Inventory, false, item);
                     break;
+                case UseType.AutoRing:
+                    Logger.WriteToChat("itemINT: " + Util.FindObjectByName(item, Util.WOSearchFlags.Inventory, false, null).Id.ToString());
+                    Logger.WriteToChat("keyringINT: " + GetKeyringByName(GetKeyringByKeyName(item)).Id.ToString());
+                    UB.Core.Actions.ApplyItem(GetKeyringByName(GetKeyringByKeyName(item)).Id, Util.FindObjectByName(item, Util.WOSearchFlags.Inventory, false, null).Id);
+                    break;
+                case UseType.AutoCarveHeart:
+                    Logger.WriteToChat("itemINT: " + Util.FindObjectByName(item, Util.WOSearchFlags.Inventory, false, null).Id.ToString());
+                    Logger.WriteToChat("keyringINT: " + GetKeyringByName(GetKeyringByKeyName(item)).Id.ToString());
+                    UB.Core.Actions.ApplyItem(Util.FindObjectByName("Intricate Carving Tool", Util.WOSearchFlags.Inventory, false, null).Id, Util.FindObjectByName(item, Util.WOSearchFlags.Inventory, false, null).Id);
+                    break;
             }
         }
 
-        private enum UseType { Combine = 0x0001, AutoRing = 0x0002, AutoCarve = 0x0004}
+        private enum UseType { Combine = 0x0001, AutoRing = 0x0002, AutoCarveHeart = 0x0004}
 
-        public void Core_RenderFrame_Test(object sender, EventArgs e) {
-            if (Enabled && !running) {
-                if (DateTime.UtcNow - thingsTimestamp > TimeSpan.FromMilliseconds(3000)) {
-                    if (!IsBusy() && CheckCanDoThings() && !string.IsNullOrEmpty(itemName)) {
-                        Logger.WriteToChat("should be running");
-                        combatState = UB.Core.Actions.CombatMode;
-                        Logger.WriteToChat("after combat");
-                        vTank.Instance.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(5000));
-                        Logger.WriteToChat("after nav lock");
-                        UB.Core.Actions.SetCombatMode(CombatState.Peace);
-                        Logger.WriteToChat("combining " + itemName);
-                        DoThings(itemName, useType);
-                    }
-                    thingsTimestamp = DateTime.UtcNow;
+
+        private enum AutoThingsState { Idle = 0x0001, CheckItems = 0x0002, HasItems = 0x0004, GoToPeace = 0x0008, Ready = 0x00016, Running = 0x0032}
+
+
+
+        private void doThingsTimer_vTankTimeout(Timer Source) {
+            if (TestEnabled) {
+                int currentstate = vTank.Instance.CurrentRulePriority;
+                if (lastState != currentstate) {
+                    Logger.WriteToChat("changed states");
+                    lastState = currentstate;
+                    vTankSameState = false;
+                }
+                else {
+                    vTankSameState = true;
                 }
             }
+        }
 
-            //    int currentState = vTank.Instance.CurrentRulePriority;
-            //if (vTank.Instance.MacroEnabled && lastState != currentState) {
-            //    if (!IsBusy()) {
-            //        Logger.WriteToChat(vTank.Instance.CurrentRulePriority.ToString());
-            //    }
-            //    else {
-            //        Logger.WriteToChat("last state: " + lastState.ToString());
-            //        Logger.WriteToChat("current state: " + vTank.Instance.CurrentRulePriority.ToString());
-            //        Logger.WriteToChat("current friendly name: " + vTank.Instance.LogicObject.LastExecutedRule.FriendlyName);
-            //    }
-            //    lastState = currentState;
-            //}
+        private void doThingsTimer_StateTimeout(Timer Source) {
+            if (TestEnabled) {
+                 Logger.WriteToChat(state.ToString());
+                 switch (state) {
+                     case AutoThingsState.Idle:
+                         break;
+                    case AutoThingsState.CheckItems:
+                        if (CanDoThings()) {
+                            state = AutoThingsState.HasItems;
+                        }
+                        else {
+                            state = AutoThingsState.Idle;
+                        }
+                        break;
+                    case AutoThingsState.HasItems:
+                         GetNextItem();
+                         if (!string.IsNullOrEmpty(itemName) && !IsBusy() && vTankSameState) {
+                             vTank.Instance.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(10000));
+                             state = AutoThingsState.GoToPeace;
+                         }
+                         break;
+                     case AutoThingsState.GoToPeace:
+                         if (UB.Core.Actions.CombatMode == CombatState.Peace) {
+                             state = AutoThingsState.Ready;
+                         }
+                        else {
+                            if (combatState == 0) {
+                                combatState = UB.Core.Actions.CombatMode;
+                            }
+                            UB.Core.Actions.SetCombatMode(CombatState.Peace);
+                        }
+                         break;
+                     case AutoThingsState.Ready:
+                         Logger.WriteToChat("Item Name: " + itemName + " useType: " + useType);
+                         DoThings(itemName, useType);
+                         break;
+                     case AutoThingsState.Running:
+                         break;
+                 }
+             }
         }
 
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
-                    UB.Core.RenderFrame -= Core_RenderFrame_Test;
+                    if(doThingsTimer_State != null) {
+                        doThingsTimer_State.Stop();
+                        doThingsTimer_State = null;
+                    }
+                    if (doThingsTimer_vTank != null) {
+                        doThingsTimer_vTank.Stop();
+                        doThingsTimer_vTank = null;
+                    }
+
                     UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                     base.Dispose(disposing);
                 }
