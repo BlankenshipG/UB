@@ -22,6 +22,7 @@ using System.Collections;
 using Harmony;
 using Decal.Filters;
 using Decal.Adapter;
+using System.Security.Cryptography;
 
 namespace UtilityBelt.Tools {
     [Name("VTank")]
@@ -715,7 +716,7 @@ namespace UtilityBelt.Tools {
         [Summary("Gets your characters training level for a specified skill")]
         [Example("getcharskill_traininglevel[23]", "Returns your character's LockPick skill training level")]
         public object Getcharskill_traininglevel(double skillId) {
-            return (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Skills[(CharFilterSkillType)Convert.ToInt32(skillId)].Training;
+            return (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Underlying.Skill[(Decal.Interop.Filters.eSkillID)Convert.ToInt32(skillId)].Training;
         }
         #endregion //getcharskill_traininglevel[int vitalId]
         #region getcharskill_base[int skillId]
@@ -725,7 +726,7 @@ namespace UtilityBelt.Tools {
         [Summary("Gets your characters base skill level for a speficied skill")]
         [Example("getcharskill_base[43]", "Returns your character's base Void skill level")]
         public object Getcharskill_base(double skillId) {
-            return (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Skills[(CharFilterSkillType)Convert.ToInt32(skillId)].Base;
+            return (double)UtilityBeltPlugin.Instance.Core.Actions.Skill[(Decal.Adapter.Wrappers.SkillType)Convert.ToInt32(skillId) + 50];
         }
         #endregion //getcharskill_base[int vitalId]
         #region getcharskill_buffed[int skillId]
@@ -735,9 +736,40 @@ namespace UtilityBelt.Tools {
         [Summary("Gets your characters buffed skill level for a speficied skill")]
         [Example("getcharskill_buffed[33]", "Returns your character's buffed Life Magic skill level")]
         public object Getcharskill_buffed(double skillId) {
-            return (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Skills[(CharFilterSkillType)Convert.ToInt32(skillId)].Buffed;
+            var buffedSkill = (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Underlying.Skill[(Decal.Interop.Filters.eSkillID)Convert.ToInt32(skillId)].Buffed;
+
+            if (UB.Core.CharacterFilter.GetCharProperty(326/*Jack of All Trades*/) == 1)
+                buffedSkill += 5;
+            if (UB.Core.CharacterFilter.GetCharProperty((int)Augmentations.MasterFiveFoldPath) == 1)
+                buffedSkill += 10;
+
+            return buffedSkill;
         }
         #endregion //getcharskill_buffed[int vitalId]
+        #region getcharattribute_buffed[int attributeId]
+        [ExpressionMethod("getcharattribute_buffed")]
+        [ExpressionParameter(0, typeof(double), "attributeId", "Which attribute to check. 1 = Strength, 2 = Endurance, 3 = Quickness, 4 = Coordination, 5 = Focus, 6 = Self")]
+        [ExpressionReturn(typeof(double), "Returns buffed attribute level of the specified attribute")]
+        [Summary("Gets your characters buffed attribute level for a speficied attribute")]
+        [Example("getcharattribute_buffed[1]", "Returns your character's buffed Strength attribute level")]
+        public object Getcharattribute_buffed(double attributeId) {
+            var buffedAttribute = (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Underlying.Attribute[(Decal.Interop.Filters.eAttributeID)Convert.ToInt32(attributeId)].Buffed;
+
+            return buffedAttribute;
+        }
+        #endregion //getcharattribute_buffed[int attributeId]
+        #region getcharattribute_buffed[int attributeId]
+        [ExpressionMethod("getcharattribute_base")]
+        [ExpressionParameter(0, typeof(double), "attributeId", "Which attribute to check. 1 = Strength, 2 = Endurance, 3 = Quickness, 4 = Coordination, 5 = Focus, 6 = Self")]
+        [ExpressionReturn(typeof(double), "Returns base attribute level of the specified attribute")]
+        [Summary("Gets your characters base attribute level for a speficied attribute")]
+        [Example("getcharattribute_base[1]", "Returns your character's base Strength attribute level")]
+        public object Getcharattribute_base(double attributeId) {
+            var baseAttribute = (double)UtilityBeltPlugin.Instance.Core.CharacterFilter.Underlying.Attribute[(Decal.Interop.Filters.eAttributeID)Convert.ToInt32(attributeId)].Base;
+            
+            return baseAttribute;
+        }
+        #endregion //getcharattribute_base[int attributeId]
         #region getplayerlandcell[]
         [ExpressionMethod("getplayerlandcell")]
         [ExpressionReturn(typeof(double), "Returns the landcell your character is currently standing in, including the landblock")]
