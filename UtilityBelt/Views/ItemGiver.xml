@@ -18,7 +18,9 @@
 
         <control progid="DecalControls.PushButton" name="StartGiveItems" left="5" top="80" width="90" height="20" text="Start" />
 
-        <control progid="DecalControls.StaticText" name="StatusLabel" left="5" top="105" width="220" height="60" text="[Count] gives that many of the selected item. [Count]=0 for all items in your inventory." />
+		<control progid="DecalControls.PushButton" name="StartFillItems" left="195" top="80" width="30" height="20" text="Fill" />
+
+        <control progid="DecalControls.StaticText" name="StatusLabel" left="5" top="105" width="220" height="60" text="[Count] gives that many of the selected item. [Count]=0 for all items in your inventory.  Fill is for filling packs." />
       </control>
     </page>
 
