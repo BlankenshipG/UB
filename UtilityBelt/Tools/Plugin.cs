@@ -19,6 +19,7 @@ using static UtilityBelt.Tools.VTankControl;
 using UBLoader.Lib.Settings;
 using System.Collections.ObjectModel;
 using Hellosam.Net.Collections;
+using Exceptionless.Extensions;
 
 namespace UtilityBelt.Tools {
     public class DelayedCommand {
@@ -45,7 +46,7 @@ namespace UtilityBelt.Tools {
         private int portalAttempts = 0;
         private static WorldObject portal = null;
         private bool isDelayListening;
-        readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
+        readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>(); 
 
         /// <summary>
         /// The default character settings path
@@ -757,6 +758,98 @@ namespace UtilityBelt.Tools {
             Logger.Error($"Could not find {(charName == null ? "closest player" : $"player {charName}")} Command:{command}");
         }
         #endregion
+
+        #region /ub use[li][p] <itemOne> on <itemTwo>
+        [Summary("Use Item")]
+        [Usage("/ub use[li][p] [itemOne] on [itemTwo]")]
+        [Example("/ub use Cake", "Use an item with exact name of Cake")]
+        [Example("/ub usepi splitting on gold pea", "Use a partial match (splitting) splitting tool on a gold pea")]
+        [Example("/ub uselp plant", "Use a plant on the landscape.")]
+        [Example("/ub usei Stamina Elixer", "Use a stamina elixer in your inventory.")]
+        [CommandPattern("use", @"^(?<itemOne>.+?)(?=\son|$)( on (?<itemTwo>.+))?$", true)]
+        public void UseItem(string command, Match args) {
+            string itemOne = args.Groups["itemOne"].Value;
+            string itemTwo = args.Groups["itemTwo"].Value;
+            string parameters = command.Replace("use","");
+            bool partial = false;
+
+            //return if item is empty or used both i and l
+            if (string.IsNullOrEmpty(itemOne)) return;
+            if (parameters.Contains("l") && parameters.Contains("i")) {
+                Logger.WriteToChat("l and i cannot be used in the same command"); 
+                return;
+            }
+
+            if (parameters.Contains("p")) partial = true;
+            if (!parameters.Contains("l") && !parameters.Contains("i"))
+                UB_UseItem(itemOne, Util.WOSearchFlags.All, partial, itemTwo);
+            else if (parameters.Contains("i"))
+                UB_UseItem(itemOne, Util.WOSearchFlags.Inventory, partial, itemTwo);
+            else if (parameters.Contains("l"))
+                UB_UseItem(itemOne, Util.WOSearchFlags.Landscape, partial, itemTwo);
+        }
+
+        public void UB_UseItem(string itemOne, Util.WOSearchFlags flags, bool partial, string itemTwo = null) {
+            WorldObject woOne = null;
+            WorldObject woTwo = null;
+            WorldObject excludeObject = null;
+
+
+            if (string.IsNullOrEmpty(itemOne)) return;
+
+            woOne = excludeObject = Util.FindObjectByName(itemOne, flags, partial, null);
+
+            //if only itemOne exists, run use on that item
+            if (woOne != null) {
+                if (string.IsNullOrEmpty(itemTwo)) {
+                    Logger.WriteToChat("using " + woOne.Name);
+                    if (woOne.ObjectClass == ObjectClass.Portal) UB_portal(woOne.Name, partial);
+                    else if (woOne.ObjectClass == ObjectClass.Vendor) UB.AutoVendor.UB_vendor_open(woOne.Name, partial);
+                    else UB.Core.Actions.UseItem(woOne.Id, 0);
+                }
+                else if (!string.IsNullOrEmpty(itemTwo)) {
+                    woTwo = Util.FindObjectByName(itemTwo, Util.WOSearchFlags.All, partial, excludeObject);
+                    if (woTwo == null) Logger.WriteToChat(itemTwo + " is null");
+                    //UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
+                    Logger.WriteToChat("using " + woOne.Name + " on " + woTwo.Name);
+                    UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
+                }
+            }
+        }
+        #endregion
+        #region /ub select[li][p] <itemOne>
+        [Summary("Select Item")]
+        [Usage("/ub select[li][p] [item]")]
+        [Example("/ub select Cake", "Select an item with exact name of Cake")]
+        [Example("/ub selectpi gold", "Select a partial match to the word gold ")]
+        [Example("/ub selectlp plant", "Select a partial match of a plant on the landscape.")]
+        [CommandPattern("select", @"^(?<itemOne>.+?)$", true)]
+        public void SelectItem(string command, Match args) {
+            string itemOne = args.Groups["itemOne"].Value;
+            string parameters = command.Replace("select", "");
+            bool partial = false;
+            WorldObject woOne = null;
+
+            //return if item is empty or used both i and l
+            if (string.IsNullOrEmpty(itemOne)) return;
+
+            if (parameters.Contains("l") && parameters.Contains("i")) {
+                Logger.WriteToChat("l and i cannot be used in the same command");
+                return;
+            }
+
+            if (parameters.Contains("p")) partial = true;
+            if (!parameters.Contains("l") && !parameters.Contains("i"))
+                woOne = Util.FindObjectByName(itemOne, Util.WOSearchFlags.All, partial, null);
+            else if (parameters.Contains("i"))
+                woOne = Util.FindObjectByName(itemOne, Util.WOSearchFlags.Inventory, partial, null);
+            else if (parameters.Contains("l"))
+                woOne = Util.FindObjectByName(itemOne, Util.WOSearchFlags.Landscape, partial, null);
+
+            if (woOne != null) UB.Core.Actions.SelectItem(woOne.Id);
+
+        }
+        #endregion
         #endregion
 
         #region Expressions
@@ -809,7 +902,7 @@ namespace UtilityBelt.Tools {
         #endregion //wobjectfindnearestbytemplatetype[int templatetype]
         #region wobjectgetintprop[wobject obj, int property]
         [ExpressionMethod("wobjectgetintprop")]
-        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get intproperty of")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get int property of")]
         [ExpressionParameter(1, typeof(double), "property", "IntProperty to return")]
         [ExpressionReturn(typeof(double), "Returns an int property value")]
         [Summary("Returns an int property from a specific world object, or 0 if it's undefined")]
@@ -818,6 +911,60 @@ namespace UtilityBelt.Tools {
             return wobject.Wo.Values((LongValueKey)Convert.ToInt32(property), 0);
         }
         #endregion //wobjectgetintprop[wobject obj, int property]
+        #region wobjectgetdoubleprop[wobject obj, int property]
+        [ExpressionMethod("wobjectgetdoubleprop")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get double property of")]
+        [ExpressionParameter(1, typeof(double), "property", "DoubleProperty to return")]
+        [ExpressionReturn(typeof(double), "Returns a double property value")]
+        [Summary("Returns a double property from a specific world object, or 0 if it's undefined")]
+        [Example("wobjectgetdoubleprop[wobjectgetselection[],167772169]", "Returns the salvage workmanship of the currently selected object")]
+        public object Wobjectgetdoubleprop(ExpressionWorldObject wobject, double property) {
+            return wobject.Wo.Values((DoubleValueKey)Convert.ToInt32(property), 0);
+        }
+        #endregion //wobjectgetdoubleprop[wobject obj, int property]
+        #region wobjectgetboolprop[wobject obj, int property]
+        [ExpressionMethod("wobjectgetboolprop")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get bool property of")]
+        [ExpressionParameter(1, typeof(double), "property", "BoolProperty to return")]
+        [ExpressionReturn(typeof(double), "Returns a bool property value")]
+        [Summary("Returns a bool property from a specific world object, or 0 if it's undefined")]
+        [Example("wobjectgetboolprop[wobjectgetselection[],99]", "Returns 1 if the currently selected object is ivoryable")]
+        public object Wobjectgetboolprop(ExpressionWorldObject wobject, double property) {
+            return wobject.Wo.Values((BoolValueKey)Convert.ToInt32(property), false);
+        }
+        #endregion //wobjectgetboolprop[wobject obj, int property]
+        #region wobjectgetstringprop[wobject obj, int property]
+        [ExpressionMethod("wobjectgetstringprop")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get string property of")]
+        [ExpressionParameter(1, typeof(double), "property", "StringProperty to return")]
+        [ExpressionReturn(typeof(string), "Returns a string property value")]
+        [Summary("Returns a string property from a specific world object, or and empty string if it's undefined")]
+        [Example("wobjectgetstringprop[wobjectgetselection[],1]", "Returns the name of the currently selected object")]
+        public object Wobjectgetstringprop(ExpressionWorldObject wobject, double property) {
+            return wobject.Wo.Values((StringValueKey)Convert.ToInt32(property), "");
+        }
+        #endregion //wobjectgetstringprop[wobject obj, int property]
+        #region wobjecthasdata[wobject obj]
+        [ExpressionMethod("wobjecthasdata")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to check if we have assess data for")]
+        [ExpressionReturn(typeof(double), "Returns 1 if we have assess data for the object")]
+        [Summary("Checks if a wobject has assess data from the server")]
+        [Example("wobjecthasdata[wobjectgetselection[]]", "Returns 1 if the currently selected object has assess data from the server")]
+        public object WobjectHasData(ExpressionWorldObject wobject) {
+            return wobject.Wo.HasIdData;
+        }
+        #endregion //wobjecthasdata[wobject obj]
+        #region wobjectrequestdata[wobject obj]
+        [ExpressionMethod("wobjectrequestdata")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to request assess data for")]
+        [ExpressionReturn(typeof(double), "Returns 1")]
+        [Summary("Requests assess data for a wobject from the server")]
+        [Example("wobjectrequestdata[wobjectgetselection[]]", "Requests assess data from the server for the currently selected object")]
+        public object wobjectrequestdata(ExpressionWorldObject wobject) {
+            UB.Core.Actions.RequestId(wobject.Id);
+            return 1;
+        }
+        #endregion //wobjectrequestdata[wobject obj]
         #region wobjectgetheadingto[wobject obj]
         [ExpressionMethod("getheadingto")]
         [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to calculate heading towards")]
@@ -1197,6 +1344,7 @@ namespace UtilityBelt.Tools {
             double result = 0;
             if (dict.Items.ContainsKey(key)) {
                 result = 1;
+                dict.Items.Remove(key);
             }
 
             dict.Items.Add(key, value);

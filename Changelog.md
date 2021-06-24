@@ -1,4 +1,16 @@
-## 0.2.4 (TBD)
+## 0.2.5 (TBD)
+- Add expressions: wobjectgetdoubleprop[], wobjectgetboolprop[], wobjectgetstringprop[], wobjecthasdata[], wobjectrequestdata[]
+- Add commands: `/ub logout`, `/ub quit`
+- Fix jump/face commands to accept decimals instead of just whole numbers for heading
+- Fix `dictadditem` expression to properly overwrite existing keys
+- Add support for @ symbol in unquoted expression strings
+- Fix `getcharskill_traininglevel`, `getcharskill_base`, and `getcharskill_buffed` expressions to support summoning
+- Add commands `/ub use[li][p] <item name> and /ub use[li][p] <item1 name> on <item2 name>` for using items
+- Add commands `/ub select[li][p] <item name>` for selecting items
+- Add expressions getcharattribute_base[int] and getcharattribute_buffed[int]
+- Fix autotinker bug where skill lowered hangs up autotinker and requires relog.  Stop button now fixes.
+
+## 0.2.4 (2021-03-29) [UtilityBeltInstaller-0.2.4.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/deac20cf3c483c039174e4e9fee2f7ca/UtilityBeltInstaller-0.2.4.exe)
 - Fix classic server vtank patch, no longer patches non-itemenchantment auras
 - Fix unary minus in meta expressions
 - Fix Autotinker to handle retail bug with items that contain a material in the name
@@ -18,6 +30,8 @@
 - Add expressions getfellowids[] and getfellownames[] to get a sorted list of fellowship members
 - Fix issue with wobject physics position distances, could cause expressions that return nearest items to return stale items after portalling
 - Add commands `/ub vendor {addbuy[p] [count] <item name>, addsell[p] [count] <item name>}` for manually adding buy/sell items to vendors
+- Add vtgetmetastate[] expression to return current vtank meta state as a string
+- Fix isfalse and istrue expressions to accept any object
 
 ## 0.2.3 (2021-01-30) [UtilityBeltInstaller-0.2.3.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/fee6e8ec9b64ef0aa33535e98fe3ed3d/UtilityBeltInstaller-0.2.3.exe)
 - Fix `cleargvar[]` expression wasn't actually clearing vars
