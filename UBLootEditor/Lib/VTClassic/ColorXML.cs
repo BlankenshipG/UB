@@ -31,6 +31,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Xml;
 
 namespace VTClassic {
@@ -53,7 +54,7 @@ namespace VTClassic {
 
             try {
                 //This assembly's dir
-                paths.Add(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location));
+                paths.Add(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location), "Resources"));
             }
             catch { }
 

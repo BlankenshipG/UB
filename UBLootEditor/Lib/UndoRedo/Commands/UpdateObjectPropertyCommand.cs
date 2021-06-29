@@ -31,14 +31,16 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
 
         public void Execute() {
             prop.SetValue(obj, newValue);
-            lastActionText = $"Changed {prop.Name} from \"{originalValue}\" to \"{newValue}\" on {obj}";
+            var objName = obj is LootConditionBaseViewModel lootCondition ? lootCondition.ParentRule.DisplayName : obj.ToString(); 
+            lastActionText = $"Changed {prop.Name} from \"{originalValue}\" to \"{newValue}\" on {objName}";
             if (obj is LootConditionBaseViewModel condition)
                 condition.ParentRule.IsSelected = true;
         }
 
         public void UnExecute() {
             prop.SetValue(obj, originalValue);
-            lastActionText = $"Changed {prop.Name} from \"{newValue}\" to \"{originalValue}\" on {obj}";
+            var objName = obj is LootConditionBaseViewModel lootCondition ? lootCondition.ParentRule.DisplayName : obj.ToString();
+            lastActionText = $"Changed {prop.Name} from \"{newValue}\" to \"{originalValue}\" on {objName}";
             if (obj is LootConditionBaseViewModel condition)
                 condition.ParentRule.IsSelected = true;
         }

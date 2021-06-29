@@ -45,8 +45,8 @@ namespace UBLootEditor.ViewModels {
 
         public AppViewModel() {
             Instance = this;
-            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl")) {
-                var profile = LootProfile.FromUtl(@"C:\Games\VirindiPlugins\VirindiTank\LootSnobV4.utl");
+            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\test.utl")) {
+                var profile = LootProfile.FromUtl(@"C:\Games\VirindiPlugins\VirindiTank\test.utl");
                 Profile = (LootProfileViewModel)profile;
             }
             else {

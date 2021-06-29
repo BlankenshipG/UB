@@ -10,6 +10,7 @@ namespace UBLootEditor.Lib.Constants {
         ManaRateOfChange = 5,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
+        [HasBuffedValue]
         MeleeDefenseBonus = 29,
 
         [ConditionFilter(RuleConditionFilter.Item)]
@@ -22,6 +23,7 @@ namespace UBLootEditor.Lib.Constants {
         ManaStoneChanceDestruct = 137,
 
         [ConditionFilter(RuleConditionFilter.Wand)]
+        [HasBuffedValue]
         ManaCBonus = 144,
 
         [ConditionFilter(RuleConditionFilter.Equippable)]
@@ -31,6 +33,7 @@ namespace UBLootEditor.Lib.Constants {
         MagicDBonus = 150,
 
         [ConditionFilter(RuleConditionFilter.Weapons)]
+        [HasBuffedValue]
         ElementalDamageVersusMonsters = 152,
 
         [ConditionFilter(RuleConditionFilter.Armor)]
@@ -70,6 +73,7 @@ namespace UBLootEditor.Lib.Constants {
         Variance = 167772171,
 
         [ConditionFilter(RuleConditionFilter.Weapons)]
+        [HasBuffedValue]
         AttackBonus = 167772172,
 
         [ConditionFilter(RuleConditionFilter.Wand | RuleConditionFilter.MissileWeapon)]

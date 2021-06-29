@@ -17,7 +17,13 @@ namespace UBLootEditor.Models.LootConditions {
             HasFlag = 5
         }
 
+        public enum IntValueType {
+            Base = 1,
+            Buffed = 2
+        }
+
         public IntValueOperatorType Operator { get; set; } = IntValueOperatorType.IsEqualTo;
+        public IntValueType ValueType { get; set; } = IntValueType.Base;
         public IntValueKey Key { get; set; } = IntValueKey.ActivationReqSkillId;
         public int Value { get; set; } = 0;
 
@@ -40,7 +46,8 @@ namespace UBLootEditor.Models.LootConditions {
             return new IntValueCondition() {
                 Operator = IntValueOperatorType.IsEqualTo,
                 Key = (IntValueKey)iRule.vk,
-                Value = iRule.keyval
+                Value = iRule.keyval,
+                ValueType = IntValueType.Base
             };
         }
 
@@ -56,7 +63,8 @@ namespace UBLootEditor.Models.LootConditions {
             return new IntValueCondition() {
                 Operator = IntValueOperatorType.IsGreaterThanOrEqualTo,
                 Key = (IntValueKey)iRule.vk,
-                Value = iRule.keyval
+                Value = iRule.keyval,
+                ValueType = IntValueType.Base
             };
         }
 
@@ -64,7 +72,8 @@ namespace UBLootEditor.Models.LootConditions {
             return new IntValueCondition() {
                 Operator = IntValueOperatorType.IsLessThanOrEqualTo,
                 Key = (IntValueKey)iRule.vk,
-                Value = iRule.keyval
+                Value = iRule.keyval,
+                ValueType = IntValueType.Base
             };
         }
 
@@ -72,7 +81,17 @@ namespace UBLootEditor.Models.LootConditions {
             return new IntValueCondition() {
                 Operator = IntValueOperatorType.IsNotEqualTo,
                 Key = (IntValueKey)iRule.vk,
-                Value = iRule.keyval
+                Value = iRule.keyval,
+                ValueType = IntValueType.Base
+            };
+        }
+
+        public static explicit operator IntValueCondition(VTClassic.BuffedLongValKeyGE iRule) {
+            return new IntValueCondition() {
+                Operator = IntValueOperatorType.IsGreaterThanOrEqualTo,
+                Key = (IntValueKey)iRule.vk,
+                Value = (int)iRule.keyval,
+                ValueType = IntValueType.Buffed
             };
         }
 
@@ -84,6 +103,36 @@ namespace UBLootEditor.Models.LootConditions {
             if (!condition.CanConvertToVTClassic())
                 return null;
             return new VTClassic.LongValKeyE(condition.Value, (VTClassic.IntValueKey)condition.Key);
+        }
+
+        public static explicit operator VTClassic.LongValKeyGE(IntValueCondition condition) {
+            if (!condition.CanConvertToVTClassic())
+                return null;
+            return new VTClassic.LongValKeyGE(condition.Value, (VTClassic.IntValueKey)condition.Key);
+        }
+
+        public static explicit operator VTClassic.LongValKeyLE(IntValueCondition condition) {
+            if (!condition.CanConvertToVTClassic())
+                return null;
+            return new VTClassic.LongValKeyLE(condition.Value, (VTClassic.IntValueKey)condition.Key);
+        }
+
+        public static explicit operator VTClassic.LongValKeyNE(IntValueCondition condition) {
+            if (!condition.CanConvertToVTClassic())
+                return null;
+            return new VTClassic.LongValKeyNE(condition.Value, (VTClassic.IntValueKey)condition.Key);
+        }
+
+        public static explicit operator VTClassic.LongValKeyFlagExists(IntValueCondition condition) {
+            if (!condition.CanConvertToVTClassic())
+                return null;
+            return new VTClassic.LongValKeyFlagExists(condition.Value, (VTClassic.IntValueKey)condition.Key);
+        }
+
+        public static explicit operator VTClassic.BuffedLongValKeyGE(IntValueCondition condition) {
+            if (!condition.CanConvertToVTClassic())
+                return null;
+            return new VTClassic.BuffedLongValKeyGE(condition.Value, (VTClassic.IntValueKey)condition.Key);
         }
         #endregion VTClassic Conversions
     }

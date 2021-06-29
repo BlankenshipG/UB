@@ -43,6 +43,7 @@ namespace UBLootEditor.Lib.Constants {
 
         [ConditionFilter(RuleConditionFilter.Armor)]
         [RequiresServerData]
+        [HasBuffedValue]
         ArmorLevel = 28,
 
         [ConditionFilter(RuleConditionFilter.Players)]
@@ -365,6 +366,7 @@ namespace UBLootEditor.Lib.Constants {
         DamageType = 218103841,
 
         [ConditionFilter(RuleConditionFilter.MeleeWeapon | RuleConditionFilter.MissileWeapon)]
+        [HasBuffedValue]
         MaxDamage = 218103842,
 
         [ConditionFilter(RuleConditionFilter.All)]

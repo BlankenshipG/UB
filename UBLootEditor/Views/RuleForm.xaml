@@ -246,6 +246,80 @@
                             </Grid>
                         </Border>
                     </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:BuffedDoubleValueConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Buffed Double Value " VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding AvailableValues}" SelectedValue="{Binding Key}">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:BuffedDoubleValueCondition+BuffedDoubleValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:BuffedIntValueConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Buffed Int Value " VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding AvailableValues}" SelectedValue="{Binding Key}">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:BuffedIntValueCondition+BuffedIntValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
                     <DataTemplate DataType="{x:Type vmconditions:AnySimilarColorConditionViewModel}" >
                         <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
                             <Grid Margin="5,4,0,4">
@@ -264,6 +338,66 @@
                                 <TextBox Grid.Column="3" Text="{Binding MaxDifferenceH}" Width="30" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="4" Text=" and max S/V diff: " VerticalAlignment="Center" />
                                 <TextBox Grid.Column="5" Text="{Binding MaxDifferenceSV}" Width="30" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:ArmorTypeSimilarColorConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0" Margin="0,0,5,0" ItemsSource="{Binding AvailableArmorColorSlots}" SelectedValue="{Binding ArmorColorSlot}" />
+                                <TextBlock Grid.Column="1" Text=" Color is " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="2" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="100" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text=" with max hue diff: " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="4" Text="{Binding MaxDifferenceH}" Width="30" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text=" and max S/V diff: " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="6" Text="{Binding MaxDifferenceSV}" Width="30" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:BaseSkillRangeConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Base " VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:VTCSkillID}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding SkillId}" SelectedValuePath="Value"/>
+                                <TextBlock Grid.Column="2" Text=" is between " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="3" Text="{Binding MinSkill}" Width="30" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text=" and " VerticalAlignment="Center" />
+                                <TextBox Grid.Column="5" Text="{Binding MaxSkill}" Width="30" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>

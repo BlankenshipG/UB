@@ -27,11 +27,21 @@ namespace UBLootEditor.ViewModels.Conditions {
                     return (StringValueConditionViewModel)(StringValueCondition)baseCondition;
                 case LootConditionType.IntValue:
                     return (IntValueConditionViewModel)(IntValueCondition)baseCondition;
+                //case LootConditionType.BuffedIntValue:
+                //    return (BuffedIntValueConditionViewModel)(BuffedIntValueCondition)baseCondition;
                 case LootConditionType.DoubleValue:
                     return (DoubleValueConditionViewModel)(DoubleValueCondition)baseCondition;
+                case LootConditionType.BuffedDoubleValue:
+                    return (BuffedDoubleValueConditionViewModel)(BuffedDoubleValueCondition)baseCondition;
 
                 case LootConditionType.AnySimilarColor:
-                    return (AnySimilarColorConditionViewModel)(AnySimilarColorCondition)baseCondition;
+                    return (AnySimilarColorConditionViewModel)(OneSimilarColorCondition)baseCondition;
+
+                case LootConditionType.ArmorTypeSimilarColor:
+                    return (ArmorTypeSimilarColorConditionViewModel)(ArmorTypeSimilarColorCondition)baseCondition;
+
+                case LootConditionType.BaseSkillRange:
+                    return (BaseSkillRangeConditionViewModel)(BaseSkillRangeCondition)baseCondition;
             }
 
             return null;

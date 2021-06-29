@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace UBLootEditor.Lib.Constants {
 
-    public enum VTCSkillID {
+    public enum SkillID {
         Axe = 1,
         Bow = 2,
         Crossbow = 3,

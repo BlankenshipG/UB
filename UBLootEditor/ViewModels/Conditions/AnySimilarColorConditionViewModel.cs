@@ -67,7 +67,7 @@ namespace UBLootEditor.ViewModels.Conditions {
         }
 
         #region Model Conversions
-        public static explicit operator AnySimilarColorConditionViewModel(AnySimilarColorCondition condition) {
+        public static explicit operator AnySimilarColorConditionViewModel(OneSimilarColorCondition condition) {
             return new AnySimilarColorConditionViewModel() {
                 Color = condition.Color,
                 MaxDifferenceH = condition.MaxDifferenceH,
@@ -75,8 +75,8 @@ namespace UBLootEditor.ViewModels.Conditions {
             };
         }
 
-        public static explicit operator AnySimilarColorCondition(AnySimilarColorConditionViewModel conditionVM) {
-            return new AnySimilarColorCondition() {
+        public static explicit operator OneSimilarColorCondition(AnySimilarColorConditionViewModel conditionVM) {
+            return new OneSimilarColorCondition() {
                 Color = conditionVM.Color,
                 MaxDifferenceH = conditionVM.MaxDifferenceH,
                 MaxDifferenceSV = conditionVM.MaxDifferenceSV

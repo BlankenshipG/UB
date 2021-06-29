@@ -16,7 +16,7 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <OutputPath>bin\x86\Release\</OutputPath>
+    <OutputPath>..\bin\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
@@ -76,11 +76,12 @@
     <Compile Include="Lib\BindingConverters\VisibilityConverter.cs" />
     <Compile Include="Lib\Constants\ConditionFilterAttribute.cs" />
     <Compile Include="Lib\Constants\DoubleValueKey.cs" />
+    <Compile Include="Lib\Constants\HasBuffedValueAttribute.cs" />
     <Compile Include="Lib\Constants\IntValueKey.cs" />
     <Compile Include="Lib\Constants\ObjectClass.cs" />
     <Compile Include="Lib\Constants\RequiresServerDataAttribute.cs" />
     <Compile Include="Lib\Constants\RuleConditionFilter.cs" />
-    <Compile Include="Lib\Constants\Skill.cs" />
+    <Compile Include="Lib\Constants\SkillID.cs" />
     <Compile Include="Lib\Constants\StringValueKey.cs" />
     <Compile Include="Lib\Extensions\EnumerationExtension.cs" />
     <Compile Include="Lib\Extensions\FocusExtension.cs" />
@@ -98,7 +99,10 @@
     <Compile Include="Lib\VTClassic\LootRules.cs" />
     <Compile Include="Lib\VTClassic\UTLBlock_SalvageCombine.cs" />
     <Compile Include="Lib\VTClassic\UTLFileExtraBlockManager.cs" />
-    <Compile Include="Models\LootConditions\AnySimilarColorCondition.cs" />
+    <Compile Include="Models\LootConditions\ArmorTypeSimilarColorCondition.cs" />
+    <Compile Include="Models\LootConditions\BaseSkillRangeCondition.cs" />
+    <Compile Include="Models\LootConditions\BuffedDoubleValueCondition.cs" />
+    <Compile Include="Models\LootConditions\OneSimilarColorCondition.cs" />
     <Compile Include="Models\LootConditions\DoubleValueCondition.cs" />
     <Compile Include="Models\LootConditions\IntValueCondition.cs" />
     <Compile Include="Models\LootConditions\RootCondition.cs" />
@@ -109,6 +113,10 @@
     <Compile Include="Models\LootRuleEntry.cs" />
     <Compile Include="ViewModels\AppViewModel.cs" />
     <Compile Include="ViewModels\Conditions\AnySimilarColorConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\ArmorTypeSimilarColorConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\BaseSkillRangeConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\BuffedDoubleValueConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\BuffedIntValueConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\DoubleValueConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\IntValueConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\LootConditionBaseViewModel.cs" />
@@ -322,6 +330,11 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Resources\acicons\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\ColorSlots.Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

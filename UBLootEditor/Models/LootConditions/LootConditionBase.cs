@@ -17,7 +17,12 @@ namespace UBLootEditor.Models.LootConditions {
         IntValue = 111,
         DoubleValue = 112,
 
+        BuffedDoubleValue = 113,
+        //BuffedIntValue = 114,
+
         AnySimilarColor = 1001,
+        ArmorTypeSimilarColor = 1002,
+        BaseSkillRange = 1003,
     }
 
     public abstract class LootConditionBase {
@@ -47,14 +52,22 @@ namespace UBLootEditor.Models.LootConditions {
                     return (IntValueCondition)(VTClassic.LongValKeyLE)iRule;
                 case VTClassic.eLootRuleType.LongValKeyNE:
                     return (IntValueCondition)(VTClassic.LongValKeyNE)iRule;
+                //case VTClassic.eLootRuleType.BuffedLongValKeyGE:
+                //    return (BuffedIntValueCondition)(VTClassic.BuffedLongValKeyGE)iRule;
 
                 case VTClassic.eLootRuleType.DoubleValKeyGE:
                     return (DoubleValueCondition)(VTClassic.DoubleValKeyGE)iRule;
                 case VTClassic.eLootRuleType.DoubleValKeyLE:
                     return (DoubleValueCondition)(VTClassic.DoubleValKeyLE)iRule;
+                case VTClassic.eLootRuleType.BuffedDoubleValKeyGE:
+                    return (BuffedDoubleValueCondition)(VTClassic.BuffedDoubleValKeyGE)iRule;
 
                 case VTClassic.eLootRuleType.AnySimilarColor:
-                    return (AnySimilarColorCondition)(VTClassic.AnySimilarColor)iRule;
+                    return (OneSimilarColorCondition)(VTClassic.AnySimilarColor)iRule;
+                case VTClassic.eLootRuleType.SimilarColorArmorType:
+                    return (ArmorTypeSimilarColorCondition)(VTClassic.SimilarColorArmorType)iRule;
+                case VTClassic.eLootRuleType.CharacterBaseSkill:
+                    return (BaseSkillRangeCondition)(VTClassic.CharacterBaseSkill)iRule;
             }
 
             return null;

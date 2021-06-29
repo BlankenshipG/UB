@@ -9,18 +9,19 @@ using System.Windows;
 using UBLootEditor.Lib.Constants;
 
 namespace UBLootEditor.Models.LootConditions {
-    public class AnySimilarColorCondition : LootConditionBase {
+    public class ArmorTypeSimilarColorCondition : LootConditionBase {
         public Color Color { get; set; } = Color.White;
         public double MaxDifferenceH { get; set; } = 10;
         public double MaxDifferenceSV { get; set; } = 0.1;
+        public string ArmorColorSlot { get; set; } = "None";
 
-        public AnySimilarColorCondition() : base() {
-            ConditionType = LootConditionType.AnySimilarColor;
+        public ArmorTypeSimilarColorCondition() : base() {
+            ConditionType = LootConditionType.ArmorTypeSimilarColor;
         }
 
         #region Clone
         public override LootConditionBase Clone() {
-            return new AnySimilarColorCondition() {
+            return new OneSimilarColorCondition() {
                 Color = Color,
                 MaxDifferenceH = MaxDifferenceH,
                 MaxDifferenceSV = MaxDifferenceSV
@@ -29,11 +30,12 @@ namespace UBLootEditor.Models.LootConditions {
         #endregion Clone
 
         #region VTClassic Conversions
-        public static explicit operator AnySimilarColorCondition(VTClassic.AnySimilarColor iRule) {
-            return new AnySimilarColorCondition() {
+        public static explicit operator ArmorTypeSimilarColorCondition(VTClassic.SimilarColorArmorType iRule) {
+            return new ArmorTypeSimilarColorCondition() {
                 Color = iRule.EColor,
                 MaxDifferenceH = iRule.MaxDifferenceH,
-                MaxDifferenceSV = iRule.MaxDifferenceSV
+                MaxDifferenceSV = iRule.MaxDifferenceSV,
+                ArmorColorSlot = iRule.ArmorGroup
             };
         }
 
@@ -41,13 +43,14 @@ namespace UBLootEditor.Models.LootConditions {
             return true;
         }
 
-        public static explicit operator VTClassic.AnySimilarColor(AnySimilarColorCondition condition) {
+        public static explicit operator VTClassic.SimilarColorArmorType(ArmorTypeSimilarColorCondition condition) {
             if (!condition.CanConvertToVTClassic())
                 return null;
-            return new VTClassic.AnySimilarColor() {
+            return new VTClassic.SimilarColorArmorType() {
                 EColor = condition.Color,
                 MaxDifferenceH = condition.MaxDifferenceH,
-                MaxDifferenceSV = condition.MaxDifferenceSV
+                MaxDifferenceSV = condition.MaxDifferenceSV,
+                ArmorGroup = condition.ArmorColorSlot
             };
         }
         #endregion VTClassic Conversions
