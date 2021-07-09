@@ -21,6 +21,9 @@ namespace UBLootEditor.Models {
 
             lootRule.RootCondition.Action = (LootAction)vtcRule.Action();
 
+            if (lootRule.RootCondition.Action == LootAction.KeepUpTo)
+                lootRule.RootCondition.KeepUpToCount = vtcRule.LootActionData;
+
             foreach (var intrule in vtcRule.IntRules) {
                 var condition = (LootConditionBase)intrule;
                 if (condition != null) {

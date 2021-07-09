@@ -32,9 +32,9 @@
                 <ColumnDefinition Width="auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Rule Name:" Margin="0,0,5,0"  Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}}"/>
-            <TextBlock Grid.Column="0" Text="Folder Name:" Margin="0,0,5,0"  Visibility="{Binding Path=profile.HasFolderSelected, Converter={StaticResource visibilityConverter}}"/>
-            <TextBox Grid.Column="1" Text="{Binding Name}" Width="auto" />
+            <TextBlock Grid.Column="0" Text="Rule:" VerticalAlignment="Center" Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}}"/>
+            <TextBlock Grid.Column="0" Text="Folder:" VerticalAlignment="Center" Visibility="{Binding Path=profile.HasFolderSelected, Converter={StaticResource visibilityConverter}}"/>
+            <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="1" Text="{Binding Name}" Width="auto" />
         </Grid>
         <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" Height="20" HorizontalAlignment="Right" Margin="5"  Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
             <CheckBox Height="20" VerticalAlignment="Center" IsChecked="{Binding IsEnabled}">
@@ -49,31 +49,31 @@
                         <ColumnDefinition Width="auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5" VerticalAlignment="Center">
-                        <TextBlock Text="If " FontWeight="Bold"  VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+MultipleConditionType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.MultipleType}" SelectedValuePath="Value">
+                        <TextBlock Text="If " VerticalAlignment="Center" />
+                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+MultipleConditionType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.MultipleType}" SelectedValuePath="Value">
                             <ComboBox.ItemContainerStyle>
                                 <Style>
                                     <Setter Property="Control.ToolTip" Value="{Binding Description}" />
                                 </Style>
                             </ComboBox.ItemContainerStyle>
                         </ComboBox>
-                        <TextBlock Text=" of the below conditions are " FontWeight="Bold" VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+ExpectedResultType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.ExpectedResult}" SelectedValuePath="Value">
+                        <TextBlock Text="of the below conditions are " VerticalAlignment="Center" />
+                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+ExpectedResultType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.ExpectedResult}" SelectedValuePath="Value">
                             <ComboBox.ItemContainerStyle>
                                 <Style>
                                     <Setter Property="Control.ToolTip" Value="{Binding Description}" />
                                 </Style>
                             </ComboBox.ItemContainerStyle>
                         </ComboBox>
-                        <TextBlock Text=" then " FontWeight="Bold" VerticalAlignment="Center" />
-                        <ComboBox ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:RootCondition+LootAction}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.Action}" SelectedValuePath="Value">
+                        <TextBlock Text=" then " VerticalAlignment="Center" />
+                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:RootCondition+LootAction}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.Action}" SelectedValuePath="Value">
                             <ComboBox.ItemContainerStyle>
                                 <Style>
                                     <Setter Property="Control.ToolTip" Value="{Binding Description}" />
                                 </Style>
                             </ComboBox.ItemContainerStyle>
                         </ComboBox>
-                        <TextBlock Width="50" Text="{Binding RootCondition.KeepUpToCount}" Visibility="{Binding Path=RootCondition.IsKeepUpToAction, Converter={StaticResource visibilityConverter}, Mode=OneWay}" />
+                        <TextBox Style="{DynamicResource InlineTextBoxStyle}" Margin="10,0,0,0" Width="40" Text="{Binding RootCondition.KeepUpToCount}" Visibility="{Binding Path=RootCondition.IsKeepUpToAction, Converter={StaticResource visibilityConverter}, Mode=OneWay}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                         <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
@@ -108,9 +108,9 @@
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox ItemsSource="{Binding ConditionTypes}" SelectedItem="{Binding ConditionType, Mode=TwoWay}"/>
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding ConditionTypes}" SelectedItem="{Binding ConditionType, Mode=TwoWay}"/>
                                 <TextBlock Grid.Column="1" Text=" of the following conditions are "/>
-                                <ComboBox Grid.Column="2" ItemsSource="{Binding ExpectedResultTypes}" SelectedItem="{Binding ExpectedResult, Mode=TwoWay}"/>
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding ExpectedResultTypes}" SelectedItem="{Binding ExpectedResult, Mode=TwoWay}"/>
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent">
                                         <Button.Content>
@@ -146,21 +146,21 @@
                                     <ColumnDefinition Width="auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="String Value " VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:StringValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="1" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:StringValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
                                     <ComboBox.ItemContainerStyle>
                                         <Style>
                                             <Setter Property="Control.ToolTip" Value="{Binding Description}" />
                                         </Style>
                                     </ComboBox.ItemContainerStyle>
                                 </ComboBox>
-                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:StringValueCondition+StringValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:StringValueCondition+StringValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
                                     <ComboBox.ItemContainerStyle>
                                         <Style>
                                             <Setter Property="Control.ToolTip" Value="{Binding Description}" />
                                         </Style>
                                     </ComboBox.ItemContainerStyle>
                                 </ComboBox>
-                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" MinWidth="30" />
                                 <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
@@ -179,26 +179,17 @@
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Int Value " VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:IntValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:IntValueCondition+IntValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding AvailableValueTypes}" SelectedValue="{Binding ValueType}" />
+                                <TextBlock Grid.Column="1" Text="Int Value " VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding AvailableValueKeys}" SelectedValue="{Binding Key}" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="3" ItemsSource="{Binding AvailableOperators}" SelectedValue="{Binding Operator}" />
+
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="4" Text="{Binding Value}" VerticalAlignment="Center" MinWidth="30" />
+                                <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
@@ -216,26 +207,16 @@
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Double Value " VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:DoubleValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:DoubleValueCondition+DoubleValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding AvailableValueTypes}" SelectedValue="{Binding ValueType}" />
+                                <TextBlock Grid.Column="1" Text="Double Value " VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding AvailableValueKeys}" SelectedValue="{Binding Key}" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="3" ItemsSource="{Binding AvailableOperators}" SelectedValue="{Binding Operator}" />
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="4" Text="{Binding Value}" VerticalAlignment="Center" MinWidth="30" />
+                                <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
@@ -246,33 +227,49 @@
                             </Grid>
                         </Border>
                     </DataTemplate>
-                    <DataTemplate DataType="{x:Type vmconditions:BuffedDoubleValueConditionViewModel}" >
+                    <DataTemplate DataType="{x:Type vmconditions:ColorConditionViewModel}" >
                         <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
                             <Grid Margin="5,4,0,4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Buffed Double Value " VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding AvailableValues}" SelectedValue="{Binding Key}">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:BuffedDoubleValueCondition+BuffedDoubleValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:ColorCondition+ColorOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsArmorRegionOperator, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding AvailableArmorColorSlots}" SelectedValue="{Binding ArmorColorSlot}" />
+                                    <TextBlock Text=" color matches " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="60" VerticalAlignment="Center" />
+                                    <TextBlock Text=" with max hue diff: " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding MaxDifferenceH}" MinWidth="20" VerticalAlignment="Center" />
+                                    <TextBlock Text=" and max S/V diff: " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding MaxDifferenceSV}" MinWidth="20" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsAnyOperator, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <TextBlock Text=" color matches " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="60" VerticalAlignment="Center" />
+                                    <TextBlock Text=" with max hue diff: " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding MaxDifferenceH}" MinWidth="20" VerticalAlignment="Center" />
+                                    <TextBlock Text=" and max S/V diff: " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding MaxDifferenceSV}" MinWidth="20" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsSlotExactPaletteOperator, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <TextBlock Text=" matches palette entry #" VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding PaletteEntry}" MinWidth="20" VerticalAlignment="Center" />
+                                    <TextBlock Text=" and palette id " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding PaletteId}" MinWidth="20" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsSlotSimilarOperator, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <TextBlock Text=" matches palette entry #" VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding PaletteEntry}" MinWidth="20" VerticalAlignment="Center" />
+                                    <TextBlock Text=" and color " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="60" VerticalAlignment="Center" />
+                                    <TextBlock Text=" with max hue diff: " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding MaxDifferenceH}" MinWidth="20" VerticalAlignment="Center" />
+                                    <TextBlock Text=" and max S/V diff: " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding MaxDifferenceSV}" MinWidth="20" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
@@ -283,73 +280,7 @@
                             </Grid>
                         </Border>
                     </DataTemplate>
-                    <DataTemplate DataType="{x:Type vmconditions:BuffedIntValueConditionViewModel}" >
-                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
-                            <Grid Margin="5,4,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Buffed Int Value " VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding AvailableValues}" SelectedValue="{Binding Key}">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <ComboBox Grid.Column="2" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:BuffedIntValueCondition+BuffedIntValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
-                                    <ComboBox.ItemContainerStyle>
-                                        <Style>
-                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                        </Style>
-                                    </ComboBox.ItemContainerStyle>
-                                </ComboBox>
-                                <TextBox Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
-                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
-                                    </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vmconditions:AnySimilarColorConditionViewModel}" >
-                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
-                            <Grid Margin="5,4,0,4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Any Color is " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="1" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="100" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text=" with max hue diff: " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="3" Text="{Binding MaxDifferenceH}" Width="30" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Text=" and max S/V diff: " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="5" Text="{Binding MaxDifferenceSV}" Width="30" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
-                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
-                                    </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
-                                    </Button>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                    <DataTemplate DataType="{x:Type vmconditions:ArmorTypeSimilarColorConditionViewModel}" >
+                    <DataTemplate DataType="{x:Type vmconditions:CharacterSkillConditionViewModel}" >
                         <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
                             <Grid Margin="5,4,0,4">
                                 <Grid.ColumnDefinitions>
@@ -362,13 +293,19 @@
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <ComboBox Grid.Column="0" Margin="0,0,5,0" ItemsSource="{Binding AvailableArmorColorSlots}" SelectedValue="{Binding ArmorColorSlot}" />
-                                <TextBlock Grid.Column="1" Text=" Color is " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="2" Text="{Binding Color, Converter={StaticResource colorConverter}}" Width="100" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="3" Text=" with max hue diff: " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="4" Text="{Binding MaxDifferenceH}" Width="30" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="5" Text=" and max S/V diff: " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="6" Text="{Binding MaxDifferenceSV}" Width="30" VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:CharacterSkillCondition+SkillOperator}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBlock Grid.Column="1" Text=" Character Skill " VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:SkillID}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding SkillId}" SelectedValuePath="Value"/>
+                                <TextBlock Grid.Column="3" Text=" is &gt;= " VerticalAlignment="Center" />
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="4" Text="{Binding MinSkill}" MinWidth="30" VerticalAlignment="Center" />
+                                <TextBlock Visibility="{Binding Path=IsRangedOperator, Converter={StaticResource visibilityConverter}, Mode=OneWay}" Grid.Column="5" Text=" and &lt;= " VerticalAlignment="Center" />
+                                <TextBox Visibility="{Binding Path=IsRangedOperator, Converter={StaticResource visibilityConverter}, Mode=OneWay}" Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="6" Text="{Binding MaxSkill}" MinWidth="30" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
@@ -380,7 +317,100 @@
                             </Grid>
                         </Border>
                     </DataTemplate>
-                    <DataTemplate DataType="{x:Type vmconditions:BaseSkillRangeConditionViewModel}" >
+                    <DataTemplate DataType="{x:Type vmconditions:CharacterLevelConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Character Level is " VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="1" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:CharacterLevelCondition+CharacterLevelOperator}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="2" Text="{Binding Value}" MinWidth="20" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:CharacterFreePackSpaceConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Character Free Main Pack Space is " VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="1" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:CharacterFreePackSpaceCondition+CharacterFreePackSpaceOperator}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="2" Text="{Binding Value}" MinWidth="30" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:ObjectClassConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Object Class " VerticalAlignment="Center" />
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="1" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:ObjectClassCondition+ObjectClassOperator}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:ObjectClass}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Value}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:MagConditionViewModel}" >
                         <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
                             <Grid Margin="5,4,0,4">
                                 <Grid.ColumnDefinitions>
@@ -390,15 +420,65 @@
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Base " VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="1" Margin="0,0,5,0" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:VTCSkillID}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding SkillId}" SelectedValuePath="Value"/>
-                                <TextBlock Grid.Column="2" Text=" is between " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="3" Text="{Binding MinSkill}" Width="30" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Text=" and " VerticalAlignment="Center" />
-                                <TextBox Grid.Column="5" Text="{Binding MaxSkill}" Width="30" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MagCondition+MagValueType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding ValueType}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <TextBlock Grid.Column="1" Text=" >= " VerticalAlignment="Center" />
+                                <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="2" Text="{Binding Value}" VerticalAlignment="Center" />
+                                <TextBlock Visibility="{Binding Path=HasExtraFields, Converter={StaticResource visibilityConverter}, Mode=OneWay}" Grid.Column="3" Text=", attack bonus >= " VerticalAlignment="Center" />
+                                <TextBox Visibility="{Binding Path=HasExtraFields, Converter={StaticResource visibilityConverter}, Mode=OneWay}" Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="4" Text="{Binding TargetAttackBonusValue}" VerticalAlignment="Center" MinWidth="20" />
+                                <TextBlock Visibility="{Binding Path=HasExtraFields, Converter={StaticResource visibilityConverter}, Mode=OneWay}" Grid.Column="5" Text=", melee defense >= " VerticalAlignment="Center" />
+                                <TextBox Visibility="{Binding Path=HasExtraFields, Converter={StaticResource visibilityConverter}, Mode=OneWay}" Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="6" Text="{Binding TargetAttackBonusValue}" VerticalAlignment="Center" MinWidth="20" />
+                                <StackPanel Grid.Column="7" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                                        <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vmconditions:SpellConditionViewModel}" >
+                        <Border BorderBrush="LightGray" BorderThickness="4,0,0,1" Focusable="True">
+                            <Grid Margin="5,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:SpellCondition+SpellMatchOperator}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                </ComboBox>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsSpellCount, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <TextBlock Text=" >= " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding SpellCount}" MinWidth="20" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsSpellNameAndCount, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <TextBlock Text=" matches " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding SpellNameMatches}" MinWidth="30" VerticalAlignment="Center" />
+                                    <TextBlock Text=" and not " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding SpellNameDoesntMatch}" MinWidth="30" VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding SpellCount}" MinWidth="20" VerticalAlignment="Center" />
+                                    <TextBlock Text=" times" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Visibility="{Binding Path=IsSpellName, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+                                    <TextBlock Text=" matches " VerticalAlignment="Center" />
+                                    <TextBox Style="{DynamicResource InlineTextBoxStyle}" Text="{Binding SpellNameMatches}" MinWidth="30" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>

@@ -6,9 +6,13 @@ using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.IntValueCondition;
 using System.Linq;
+using static UBLootEditor.Models.LootConditions.CharacterSkillCondition;
 
 namespace UBLootEditor.ViewModels.Conditions {
-    public class BaseSkillRangeConditionViewModel : LootConditionBaseViewModel {
+    public class CharacterSkillConditionViewModel : LootConditionBaseViewModel {
+        [IgnoreDataMember]
+        public bool IsRangedOperator { get => Operator == SkillOperator.Base; }
+
         private SkillID _skillId = SkillID.Alchemy;
         [IgnoreDataMember]
         public SkillID SkillId {
@@ -26,6 +30,26 @@ namespace UBLootEditor.ViewModels.Conditions {
                 }
             }
         }
+
+        private SkillOperator _operator = SkillOperator.Buffed;
+        [IgnoreDataMember]
+        public SkillOperator Operator {
+            get => _operator;
+            set {
+                if (_operator == value)
+                    return;
+
+                if (!ShouldUndoRedoActions) {
+                    _operator = value;
+                    OnPropertyChanged("Operator");
+                }
+                else {
+                    AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "Operator", value));
+                }
+                OnPropertyChanged("IsRangedOperator");
+            }
+        }
+
 
         private int _minSkill = 0;
         [IgnoreDataMember]
@@ -63,24 +87,26 @@ namespace UBLootEditor.ViewModels.Conditions {
             }
         }
 
-        public BaseSkillRangeConditionViewModel() : base() {
+        public CharacterSkillConditionViewModel() : base() {
 
         }
 
         #region Model Conversions
-        public static explicit operator BaseSkillRangeConditionViewModel(BaseSkillRangeCondition condition) {
-            return new BaseSkillRangeConditionViewModel() {
+        public static explicit operator CharacterSkillConditionViewModel(CharacterSkillCondition condition) {
+            return new CharacterSkillConditionViewModel() {
                 SkillId = condition.SkillId,
                 MinSkill = condition.MinSkill,
-                MaxSkill = condition.MaxSkill
+                MaxSkill = condition.MaxSkill,
+                Operator = condition.Operator
             };
         }
 
-        public static explicit operator BaseSkillRangeCondition(BaseSkillRangeConditionViewModel conditionVM) {
-            return new BaseSkillRangeCondition() {
+        public static explicit operator CharacterSkillCondition(CharacterSkillConditionViewModel conditionVM) {
+            return new CharacterSkillCondition() {
                 SkillId = conditionVM.SkillId,
                 MinSkill = conditionVM.MinSkill,
                 MaxSkill = conditionVM.MaxSkill,
+                Operator = conditionVM.Operator
             };
         }
         #endregion Model Conversions

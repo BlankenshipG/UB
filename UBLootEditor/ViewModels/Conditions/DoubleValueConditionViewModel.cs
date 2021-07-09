@@ -1,4 +1,7 @@
-﻿using System.Runtime.Serialization;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization;
 using UBLootEditor.Lib.Constants;
 using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
@@ -6,6 +9,43 @@ using static UBLootEditor.Models.LootConditions.DoubleValueCondition;
 
 namespace UBLootEditor.ViewModels.Conditions {
     public class DoubleValueConditionViewModel : LootConditionBaseViewModel {
+        [IgnoreDataMember]
+        public IEnumerable<DoubleValueKey> AvailableValueKeys {
+            get {
+                var values = Enum.GetValues(typeof(DoubleValueKey)).OfType<DoubleValueKey>()
+                    .Where(x => {
+                        var memberInfos = typeof(DoubleValueKey).GetMember(x.ToString());
+                        var enumValueMemberInfo = memberInfos.FirstOrDefault(m => m.DeclaringType == typeof(DoubleValueKey));
+                        return ValueType == DoubleValueType.Buffed ? enumValueMemberInfo.GetCustomAttributes(typeof(HasBuffedValueAttribute), false).Length > 0 : true;
+                    }).ToList();
+                values.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+
+                return values;
+            }
+        }
+
+        [IgnoreDataMember]
+        public IEnumerable<DoubleValueType> AvailableValueTypes {
+            get {
+                var values = Enum.GetValues(typeof(DoubleValueType)).OfType<DoubleValueType>().ToList();
+                values.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+
+                return values;
+            }
+        }
+
+        [IgnoreDataMember]
+        public IEnumerable<DoubleValueOperatorType> AvailableOperators {
+            get {
+                var values = Enum.GetValues(typeof(DoubleValueOperatorType)).OfType<DoubleValueOperatorType>()
+                    .Where(x => {
+                        return ValueType == DoubleValueType.Buffed ? Operator == DoubleValueOperatorType.IsGreaterThanOrEqualTo : true;
+                    }).ToList();
+                values.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+
+                return values;
+            }
+        }
 
         private DoubleValueOperatorType _operator = DoubleValueOperatorType.IsGreaterThanOrEqualTo;
         [IgnoreDataMember]
@@ -22,6 +62,26 @@ namespace UBLootEditor.ViewModels.Conditions {
                 else {
                     AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "Operator", value));
                 }
+            }
+        }
+
+        private DoubleValueType _valueType = DoubleValueType.Base;
+        [IgnoreDataMember]
+        public DoubleValueType ValueType {
+            get => _valueType;
+            set {
+                if (_valueType == value)
+                    return;
+
+                if (!ShouldUndoRedoActions) {
+                    _valueType = value;
+                    OnPropertyChanged("ValueType");
+                }
+                else {
+                    AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "ValueType", value));
+                }
+                OnPropertyChanged("AvailableValueKeys");
+                OnPropertyChanged("AvailableOperators");
             }
         }
 
@@ -70,7 +130,8 @@ namespace UBLootEditor.ViewModels.Conditions {
             return new DoubleValueConditionViewModel() {
                 Key = condition.Key,
                 Operator = condition.Operator,
-                Value = condition.Value
+                Value = condition.Value,
+                ValueType = condition.ValueType
             };
         }
 
@@ -78,7 +139,8 @@ namespace UBLootEditor.ViewModels.Conditions {
             return new DoubleValueCondition() {
                 Key = conditionVM.Key,
                 Operator = conditionVM.Operator,
-                Value = conditionVM.Value
+                Value = conditionVM.Value,
+                ValueType = conditionVM.ValueType
             };
         }
         #endregion Model Conversions

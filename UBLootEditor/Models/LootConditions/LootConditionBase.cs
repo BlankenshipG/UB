@@ -17,12 +17,16 @@ namespace UBLootEditor.Models.LootConditions {
         IntValue = 111,
         DoubleValue = 112,
 
-        BuffedDoubleValue = 113,
-        //BuffedIntValue = 114,
+        Color = 1000,
 
-        AnySimilarColor = 1001,
-        ArmorTypeSimilarColor = 1002,
-        BaseSkillRange = 1003,
+        CharacterSkill = 1003,
+        CharacterLevel = 1004,
+        CharacterFreePackSpace = 1005,
+
+        ObjectClass = 2000,
+        Spell = 2001,
+
+        Mag = 10000
     }
 
     public abstract class LootConditionBase {
@@ -39,6 +43,7 @@ namespace UBLootEditor.Models.LootConditions {
         #region VTClassic Conversions
         public static explicit operator LootConditionBase(VTClassic.iLootRule iRule) {
             switch (iRule.GetRuleType()) {
+                // item props
                 case VTClassic.eLootRuleType.StringValueMatch:
                     return (StringValueCondition)(VTClassic.StringValueMatch)iRule;
 
@@ -52,22 +57,61 @@ namespace UBLootEditor.Models.LootConditions {
                     return (IntValueCondition)(VTClassic.LongValKeyLE)iRule;
                 case VTClassic.eLootRuleType.LongValKeyNE:
                     return (IntValueCondition)(VTClassic.LongValKeyNE)iRule;
-                //case VTClassic.eLootRuleType.BuffedLongValKeyGE:
-                //    return (BuffedIntValueCondition)(VTClassic.BuffedLongValKeyGE)iRule;
+                case VTClassic.eLootRuleType.BuffedLongValKeyGE:
+                    return (IntValueCondition)(VTClassic.BuffedLongValKeyGE)iRule;
 
                 case VTClassic.eLootRuleType.DoubleValKeyGE:
                     return (DoubleValueCondition)(VTClassic.DoubleValKeyGE)iRule;
                 case VTClassic.eLootRuleType.DoubleValKeyLE:
                     return (DoubleValueCondition)(VTClassic.DoubleValKeyLE)iRule;
                 case VTClassic.eLootRuleType.BuffedDoubleValKeyGE:
-                    return (BuffedDoubleValueCondition)(VTClassic.BuffedDoubleValKeyGE)iRule;
+                    return (DoubleValueCondition)(VTClassic.BuffedDoubleValKeyGE)iRule;
 
+                // custom item props
+                case VTClassic.eLootRuleType.ObjectClass:
+                    return (ObjectClassCondition)(VTClassic.ObjectClassE)iRule;
+
+                // spells
+                case VTClassic.eLootRuleType.SpellCountGE:
+                    return (SpellCondition)(VTClassic.SpellCountGE)iRule;
+                case VTClassic.eLootRuleType.SpellNameMatch:
+                    return (SpellCondition)(VTClassic.SpellNameMatch)iRule;
+                case VTClassic.eLootRuleType.SpellMatch:
+                    return (SpellCondition)(VTClassic.SpellMatch)iRule;
+
+                // colors
                 case VTClassic.eLootRuleType.AnySimilarColor:
-                    return (OneSimilarColorCondition)(VTClassic.AnySimilarColor)iRule;
+                    return (ColorCondition)(VTClassic.AnySimilarColor)iRule;
                 case VTClassic.eLootRuleType.SimilarColorArmorType:
-                    return (ArmorTypeSimilarColorCondition)(VTClassic.SimilarColorArmorType)iRule;
+                    return (ColorCondition)(VTClassic.SimilarColorArmorType)iRule;
+                case VTClassic.eLootRuleType.SlotSimilarColor:
+                    return (ColorCondition)(VTClassic.SlotSimilarColor)iRule;
+                case VTClassic.eLootRuleType.SlotExactPalette:
+                    return (ColorCondition)(VTClassic.SlotExactPalette)iRule;
+
+                // character
                 case VTClassic.eLootRuleType.CharacterBaseSkill:
-                    return (BaseSkillRangeCondition)(VTClassic.CharacterBaseSkill)iRule;
+                    return (CharacterSkillCondition)(VTClassic.CharacterBaseSkill)iRule;
+                case VTClassic.eLootRuleType.CharacterSkillGE:
+                    return (CharacterSkillCondition)(VTClassic.CharacterSkillGE)iRule;
+                case VTClassic.eLootRuleType.CharacterLevelLE:
+                    return (CharacterLevelCondition)(VTClassic.CharacterLevelLE)iRule;
+                case VTClassic.eLootRuleType.CharacterLevelGE:
+                    return (CharacterLevelCondition)(VTClassic.CharacterLevelGE)iRule;
+                case VTClassic.eLootRuleType.CharacterMainPackEmptySlotsGE:
+                    return (CharacterFreePackSpaceCondition)(VTClassic.CharacterMainPackEmptySlotsGE)iRule;
+
+                // mag stuff (buffed double/int have been moved under double/int conditions)
+                case VTClassic.eLootRuleType.BuffedMedianDamageGE:
+                    return (MagCondition)(VTClassic.BuffedMedianDamageGE)iRule;
+                case VTClassic.eLootRuleType.BuffedMissileDamageGE:
+                    return (MagCondition)(VTClassic.BuffedMissileDamageGE)iRule;
+                case VTClassic.eLootRuleType.TotalRatingsGE:
+                    return (MagCondition)(VTClassic.TotalRatingsGE)iRule;
+                case VTClassic.eLootRuleType.CalcdBuffedTinkedDamageGE:
+                    return (MagCondition)(VTClassic.CalcdBuffedTinkedDamageGE)iRule;
+                case VTClassic.eLootRuleType.CalcedBuffedTinkedTargetMeleeGE:
+                    return (MagCondition)(VTClassic.CalcedBuffedTinkedTargetMeleeGE)iRule;
             }
 
             return null;

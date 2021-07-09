@@ -24,6 +24,8 @@ namespace UBLootEditor.Models.LootConditions {
 
         public LootAction Action { get; set; } = LootAction.Keep;
 
+        public int KeepUpToCount { get; set; } = 1;
+
         public RootCondition() : base() {
             ConditionType = LootConditionType.Root;
         }
@@ -34,7 +36,8 @@ namespace UBLootEditor.Models.LootConditions {
                 Action = Action,
                 ExpectedResult = ExpectedResult,
                 MultipleType = MultipleType,
-                Children = Children.Select(c => c.Clone()).ToList()
+                Children = Children.Select(c => c.Clone()).ToList(),
+                KeepUpToCount = KeepUpToCount
             };
         }
         #endregion Clone

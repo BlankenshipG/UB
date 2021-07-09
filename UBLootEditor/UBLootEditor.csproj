@@ -30,6 +30,7 @@
     <OutputPath>bin\x86\Debug\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="PresentationFramework.Aero2" />
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
@@ -99,28 +100,33 @@
     <Compile Include="Lib\VTClassic\LootRules.cs" />
     <Compile Include="Lib\VTClassic\UTLBlock_SalvageCombine.cs" />
     <Compile Include="Lib\VTClassic\UTLFileExtraBlockManager.cs" />
-    <Compile Include="Models\LootConditions\ArmorTypeSimilarColorCondition.cs" />
-    <Compile Include="Models\LootConditions\BaseSkillRangeCondition.cs" />
-    <Compile Include="Models\LootConditions\BuffedDoubleValueCondition.cs" />
-    <Compile Include="Models\LootConditions\OneSimilarColorCondition.cs" />
+    <Compile Include="Models\LootConditions\ColorCondition.cs" />
+    <Compile Include="Models\LootConditions\CharacterFreePackSpaceCondition.cs" />
+    <Compile Include="Models\LootConditions\CharacterLevelCondition.cs" />
+    <Compile Include="Models\LootConditions\CharacterSkillCondition.cs" />
+    <Compile Include="Models\LootConditions\MagCondition.cs" />
+    <Compile Include="Models\LootConditions\ObjectClassCondition.cs" />
     <Compile Include="Models\LootConditions\DoubleValueCondition.cs" />
     <Compile Include="Models\LootConditions\IntValueCondition.cs" />
     <Compile Include="Models\LootConditions\RootCondition.cs" />
+    <Compile Include="Models\LootConditions\SpellCondition.cs" />
     <Compile Include="Models\LootConditions\StringValueCondition.cs" />
     <Compile Include="Models\LootDirectoryEntry.cs" />
     <Compile Include="Models\LootProfileEntry.cs" />
     <Compile Include="Models\LootProfile.cs" />
     <Compile Include="Models\LootRuleEntry.cs" />
     <Compile Include="ViewModels\AppViewModel.cs" />
-    <Compile Include="ViewModels\Conditions\AnySimilarColorConditionViewModel.cs" />
-    <Compile Include="ViewModels\Conditions\ArmorTypeSimilarColorConditionViewModel.cs" />
-    <Compile Include="ViewModels\Conditions\BaseSkillRangeConditionViewModel.cs" />
-    <Compile Include="ViewModels\Conditions\BuffedDoubleValueConditionViewModel.cs" />
-    <Compile Include="ViewModels\Conditions\BuffedIntValueConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\ColorConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\CharacterFreePackSpaceConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\CharacterLevelConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\CharacterSkillConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\DoubleValueConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\IntValueConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\LootConditionBaseViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\MagConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\ObjectClassConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\RootConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\SpellConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\StringValueConditionViewModel.cs" />
     <Compile Include="ViewModels\LootDirectoryViewModel.cs" />
     <Compile Include="ViewModels\LootProfileEntryViewModel.cs" />

@@ -27,11 +27,11 @@ namespace UBLootEditor.ViewModels.Conditions {
                 if (!ShouldUndoRedoActions) {
                     action = value;
                     OnPropertyChanged("Action");
-                    OnPropertyChanged("IsKeepUpToAction");
                 }
                 else {
                     AppViewModel.UndoRedo.PushCommand(new UpdateObjectPropertyCommand(this, "Action", value));
                 }
+                OnPropertyChanged("IsKeepUpToAction");
             }
         }
 
@@ -78,16 +78,9 @@ namespace UBLootEditor.ViewModels.Conditions {
             }
         }
 
-        private bool isKeepUpToAction = false;
         [IgnoreDataMember]
         public bool IsKeepUpToAction {
-            get => isKeepUpToAction;
-            set {
-                if (isKeepUpToAction == value)
-                    return;
-                isKeepUpToAction = value;
-                OnPropertyChanged("IsKeepUpToAction");
-            }
+            get => Action == LootAction.KeepUpTo;
         }
 
         private int keepUpToCount = 1;
@@ -119,7 +112,8 @@ namespace UBLootEditor.ViewModels.Conditions {
             var rootVM = new RootConditionViewModel() {
                 Action = rootCondition.Action,
                 ExpectedResult = rootCondition.ExpectedResult,
-                MultipleType = rootCondition.MultipleType
+                MultipleType = rootCondition.MultipleType,
+                KeepUpToCount = rootCondition.KeepUpToCount
             };
 
             foreach (var child in rootCondition.Children) {

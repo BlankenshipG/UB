@@ -27,21 +27,27 @@ namespace UBLootEditor.ViewModels.Conditions {
                     return (StringValueConditionViewModel)(StringValueCondition)baseCondition;
                 case LootConditionType.IntValue:
                     return (IntValueConditionViewModel)(IntValueCondition)baseCondition;
-                //case LootConditionType.BuffedIntValue:
-                //    return (BuffedIntValueConditionViewModel)(BuffedIntValueCondition)baseCondition;
                 case LootConditionType.DoubleValue:
                     return (DoubleValueConditionViewModel)(DoubleValueCondition)baseCondition;
-                case LootConditionType.BuffedDoubleValue:
-                    return (BuffedDoubleValueConditionViewModel)(BuffedDoubleValueCondition)baseCondition;
 
-                case LootConditionType.AnySimilarColor:
-                    return (AnySimilarColorConditionViewModel)(OneSimilarColorCondition)baseCondition;
+                case LootConditionType.Spell:
+                    return (SpellConditionViewModel)(SpellCondition)baseCondition;
 
-                case LootConditionType.ArmorTypeSimilarColor:
-                    return (ArmorTypeSimilarColorConditionViewModel)(ArmorTypeSimilarColorCondition)baseCondition;
+                case LootConditionType.Color:
+                    return (ColorConditionViewModel)(ColorCondition)baseCondition;
 
-                case LootConditionType.BaseSkillRange:
-                    return (BaseSkillRangeConditionViewModel)(BaseSkillRangeCondition)baseCondition;
+                case LootConditionType.CharacterSkill:
+                    return (CharacterSkillConditionViewModel)(CharacterSkillCondition)baseCondition;
+                case LootConditionType.CharacterLevel:
+                    return (CharacterLevelConditionViewModel)(CharacterLevelCondition)baseCondition;
+                case LootConditionType.CharacterFreePackSpace:
+                    return (CharacterFreePackSpaceConditionViewModel)(CharacterFreePackSpaceCondition)baseCondition;
+
+                case LootConditionType.ObjectClass:
+                    return (ObjectClassConditionViewModel)(ObjectClassCondition)baseCondition;
+
+                case LootConditionType.Mag:
+                    return (MagConditionViewModel)(MagCondition)baseCondition;
             }
 
             return null;

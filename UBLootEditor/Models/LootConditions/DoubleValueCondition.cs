@@ -14,9 +14,15 @@ namespace UBLootEditor.Models.LootConditions {
             IsGreaterThanOrEqualTo = 4,
         }
 
+        public enum DoubleValueType {
+            Base = 1,
+            Buffed = 2
+        }
+
         public DoubleValueOperatorType Operator { get; set; } = DoubleValueOperatorType.IsGreaterThanOrEqualTo;
         public DoubleValueKey Key { get; set; } = DoubleValueKey.AcidProt;
         public double Value { get; set; } = 0;
+        public DoubleValueType ValueType { get; set; } = DoubleValueType.Base;
 
         public DoubleValueCondition() : base() {
             ConditionType = LootConditionType.DoubleValue;
@@ -27,7 +33,8 @@ namespace UBLootEditor.Models.LootConditions {
             return new DoubleValueCondition() {
                 Operator = Operator,
                 Key = Key,
-                Value = Value
+                Value = Value,
+                ValueType = ValueType
             };
         }
         #endregion Clone
@@ -37,7 +44,8 @@ namespace UBLootEditor.Models.LootConditions {
             return new DoubleValueCondition() {
                 Operator = DoubleValueOperatorType.IsGreaterThanOrEqualTo,
                 Key = (DoubleValueKey)iRule.vk,
-                Value = iRule.keyval
+                Value = iRule.keyval,
+                ValueType = DoubleValueType.Base
             };
         }
 
@@ -45,7 +53,17 @@ namespace UBLootEditor.Models.LootConditions {
             return new DoubleValueCondition() {
                 Operator = DoubleValueOperatorType.IsLessThanOrEqualTo,
                 Key = (DoubleValueKey)iRule.vk,
-                Value = iRule.keyval
+                Value = iRule.keyval,
+                ValueType = DoubleValueType.Base
+            };
+        }
+
+        public static explicit operator DoubleValueCondition(VTClassic.BuffedDoubleValKeyGE iRule) {
+            return new DoubleValueCondition() {
+                Operator = DoubleValueOperatorType.IsGreaterThanOrEqualTo,
+                Key = (DoubleValueKey)iRule.vk,
+                Value = iRule.keyval,
+                ValueType = DoubleValueType.Buffed
             };
         }
 
@@ -63,6 +81,12 @@ namespace UBLootEditor.Models.LootConditions {
             if (!condition.CanConvertToVTClassic())
                 return null;
             return new VTClassic.DoubleValKeyLE(condition.Value, (VTClassic.DoubleValueKey)condition.Key);
+        }
+
+        public static explicit operator VTClassic.BuffedDoubleValKeyGE(DoubleValueCondition condition) {
+            if (!condition.CanConvertToVTClassic())
+                return null;
+            return new VTClassic.BuffedDoubleValKeyGE(condition.Value, (VTClassic.DoubleValueKey)condition.Key);
         }
         #endregion VTClassic Conversions
     }
