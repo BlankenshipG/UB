@@ -123,11 +123,15 @@ namespace UBLootEditor.ViewModels.Conditions {
             return rootVM;
         }
 
-        public static explicit operator RootCondition(RootConditionViewModel dirVM) {
-            //var vtcLootRules = new cLootRules();
-
-            //return vtcLootRules;
-            return null;
+        public static explicit operator RootCondition(RootConditionViewModel rootConditionVM) {
+            return new RootCondition() {
+                Action = rootConditionVM.Action,
+                Children = rootConditionVM.Children.Select(c => (LootConditionBase)c).ToList(),
+                ConditionType = LootConditionType.Multiple,
+                MultipleType = MultipleConditionType.All,
+                ExpectedResult = ExpectedResultType.True,
+                KeepUpToCount = rootConditionVM.KeepUpToCount
+            };
         }
         #endregion RootCondition Model Conversions
     }

@@ -4,12 +4,17 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using VTClassic;
 
 namespace UBLootEditor.Models {
     [Serializable]
     public class LootProfile {
         public List<LootProfileEntry> Rules { get; set; } = new List<LootProfileEntry>();
+
+        public string DefaultSalvageCombineRange { get; set; } = "1-6, 7-8, 9, 10";
+        public Dictionary<int, string> SalvageCombineRanges { get; set; } = new Dictionary<int, string>();
+        public Dictionary<int, int> SalvageCombineValues { get; set; } = new Dictionary<int, int>();
 
         public static LootProfile FromUtl(string filename) {
             var cLootRules = new cLootRules();
@@ -29,7 +34,7 @@ namespace UBLootEditor.Models {
         public bool WriteUtl(string filename) {
             bool success;
 
-            using (var stream = new FileStream(filename, FileMode.Open)) {
+            using (var stream = new FileStream(filename, FileMode.OpenOrCreate)) {
                 using (var writer = new CountedStreamWriter(stream)) {
                     success = ((cLootRules)this).Write(writer);
                 }
@@ -44,6 +49,12 @@ namespace UBLootEditor.Models {
 
             var directoryStack = new List<LootDirectoryEntry>();
             var lastDirectoryIndent = 0;
+
+            var salvageCombineRules = (VTClassic.UTLBlockHandlers.UTLBlock_SalvageCombine)vtcLootRules.ExtraBlockManager.GetFirstBlock("SalvageCombine");
+
+            profile.DefaultSalvageCombineRange = salvageCombineRules.DefaultCombineString;
+            profile.SalvageCombineRanges = salvageCombineRules.MaterialCombineStrings;
+            profile.SalvageCombineValues = salvageCombineRules.MaterialValueModeValues;
 
             foreach (var cLootRule in vtcLootRules.Rules) {
                 // skip blank named rules
@@ -87,8 +98,30 @@ namespace UBLootEditor.Models {
 
         public static explicit operator cLootRules(LootProfile profile) {
             var vtcLootRules = new cLootRules();
+            var salvageCombineRules = (VTClassic.UTLBlockHandlers.UTLBlock_SalvageCombine)vtcLootRules.ExtraBlockManager.GetFirstBlock("SalvageCombine");
+
+            salvageCombineRules.DefaultCombineString = profile.DefaultSalvageCombineRange;
+            salvageCombineRules.MaterialCombineStrings = profile.SalvageCombineRanges;
+            salvageCombineRules.MaterialValueModeValues = profile.SalvageCombineValues;
+
+            MessageBox.Show($"Default: {salvageCombineRules.DefaultCombineString} // {profile.DefaultSalvageCombineRange}");
+
+            foreach (var rule in profile.Rules) {
+                AddRules(ref vtcLootRules, rule);
+            }
 
             return vtcLootRules;
+        }
+
+        private static void AddRules(ref cLootRules vtcLootRules, LootProfileEntry entry) {
+            if (entry is LootRuleEntry ruleEntry) {
+                vtcLootRules.Rules.Add((cLootItemRule)ruleEntry);
+            }
+            else if (entry is LootDirectoryEntry dirEntry) {
+                vtcLootRules.Rules.Add((cLootItemRule)dirEntry);
+                foreach (var childEntry in dirEntry.Children)
+                    AddRules(ref vtcLootRules, childEntry);
+            }
         }
         #endregion VTClassic Conversions
     }

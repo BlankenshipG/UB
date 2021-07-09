@@ -35,7 +35,7 @@ namespace UBLootEditor.ViewModels {
         }
 
         public bool HasUnsavedChanges {
-            get => UndoRedo.CanUndo;
+            get => UndoRedo.LastAction > LastSaveTime;
         }
 
         public static UnDoRedo UndoRedo { get; } = new UnDoRedo();
@@ -43,11 +43,16 @@ namespace UBLootEditor.ViewModels {
 
         public bool ShouldUndoRedoActions { get; internal set; } = false;
 
+        public DateTime LastSaveTime { get; set; } = DateTime.MinValue;
+        public string OpenedFileName { get; set; } = "";
+
         public AppViewModel() {
             Instance = this;
-            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\test.utl")) {
-                var profile = LootProfile.FromUtl(@"C:\Games\VirindiPlugins\VirindiTank\test.utl");
+            var testFile = @"C:\Games\VirindiPlugins\VirindiTank\test.utl";
+            if (File.Exists(testFile)) {
+                var profile = LootProfile.FromUtl(testFile);
                 Profile = (LootProfileViewModel)profile;
+                OpenedFileName = testFile;
             }
             else {
                 Profile = new LootProfileViewModel();
@@ -87,6 +92,19 @@ namespace UBLootEditor.ViewModels {
             }
             set {
                 mOpenFile = value;
+            }
+        }
+        #endregion OpenFile Command
+        #region SaveFile Command
+        private ICommand mSaveFile;
+        public ICommand SaveFileCommand {
+            get {
+                if (mSaveFile == null)
+                    mSaveFile = new Commands.SaveFile(this);
+                return mSaveFile;
+            }
+            set {
+                mSaveFile = value;
             }
         }
         #endregion OpenFile Command

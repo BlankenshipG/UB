@@ -30,9 +30,10 @@ namespace UBLootEditor.Commands {
                     formatter.Serialize(stream, rule);
                 }
             }
-            catch (Exception) {
+            catch (Exception ex) {
                 // failed to serialize rule for copying...
                 AppViewModel.Instance.StatusText = $"Something went wrong.. Failed to copy rule: {(rule == null ? "null" : rule.DisplayName)}";
+                MessageBox.Show(ex.Message);
                 return;
             }
 

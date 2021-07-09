@@ -68,6 +68,8 @@
     <Compile Include="Commands\OpenReportBug.cs" />
     <Compile Include="Commands\PasteProfileEntry.cs" />
     <Compile Include="Commands\Redo.cs" />
+    <Compile Include="Commands\SaveFile.cs" />
+    <Compile Include="Commands\SaveFileAs.cs" />
     <Compile Include="Commands\ToggleProfileEntry.cs" />
     <Compile Include="Commands\Undo.cs" />
     <Compile Include="Lib\Behaviors\TreeViewItemBehavior.cs" />

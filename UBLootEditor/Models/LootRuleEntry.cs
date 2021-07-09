@@ -34,11 +34,18 @@ namespace UBLootEditor.Models {
             return lootRule;
         }
 
-
         public static explicit operator cLootItemRule(LootRuleEntry rule) {
-            return new cLootItemRule() {
-                name = rule.Name
+            var cLootItemRule = new cLootItemRule() {
+                name = rule.Name,
+                act = (eLootAction)rule.RootCondition.Action,
+                LootActionData = rule.RootCondition.KeepUpToCount,
+                IntRules = rule.RootCondition.Children.Select(c => (iLootRule)c).ToList()
             };
+
+            if (!rule.IsEnabled)
+                cLootItemRule.IntRules.Add(new DisabledRule());
+
+            return cLootItemRule;
         }
         #endregion VTClassic Conversions
     }

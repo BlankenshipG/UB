@@ -6,8 +6,10 @@ using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.ColorCondition;
 using System.Linq;
+using System;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class ColorConditionViewModel : LootConditionBaseViewModel {
         [IgnoreDataMember]
         public bool IsArmorRegionOperator { get => Operator == ColorOperatorType.ArmorRegion; }

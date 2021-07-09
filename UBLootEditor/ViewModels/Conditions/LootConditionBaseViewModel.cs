@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using UBLootEditor.Models.LootConditions;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class LootConditionBaseViewModel : INotifyPropertyChanged {
         protected bool ShouldUndoRedoActions => AppViewModel.Instance.ShouldUndoRedoActions && !AppViewModel.UndoRedo.IsExecuting;
 
@@ -53,11 +54,29 @@ namespace UBLootEditor.ViewModels.Conditions {
             return null;
         }
 
-        public static explicit operator RootCondition(LootConditionBaseViewModel dirVM) {
-            //var vtcLootRules = new cLootRules();
-
-            //return vtcLootRules;
-            return null;
+        public static explicit operator LootConditionBase(LootConditionBaseViewModel baseVM) {
+            if (baseVM is CharacterFreePackSpaceConditionViewModel)
+                return (CharacterFreePackSpaceCondition)(CharacterFreePackSpaceConditionViewModel)baseVM;
+            else if (baseVM is CharacterLevelConditionViewModel)
+                return (CharacterLevelCondition)(CharacterLevelConditionViewModel)baseVM;
+            else if (baseVM is CharacterSkillConditionViewModel)
+                return (CharacterSkillCondition)(CharacterSkillConditionViewModel)baseVM;
+            else if (baseVM is ColorConditionViewModel)
+                return (ColorCondition)(ColorConditionViewModel)baseVM;
+            else if (baseVM is DoubleValueConditionViewModel)
+                return (DoubleValueCondition)(DoubleValueConditionViewModel)baseVM;
+            else if (baseVM is IntValueConditionViewModel)
+                return (IntValueCondition)(IntValueConditionViewModel)baseVM;
+            else if (baseVM is MagConditionViewModel)
+                return (MagCondition)(MagConditionViewModel)baseVM;
+            else if (baseVM is ObjectClassConditionViewModel)
+                return (ObjectClassCondition)(ObjectClassConditionViewModel)baseVM;
+            else if (baseVM is SpellConditionViewModel)
+                return (SpellCondition)(SpellConditionViewModel)baseVM;
+            else if (baseVM is StringValueConditionViewModel)
+                return (StringValueCondition)(StringValueConditionViewModel)baseVM;
+            else
+                return null;
         }
         #endregion LootCondition Model Conversions
 

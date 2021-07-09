@@ -8,6 +8,7 @@ using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.IntValueCondition;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class IntValueConditionViewModel : LootConditionBaseViewModel {
         [IgnoreDataMember]
         public IEnumerable<IntValueKey> AvailableValueKeys {

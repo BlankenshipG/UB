@@ -64,7 +64,6 @@ namespace UBLootEditor.ViewModels {
         [IgnoreDataMember]
         public int Position { get => Parent.Children.IndexOf(this); }
 
-        [NonSerialized]
         private bool isEnabled = true;
         public bool IsEnabled {
             get => isEnabled;
@@ -172,6 +171,26 @@ namespace UBLootEditor.ViewModels {
 
         internal virtual void FixAfterPasting() {
 
+        }
+
+        public static explicit operator LootProfileEntry(LootProfileEntryViewModel entryVM) {
+            if (entryVM is LootDirectoryViewModel dirVM)
+                return new LootDirectoryEntry() {
+                    IsEnabled = dirVM.IsEnabled,
+                    IsExpanded = dirVM.IsExpanded,
+                    Name = dirVM.Name,
+                    Children = dirVM.Children.Select(c => (LootProfileEntry)c).ToList()
+                };
+            else if (entryVM is LootRuleViewModel ruleVM)
+                return new LootRuleEntry() {
+                    IsEnabled = ruleVM.IsEnabled,
+                    Name = ruleVM.Name,
+                    RootCondition = (Models.LootConditions.RootCondition)ruleVM.RootCondition
+                };
+            else {
+
+                return null;
+            }
         }
 
         #region INotifyPropertyChanged Members

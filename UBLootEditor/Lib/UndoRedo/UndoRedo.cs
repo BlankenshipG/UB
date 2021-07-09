@@ -13,6 +13,8 @@ namespace UBLootEditor.Lib.UndoRedo {
         public event PropertyChangedEventHandler PropertyChanged;
         public event EventHandler<UndoRedoEventArgs> ActionPerformed;
 
+        public DateTime LastAction = DateTime.MinValue;
+
         public bool CanUndo { get => _Undocommands.Count > 0; }
         public bool CanRedo { get => _Redocommands.Count > 0; }
 
@@ -36,6 +38,8 @@ namespace UBLootEditor.Lib.UndoRedo {
                 ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             }
             IsExecuting = false;
+            LastAction = DateTime.UtcNow;
+            OnPropertyChanged("LastAction");
         }
 
 
@@ -56,6 +60,8 @@ namespace UBLootEditor.Lib.UndoRedo {
                 ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             }
             IsExecuting = false;
+            LastAction = DateTime.UtcNow;
+            OnPropertyChanged("LastAction");
         }
 
         public void Undo(int levels) {
@@ -74,6 +80,8 @@ namespace UBLootEditor.Lib.UndoRedo {
             OnPropertyChanged("CanRedo");
             ActionPerformed?.Invoke(this, new UndoRedoEventArgs(command));
             IsExecuting = false;
+            LastAction = DateTime.UtcNow;
+            OnPropertyChanged("LastAction");
         }
 
         private void OnPropertyChanged(string propertyName) {

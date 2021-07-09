@@ -8,6 +8,7 @@ using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.DoubleValueCondition;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class DoubleValueConditionViewModel : LootConditionBaseViewModel {
         [IgnoreDataMember]
         public IEnumerable<DoubleValueKey> AvailableValueKeys {

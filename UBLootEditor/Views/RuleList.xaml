@@ -41,7 +41,7 @@
                 <ColumnDefinition Width="auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="Search:" Margin="5" />
+            <TextBlock Grid.Column="0" Text="Filter:" Margin="5" />
             <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" extensions:FocusExtension.IsFocused="{Binding IsSearchFocused}" />
         </Grid>
         <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver" DragLeave="TreeView_DragLeave">

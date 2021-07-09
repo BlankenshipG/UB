@@ -7,8 +7,10 @@ using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.IntValueCondition;
 using System.Linq;
 using static UBLootEditor.Models.LootConditions.CharacterSkillCondition;
+using System;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class CharacterSkillConditionViewModel : LootConditionBaseViewModel {
         [IgnoreDataMember]
         public bool IsRangedOperator { get => Operator == SkillOperator.Base; }

@@ -23,7 +23,14 @@ namespace UBLootEditor.ViewModels {
         }
 
         [IgnoreDataMember]
-        public LootDirectoryViewModel RootDirectory { get; private set; }
+        public string DefaultSalvageCombineRange { get; set; } = "1-6, 7-8, 9, 10";
+        [IgnoreDataMember]
+        public Dictionary<int, string> SalvageCombineRanges { get; set; } = new Dictionary<int, string>();
+        [IgnoreDataMember]
+        public Dictionary<int, int> SalvageCombineValues { get; set; } = new Dictionary<int, int>();
+
+        [IgnoreDataMember]
+        public LootDirectoryViewModel RootDirectory { get; set; } = new LootDirectoryViewModel();
 
         [NonSerialized]
         private bool _isSearchFocused = false;
@@ -256,15 +263,21 @@ namespace UBLootEditor.ViewModels {
             }
 
             profileVM.RootDirectory = root;
+            profileVM.DefaultSalvageCombineRange = profile.DefaultSalvageCombineRange;
+            profileVM.SalvageCombineRanges = profile.SalvageCombineRanges;
+            profileVM.SalvageCombineValues = profile.SalvageCombineValues;
 
             return profileVM;
         }
 
         public static explicit operator LootProfile(LootProfileViewModel profileVM) {
-            //var vtcLootRules = new cLootRules();
-
-            //return vtcLootRules;
-            return null;
+            var profile = new LootProfile() {
+                Rules = profileVM.RootDirectory.Children.Select(c => (LootProfileEntry)c).ToList(),
+                DefaultSalvageCombineRange = profileVM.DefaultSalvageCombineRange,
+                SalvageCombineRanges = profileVM.SalvageCombineRanges,
+                SalvageCombineValues = profileVM.SalvageCombineValues
+            };
+            return profile;
         }
         #endregion Profile Model Conversions
 

@@ -6,8 +6,10 @@ using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
 using System.Linq;
 using static UBLootEditor.Models.LootConditions.CharacterFreePackSpaceCondition;
+using System;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class CharacterFreePackSpaceConditionViewModel : LootConditionBaseViewModel {
         private CharacterFreePackSpaceOperator _operator = CharacterFreePackSpaceOperator.GreaterThanOrEqualTo;
         [IgnoreDataMember]

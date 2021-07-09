@@ -122,7 +122,100 @@ namespace UBLootEditor.Models.LootConditions {
         }
 
         public static explicit operator VTClassic.iLootRule(LootConditionBase condition) {
-            //return new iLootRule();
+            switch (condition.ConditionType) {
+                case LootConditionType.CharacterFreePackSpace:
+                    return (VTClassic.CharacterMainPackEmptySlotsGE)(CharacterFreePackSpaceCondition)condition;
+                case LootConditionType.CharacterLevel:
+                    switch (((CharacterLevelCondition)condition).Operator) {
+                        case CharacterLevelCondition.CharacterLevelOperator.GreaterThanOrEqualTo:
+                            return (VTClassic.CharacterLevelGE)(CharacterLevelCondition)condition;
+                        case CharacterLevelCondition.CharacterLevelOperator.LessThanOrEqualTo:
+                            return (VTClassic.CharacterLevelLE)(CharacterLevelCondition)condition;
+                    }
+                    break;
+                case LootConditionType.CharacterSkill:
+                    switch (((CharacterSkillCondition)condition).Operator) {
+                        case CharacterSkillCondition.SkillOperator.Base:
+                            return (VTClassic.CharacterBaseSkill)(CharacterSkillCondition)condition;
+                        case CharacterSkillCondition.SkillOperator.Buffed:
+                            return (VTClassic.CharacterSkillGE)(CharacterSkillCondition)condition;
+                    }
+                    break;
+                case LootConditionType.Color:
+                    switch (((ColorCondition)condition).Operator) {
+                        case ColorCondition.ColorOperatorType.Any:
+                            return (VTClassic.AnySimilarColor)(ColorCondition)condition;
+                        case ColorCondition.ColorOperatorType.ArmorRegion:
+                            return (VTClassic.SimilarColorArmorType)(ColorCondition)condition;
+                        case ColorCondition.ColorOperatorType.SlotExactPallet:
+                            return (VTClassic.SlotExactPalette)(ColorCondition)condition;
+                        case ColorCondition.ColorOperatorType.SlotSimilar:
+                            return (VTClassic.SlotSimilarColor)(ColorCondition)condition;
+                    }
+                    break;
+                case LootConditionType.DoubleValue:
+                    switch (((DoubleValueCondition)condition).ValueType) {
+                        case DoubleValueCondition.DoubleValueType.Base:
+                            switch (((DoubleValueCondition)condition).Operator) {
+                                case DoubleValueCondition.DoubleValueOperatorType.IsGreaterThanOrEqualTo:
+                                    return (VTClassic.DoubleValKeyGE)(DoubleValueCondition)condition;
+                                case DoubleValueCondition.DoubleValueOperatorType.IsLessThanOrEqualTo:
+                                    return (VTClassic.DoubleValKeyLE)(DoubleValueCondition)condition;
+                            }
+                            break;
+                        case DoubleValueCondition.DoubleValueType.Buffed:
+                            return (VTClassic.BuffedDoubleValKeyGE)(DoubleValueCondition)condition;
+                    }
+                    break;
+                case LootConditionType.IntValue:
+                    switch (((IntValueCondition)condition).ValueType) {
+                        case IntValueCondition.IntValueType.Base:
+                            switch (((IntValueCondition)condition).Operator) {
+                                case IntValueCondition.IntValueOperatorType.IsGreaterThanOrEqualTo:
+                                    return (VTClassic.LongValKeyGE)(IntValueCondition)condition;
+                                case IntValueCondition.IntValueOperatorType.IsLessThanOrEqualTo:
+                                    return (VTClassic.LongValKeyLE)(IntValueCondition)condition;
+                                case IntValueCondition.IntValueOperatorType.HasFlag:
+                                    return (VTClassic.LongValKeyFlagExists)(IntValueCondition)condition;
+                                case IntValueCondition.IntValueOperatorType.IsEqualTo:
+                                    return (VTClassic.LongValKeyE)(IntValueCondition)condition;
+                                case IntValueCondition.IntValueOperatorType.IsNotEqualTo:
+                                    return (VTClassic.LongValKeyNE)(IntValueCondition)condition;
+                            }
+                            break;
+                        case IntValueCondition.IntValueType.Buffed:
+                            return (VTClassic.BuffedLongValKeyGE)(IntValueCondition)condition;
+                    }
+                    break;
+                case LootConditionType.Mag:
+                    switch (((MagCondition)condition).ValueType) {
+                        case MagCondition.MagValueType.BuffedMedianDamage:
+                            return (VTClassic.BuffedMedianDamageGE)(MagCondition)condition;
+                        case MagCondition.MagValueType.BuffedMeleeTarget:
+                            return (VTClassic.CalcedBuffedTinkedTargetMeleeGE)(MagCondition)condition;
+                        case MagCondition.MagValueType.BuffedMissileDamage:
+                            return (VTClassic.BuffedMissileDamageGE)(MagCondition)condition;
+                        case MagCondition.MagValueType.BuffedTinkedDamage:
+                            return (VTClassic.CalcdBuffedTinkedDamageGE)(MagCondition)condition;
+                        case MagCondition.MagValueType.TotalRatings:
+                            return (VTClassic.TotalRatingsGE)(MagCondition)condition;
+                    }
+                    break;
+                case LootConditionType.ObjectClass:
+                    return (VTClassic.ObjectClassE)(ObjectClassCondition)condition;
+                case LootConditionType.Spell:
+                    switch (((SpellCondition)condition).Operator) {
+                        case SpellCondition.SpellMatchOperator.SpellCount:
+                            return (VTClassic.SpellCountGE)(SpellCondition)condition;
+                        case SpellCondition.SpellMatchOperator.SpellName:
+                            return (VTClassic.SpellNameMatch)(SpellCondition)condition;
+                        case SpellCondition.SpellMatchOperator.SpellNameAndCount:
+                            return (VTClassic.SpellMatch)(SpellCondition)condition;
+                    }
+                    break;
+                case LootConditionType.StringValue:
+                    return (VTClassic.StringValueMatch)(StringValueCondition)condition;
+            }
             return null;
         }
         #endregion VTClassic Conversions

@@ -1,10 +1,12 @@
-﻿using System.Runtime.Serialization;
+﻿using System;
+using System.Runtime.Serialization;
 using UBLootEditor.Lib.Constants;
 using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.StringValueCondition;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class StringValueConditionViewModel : LootConditionBaseViewModel {
 
         private StringValueOperatorType _operator = StringValueOperatorType.MatchesRegex;

@@ -82,25 +82,33 @@ namespace UBLootEditor.Models.LootConditions {
         public static explicit operator VTClassic.BuffedMedianDamageGE(MagCondition condition) {
             if (!condition.CanConvertToVTClassic())
                 return null;
-            return new VTClassic.BuffedMedianDamageGE((int)condition.Value);
+            return new VTClassic.BuffedMedianDamageGE() {
+                keyval = condition.Value
+            };
         }
 
         public static explicit operator VTClassic.BuffedMissileDamageGE(MagCondition condition) {
             if (!condition.CanConvertToVTClassic())
                 return null;
-            return new VTClassic.BuffedMissileDamageGE((int)condition.Value);
+            return new VTClassic.BuffedMissileDamageGE() {
+                keyval = condition.Value
+            };
         }
 
         public static explicit operator VTClassic.TotalRatingsGE(MagCondition condition) {
             if (!condition.CanConvertToVTClassic())
                 return null;
-            return new VTClassic.TotalRatingsGE((int)condition.Value);
+            return new VTClassic.TotalRatingsGE() {
+                keyval = condition.Value
+            };
         }
 
         public static explicit operator VTClassic.CalcdBuffedTinkedDamageGE(MagCondition condition) {
             if (!condition.CanConvertToVTClassic())
                 return null;
-            return new VTClassic.CalcdBuffedTinkedDamageGE((int)condition.Value);
+            return new VTClassic.CalcdBuffedTinkedDamageGE() {
+                keyval = condition.Value
+            };
         }
 
         public static explicit operator VTClassic.CalcedBuffedTinkedTargetMeleeGE(MagCondition condition) {

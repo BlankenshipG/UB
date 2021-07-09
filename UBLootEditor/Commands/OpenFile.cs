@@ -37,6 +37,7 @@ namespace UBLootEditor.Commands {
                 AppViewModel.UndoRedo.Clear();
                 appViewModel.Profile = (LootProfileViewModel)profile;
                 AppViewModel.Instance.ShouldUndoRedoActions = true;
+                AppViewModel.Instance.OpenedFileName = openFileDialog.FileName;
                 AppViewModel.Instance.StatusText = $"Opened File: {openFileDialog.FileName}";
             }
         }

@@ -64,10 +64,11 @@ namespace UBLootEditor.ViewModels {
         }
 
         public static explicit operator LootRuleEntry(LootRuleViewModel dirVM) {
-            //var vtcLootRules = new cLootRules();
-
-            //return vtcLootRules;
-            return null;
+            return new LootRuleEntry() {
+                IsEnabled = dirVM.IsEnabled,
+                Name = dirVM.Name,
+                RootCondition = (RootCondition)dirVM.RootCondition
+            };
         }
         #endregion Model Conversions
 

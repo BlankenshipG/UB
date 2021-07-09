@@ -6,8 +6,10 @@ using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
 using System.Linq;
 using static UBLootEditor.Models.LootConditions.CharacterLevelCondition;
+using System;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class CharacterLevelConditionViewModel : LootConditionBaseViewModel {
         private CharacterLevelOperator _operator = CharacterLevelOperator.LessThanOrEqualTo;
         [IgnoreDataMember]

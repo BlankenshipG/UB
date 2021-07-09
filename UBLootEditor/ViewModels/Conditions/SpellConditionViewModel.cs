@@ -7,8 +7,10 @@ using UBLootEditor.Models.LootConditions;
 using System.Linq;
 using static UBLootEditor.Models.LootConditions.SpellCondition;
 using System.Text.RegularExpressions;
+using System;
 
 namespace UBLootEditor.ViewModels.Conditions {
+    [Serializable]
     public class SpellConditionViewModel : LootConditionBaseViewModel {
         public bool IsSpellCount { get => Operator == SpellMatchOperator.SpellCount; }
         public bool IsSpellNameAndCount { get => Operator == SpellMatchOperator.SpellNameAndCount; }
