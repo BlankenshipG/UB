@@ -31,6 +31,7 @@ namespace UBLootEditor.Commands {
             AppViewModel.UndoRedo.Clear();
             appViewModel.Profile = new LootProfileViewModel();
             AppViewModel.Instance.StatusText = $"Created a new blank file";
+            AppViewModel.Instance.OpenedFileName = "";
         }
     }
 }
