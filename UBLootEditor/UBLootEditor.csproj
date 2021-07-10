@@ -54,6 +54,7 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Commands\AddRuleCondition.cs" />
     <Compile Include="Commands\CopyProfileEntry.cs" />
     <Compile Include="Commands\CutProfileEntry.cs" />
     <Compile Include="Commands\DeleteProfileEntry.cs" />
@@ -66,14 +67,18 @@
     <Compile Include="Commands\OpenDocumentation.cs" />
     <Compile Include="Commands\OpenFile.cs" />
     <Compile Include="Commands\OpenReportBug.cs" />
+    <Compile Include="Commands\OpenSalvageCombinationRules.cs" />
     <Compile Include="Commands\PasteProfileEntry.cs" />
     <Compile Include="Commands\Redo.cs" />
+    <Compile Include="Commands\RemoveRuleCondition.cs" />
     <Compile Include="Commands\SaveFile.cs" />
     <Compile Include="Commands\SaveFileAs.cs" />
     <Compile Include="Commands\ToggleProfileEntry.cs" />
     <Compile Include="Commands\Undo.cs" />
+    <Compile Include="Lib\Behaviors\ContextMenuLeftClickBehavior.cs" />
     <Compile Include="Lib\Behaviors\TreeViewItemBehavior.cs" />
     <Compile Include="Lib\BindingConverters\ColorConverter.cs" />
+    <Compile Include="Lib\BindingConverters\ConditionMultiConverter.cs" />
     <Compile Include="Lib\BindingConverters\EnumConverter.cs" />
     <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
     <Compile Include="Lib\BindingConverters\VisibilityConverter.cs" />
@@ -84,13 +89,16 @@
     <Compile Include="Lib\Constants\ObjectClass.cs" />
     <Compile Include="Lib\Constants\RequiresServerDataAttribute.cs" />
     <Compile Include="Lib\Constants\RuleConditionFilter.cs" />
+    <Compile Include="Lib\Constants\Material.cs" />
     <Compile Include="Lib\Constants\SkillID.cs" />
     <Compile Include="Lib\Constants\StringValueKey.cs" />
     <Compile Include="Lib\Extensions\EnumerationExtension.cs" />
     <Compile Include="Lib\Extensions\FocusExtension.cs" />
     <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\InsertRuleConditionCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\MoveRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\RemoveRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\RemoveRuleConditionCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\ToggleRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\UpdateObjectPropertyCommand.cs" />
     <Compile Include="Lib\UndoRedo\IUndoRedoCommand.cs" />
@@ -117,6 +125,9 @@
     <Compile Include="Models\LootProfileEntry.cs" />
     <Compile Include="Models\LootProfile.cs" />
     <Compile Include="Models\LootRuleEntry.cs" />
+    <Compile Include="SalvageCombinationRules.xaml.cs">
+      <DependentUpon>SalvageCombinationRules.xaml</DependentUpon>
+    </Compile>
     <Compile Include="ViewModels\AppViewModel.cs" />
     <Compile Include="ViewModels\Conditions\ColorConditionViewModel.cs" />
     <Compile Include="ViewModels\Conditions\CharacterFreePackSpaceConditionViewModel.cs" />
@@ -215,6 +226,10 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="SalvageCombinationRules.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Icons\AddCommand.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -343,6 +358,7 @@
     <Content Include="Resources\ColorSlots.Default.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Resource Include="utilitybelt.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

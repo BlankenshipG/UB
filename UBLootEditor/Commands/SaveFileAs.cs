@@ -27,18 +27,19 @@ namespace UBLootEditor.Commands {
             AppViewModel.Instance.Profile.IsSearchFocused = true;
 
             SaveFileDialog saveFileDialog = new SaveFileDialog();
-            saveFileDialog.Filter = "All Loot Files (*.ubl;*.utl)|*.ubl;*.utl|UB Loot Files (*.ubl)|*.ubl|VTClassic Loot Files (*.utl)|*.utl";
+            saveFileDialog.Filter = "VTClassic Loot Files (*.utl)|*.utl";
             saveFileDialog.DefaultExt = "utl";
 
             if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 WriteFile(saveFileDialog.FileName);
         }
 
-        private void WriteFile(string v) {
-            AppViewModel.Instance.StatusText = $"Saved File As: {v}-test.utl";
+        private void WriteFile(string filePath) {
+            AppViewModel.Instance.StatusText = $"Saved File As: {filePath}";
             AppViewModel.Instance.LastSaveTime = DateTime.UtcNow;
+            AppViewModel.Instance.OpenedFileName = filePath;
             var profile = (LootProfile)AppViewModel.Instance.Profile;
-            profile.WriteUtl($"{v}-test.utl");
+            profile.WriteUtl(filePath);
         }
     }
 }

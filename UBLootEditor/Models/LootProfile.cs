@@ -34,6 +34,8 @@ namespace UBLootEditor.Models {
         public bool WriteUtl(string filename) {
             bool success;
 
+            if (File.Exists(filename))
+                File.Delete(filename);
             using (var stream = new FileStream(filename, FileMode.OpenOrCreate)) {
                 using (var writer = new CountedStreamWriter(stream)) {
                     success = ((cLootRules)this).Write(writer);
@@ -103,8 +105,6 @@ namespace UBLootEditor.Models {
             salvageCombineRules.DefaultCombineString = profile.DefaultSalvageCombineRange;
             salvageCombineRules.MaterialCombineStrings = profile.SalvageCombineRanges;
             salvageCombineRules.MaterialValueModeValues = profile.SalvageCombineValues;
-
-            MessageBox.Show($"Default: {salvageCombineRules.DefaultCombineString} // {profile.DefaultSalvageCombineRange}");
 
             foreach (var rule in profile.Rules) {
                 AddRules(ref vtcLootRules, rule);

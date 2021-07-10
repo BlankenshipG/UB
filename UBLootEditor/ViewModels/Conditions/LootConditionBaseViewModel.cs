@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using UBLootEditor.Models.LootConditions;
 
 namespace UBLootEditor.ViewModels.Conditions {
@@ -16,6 +18,24 @@ namespace UBLootEditor.ViewModels.Conditions {
         internal virtual void SetParentRule(LootRuleViewModel lootRuleViewModel) {
             ParentRule = lootRuleViewModel;
         }
+
+        #region RemoveRuleCondition Command
+        [NonSerialized]
+        private ICommand mRemoveRuleCondition;
+
+        [IgnoreDataMember]
+        public ICommand RemoveRuleConditionCommand {
+            get {
+                if (mRemoveRuleCondition == null) {
+                    mRemoveRuleCondition = new Commands.RemoveRuleCondition(AppViewModel.Instance);
+                }
+                return mRemoveRuleCondition;
+            }
+            set {
+                mRemoveRuleCondition = value;
+            }
+        }
+        #endregion RemoveRuleCondition Command
 
         #region LootCondition Model Conversions
         public static explicit operator LootConditionBaseViewModel(LootConditionBase baseCondition) {

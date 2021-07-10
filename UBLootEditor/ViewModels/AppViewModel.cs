@@ -48,15 +48,7 @@ namespace UBLootEditor.ViewModels {
 
         public AppViewModel() {
             Instance = this;
-            var testFile = @"C:\Games\VirindiPlugins\VirindiTank\test.utl";
-            if (File.Exists(testFile)) {
-                var profile = LootProfile.FromUtl(testFile);
-                Profile = (LootProfileViewModel)profile;
-                OpenedFileName = testFile;
-            }
-            else {
-                Profile = new LootProfileViewModel();
-            }
+            Profile = new LootProfileViewModel();
             UndoRedo.ActionPerformed += UndoRedo_ActionPerformed;
             ShouldUndoRedoActions = true;
         }
@@ -107,7 +99,20 @@ namespace UBLootEditor.ViewModels {
                 mSaveFile = value;
             }
         }
-        #endregion OpenFile Command
+        #endregion SaveFile Command
+        #region SaveFileAs Command
+        private ICommand mSaveFileAs;
+        public ICommand SaveFileAsCommand {
+            get {
+                if (mSaveFileAs == null)
+                    mSaveFileAs = new Commands.SaveFileAs(this);
+                return mSaveFileAs;
+            }
+            set {
+                mSaveFileAs = value;
+            }
+        }
+        #endregion SaveFileAs Command
         #region ExitApplication Command
         private ICommand mExitApplication;
         public ICommand ExitApplicationCommand {
@@ -122,6 +127,20 @@ namespace UBLootEditor.ViewModels {
         }
         #endregion ExitApplication Command
 
+        #region OpenSalvageCombinationRules Command
+        private ICommand mOpenSalvageCombinationRules;
+        public ICommand OpenSalvageCombinationRulesCommand {
+            get {
+                if (mOpenSalvageCombinationRules == null)
+                    mOpenSalvageCombinationRules = new Commands.OpenSalvageCombinationRules();
+                return mOpenSalvageCombinationRules;
+            }
+            set {
+                mOpenSalvageCombinationRules = value;
+            }
+        }
+        #endregion OpenSalvageCombinationRules Command
+
         #region OpenDocumentation Command
         private ICommand mOpenDocumentation;
         public ICommand OpenDocumentationCommand {
@@ -135,7 +154,6 @@ namespace UBLootEditor.ViewModels {
             }
         }
         #endregion OpenDocumentation Command
-
         #region OpenReportBug Command
         private ICommand mOpenReportBug;
         public ICommand OpenReportBugCommand {

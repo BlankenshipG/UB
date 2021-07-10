@@ -30,7 +30,7 @@ namespace UBLootEditor.Commands {
                     return;
             }
             OpenFileDialog openFileDialog = new OpenFileDialog();
-            openFileDialog.Filter = "All Loot Files (*.ubl;*.utl)|*.ubl;*.utl|UB Loot Files (*.ubl)|*.ubl|VTClassic Loot Files (*.utl)|*.utl";
+            openFileDialog.Filter = "VTClassic Loot Files (*.utl)|*.utl";
             if (openFileDialog.ShowDialog() == DialogResult.OK) {
                 AppViewModel.Instance.ShouldUndoRedoActions = false;
                 var profile = LootProfile.FromUtl(openFileDialog.FileName);

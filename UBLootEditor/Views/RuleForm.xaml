@@ -10,12 +10,14 @@
              xmlns:conditions="clr-namespace:UBLootEditor.Models.LootConditions"
              xmlns:vmconditions="clr-namespace:UBLootEditor.ViewModels.Conditions"
              xmlns:const="clr-namespace:UBLootEditor.Lib.Constants"
+             xmlns:behaviors="clr-namespace:UBLootEditor.Lib.Behaviors"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <converters:VisibilityConverter x:Key="visibilityConverter"/>
         <converters:EnumConverter x:Key="enumConverter"/>
         <converters:ColorConverter x:Key="colorConverter"/>
+        <converters:ConditionMultiConverter x:Key="conditionMultiConverter"/>
     </UserControl.Resources>
     <Grid Background="White">
         <Grid.RowDefinitions>
@@ -79,18 +81,110 @@
                         <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                             <icons:TestRun Cursor="Hand" Width="20" Height="20"/>
                         </Button>
-                        <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,1,0">
+                        <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,1,0" behaviors:ContextMenuLeftClickBehavior.IsLeftClickEnabled="True">
                             <Button.Content>
                                 <icons:AddCommand Width="20" Height="20"/>
                             </Button.Content>
-                            <Button.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="Multiple (Any/All)"/>
-                                    <Separator/>
-                                    <MenuItem Header="Always" />
-                                    <MenuItem Header="Never" />
-                                </ContextMenu>
-                            </Button.ContextMenu>
+                            <Button.Style>
+                                <Style TargetType="{x:Type Button}">
+                                    <Setter Property="ContextMenu">
+                                        <Setter.Value>
+                                            <ContextMenu >
+                                                <Separator>
+                                                    <Separator.Template>
+                                                        <ControlTemplate TargetType="Separator">
+                                                            <StackPanel>
+                                                                <TextBlock Text="Add New Condition" />
+                                                                <Separator/>
+                                                            </StackPanel>
+                                                        </ControlTemplate>
+                                                    </Separator.Template>
+                                                </Separator>
+                                                <MenuItem Header="Character Free Pack Space" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.CharacterFreePackSpace}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Character Level" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.CharacterLevel}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Character Skill" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.CharacterSkill}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Color" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.Color}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Double Property Value" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.DoubleValue}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Int Property Value" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.IntValue}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="MagTools Calculated Property" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.Mag}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Object Class" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.ObjectClass}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Spell" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.Spell}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="String Property Value" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.StringValue}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                            </ContextMenu>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -165,8 +259,8 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
-                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
+                                        <icons:RemoveCommand Width="20" Height="20" Cursor="Hand" />
                                     </Button>
                                 </StackPanel>
                             </Grid>
@@ -193,7 +287,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -220,7 +314,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -273,7 +367,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -310,7 +404,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -339,7 +433,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -368,7 +462,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -403,7 +497,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -440,7 +534,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>
@@ -482,7 +576,7 @@
                                     <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
                                         <icons:TestRun Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
-                                    <Button Padding="0" BorderThickness="0" Background="Transparent">
+                                    <Button Padding="0" BorderThickness="0" Background="Transparent" Command="{Binding RemoveRuleConditionCommand}" CommandParameter="{Binding .}">
                                         <icons:RemoveCommand Width="20" Height="20" Cursor="Hand"/>
                                     </Button>
                                 </StackPanel>

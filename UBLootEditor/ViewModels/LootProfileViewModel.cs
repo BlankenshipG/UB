@@ -7,11 +7,66 @@ using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using UBLootEditor.Lib.Constants;
 using UBLootEditor.Models;
 
 namespace UBLootEditor.ViewModels {
     [Serializable]
     public class LootProfileViewModel : INotifyPropertyChanged {
+        public class SalvageCombinationRule : INotifyPropertyChanged {
+            private Material _material = Material.Unknown;
+            public Material Material {
+                get => _material;
+                set {
+                    if (value != _material) {
+                        _material = value;
+                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Material"));
+                    }
+                }
+            }
+
+            private string _combineRange = "";
+            public string CombineRange {
+                get => _combineRange;
+                set {
+                    if (value != _combineRange) {
+                        _combineRange = value;
+                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("CombineRange"));
+                    }
+                }
+            }
+
+            private int _maxValue = 0;
+            public int MaxValue {
+                get => _maxValue;
+                set {
+                    if (value != _maxValue) {
+                        _maxValue = value;
+                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("MaxValue"));
+                    }
+                }
+            }
+
+            public event PropertyChangedEventHandler PropertyChanged;
+
+            public SalvageCombinationRule() {
+                //if (string.IsNullOrWhiteSpace(CombineRange))
+                //    CombineRange = AppViewModel.Instance.Profile.DefaultSalvageCombineRange;
+            }
+        }
+
+        [IgnoreDataMember]
+        public List<Material> AvailableMaterials {
+            get {
+                var values = Enum.GetValues(typeof(Material)).OfType<Material>()
+                    .Where(x => {
+                            return SalvageCombinationRules.Count(r => r.Material == x) == 0;
+                    }).ToList();
+                values.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+                return values;
+            }
+        }
+
         private string _searchText = "";
         public string SearchText {
             get => _searchText;
@@ -25,9 +80,7 @@ namespace UBLootEditor.ViewModels {
         [IgnoreDataMember]
         public string DefaultSalvageCombineRange { get; set; } = "1-6, 7-8, 9, 10";
         [IgnoreDataMember]
-        public Dictionary<int, string> SalvageCombineRanges { get; set; } = new Dictionary<int, string>();
-        [IgnoreDataMember]
-        public Dictionary<int, int> SalvageCombineValues { get; set; } = new Dictionary<int, int>();
+        public ObservableCollection<SalvageCombinationRule> SalvageCombinationRules { get; } = new ObservableCollection<SalvageCombinationRule>();
 
         [IgnoreDataMember]
         public LootDirectoryViewModel RootDirectory { get; set; } = new LootDirectoryViewModel();
@@ -79,7 +132,11 @@ namespace UBLootEditor.ViewModels {
         }
 
         public LootProfileViewModel() {
+            SalvageCombinationRules.CollectionChanged += SalvageCombinationRules_CollectionChanged;
+        }
 
+        private void SalvageCombinationRules_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
+            OnPropertyChanged("AvailableMaterials");
         }
 
         internal void FilterRules() {
@@ -264,18 +321,31 @@ namespace UBLootEditor.ViewModels {
 
             profileVM.RootDirectory = root;
             profileVM.DefaultSalvageCombineRange = profile.DefaultSalvageCombineRange;
-            profileVM.SalvageCombineRanges = profile.SalvageCombineRanges;
-            profileVM.SalvageCombineValues = profile.SalvageCombineValues;
+            profileVM.SalvageCombinationRules.Clear();
+            foreach (var rangeKV in profile.SalvageCombineRanges) {
+                profileVM.SalvageCombinationRules.Add(new SalvageCombinationRule() {
+                    Material = (Material)rangeKV.Key,
+                    CombineRange = rangeKV.Value,
+                    MaxValue = profile.SalvageCombineValues.ContainsKey(rangeKV.Key) ? profile.SalvageCombineValues[rangeKV.Key] : 0
+                });
+            }
 
             return profileVM;
         }
 
         public static explicit operator LootProfile(LootProfileViewModel profileVM) {
+            var combineRanges = new Dictionary<int, string>();
+            var combineValues = new Dictionary<int, int>();
+            foreach (var rule in profileVM.SalvageCombinationRules) {
+                combineRanges.Add((int)rule.Material, rule.CombineRange);
+                if (rule.MaxValue > 0)
+                    combineValues.Add((int)rule.Material, rule.MaxValue);
+            }
             var profile = new LootProfile() {
                 Rules = profileVM.RootDirectory.Children.Select(c => (LootProfileEntry)c).ToList(),
                 DefaultSalvageCombineRange = profileVM.DefaultSalvageCombineRange,
-                SalvageCombineRanges = profileVM.SalvageCombineRanges,
-                SalvageCombineValues = profileVM.SalvageCombineValues
+                SalvageCombineRanges = combineRanges,
+                SalvageCombineValues = combineValues
             };
             return profile;
         }

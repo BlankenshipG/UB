@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using UBLootEditor.Lib.Constants;
 using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models;
@@ -48,6 +49,24 @@ namespace UBLootEditor.ViewModels {
         public LootRuleViewModel() : base() {
 
         }
+
+        #region AddRuleCondition Command
+        [NonSerialized]
+        private ICommand mAddRuleCondition;
+
+        [IgnoreDataMember]
+        public ICommand AddRuleConditionCommand {
+            get {
+                if (mAddRuleCondition == null) {
+                    mAddRuleCondition = new Commands.AddRuleCondition(AppViewModel.Instance);
+                }
+                return mAddRuleCondition;
+            }
+            set {
+                mAddRuleCondition = value;
+            }
+        }
+        #endregion AddRuleCondition Command
 
         #region Model Conversions
         public static explicit operator LootRuleViewModel(LootRuleEntry rule) {

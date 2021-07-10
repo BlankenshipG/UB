@@ -9,11 +9,12 @@
         xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
         xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
         mc:Ignorable="d"
-        Title="UB Loot Editor" Height="450" Width="850">
+        Title="UB Loot Editor" Height="450" Width="850" Icon="utilitybelt.png">
     <Window.InputBindings>
         <KeyBinding Modifiers="Ctrl" Key="N" Command="{Binding NewFileCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="O" Command="{Binding OpenFileCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="S" Command="{Binding SaveFileCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="S" Command="{Binding SaveFileAsCommand}" />
         
         <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding UndoCommand}" />
         <KeyBinding Modifiers="Ctrl+Shift" Key="Z" Command="{Binding RedoCommand}" />
@@ -33,7 +34,11 @@
             <RowDefinition Height="auto" />
         </Grid.RowDefinitions>
         <Grid Grid.Row="0">
-            <Menu DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="auto"/>
+            </Grid.ColumnDefinitions>
+            <Menu DockPanel.Dock="Top" Grid.Column="0">
                 <MenuItem Header="_File">
                     <MenuItem Header="_New" InputGestureText="Ctrl+N" Command="{Binding NewFileCommand}">
                         <MenuItem.Icon>
@@ -74,6 +79,8 @@
                             <icons:Redo />
                         </MenuItem.Icon>
                     </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Salvage Combination Rules" Command="{Binding OpenSalvageCombinationRulesCommand}">
                 </MenuItem>
                 <MenuItem Header="_Settings">
                     <MenuItem Header="_Settings" Command="{Binding OpenSettingsCommand}">

@@ -8,6 +8,7 @@ using System.Runtime.Serialization;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models;
 
