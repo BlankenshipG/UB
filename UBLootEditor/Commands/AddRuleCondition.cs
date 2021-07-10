@@ -64,8 +64,10 @@ namespace UBLootEditor.Commands {
                     break;
             }
 
-            if (conditionVM != null)
+            if (conditionVM != null && vm != null) {
+                conditionVM.SetParentRule(vm);
                 AppViewModel.UndoRedo.PushCommand(new InsertRuleConditionCommand(conditionVM, vm, vm.RootCondition.Children.Count()));
+            }
         }
     }
 }
