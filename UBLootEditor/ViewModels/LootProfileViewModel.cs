@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using UBLootEditor.Lib.Constants;
 using UBLootEditor.Models;
+using UBLootEditor.ViewModels.Conditions;
 
 namespace UBLootEditor.ViewModels {
     [Serializable]

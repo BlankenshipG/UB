@@ -178,6 +178,19 @@ namespace UBLootEditor.Views {
                 currentDropTarget.DragOverState = DragOverStates.Below;
         }
 
+        private void TreeViewItem_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) {
+            var treeViewItem = FindAncestor((DependencyObject)e.OriginalSource);
+            if (treeViewItem != null) {
+                treeViewItem.IsSelected = true;
+                e.Handled = true;
+            }
+        }
+
+        private void TreeViewItem_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e) {
+            // todo: leaving this unhandled breaks things, but now we need to manually implement scrolling requested items into view
+            e.Handled = true;
+        }
+
         private void ClearDropTarget() {
             if (currentDropTarget != null)
                 currentDropTarget.DragOverState = DragOverStates.None;
@@ -190,19 +203,6 @@ namespace UBLootEditor.Views {
 
         private void ContextMenu_Closed(object sender, RoutedEventArgs e) {
             contextMenuOpened = false;
-        }
-
-        private void TreeViewItem_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) {
-            var treeViewItem = FindAncestor((DependencyObject)e.OriginalSource);
-            if (treeViewItem != null) {
-                treeViewItem.IsSelected = true;
-                e.Handled = true;
-            }
-        }
-
-        private void TreeViewItem_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e) {
-            // todo: leaving this unhandled breaks things, but now we need to manually implement scrolling requested items into view
-            e.Handled = true;
         }
     }
 }

@@ -46,6 +46,23 @@ namespace UBLootEditor.ViewModels {
             }
         }
 
+        [NonSerialized]
+        private LootConditionBaseViewModel _selectedCondition = null;
+        [IgnoreDataMember]
+        public LootConditionBaseViewModel SelectedCondition {
+            get => _selectedCondition;
+            set {
+                _selectedCondition = value;
+                OnPropertyChanged("SelectedCondition");
+                OnPropertyChanged("HasConditionSelected");
+            }
+        }
+
+        [IgnoreDataMember]
+        public bool HasConditionSelected {
+            get => SelectedCondition != null && SelectedCondition is LootRuleViewModel;
+        }
+
         public LootRuleViewModel() : base() {
 
         }

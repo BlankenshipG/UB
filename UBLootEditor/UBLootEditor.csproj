@@ -97,6 +97,7 @@
     <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\InsertRuleConditionCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\MoveRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\MoveRuleConditionCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\RemoveRuleCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\RemoveRuleConditionCommand.cs" />
     <Compile Include="Lib\UndoRedo\Commands\ToggleRuleCommand.cs" />
@@ -208,6 +209,9 @@
     <Compile Include="Views\Icons\Undo.xaml.cs">
       <DependentUpon>Undo.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\RuleConditions.xaml.cs">
+      <DependentUpon>RuleConditions.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\RuleForm.xaml.cs">
       <DependentUpon>RuleForm.xaml</DependentUpon>
     </Compile>
@@ -311,6 +315,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Icons\Undo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\RuleConditions.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -11,6 +11,49 @@ using UBLootEditor.Models.LootConditions;
 namespace UBLootEditor.ViewModels.Conditions {
     [Serializable]
     public class LootConditionBaseViewModel : INotifyPropertyChanged {
+
+        public enum DragOverStates {
+            None = 0,
+            Above = 1,
+            Below = 2
+        }
+
+        [NonSerialized]
+        private DragOverStates dragOverState = DragOverStates.None;
+        [IgnoreDataMember]
+        public DragOverStates DragOverState {
+            get => dragOverState;
+            set {
+                if (dragOverState == value)
+                    return;
+                dragOverState = value;
+                OnPropertyChanged("DragOverState");
+            }
+        }
+
+        [NonSerialized]
+        private bool isSelected = false;
+        [IgnoreDataMember]
+        public bool IsSelected {
+            get => isSelected;
+            set {
+                if (IsSelected == value)
+                    return;
+                isSelected = value;
+                OnPropertyChanged("IsSelected");
+                if (isSelected)
+                    ParentRule.SelectedCondition = this;
+            }
+        }
+
+        [IgnoreDataMember]
+        public RootConditionViewModel Parent {
+            get => ParentRule.RootCondition;
+        }
+
+        [IgnoreDataMember]
+        public int Position { get => Parent.Children.IndexOf(this); }
+
         protected bool ShouldUndoRedoActions => AppViewModel.Instance.ShouldUndoRedoActions && !AppViewModel.UndoRedo.IsExecuting;
 
         public LootRuleViewModel ParentRule { get; protected set; }
