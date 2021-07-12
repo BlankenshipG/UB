@@ -9,7 +9,7 @@
         xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
         xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
         mc:Ignorable="d"
-        Title="UB Loot Editor" Height="450" Width="850" Icon="utilitybelt.png">
+        Title="UB Loot Editor" Height="450" Width="850" Icon="utilitybelt.png" Closing="Window_Closing">
     <Window.InputBindings>
         <KeyBinding Modifiers="Ctrl" Key="N" Command="{Binding NewFileCommand}" />
         <KeyBinding Modifiers="Ctrl" Key="O" Command="{Binding OpenFileCommand}" />

@@ -28,7 +28,7 @@ namespace UBLootEditor.Lib.UndoRedo.Commands {
             var originalParentName = rule.Parent.DisplayName;
             var prev = rule.GetPreviousEntry();
             parent.RemoveChild(rule);
-            lastActionText = $"Removed {rule.DisplayName} from {originalParentName}@{originalIndex} (selected {prev.DisplayName})";
+            lastActionText = $"Removed {rule.DisplayName} from {originalParentName}@{originalIndex}";
             prev.IsSelected = true;
         }
 
