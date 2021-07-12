@@ -40,7 +40,8 @@ namespace UBLootEditor.Commands {
                 index = rule.Position + 1;
             }
             var newRule = new LootRuleViewModel() {
-                Name = "New Rule"
+                Name = "New Rule",
+                RootCondition = new ViewModels.Conditions.RootConditionViewModel()
             };
             newRule.FixAfterPasting();
             AppViewModel.UndoRedo.PushCommand(new InsertRuleCommand(newRule, newParent, index));
