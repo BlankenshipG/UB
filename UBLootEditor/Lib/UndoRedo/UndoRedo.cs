@@ -25,6 +25,7 @@ namespace UBLootEditor.Lib.UndoRedo {
             _Redocommands.Clear();
             OnPropertyChanged("CanUndo");
             OnPropertyChanged("CanRedo");
+            LastAction = DateTime.MinValue;
         }
 
         public void Redo() {
