@@ -493,13 +493,17 @@ namespace UtilityBelt.Tools {
         [Summary("Evaluates a meta expression")]
         [Usage("/ub mexec <expression>")]
         [Example("/ub mexec <expression>", "Evaluates expression")]
-        [CommandPattern("mexec", @"^(?<Expression>.*)?$")]
+        [CommandPattern("mexec", @"^(?<Expression>.*)?$", true)]
         public void EvaluateExpressionCommand(string command, Match args) {
-            EvaluateExpression(args.Groups["Expression"].Value);
+            EvaluateExpression(args.Groups["Expression"].Value, command.Replace("mexec", "").Equals("m"));
         }
 
-        public void EvaluateExpression(string expression) {
+        public void EvaluateExpression(string expression, bool silent=false) {
             try {
+                if (silent) {
+                    UB.VTank.EvaluateExpression(expression);
+                    return;
+                }
                 var watch = new System.Diagnostics.Stopwatch();
                 Logger.WriteToChat($"Evaluating expression: \"{expression}\"", Logger.LogMessageType.Expression, true, false);
                 watch.Start();
@@ -794,7 +798,6 @@ namespace UtilityBelt.Tools {
             WorldObject woTwo = null;
             WorldObject excludeObject = null;
 
-
             if (string.IsNullOrEmpty(itemOne)) return;
 
             woOne = excludeObject = Util.FindObjectByName(itemOne, flags, partial, null);
@@ -809,10 +812,18 @@ namespace UtilityBelt.Tools {
                 }
                 else if (!string.IsNullOrEmpty(itemTwo)) {
                     woTwo = Util.FindObjectByName(itemTwo, Util.WOSearchFlags.All, partial, excludeObject);
-                    if (woTwo == null) Logger.WriteToChat(itemTwo + " is null");
-                    //UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
+                    if (woTwo == null) {
+                        Logger.WriteToChat(itemTwo + " is null");
+                        return;
+                    }
                     Logger.WriteToChat("using " + woOne.Name + " on " + woTwo.Name);
-                    UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
+                    if (woOne.ObjectClass == ObjectClass.WandStaffOrb) {
+                        if (UB.Core.Actions.CombatMode == CombatState.Magic && UB.Core.Actions.BusyState == 0) {
+                            UB.Core.Actions.SelectItem(woTwo.Id);
+                            UB.Core.Actions.UseItem(woOne.Id, 1, woTwo.Id);
+                        }
+                    }
+                    else UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
                 }
             }
         }
@@ -850,6 +861,24 @@ namespace UtilityBelt.Tools {
 
         }
         #endregion
+        #region /ub close <corpse|chest>
+        [Summary("Close the open corpse")]
+        [Usage("/ub close corpse")]
+        [Example("/ub close corpse", "Close the corpse if one is open")]
+        [CommandPattern("close", @"^(?<objectclass>.+)?$", true)]
+        public void DoClose(string command, Match args) {
+            string objectClass = args.Groups["objectclass"].Value;
+            if (objectClass.Length == 0) objectClass = null;
+            int openContainer = UB.Core.Actions.OpenedContainer;
+            if (objectClass == "corpse" && UB.Core.WorldFilter[openContainer].ObjectClass == ObjectClass.Corpse) {
+                UB.Core.Actions.UseItem(openContainer, 0);
+            }
+            else if (objectClass == "chest" && UB.Core.WorldFilter[openContainer].ObjectClass == ObjectClass.Container) {
+                UB.Core.Actions.UseItem(openContainer, 0);
+            }
+
+        }
+        #endregion
         #endregion
 
         #region Expressions
@@ -871,6 +900,39 @@ namespace UtilityBelt.Tools {
             return UBHelper.Core.WorldName;
         }
         #endregion //getworldname[]
+        #region getdatetimelocal[string format]
+        [ExpressionMethod("getdatetimelocal")]
+        [ExpressionParameter(0, typeof(string), "text", "The format to return the date/time")]
+        [ExpressionReturn(typeof(string), "Returns the local date and time")]
+        [Summary("Gets the local date and time using the format provided")]
+        [Example("getdatetimelocal[`hh:mm:ss tt`]", "Returns current local time '06:09:01 PM'")]
+        public string Getdatetimelocal(string format = "hh:mm:ss tt") {
+            try {
+                return DateTime.Now.ToString(format).ToString();
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat(ex.Message);
+            }
+            return "";
+        }
+        #endregion //getdatetimelocal[string format]
+        #region getdatetimeutc[string format]
+        [ExpressionMethod("getdatetimeutc")]
+        [ExpressionParameter(0, typeof(string), "text", "The format to return the date/time")]
+        [ExpressionReturn(typeof(string), "Returns the universal date and time")]
+        [Summary("Gets the universal date and time using the format provided")]
+        [Example("getdatetimeutc[`hh:mm:ss tt`]", "Returns current universal time '06:09:01 PM'")]
+        public string Getdatetimeutc(string format = "hh:mm:ss tt") {
+            try {
+                return DateTime.UtcNow.ToString(format).ToString();
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat(ex.Message);
+            }
+            return "";
+        }
+        #endregion //getdatetimeutc[string format]
+
         #region wobjectfindnearestbytemplatetype[int templatetype]
         [ExpressionMethod("wobjectfindnearestbytemplatetype")]
         [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
