@@ -49,6 +49,10 @@ namespace UBLootEditor.ViewModels {
         public AppViewModel() {
             Instance = this;
             Profile = new LootProfileViewModel();
+            if (File.Exists(@"C:\Games\VirindiPlugins\VirindiTank\loot.utl")) {
+                var profile = LootProfile.FromUtl(@"C:\Games\VirindiPlugins\VirindiTank\loot.utl");
+                Profile = (LootProfileViewModel)profile;
+            }
             UndoRedo.ActionPerformed += UndoRedo_ActionPerformed;
             ShouldUndoRedoActions = true;
         }

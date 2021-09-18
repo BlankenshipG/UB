@@ -209,6 +209,9 @@
     <Compile Include="Views\Icons\Undo.xaml.cs">
       <DependentUpon>Undo.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\PropertyComboBox.xaml.cs">
+      <DependentUpon>PropertyComboBox.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\RuleConditions.xaml.cs">
       <DependentUpon>RuleConditions.xaml</DependentUpon>
     </Compile>
@@ -233,6 +236,10 @@
     <Page Include="SalvageCombinationRules.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Themes\Generic.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\Icons\AddCommand.xaml">
       <SubType>Designer</SubType>
@@ -315,6 +322,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Icons\Undo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\PropertyComboBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

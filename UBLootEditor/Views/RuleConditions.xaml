@@ -69,20 +69,9 @@
                             <ColumnDefinition Width="auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="String Value " VerticalAlignment="Center" />
-                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="1" ItemsSource="{Binding Source={ext:Enumeration {x:Type const:StringValueKey}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Key}" SelectedValuePath="Value">
-                            <ComboBox.ItemContainerStyle>
-                                <Style>
-                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                </Style>
-                            </ComboBox.ItemContainerStyle>
-                        </ComboBox>
-                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:StringValueCondition+StringValueOperatorType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding Operator}" SelectedValuePath="Value">
-                            <ComboBox.ItemContainerStyle>
-                                <Style>
-                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
-                                </Style>
-                            </ComboBox.ItemContainerStyle>
-                        </ComboBox>
+                        <local:PropertyComboBox  Grid.Column="1" PropertyEnum="{Binding Source={ext:Enumeration {x:Type const:StringValueKey}}}" SelectedValue="{Binding Key}" />
+                        <local:PropertyComboBox  Grid.Column="2" PropertyEnum="{Binding Source={ext:Enumeration {x:Type conditions:StringValueCondition+StringValueOperatorType}}}" SelectedValue="{Binding Operator}" />
+
                         <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="3" Text="{Binding Value}" VerticalAlignment="Center" MinWidth="30" />
                         <StackPanel Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
                             <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
@@ -108,7 +97,7 @@
                         </Grid.ColumnDefinitions>
                         <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding AvailableValueTypes}" SelectedValue="{Binding ValueType}" />
                         <TextBlock Grid.Column="1" Text="Int Value " VerticalAlignment="Center" />
-                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding AvailableValueKeys}" SelectedValue="{Binding Key}" />
+                        <local:PropertyComboBox  Grid.Column="2" PropertyEnum="{Binding AvailableValueKeys}" SelectedValue="{Binding Key}" />
                         <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="3" ItemsSource="{Binding AvailableOperators}" SelectedValue="{Binding Operator}" />
 
                         <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="4" Text="{Binding Value}" VerticalAlignment="Center" MinWidth="30" />
@@ -136,7 +125,7 @@
                         </Grid.ColumnDefinitions>
                         <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="0" ItemsSource="{Binding AvailableValueTypes}" SelectedValue="{Binding ValueType}" />
                         <TextBlock Grid.Column="1" Text="Double Value " VerticalAlignment="Center" />
-                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="2" ItemsSource="{Binding AvailableValueKeys}" SelectedValue="{Binding Key}" />
+                        <local:PropertyComboBox  Grid.Column="2" PropertyEnum="{Binding AvailableValueKeys}" SelectedValue="{Binding Key}" />
                         <ComboBox Style="{DynamicResource InlineComboBoxStyle}" Grid.Column="3" ItemsSource="{Binding AvailableOperators}" SelectedValue="{Binding Operator}" />
                         <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="4" Text="{Binding Value}" VerticalAlignment="Center" MinWidth="30" />
                         <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">

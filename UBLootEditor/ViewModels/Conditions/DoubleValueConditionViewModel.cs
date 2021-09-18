@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
 using UBLootEditor.Lib.Constants;
+using UBLootEditor.Lib.Extensions;
 using UBLootEditor.Lib.UndoRedo.Commands;
 using UBLootEditor.Models.LootConditions;
 using static UBLootEditor.Models.LootConditions.DoubleValueCondition;
@@ -11,17 +12,14 @@ namespace UBLootEditor.ViewModels.Conditions {
     [Serializable]
     public class DoubleValueConditionViewModel : LootConditionBaseViewModel {
         [IgnoreDataMember]
-        public IEnumerable<DoubleValueKey> AvailableValueKeys {
+        public object AvailableValueKeys {
             get {
-                var values = Enum.GetValues(typeof(DoubleValueKey)).OfType<DoubleValueKey>()
-                    .Where(x => {
-                        var memberInfos = typeof(DoubleValueKey).GetMember(x.ToString());
-                        var enumValueMemberInfo = memberInfos.FirstOrDefault(m => m.DeclaringType == typeof(DoubleValueKey));
-                        return ValueType == DoubleValueType.Buffed ? enumValueMemberInfo.GetCustomAttributes(typeof(HasBuffedValueAttribute), false).Length > 0 : true;
-                    }).ToList();
-                values.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
-
-                return values;
+                var ee = new EnumerationExtension(typeof(DoubleValueKey), delegate (object x) {
+                    var memberInfos = typeof(DoubleValueKey).GetMember(x.ToString());
+                    var enumValueMemberInfo = memberInfos.FirstOrDefault(m => m.DeclaringType == typeof(DoubleValueKey));
+                    return ValueType == DoubleValueType.Buffed ? enumValueMemberInfo.GetCustomAttributes(typeof(HasBuffedValueAttribute), false).Length > 0 : true;
+                });
+                return ee.ProvideValue(null);
             }
         }
 
