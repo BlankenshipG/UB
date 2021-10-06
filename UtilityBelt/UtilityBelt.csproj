@@ -126,12 +126,20 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Lib\ACMessageDefs\ACDataTypes.cs" />
+    <Compile Include="Lib\ACMessageDefs\ACEnums.cs" />
+    <Compile Include="Lib\ACMessageDefs\ACMessageTypes.cs" />
+    <Compile Include="Lib\ACMessageDefs\ACVectorTypes.cs" />
+    <Compile Include="Lib\ACMessageDefs\BinaryHelpers.cs" />
+    <Compile Include="Lib\ACMessageDefs\IACDataType.cs" />
     <Compile Include="Lib\ActionQueue.cs" />
     <Compile Include="Lib\Actions\ChatCommandAction.cs" />
     <Compile Include="Lib\Actions\ChatExpressionAction.cs" />
     <Compile Include="Lib\Actions\ExpressionAction.cs" />
     <Compile Include="Lib\Attributes.cs" />
+    <Compile Include="Lib\Character.cs" />
     <Compile Include="Lib\Chat\ChatType.cs" />
+    <Compile Include="Lib\Constants\MovementCommand.cs" />
     <Compile Include="Lib\Constants\WeenieType.cs" />
     <Compile Include="Lib\Coordinate.cs" />
     <Compile Include="Lib\Dungeon\Dungeon.cs" />
@@ -153,6 +161,7 @@
     <Compile Include="Lib\GameEvents\LogoutGameEvent.cs" />
     <Compile Include="Lib\GameEvents\UBGameEvent.cs" />
     <Compile Include="Lib\HotkeyWrapper.cs" />
+    <Compile Include="Lib\InputManager.cs" />
     <Compile Include="Lib\Inventory.cs" />
     <Compile Include="Lib\Maps\markers\BaseMarker.cs" />
     <Compile Include="Lib\Maps\markers\IconMarker.cs" />
@@ -171,6 +180,20 @@
     <Compile Include="Lib\Models\Weenie.cs" />
     <Compile Include="Lib\Models\WeenieAttribute.cs" />
     <Compile Include="Lib\Models\WeenieSpawn.cs" />
+    <Compile Include="Lib\Movement.cs" />
+    <Compile Include="Lib\Nav\CircularNavRoute.cs" />
+    <Compile Include="Lib\Nav\Constants.cs" />
+    <Compile Include="Lib\Nav\BaseNavRoute.cs" />
+    <Compile Include="Lib\Nav\LinearNavRoute.cs" />
+    <Compile Include="Lib\Nav\TargetNavRoute.cs" />
+    <Compile Include="Lib\Nav\Waypoints\CastWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\ChatWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\IWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\JumpWaypoint.cs" />
+    <Compile Include="Lib\Nav\OnceNavRoute.cs" />
+    <Compile Include="Lib\Nav\Waypoints\PauseWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\RunWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\UseWaypoint.cs" />
     <Compile Include="Lib\Networking\ClientInfo.cs" />
     <Compile Include="Lib\Networking\HotReloadTypeBinder.cs" />
     <Compile Include="Lib\Networking\Messages\CharacterPositionMessage.cs" />
@@ -208,6 +231,7 @@
     <Compile Include="Tools\Aliases.cs" />
     <Compile Include="Tools\Arrow.cs" />
     <Compile Include="Tools\GameEvents.cs" />
+    <Compile Include="Tools\Navigation.cs" />
     <Compile Include="Tools\Networking.cs" />
     <Compile Include="Tools\NetworkUI.cs" />
     <Compile Include="Tools\PlayerOptions.cs" />
@@ -1056,6 +1080,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Views\NetworkClientsView.xml" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

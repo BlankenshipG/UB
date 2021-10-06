@@ -163,6 +163,7 @@ namespace UtilityBelt {
         public LandscapeMaps LandscapeMaps;
         public LSD LSD;
         public Nametags Nametags;
+        public Navigation Navigation;
         public Networking Networking;
         public NetworkUI NetworkUI;
         public PlayerOptions PlayerOptions;

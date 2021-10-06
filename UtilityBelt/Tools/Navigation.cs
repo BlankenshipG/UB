@@ -1,0 +1,131 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UBLoader.Lib.Settings;
+using UtilityBelt.Lib;
+using UtilityBelt.Lib.Nav;
+using UtilityBelt.Lib.Nav.Waypoints;
+
+namespace UtilityBelt.Tools {
+    [Name("Navigation")]
+    [Summary("Used to navigate around the world of Dereth.")]
+    [FullDescription(@"Used to navigate around the world of Dereth.")]
+    public class Navigation : ToolBase {
+        public event EventHandler OnRouteChanged;
+        public event EventHandler OnWaypointChanged;
+
+        #region Config
+        [Summary("Replace VTank Navigation with UB")]
+        public readonly CharacterState<bool> Enabled = new CharacterState<bool>(false);
+
+        [Summary("When following a target, attempt to mimic their movements instead of running in a straight line to them")]
+        public readonly Setting<bool> FollowAroundCorners = new Setting<bool>(true);
+
+        [Summary("The minimum distance between points when building a follow target route")]
+        public readonly Setting<double> FollowTargetMinDistanceBetweenPoints = new Setting<double>(1);
+
+        [Summary("The distance to attempt to stay at while following a target.")]
+        public readonly Setting<double> FollowTargetDistance = new Setting<double>(1.5);
+
+        [Summary("The distance to attempt to get within for each waypoint")]
+        public readonly Setting<double> WaypointMaxRange = new Setting<double>(1.5);
+
+        [Summary("The maximum angle offset before correcting heading.")]
+        public readonly Setting<int> MaxHeadingOffsetAngle = new Setting<int>(3);
+
+        [Summary("The maximum angle offset before stopping movement to correct heading.")]
+        public readonly Setting<int> MaxHeadingOffsetStopAngle = new Setting<int>(90);
+
+        [Summary("The minimum amount of time (ms) between actions.")]
+        public readonly Setting<int> MinActionTime = new Setting<int>(30);
+        #endregion
+
+        public BaseNavRoute CurrentRoute { get; private set; } = null;
+        private DateTime lastAction = DateTime.MinValue;
+        private bool isRunning = false;
+
+        public Navigation(UtilityBeltPlugin ub, string name) : base(ub, name) {
+
+        }
+        public override void Init() {
+            base.Init();
+            Enabled.Changed += Enabled_Changed;
+            Logger.WriteToChat($"UB.Core.CharacterFilter.LoginStatus:{UB.Core.CharacterFilter.LoginStatus}");
+            if (UB.Core.CharacterFilter.LoginStatus <= 2)
+                UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
+            else
+                Start();
+        }
+
+        private void Enabled_Changed(object sender, SettingChangedEventArgs e) {
+            if (Enabled)
+                Start();
+            else
+                Stop();
+        }
+
+        private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
+            Start();
+        }
+
+        private void Start() {
+            Logger.WriteToChat($"Starting: {isRunning} {!Enabled}");
+            if (isRunning || !Enabled)
+                return;
+            var route = new TargetNavRoute() {
+                TargetId = 0x50000125,
+                TargetName = "Acid Burn",
+                Name = "test"
+            };
+            //*
+            route = new TargetNavRoute() {
+                TargetId = 0x50006885,
+                TargetName = "Sunnuj",
+                Name = "test"
+            };//*/
+            SetRoute(route);
+            UB.Core.RenderFrame += Core_RenderFrame;
+            isRunning = true;
+        }
+
+        private void Stop() {
+            if (!isRunning)
+                return;
+            UB.Core.RenderFrame -= Core_RenderFrame;
+            CurrentRoute?.Stop();
+            isRunning = false;
+        }
+
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                if (DateTime.UtcNow - lastAction > TimeSpan.FromMilliseconds(MinActionTime)) {
+                    lastAction = DateTime.UtcNow;
+
+                    if (CurrentRoute != null && !CurrentRoute.IsFinished()) {
+                        CurrentRoute.Run();
+                    }
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        public void SetRoute(BaseNavRoute route) {
+            CurrentRoute = route;
+            route.Start(Coordinates.Me);
+            OnRouteChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        protected override void Dispose(bool disposing) {
+            if (!disposedValue) {
+                if (disposing) {
+                    Enabled.Changed -= Enabled_Changed;
+                    UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
+                    Stop();
+                    base.Dispose(disposing);
+                }
+                disposedValue = true;
+            }
+        }
+    }
+}

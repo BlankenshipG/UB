@@ -10,6 +10,7 @@ namespace UtilityBelt.Lib {
         public double NS { get; set; }
         public double EW { get; set; }
         public double Z { get; set; }
+        public double Heading { get; set; }
 
         public static Coordinates Me {
             get {
@@ -17,7 +18,7 @@ namespace UtilityBelt.Lib {
                 var pos = PhysicsObject.GetPosition(me);
                 var ew = Geometry.LandblockToEW((uint)PhysicsObject.GetLandcell(me), pos.X);
                 var ns = Geometry.LandblockToNS((uint)PhysicsObject.GetLandcell(me), pos.Y);
-                return new Coordinates(ew, ns, pos.Z);
+                return new Coordinates(ew, ns, pos.Z, UtilityBeltPlugin.Instance.Core.Actions.Heading);
             }
         }
 
@@ -25,14 +26,21 @@ namespace UtilityBelt.Lib {
 
         public static Regex CoordinateRegex = new Regex(@"(?<NSval>\d+.?\d*)\s*(?<NSchr>[ns]),?\s*(?<EWval>\d+.?\d*)(?<EWchr>[ew])(,?\s*(?<Zval>\-?\d+.?\d*)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        internal double HeadingTo(Coordinates target) {
+            var deltaY = target.NS - NS;
+            var deltaX = target.EW - EW;
+            return (360 - (Math.Atan2(deltaY, deltaX) * 180 / Math.PI) + 90) % 360;
+        }
+
         public Coordinates() {
 
         }
 
-        public Coordinates(double ew, double ns, double z = 0) {
+        public Coordinates(double ew, double ns, double z = 0, double heading=0) {
             EW = ew;
             NS = ns;
             Z = z;
+            Heading = heading;
         }
 
         public static Coordinates FromString(string coordsToParse) {

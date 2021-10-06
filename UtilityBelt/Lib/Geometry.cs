@@ -118,6 +118,12 @@ namespace UtilityBelt.Lib {
             return (float)yOffset;
         }
 
+        internal static double RelativeAngleOffset(double originAngle, double offsetAngle) {
+            var diff = (originAngle - offsetAngle) - 180.0;
+            diff /= 360.0;
+            return ((diff - Math.Floor(diff)) * 360.0) - 180.0;
+        }
+
         public static float LandblockToNS(uint landcell, float yOffset) {
             uint l = (uint)((landcell & 0x00FF0000) / 0x2000);
             var ns = ((yOffset / 24) + l - 1019.5) / 10;
