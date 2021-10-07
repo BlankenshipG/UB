@@ -699,7 +699,6 @@ namespace UtilityBelt.Tools {
         [ExpressionReturn(typeof(int), "Returns the number of seconds until a spell expires.  0 if spell not active, MaxInt if it doesn't expire.")]
         [Summary("Gets the number of seconds until a spell expires by name")]
         [Example("getspellexpirationbyname[`acid prot`]", "Get the number of seconds until an Acid Protection spell expires")]
-        [Example("getspellexpirationbyname[`blackmoor`]", "This will return 0 as vTank is unable to determine the spell")]
         public object Getspellexpirationbyname(string spellName) {
             FileService fs = CoreManager.Current.Filter<FileService>();
             var spell = CoreManager.Current.CharacterFilter.Enchantments
