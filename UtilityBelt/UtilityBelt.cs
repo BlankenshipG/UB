@@ -169,6 +169,7 @@ namespace UtilityBelt {
         public PlayerOptions PlayerOptions;
         public Professors Professors;
         public QuestTracker QuestTracker;
+        public Renderer Renderer;
         //public Tags Tags { get; private set; }
         public VisualNav VisualNav;
         public VTankControl VTank;

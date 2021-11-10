@@ -114,8 +114,8 @@ namespace UtilityBelt.Lib {
 
         public static float EWToLandblock(uint landcell, float ew) {
             uint l = (uint)((landcell & 0xFF000000) / 0x200000);
-            var yOffset = ((ew * 10) - l + 1019.5) * 24;
-            return (float)yOffset;
+            var xOffset = ((ew * 10) - l + 1019.5) * 24;
+            return (float)xOffset;
         }
 
         internal static double RelativeAngleOffset(double originAngle, double offsetAngle) {

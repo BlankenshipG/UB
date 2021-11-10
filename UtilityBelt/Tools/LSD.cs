@@ -14,6 +14,7 @@ using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Models;
 using UtilityBelt.Lib.Settings;
 using UBLoader.Lib.Settings;
+using Frame = UtilityBelt.Lib.Models.Frame;
 
 namespace UtilityBelt.Tools {
     public class DataUpdatedEventArgs : EventArgs {

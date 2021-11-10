@@ -72,7 +72,11 @@ namespace UtilityBelt.Lib {
         }
 
         public override string ToString() {
-            return $"{Math.Abs(NS).ToString("F2")}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString("F2")}{(EW >= 0 ? "E" : "W")}, {(Z/240).ToString("F2")}Z";
+            return $"{Math.Abs(NS).ToString("F2")}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString("F2")}{(EW >= 0 ? "E" : "W")}, {(Z / 240).ToString("F2")}Z";
+        }
+
+        public string ToString(int precision) {
+            return $"{Math.Abs(NS).ToString($"F{precision}")}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString($"F{precision}")}{(EW >= 0 ? "E" : "W")}, {(Z / 240).ToString($"F{precision}")}Z";
         }
     }
 }

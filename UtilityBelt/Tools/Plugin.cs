@@ -541,9 +541,11 @@ namespace UtilityBelt.Tools {
             var pos = PhysicsObject.GetPosition(wo.Id);
             var d = PhysicsObject.GetDistance(wo.Id);
             var lc = PhysicsObject.GetLandcell(wo.Id);
+            var c = new Coordinates(Geometry.LandblockToEW((uint)lc, pos.X), Geometry.LandblockToNS((uint)lc, pos.Y), pos.Z);
 
             Logger.WriteToChat($"Offset: {wo.Offset()}");
             Logger.WriteToChat($"Coords: {wo.Coordinates()}");
+            Logger.WriteToChat($"DCoords: {c.EW}EW, {c.NS}NS, {c.Z}Z");
             Logger.WriteToChat($"RawCoords: {wo.RawCoordinates()}"); //same as offset?
             Logger.WriteToChat($"Phys lb: {lc.ToString("X8")}");
             Logger.WriteToChat($"Phys pos: x:{pos.X} y:{pos.Y} z:{pos.Z}");

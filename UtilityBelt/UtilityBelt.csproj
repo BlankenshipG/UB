@@ -84,6 +84,10 @@
     <Reference Include="Microsoft.DirectX, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
       <Private>False</Private>
     </Reference>
+    <Reference Include="Microsoft.DirectX.Direct3D, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>C:\Windows\Microsoft.NET\DirectX for Managed Code\1.0.2902.0\Microsoft.DirectX.Direct3D.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
@@ -154,6 +158,7 @@
     <Compile Include="Lib\Expressions\ExpressionUIControl.cs" />
     <Compile Include="Lib\Expressions\ExpressionVisitor.cs" />
     <Compile Include="Lib\Expressions\ExpressionWorldObject.cs" />
+    <Compile Include="Lib\Frame.cs" />
     <Compile Include="Lib\GameEvents\BaseGameEvent.cs" />
     <Compile Include="Lib\GameEvents\CharacterDeathGameEvent.cs" />
     <Compile Include="Lib\GameEvents\LoginCompleteGameEvent.cs" />
@@ -199,6 +204,10 @@
     <Compile Include="Lib\Networking\Messages\CharacterPositionMessage.cs" />
     <Compile Include="Lib\Networking\Messages\TrackedItemUpdateMessage.cs" />
     <Compile Include="Lib\Networking\TrackedItemStatus.cs" />
+    <Compile Include="Lib\Renderer\Camera.cs" />
+    <Compile Include="Lib\Renderer\Primitive.cs" />
+    <Compile Include="Lib\Renderer\Renderable.cs" />
+    <Compile Include="Lib\Renderer\Sphere.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
     <Compile Include="Lib\Networking\Messages\CastAttemptMessage.cs" />
     <Compile Include="Lib\Networking\Messages\CastSuccessMessage.cs" />
@@ -280,6 +289,7 @@
     <Compile Include="Lib\Logger.cs" />
     <Compile Include="Tools\PrepClick.cs" />
     <Compile Include="Tools\Professors.cs" />
+    <Compile Include="Tools\Renderer.cs" />
     <Compile Include="UtilityBelt.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Tools\Assessor.cs" />
