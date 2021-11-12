@@ -8,6 +8,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Threading;
 using UBNetworking.Lib;
+using System.Reflection;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Runtime.Serialization;
+using UBNetworking.Messages;
 
 namespace UBNetworking {
     public class UBServer : IDisposable {
@@ -141,7 +145,7 @@ namespace UBNetworking {
                 SendingClientId = client.ClientId,
                 Type = MessageHeaderType.RemoteClientConnected
             }, new byte[] { });
-            OnClientConnected(this, EventArgs.Empty);
+            OnClientConnected(client, EventArgs.Empty);
         }
 
         /// <summary>
@@ -152,13 +156,14 @@ namespace UBNetworking {
             if (Clients.ContainsKey(clientId)) {
                 // we should do cleanup here or something?
                 // probably only here if disconnection detection is bugged or something..
+                LogAction?.Invoke($"Client {clientId} disconnected.");
+                OnClientDisconnected(Clients[clientId], EventArgs.Empty);
+                Clients[clientId].Dispose();
                 Clients.Remove(clientId);
                 Broadcast(new MessageHeader() {
                     SendingClientId = clientId,
                     Type = MessageHeaderType.RemoteClientDisconnected
                 }, new byte[] { });
-                LogAction?.Invoke($"Client {clientId} disconnected.");
-                OnClientDisconnected(this, EventArgs.Empty);
             }
         }
 

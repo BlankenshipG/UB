@@ -14,7 +14,7 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <OutputPath>bin\x86\Release\</OutputPath>
+    <OutputPath>..\bin\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
@@ -41,11 +41,11 @@
     <Compile Include="Lib\ServerClient.cs" />
     <Compile Include="Messages\ClientInfoMessage.cs" />
     <Compile Include="Messages\LoginMessage.cs" />
+    <Compile Include="Messages\NavMeshGenRequest.cs" />
     <Compile Include="Messages\PlayerUpdateMessage.cs" />
     <Compile Include="UBClient.cs" />
     <Compile Include="UBServer.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

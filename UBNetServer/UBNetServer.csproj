@@ -8,9 +8,10 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>UBNetServer</RootNamespace>
     <AssemblyName>UBNetServer</AssemblyName>
-    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
     <OutputPath>..\bin\</OutputPath>
@@ -21,6 +22,7 @@
     <LangVersion>7.3</LangVersion>
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
@@ -38,7 +40,15 @@
     <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
       <Project>{2829fc6e-2bec-4259-aa51-6cc180d3834b}</Project>
       <Name>UBNetworking</Name>
+      <Private>False</Private>
     </ProjectReference>
+    <ProjectReference Include="..\UBRecastDetourWrapper\UBRecastDetourWrapper.vcxproj">
+      <Project>{4d7b972b-5ed3-4438-9212-b4bd38d81c68}</Project>
+      <Name>UBRecastDetourWrapper</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

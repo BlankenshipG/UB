@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using UBLoader.Lib.Settings;
+using UBNetworking.Lib;
+using UBNetworking.Messages;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Nav;
 using UtilityBelt.Lib.Nav.Waypoints;
@@ -17,6 +19,7 @@ namespace UtilityBelt.Tools {
     public class Navigation : ToolBase {
         public event EventHandler OnRouteChanged;
         public event EventHandler OnWaypointChanged;
+        public event EventHandler OnLandblockChanged;
 
         #region Config
         [Summary("Replace VTank Navigation with UB")]
@@ -48,6 +51,19 @@ namespace UtilityBelt.Tools {
         private DateTime lastAction = DateTime.MinValue;
         private bool isRunning = false;
 
+        private uint _landblock = 0;
+        public uint Landblock {
+            get {
+                return _landblock;
+            }
+            set {
+                if (value == _landblock)
+                    return;
+                _landblock = value;
+                OnLandblockChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
         public Navigation(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
         }
@@ -76,6 +92,7 @@ namespace UtilityBelt.Tools {
         }
 
         private void Start() {
+            /*
             var fp = @"E:\projects\UBNavmeshGenerator\Debug\test.bin";
             var numMeshes = 0;
             List<Vector3> points = new List<Vector3>();
@@ -105,31 +122,33 @@ namespace UtilityBelt.Tools {
                     UB.Renderer.AddPrimitive(primitive);
                 }
             }
+            */
 
-            return;
-            Logger.WriteToChat($"Starting: {isRunning} {!Enabled}");
-            if (isRunning || !Enabled)
-                return;
-            /*
-            var route = new TargetNavRoute() {
-                TargetId = 0x50000125,
-                TargetName = "Acid Burn",
-                Name = "test"
-            };
-            route = new TargetNavRoute() {
-                TargetId = 0x50006885,
-                TargetName = "Sunnuj",
-                Name = "test"
-            };//*/
-            //SetRoute(route);
             UB.Core.RenderFrame += Core_RenderFrame;
+            OnLandblockChanged += Navigation_OnLandblockChanged;
+            UB.Networking.AddMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
             isRunning = true;
+        }
+
+        private void Handle_NavMeshGenRequestResponse(MessageHeader header, NavMeshGenRequest req) {
+            Logger.WriteToChat($"Got NavMeshGenRequest Response for: {req.Landblock:X8} {header.TargetClientId} {header.SendingClientId}");
+        }
+
+        private void Navigation_OnLandblockChanged(object sender, EventArgs e) {
+            var landblock = (uint)UB.Core.Actions.Landcell >> 16 << 16;
+            Logger.WriteToChat($"Landblock changed: {landblock:X8}");
+            var dataDir = Path.Combine(Path.Combine(Util.GetPluginDirectory(), "data"), "environment");
+            if (!Directory.Exists(dataDir))
+                Directory.CreateDirectory(dataDir);
+            UB.Networking.SendObject(new NavMeshGenRequest(landblock, dataDir));
         }
 
         private void Stop() {
             if (!isRunning)
                 return;
             UB.Core.RenderFrame -= Core_RenderFrame;
+            OnLandblockChanged -= Navigation_OnLandblockChanged;
+            UB.Networking.RemoveMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
             CurrentRoute?.Stop();
             isRunning = false;
         }
@@ -138,6 +157,10 @@ namespace UtilityBelt.Tools {
             try {
                 if (DateTime.UtcNow - lastAction > TimeSpan.FromMilliseconds(MinActionTime)) {
                     lastAction = DateTime.UtcNow;
+
+                    if (Landblock != (uint)UB.Core.Actions.Landcell >> 16 << 16) {
+                        Landblock = (uint)UB.Core.Actions.Landcell >> 16 << 16;
+                    }
 
                     if (CurrentRoute != null && !CurrentRoute.IsFinished()) {
                         CurrentRoute.Run();

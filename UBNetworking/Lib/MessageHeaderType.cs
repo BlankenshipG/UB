@@ -10,5 +10,6 @@ namespace UBNetworking.Lib {
         RemoteClientConnected = 3,
         RemoteClientDisconnected = 4,
         ClientInit = 5,
+        NavMeshGenRequest = 6,
     }
 }

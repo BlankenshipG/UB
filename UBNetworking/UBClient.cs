@@ -111,8 +111,8 @@ namespace UBNetworking {
                         string assemblyDirectory = Path.GetDirectoryName(assemblyPath);
                         Process p = new Process();
                         p.StartInfo.UseShellExecute = true;
-                        p.StartInfo.CreateNoWindow = true;
-                        p.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
+                        //p.StartInfo.CreateNoWindow = true;
+                        //p.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
                         p.StartInfo.FileName = Path.Combine(assemblyDirectory, "UBNetServer.exe");
                         p.Start();
                     }
