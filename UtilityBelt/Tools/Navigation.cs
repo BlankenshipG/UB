@@ -1,11 +1,14 @@
-﻿using System;
+﻿using Microsoft.DirectX;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using UBLoader.Lib.Settings;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Nav;
 using UtilityBelt.Lib.Nav.Waypoints;
+using UtilityBelt.Lib.Renderer;
 
 namespace UtilityBelt.Tools {
     [Name("Navigation")]
@@ -66,25 +69,59 @@ namespace UtilityBelt.Tools {
         }
 
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
-            Start();
+            try {
+                Start();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void Start() {
+            var fp = @"E:\projects\UBNavmeshGenerator\Debug\test.bin";
+            var numMeshes = 0;
+            List<Vector3> points = new List<Vector3>();
+            using (var stream = File.OpenRead(fp)) {
+                using (var reader = new BinaryReader(stream)) {
+                    numMeshes = reader.ReadInt32();
+                    Logger.WriteToChat($"Found {numMeshes} points");
+                    var primitive = new Primitive();
+                    var lb = (uint)UB.Core.Actions.Landcell >> 16 << 16;
+                    var coords = new Coordinates(Geometry.LandblockToEW(lb, 0), Geometry.LandblockToNS(lb, 0), -0.29);
+                    primitive.Coordinates = coords;
+                    for (var i = 0; i < numMeshes; ++i) {
+                        var numTris = reader.ReadInt32();
+                        for (var x = 0; x < numTris; ++x) {
+                            var ax = reader.ReadSingle();
+                            var ay = reader.ReadSingle();
+                            var az = reader.ReadSingle();
+                            var bx = reader.ReadSingle();
+                            var by = reader.ReadSingle();
+                            var bz = reader.ReadSingle();
+                            var cx = reader.ReadSingle();
+                            var cy = reader.ReadSingle();
+                            var cz = reader.ReadSingle();
+                            primitive.AddTriangle(new Vector3(-cx, cy, cz), new Vector3(-bx, by, bz), new Vector3(-ax, ay, az));
+                        }
+                    }
+                    UB.Renderer.AddPrimitive(primitive);
+                }
+            }
+
+            return;
             Logger.WriteToChat($"Starting: {isRunning} {!Enabled}");
             if (isRunning || !Enabled)
                 return;
+            /*
             var route = new TargetNavRoute() {
                 TargetId = 0x50000125,
                 TargetName = "Acid Burn",
                 Name = "test"
             };
-            //*
             route = new TargetNavRoute() {
                 TargetId = 0x50006885,
                 TargetName = "Sunnuj",
                 Name = "test"
             };//*/
-            SetRoute(route);
+            //SetRoute(route);
             UB.Core.RenderFrame += Core_RenderFrame;
             isRunning = true;
         }

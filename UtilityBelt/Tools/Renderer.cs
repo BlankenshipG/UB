@@ -15,9 +15,8 @@ namespace UtilityBelt.Tools {
     public class Renderer : ToolBase {
         private static Guid IID_IDirect3DDevice9 = new Guid("{D0223B96-BF7A-43fd-92BD-A43B0D82B9EB}");
         private Device d3Ddevice;
-        private Sphere _sphere;
         private IntPtr unmanagedD3dPtr;
-        private List<Sphere> _spheres = new List<Sphere>();
+        private List<Primitive> _primitives = new List<Primitive>();
 
         #region commands
         #region /ub drawsphere
@@ -25,7 +24,7 @@ namespace UtilityBelt.Tools {
         [Usage("/ub drawsphere")]
         [CommandPattern("drawsphere", @"^$")]
         public void DoPos(string _, Match _1) {
-            CreateSphere(0.5f, Color.Magenta, Coordinates.Me);
+            CreateSphere(0.25f, Color.FromArgb(100, Color.Magenta), Coordinates.Me);
         }
         #endregion
         #endregion commands
@@ -40,36 +39,83 @@ namespace UtilityBelt.Tools {
             Marshal.QueryInterface(Marshal.GetIUnknownForObject(a), ref IID_IDirect3DDevice9, out unmanagedD3dPtr);
             d3Ddevice = new Device(unmanagedD3dPtr);
 
-            _sphere = CreateSphere(0.5f, Color.Magenta, Coordinates.Me);
-
             UB.Core.RenderFrame += Core_RenderFrame;
             UB.Core.WindowMessage += Core_WindowMessage;
         }
-        public static Point PointFromLParam(int lParam) {
-            return new Point(lParam & 0xFFFF, (lParam >> 16) & 0xFFFF);
+
+        public Sphere CreateSphere(float radius, Color color, Coordinates coords) {
+            var sphere = new Sphere(radius, 2, color, coords);
+            AddPrimitive(sphere);
+            return sphere;
         }
 
+        public void AddPrimitive(Primitive primitive) {
+            primitive.Initialize(d3Ddevice);
+            _primitives.Add(primitive);
+        }
+
+        #region rendering
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                d3Ddevice.RenderState.FillMode = FillMode.Solid;
+                using (var stateBlock = new StateBlock(d3Ddevice, StateBlockType.All)) {
+                    stateBlock.Capture();
+
+                    Setup3d();
+
+                    d3Ddevice.Transform.View = Camera.GetD3DViewTransform();
+
+                    foreach (var primitive in _primitives) {
+                        primitive.Render(1f, d3Ddevice);
+                    }
+
+                    stateBlock.Apply();
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void Setup3d() {
+            d3Ddevice.RenderState.AlphaBlendEnable = false;
+            d3Ddevice.RenderState.CullMode = Cull.Clockwise;
+            d3Ddevice.RenderState.Clipping = false;
+            d3Ddevice.RenderState.ZBufferEnable = true;
+            d3Ddevice.RenderState.ZBufferWriteEnable = true;
+            d3Ddevice.RenderState.ZBufferFunction = Compare.LessEqual;
+            d3Ddevice.RenderState.AlphaFunction = Compare.GreaterEqual;
+            d3Ddevice.RenderState.Lighting = false;
+            d3Ddevice.RenderState.FogEnable = false;
+            d3Ddevice.RenderState.AlphaBlendEnable = true;
+            d3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
+            d3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
+            d3Ddevice.SetTexture(0, null);
+
+        }
+        #endregion rendering
+
+        #region object picking
         private void Core_WindowMessage(object sender, Decal.Adapter.WindowMessageEventArgs e) {
             if (e.Msg != 0x0201 /*WM_LBUTTONDOWN*/)
                 return;
 
-            var mousePos = PointFromLParam(e.LParam);
-            TestIntersection(mousePos.X, mousePos.Y);
+            //TestIntersection(e.LParam & 0xFFFF, (e.LParam >> 16) & 0xFFFF);
         }
 
+        // http://www.rastertek.com/dx11tut47.html
         private void TestIntersection(int mouseX, int mouseY) {
-            float pointX, pointY;
             Matrix inverseWorldMatrix;
             Vector3 direction, origin, rayOrigin, rayDirection;
             bool intersect;
 
             // Move the mouse cursor coordinates into the -1 to +1 range.
-            pointX = ((2.0f * (float)mouseX) / (float)d3Ddevice.Viewport.Width) - 1.0f;
-            pointY = (((2.0f * (float)mouseY) / (float)d3Ddevice.Viewport.Height) - 1.0f) * -1.0f;
+            var pointX = ((2.0f * (float)mouseX) / (float)d3Ddevice.Viewport.Width) - 1.0f;
+            var pointY = (((2.0f * (float)mouseY) / (float)d3Ddevice.Viewport.Height) - 1.0f) * -1.0f;
 
             // Adjust the points using the projection matrix to account for the aspect ratio of the viewport.
-            pointX = pointX / d3Ddevice.Transform.Projection.M11;
-            pointY = pointY / d3Ddevice.Transform.Projection.M22;
+            pointX /= d3Ddevice.Transform.Projection.M11;
+            pointY /= d3Ddevice.Transform.Projection.M22;
 
             // Get the inverse of the view matrix
             var inverseViewMatrix = d3Ddevice.Transform.View;
@@ -84,7 +130,10 @@ namespace UtilityBelt.Tools {
             var cf = Camera.GetFrame();
             origin = new Vector3(cf.x, cf.z, cf.y);
 
-            foreach (var sphere in _spheres) {
+            foreach (var primitive in _primitives) {
+                if (!(primitive is Sphere sphere))
+                    break;
+
                 // Now get the inverse of the translated world matrix.
                 inverseWorldMatrix = sphere.World;
                 inverseWorldMatrix.Invert();
@@ -131,73 +180,12 @@ namespace UtilityBelt.Tools {
 
             return true;
         }
-
-        public Sphere CreateSphere(float radius, Color color, Coordinates coords) {
-            var sphere = new Sphere(radius, 1, color, coords);
-            sphere.Initialize(d3Ddevice);
-            _spheres.Add(sphere);
-            return sphere;
-        }
-
-        private void Core_RenderFrame(object sender, EventArgs e) {
-            try {
-                Render3D();
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        public void Render3D() {
-            try {
-                using (var stateBlock = new StateBlock(d3Ddevice, StateBlockType.All)) {
-                    stateBlock.Capture();
-
-                    Setup3d();
-
-                    d3Ddevice.Transform.View = Camera.GetD3DViewTransform();
-
-                    foreach (var sphere in _spheres) {
-                        d3Ddevice.RenderState.FillMode = FillMode.WireFrame;
-                        sphere.Render(1f, d3Ddevice);
-
-                        d3Ddevice.RenderState.FillMode = FillMode.Solid;
-                        sphere.Render(1f, d3Ddevice);
-                    }
-
-                    stateBlock.Apply();
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void Setup3d() {
-            d3Ddevice.RenderState.AlphaBlendEnable = false;
-            d3Ddevice.RenderState.CullMode = Cull.Clockwise;
-            d3Ddevice.RenderState.ZBufferEnable = true;
-            d3Ddevice.RenderState.ZBufferWriteEnable = true;
-            d3Ddevice.RenderState.ZBufferFunction = Compare.Less;
-            d3Ddevice.RenderState.AlphaFunction = Compare.GreaterEqual;
-            d3Ddevice.RenderState.DiffuseMaterialSource = ColorSource.Material;
-            d3Ddevice.RenderState.AmbientMaterialSource = ColorSource.Material;
-            d3Ddevice.RenderState.EmissiveMaterialSource = ColorSource.Color1;
-            d3Ddevice.RenderState.DitherEnable = true;
-            d3Ddevice.RenderState.Lighting = false;
-            d3Ddevice.RenderState.FogEnable = false;
-            d3Ddevice.RenderState.AlphaBlendEnable = true;
-            d3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
-            d3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
-            d3Ddevice.RenderState.ColorVertex = true;
-            d3Ddevice.SetTexture(0, null);
-            d3Ddevice.RenderState.AntiAliasedLineEnable = false;
-        }
+        #endregion object picking
 
         protected override void Dispose(bool disposing) {
             UB.Core.RenderFrame -= Core_RenderFrame;
             UB.Core.WindowMessage -= Core_WindowMessage;
-            _spheres.Clear();
+            _primitives.Clear();
         }
     }
 }

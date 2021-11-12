@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 
 namespace UtilityBelt.Lib.Renderer {
-    public abstract class Primitive : Renderable {
+    public class Primitive : Renderable {
         private double _lastPositionNS;
         private double _lastPositionEW;
         private double _lastPositionZ;
@@ -67,11 +67,22 @@ namespace UtilityBelt.Lib.Renderer {
                 data[i] = new CustomVertex.PositionColored(TrianglePointList[i], color);
             }
 
-            device.Transform.World = World;
-            VertexFormats vertexFormats = device.VertexFormat;
-            device.VertexFormat = VertexFormats.Position | VertexFormats.Diffuse;
-            device.DrawUserPrimitives(PrimitiveType.TriangleList, data.Length / 3, data);
-            device.VertexFormat = vertexFormats;
+            using (var stateBlock = new StateBlock(device, StateBlockType.All)) {
+                stateBlock.Capture();
+                device.Transform.World = World;
+                VertexFormats vertexFormats = device.VertexFormat;
+                device.VertexFormat = VertexFormats.Position | VertexFormats.Diffuse;
+                
+                device.RenderState.FillMode = FillMode.Solid;
+                device.DrawUserPrimitives(PrimitiveType.TriangleList, data.Length / 3, data);
+
+                device.RenderState.FillMode = FillMode.WireFrame;
+                device.RenderState.AntiAliasedLineEnable = true;
+                device.DrawUserPrimitives(PrimitiveType.TriangleList, data.Length / 3, data);
+
+                device.VertexFormat = vertexFormats;
+                stateBlock.Apply();
+            }
         }
 
         public override void Update(float frameTime) {
