@@ -58,6 +58,7 @@ namespace UtilityBelt.Tools {
         private void Core_RenderFrame(object sender, EventArgs e) {
             try {
                 d3Ddevice.RenderState.FillMode = FillMode.Solid;
+                //d3Ddevice.RenderState.FillMode = FillMode.WireFrame;
                 using (var stateBlock = new StateBlock(d3Ddevice, StateBlockType.All)) {
                     stateBlock.Capture();
 
@@ -79,11 +80,11 @@ namespace UtilityBelt.Tools {
 
         private void Setup3d() {
             d3Ddevice.RenderState.AlphaBlendEnable = false;
-            d3Ddevice.RenderState.CullMode = Cull.Clockwise;
+            d3Ddevice.RenderState.CullMode = Cull.None;
             d3Ddevice.RenderState.Clipping = false;
             d3Ddevice.RenderState.ZBufferEnable = true;
             d3Ddevice.RenderState.ZBufferWriteEnable = true;
-            d3Ddevice.RenderState.ZBufferFunction = Compare.LessEqual;
+            d3Ddevice.RenderState.ZBufferFunction = Compare.Less;
             d3Ddevice.RenderState.AlphaFunction = Compare.GreaterEqual;
             d3Ddevice.RenderState.Lighting = false;
             d3Ddevice.RenderState.FogEnable = false;
@@ -91,7 +92,13 @@ namespace UtilityBelt.Tools {
             d3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
             d3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
             d3Ddevice.SetTexture(0, null);
-
+            d3Ddevice.RenderState.DitherEnable = true;
+            d3Ddevice.RenderState.AmbientMaterialSource = ColorSource.Material;
+            d3Ddevice.RenderState.AlphaBlendEnable = true;
+            d3Ddevice.SetTextureStageState(0, TextureStageStates.AlphaOperation, 4);
+            d3Ddevice.ClipPlanes.DisableAll();
+            d3Ddevice.RenderState.DiffuseMaterialSource = ColorSource.Material;
+            d3Ddevice.RenderState.AlphaTestEnable = false;
         }
         #endregion rendering
 

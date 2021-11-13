@@ -92,7 +92,6 @@ namespace UtilityBelt.Tools {
         }
 
         private void Start() {
-            /*
             var fp = @"E:\projects\UBNavmeshGenerator\Debug\test.bin";
             var numMeshes = 0;
             List<Vector3> points = new List<Vector3>();
@@ -122,7 +121,6 @@ namespace UtilityBelt.Tools {
                     UB.Renderer.AddPrimitive(primitive);
                 }
             }
-            */
 
             UB.Core.RenderFrame += Core_RenderFrame;
             OnLandblockChanged += Navigation_OnLandblockChanged;
