@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using UBLoader.Lib.Settings;
 using UBNetworking.Lib;
 using UBNetworking.Messages;
@@ -46,6 +47,26 @@ namespace UtilityBelt.Tools {
         [Summary("The minimum amount of time (ms) between actions.")]
         public readonly Setting<int> MinActionTime = new Setting<int>(30);
         #endregion
+
+        #region commands
+        #region /ub testpath
+        [Summary("testpath")]
+        [Usage("/ub testpath")]
+        [CommandPattern("testpath", @"^$")]
+        public void DoPathfinding(string _, Match _1) {
+            UB.Networking.SendObject(new NavPathRequest() {
+                StartX = (float)UB.Core.Actions.LocationX,
+                StartY = (float)UB.Core.Actions.LocationY,
+                //StartZ = (float)UB.Core.Actions.LocationZ,
+                EndX = 55.024555f,
+                EndY = -34.958378f,
+                //EndZ = 0.005000f,
+            }, new MessageHeader() {
+                Flags = MessageHeaderFlags.MessageToServer
+            });
+        }
+        #endregion
+        #endregion commands
 
         public BaseNavRoute CurrentRoute { get; private set; } = null;
         private DateTime lastAction = DateTime.MinValue;
@@ -92,53 +113,44 @@ namespace UtilityBelt.Tools {
         }
 
         private void Start() {
-            var fp = @"E:\projects\UBNavmeshGenerator\Debug\test.bin";
-            var numMeshes = 0;
-            List<Vector3> points = new List<Vector3>();
-            using (var stream = File.OpenRead(fp)) {
-                using (var reader = new BinaryReader(stream)) {
-                    numMeshes = reader.ReadInt32();
-                    Logger.WriteToChat($"Found {numMeshes} points");
-                    var primitive = new Primitive();
-                    var lb = (uint)UB.Core.Actions.Landcell >> 16 << 16;
-                    var coords = new Coordinates(Geometry.LandblockToEW(lb, 0), Geometry.LandblockToNS(lb, 0), -0.29);
-                    primitive.Coordinates = coords;
-                    for (var i = 0; i < numMeshes; ++i) {
-                        var numTris = reader.ReadInt32();
-                        for (var x = 0; x < numTris; ++x) {
-                            var ax = reader.ReadSingle();
-                            var ay = reader.ReadSingle();
-                            var az = reader.ReadSingle();
-                            var bx = reader.ReadSingle();
-                            var by = reader.ReadSingle();
-                            var bz = reader.ReadSingle();
-                            var cx = reader.ReadSingle();
-                            var cy = reader.ReadSingle();
-                            var cz = reader.ReadSingle();
-                            primitive.AddTriangle(new Vector3(-cx, cy, cz), new Vector3(-bx, by, bz), new Vector3(-ax, ay, az));
-                        }
-                    }
-                    UB.Renderer.AddPrimitive(primitive);
-                }
-            }
-
             UB.Core.RenderFrame += Core_RenderFrame;
             OnLandblockChanged += Navigation_OnLandblockChanged;
             UB.Networking.AddMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
+            UB.Networking.AddMessageHandler<NavPathResult>(Handle_NavPathResult);
             isRunning = true;
+        }
+
+        private void Handle_NavPathResult(MessageHeader header, NavPathResult res) {
+            Logger.WriteToChat($"Got NavPathResult Response: VectorCount: " + (res.Vectors.Count / 3));
+            var s = "";
+            for (var i = 0; i < res.Vectors.Count / 3; i++) {
+                s += $"P{i}:{-res.Vectors[(i * 3) + 0]:N2},{-res.Vectors[(i * 3) + 2]:N2},{res.Vectors[(i * 3) + 1]:N2} ";
+            }
+            Logger.WriteToChat($"NavPath: {s}");
         }
 
         private void Handle_NavMeshGenRequestResponse(MessageHeader header, NavMeshGenRequest req) {
             Logger.WriteToChat($"Got NavMeshGenRequest Response for: {req.Landblock:X8} {header.TargetClientId} {header.SendingClientId}");
+            UB.Networking.SendObject(new NavPathRequest() {
+                StartX = (float)UB.Core.Actions.LocationX,
+                StartY = (float)UB.Core.Actions.LocationY,
+                StartZ = (float)UB.Core.Actions.LocationZ,
+                EndX = 55.024555f,
+                EndY = -34.958378f,
+                EndZ = 0.005000f
+            }, new MessageHeader() {
+                Flags = MessageHeaderFlags.MessageToServer
+            });
         }
 
         private void Navigation_OnLandblockChanged(object sender, EventArgs e) {
             var landblock = (uint)UB.Core.Actions.Landcell >> 16 << 16;
             Logger.WriteToChat($"Landblock changed: {landblock:X8}");
-            var dataDir = Path.Combine(Path.Combine(Util.GetPluginDirectory(), "data"), "environment");
-            if (!Directory.Exists(dataDir))
-                Directory.CreateDirectory(dataDir);
-            UB.Networking.SendObject(new NavMeshGenRequest(landblock, dataDir));
+            var dataDir = Path.Combine(Util.GetPluginDirectory(), "data");
+
+            UB.Networking.SendObject(new NavMeshGenRequest(landblock, dataDir), new MessageHeader() {
+                Flags = MessageHeaderFlags.MessageToServer
+            });
         }
 
         private void Stop() {

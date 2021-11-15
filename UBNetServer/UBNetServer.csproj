@@ -15,7 +15,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
     <OutputPath>..\bin\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
     <PlatformTarget>x86</PlatformTarget>
@@ -25,14 +25,51 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="ACE.Adapter">
+      <HintPath>Deps\ACE.Adapter.dll</HintPath>
+    </Reference>
+    <Reference Include="ACE.Common">
+      <HintPath>Deps\ACE.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="ACE.Database">
+      <HintPath>Deps\ACE.Database.dll</HintPath>
+    </Reference>
+    <Reference Include="ACE.DatLoader">
+      <HintPath>Deps\ACE.DatLoader.dll</HintPath>
+    </Reference>
+    <Reference Include="ACE.Entity">
+      <HintPath>Deps\ACE.Entity.dll</HintPath>
+    </Reference>
+    <Reference Include="Lifestoned.DataModel">
+      <HintPath>Deps\Lifestoned.DataModel.dll</HintPath>
+    </Reference>
+    <Reference Include="log4net">
+      <HintPath>Deps\log4net.dll</HintPath>
+    </Reference>
+    <Reference Include="Log4Net.Async">
+      <HintPath>Deps\Log4Net.Async.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>Deps\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Configuration.ConfigurationManager">
+      <HintPath>Deps\System.Configuration.ConfigurationManager.dll</HintPath>
+    </Reference>
     <Reference Include="System.Core" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Deps\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Lib\NavMeshManager.cs" />
+    <Compile Include="Lib\ObjExporter.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

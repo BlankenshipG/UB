@@ -361,12 +361,16 @@ namespace UtilityBelt.Tools {
         }
         #endregion UBNet events
 
-        public void SendObject(object obj, int targetClientId=0) {
+        public void SendObject(object obj, int targetClientId = 0) {
             ubNet.SendObject(new MessageHeader() {
                 SendingClientId = ubNet.ClientId,
                 Type = MessageHeaderType.Serialized,
                 TargetClientId = targetClientId
             }, obj);
+        }
+        public void SendObject(object obj, MessageHeader header) {
+            header.SendingClientId = ubNet.ClientId;
+            ubNet.SendObject(header, obj);
         }
 
         public virtual Type GetMessageType(string typeStr) {

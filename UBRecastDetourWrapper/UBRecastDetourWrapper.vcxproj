@@ -57,11 +57,10 @@
     <ClInclude Include="Detour\Include\DetourNavMeshQuery.h" />
     <ClInclude Include="Detour\Include\DetourNode.h" />
     <ClInclude Include="Detour\Include\DetourStatus.h" />
-    <ClInclude Include="Recast\Include\MeshLoaderObj.h" />
     <ClInclude Include="Recast\Include\Recast.h" />
     <ClInclude Include="Recast\Include\RecastAlloc.h" />
     <ClInclude Include="Recast\Include\RecastAssert.h" />
-    <ClInclude Include="UBNavMeshGen.h" />
+    <ClInclude Include="StringObjMeshLoader.h" />
     <ClInclude Include="UBRecastDetour.h" />
     <ClInclude Include="UBRecastDetourWrapper.h" />
   </ItemGroup>
@@ -85,9 +84,6 @@
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
     </ClCompile>
     <ClCompile Include="Detour\Source\DetourNode.cpp">
-      <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
-    </ClCompile>
-    <ClCompile Include="Recast\Source\MeshLoaderObj.cpp">
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
     </ClCompile>
     <ClCompile Include="Recast\Source\Recast.cpp">
@@ -123,7 +119,7 @@
     <ClCompile Include="Recast\Source\RecastRegion.cpp">
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
     </ClCompile>
-    <ClCompile Include="UBNavMeshGen.cpp" />
+    <ClCompile Include="StringObjMeshLoader.cpp" />
     <ClCompile Include="UBRecastDetour.cpp">
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
     </ClCompile>

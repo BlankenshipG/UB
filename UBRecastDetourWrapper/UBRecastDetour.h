@@ -4,17 +4,58 @@
 #include <sstream>
 #include <iomanip>
 #include <map>
+#include <fstream>
 #include "Recast.h"
-#include "MeshLoaderObj.h"
+#include "StringObjMeshLoader.h"
 #include "Detour/Include/DetourNavMeshBuilder.h"
 #include "Detour/Include/DetourNavMesh.h"
 #include "Detour/Include/DetourNavMeshQuery.h"
 
+#define MAX_PATHSLOT		128 // how many paths we can store
+#define MAX_PATHPOLY		256 // max number of polygons in a path
+#define MAX_PATHVERT		512 // most verts in a path 
+
+typedef struct
+{
+    float PosX[MAX_PATHVERT];
+    float PosY[MAX_PATHVERT];
+    float PosZ[MAX_PATHVERT];
+    int MaxVertex;
+    int Target;
+}
+PATHDATA;
+
+enum SamplePolyAreas
+{
+    SAMPLE_POLYAREA_GROUND,
+    SAMPLE_POLYAREA_WATER,
+    SAMPLE_POLYAREA_ROAD,
+    SAMPLE_POLYAREA_DOOR,
+    SAMPLE_POLYAREA_GRASS,
+    SAMPLE_POLYAREA_JUMP,
+};
+enum SamplePolyFlags
+{
+    SAMPLE_POLYFLAGS_WALK = 0x01,		// Ability to walk (ground, grass, road)
+    SAMPLE_POLYFLAGS_SWIM = 0x02,		// Ability to swim (water).
+    SAMPLE_POLYFLAGS_DOOR = 0x04,		// Ability to move through doors.
+    SAMPLE_POLYFLAGS_JUMP = 0x08,		// Ability to jump.
+    SAMPLE_POLYFLAGS_DISABLED = 0x10,		// Disabled polygon
+    SAMPLE_POLYFLAGS_ALL = 0xffff	// All abilities.
+};
+
 class UBRecastDetour {
+    const float m_AgentHeight = 1.5f;
+    const float m_AgentRadius = 0.4f;
+    const float m_WalkableClimb = 0.9f;
+    const float m_MaxSlope = 45.0f;
+    const float m_CellWidth = 0.15f;
+    const float m_CellHeight = 0.20f;
+
     std::string _last_error;
     std::string _data_dir;
     unsigned int _landblock;
-    rcMeshLoaderObj* m_mesh;
+    StringObjMeshLoader* m_mesh;
     float m_meshBMin[3], m_meshBMax[3];
     rcConfig m_cfg;
     unsigned char* m_triareas;
@@ -25,15 +66,23 @@ class UBRecastDetour {
     rcPolyMeshDetail* m_dmesh;
     dtNavMesh* m_navMesh;
     dtNavMeshQuery* m_navQuery;
+    int nVertCount = 0;
+
+    PATHDATA m_path;
 
     public:
         UBRecastDetour(std::string data_directory, unsigned int landblock);
         ~UBRecastDetour();
-        bool LoadOrBuild();
+        bool LoadOrBuild(std::string objData);
+        std::string NavMeshPath();
         std::string GetLastError();
-        void Save();
+        int GetPathVertCount();
+        void SaveNavMeshToFile();
+        bool FindPath(const float* pStartPos, const float* pEndPos);
+        PATHDATA GetPath();
     private:
-        bool LoadGeometry();
+        bool LoadGeometry(std::string objData);
+        bool LoadNavMeshFromFile(std::string filePath);
         bool BuildNavMesh();
         bool BuildDetour();
 };
@@ -80,3 +129,5 @@ inline std::string int_to_hex(T val, size_t width = sizeof(T) * 2) {
     ss << std::setfill('0') << std::setw(width) << std::hex << (val | 0);
     return ss.str();
 }
+
+bool file_exists(const char* fileName);

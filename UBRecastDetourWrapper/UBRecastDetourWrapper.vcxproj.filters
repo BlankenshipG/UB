@@ -57,9 +57,6 @@
     <ClInclude Include="Detour\Include\DetourStatus.h">
       <Filter>Header Files\Detour</Filter>
     </ClInclude>
-    <ClInclude Include="Recast\Include\MeshLoaderObj.h">
-      <Filter>Header Files\Recast</Filter>
-    </ClInclude>
     <ClInclude Include="Recast\Include\Recast.h">
       <Filter>Header Files\Recast</Filter>
     </ClInclude>
@@ -72,7 +69,7 @@
     <ClInclude Include="UBRecastDetourWrapper.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="UBNavMeshGen.h">
+    <ClInclude Include="StringObjMeshLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -100,9 +97,6 @@
     </ClCompile>
     <ClCompile Include="UBRecastDetour.cpp">
       <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Recast\Source\MeshLoaderObj.cpp">
-      <Filter>Source Files\Recast</Filter>
     </ClCompile>
     <ClCompile Include="Recast\Source\Recast.cpp">
       <Filter>Source Files\Recast</Filter>
@@ -140,7 +134,7 @@
     <ClCompile Include="UBRecastDetourWrapper.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="UBNavMeshGen.cpp">
+    <ClCompile Include="StringObjMeshLoader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

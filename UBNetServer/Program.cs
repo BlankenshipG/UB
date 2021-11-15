@@ -7,54 +7,62 @@ using UBNetworking.Lib;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Collections.Concurrent;
+using ACE.DatLoader;
 
 namespace UBNetServer {
     class Program {
         static bool shouldExit = false;
         static DateTime lastclientAction = DateTime.UtcNow;
         static TimeSpan programExitTimeout = TimeSpan.FromSeconds(5);
-        static ConcurrentDictionary<int, UBRecastDetourWrapper> _rdCache = new ConcurrentDictionary<int, UBRecastDetourWrapper>();
+        public static CellDatDatabase CellDat { get; private set; }
+        public static CellDatDatabase PortalDat { get; private set; }
+
 
         static void Main(string[] args) {
-            using (var mutex = new Mutex(false, "com.UBNetServer.Instance")) {
-                bool isAnotherInstanceOpen = !mutex.WaitOne(TimeSpan.Zero);
-                if (isAnotherInstanceOpen) {
-                    Log("Only one instance of this app is allowed.");
-                    return;
-                }
-
-                string host = "127.0.0.1";
-                int port = 42163;
-
-                if (args.Length == 2) {
-                    host = args[0];
-                    if (!Int32.TryParse(args[1], out port)) {
-                        Log($"Unable to parse port! {args[1]}");
+            try {
+                using (var mutex = new Mutex(false, "com.UBNetServer.Instance")) {
+                    bool isAnotherInstanceOpen = !mutex.WaitOne(TimeSpan.Zero);
+                    if (isAnotherInstanceOpen) {
+                        Log("Only one instance of this app is allowed.");
                         return;
                     }
-                }
 
-                var server = new UBNetworking.UBServer(host, port, Log);
-                server.OnClientConnected += Server_OnClientConnected;
-                server.OnClientDisconnected += Server_OnClientDisconnected;
-                while (!shouldExit) {
-                    if (server.Clients.Count == 0 && DateTime.UtcNow - lastclientAction > programExitTimeout) {
-                        Log("Exiting due to inactivity.");
-                        break;
+                    string host = "127.0.0.1";
+                    int port = 42163;
+
+                    if (args.Length == 2) {
+                        host = args[0];
+                        if (!Int32.TryParse(args[1], out port)) {
+                            Log($"Unable to parse port! {args[1]}");
+                            return;
+                        }
                     }
-                    Thread.Sleep(1000);
+
+                    LoadDatFiles(@"C:\Turbine\Asheron's Call\");
+                    lastclientAction = DateTime.UtcNow;
+
+                    var server = new UBNetworking.UBServer(host, port, Log);
+                    server.OnClientConnected += Server_OnClientConnected;
+                    server.OnClientDisconnected += Server_OnClientDisconnected;
+
+                    while (!shouldExit) {
+                        if (server.Clients.Count == 0 && DateTime.UtcNow - lastclientAction > programExitTimeout) {
+                            Log("Exiting due to inactivity.");
+                            break;
+                        }
+                        Thread.Sleep(1000);
+                    }
+                    server?.Dispose();
                 }
-                server?.Dispose();
             }
+            catch (Exception ex) { Log(ex.ToString()); }
         }
 
         private static void Server_OnClientDisconnected(object sender, EventArgs e) {
             lastclientAction = DateTime.UtcNow;
 
-            if (sender is ServerClient client && _rdCache.ContainsKey(client.ClientId)) {
-                if (_rdCache.TryRemove(client.ClientId, out UBRecastDetourWrapper wrapper)) {
-                    wrapper.Dispose();
-                }
+            if (sender is ServerClient client) {
+                NavMeshManager.Unload(client.ClientId);
             }
         }
 
@@ -68,51 +76,51 @@ namespace UBNetServer {
 
         private static void Client_OnMessageReceived(object sender, OnMessageEventArgs e) {
             try {
-                if (e.Header.Type == MessageHeaderType.NavMeshGenRequest && sender is ServerClient client) {
-                    Log($"Got NavMeshGenRequest from {client.ClientId}");
-                    using (var stream = new MemoryStream(e.Body)) {
-                        using (var reader = new BinaryReader(stream)) {
-                            var typeStr = reader.ReadString();
-                            var obj = (NavMeshGenRequest)new BinaryFormatter() {
-                                //Binder = Binder
-                            }.Deserialize(stream);
-                            LoadNavMeshGen(client, obj);
+                if (!(sender is ServerClient client) || (e.Header.Flags & MessageHeaderFlags.MessageToServer) == 0)
+                    return;
+
+                using (var stream = new MemoryStream(e.Body)) {
+                    using (var reader = new BinaryReader(stream)) {
+                        var typeStr = reader.ReadString();
+                        var obj = new BinaryFormatter() {
+                            //Binder = Binder
+                        }.Deserialize(stream);
+
+                        if (obj is NavMeshGenRequest navMeshGenRequest) {
+                            Log($"Got NavMeshGenRequest from {client.ClientId} for {navMeshGenRequest.Landblock:X8}");
+                            NavMeshManager.LoadNavMeshGen(client, navMeshGenRequest);
+                        }
+                        else if (obj is NavPathRequest navPathRequest) {
+                            Log($"Got NavPathRequest from {client.ClientId}");
+                            NavMeshManager.FindPath(client, navPathRequest);
                         }
                     }
                 }
             }
             catch (Exception ex) { Log(ex.ToString()); }
         }
+        private static void LoadDatFiles(string datDirectory) {
+            Log($"Loading dat files from: {datDirectory}");
 
-        internal static void LoadNavMeshGen(ServerClient client, NavMeshGenRequest obj) {
-            try {
-                if (_rdCache.ContainsKey(client.ClientId)) {
-                    if (_rdCache.TryRemove(client.ClientId, out UBRecastDetourWrapper wrapper)) {
-                        wrapper.Dispose();
-                    }
-                }
+            var cellDatPath = Path.Combine(datDirectory, "client_cell_1.dat");
+            var portalDatPath = Path.Combine(datDirectory, "client_portal.dat");
 
-                var rd = new UBRecastDetourWrapper(obj.DataDirectory, obj.Landblock);
-                _rdCache.TryAdd(client.ClientId, rd);
-                /*
-                new Thread(() => {
-                    Thread.CurrentThread.IsBackground = true;
-                    try {
-                        var status = rd.LoadOrBuild();
-                        Log($"Status for: {obj.Landblock:X8} in {obj.DataDirectory} is {status}");
-                        client.SendObject(new MessageHeader() {
-                            TargetClientId = client.ClientId,
-                            Type = MessageHeaderType.Serialized
-                        }, obj);
-                    }
-                    catch (Exception ex) { Log(ex.ToString()); }
-                }).Start();
-                */
+            if (!File.Exists(cellDatPath)) {
+                Console.WriteLine($"Unable to find cell dat: {cellDatPath}");
+                return;
             }
-            catch (Exception ex) { Log(ex.ToString()); }
+
+            if (!File.Exists(portalDatPath)) {
+                Console.WriteLine($"Unable to find portal dat: {portalDatPath}");
+                return;
+            }
+
+            CellDat = new CellDatDatabase(cellDatPath, true);
+            PortalDat = new CellDatDatabase(portalDatPath, true);
         }
 
-        static void Log(string message) {
+
+        internal static void Log(string message) {
             Console.WriteLine(message);
         }
     }

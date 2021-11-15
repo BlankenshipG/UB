@@ -26,6 +26,7 @@
 #include "DetourAlloc.h"
 #include "DetourAssert.h"
 #include <new>
+#include <iostream>
 
 /// @class dtQueryFilter
 ///
@@ -959,6 +960,7 @@ dtStatus dtNavMeshQuery::queryPolygons(const float* center, const float* halfExt
 /// The start and end positions are used to calculate traversal costs. 
 /// (The y-values impact the result.)
 ///
+/// 
 dtStatus dtNavMeshQuery::findPath(dtPolyRef startRef, dtPolyRef endRef,
 								  const float* startPos, const float* endPos,
 								  const dtQueryFilter* filter,
@@ -968,8 +970,10 @@ dtStatus dtNavMeshQuery::findPath(dtPolyRef startRef, dtPolyRef endRef,
 	dtAssert(m_nodePool);
 	dtAssert(m_openList);
 
-	if (!pathCount)
+	if (!pathCount) {
+		std::cout << "invalid pathCount\n";
 		return DT_FAILURE | DT_INVALID_PARAM;
+	}
 
 	*pathCount = 0;
 	
@@ -979,6 +983,24 @@ dtStatus dtNavMeshQuery::findPath(dtPolyRef startRef, dtPolyRef endRef,
 		!endPos || !dtVisfinite(endPos) ||
 		!filter || !path || maxPath <= 0)
 	{
+		if (!m_nav->isValidPolyRef(startRef))
+			std::cout << "invalid m_nav->isValidPolyRef(startRef)\n";
+		if (!m_nav->isValidPolyRef(endRef))
+			std::cout << "invalid !m_nav->isValidPolyRef(endRef)\n";
+		if (!startPos)
+			std::cout << "invalid !startPos\n";
+		if (!endPos)
+			std::cout << "invalid !endPos\n";
+		if (!dtVisfinite(startPos))
+			std::cout << "invalid !dtVisfinite(startPos)\n";
+		if (!dtVisfinite(endPos))
+			std::cout << "invalid !dtVisfinite(endPos)\n";
+		if (!filter)
+			std::cout << "invalid !filter\n";
+		if (!path)
+			std::cout << "invalid !path\n";
+		if (maxPath <= 0)
+			std::cout << "invalid maxPath <= 0\n";
 		return DT_FAILURE | DT_INVALID_PARAM;
 	}
 

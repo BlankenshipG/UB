@@ -3,12 +3,10 @@
 UBRecastDetour::UBRecastDetour(std::string data_directory, unsigned int landblock) {
 	_data_dir = data_directory;
 	_landblock = landblock;
+	_last_error = "null";
 }
 
 UBRecastDetour::~UBRecastDetour() {
-	if (m_mesh) {
-		delete m_mesh;
-	}
 	if (m_chf) {
 		rcFreeCompactHeightfield(m_chf);
 		m_chf = 0;
@@ -51,8 +49,18 @@ std::string UBRecastDetour::GetLastError() {
 	return _last_error;
 }
 
-bool UBRecastDetour::LoadOrBuild() {
-	if (!LoadGeometry()) {
+bool file_exists(const char* fileName) {
+	std::ifstream infile(fileName);
+	return infile.good();
+}
+
+bool UBRecastDetour::LoadOrBuild(std::string objData) {
+	if (file_exists(NavMeshPath().c_str()) && LoadNavMeshFromFile(NavMeshPath().c_str())) {
+		std::cout << "did load from file\n";
+		return true;
+	}
+
+	if (!LoadGeometry(objData)) {
 		_last_error = "Unable to LoadGeometry: " + _last_error;
 		return false;
 	}
@@ -70,17 +78,16 @@ bool UBRecastDetour::LoadOrBuild() {
 	return true;
 }
 
-bool UBRecastDetour::LoadGeometry() {
-	std::string filepath = _data_dir + "physics-" + int_to_hex(_landblock) + ".obj";
-	m_mesh = new rcMeshLoaderObj;
+bool UBRecastDetour::LoadGeometry(std::string objData) {
+	m_mesh = new StringObjMeshLoader();
 
 	if (!m_mesh) {
 		_last_error = "Out of memory \'m_mesh\'.";
 		return false;
 	}
 
-	if (!m_mesh->load(filepath)) {
-		_last_error = "Could not load '" + filepath + "'";
+	if (!m_mesh->load(objData)) {
+		_last_error = m_mesh->_last_error;
 		return false;
 	}
 
@@ -105,19 +112,19 @@ bool UBRecastDetour::BuildNavMesh() {
 
 	// TODO: expose these? do we need to?
 	memset(&m_cfg, 0, sizeof(m_cfg));
-	m_cfg.cs = 0.18f; // cell width
-	m_cfg.ch = 0.20f; // cell height
-	m_cfg.walkableSlopeAngle = 25.0f;
-	m_cfg.walkableHeight = (int)ceilf(1.5f / m_cfg.ch);
-	m_cfg.walkableClimb = (int)floorf(0.9f / m_cfg.ch);
-	m_cfg.walkableRadius = (int)ceilf(0.35f / m_cfg.cs);
+	m_cfg.cs = m_CellWidth; // cell width
+	m_cfg.ch = m_CellHeight; // cell height
+	m_cfg.walkableSlopeAngle = m_MaxSlope;
+	m_cfg.walkableHeight = (int)ceilf(m_AgentHeight / m_cfg.ch);
+	m_cfg.walkableClimb = (int)floorf(m_WalkableClimb / m_cfg.ch);
+	m_cfg.walkableRadius = (int)ceilf(m_AgentRadius / m_cfg.cs);
 	m_cfg.maxEdgeLen = (int)(12.0f / m_cfg.cs);
 	m_cfg.maxSimplificationError = 1.3f;
 	m_cfg.minRegionArea = (int)rcSqr(8.0f);		// Note: area = size*size
 	m_cfg.mergeRegionArea = (int)rcSqr(20.0f);	// Note: area = size*size
 	m_cfg.maxVertsPerPoly = (int)6;
-	m_cfg.detailSampleDist = m_cfg.cs * 6.0f;
-	m_cfg.detailSampleMaxError = m_cfg.ch * 1.0f;
+	m_cfg.detailSampleDist = m_CellHeight * 6.0f;
+	m_cfg.detailSampleMaxError = m_CellHeight * 1.0f;
 
 	// Set the area where the navigation will be build.
 	// Here the bounds of the input mesh are used, but the
@@ -201,6 +208,7 @@ bool UBRecastDetour::BuildNavMesh() {
 		return false;
 	}
 
+
 	// Prepare for region partitioning, by calculating distance field along the walkable surface.
 	if (!rcBuildDistanceField(&ctx, *m_chf)) {
 		_last_error = "Could not build distance field.";
@@ -267,6 +275,29 @@ bool UBRecastDetour::BuildNavMesh() {
 }
 
 bool UBRecastDetour::BuildDetour() {
+
+	// Update poly flags from areas.
+	for (int i = 0; i < m_pmesh->npolys; ++i)
+	{
+		if (m_pmesh->areas[i] == RC_WALKABLE_AREA)
+			m_pmesh->areas[i] = SAMPLE_POLYAREA_GROUND;
+
+		if (m_pmesh->areas[i] == SAMPLE_POLYAREA_GROUND ||
+			m_pmesh->areas[i] == SAMPLE_POLYAREA_GRASS ||
+			m_pmesh->areas[i] == SAMPLE_POLYAREA_ROAD)
+		{
+			m_pmesh->flags[i] = SAMPLE_POLYFLAGS_WALK;
+		}
+		else if (m_pmesh->areas[i] == SAMPLE_POLYAREA_WATER)
+		{
+			m_pmesh->flags[i] = SAMPLE_POLYFLAGS_SWIM;
+		}
+		else if (m_pmesh->areas[i] == SAMPLE_POLYAREA_DOOR)
+		{
+			m_pmesh->flags[i] = SAMPLE_POLYFLAGS_WALK | SAMPLE_POLYFLAGS_DOOR;
+		}
+	}
+
 	dtNavMeshCreateParams params;
 	memset(&params, 0, sizeof(params));
 	params.verts = m_pmesh->verts;
@@ -281,22 +312,20 @@ bool UBRecastDetour::BuildDetour() {
 	params.detailVertsCount = m_dmesh->nverts;
 	params.detailTris = m_dmesh->tris;
 	params.detailTriCount = m_dmesh->ntris;
-	/*
-	params.offMeshConVerts = m_geom->getOffMeshConnectionVerts();
-	params.offMeshConRad = m_geom->getOffMeshConnectionRads();
-	params.offMeshConDir = m_geom->getOffMeshConnectionDirs();
-	params.offMeshConAreas = m_geom->getOffMeshConnectionAreas();
-	params.offMeshConFlags = m_geom->getOffMeshConnectionFlags();
-	params.offMeshConUserID = m_geom->getOffMeshConnectionId();
-	*/
+	params.offMeshConVerts = 0;//m_geom->getOffMeshConnectionVerts();
+	params.offMeshConRad = 0;// m_geom->getOffMeshConnectionRads();
+	params.offMeshConDir = 0;// m_geom->getOffMeshConnectionDirs();
+	params.offMeshConAreas = 0;//m_geom->getOffMeshConnectionAreas();
+	params.offMeshConFlags = 0;//m_geom->getOffMeshConnectionFlags();
+	params.offMeshConUserID = 0;//m_geom->getOffMeshConnectionId();
 	params.offMeshConCount = 0;//m_geom->getOffMeshConnectionCount();
-	params.walkableHeight = (float)m_cfg.walkableHeight;
-	params.walkableRadius = (float)m_cfg.walkableRadius;
-	params.walkableClimb = (float)m_cfg.walkableClimb;
+	params.walkableHeight = m_AgentHeight;
+	params.walkableRadius = m_AgentRadius;
+	params.walkableClimb = m_WalkableClimb;
 	rcVcopy(params.bmin, m_pmesh->bmin);
 	rcVcopy(params.bmax, m_pmesh->bmax);
-	params.cs = m_cfg.cs;
-	params.ch = m_cfg.ch;
+	params.cs = m_CellWidth;
+	params.ch = m_CellHeight;
 	params.buildBvTree = true;
 
 	unsigned char* navData = 0;
@@ -329,14 +358,145 @@ bool UBRecastDetour::BuildDetour() {
 		return false;
 	}
 
+	/*
+	if (m_mesh) {
+		delete m_mesh;
+	}
+	if (m_chf) {
+		rcFreeCompactHeightfield(m_chf);
+		m_chf = 0;
+	}
+	if (m_solid) {
+		rcFreeHeightField(m_solid);
+		m_solid = 0;
+	}
+	if (m_triareas) {
+		delete[] m_triareas;
+		m_triareas = 0;
+	}
+	if (m_chf) {
+		rcFreeCompactHeightfield(m_chf);
+		m_chf = 0;
+	}
+	if (m_cset) {
+		rcFreeContourSet(m_cset);
+		m_cset = 0;
+	}
+	if (m_pmesh) {
+		rcFreePolyMesh(m_pmesh);
+		m_pmesh = 0;
+	}
+	if (m_dmesh) {
+		rcFreePolyMeshDetail(m_dmesh);
+		m_dmesh = 0;
+	}
+	*/
+
 	return true;
 }
 
-void UBRecastDetour::Save() {
+int UBRecastDetour::GetPathVertCount() {
+	return m_path.MaxVertex;
+}
+
+bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
+	dtStatus status;
+	float pExtents[3] = { 2.0f, 4.0f, 2.0f }; // size of box around start/end points to look for nav polygons
+	dtPolyRef StartPoly;
+	float StartNearest[3];
+	dtPolyRef EndPoly;
+	float EndNearest[3];
+	dtPolyRef PolyPath[MAX_PATHPOLY];
+	int nPathCount = 0;
+	float StraightPath[MAX_PATHVERT * 3];
+	int nVertCount = 0;
+
+	// setup the filter
+	dtQueryFilter Filter = dtQueryFilter();
+	Filter.setIncludeFlags(SAMPLE_POLYFLAGS_ALL ^ SAMPLE_POLYFLAGS_DISABLED);
+	Filter.setExcludeFlags(0);
+
+	// find the start polygon
+	status = m_navQuery->findNearestPoly(pStartPos, pExtents, &Filter, &StartPoly, StartNearest);
+	if ((status & DT_FAILURE) || (status & DT_STATUS_DETAIL_MASK)) {
+		_last_error = "Could not find start polygon";
+		return false;
+	}
+
+
+	// find the end polygon
+	status = m_navQuery->findNearestPoly(pEndPos, pExtents, &Filter, &EndPoly, EndNearest);
+	if ((status & DT_FAILURE) || (status & DT_STATUS_DETAIL_MASK)) {
+		_last_error = "Could not find end polygon";
+		return false;
+	}
+
+	std::cout << "StartPos: " << pStartPos[0] << "," << pStartPos[1] << "," << pStartPos[2] << "  " << "EndPos: " << pEndPos[0] << "," << pEndPos[1] << "," << pEndPos[2] << "  " << "StartPoly: " << StartPoly << " EndPoly: " << EndPoly << "\n";
+
+	status = m_navQuery->findPath(StartPoly, EndPoly, StartNearest, EndNearest, &Filter, PolyPath, &nPathCount, MAX_PATHPOLY);
+	if ((status & DT_STATUS_DETAIL_MASK)) {
+		if ((status & DT_INVALID_PARAM))
+			_last_error = "DT_INVALID_PARAM";
+		if ((status & DT_BUFFER_TOO_SMALL))
+			_last_error = "DT_BUFFER_TOO_SMALL";
+		if ((status & DT_OUT_OF_NODES))
+			_last_error = "DT_OUT_OF_NODES";
+		if ((status & DT_PARTIAL_RESULT))
+			_last_error = "DT_PARTIAL_RESULT";
+		if ((status & DT_ALREADY_OCCUPIED))
+			_last_error = "DT_ALREADY_OCCUPIED";
+		return false;
+	}
+	if ((status & DT_FAILURE)) {
+		_last_error = "Could not create path: failure";
+		return false;
+	}
+	if (nPathCount == 0) {
+		_last_error = "Could not find path";
+		return false;
+	}
+
+	status = m_navQuery->findStraightPath(StartNearest, EndNearest, PolyPath, nPathCount, StraightPath, NULL, NULL, &nVertCount, MAX_PATHVERT);
+	if ((status & DT_FAILURE) || (status & DT_STATUS_DETAIL_MASK)) {
+		_last_error = "Could not create path";
+		return false;
+	}
+	if (nVertCount == 0) {
+		_last_error = "Could not find path";
+		return false;
+	}
+
+	// At this point we have our path.  Copy it to the path store
+	int nIndex = 0;
+	for (int nVert = 0; nVert < nVertCount; nVert++)
+	{
+		m_path.PosX[nVert] = StraightPath[nIndex++];
+		m_path.PosY[nVert] = StraightPath[nIndex++];
+		m_path.PosZ[nVert] = StraightPath[nIndex++];
+
+		//sprintf(m_chBug, "Path Vert %i, %f %f %f", nVert, m_PathStore[nPathSlot].PosX[nVert], m_PathStore[nPathSlot].PosY[nVert], m_PathStore[nPathSlot].PosZ[nVert]) ;
+		//m_pLog->logMessage(m_chBug);
+	}
+	m_path.MaxVertex = nVertCount;
+
+	return nVertCount;
+
+}
+
+PATHDATA UBRecastDetour::GetPath() {
+	return m_path;
+}
+
+
+std::string UBRecastDetour::NavMeshPath() {
+	return (_data_dir + "\\navmesh\\dmesh-" + int_to_hex(_landblock) + ".navmesh").c_str();
+}
+
+void UBRecastDetour::SaveNavMeshToFile() {
 	if (!m_navMesh) return;
 
 	FILE* fp;
-	fopen_s(&fp, (_data_dir + "dmesh-" + int_to_hex(_landblock) + ".navmesh").c_str(), "wb");
+	fopen_s(&fp, NavMeshPath().c_str(), "wb");
 	if (!fp)
 		return;
 
@@ -369,4 +529,87 @@ void UBRecastDetour::Save() {
 	}
 
 	fclose(fp);
+}
+
+bool UBRecastDetour::LoadNavMeshFromFile(std::string filePath) {
+	FILE* fp = fopen(filePath.c_str(), "rb");
+	if (!fp) return false;
+
+	// Read header.
+	NavMeshSetHeader header;
+	size_t readLen = fread(&header, sizeof(NavMeshSetHeader), 1, fp);
+	if (readLen != 1)
+	{
+		fclose(fp);
+		return false;
+	}
+	if (header.magic != NAVMESHSET_MAGIC)
+	{
+		fclose(fp);
+		return false;
+	}
+	if (header.version != NAVMESHSET_VERSION)
+	{
+		fclose(fp);
+		return false;
+	}
+
+	m_navMesh = dtAllocNavMesh();
+	if (!m_navMesh)
+	{
+		fclose(fp);
+		dtFreeNavMesh(m_navMesh);
+		m_navMesh = 0;
+		return false;
+	}
+	dtStatus status = m_navMesh->init(&header.params);
+	if (dtStatusFailed(status))
+	{
+		fclose(fp);
+		dtFreeNavMesh(m_navMesh);
+		m_navMesh = 0;
+		return false;
+	}
+
+	// Read tiles.
+	for (int i = 0; i < header.numTiles; ++i)
+	{
+		NavMeshTileHeader tileHeader;
+		readLen = fread(&tileHeader, sizeof(tileHeader), 1, fp);
+		if (readLen != 1)
+		{
+			fclose(fp);
+			dtFreeNavMesh(m_navMesh);
+			m_navMesh = 0;
+			return false;
+		}
+
+		if (!tileHeader.tileRef || !tileHeader.dataSize)
+			break;
+
+		unsigned char* data = (unsigned char*)dtAlloc(tileHeader.dataSize, DT_ALLOC_PERM);
+		if (!data) break;
+		memset(data, 0, tileHeader.dataSize);
+		readLen = fread(data, tileHeader.dataSize, 1, fp);
+		if (readLen != 1)
+		{
+			dtFree(data);
+			fclose(fp);
+			dtFreeNavMesh(m_navMesh);
+			m_navMesh = 0;
+			return false;
+		}
+
+		m_navMesh->addTile(data, tileHeader.dataSize, DT_TILE_FREE_DATA, tileHeader.tileRef, 0);
+	}
+
+	m_navQuery = dtAllocNavMeshQuery();
+	status = m_navQuery->init(m_navMesh, 2048);
+	if (dtStatusFailed(status)) {
+		_last_error = "Could not init Detour navmesh query";
+		return false;
+	}
+
+	fclose(fp);
+	return true;
 }
