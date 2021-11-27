@@ -48,6 +48,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="BallisticHelpers.h" />
     <ClInclude Include="Detour\Include\DetourAlloc.h" />
     <ClInclude Include="Detour\Include\DetourAssert.h" />
     <ClInclude Include="Detour\Include\DetourCommon.h" />
@@ -57,12 +58,14 @@
     <ClInclude Include="Detour\Include\DetourNavMeshQuery.h" />
     <ClInclude Include="Detour\Include\DetourNode.h" />
     <ClInclude Include="Detour\Include\DetourStatus.h" />
+    <ClInclude Include="Recast\Include\ChunkyTriMesh.h" />
     <ClInclude Include="Recast\Include\Recast.h" />
     <ClInclude Include="Recast\Include\RecastAlloc.h" />
     <ClInclude Include="Recast\Include\RecastAssert.h" />
     <ClInclude Include="StringObjMeshLoader.h" />
     <ClInclude Include="UBRecastDetour.h" />
     <ClInclude Include="UBRecastDetourWrapper.h" />
+    <ClInclude Include="Waypoint.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Detour\Source\DetourAlloc.cpp">
@@ -86,6 +89,7 @@
     <ClCompile Include="Detour\Source\DetourNode.cpp">
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
     </ClCompile>
+    <ClCompile Include="Recast\Source\ChunkyTriMesh.cpp" />
     <ClCompile Include="Recast\Source\Recast.cpp">
       <CompileAsManaged Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</CompileAsManaged>
     </ClCompile>

@@ -124,7 +124,7 @@ namespace UBNetworking.Lib {
                     (!isReadingMessageBody && TcpClient.Available >= MessageHeader.SIZE)
                 )) {
                     // read new message header
-                    if (!isReadingMessageBody) {
+                    if (!isReadingMessageBody && TcpClient.Available >= MessageHeader.SIZE) {
                         var headerBytes = new byte[MessageHeader.SIZE];
                         TcpClient.GetStream().Read(headerBytes, 0, MessageHeader.SIZE);
                         using (var stream = new MemoryStream(headerBytes))

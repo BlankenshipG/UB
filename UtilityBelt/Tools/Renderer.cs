@@ -54,11 +54,15 @@ namespace UtilityBelt.Tools {
             _primitives.Add(primitive);
         }
 
+        internal void RemovePrimitive(Primitive primitive) {
+            _primitives.Remove(primitive);
+        }
+
         #region rendering
         private void Core_RenderFrame(object sender, EventArgs e) {
             try {
                 d3Ddevice.RenderState.FillMode = FillMode.Solid;
-                //d3Ddevice.RenderState.FillMode = FillMode.WireFrame;
+                //d3Ddevice.RenderState.FillMode = FillMode.WireFrame; 
                 using (var stateBlock = new StateBlock(d3Ddevice, StateBlockType.All)) {
                     stateBlock.Capture();
 
@@ -66,7 +70,37 @@ namespace UtilityBelt.Tools {
 
                     d3Ddevice.Transform.View = Camera.GetD3DViewTransform();
 
+                    var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
+
                     foreach (var primitive in _primitives) {
+                        /*
+                        bool isClose = false;
+                        if (primitive.TrianglePointList.Count > 0) {
+                            foreach (var i in primitive.TrianglePointList) {
+                                var dist = Math.Sqrt(Math.Pow(primitive.TrianglePointList[0].X - myPos.X, 2) + Math.Pow(primitive.TrianglePointList[0].Y - myPos.Z, 2) + Math.Pow(primitive.TrianglePointList[0].Z - myPos.Y, 2));
+                                if (dist < 40) {
+                                    isClose = true;
+                                    break;
+                                }
+                            }
+                            if (!isClose)
+                                continue;
+                        }
+                        if (primitive.LinePointList.Count > 0) {
+                            foreach (var i in primitive.TrianglePointList) {
+                                var dist = Math.Sqrt(Math.Pow(primitive.LinePointList[0].X - myPos.X, 2) + Math.Pow(primitive.LinePointList[0].Y - myPos.Z, 2));
+                                if (dist < 40) {
+                                    isClose = true;
+                                    break;
+                                }
+                            }
+                            if (!isClose)
+                                continue;
+                        }
+
+                        if (isClose)
+                            primitive.Render(1f, d3Ddevice);
+                        */
                         primitive.Render(1f, d3Ddevice);
                     }
 
@@ -79,12 +113,11 @@ namespace UtilityBelt.Tools {
         }
 
         private void Setup3d() {
-            d3Ddevice.RenderState.AlphaBlendEnable = false;
             d3Ddevice.RenderState.CullMode = Cull.None;
-            d3Ddevice.RenderState.Clipping = false;
+            d3Ddevice.RenderState.Clipping = true;
             d3Ddevice.RenderState.ZBufferEnable = true;
             d3Ddevice.RenderState.ZBufferWriteEnable = true;
-            d3Ddevice.RenderState.ZBufferFunction = Compare.Less;
+            d3Ddevice.RenderState.ZBufferFunction = Compare.LessEqual;
             d3Ddevice.RenderState.AlphaFunction = Compare.GreaterEqual;
             d3Ddevice.RenderState.Lighting = false;
             d3Ddevice.RenderState.FogEnable = false;
@@ -188,6 +221,28 @@ namespace UtilityBelt.Tools {
             return true;
         }
         #endregion object picking
+
+        #region Helpers
+        public static Vector3 CalculateTriSurfaceNormal(Vector3 a, Vector3 b, Vector3 c) {
+            Vector3 normal = new Vector3();
+            Vector3 u = new Vector3();
+            Vector3 v = new Vector3();
+
+            u.X = b.X - a.X;
+            u.Y = b.Y - a.Y;
+            u.Z = b.Z - a.Z;
+
+            v.X = c.X - a.X;
+            v.Y = c.Y - a.Y;
+            v.Z = c.Z - a.Z;
+
+            normal.X = u.Y * v.Z - u.Z * v.Y;
+            normal.Y = u.Z * v.X - u.X * v.Z;
+            normal.Z = u.X * v.Y - u.Y * v.X;
+
+            return normal;
+        }
+        #endregion
 
         protected override void Dispose(bool disposing) {
             UB.Core.RenderFrame -= Core_RenderFrame;

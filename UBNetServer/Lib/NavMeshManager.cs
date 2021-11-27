@@ -23,7 +23,7 @@ namespace UBNetServer {
                     }
                 }
 
-                var rd = new UBRecastDetourWrapper(obj.DataDirectory, obj.Landblock);
+                var rd = new UBRecastDetourWrapper(obj.DataDirectory, obj.Landblock, (uint)client.ClientId);
                 _rdCache.TryAdd(client.ClientId, rd);
 
                 new Thread(() => {
@@ -39,6 +39,22 @@ namespace UBNetServer {
                         var objExporter = new ObjExporter(obj.Landblock);
                         objExporter.LoadLandblockInfo();
                         File.WriteAllText(@"E:\projects\recastnavigation-master\RecastDemo\Bin\Meshes\" + $"{obj.Landblock:X8}.obj", objExporter.ToObjString());
+
+                        var res = new NavMeshGenResponse() {
+                            Landblock = obj.Landblock,
+                            DataDirectory = obj.DataDirectory,
+                            Vertices = objExporter.Vertices.Select(v => new Vec3() { X = -v.X, Y = v.Y, Z = -v.Z }).ToList(),
+                            PhysicsPolygons = objExporter.Polygons
+                        };
+
+                        Program.Log($"Send {res.PhysicsPolygons.Count} polys and {res.Vertices.Count} verts");
+
+                        client.SendObject(new MessageHeader() {
+                            SendingClientId = 0,
+                            TargetClientId = client.ClientId,
+                            Type = MessageHeaderType.Serialized
+                        }, res);
+
                         if (!rd.LoadOrBuild(objExporter.ToObjString())) {
                             Program.Log($"Could not LoadOrBuild: {obj.Landblock:X8} in {obj.DataDirectory}: {rd.GetLastError()}");
                         }
@@ -72,7 +88,10 @@ namespace UBNetServer {
                         var sw = new Stopwatch();
                         sw.Start();
 
-                        if (!rd.FindPath(navPathRequest.StartX, navPathRequest.StartY, navPathRequest.StartZ, navPathRequest.EndX, navPathRequest.EndY, navPathRequest.EndZ)) {
+                        var start = new Waypoint() { X = navPathRequest.StartX, Y = navPathRequest.StartY, Z = navPathRequest.StartZ, Landblock = navPathRequest.StartLandblock };
+                        var end = new Waypoint() { X = navPathRequest.EndX, Y = navPathRequest.EndY, Z = navPathRequest.EndZ, Landblock = navPathRequest.EndLandblock };
+
+                        if (!rd.FindPath(start, end)) {
                             Program.Log("Unable to build path: " + rd.GetLastError());
                         }
                         else {
@@ -84,7 +103,13 @@ namespace UBNetServer {
                                 EndX = navPathRequest.EndX,
                                 EndY = navPathRequest.EndY,
                                 EndZ = navPathRequest.EndZ,
-                                Vectors = path.ToList()
+                                Waypoints = path.Select(w => new UBNetworking.Lib.Waypoint() {
+                                    X = w.X,
+                                    Y = w.Y,
+                                    Z = w.Z,
+                                    Landblock = w.Landblock,
+                                    Flags = (WaypointFlags)w.Flags
+                                }).ToList()
                             };
                             client.SendObject(new MessageHeader() {
                                 SendingClientId = 0,

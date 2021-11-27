@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UBNetworking.Lib;
 
 namespace UBNetworking.Messages {
     [Serializable]
@@ -13,18 +14,18 @@ namespace UBNetworking.Messages {
         public float EndY { get; set; }
         public float EndZ { get; set; }
 
-        public List<float> Vectors = new List<float>();
+        public List<Waypoint> Waypoints = new List<Waypoint>();
 
         public NavPathResult() { }
 
-        public NavPathResult(float startX, float startY, float startZ, float endX, float endY, float endZ, List<float> vectors) {
+        public NavPathResult(float startX, float startY, float startZ, float endX, float endY, float endZ, List<Waypoint> waypoints) {
             StartX = startX;
             StartY = startY;
             StartZ = startZ;
             EndX = endX;
             EndY = endY;
             EndZ = endZ;
-            Vectors = vectors;
+            Waypoints = waypoints;
         }
     }
 }

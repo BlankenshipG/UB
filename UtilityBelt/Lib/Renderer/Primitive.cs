@@ -18,7 +18,7 @@ namespace UtilityBelt.Lib.Renderer {
         public Matrix World {
             get {
                 var currentLandblock = Camera.GetFrame().landblock;
-                if (currentLandblock == _lastLandblock && _lastPositionEW != Coordinates.EW && _lastPositionNS != Coordinates.NS && _lastPositionZ != Coordinates.Z) {
+                if (false && currentLandblock == _lastLandblock && _lastPositionEW == Coordinates.EW && _lastPositionNS == Coordinates.NS && _lastPositionZ == Coordinates.Z) {
                     return _worldCached;
                 }
                 var m = Matrix.Identity;
@@ -29,7 +29,6 @@ namespace UtilityBelt.Lib.Renderer {
                 var x = lbXOffset + Geometry.EWToLandblock(Coordinates.LandBlock, (float)Coordinates.EW);
                 var y = lbYOffset + Geometry.NSToLandblock(Coordinates.LandBlock, (float)Coordinates.NS);
                 m.Translate(x, (float)Coordinates.Z, y);
-
                 _worldCached = m;
                 _lastLandblock = currentLandblock;
                 _lastPositionEW = Coordinates.EW;
@@ -40,59 +39,90 @@ namespace UtilityBelt.Lib.Renderer {
             }
         }
 
+        public double RotateX { get; set; } = 0;
+        public double RotateY { get; set; } = 0;
+        public double RotateZ { get; set; } = 0;
+
         public Coordinates Coordinates { get; set; }
 
         public List<Vector3> TrianglePointList { get; } = new List<Vector3>();
+        public List<Vector3> LinePointList { get; } = new List<Vector3>();
 
-        private Color triangleColor = Color.FromArgb(120, Color.Magenta);
+        private Color color = Color.FromArgb(120, Color.Magenta);
+        private bool needsRebuild = true;
+        CustomVertex.PositionColored[] dataTris;
+        CustomVertex.PositionColored[] dataLines;
 
         public override void Initialize(Device device) {
 
         }
 
         public void SetColor(Color color) {
-            triangleColor = color;
+            this.color = color;
+            needsRebuild = true;
         }
 
         public override void Render(float frameTime, Device device) {
-            if (TrianglePointList.Count == 0)
+            if (TrianglePointList.Count == 0 && LinePointList.Count == 0)
                 return;
 
-            // lol... pregen this
-            var data = new CustomVertex.PositionColored[TrianglePointList.Count];
-            for (var i = 0; i < TrianglePointList.Count; i++) {
-                var color = triangleColor.ToArgb();
-                if (Math.Floor(i / 3f) == SelectedIndex)
-                    color = Color.FromArgb(255, Color.White).ToArgb();
-                data[i] = new CustomVertex.PositionColored(TrianglePointList[i], color);
+            if (needsRebuild) {
+                dataTris = new CustomVertex.PositionColored[TrianglePointList.Count];
+                for (var i = 0; i < TrianglePointList.Count; i++) {
+                    var color = this.color.ToArgb();
+                    dataTris[i] = new CustomVertex.PositionColored(TrianglePointList[i], color);
+                }
+                dataLines = new CustomVertex.PositionColored[LinePointList.Count];
+                for (var i = 0; i < LinePointList.Count; i++) {
+                    var color = this.color.ToArgb();
+                    dataLines[i] = new CustomVertex.PositionColored(LinePointList[i], color);
+                }
+                needsRebuild = false;
             }
 
-            using (var stateBlock = new StateBlock(device, StateBlockType.All)) {
-                stateBlock.Capture();
-                device.Transform.World = World;
-                VertexFormats vertexFormats = device.VertexFormat;
-                device.VertexFormat = VertexFormats.Position | VertexFormats.Diffuse;
-                
+            var r = Matrix.Identity;
+            r.RotateYawPitchRoll((float)RotateZ, (float)RotateX, (float)RotateY);
+
+            device.Transform.World = r * World;
+            VertexFormats vertexFormats = device.VertexFormat;
+            device.VertexFormat = VertexFormats.Position | VertexFormats.Diffuse;
+
+            if (TrianglePointList.Count > 0) {
                 device.RenderState.FillMode = FillMode.Solid;
-                device.DrawUserPrimitives(PrimitiveType.TriangleList, data.Length / 3, data);
+                device.DrawUserPrimitives(PrimitiveType.TriangleList, dataTris.Length / 3, dataTris);
 
                 device.RenderState.FillMode = FillMode.WireFrame;
                 device.RenderState.AntiAliasedLineEnable = true;
-                device.DrawUserPrimitives(PrimitiveType.TriangleList, data.Length / 3, data);
+                device.DrawUserPrimitives(PrimitiveType.TriangleList, dataTris.Length / 3, dataTris);
 
-                device.VertexFormat = vertexFormats;
-                stateBlock.Apply();
+                device.RenderState.FillMode = FillMode.Solid;
             }
+
+            if (LinePointList.Count > 0) {
+                device.RenderState.FillMode = FillMode.Solid;
+                device.RenderState.CullMode = Cull.None;
+                device.DrawUserPrimitives(PrimitiveType.LineList, dataLines.Length / 2, dataLines);
+                device.RenderState.CullMode = Cull.CounterClockwise;
+                device.RenderState.FillMode = FillMode.Solid;
+            }
+
+            device.VertexFormat = vertexFormats;
         }
 
         public override void Update(float frameTime) {
 
         }
 
+        internal void AddLine(Vector3 a, Vector3 b) {
+            LinePointList.Add(a);
+            LinePointList.Add(b);
+        }
+
         internal void AddTriangle(Vector3 a, Vector3 b, Vector3 c) {
-            TrianglePointList.Add(c);
-            TrianglePointList.Add(b);
             TrianglePointList.Add(a);
+            TrianglePointList.Add(b);
+            TrianglePointList.Add(c);
+            needsRebuild = true;
         }
     }
 }

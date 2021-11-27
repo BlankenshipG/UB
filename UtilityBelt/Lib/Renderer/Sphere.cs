@@ -41,7 +41,22 @@ namespace UtilityBelt.Lib.Renderer {
                     testIndicies.Add(indices[ii]);
                 }
 
-                AddTriangle(vectors[testIndicies[0]], vectors[testIndicies[1]], vectors[testIndicies[2]]);
+                var centroid = new Vector3() {
+                    X = (vectors[testIndicies[0]].X + vectors[testIndicies[1]].X + vectors[testIndicies[2]].X) / 3.0f,
+                    Y = (vectors[testIndicies[0]].Y + vectors[testIndicies[1]].Y + vectors[testIndicies[2]].Y) / 3.0f,
+                    Z = (vectors[testIndicies[0]].Z + vectors[testIndicies[1]].Z + vectors[testIndicies[2]].Z) / 3.0f
+                };
+                var normal = Tools.Renderer.CalculateTriSurfaceNormal(vectors[testIndicies[0]], vectors[testIndicies[1]], vectors[testIndicies[2]]);
+                var wantedNormal = (new Vector3()) - centroid;
+                normal.Normalize();
+                wantedNormal.Normalize();
+
+                if ((normal - wantedNormal).Length() == 0) {
+                    AddTriangle(vectors[testIndicies[0]], vectors[testIndicies[1]], vectors[testIndicies[2]]);
+                }
+                else {
+                    AddTriangle(vectors[testIndicies[2]], vectors[testIndicies[1]], vectors[testIndicies[0]]);
+                }
             }
         }
 

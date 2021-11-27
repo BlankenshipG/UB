@@ -79,6 +79,7 @@ namespace UtilityBelt.Lib.Nav {
 
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
             try {
+                /*
                 switch (e.Message.Type) {
                     case 0xf74c: { // 0xF74C: Movement_SetObjectMovement 
                             var movement = new Movement_SetObjectMovement_S2C();
@@ -120,7 +121,7 @@ namespace UtilityBelt.Lib.Nav {
                         
                         if (movementVec.objectID != TargetId)
                             return;
-                        double jumpPower = Character.GetJumpPowerFromTargetVelocity(movementVec.Velocity);
+                        //double jumpPower = Character.GetJumpPowerFromTargetVelocity(movementVec.Velocity);
                         if (UtilityBeltPlugin.Instance.Navigation.FollowAroundCorners) {
                             var targetPos = PhysicsObject.GetPosition(TargetId);
                             var targetLandcell = PhysicsObject.GetLandcell(TargetId);
@@ -142,6 +143,7 @@ namespace UtilityBelt.Lib.Nav {
                         }
                         break;
                 }
+                */
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

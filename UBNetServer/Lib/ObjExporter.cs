@@ -107,11 +107,12 @@ namespace UBNetServer.Lib {
         }
 
         private void LoadEnvironment(uint cellFileIndex, List<Frame> frames, int envCellIndex = -1) {
-
             var environment = Program.PortalDat.ReadFromDat<Environment>(cellFileIndex);
 
-            if (environment.Id == 0x0D0000CA)
-                return;
+            // weird vaulted ceiling environments we dont need... they have outwards facing polys on the roof
+            // so we end up generating unneeded navmesh polys "outside" the dungeon if these are left in
+            //if (environment.Id == (uint)0x0D0000CA || environment.Id == (uint)0x0D00016D)
+            //    return;
 
             if (envCellIndex >= 0) {
                 //var polys = DrawPhysics ? environment.Cells[(uint)envCellIndex].PhysicsPolygons : environment.Cells[(uint)envCellIndex].Polygons;
@@ -189,12 +190,148 @@ namespace UBNetServer.Lib {
 
             return outStr.ToString();
         }
+
         public static List<List<Vector3>> GetCylSpherePolygons(Vector3 origin, float height, float radius) {
-            return new List<List<Vector3>>();
+            var num_sides = 12;
+            var axis = new Vector3(0, 0, height);
+            var results = new List<List<Vector3>>();
+            // Get two vectors perpendicular to the axis.
+            Vector3 v1;
+            if ((axis.Z < -0.01) || (axis.Z > 0.01))
+                v1 = new Vector3(axis.Z, axis.Z, -axis.X - axis.Y);
+            else
+                v1 = new Vector3(-axis.Y - axis.Z, axis.X, axis.X);
+            Vector3 v2 = Vector3.Cross(v1, axis);
+
+            // Make the vectors have length radius.
+            v1 *= (radius / v1.Length());
+            v2 *= (radius / v2.Length());
+
+            var Positions = new List<Vector3>();
+
+            // Make the top end cap.
+            // Make the end point.
+            int pt0 = Positions.Count; // Index of end_point.
+            Positions.Add(origin);
+
+            // Make the top points.
+            double theta = 0;
+            double dtheta = 2 * Math.PI / num_sides;
+            for (int i = 0; i < num_sides; i++) {
+                Positions.Add(origin +
+                    (float)Math.Cos(theta) * v1 +
+                    (float)Math.Sin(theta) * v2);
+                theta += dtheta;
+            }
+
+            // Make the top triangles.
+            int pt1 = Positions.Count - 1; // Index of last point.
+            int pt2 = pt0 + 1;                  // Index of first point.
+            for (int i = 0; i < num_sides; i++) {
+                results.Add(new List<Vector3>() { Positions[pt0], Positions[pt1], Positions[pt2] });
+                pt1 = pt2++;
+            }
+
+            // Make the bottom end cap.
+            // Make the end point.
+            pt0 = Positions.Count; // Index of end_point2.
+            Vector3 end_point2 = origin + axis;
+            Positions.Add(end_point2);
+
+            // Make the bottom points.
+            theta = 0;
+            for (int i = 0; i < num_sides; i++) {
+                Positions.Add(end_point2 +
+                    (float)Math.Cos(theta) * v1 +
+                    (float)Math.Sin(theta) * v2);
+                theta += dtheta;
+            }
+
+            // Make the bottom triangles.
+            theta = 0;
+            pt1 = Positions.Count - 1; // Index of last point.
+            pt2 = pt0 + 1;                  // Index of first point.
+            for (int i = 0; i < num_sides; i++) {
+                results.Add(new List<Vector3>() { Positions[num_sides + 1], Positions[pt2], Positions[pt1] });
+                pt1 = pt2++;
+            }
+
+            // Make the sides.
+            // Add the points to the mesh.
+            int first_side_point = Positions.Count;
+            theta = 0;
+            for (int i = 0; i < num_sides; i++) {
+                Vector3 p1 = origin +
+                    (float)Math.Cos(theta) * v1 +
+                    (float)Math.Sin(theta) * v2;
+                Positions.Add(p1);
+                Vector3 p2 = p1 + axis;
+                Positions.Add(p2);
+                theta += dtheta;
+            }
+
+            // Make the side triangles.
+            pt1 = Positions.Count - 2;
+            pt2 = pt1 + 1;
+            int pt3 = first_side_point;
+            int pt4 = pt3 + 1;
+            for (int i = 0; i < num_sides; i++) {
+                results.Add(new List<Vector3>() { Positions[pt1], Positions[pt2], Positions[pt4] });
+                results.Add(new List<Vector3>() { Positions[pt1], Positions[pt4], Positions[pt3] });
+
+                pt1 = pt3;
+                pt3 += 2;
+                pt2 = pt4;
+                pt4 += 2;
+            }
+
+            return results;
         }
 
         public static List<List<Vector3>> GetSpherePolygons(Vector3 origin, float radius) {
-            return new List<List<Vector3>>();
+            var results = new List<List<Vector3>>();
+            var vectors = new List<Vector3>();
+            var indices = new List<int>();
+
+            Icosahedron(vectors, indices);
+
+            for (var i = 0; i < 1; i++)
+                Subdivide(vectors, indices, true);
+
+            /// normalize vectors to "inflate" the icosahedron into a sphere.
+            for (var i = 0; i < indices.Count / 3; i++) {
+                var testIndicies = new List<int>();
+                for (var x = 2; x >= 0; x--) {
+                    var ii = (i * 3) + x;
+                    vectors[indices[ii]] = Vector3.Normalize(vectors[indices[ii]]) * radius;
+                    testIndicies.Add(indices[ii]);
+                }
+
+                // adjust height.. 
+                var h = new Vector3(0, 0, radius);
+                results.Add(new List<Vector3>() { vectors[testIndicies[0]] + h, vectors[testIndicies[1]] + h, vectors[testIndicies[2]] + h });
+            }
+
+            return results;
+        }
+        public static Vector3 CalculateTriSurfaceNormal(Vector3 a, Vector3 b, Vector3 c) {
+            Vector3 normal = new Vector3();
+            Vector3 u = new Vector3();
+            Vector3 v = new Vector3();
+
+            u.X = b.X - a.X;
+            u.Y = b.Y - a.Y;
+            u.Z = b.Z - a.Z;
+
+            v.X = c.X - a.X;
+            v.Y = c.Y - a.Y;
+            v.Z = c.Z - a.Z;
+
+            normal.X = u.Y * v.Z - u.Z * v.Y;
+            normal.Y = u.Z * v.X - u.X * v.Z;
+            normal.Z = u.X * v.Y - u.Y * v.X;
+
+            return normal;
         }
 
         public static Vector3 Transform(Vector3 value, Quaternion rotation) {
@@ -216,6 +353,141 @@ namespace UBNetServer.Lib {
                 value.X * (1.0f - yy2 - zz2) + value.Y * (xy2 - wz2) + value.Z * (xz2 + wy2),
                 value.X * (xy2 + wz2) + value.Y * (1.0f - xx2 - zz2) + value.Z * (yz2 - wx2),
                 value.X * (xz2 - wy2) + value.Y * (yz2 + wx2) + value.Z * (1.0f - xx2 - yy2));
+        }
+
+        private static int GetMidpointIndex(Dictionary<string, int> midpointIndices, List<Vector3> vertices, int i0, int i1) {
+
+            var edgeKey = string.Format("{0}_{1}", Math.Min(i0, i1), Math.Max(i0, i1));
+
+            var midpointIndex = -1;
+
+            if (!midpointIndices.TryGetValue(edgeKey, out midpointIndex)) {
+                var v0 = vertices[i0];
+                var v1 = vertices[i1];
+
+                var midpoint = (v0 + v1) / 2f;
+
+                if (vertices.Contains(midpoint))
+                    midpointIndex = vertices.IndexOf(midpoint);
+                else {
+                    midpointIndex = vertices.Count;
+                    vertices.Add(midpoint);
+                    midpointIndices.Add(edgeKey, midpointIndex);
+                }
+            }
+
+
+            return midpointIndex;
+
+        }
+
+        /// <remarks>
+        ///      i0
+        ///     /  \
+        ///    m02-m01
+        ///   /  \ /  \
+        /// i2---m12---i1
+        /// </remarks>
+        /// <param name="vectors"></param>
+        /// <param name="indices"></param>
+        public static void Subdivide(List<Vector3> vectors, List<int> indices, bool removeSourceTriangles) {
+            var midpointIndices = new Dictionary<string, int>();
+
+            var newIndices = new List<int>(indices.Count * 4);
+
+            if (!removeSourceTriangles)
+                newIndices.AddRange(indices);
+
+            for (var i = 0; i < indices.Count - 2; i += 3) {
+                var i0 = indices[i];
+                var i1 = indices[i + 1];
+                var i2 = indices[i + 2];
+
+                var m01 = GetMidpointIndex(midpointIndices, vectors, i0, i1);
+                var m12 = GetMidpointIndex(midpointIndices, vectors, i1, i2);
+                var m02 = GetMidpointIndex(midpointIndices, vectors, i2, i0);
+
+                newIndices.AddRange(
+                    new[] {
+                    i0,m01,m02
+                    ,
+                    i1,m12,m01
+                    ,
+                    i2,m02,m12
+                    ,
+                    m02,m01,m12
+                    }
+                    );
+
+            }
+
+            indices.Clear();
+            indices.AddRange(newIndices);
+        }
+
+        /// <summary>
+        /// create a regular icosahedron (20-sided polyhedron)
+        /// </summary>
+        /// <param name="primitiveType"></param>
+        /// <param name="size"></param>
+        /// <param name="vertices"></param>
+        /// <param name="indices"></param>
+        /// <remarks>
+        /// You can create this programmatically instead of using the given vertex 
+        /// and index list, but it's kind of a pain and rather pointless beyond a 
+        /// learning exercise.
+        /// </remarks>
+
+        /// note: icosahedron definition may have come from the OpenGL red book. I don't recall where I found it. 
+        public static void Icosahedron(List<Vector3> vertices, List<int> indices, float scale = 1f) {
+
+            indices.AddRange(
+                new int[]
+                {
+                0,4,1,
+                0,9,4,
+                9,5,4,
+                4,5,8,
+                4,8,1,
+                8,10,1,
+                8,3,10,
+                5,3,8,
+                5,2,3,
+                2,7,3,
+                7,10,3,
+                7,6,10,
+                7,11,6,
+                11,0,6,
+                0,1,6,
+                6,1,10,
+                9,0,11,
+                9,11,2,
+                9,2,5,
+                7,2,11
+                }
+                .Select(i => i + vertices.Count)
+            );
+
+            var X = 0.525731112119133606f;
+            var Z = 0.850650808352039932f;
+
+            vertices.AddRange(
+                new[]
+                {
+                new Vector3(-X, 0f, Z),
+                new Vector3(X, 0f, Z),
+                new Vector3(-X, 0f, -Z),
+                new Vector3(X, 0f, -Z),
+                new Vector3(0f, Z, X),
+                new Vector3(0f, Z, -X),
+                new Vector3(0f, -Z, X),
+                new Vector3(0f, -Z, -X),
+                new Vector3(Z, X, 0f),
+                new Vector3(-Z, X, 0f),
+                new Vector3(Z, -X, 0f),
+                new Vector3(-Z, -X, 0f)
+                }
+            );
         }
     }
 }

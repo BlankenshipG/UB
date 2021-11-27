@@ -39,9 +39,12 @@
     <Compile Include="Lib\OnMessageEventArgs.cs" />
     <Compile Include="Lib\RemoteClientConnectionEventArgs.cs" />
     <Compile Include="Lib\ServerClient.cs" />
+    <Compile Include="Lib\Vector3.cs" />
+    <Compile Include="Lib\Waypoint.cs" />
     <Compile Include="Messages\ClientInfoMessage.cs" />
     <Compile Include="Messages\LoginMessage.cs" />
     <Compile Include="Messages\NavMeshGenRequest.cs" />
+    <Compile Include="Messages\NavMeshGenResponse.cs" />
     <Compile Include="Messages\NavPathRequest.cs" />
     <Compile Include="Messages\NavPathResult.cs" />
     <Compile Include="Messages\PlayerUpdateMessage.cs" />

@@ -166,6 +166,7 @@ namespace UtilityBelt {
         public Navigation Navigation;
         public Networking Networking;
         public NetworkUI NetworkUI;
+        public Physics Physics;
         public PlayerOptions PlayerOptions;
         public Professors Professors;
         public QuestTracker QuestTracker;

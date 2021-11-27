@@ -30,6 +30,11 @@
             Raised when the jump has been completed, and you hit the ground.
             </summary>
         </member>
+        <member name="E:UBHelper.Jumper.JumpStarted">
+            <summary>
+            Raised when the jump has been completed, and you hit the ground.
+            </summary>
+        </member>
         <member name="T:UBHelper.Allegiance">
             <summary>
             Allegiance Manager Backend
@@ -303,6 +308,12 @@
             <summary>
             Save the options to the server
             </summary>
+        </member>
+        <member name="M:UBHelper.Player.SetHeading(System.Single)">
+            <summary>
+            Sets the players heading
+            </summary>
+            <param name="heading">Heading in degrees</param>
         </member>
         <member name="T:UBHelper.ConfirmationRequest">
             <summary>

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.DirectX;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -19,6 +20,24 @@ namespace UtilityBelt.Lib {
                 var ew = Geometry.LandblockToEW((uint)PhysicsObject.GetLandcell(me), pos.X);
                 var ns = Geometry.LandblockToNS((uint)PhysicsObject.GetLandcell(me), pos.Y);
                 return new Coordinates(ew, ns, pos.Z, UtilityBeltPlugin.Instance.Core.Actions.Heading);
+            }
+        }
+
+        public Vector3 World {
+            get {
+                var yOffset = (float)((NS * 10.0) + 1019.5) * 24.0f;
+                var xOffset = (float)((EW * 10.0) + 1019.5) * 24.0f;
+
+                return new Vector3(xOffset, yOffset, (float)Z);
+            }
+        }
+
+        public Vector3 Local {
+            get {
+                var yOffset = ((float)((NS * 10.0) + 1019.5) * 24.0f) - Geometry.NSToLandblock(LandBlock, 0);
+                var xOffset = ((float)((EW * 10.0) + 1019.5) * 24.0f) - Geometry.EWToLandblock(LandBlock, 0);
+
+                return new Vector3(xOffset, yOffset, (float)Z);
             }
         }
 
@@ -57,6 +76,12 @@ namespace UtilityBelt.Lib {
             }
 
             return coords;
+        }
+
+        internal static Coordinates FromLocalPosition(uint landblock, float x, float y, float z) {
+            var ew = Geometry.LandblockToEW(landblock, x);
+            var ns = Geometry.LandblockToNS(landblock, y);
+            return new Coordinates(ew, ns, z, UtilityBeltPlugin.Instance.Core.Actions.Heading);
         }
 
         public double DistanceTo(Coordinates other) {

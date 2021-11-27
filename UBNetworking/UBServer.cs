@@ -15,7 +15,7 @@ using UBNetworking.Messages;
 
 namespace UBNetworking {
     public class UBServer : IDisposable {
-        public static readonly int MAX_MESSAGE_SIZE = 1024 * 5; // 5k seems like plenty for us right now...
+        public static readonly int MAX_MESSAGE_SIZE = 1024 * 1024 * 10; // 100k seems like plenty for us right now...
         private static int _id = 0;
 
         public event EventHandler OnClientConnected;

@@ -1,4 +1,4 @@
-﻿using ACMessageDefs.DataTypes;
+﻿using Microsoft.DirectX;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,15 +6,16 @@ using System.Text;
 
 namespace UtilityBelt.Lib.Nav.Waypoints {
     public class JumpWaypoint : IWaypoint {
-        public int Heading { get; set; } = 0;
-        public Vector3 Velocity { get; set; } = new Vector3();
-        public bool Walk { get; set; } = false;
         public Coordinates StartCoords { get; set; } = new Coordinates();
+        public Coordinates Destination { get; set; } = null;
 
         private bool isFinished = false;
         private bool hasStarted = false;
         private bool hasJumped = false;
-        private RunWaypoint runWaypoint = new RunWaypoint();
+        private RunWaypoint runWaypoint = null;
+        private bool isTestMoving = false;
+        private bool jumpCompleted = false;
+        private DateTime jumpCompletedAt;
 
         public WaypointType GetWaypointType() {
             return WaypointType.Jump;
@@ -22,12 +23,15 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
 
         public void Run(BaseNavRoute currentRoute) {
             if (!hasStarted) {
-                StartCoords.Heading = Heading;
-                runWaypoint.ConfirmPositionWithServer = true;
-                runWaypoint.Destination = StartCoords;
-                runWaypoint.WaypointMaxRange = 0.5;
-                runWaypoint.ForceHeading = true;
-                runWaypoint.StopWhenFinished = true;
+                Logger.WriteToChat($"Starting run up to jump {Destination}");
+                StartCoords.Heading = StartCoords.HeadingTo(Destination);
+                runWaypoint = new RunWaypoint() {
+                    ConfirmPositionWithServer = true,
+                    Destination = StartCoords,
+                    WaypointMaxRange = 4,
+                    //ForceHeading = true, 
+                    StopWhenFinished = true,
+                };
                 hasStarted = true;
             }
 
@@ -37,20 +41,40 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
             }
 
             if (!hasJumped) {
-                var power = Character.GetJumpPowerFromTargetVelocity(Velocity);
-                UBHelper.Jumper.Jump((float)StartCoords.Heading, (float)power, Walk, Velocity.y > 0, Velocity.y < 0, Velocity.x < 0, Velocity.x > 0);
-                UBHelper.Jumper.JumpComplete += Jumper_JumpComplete;
-                hasJumped = true;
+                Movement.Stop();
+                var jumpSuccess = UtilityBeltPlugin.Instance.Jumper.DoTargetJump(Destination);
+                if (jumpSuccess) {
+                    Logger.WriteToChat($"I want to jump to: {Destination}");
+                    UBHelper.Jumper.JumpComplete += Jumper_JumpComplete;
+                    hasJumped = true;
+                }
+                else {
+                    //need to do something here... we cant make the jump    
+                    if (isTestMoving) {
+                        Logger.WriteToChat($"I can't make that jump.... STOP wiggling...");
+                        isTestMoving = false;
+                    }
+                    else {
+                        Logger.WriteToChat($"I can't make that jump.... wiggling..."); 
+                        Movement.Forward(false);
+                        isTestMoving = true;
+                    }
+                }
+            }
+
+            if (jumpCompleted && DateTime.UtcNow - jumpCompletedAt > TimeSpan.FromSeconds(1)) {
+                isFinished = true;
             }
         }
 
         private void Jumper_JumpComplete() {
             UBHelper.Jumper.JumpComplete -= Jumper_JumpComplete;
-            isFinished = true;
+            jumpCompletedAt = DateTime.UtcNow;
+            jumpCompleted = true;
         }
 
         public void Stop() {
-            if (!runWaypoint.IsFinished())
+            if (runWaypoint != null && !runWaypoint.IsFinished())
                 runWaypoint.Stop();
             UBHelper.Jumper.JumpComplete -= Jumper_JumpComplete;
         }

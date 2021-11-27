@@ -72,6 +72,15 @@
     <ClInclude Include="StringObjMeshLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Recast\Include\ChunkyTriMesh.h">
+      <Filter>Header Files\Recast</Filter>
+    </ClInclude>
+    <ClInclude Include="BallisticHelpers.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Waypoint.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Detour\Source\DetourAlloc.cpp">
@@ -136,6 +145,9 @@
     </ClCompile>
     <ClCompile Include="StringObjMeshLoader.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Recast\Source\ChunkyTriMesh.cpp">
+      <Filter>Source Files\Recast</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

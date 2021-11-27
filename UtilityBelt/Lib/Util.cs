@@ -316,7 +316,7 @@ namespace UtilityBelt
 
         public static bool Decal_DispatchOnChatCommand(string cmd) {
             IntPtr bstr = Marshal.StringToBSTR(cmd);
-
+            Logger.WriteToChat(cmd);
             try {
                 bool eaten = (DispatchOnChatCommand(ref bstr, 1) & 0x1) > 0;
 

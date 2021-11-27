@@ -33,6 +33,26 @@ namespace UtilityBelt.Lib {
 
         public static MovementState CurrentState { get; set; }
         private static MovementState wantedState { get; set; }
+        private static MovementState pausedState { get; set; }
+        public static bool IsPaused { get; set; } = false;
+        private static bool hasPausedState = false;
+
+        public static void Pause() {
+            hasPausedState = isDoingMovements;
+            if (isDoingMovements) {
+                pausedState = CurrentState;
+                DisableMovements();
+            }
+            IsPaused = true;
+        }
+
+        public static void Unpause() {
+            if (hasPausedState) {
+                wantedState = pausedState;
+                EnableMovements();
+            }
+            IsPaused = false;
+        }
 
         private static void EnableMovements() {
             if (!isDoingMovements) {
@@ -168,6 +188,30 @@ namespace UtilityBelt.Lib {
                 wantedState |= MovementState.Walk;
 
             EnableMovements();
+        }
+
+        /// <summary>
+        /// StrafeLeft
+        /// </summary>
+        public static void StrafeLeft() {
+            wantedState &= ~MovementState.StrafeRight;
+            wantedState |= MovementState.StrafeLeft;
+        }
+
+        /// <summary>
+        /// StrafeRight
+        /// </summary>
+        public static void StrafeRight() {
+            wantedState &= ~MovementState.StrafeLeft;
+            wantedState |= MovementState.StrafeRight;
+        }
+
+        /// <summary>
+        /// StopStrafing
+        /// </summary>
+        public static void StopStrafing() {
+            wantedState &= ~MovementState.StrafeRight;
+            wantedState &= ~MovementState.StrafeLeft;
         }
 
         /// <summary>

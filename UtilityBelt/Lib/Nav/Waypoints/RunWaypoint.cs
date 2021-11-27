@@ -19,6 +19,7 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
         public bool StopWhenFinished { get; set; } = false;
 
         private bool isFinished = false;
+        private bool needsHeading = true;
 
         public WaypointType GetWaypointType() {
             return WaypointType.Run;
@@ -34,21 +35,50 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
 
             if (isLastWaypoint && targetDistance <= WaypointMaxRange) {
                 wantedHeading = Destination.Heading;
+                UBHelper.Player.SetHeading((float)wantedHeading);
             }
 
             var targetDirectionOffset = Math.Abs(Geometry.RelativeAngleOffset(UtilityBeltPlugin.Instance.Core.Actions.Heading, wantedHeading));
 
-            if (targetDistance > WaypointMaxRange) {
-                // check if we need to change angle
+            if (needsHeading && targetDirectionOffset <= 5) {
+                needsHeading = false;
+                Movement.StopTurning();
+                UBHelper.Player.SetHeading((float)wantedHeading);
+            }
+
+            if (targetDistance <= WaypointMaxRange && targetDirectionOffset <= ubnav.MaxHeadingOffsetAngle) {
+                isFinished = true;
+                if (StopWhenFinished || isLastWaypoint) {
+                    Movement.Stop();
+                }
+                Movement.StopTurning();
+                return;
+            }
+
+            var nav = UtilityBeltPlugin.Instance.Navigation;
+            if ((nav.touchingLeft || nav.touchingFrontLeft) && (!nav.touchingRight || !nav.touchingFrontRight)) {
+                Movement.StrafeRight();
+            }
+            else if ((nav.touchingRight || nav.touchingFrontRight) && (!nav.touchingLeft || !nav.touchingFrontLeft)) {
+                Movement.StrafeLeft();
+            }
+            else {
+                Movement.StopStrafing();
+            }
+
+            if (!isFinished && targetDistance > WaypointMaxRange) {
+                // check if we need to change angle  
                 if (targetDirectionOffset > ubnav.MaxHeadingOffsetAngle) {
-                    // if target angle change is too large (or we are doing fine adjustments), we
-                    // stop moving and only rotate
+                    // if target angle change is too large (or we are doing fine adjustments), we  
+                    // stop moving and only rotate      
                     if (targetDirectionOffset > ubnav.MaxHeadingOffsetStopAngle || shouldWalk) {
                         Movement.Stop();
                         Movement.TurnToHeading(wantedHeading);
+                        needsHeading = true;
                         return;
                     }
                     Movement.TurnToHeading(me.HeadingTo(Destination));
+                    needsHeading = true;
                 }
                 else {
                     Movement.StopTurning();
@@ -56,15 +86,18 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
                 Movement.Forward(!shouldWalk);
             }
             // if we have arrived at the target,  we try to match its heading so we are ready to move
-            else if ((isLastWaypoint || ForceHeading) && targetDirectionOffset > ubnav.MaxHeadingOffsetAngle) {
+            else if (!isFinished && (isLastWaypoint || ForceHeading) && targetDirectionOffset > ubnav.MaxHeadingOffsetAngle) {
                 Movement.Stop();
                 Movement.TurnToHeading(Destination.Heading);
+                needsHeading = true;
             }
-            else {
+            else if (!isFinished) {
                 // getting here means we reached the waypoint.  we stay running if its not the last 
-                // point otherwise we end up constantly stopping
-                if (StopWhenFinished || isLastWaypoint)
+                // point otherwise we end up constantly stopping 
+                if (StopWhenFinished || isLastWaypoint) {
                     Movement.Stop();
+                }
+                Movement.StopTurning();
                 isFinished = true;
             }
         }
@@ -75,6 +108,10 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
 
         public bool IsFinished() {
             return isFinished;
+        }
+
+        public override string ToString() {
+            return $"RunTo: {Destination}";
         }
     }
 }

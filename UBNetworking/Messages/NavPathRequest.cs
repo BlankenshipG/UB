@@ -6,6 +6,8 @@ using System.Text;
 namespace UBNetworking.Messages {
     [Serializable]
     public class NavPathRequest {
+        public uint StartLandblock { get; set; }
+        public uint EndLandblock { get; set; }
         public float StartX { get; set; }
         public float StartY { get; set; }
         public float StartZ { get; set; }

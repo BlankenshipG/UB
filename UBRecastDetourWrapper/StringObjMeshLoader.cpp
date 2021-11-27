@@ -113,6 +113,84 @@ static int parseFace(char* row, int* data, int n, int vcnt)
 	return j;
 }
 
+
+bool StringObjMeshLoader::raycastMesh(float* src, float* dst, float& tmin)
+{
+	// Prune hit ray.
+	float btmin, btmax;
+	if (!isectSegAABB(src, dst, m_meshBMin, m_meshBMax, btmin, btmax))
+		return false;
+	float p[2], q[2];
+	p[0] = src[0] + (dst[0] - src[0]) * btmin;
+	p[1] = src[2] + (dst[2] - src[2]) * btmin;
+	q[0] = src[0] + (dst[0] - src[0]) * btmax;
+	q[1] = src[2] + (dst[2] - src[2]) * btmax;
+
+	int cid[512];
+	const int ncid = rcGetChunksOverlappingSegment(m_chunkyMesh, p, q, cid, 512);
+	if (!ncid)
+		return false;
+
+	tmin = 1.0f;
+	bool hit = false;
+	const float* verts = getVerts();
+
+	for (int i = 0; i < ncid; ++i)
+	{
+		const rcChunkyTriMeshNode& node = m_chunkyMesh->nodes[cid[i]];
+		const int* tris = &m_chunkyMesh->tris[node.i * 3];
+		const int ntris = node.n;
+
+		for (int j = 0; j < ntris * 3; j += 3)
+		{
+			float t = 1;
+			if (intersectSegmentTriangle(src, dst,
+				&verts[tris[j] * 3],
+				&verts[tris[j + 1] * 3],
+				&verts[tris[j + 2] * 3], t) ||
+				intersectSegmentTriangle(src, dst,
+					&verts[tris[j + 2] * 3],
+					&verts[tris[j + 1] * 3],
+					&verts[tris[j] * 3], t))
+			{
+				if (t < tmin)
+					tmin = t;
+				hit = true;
+			}
+		}
+	}
+
+	return hit;
+}
+
+void StringObjMeshLoader::addOffMeshConnection(const float* spos, const float* epos, const float rad,
+	unsigned char bidir, unsigned char area, unsigned short flags)
+{
+	if (m_offMeshConCount >= MAX_OFFMESH_CONNECTIONS) return;
+	float* v = &m_offMeshConVerts[m_offMeshConCount * 3 * 2];
+	m_offMeshConRads[m_offMeshConCount] = rad;
+	m_offMeshConDirs[m_offMeshConCount] = bidir;
+	m_offMeshConAreas[m_offMeshConCount] = area;
+	m_offMeshConFlags[m_offMeshConCount] = flags;
+	m_offMeshConId[m_offMeshConCount] = 1000 + m_offMeshConCount;
+	rcVcopy(&v[0], spos);
+	rcVcopy(&v[3], epos);
+	m_offMeshConCount++;
+}
+
+void StringObjMeshLoader::deleteOffMeshConnection(int i)
+{
+	m_offMeshConCount--;
+	float* src = &m_offMeshConVerts[m_offMeshConCount * 3 * 2];
+	float* dst = &m_offMeshConVerts[i * 3 * 2];
+	rcVcopy(&dst[0], &src[0]);
+	rcVcopy(&dst[3], &src[3]);
+	m_offMeshConRads[i] = m_offMeshConRads[m_offMeshConCount];
+	m_offMeshConDirs[i] = m_offMeshConDirs[m_offMeshConCount];
+	m_offMeshConAreas[i] = m_offMeshConAreas[m_offMeshConCount];
+	m_offMeshConFlags[i] = m_offMeshConFlags[m_offMeshConCount];
+}
+
 bool StringObjMeshLoader::load(const std::string& objContents)
 {
 	try {
@@ -185,6 +263,20 @@ bool StringObjMeshLoader::load(const std::string& objContents)
 				n[1] *= d;
 				n[2] *= d;
 			}
+		}
+
+		rcCalcBounds(getVerts(), getVertCount(), m_meshBMin, m_meshBMax);
+
+		m_chunkyMesh = new rcChunkyTriMesh;
+		if (!m_chunkyMesh)
+		{
+			//ctx->log(RC_LOG_ERROR, "buildTiledNavigation: Out of memory 'm_chunkyMesh'.");
+			return false;
+		}
+		if (!rcCreateChunkyTriMesh(getVerts(), getTris(), getTriCount(), 256, m_chunkyMesh))
+		{
+			//ctx->log(RC_LOG_ERROR, "buildTiledNavigation: Failed to build chunky mesh.");
+			return false;
 		}
 
 		return true;
