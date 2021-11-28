@@ -13,14 +13,20 @@ using Microsoft.DirectX;
 using UtilityBelt.Lib.Renderer;
 using UtilityBelt.Lib.Physics;
 using System.Diagnostics;
+using System.Drawing;
 
 namespace UtilityBelt.Tools {
     [Name("Physics")]
     [Summary("Physics.")]
     public class Physics : ToolBase {
-        private const double EPSILON = 0.0001;
         private List<List<Vector3>> physicsPolys = new List<List<Vector3>>();
+        private List<Polygon> drawPolys = new List<Polygon>();
         private uint landblock;
+
+        #region Config
+        [Summary("Draw physics polys (this will probably kill your fps, used for debugging)")]
+        public readonly Setting<bool> DrawPhysicsPolys = new Setting<bool>(false);
+        #endregion
 
         public Physics(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -28,9 +34,17 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             base.Init();
+            DrawPhysicsPolys.Changed += DrawPhysicsPolys_Changed;
             UB.Networking.RunOnGameThread(() => {
                 Start();
             });
+        }
+
+        private void DrawPhysicsPolys_Changed(object sender, SettingChangedEventArgs e) {
+            if (DrawPhysicsPolys)
+                DrawDebugPolys();
+            else
+                DestroyDebugPolys();
         }
 
         private void Start() {
@@ -41,6 +55,7 @@ namespace UtilityBelt.Tools {
             get => landblock == (uint)UB.Core.Actions.Landcell >> 16 << 16 && physicsPolys.Count > 0;
         }
 
+        #region Environment Collision Helpers
         static bool intersectSegmentTriangle(Vector3 sp, Vector3 sq, Vector3 a, Vector3 b, Vector3 c, out float t) {
             t = 0;
             var ab = b - a;
@@ -97,9 +112,11 @@ namespace UtilityBelt.Tools {
             return false;
         }
 
+        #endregion Environment Collision Helpers
 
         private void Handle_NavMeshGenResponse(MessageHeader header, NavMeshGenResponse res) {
             try {
+                DestroyDebugPolys();
                 physicsPolys.Clear();
                 landblock = res.Landblock >> 16 << 16;
 
@@ -116,15 +133,42 @@ namespace UtilityBelt.Tools {
                         physicsPolys.Add(vertices);
                     }
                 }
-                Logger.WriteToChat($"Physics has data now: {physicsPolys.Count}");
+
+                if (DrawPhysicsPolys)
+                    DrawDebugPolys();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        #region Debug Polys
+        private void DrawDebugPolys() {
+            DestroyDebugPolys();
+            if (!DrawPhysicsPolys)
+                return;
+            
+            foreach (var poly in physicsPolys) {
+                    var pp = new Polygon(poly, Color.FromArgb(50, Color.Magenta), Coordinates.FromLocalPosition(landblock, 0, 0, 0)) {
+                    TransformByNormalAmount = 0.001f
+                };
+                UB.Renderer.AddPrimitive(pp);
+                drawPolys.Add(pp);
+            }
+        }
+
+        private void DestroyDebugPolys() {
+            foreach (var pp in drawPolys) {
+                UB.Renderer.RemovePrimitive(pp);
+            }
+            drawPolys.Clear();
+        }
+        #endregion Debug Polys
+
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    DrawPhysicsPolys.Changed -= DrawPhysicsPolys_Changed;
                     UB.Networking.RemoveMessageHandler<NavMeshGenResponse>(Handle_NavMeshGenResponse);
+                    DestroyDebugPolys();
                     base.Dispose(disposing);
                 }
                 disposedValue = true;

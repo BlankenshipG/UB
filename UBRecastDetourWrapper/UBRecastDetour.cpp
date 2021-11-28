@@ -69,6 +69,11 @@ bool UBRecastDetour::LoadOrBuild(std::string objData) {
 		return false;
 	}
 
+	if (!BuildOffMeshConnections()) {
+		_last_error = "Unable to BuildOffMeshConnections: " + _last_error;
+		return false;
+	}
+
 	if (!BuildDetour()) {
 		_last_error = "Unable to BuildDetour: " + _last_error;
 		return false;
@@ -265,6 +270,10 @@ bool UBRecastDetour::BuildNavMesh() {
 		return false;
 	}
 
+	return true;
+}
+
+bool UBRecastDetour::BuildOffMeshConnections() {
 	//
 	// Build OffMesh Connections
 	//

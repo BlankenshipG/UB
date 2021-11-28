@@ -54,13 +54,16 @@ namespace UtilityBelt.Tools {
 
         [Summary("The distance at which doors are considered for opening")] 
         public readonly Setting<double> DoorOpenRange = new Setting<double>(2);
+
+        [Summary("Draw debug collision rays")]
+        public readonly CharacterState<bool> DrawDebugCollisionRays = new CharacterState<bool>(false);
         #endregion
 
         #region commands
         #region /ub navto
         [Summary("navto")]
-        [Usage("/ub navto [selected]")]
-        [CommandPattern("navto", @"^\s*(?<cmd>(selected))$\s*")]
+        [Usage("/ub navto [selected|</loc output>]")]
+        [CommandPattern("navto", @"^\s*(?<cmd>(selected|.*0x(?<lb>[0-9a-f]{8}) \[(?<x>\-?\d+\.?\d+?)\s+(?<y>\-?\d+\.?\d+?)\s+(?<z>\-?\d+\.?\d+?)\].*))$\s*")]
         public void DoNavTo(string _, Match args) {
             if (args.Groups["cmd"].Value == "selected") {
                 var selectedId = UB.Core.Actions.CurrentSelection;
@@ -71,6 +74,7 @@ namespace UtilityBelt.Tools {
 
                 var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
                 var endPos = PhysicsObject.GetPosition(selectedId);
+                Logger.WriteToChat($"Sending NavPathRequest");
                 UB.Networking.SendObject(new NavPathRequest() {
                     StartX = myPos.X,
                     StartY = myPos.Y,
@@ -84,34 +88,27 @@ namespace UtilityBelt.Tools {
                     Flags = MessageHeaderFlags.MessageToServer
                 });
             }
-        }
-        #endregion
-        #region /ub testpath
-        [Summary("testpath")]
-        [Usage("/ub testpath 0x016C01BD [54.957951 -35.005699 0.005000]")]
-        [CommandPattern("testpath", @"^.*0x(?<lb>[0-9a-f]{8}) \[(?<x>\-?\d+\.?\d+?)\s+(?<y>\-?\d+\.?\d+?)\s+(?<z>\-?\d+\.?\d+?)\].*$")]
-        public void DoPathfinding(string _, Match args) { 
-            // bm3 jump uzzl:e    0x5F4B05A9 [76.660347 -72.553085 -5.994000]     
-            // Your location is: 0x016C01BD [54.957951 -35.005699 0.005000]      
-            // Your location is: 0x016C02BD [110.430420 -10.751141 6.006000] 0.685662 0.000000 0.000000 0.727920  
-            uint end_lb = uint.Parse(args.Groups["lb"].Value, System.Globalization.NumberStyles.HexNumber) >> 16 << 16;
-            float end_x = float.Parse(args.Groups["x"].Value);
-            float end_y = float.Parse(args.Groups["y"].Value);
-            float end_z = float.Parse(args.Groups["z"].Value);
-            var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
-            Logger.WriteToChat($"Sending NavPathRequest: {end_lb:X8} {end_x}, {end_y}, {end_z} (me: {Coordinates.Me.LandBlock:X8})");
-            UB.Networking.SendObject(new NavPathRequest() {
-                StartX = myPos.X,
-                StartY = myPos.Y,
-                StartZ = myPos.Z,
-                StartLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
-                EndX = end_x,
-                EndY = end_y,
-                EndZ = end_z,
-                EndLandblock = end_lb
-            }, new MessageHeader() {
-                Flags = MessageHeaderFlags.MessageToServer 
-            });
+            else {
+                // bm3 jump uzzl:e start    0x5F4B05A9 [76.660347 -72.553085 -5.994000]     
+                uint end_lb = uint.Parse(args.Groups["lb"].Value, System.Globalization.NumberStyles.HexNumber) >> 16 << 16;
+                float end_x = float.Parse(args.Groups["x"].Value);
+                float end_y = float.Parse(args.Groups["y"].Value);
+                float end_z = float.Parse(args.Groups["z"].Value);
+                var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
+                Logger.WriteToChat($"Sending NavPathRequest");
+                UB.Networking.SendObject(new NavPathRequest() {
+                    StartX = myPos.X,
+                    StartY = myPos.Y,
+                    StartZ = myPos.Z,
+                    StartLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
+                    EndX = end_x,
+                    EndY = end_y,
+                    EndZ = end_z,
+                    EndLandblock = end_lb
+                }, new MessageHeader() {
+                    Flags = MessageHeaderFlags.MessageToServer
+                });
+            }
         }
         #endregion
         #endregion commands
@@ -153,6 +150,7 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
             Enabled.Changed += Enabled_Changed;
+            DrawDebugCollisionRays.Changed += DrawDebugCollisionRays_Changed;
             if (UB.Core.CharacterFilter.LoginStatus <= 2) {
                 UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
             }
@@ -161,6 +159,13 @@ namespace UtilityBelt.Tools {
                     Start();
                 });
             }
+        }
+
+        private void DrawDebugCollisionRays_Changed(object sender, SettingChangedEventArgs e) {
+            if (DrawDebugCollisionRays)
+                SetupRays();
+            else
+                DestroyRays();
         }
 
         private void Enabled_Changed(object sender, SettingChangedEventArgs e) {
@@ -180,26 +185,8 @@ namespace UtilityBelt.Tools {
         private void Start() {
             if (!Enabled)
                 return;
-            var len = 1.3f;
-            var len2 = 1.3f;
-            leftRay.AddLine(new Vector3(-0.35f, 0, 0), new Vector3(-len, 0, 0));
-            rightRay.AddLine(new Vector3(0.35f, 0, 0), new Vector3(len, 0, 0));
-            leftRay.Coordinates = Coordinates.Me; 
-            rightRay.Coordinates = Coordinates.Me;
-            leftRay.SetColor(Color.Magenta);
-            rightRay.SetColor(Color.Magenta);
-
-            leftFrontRay.AddLine(new Vector3(-0.15f, 0, 0.15f), new Vector3(-len2 * 0.75f, 0, len2));
-            rightFrontRay.AddLine(new Vector3(0.15f, 0, 0.15f), new Vector3(len2 * 0.75f, 0, len2));
-            leftFrontRay.Coordinates = Coordinates.Me;
-            rightFrontRay.Coordinates = Coordinates.Me;
-            leftFrontRay.SetColor(Color.Magenta);
-            rightFrontRay.SetColor(Color.Magenta);
-
-            UB.Renderer.AddPrimitive(leftRay);
-            UB.Renderer.AddPrimitive(rightRay);
-            UB.Renderer.AddPrimitive(leftFrontRay);
-            UB.Renderer.AddPrimitive(rightFrontRay);
+             
+            SetupRays();
 
             OnLandblockChanged += Navigation_OnLandblockChanged;
             UB.Networking.AddMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
@@ -209,32 +196,90 @@ namespace UtilityBelt.Tools {
             isRunning = true;
         }
 
+        private void Stop() {
+            if (!isRunning) 
+                return;
+            UB.Core.RenderFrame -= Core_RenderFrame;
+            OnLandblockChanged -= Navigation_OnLandblockChanged;
+            UB.Networking.RemoveMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
+            UB.Networking.RemoveMessageHandler<NavMeshGenResponse>(Handle_NavMeshGenResponse);
+            UB.Networking.RemoveMessageHandler<NavPathResult>(Handle_NavPathResult);
+            DestroyRays();
+            isRunning = false;
+        }
+
+        #region Collision Rays
+        private void SetupRays() {
+            DestroyRays();
+
+            if (!DrawDebugCollisionRays)
+                return;
+
+            var len = 1.3f;
+            leftRay = SetupRay(new Vector3(-0.35f, 0, 0), new Vector3(-len, 0, 0));
+            rightRay = SetupRay(new Vector3(0.35f, 0, 0), new Vector3(len, 0, 0));
+            leftFrontRay = SetupRay(new Vector3(-0.15f, 0, 0.15f), new Vector3(-len * 0.75f, 0, len));
+            rightFrontRay = SetupRay(new Vector3(0.15f, 0, 0.15f), new Vector3(len * 0.75f, 0, len));
+        }
+
+        private Primitive SetupRay(Vector3 start, Vector3 end) {
+            var ray = new Primitive();
+
+            ray.AddLine(start, end);
+            ray.Coordinates = Coordinates.Me;
+            ray.SetColor(Color.Magenta);
+            UB.Renderer.AddPrimitive(ray);
+            
+            return ray;
+        }
+
+        private void DestroyRays() {
+            DestroyRay(ref leftRay);
+            DestroyRay(ref rightRay);
+            DestroyRay(ref leftFrontRay);
+            DestroyRay(ref rightFrontRay);
+        }
+        private void DestroyRay(ref Primitive ray) {
+            if (ray != null) {
+                UB.Renderer.RemovePrimitive(ray);
+                ray = null;
+            }
+        }
+
+        private void UpdateRay(ref Primitive ray, out bool isTouching, out float touchDistance) {
+            ray.Coordinates = Coordinates.Me;
+            ray.Coordinates.Z += 0.15;
+            ray.RotateZ = UB.Core.Actions.HeadingRadians;
+
+            var r = Matrix.Identity;
+            r.RotateYawPitchRoll((float)ray.RotateZ, (float)ray.RotateX, (float)ray.RotateY);
+            var lo = new Vector3(ray.LinePointList[0].X, ray.LinePointList[0].Y, ray.LinePointList[0].Z);
+            var le = new Vector3(ray.LinePointList[1].X, ray.LinePointList[1].Y, ray.LinePointList[1].Z);
+            lo.TransformCoordinate(r * ray.World);
+            le.TransformCoordinate(r * ray.World);
+            var lr = new Lib.Physics.Ray(lo, le);
+
+            if (UB.Physics.RayIntersects(lr, out touchDistance)) {
+                isTouching = true;
+                ray.SetColor(Color.Red);
+            }
+            else {
+                isTouching = false;
+                ray.SetColor(Color.Green);
+            }
+        }
+
+        private void UpdateRays() {
+            UpdateRay(ref leftRay, out touchingLeft, out float touchDistanceLeft);
+            UpdateRay(ref rightRay, out touchingRight, out float touchDistanceRight);
+            UpdateRay(ref leftFrontRay, out touchingFrontLeft, out float touchDistanceFrontLeft);
+            UpdateRay(ref rightFrontRay, out touchingFrontRight, out float touchDistanceFrontRight);
+        }
+        #endregion Collision Rays
+
+        #region UBNet Message Handlers
         private void Handle_NavMeshGenResponse(MessageHeader header, NavMeshGenResponse res) {
             try {
-                Logger.WriteToChat($"Got Handle_NavMeshGenResponse pp: {res.PhysicsPolygons.Count} v: {res.Vertices.Count}");
-                return;
-                foreach (var pp in physicsPolys) {
-                    UB.Renderer.RemovePrimitive(pp);
-                }
-                physicsPolys.Clear();
-
-                foreach (var poly in res.PhysicsPolygons) {
-                    var vertices = new List<Vector3>();
-                    foreach (var i in poly) {
-                        vertices.Add(new Vector3() {
-                            X = res.Vertices[i - 1].X,
-                            Y = res.Vertices[i - 1].Y,
-                            Z = res.Vertices[i - 1].Z,
-                        });
-                    }
-                    if (vertices.Count > 0) {
-                        var pp = new Polygon(vertices, Color.FromArgb(50, Color.Magenta), Coordinates.FromLocalPosition(res.Landblock, 0, 0, 0)) {
-                            TransformByNormalAmount = 0.001f
-                        };
-                        UB.Renderer.AddPrimitive(pp);
-                        physicsPolys.Add(pp);
-                    }
-                }
             }
             catch (Exception ex) { Logger.LogException(ex); } 
         }
@@ -251,7 +296,7 @@ namespace UtilityBelt.Tools {
                         StartCoords = Coordinates.FromLocalPosition(waypoint.Landblock, waypoint.X, waypoint.Y, waypoint.Z),
                         Destination = Coordinates.FromLocalPosition(res.Waypoints[i + 1].Landblock, res.Waypoints[i + 1].X, res.Waypoints[i + 1].Y, res.Waypoints[i + 1].Z)
                     });
-                    Logger.WriteToChat($"JumpWaypoint:  {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4} ");
+                    //Logger.WriteToChat($"JumpWaypoint:  {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4} ");
                     jumpCount++;
                     i++;
                 }
@@ -261,7 +306,7 @@ namespace UtilityBelt.Tools {
                         StopWhenFinished = i == res.Waypoints.Count - 1 ? true : false,
                         WaypointMaxRange = 1.5
                     });
-                    Logger.WriteToChat($"RunWaypoint: {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4}");
+                    //Logger.WriteToChat($"RunWaypoint: {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4}");
                 }
             }
             Logger.WriteToChat($"Got NavPathResult Response: WaypointCount: {(res.Waypoints.Count)} JumpCount: {jumpCount}");
@@ -270,10 +315,15 @@ namespace UtilityBelt.Tools {
 
         private void Handle_NavMeshGenRequestResponse(MessageHeader header, NavMeshGenRequest req) {
             waitingForNavMesh = false;
-            Logger.WriteToChat($"Got NavMeshGenRequest Response for: {req.Landblock:X8} {header.TargetClientId} {header.SendingClientId}");
+            Logger.WriteToChat($"Got NavMeshGenRequest Response for: {req.Landblock:X8}");
         }
+        #endregion UBNet Message Handlers
 
         private void Navigation_OnLandblockChanged(object sender, EventArgs e) {
+            UpdateLandblock();
+        }
+
+        private void UpdateLandblock() {
             var landblock = (uint)UB.Core.Actions.Landcell >> 16 << 16;
             waitingForNavMesh = true;
             var dataDir = Path.Combine(Util.GetPluginDirectory(), "data");
@@ -285,98 +335,8 @@ namespace UtilityBelt.Tools {
             Logger.WriteToChat($"Sent navmesh gen request for: {landblock:X8}");
         }
 
-        private void Stop() {
-            if (!isRunning)
-                return;
-            UB.Core.RenderFrame -= Core_RenderFrame;
-            OnLandblockChanged -= Navigation_OnLandblockChanged;
-            UB.Networking.RemoveMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
-            UB.Networking.RemoveMessageHandler<NavMeshGenResponse>(Handle_NavMeshGenResponse);
-            UB.Networking.RemoveMessageHandler<NavPathResult>(Handle_NavPathResult);
-            isRunning = false;
-        }
-
         private void Core_RenderFrame(object sender, EventArgs e) {
             try {
-                leftRay.Coordinates = Coordinates.Me;
-                rightRay.Coordinates = Coordinates.Me;
-                leftRay.Coordinates.Z += 0.15;
-                rightRay.Coordinates.Z += 0.15;
-                leftRay.RotateZ = UB.Core.Actions.HeadingRadians;
-                rightRay.RotateZ = UB.Core.Actions.HeadingRadians;
-
-                leftFrontRay.Coordinates = Coordinates.Me;
-                rightFrontRay.Coordinates = Coordinates.Me;
-                leftFrontRay.Coordinates.Z += 0.15;
-                rightFrontRay.Coordinates.Z += 0.15;
-                leftFrontRay.RotateZ = UB.Core.Actions.HeadingRadians;
-                rightFrontRay.RotateZ = UB.Core.Actions.HeadingRadians;
-
-                var r = Matrix.Identity;
-                r.RotateYawPitchRoll((float)leftRay.RotateZ, (float)leftRay.RotateX, (float)leftRay.RotateY);
-                var lo = new Vector3(leftRay.LinePointList[0].X, leftRay.LinePointList[0].Y, leftRay.LinePointList[0].Z);
-                var le = new Vector3(leftRay.LinePointList[1].X, leftRay.LinePointList[1].Y, leftRay.LinePointList[1].Z);
-                lo.TransformCoordinate(r * leftRay.World);
-                le.TransformCoordinate(r * leftRay.World);
-
-                r = Matrix.Identity;
-                r.RotateYawPitchRoll((float)rightRay.RotateZ, (float)rightRay.RotateX, (float)rightRay.RotateY);
-                var ro = new Vector3(rightRay.LinePointList[0].X, rightRay.LinePointList[0].Y, rightRay.LinePointList[0].Z);
-                var re = new Vector3(rightRay.LinePointList[1].X, rightRay.LinePointList[1].Y, rightRay.LinePointList[1].Z);
-                ro.TransformCoordinate(r * rightRay.World);
-                re.TransformCoordinate(r * leftRay.World);
-
-                r = Matrix.Identity;
-                r.RotateYawPitchRoll((float)leftFrontRay.RotateZ, (float)leftFrontRay.RotateX, (float)leftFrontRay.RotateY);
-                var lfo = new Vector3(leftFrontRay.LinePointList[0].X, leftFrontRay.LinePointList[0].Y, leftFrontRay.LinePointList[0].Z);
-                var lfe = new Vector3(leftFrontRay.LinePointList[1].X, leftFrontRay.LinePointList[1].Y, leftFrontRay.LinePointList[1].Z);
-                lfo.TransformCoordinate(r * leftFrontRay.World);
-                lfe.TransformCoordinate(r * leftFrontRay.World);
-
-                r = Matrix.Identity;
-                r.RotateYawPitchRoll((float)rightFrontRay.RotateZ, (float)rightFrontRay.RotateX, (float)rightFrontRay.RotateY);
-                var rfo = new Vector3(rightFrontRay.LinePointList[0].X, rightFrontRay.LinePointList[0].Y, rightFrontRay.LinePointList[0].Z);
-                var rfe = new Vector3(rightFrontRay.LinePointList[1].X, rightFrontRay.LinePointList[1].Y, rightFrontRay.LinePointList[1].Z);
-                rfo.TransformCoordinate(r * rightRay.World);
-                rfe.TransformCoordinate(r * leftRay.World);
-
-                var lr = new Lib.Physics.Ray(lo, le);
-                var rr = new Lib.Physics.Ray(ro, re);
-                var lfr = new Lib.Physics.Ray(lfo, lfe);
-                var rfr = new Lib.Physics.Ray(rfo, rfe);
-                if (UB.Physics.RayIntersects(lr, out float distancelr)) {
-                    leftRay.SetColor(Color.Red);
-                    touchingLeft = true;
-                }
-                else {
-                    touchingLeft = false;
-                    leftRay.SetColor(Color.Green);
-                }
-                if (UB.Physics.RayIntersects(rr, out float distancerr)) {
-                    touchingRight = true;
-                    rightRay.SetColor(Color.Red);
-                }
-                else {
-                    touchingRight = false;
-                    rightRay.SetColor(Color.Green);
-                }
-                if (UB.Physics.RayIntersects(lfr, out float distancelfr)) {
-                    leftFrontRay.SetColor(Color.Red);
-                    touchingFrontLeft = true;
-                }
-                else {
-                    touchingFrontLeft = false;
-                    leftFrontRay.SetColor(Color.Green);
-                }
-                if (UB.Physics.RayIntersects(rfr, out float distancerfr)) {
-                    touchingFrontRight = true;
-                    rightFrontRay.SetColor(Color.Red);
-                }
-                else {
-                    touchingFrontRight = false;
-                    rightFrontRay.SetColor(Color.Green);
-                }
-
                 if (DateTime.UtcNow - lastAction > TimeSpan.FromMilliseconds(MinActionTime)) {
                     lastAction = DateTime.UtcNow;
 
@@ -384,6 +344,8 @@ namespace UtilityBelt.Tools {
                     if (Landblock != currentLandblock) {
                         Landblock = currentLandblock;
                     }
+
+                    UpdateRays();
 
                     if (CurrentRoute != null && !CurrentRoute.IsFinished()) {
                         if (DoDoors()) {
@@ -396,6 +358,7 @@ namespace UtilityBelt.Tools {
                         if (Movement.IsPaused) {
                             Movement.Unpause();
                         }
+
                         DoNavigation();
                     }
                 }
@@ -404,12 +367,10 @@ namespace UtilityBelt.Tools {
         }
 
         private void DoNavigation() {
-            if (CurrentRoute == null)
+            if (CurrentRoute == null || CurrentRoute.IsFinished())
                 return;
 
-            if (!CurrentRoute.IsFinished()) {
-                CurrentRoute.Run();
-            }
+            CurrentRoute.Run();
         }
 
         private bool DoDoors() {
@@ -432,7 +393,7 @@ namespace UtilityBelt.Tools {
                     return true;
                 }
 
-                // todo: check los to door before using. 
+                // todo: check los to door before using.  
                 if (DateTime.UtcNow - lastDoorAction > TimeSpan.FromSeconds(1)) {
                     lastDoorAction = DateTime.UtcNow;
                     UB.Core.Actions.UseItem(openDoorId, 0);
@@ -458,11 +419,11 @@ namespace UtilityBelt.Tools {
                 if (wp is RunWaypoint rwp) {
                     var sphere = UB.Renderer.CreateSphere(0.1f, Color.FromArgb(150, Color.Magenta), rwp.Destination);
                     navSpheres.Add(sphere);
-                    Logger.WriteToChat($"Run @ {rwp.Destination.LandBlock:X8} {rwp.Destination.Local.X:N4}, {rwp.Destination.Local.Y:N4}, {rwp.Destination.Local.Z:N4}");
+                    //Logger.WriteToChat($"Run @ {rwp.Destination.LandBlock:X8} {rwp.Destination.Local.X:N4}, {rwp.Destination.Local.Y:N4}, {rwp.Destination.Local.Z:N4}");
                 }
                 else if (wp is JumpWaypoint jwp) {
                     if (UB.Jumper.GetJumpSpheres(jwp.StartCoords, jwp.Destination, out List<Sphere> jspheres)) {
-                        Logger.WriteToChat($"Jump @ {jwp.StartCoords.LandBlock:X8} {jwp.StartCoords.Local.X:N4}, {jwp.StartCoords.Local.Y:N4}, {jwp.StartCoords.Local.Z:N4} -> {jwp.Destination.LandBlock:X8} {jwp.Destination.Local.X:N4}, {jwp.Destination.Local.Y:N4}, {jwp.Destination.Local.Z:N4} had {jspheres.Count} spheres");
+                        //Logger.WriteToChat($"Jump @ {jwp.StartCoords.LandBlock:X8} {jwp.StartCoords.Local.X:N4}, {jwp.StartCoords.Local.Y:N4}, {jwp.StartCoords.Local.Z:N4} -> {jwp.Destination.LandBlock:X8} {jwp.Destination.Local.X:N4}, {jwp.Destination.Local.Y:N4}, {jwp.Destination.Local.Z:N4} had {jspheres.Count} spheres");
                         navSpheres.AddRange(jspheres);
                     }
                     else {
@@ -475,9 +436,11 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    DrawDebugCollisionRays.Changed -= DrawDebugCollisionRays_Changed;
                     Enabled.Changed -= Enabled_Changed;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
                     Stop();
+                    DestroyRays();
                     base.Dispose(disposing);
                 }
                 disposedValue = true;

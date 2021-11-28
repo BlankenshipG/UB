@@ -120,6 +120,7 @@ class UBRecastDetour {
         bool LoadGeometry(std::string objData);
         bool LoadNavMeshFromFile(std::string filePath);
         bool BuildNavMesh();
+        bool BuildOffMeshConnections();
         bool BuildDetour();
 };
 

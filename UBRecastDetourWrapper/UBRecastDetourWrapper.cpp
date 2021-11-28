@@ -13,7 +13,7 @@ public:
         _data_dir = data_directory;
         _landblock = landblock;
         _client_id = clientId;
-        _instance_id = (landblock & clientId);
+        _instance_id = clientId; //(landblock & clientId);
 
         const unsigned int _iid = *safe_cast<System::UInt32^>(_instance_id);
         UBRecastDetour* ubrd = new UBRecastDetour(std_string_from_managed(_data_dir), _iid);
@@ -35,6 +35,11 @@ public:
         delete inst;
         inst = 0;
         _ub_recast_detour_cache.erase(_iid);
+    }
+
+    unsigned int GetLandblock() {
+        unsigned int lb = *safe_cast<System::UInt32^>(_landblock);
+        return lb;
     }
 
     bool LoadOrBuild(System::String^ objData) {
