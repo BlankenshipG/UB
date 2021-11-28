@@ -1,4 +1,5 @@
-﻿using Microsoft.DirectX;
+﻿using Decal.Adapter.Wrappers;
+using Microsoft.DirectX;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -52,6 +53,9 @@ namespace UtilityBelt.Tools {
         [Summary("The minimum amount of time (ms) between actions.")]
         public readonly Setting<int> MinActionTime = new Setting<int>(30);
 
+        [Summary("The minimum amount of time (ms) between pathing requests.")]
+        public readonly Setting<int> MinPathRequestTime = new Setting<int>(10);
+
         [Summary("The distance at which doors are considered for opening")] 
         public readonly Setting<double> DoorOpenRange = new Setting<double>(2);
 
@@ -65,6 +69,11 @@ namespace UtilityBelt.Tools {
         [Usage("/ub navto [selected|</loc output>]")]
         [CommandPattern("navto", @"^\s*(?<cmd>(selected|.*0x(?<lb>[0-9a-f]{8}) \[(?<x>\-?\d+\.?\d+?)\s+(?<y>\-?\d+\.?\d+?)\s+(?<z>\-?\d+\.?\d+?)\].*))$\s*")]
         public void DoNavTo(string _, Match args) {
+            if (waitingForPathing || waitingForNavMesh) {
+                Logger.Error($"Waiting for pathing / nav data");
+                return;
+            }
+
             if (args.Groups["cmd"].Value == "selected") {
                 var selectedId = UB.Core.Actions.CurrentSelection;
                 if (selectedId == 0 || !UB.Core.Actions.IsValidObject(selectedId)) {
@@ -75,6 +84,11 @@ namespace UtilityBelt.Tools {
                 var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
                 var endPos = PhysicsObject.GetPosition(selectedId);
                 Logger.WriteToChat($"Sending NavPathRequest");
+                target_lb = (uint)(UB.Core.Actions.Landcell >> 16 << 16);
+                target_x = endPos.X;
+                target_y = endPos.Y;
+                target_z = endPos.Z;
+                waitingForPathing = true;
                 UB.Networking.SendObject(new NavPathRequest() {
                     StartX = myPos.X,
                     StartY = myPos.Y,
@@ -89,13 +103,17 @@ namespace UtilityBelt.Tools {
                 });
             }
             else {
-                // bm3 jump uzzl:e start    0x5F4B05A9 [76.660347 -72.553085 -5.994000]     
+                // bm3 jump uzzl:e start    0x5F4B05A9 [76.660347 -72.553085 -5.994000] 
                 uint end_lb = uint.Parse(args.Groups["lb"].Value, System.Globalization.NumberStyles.HexNumber) >> 16 << 16;
                 float end_x = float.Parse(args.Groups["x"].Value);
                 float end_y = float.Parse(args.Groups["y"].Value);
                 float end_z = float.Parse(args.Groups["z"].Value);
                 var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
-                Logger.WriteToChat($"Sending NavPathRequest");
+                target_lb = end_lb;
+                target_x = end_x;
+                target_y = end_y;
+                target_z = end_z;
+                waitingForPathing = true;
                 UB.Networking.SendObject(new NavPathRequest() {
                     StartX = myPos.X,
                     StartY = myPos.Y,
@@ -130,6 +148,14 @@ namespace UtilityBelt.Tools {
         private Primitive rightFrontRay = new Primitive();
         public bool touchingFrontLeft;
         public bool touchingFrontRight;
+        private DateTime lastPathRequest = DateTime.UtcNow;
+
+
+        public uint target_lb = 0;
+        public float target_x = 0;
+        public float target_y = 0;
+        public float target_z = 0;
+        private bool waitingForPathing;
 
         public uint Landblock {
             get {
@@ -214,12 +240,12 @@ namespace UtilityBelt.Tools {
 
             if (!DrawDebugCollisionRays)
                 return;
-
+             
             var len = 1.3f;
             leftRay = SetupRay(new Vector3(-0.35f, 0, 0), new Vector3(-len, 0, 0));
             rightRay = SetupRay(new Vector3(0.35f, 0, 0), new Vector3(len, 0, 0));
-            leftFrontRay = SetupRay(new Vector3(-0.15f, 0, 0.15f), new Vector3(-len * 0.75f, 0, len));
-            rightFrontRay = SetupRay(new Vector3(0.15f, 0, 0.15f), new Vector3(len * 0.75f, 0, len));
+            leftFrontRay = SetupRay(new Vector3(0, 0, 0.15f), new Vector3(-len * 0.75f, 0, len));
+            rightFrontRay = SetupRay(new Vector3(0, 0, 0.15f), new Vector3(len * 0.75f, 0, len));
         }
 
         private Primitive SetupRay(Vector3 start, Vector3 end) {
@@ -285,11 +311,10 @@ namespace UtilityBelt.Tools {
         }
 
         private void Handle_NavPathResult(MessageHeader header, NavPathResult res) {
+            waitingForPathing = false;
             var route = new OnceNavRoute();
             int jumpCount = 0;
             for (var i = 0; i < res.Waypoints.Count; i++) {
-                if (i == 0)
-                    continue;
                 var waypoint = res.Waypoints[i];
                 if ((waypoint.Flags & WaypointFlags.JUMP) != 0 && i + 1 < res.Waypoints.Count) {
                     route.Waypoints.Add(new JumpWaypoint() {
@@ -300,13 +325,13 @@ namespace UtilityBelt.Tools {
                     jumpCount++;
                     i++;
                 }
-                else { 
+                else {
                     route.Waypoints.Add(new RunWaypoint() {
                         Destination = Coordinates.FromLocalPosition(waypoint.Landblock, waypoint.X, waypoint.Y, waypoint.Z),
                         StopWhenFinished = i == res.Waypoints.Count - 1 ? true : false,
-                        WaypointMaxRange = 1.5
+                        WaypointMaxRange = i == res.Waypoints.Count - 1 ? 1.5 : 1.5
                     });
-                    //Logger.WriteToChat($"RunWaypoint: {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4}");
+                    //Logger.WriteToChat($"RunWaypoint: {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4}"); 
                 }
             }
             Logger.WriteToChat($"Got NavPathResult Response: WaypointCount: {(res.Waypoints.Count)} JumpCount: {jumpCount}");
@@ -348,6 +373,11 @@ namespace UtilityBelt.Tools {
                     UpdateRays();
 
                     if (CurrentRoute != null && !CurrentRoute.IsFinished()) {
+                        if (DateTime.UtcNow - lastPathRequest > TimeSpan.FromMilliseconds(MinPathRequestTime)) {
+                            lastPathRequest = DateTime.UtcNow;
+                            RequestPath();
+                        }
+                        return;
                         if (DoDoors()) {
                             if (!Movement.IsPaused) {
                                 Movement.Pause();
@@ -364,6 +394,26 @@ namespace UtilityBelt.Tools {
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void RequestPath() {
+            if (waitingForPathing)
+                return;
+
+            var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
+            waitingForPathing = true;
+            UB.Networking.SendObject(new NavPathRequest() {
+                StartX = myPos.X,
+                StartY = myPos.Y,
+                StartZ = myPos.Z,
+                StartLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
+                EndX = target_x,
+                EndY = target_y,
+                EndZ = target_z,
+                EndLandblock = target_lb
+            }, new MessageHeader() {
+                Flags = MessageHeaderFlags.MessageToServer
+            });
         }
 
         private void DoNavigation() {
@@ -387,7 +437,7 @@ namespace UtilityBelt.Tools {
                 }
             }
             else {
-                // open door
+                // open door 
                 if (!UB.Core.Actions.IsValidObject(openDoorId) || PhysicsObject.GetDistance(openDoorId) >= DoorOpenRange || UBHelper.InventoryManager.IsDoorOpen(openDoorId)) {
                     openDoorId = 0;
                     return true;
@@ -404,7 +454,15 @@ namespace UtilityBelt.Tools {
             return false;
         }
 
+        List<D3DObj> d3dobjs = new List<D3DObj>();
+
         public void SetRoute(BaseNavRoute route) {
+            foreach (var d in d3dobjs) {
+                d.Visible = false;
+                d.Dispose();
+            }
+            d3dobjs.Clear();
+
             CurrentRoute = route;
             route.Start(Coordinates.Me);
             Logger.WriteToChat($"Loaded route with {route.Waypoints.Count} waypoints.");
@@ -414,17 +472,32 @@ namespace UtilityBelt.Tools {
                 UB.Renderer.RemovePrimitive(sphere);
             }
             navSpheres.Clear();
-
+            Coordinates previous = null;
             foreach (var wp in route.Waypoints) {
                 if (wp is RunWaypoint rwp) {
                     var sphere = UB.Renderer.CreateSphere(0.1f, Color.FromArgb(150, Color.Magenta), rwp.Destination);
                     navSpheres.Add(sphere);
                     //Logger.WriteToChat($"Run @ {rwp.Destination.LandBlock:X8} {rwp.Destination.Local.X:N4}, {rwp.Destination.Local.Y:N4}, {rwp.Destination.Local.Z:N4}");
+                    if (previous != null) {
+                        var obj = UB.Core.D3DService.NewD3DObj();
+                        obj.Color = Color.Magenta.ToArgb();
+                        obj.SetShape(D3DShape.Cube);
+                        obj.Anchor((float)(rwp.Destination.NS + previous.NS) / 2f, (float)(rwp.Destination.EW + previous.EW) / 2f, (float)((rwp.Destination.Z + previous.Z) / 2f));
+                        obj.OrientToCoords((float)previous.NS, (float)previous.EW, (float)(previous.Z), true);
+                        obj.ScaleX = 0.25f;
+                        obj.ScaleZ = 0.25f;
+                        obj.ScaleY = (float)previous.DistanceTo(rwp.Destination);
+                        obj.Visible = true;
+                        d3dobjs.Add(obj);
+                        sphere.SetColor(Color.Blue);
+                    }
+                    previous = rwp.Destination;
                 }
                 else if (wp is JumpWaypoint jwp) {
                     if (UB.Jumper.GetJumpSpheres(jwp.StartCoords, jwp.Destination, out List<Sphere> jspheres)) {
                         //Logger.WriteToChat($"Jump @ {jwp.StartCoords.LandBlock:X8} {jwp.StartCoords.Local.X:N4}, {jwp.StartCoords.Local.Y:N4}, {jwp.StartCoords.Local.Z:N4} -> {jwp.Destination.LandBlock:X8} {jwp.Destination.Local.X:N4}, {jwp.Destination.Local.Y:N4}, {jwp.Destination.Local.Z:N4} had {jspheres.Count} spheres");
                         navSpheres.AddRange(jspheres);
+                        previous = jwp.Destination;
                     }
                     else {
                         Logger.Error($"Found jump we couldnt complete... {jwp.StartCoords} to {jwp.Destination}");
@@ -436,6 +509,11 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    foreach (var d in d3dobjs) {
+                        d.Visible = false;
+                        d.Dispose();
+                    }
+                    d3dobjs.Clear();
                     DrawDebugCollisionRays.Changed -= DrawDebugCollisionRays_Changed;
                     Enabled.Changed -= Enabled_Changed;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;

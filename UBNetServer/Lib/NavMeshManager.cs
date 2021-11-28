@@ -94,6 +94,20 @@ namespace UBNetServer {
 
                 if (!rd.FindPath(start, end)) {
                     Program.Log("Unable to build path: " + rd.GetLastError());
+                    var response = new NavPathResult() {
+                        StartX = navPathRequest.StartX,
+                        StartY = navPathRequest.StartY,
+                        StartZ = navPathRequest.StartZ,
+                        EndX = navPathRequest.EndX,
+                        EndY = navPathRequest.EndY,
+                        EndZ = navPathRequest.EndZ,
+                        Waypoints = new List<UBNetworking.Lib.Waypoint>() { new UBNetworking.Lib.Waypoint() }
+                    };
+                    client.SendObject(new MessageHeader() {
+                        SendingClientId = 0,
+                        TargetClientId = client.ClientId,
+                        Type = MessageHeaderType.Serialized
+                    }, response);
                 }
                 else {
                     var path = rd.GetPath();

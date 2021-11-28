@@ -634,17 +634,23 @@ int UBRecastDetour::GetPathVertCount() {
 
 bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 	dtStatus status;
-	float pExtents[3] = { 5.0f, 3.0f, 5.0f }; // size of box around start/end points to look for nav polygons
+	float pExtents[3] = { 2.0f, 2.0f, 2.0f }; // size of box around start/end points to look for nav polygons
 	dtPolyRef StartPoly;
 	float StartNearest[3];
 	dtPolyRef EndPoly;
 	float EndNearest[3];
 	int nPathCount = 0;
+	int m_nsmoothPath = 0;
 
 	// setup the filter
 	dtQueryFilter Filter = dtQueryFilter();
 	Filter.setIncludeFlags(SAMPLE_POLYFLAGS_ALL ^ SAMPLE_POLYFLAGS_DISABLED);
 	Filter.setExcludeFlags(0);
+	Filter.setAreaCost(SAMPLE_POLYAREA_GROUND, 1.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_DOWN, 5.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_SMALL, 10.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_MEDIUM, 15.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_LARGE, 20.0f);
 
 	// find the start polygon
 	status = m_navQuery->findNearestPoly(pStartPos, pExtents, &Filter, &StartPoly, StartNearest);
@@ -656,166 +662,70 @@ bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 
 	// find the end polygon
 	status = m_navQuery->findNearestPoly(pEndPos, pExtents, &Filter, &EndPoly, EndNearest);
-	//status = m_navQuery->findRandomPoint(&Filter, frand, &EndPoly, EndNearest);
-	//status = m_navQuery->findRandomPointAroundCircle(StartPoly, pStartPos, 80.0f + (frand() * 50.0f), &Filter, frand, &EndPoly, EndNearest);
 	if ((status & DT_FAILURE) || (status & DT_STATUS_DETAIL_MASK)) {
 		_last_error = "Could not find end polygon";
 		return false;
 	}
 
-
-	std::cout << "StartPos: " << pStartPos[0] << "," << pStartPos[1] << "," << pStartPos[2] << "  " << "EndPos: " << pEndPos[0] << "," << pEndPos[1] << "," << pEndPos[2] << "  " << "StartPoly: " << StartPoly << " EndPoly: " << EndPoly << "\n";
-
-	status = m_navQuery->findPath(StartPoly, EndPoly, StartNearest, EndNearest, &Filter, PolyPath, &nPathCount, MAX_PATHPOLY);
-	if ((status & DT_STATUS_DETAIL_MASK)) {
-		if ((status & DT_INVALID_PARAM))
-			_last_error = "DT_INVALID_PARAM";
-		if ((status & DT_BUFFER_TOO_SMALL))
-			_last_error = "DT_BUFFER_TOO_SMALL";
-		if ((status & DT_OUT_OF_NODES))
-			_last_error = "DT_OUT_OF_NODES";
-		if ((status & DT_PARTIAL_RESULT))
-			_last_error = "DT_PARTIAL_RESULT";
-		if ((status & DT_ALREADY_OCCUPIED))
-			_last_error = "DT_ALREADY_OCCUPIED";
-		return false;
-	}
-	if ((status & DT_FAILURE)) {
-		_last_error = "Could not create path: failure";
-		return false;
-	}
-	if (nPathCount == 0) {
-		_last_error = "Could not find path";
-		return false;
-	}
-
-	///////////////
 	m_navQuery->findPath(StartPoly, EndPoly, pStartPos, pEndPos, &Filter, PolyPath, &nPathCount, MAX_PATHPOLY);
 
-	int m_nsmoothPath = 0;
-	unsigned short flags = 0;
+	int npolys = 0;
+	m_navQuery->findStraightPath(pStartPos, pEndPos, PolyPath, nPathCount, m_straightPath, m_straightPathFlags, polys, &npolys, MAX_PATHPOLY, 0);
 
-	if (nPathCount)
-	{
-		// Iterate over the path to find smooth path on the detail mesh surface.
-		memcpy(polys, PolyPath, sizeof(dtPolyRef) * nPathCount);
-		int npolys = nPathCount;
+	float lastIterPos[3];
+	dtVcopy(lastIterPos, pStartPos);
+	for (int i = 0; i < npolys; i++) {
+		float iterPos[3];
+		unsigned short flags = 0;
 
-		float iterPos[3], targetPos[3];
-		status = m_navQuery->closestPointOnPoly(StartPoly, pStartPos, iterPos, 0);
-		status = m_navQuery->closestPointOnPoly(polys[npolys - 1], pEndPos, targetPos, 0);
+		// todo: error checking..
+		status = m_navQuery->closestPointOnPoly(polys[i], lastIterPos, iterPos, 0);
+		flags = m_straightPathFlags[i];
+		
+		bool endOfPath = (flags & DT_STRAIGHTPATH_END) ? true : false;
+		bool offMeshConnection = (flags & DT_STRAIGHTPATH_OFFMESH_CONNECTION) ? true : false;
 
-		static const float STEP_SIZE = 1.0f;
-		static const float SLOP = 0.001f;
-
-		m_nsmoothPath = 0;
-
-		dtVcopy(&m_smoothPath[m_nsmoothPath * 3], iterPos);
-		status = m_navQuery->getAttachedNavMesh()->getPolyFlags(StartPoly, &flags);
-		m_smoothFlags[m_nsmoothPath] = flags;
-		m_nsmoothPath++;
-
-		// Move towards target a small advancement at a time until target reached or
-		// when ran out of memory to store the path.
-		while (npolys && m_nsmoothPath < MAX_PATHVERT)
-		{
-			// Find location to steer towards.
-			float steerPos[3];
-			unsigned char steerPosFlag;
-			dtPolyRef steerPosRef;
-
-			if (!getSteerTarget(m_navQuery, iterPos, targetPos, SLOP,
-				polys, npolys, steerPos, steerPosFlag, steerPosRef))
-				break;
-
-			bool endOfPath = (steerPosFlag & DT_STRAIGHTPATH_END) ? true : false;
-			bool offMeshConnection = (steerPosFlag & DT_STRAIGHTPATH_OFFMESH_CONNECTION) ? true : false;
-
-			// Find movement delta.
-			float delta[3], len;
-			dtVsub(delta, steerPos, iterPos);
-			len = dtMathSqrtf(dtVdot(delta, delta));
-			// If the steer target is end of path or off-mesh link, do not move past the location.
-			if ((endOfPath || offMeshConnection) && len < STEP_SIZE)
-				len = 1;
-			else
-				len = STEP_SIZE / len;
-			float moveTgt[3];
-			dtVmad(moveTgt, iterPos, delta, len);
-
-			// Move
-			float result[3];
-			dtPolyRef visited[16];
-			int nvisited = 0;
-			m_navQuery->moveAlongSurface(polys[0], iterPos, moveTgt, &Filter,
-				result, visited, &nvisited, 16);
-
-			npolys = fixupCorridor(polys, npolys, MAX_PATHPOLY, visited, nvisited);
-			npolys = fixupShortcuts(polys, npolys, m_navQuery);
-
-			float h = 0;
-			m_navQuery->getPolyHeight(polys[0], result, &h);
-			result[1] = h;
-			dtVcopy(iterPos, result);
-
-			// Handle end of path and off-mesh links when close enough.
-			if (endOfPath && inRange(iterPos, steerPos, SLOP, 1.0f))
-			{
-				// Reached end of path.
-				dtVcopy(iterPos, targetPos);
-				if (m_nsmoothPath < MAX_PATHVERT)
-				{
-					dtVcopy(&m_smoothPath[m_nsmoothPath * 3], iterPos);
-					m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_END;
-					m_nsmoothPath++;
-				}
-				break;
-			}
-			else if (offMeshConnection && inRange(iterPos, steerPos, SLOP, 1.0f))
-			{
-				// Reached off-mesh connection.
-				float startPos[3], endPos[3];
-
-				// Advance the path up to and over the off-mesh connection.
-				dtPolyRef prevRef = 0, polyRef = polys[0];
-				int npos = 0;
-				while (npos < npolys && polyRef != steerPosRef)
-				{
-					prevRef = polyRef;
-					polyRef = polys[npos];
-					npos++;
-				}
-				for (int i = npos; i < npolys; ++i)
-					polys[i - npos] = polys[i];
-				npolys -= npos;
-
-				// Handle the connection.
-				dtStatus status = m_navMesh->getOffMeshConnectionPolyEndPoints(prevRef, polyRef, startPos, endPos);
-				if (dtStatusSucceed(status))
-				{
-					const dtOffMeshConnection connection = *m_navMesh->getOffMeshConnectionByRef(polyRef);
-					if (m_nsmoothPath < MAX_PATHVERT)
-					{
-						dtVcopy(&m_smoothPath[m_nsmoothPath * 3], startPos);
-						m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_JUMP;
-						m_nsmoothPath++;
-					}
-					// Move position at the other side of the off-mesh link.
-					dtVcopy(iterPos, endPos);
-					//float eh = 0.0f;
-					//m_navQuery->getPolyHeight(polys[0], iterPos, &eh);
-					//iterPos[1] = eh;
-				}
-			}
-
-			// Store results.
-			if (m_nsmoothPath < MAX_PATHVERT)
-			{
+		// Handle end of path and off-mesh links when close enough.
+		if (endOfPath) {
+			// Reached end of path.
+			dtVcopy(iterPos, pEndPos);
+			if (m_nsmoothPath < MAX_PATHVERT) {
 				dtVcopy(&m_smoothPath[m_nsmoothPath * 3], iterPos);
-				status = m_navQuery->getAttachedNavMesh()->getPolyFlags(steerPosRef, &flags);
-				m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_WALK;
+				m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_END;
 				m_nsmoothPath++;
 			}
+			break;
+		}
+		else if (offMeshConnection) {
+			// Reached off-mesh connection.
+			float startPos[3], endPos[3];
+
+			// Advance the path up to and over the off-mesh connection.
+			dtPolyRef prevRef = polys[i - 1], polyRef = polys[i];
+			// Handle the connection.
+			status = m_navMesh->getOffMeshConnectionPolyEndPoints(prevRef, polyRef, startPos, endPos);
+			if (dtStatusSucceed(status)) {
+				const dtOffMeshConnection connection = *m_navMesh->getOffMeshConnectionByRef(polyRef);
+				if (m_nsmoothPath < MAX_PATHVERT)
+				{
+					dtVcopy(&m_smoothPath[m_nsmoothPath * 3], startPos);
+					m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_JUMP;
+					m_nsmoothPath++;
+				}
+				// Move position at the other side of the off-mesh link.
+				dtVcopy(iterPos, endPos);
+				//float eh = 0.0f;
+				//m_navQuery->getPolyHeight(polys[0], iterPos, &eh);
+				//iterPos[1] = eh;
+			}
+		}
+
+		// Store results.
+		if (m_nsmoothPath < MAX_PATHVERT) {
+			dtVcopy(&m_smoothPath[m_nsmoothPath * 3], iterPos);
+			dtVcopy(lastIterPos, iterPos);
+			m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_WALK;
+			m_nsmoothPath++;
 		}
 	}
 
