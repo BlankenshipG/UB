@@ -353,7 +353,7 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat($"Doing {(double)pathCount / seconds:N2} {(DateTime.UtcNow - pathsStarted).TotalMilliseconds / 1000.0} / {(double)pathCount} paths per second");
             }
 
-            // skip the first nav point, because its us (or more likely slightly behind us because we are running)     
+            // skip the first nav point, because its us (or more likely slightly behind us because we are running)      
             for (var i = 1; i < res.Waypoints.Count; i++) {
                 var waypoint = res.Waypoints[i];
                 if ((waypoint.Flags & WaypointFlags.JUMP) != 0 && i + 1 < res.Waypoints.Count) {

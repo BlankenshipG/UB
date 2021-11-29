@@ -55,7 +55,7 @@ enum SamplePolyFlags
 
 class UBRecastDetour {
     const float m_AgentHeight = 2.0f;
-    const float m_AgentRadius = 0.5f;
+    const float m_AgentRadius = 0.35f;
     const float m_WalkableClimb = 0.9f;
     const float m_MaxSlope = 50.0f;
     const float m_CellWidth = 0.10f;
