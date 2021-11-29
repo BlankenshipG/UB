@@ -147,7 +147,7 @@ namespace UBNetServer.Lib {
                 vertice = new Vector3() {
                     X = -vertice.X,
                     Y = vertice.Z,
-                    Z = -vertice.Y
+                    Z = vertice.Y
                 };
 
                 var index = Vertices.IndexOf(vertice);
@@ -181,7 +181,6 @@ namespace UBNetServer.Lib {
             foreach (var polygon in Polygons) {
                 outStr.Append("f ");
                 var rp = polygon.ToList();
-                rp.Reverse();
                 foreach (var indice in rp) {
                     outStr.Append($"{indice} ");
                 }

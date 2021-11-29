@@ -56,11 +56,14 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
             }
 
             var nav = UtilityBeltPlugin.Instance.Navigation;
+            bool isCollisionStrafing = false;
             if ((nav.touchingLeft || nav.touchingFrontLeft) && (!nav.touchingRight || !nav.touchingFrontRight)) {
                 Movement.StrafeRight();
+                isCollisionStrafing = true;
             }
             else if ((nav.touchingRight || nav.touchingFrontRight) && (!nav.touchingLeft || !nav.touchingFrontLeft)) {
                 Movement.StrafeLeft();
+                isCollisionStrafing = true;
             }
             else {
                 Movement.StopStrafing();
@@ -69,8 +72,8 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
             if (!isFinished && targetDistance > WaypointMaxRange) {
                 // check if we need to change angle  
                 if (targetDirectionOffset > ubnav.MaxHeadingOffsetAngle) {
-                    // if target angle change is too large (or we are doing fine adjustments), we  
-                    // stop moving and only rotate      
+                    // if target angle change is too large (or we are doing fine adjustments), we 
+                    // stop moving and only rotate 
                     if (targetDirectionOffset > ubnav.MaxHeadingOffsetStopAngle || shouldWalk) {
                         Movement.Stop();
                         Movement.TurnToHeading(wantedHeading);
@@ -82,6 +85,8 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
                 }
                 else {
                     Movement.StopTurning();
+                    if (!isCollisionStrafing)
+                        Movement.StopStrafing();
                 }
                 Movement.Forward(!shouldWalk);
             }

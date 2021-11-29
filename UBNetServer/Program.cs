@@ -91,7 +91,7 @@ namespace UBNetServer {
                             NavMeshManager.LoadNavMeshGen(client, navMeshGenRequest);
                         }
                         else if (obj is NavPathRequest navPathRequest) {
-                            Log($"Got NavPathRequest from {client.ClientId}");
+                            //Log($"Got NavPathRequest from {client.ClientId}");
                             NavMeshManager.FindPath(client, navPathRequest);
                         }
                     }

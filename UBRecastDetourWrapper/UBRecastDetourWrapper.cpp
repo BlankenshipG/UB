@@ -84,8 +84,8 @@ public:
     bool FindPath(Waypoint start, Waypoint end) {
         try {
             // convert from ac coord system
-            const float startPos[3] = { -start.X, start.Z, -start.Y };
-            const float endPos[3] = { -end.X, end.Z, -end.Y };
+            const float startPos[3] = { -start.X, start.Z, start.Y };
+            const float endPos[3] = { -end.X, end.Z, end.Y };
             const unsigned int _iid = *safe_cast<System::UInt32^>(_instance_id);
             auto inst = get_ubrd_instance(_iid);
             if (inst == 0)
@@ -113,7 +113,7 @@ public:
                 // convert back to ac coord system
                 path[i] = Waypoint();
                 path[i].X = -pData.PosX[i];
-                path[i].Y = -pData.PosZ[i];
+                path[i].Y = pData.PosZ[i];
                 path[i].Z = pData.PosY[i];
                 path[i].Flags = pData.Flags[i];
                 path[i].Landblock = *safe_cast<System::UInt32^>(_landblock);

@@ -167,16 +167,30 @@ namespace UtilityBelt.Lib {
                 if (diff < 0) {
                     wantedState |= MovementState.TurnRight;
                     wantedState &= ~MovementState.TurnLeft;
+                    if (Math.Abs(diff) > 10) {
+                        wantedState |= MovementState.StrafeRight;
+                        wantedState &= ~MovementState.StrafeLeft;
+                    }
+                    else {
+                        StopStrafing();
+                    }
                 }
                 else {
                     wantedState |= MovementState.TurnLeft;
                     wantedState &= ~MovementState.TurnRight;
+                    if (Math.Abs(diff) > 10) {
+                        wantedState |= MovementState.StrafeLeft;
+                        wantedState &= ~MovementState.StrafeRight;
+                    }
+                    else {
+                        StopStrafing();
+                    }
                 }
             }
         }
 
-        /// <summary>
-        /// Move forwards until stop / backwards is called.
+        /// <summary> 
+        /// Move forwards until stop / backwards is called. 
         /// </summary>
         /// <param name="run">if false, character will walk</param>
         public static void Forward(bool run=true) {

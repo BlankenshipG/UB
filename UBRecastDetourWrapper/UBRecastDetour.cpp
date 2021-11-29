@@ -648,9 +648,9 @@ bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 	Filter.setExcludeFlags(0);
 	Filter.setAreaCost(SAMPLE_POLYAREA_GROUND, 1.0f);
 	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_DOWN, 5.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_SMALL, 10.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_MEDIUM, 15.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_LARGE, 20.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_SMALL, 14.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_MEDIUM, 14.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_LARGE, 14.0f);
 
 	// find the start polygon
 	status = m_navQuery->findNearestPoly(pStartPos, pExtents, &Filter, &StartPoly, StartNearest);
@@ -715,7 +715,7 @@ bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 				// Move position at the other side of the off-mesh link.
 				dtVcopy(iterPos, endPos);
 				//float eh = 0.0f;
-				//m_navQuery->getPolyHeight(polys[0], iterPos, &eh);
+				//m_navQuery->getPolyHeight(polyRef, iterPos, &eh);
 				//iterPos[1] = eh;
 			}
 		}
