@@ -42,7 +42,7 @@ namespace UBNetServer {
 
                     var objExporter = new ObjExporter(obj.Landblock);
                     objExporter.LoadLandblockInfo();
-                    //File.WriteAllText(@"E:\projects\recastnavigation-master\RecastDemo\Bin\Meshes\" + $"{obj.Landblock:X8}.obj", objExporter.ToObjString());
+                    File.WriteAllText(@"E:\projects\recastnavigation-master\RecastDemo\Bin\Meshes\" + $"{obj.Landblock:X8}.obj", objExporter.ToObjString());
 
                     var res = new NavMeshGenResponse() {
                         Landblock = obj.Landblock,

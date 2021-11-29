@@ -269,9 +269,6 @@ namespace UtilityBelt.Tools {
         #region Collision Rays
         private void SetupRays() {
             DestroyRays();
-
-            if (!DrawDebugCollisionRays)
-                return;
              
             var len = 1.3f;
             leftRay = SetupRay(new Vector3(-0.35f, 0, 0), new Vector3(-len, 0, 0));
@@ -356,7 +353,7 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat($"Doing {(double)pathCount / seconds:N2} {(DateTime.UtcNow - pathsStarted).TotalMilliseconds / 1000.0} / {(double)pathCount} paths per second");
             }
 
-            // skip the first nav point, because its us (or more likely slightly behind us because we are running)    
+            // skip the first nav point, because its us (or more likely slightly behind us because we are running)     
             for (var i = 1; i < res.Waypoints.Count; i++) {
                 var waypoint = res.Waypoints[i];
                 if ((waypoint.Flags & WaypointFlags.JUMP) != 0 && i + 1 < res.Waypoints.Count) {
