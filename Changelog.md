@@ -1,4 +1,4 @@
-## 0.2.6 (TBD)
+## 0.3.0 (TBD)
 - Add expressions: getspellexpiration[id], getspellexpirationbyname[name]
 - Add expressions: getfreeitemslots[WorldObject? container], getfreecontainerslots[WorldObject? container]
 - Add expression: getcontaineritemcount[WorldObject? container]

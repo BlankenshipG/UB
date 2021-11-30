@@ -3,8 +3,8 @@
   <Import Project="..\packages\GitVersionTask.5.1.2\build\GitVersionTask.props" Condition="Exists('..\packages\GitVersionTask.5.1.2\build\GitVersionTask.props')" />
   <PropertyGroup>
     <Major>0</Major>
-    <Minor>2</Minor>
-    <Build>6</Build>
+    <Minor>3</Minor>
+    <Build>0</Build>
     <Revision>0</Revision>
   </PropertyGroup>
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
