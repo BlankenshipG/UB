@@ -13,9 +13,11 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
         private bool hasStarted = false;
         private bool hasJumped = false;
         private RunWaypoint runWaypoint = null;
-        private bool isTestMoving = false;
+        private bool isTestMoving = false; 
         private bool jumpCompleted = false;
         private DateTime jumpCompletedAt;
+        public bool finishedRun;
+        private DateTime runFinishedAt = DateTime.UtcNow;
 
         public WaypointType GetWaypointType() {
             return WaypointType.Jump;
@@ -23,12 +25,11 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
 
         public void Run(BaseNavRoute currentRoute) {
             if (!hasStarted) {
-                Logger.WriteToChat($"Starting run up to jump {Destination}");
                 StartCoords.Heading = StartCoords.HeadingTo(Destination);
                 runWaypoint = new RunWaypoint() {
                     ConfirmPositionWithServer = true,
                     Destination = StartCoords,
-                    WaypointMaxRange = 4,
+                    WaypointMaxRange = 2,
                     //ForceHeading = true, 
                     StopWhenFinished = true,
                 };
@@ -39,6 +40,13 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
                 runWaypoint.Run(currentRoute);
                 return;
             }
+            else if (!finishedRun) {
+                runFinishedAt = DateTime.UtcNow;
+                finishedRun = true;
+            }
+
+            if (DateTime.UtcNow - runFinishedAt < TimeSpan.FromMilliseconds(500))
+                return;
 
             if (!hasJumped) {
                 Movement.Stop();
@@ -49,20 +57,13 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
                     hasJumped = true;
                 }
                 else {
-                    //need to do something here... we cant make the jump    
-                    if (isTestMoving) {
-                        Logger.WriteToChat($"I can't make that jump.... STOP wiggling...");
-                        isTestMoving = false;
-                    }
-                    else {
-                        Logger.WriteToChat($"I can't make that jump.... wiggling..."); 
-                        Movement.Forward(false);
-                        isTestMoving = true;
-                    }
+                    //need to do something here... we cant make the jump
+                    Logger.WriteToChat($"I CANT jump to: {Destination}");
                 }
             }
 
-            if (jumpCompleted && DateTime.UtcNow - jumpCompletedAt > TimeSpan.FromSeconds(1)) {
+            if (jumpCompleted && DateTime.UtcNow - jumpCompletedAt > TimeSpan.FromMilliseconds(10)) {
+                Movement.Stop();
                 isFinished = true;
             }
         }
@@ -71,6 +72,7 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
             UBHelper.Jumper.JumpComplete -= Jumper_JumpComplete;
             jumpCompletedAt = DateTime.UtcNow;
             jumpCompleted = true;
+            Movement.StrafeLeft();
         }
 
         public void Stop() {

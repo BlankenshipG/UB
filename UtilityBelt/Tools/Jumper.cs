@@ -199,7 +199,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
                 if (power <= 1) {
                     //UBHelper.Jumper.Jump(heading, power, false, true, false, false, false);
-                    Util.Decal_DispatchOnChatCommand($"/ub jumpw {heading} {power * 1000.0:N0}");
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpw {heading} {Math.Round(power * 1000.0)}");
                     return true;
                 }
             }
@@ -209,7 +209,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
                 if (power <= 1) {
                     //UBHelper.Jumper.Jump(heading + 90f, power, true, false, false, true, false);
-                    Util.Decal_DispatchOnChatCommand($"/ub jumpsz {(heading + 90f > 360f ? heading + 90f - 360f : heading + 90f)} {power * 1000.0:N0}");
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpsz {(heading + 90f > 360f ? heading + 90f - 360f : heading + 90f)} {Math.Round(power * 1000.0)}");
                     return true;
                 }
             }
@@ -218,8 +218,8 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
             if (SolveBallisticArc(Coordinates.Me.World, speed * 1.05f, end.World, out wantedVelocity, out time)) {
                 var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
                 if (power <= 1) {
-                    //UBHelper.Jumper.Jump(heading - 180f, power, true, false, true, false, false);
-                    Util.Decal_DispatchOnChatCommand($"/ub jumpsx {(heading - 180f < 0 ? heading + 360f - 180f : heading - 180f)} {power * 1000.0:N0}");
+                    //UBHelper.Jumper.Jump(heading - 180f, power, true, false, true, false, false);  
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpsx {(heading - 180f < 0 ? heading + 360f - 180f : heading - 180f)} {Math.Round(power * 1000.0)}");
                     return true;
                 }
             }
@@ -229,7 +229,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
                 if (power <= 1) {
                     //UBHelper.Jumper.Jump(heading, power, true, true, false, false, false);
-                    Util.Decal_DispatchOnChatCommand($"/ub jumpsw {heading} {power*1000.0:N0}");
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpsw {heading} {Math.Round(power * 1000.0)}");
                     return true;
                 }
             }

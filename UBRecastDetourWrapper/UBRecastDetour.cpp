@@ -647,10 +647,10 @@ bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 	Filter.setIncludeFlags(SAMPLE_POLYFLAGS_ALL ^ SAMPLE_POLYFLAGS_DISABLED);
 	Filter.setExcludeFlags(0);
 	Filter.setAreaCost(SAMPLE_POLYAREA_GROUND, 1.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_DOWN, 5.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_SMALL, 14.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_MEDIUM, 14.0f);
-	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_LARGE, 14.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_DOWN, 1.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_SMALL, 1.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_MEDIUM, 1.0f);
+	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_LARGE, 1.0f);
 
 	// find the start polygon
 	status = m_navQuery->findNearestPoly(pStartPos, pExtents, &Filter, &StartPoly, StartNearest);
@@ -706,6 +706,12 @@ bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 			status = m_navMesh->getOffMeshConnectionPolyEndPoints(prevRef, polyRef, startPos, endPos);
 			if (dtStatusSucceed(status)) {
 				const dtOffMeshConnection connection = *m_navMesh->getOffMeshConnectionByRef(polyRef);
+				if (m_nsmoothPath < MAX_PATHVERT)
+				{
+					dtVcopy(&m_smoothPath[m_nsmoothPath * 3], iterPos);
+					m_smoothFlags[m_nsmoothPath] = SAMPLE_POLYFLAGS_WALK;
+					m_nsmoothPath++;
+				}
 				if (m_nsmoothPath < MAX_PATHVERT)
 				{
 					dtVcopy(&m_smoothPath[m_nsmoothPath * 3], startPos);
