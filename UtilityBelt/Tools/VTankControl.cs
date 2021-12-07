@@ -696,14 +696,10 @@ namespace UtilityBelt.Tools {
         #region getspellexpirationbyname[string spellName]
         [ExpressionMethod("getspellexpirationbyname")]
         [ExpressionParameter(0, typeof(string), "spellName", "Spell name to check")]
-        [ExpressionReturn(typeof(int), "Returns the number of seconds until a spell expires.  0 if spell not active, MaxInt if it doesn't expire.")]
+        [ExpressionReturn(typeof(int), "Returns the number of seconds until a spell expires.  0 if spell not active, MaxInt if it doesn't expire, -1 if an error occurred.")]
         [Summary("Gets the number of seconds until a spell expires by name")]
         [Example("getspellexpirationbyname[`acid prot`]", "Get the number of seconds until an Acid Protection spell expires")]
         public object Getspellexpirationbyname(string spellName) {
-            //FileService fs = CoreManager.Current.Filter<FileService>();
-            //var spell = CoreManager.Current.CharacterFilter.Enchantments
-            //    .Where(x => fs.SpellTable.GetById(x.SpellId).Name.IndexOf(spellName, StringComparison.OrdinalIgnoreCase) >= 0)
-            //    .FirstOrDefault();
             EnchantmentWrapper spell = null;
             var enchants = CoreManager.Current.CharacterFilter.Enchantments;
 
@@ -714,8 +710,8 @@ namespace UtilityBelt.Tools {
                 //Lookup spell information based on the ID
                 var spellInfo = Util.FileService?.SpellTable?.GetById(enchantId);
                 if (spellInfo is null) {
-                    Logger.Debug("Either the file service or the spell table was null. Failing gracefully?");
-                    return -2;
+                    Logger.Debug("An error occurred obtaining the SpellTable: try using getspellexpirationbyid");
+                    return -1;
                 }
                 //Check for a match with the expression
                 if (spellInfo.Name.IndexOf(spellName, StringComparison.OrdinalIgnoreCase) >= 0) {
@@ -726,7 +722,7 @@ namespace UtilityBelt.Tools {
 
             if (spell is null)
                 return 0;
-            //-1 time remaining/expiration for values that don't expire
+            //Max value for values that don't expire
             if (spell.TimeRemaining < 0)
                 return double.MaxValue;
             else
@@ -740,7 +736,6 @@ namespace UtilityBelt.Tools {
         [Summary("Gets the number of seconds until a spell expires by ID")]
         [Example("getspellexpirationbyid[2665]", "Get the number of seconds until the Essence Sluice spell expires")]
         public object Getspellexpirationbyid(double spellId) {
-
             var spell = CoreManager.Current.CharacterFilter.Enchantments.Where(x => x.SpellId == spellId).FirstOrDefault();
 
             if (spell is null)
