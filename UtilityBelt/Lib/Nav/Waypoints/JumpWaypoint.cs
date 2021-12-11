@@ -29,7 +29,7 @@ namespace UtilityBelt.Lib.Nav.Waypoints {
                 runWaypoint = new RunWaypoint() {
                     ConfirmPositionWithServer = true,
                     Destination = StartCoords,
-                    WaypointMaxRange = 2,
+                    WaypointMaxRange = 1,
                     //ForceHeading = true, 
                     StopWhenFinished = true,
                 };

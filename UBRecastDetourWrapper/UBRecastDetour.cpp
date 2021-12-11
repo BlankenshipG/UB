@@ -407,7 +407,7 @@ bool UBRecastDetour::BuildOffMeshConnections() {
 			float dist = sqrtf(powf(target_point[0] - start_point[0], 2) + powf(target_point[1] - start_point[1], 2) + powf(target_point[2] - start_point[2], 2));
 
 			// dumb max jump length, need actual jump physics
-			if (dist > 11)
+			if (dist > 22)
 				continue;
 
 			float hitTime = 0;
@@ -644,7 +644,7 @@ bool UBRecastDetour::FindPath(const float* pStartPos, const float* pEndPos) {
 
 	// setup the filter
 	dtQueryFilter Filter = dtQueryFilter();
-	Filter.setIncludeFlags(SAMPLE_POLYFLAGS_ALL ^ SAMPLE_POLYFLAGS_DISABLED);
+	Filter.setIncludeFlags(SAMPLE_POLYFLAGS_WALK);
 	Filter.setExcludeFlags(0);
 	Filter.setAreaCost(SAMPLE_POLYAREA_GROUND, 1.0f);
 	Filter.setAreaCost(SAMPLE_POLYAREA_JUMP_DOWN, 1.0f);
@@ -1079,5 +1079,38 @@ void UBRecastDetour::tryMakeOffMeshconnections(float* start, float* end) {
 	}
 	else if (foundEndStartJump) {
 		m_mesh->addOffMeshConnection(end, start, 1.0f, 0, area, flags2);
+	}
+}
+
+// mark any triangles on top of ceilings as unwalkable
+void UBRecastDetour::markCeilingTriangles(rcContext* ctx, const float walkableSlopeAngle,
+	const float* verts, int nv,
+	const int* tris, int nt,
+	unsigned char* areas) {
+	rcIgnoreUnused(ctx);
+	rcIgnoreUnused(nv);
+
+	for (int i = 0; i < nt; ++i) {
+		const int* tri = &tris[i * 3];
+		const float tricenter[3] = {
+			(verts[tri[0] * 3] + verts[tri[1] * 3] + verts[tri[2] * 3]) / 3.0f,
+			(verts[tri[0] * 3 + 1] + verts[tri[1] * 3 + 1] + verts[tri[2] * 3 + 1]) / 3.0f,
+			(verts[tri[0] * 3 + 2] + verts[tri[1] * 3 + 2] + verts[tri[2] * 3 + 2]) / 3.0f,
+		};
+
+		// this is a dumb filter to get tris that sit near the top boundary
+		if (tricenter[1] >= (m_meshBMax[1] - 1.5f)) {
+			areas[i] = RC_NULL_AREA;
+			continue;
+		}
+
+		// now we actually raycast up and see if anything is above us
+		float start[3] = { tricenter[0], tricenter[1] + 2.0f, tricenter[2] };
+		float end[3] = { start[0], start[1] + 1000.0f, start[2] };
+		float tmin = 0;
+		if (!m_mesh->raycastMesh(start, end, tmin)) {
+			areas[i] = RC_NULL_AREA;
+			continue;
+		}
 	}
 }

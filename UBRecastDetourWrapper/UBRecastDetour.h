@@ -122,6 +122,10 @@ class UBRecastDetour {
         bool BuildNavMesh();
         bool BuildOffMeshConnections();
         bool BuildDetour();
+        void markCeilingTriangles(rcContext* ctx, const float walkableSlopeAngle,
+            const float* verts, int nv,
+            const int* tris, int nt,
+            unsigned char* areas);
 };
 
 static std::map<const unsigned int, UBRecastDetour*> _ub_recast_detour_cache = {};

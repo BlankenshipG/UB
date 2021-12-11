@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{C2281F39-53E8-4E09-9570-A390C18B3AC3}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>UBCommon</RootNamespace>
+    <AssemblyName>UBCommon</AssemblyName>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>..\bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Data\DungeonsNames.cs" />
+    <Compile Include="Enums\DoorOpenType.cs" />
+    <Compile Include="Enums\LandblockFlag.cs" />
+    <Compile Include="Enums\PortalBitmask.cs" />
+    <Compile Include="Enums\PortalTravelType.cs" />
+    <Compile Include="Enums\PositionType.cs" />
+    <Compile Include="Enums\PropertyBool.cs" />
+    <Compile Include="Enums\PropertyInt.cs" />
+    <Compile Include="Enums\PropertyString.cs" />
+    <Compile Include="Enums\TerrainType.cs" />
+    <Compile Include="Enums\Useable.cs" />
+    <Compile Include="Enums\WeenieType.cs" />
+    <Compile Include="Lib\ACGeometry.cs" />
+    <Compile Include="Lib\LBAStar.cs" />
+    <Compile Include="Lib\PriorityQueue.cs" />
+    <Compile Include="Lib\Tuple.cs" />
+    <Compile Include="Models\Data.cs" />
+    <Compile Include="Models\Door.cs" />
+    <Compile Include="Models\Frame.cs" />
+    <Compile Include="Models\Key.cs" />
+    <Compile Include="Models\LandblockInstance.cs" />
+    <Compile Include="Models\LandblockInstanceLink.cs" />
+    <Compile Include="Models\LBEdge.cs" />
+    <Compile Include="Models\LBGraph.cs" />
+    <Compile Include="Models\LBNode.cs" />
+    <Compile Include="Models\Lever.cs" />
+    <Compile Include="Models\Polygon2d.cs" />
+    <Compile Include="Models\Portal.cs" />
+    <Compile Include="Models\UseRequirements.cs" />
+    <Compile Include="Models\Vector2.cs" />
+    <Compile Include="Models\Vector3.cs" />
+    <Compile Include="Models\Weenie.cs" />
+    <Compile Include="UBCommon.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
