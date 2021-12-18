@@ -33,6 +33,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Data" />
@@ -52,6 +53,12 @@
     <Compile Include="Enums\Useable.cs" />
     <Compile Include="Enums\WeenieType.cs" />
     <Compile Include="Lib\ACGeometry.cs" />
+    <Compile Include="Lib\Data\EmuContentStore.cs" />
+    <Compile Include="Lib\Data\IDataStore.cs" />
+    <Compile Include="Lib\Data\LandblockGraphStore.cs" />
+    <Compile Include="Lib\Data\LandblockInfoStore.cs" />
+    <Compile Include="Lib\Data\LandblockMeshStore.cs" />
+    <Compile Include="Lib\Intersector.cs" />
     <Compile Include="Lib\LBAStar.cs" />
     <Compile Include="Lib\PriorityQueue.cs" />
     <Compile Include="Lib\Tuple.cs" />
@@ -69,6 +76,7 @@
     <Compile Include="Models\Portal.cs" />
     <Compile Include="Models\UseRequirements.cs" />
     <Compile Include="Models\Vector2.cs" />
+    <Compile Include="Models\Vector2i.cs" />
     <Compile Include="Models\Vector3.cs" />
     <Compile Include="Models\Weenie.cs" />
     <Compile Include="UBCommon.cs" />

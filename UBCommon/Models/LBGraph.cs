@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 
 namespace UBCommon.Models {
-    [Serializable]
     public class LBGraph {
         public List<LBNode> Nodes { get; set; } = new List<LBNode>();
 
@@ -18,6 +18,9 @@ namespace UBCommon.Models {
         }
 
         public LBNode FindNodeById(uint id) {
+            if (NodeLookup.Count != Nodes.Count)
+                BuildEdgeNodeCaches();
+
             if (NodeLookup.TryGetValue(id, out LBNode ret)) {
                 return ret;
             }
@@ -46,6 +49,22 @@ namespace UBCommon.Models {
             foreach (var node in Nodes) {
                 if (node != null)
                     node.EdgeNodes = node.Edges == null ? new List<LBNode>() : node.Edges.Select(e => NodeLookup[e.OtherNodeId]).ToList();
+            }
+        }
+
+        public void Serialize(BinaryWriter writer) {
+            writer.Write((uint)Nodes.Count);
+            foreach (var node in Nodes) {
+                node.Serialize(writer);
+            }
+        }
+
+        public void Deserialize(BinaryReader reader) {
+            var nodeCount = reader.ReadUInt32();
+            for (var i = 0; i < nodeCount; i++) {
+                var node = new LBNode();
+                node.Deserialize(reader);
+                Nodes.Add(node);
             }
         }
     }

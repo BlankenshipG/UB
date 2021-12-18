@@ -18,64 +18,6 @@ namespace UBDataGen {
         public static bool Verbose { get; private set; }
 
         public class Options {
-            [Verb("dumpdats", HelpText = "Dump data needed from dat files")]
-            public class DatDumpOptions {
-                [Option('o', "output-dir", Default = @"out\", HelpText = "Set output directory")]
-                public string OutputDirectory { get; set; }
-
-                [Option('d', "eor-dat-dir", Default = @"C:\Turbine\Asheron's Call\", HelpText = "Directory containing dat files")]
-                public string DatDirectory { get; set; }
-            }
-
-            [Verb("dumpace", HelpText = "Dump data needed from ace content")]
-            public class AceDumpOptions {
-                [Option('o', "output-dir", Default = @"out\", HelpText = "Set output directory")]
-                public string OutputDirectory { get; set; }
-
-                [Option('p', "db-port", Default = (uint)3306, HelpText = "Database port for ace world db")]
-                public uint DatabasePort { get; set; }
-
-                [Option('h', "db-host", Default = "localhost", HelpText = "Database host for ace world db")]
-                public string DatabaseHost { get; set; }
-
-                [Option('u', "db-user", Default = "root", HelpText = "Database user for ace world db")]
-                public string DatabaseUser { get; set; }
-
-                [Option('w', "db-pass", Default = "mysql", HelpText = "Database password for ace world db")]
-                public string DatabasePassword { get; set; }
-
-                [Option('n', "db-name", Default = "ace_world", HelpText = "Database name for ace world db")]
-                public string DatabaseName { get; set; }
-
-                [Option('d', "eor-dat-dir", Default = @"C:\Turbine\Asheron's Call\", HelpText = "Directory containing end of retail dat files")]
-                public string DatDirectory { get; set; }
-            }
-
-            [Verb("dumpgdle", HelpText = "Dump data needed from gdle content")]
-            public class GDLEDumpOptions {
-                [Option('o', "output-dir", Default = @"out\", HelpText = "Set output directory")]
-                public string OutputDirectory { get; set; }
-
-                [Option('g', "gdle-content-dir", Default = @"C:\ac\gdle\", HelpText = "Set gdle content directory")]
-                public string ContentDirectory { get; set; }
-
-                [Option('d', "eor-dat-dir", Default = @"C:\Turbine\Asheron's Call\", HelpText = "Directory containing end of retail dat files")]
-                public string DatDirectory { get; set; }
-            }
-
-            [Verb("dumpclassic", HelpText = "Dump data needed from gdle classic content")]
-            public class GDLEClassicDumpOptions {
-                [Option('o', "output-dir", Default = @"out\", HelpText = "Set output directory")]
-                public string OutputDirectory { get; set; }
-
-                [Option('q', "classic-content-dir", Default = @"C:\ac\gdle-classic\", HelpText = "Set gdle classic content directory")]
-                public string ContentDirectory { get; set; }
-
-                [Option('c', "classic-dat-dir", Default = @"C:\Turbine\Asheron's Call - Classic\", HelpText = "Directory containing gdle classic dat files")]
-                public string DatDirectory { get; set; }
-            }
-
-            [Verb("dumpall", HelpText = "Dump data needed from all content")]
             public class AllDumpOptions {
                 [Option('o', "output-dir", Default = @"out\", HelpText = "Set output directory")]
                 public string OutputDirectory { get; set; }
@@ -110,7 +52,7 @@ namespace UBDataGen {
         }
 
         static void Main(string[] args) {
-            var result = Parser.Default.ParseArguments<Options, Options.DatDumpOptions, Options.AceDumpOptions, Options.GDLEDumpOptions, Options.GDLEClassicDumpOptions, Options.AllDumpOptions>(args)
+            var result = Parser.Default.ParseArguments<Options.AllDumpOptions>(args)
                 .WithParsed(Run);
         }
 
@@ -119,35 +61,7 @@ namespace UBDataGen {
             sw.Start();
 
             switch (obj) {
-                case Options.DatDumpOptions datDumpOptions:
-                    var dumper = new DatDumper(datDumpOptions.DatDirectory, datDumpOptions.OutputDirectory, "eor");
-                    dumper.Dump();
-                    break;
-
-                case Options.AceDumpOptions aceDumpOptions:
-                    var acedumper = new DatDumper(aceDumpOptions.DatDirectory, aceDumpOptions.OutputDirectory, "eor");
-                    acedumper.Dump();
-
-                    var ACEScraper = new ACEScraper();
-                    //ACEScraper.Init(aceDumpOptions, acedumper);
-                    //ACEScraper.Load();
-                    //ACEScraper.SaveData();
-
-                    var graphGen = new LandblockGraphGen(acedumper, ACEScraper.Portals, ACEScraper.Doors);
-                    graphGen.Build();
-                    //graphGen.SaveData(aceDumpOptions.OutputDirectory, "eor");
-
-                    break;
-
-                case Options.GDLEDumpOptions gdleDumpOptions:
-                    var gdledumper = new DatDumper(gdleDumpOptions.DatDirectory, gdleDumpOptions.OutputDirectory, "eor");
-                    gdledumper.Dump();
-                    var GDLEScraper = new GDLEScraper();
-                    GDLEScraper.Init(gdleDumpOptions, gdledumper);
-                    GDLEScraper.Load();
-                    GDLEScraper.SaveData();
-                    break;
-
+                /*
                 case Options.GDLEClassicDumpOptions classicDumpOptions:
                     // just testing pathfinding....
                     var file = Path.Combine(classicDumpOptions.OutputDirectory, "eor.lbgraph.ubdat");
@@ -225,14 +139,22 @@ namespace UBDataGen {
                     Program.Log($"{String.Join("\n", pathStrs)}\n-- Cost: {distance:N2}");
                     Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to find path");
                     break;
-
+                */
                 case Options.AllDumpOptions allDumpOptions:
-                    var eordumper = new DatDumper(allDumpOptions.EORDatDirectory, allDumpOptions.OutputDirectory, "eor");
-                    eordumper.Dump();
-                    
-                    var classicdumper = new DatDumper(allDumpOptions.ClassicDatDirectory, allDumpOptions.OutputDirectory, "classic");
-                    classicdumper.Dump();
+                    var dumper = new DatDumper(allDumpOptions.EORDatDirectory, allDumpOptions.OutputDirectory, "eor");
+                    dumper.Load();
 
+                    var meshGen = new LandblockMeshGen(dumper, allDumpOptions.OutputDirectory, "eor");
+                    meshGen.Load();
+
+                    //var asheronDbLandscape = new AsheronDbLandscapeGen(dumper, allDumpOptions.OutputDirectory, "eor");
+                    //asheronDbLandscape.Load();
+
+                    var ACEScraper = new ACEScraper(allDumpOptions, dumper.LandblockStore);
+                    ACEScraper.Load();
+
+                    var graphGen = new LandblockGraphGen(allDumpOptions.OutputDirectory, "ace", dumper.LandblockStore, meshGen.MeshStore, ACEScraper.ContentStore);
+                    graphGen.Load();
                     break;
             }
 

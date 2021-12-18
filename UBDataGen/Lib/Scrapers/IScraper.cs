@@ -8,64 +8,23 @@ using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Threading.Tasks;
 using UBCommon.Enums;
+using UBCommon.Lib.Data;
 using UBCommon.Models;
 
 namespace UBDataGen.Lib.Scrapers {
     public abstract class IScraper {
-        public List<Portal> Portals { get; } = new List<Portal>();
-        public List<Door> Doors { get; } = new List<Door>();
 
         protected readonly ConcurrentDictionary<uint, Weenie> weenieCache = new ConcurrentDictionary<uint, Weenie>();
         protected readonly ConcurrentDictionary<uint, LandblockInstance> landblockInstanceCache = new ConcurrentDictionary<uint, LandblockInstance>();
-        protected DatDumper DatDumper;
+        protected LandblockInfoStore LandblockStore;
 
-        public virtual void Init(object opts, DatDumper datDumper) {
-            DatDumper = datDumper;
-        }
+        public EmuContentStore ContentStore { get; } = new EmuContentStore();
+
 
         public virtual void Load() {
             Program.Log("");
             FindPortals();
             FindDoorsKeysLevers();
-        }
-
-        public abstract void SaveData();
-
-        protected void SaveData(string outDirectory, string type) {
-            var sw = new Stopwatch();
-            sw.Start();
-
-            long size = 0;
-            var data = new Data() {
-                Portals = Portals.ToList(),
-                Doors = Doors.ToList()
-            };
-
-            // Persist to file
-            if (!Directory.Exists(outDirectory)) {
-                Directory.CreateDirectory(outDirectory);
-            }
-
-            Program.Log("Saving data... ", false);
-
-            var outFile = Path.Combine(outDirectory, $"{type}.portals.ubdat");
-            using (FileStream stream = File.Create(outFile)) {
-                var formatter = new BinaryFormatter();
-                formatter.Serialize(stream, Portals);
-                size += stream.Length;
-                stream.Close();
-            }
-
-            outFile = Path.Combine(outDirectory, $"{type}.doors.ubdat");
-            using (FileStream stream = File.Create(outFile)) {
-                var formatter = new BinaryFormatter();
-                formatter.Serialize(stream, Doors);
-                size += stream.Length;
-                stream.Close();
-            }
-
-            sw.Stop();
-            Program.Log($"Took {sw.ElapsedMilliseconds / 1000f:N3}s to save {size:N0} bytes for {type}");
         }
 
         public void FindDoorsKeysLevers() {
@@ -94,7 +53,7 @@ namespace UBDataGen.Lib.Scrapers {
 
                 var srcX = lbi.Frame.Landblock >> 16 >> 8;
                 var srcY = lbi.Frame.Landblock >> 16 & 0xFF;
-                var srcLbFlags = DatDumper.MapData[srcX, srcY];
+                var srcLbFlags = LandblockStore.MapData[srcX, srcY];
                 var srcIsDungeon = srcLbFlags.HasFlag(LandblockFlag.Dungeon);
                 var srcIsLandscape = srcLbFlags.HasFlag(LandblockFlag.Landscape);
 
@@ -138,7 +97,7 @@ namespace UBDataGen.Lib.Scrapers {
                             var targetWeenie = weenieCache.ContainsKey(targetLbi.WeenieClassId) ? weenieCache[targetLbi.WeenieClassId] : null;
                             var targetX = (uint)targetLbi.Frame.Landblock >> 16 >> 8;
                             var targetY = (uint)targetLbi.Frame.Landblock >> 16 & 0xFF;
-                            var targetLbFlags = DatDumper.MapData[targetX, targetY];
+                            var targetLbFlags = LandblockStore.MapData[targetX, targetY];
                             var targetIsDungeon = targetLbFlags.HasFlag(LandblockFlag.Dungeon);
                             var targetIsLandscape = targetLbFlags.HasFlag(LandblockFlag.Landscape);
 
@@ -193,18 +152,19 @@ namespace UBDataGen.Lib.Scrapers {
 
 
                 var door = new Door() {
+                    WeenieId = weenie.Id,
                     Frame = lbi.Frame,
                     OpenType = openType,
                     LockpickResist = lpResist,
-                    Key = keyWcid == 0 ? null : new Key() {
+                    Key = keyWcid == 0 ? new Key() : new Key() {
                         WeenieId = keyWcid,
                         Code = keyCode,
                         Name = keyName
                     },
-                    Levers = levers.Count() > 0 ? levers : null
+                    Levers = levers.Count() > 0 ? levers : new List<Lever>()
                 };
 
-                Doors.Add(door);
+                ContentStore.Doors.Add(door);
 
                 //Program.Log($"{lbi.Landblock:X4} {srcLbFlags} -> {destination.ObjCellId >> 16:X4} {dstLbFlags}");
             }
@@ -219,7 +179,7 @@ namespace UBDataGen.Lib.Scrapers {
             Program.Log($"\t Invalid: \t\t{badPos + unknown:N0}");
             Program.Log($"\t\t Bad Pos: \t\t{badPos:N0}");
             Program.Log($"\t\t Unknown: \t\t{unknown:N0}");
-            Program.Log($"\t Total Saved: \t\t{Doors.Count:N0} / {total:N0}\n");
+            Program.Log($"\t Total Saved: \t\t{ContentStore.Doors.Count:N0} / {total:N0}\n");
         }
 
         public void FindPortals() {
@@ -264,12 +224,12 @@ namespace UBDataGen.Lib.Scrapers {
                 }
 
                 var destination = weenie.GetPosition(PositionType.Destination);
-                var srcX = (uint)lbi.Frame.Landblock >> 16 >> 8;
-                var srcY = (uint)lbi.Frame.Landblock >> 16 & 0xFF;
-                var srcLbFlags = DatDumper.MapData[srcX, srcY];
-                var dstX = destination.Landblock >> 16 >> 8;
-                var dstY = destination.Landblock >> 16 & 0xFF;
-                var dstLbFlags = DatDumper.MapData[dstX, dstY];
+                var srcX = lbi.Frame.Landblock >> 24;
+                var srcY = (lbi.Frame.Landblock >> 16) & 0xFF;
+                var srcLbFlags = LandblockStore.MapData[srcX, srcY];
+                var dstX = destination.Landblock >> 24;
+                var dstY = (destination.Landblock >> 16) & 0xFF;
+                var dstLbFlags = LandblockStore.MapData[dstX, dstY];
                 var srcIsDungeon = srcLbFlags.HasFlag(LandblockFlag.Dungeon);
                 var srcIsLandscape = srcLbFlags.HasFlag(LandblockFlag.Landscape);
                 var dstIsDungeon = dstLbFlags.HasFlag(LandblockFlag.Dungeon);
@@ -302,7 +262,7 @@ namespace UBDataGen.Lib.Scrapers {
                     //Program.Log($"Found Dungeon->Self: (InstId:{lbi.Guid:X8}//WCID:{weenie.Id}) {UBCommon.Data.DungeonsNames.GetName(lbi.Frame.Landblock)}(@{lbi.Frame.Landblock:X8}) -> self (@{destination.Landblock:X8})");
                 }
                 // dungeon -> landscape
-                else if (srcIsDungeon && dstIsLandscape) {
+                else if (srcIsDungeon && dstIsLandscape && !dstIsDungeon) {
                     dungeonToLandscape++;
                     travelType = PortalTravelType.DungeonToLandscape;
                 }
@@ -313,12 +273,12 @@ namespace UBDataGen.Lib.Scrapers {
                     //Program.Log($"Found Dungeon->Dungeon: (InstId:{lbi.Guid:X8}//WCID:{weenie.Id}) {UBCommon.Data.DungeonsNames.GetName(lbi.Frame.Landblock)}({lbi.Frame.Landblock:X8}) -> {UBCommon.Data.DungeonsNames.GetName(destination.Landblock)}({destination.Landblock:X8})");
                 }
                 // landscape -> landscape
-                else if (srcIsLandscape && dstIsLandscape) {
+                else if (!srcIsDungeon && srcIsLandscape && dstIsLandscape && !dstIsDungeon) {
                     landscapeToLandscape++;
                     travelType = PortalTravelType.LandscapeToLandscape;
                 }
                 // landscape -> dungeon
-                else if (srcIsLandscape && dstIsDungeon) {
+                else if (!srcIsDungeon && srcIsLandscape && dstIsDungeon) {
                     landscapeToDungeon++;
                     travelType = PortalTravelType.LandscapeToDungeon;
                 }
@@ -332,13 +292,15 @@ namespace UBDataGen.Lib.Scrapers {
                     Destination = new Frame(destination.Landblock, destination.LocalX, destination.LocalY, destination.LocalZ),
                     Bitmask = (PortalBitmask)weenie.GetProp(PropertyInt.PortalBitmask),
                     TravelType = travelType,
-                    MinLevel = minLevel,
                     Name = weenie.GetProp(PropertyString.Name),
                     WeenieId = weenie.Id,
-                    QuestRestriction = questRestriction
+                    Requirements = new UseRequirements() {
+                        MinLevel = minLevel,
+                        QuestRestriction = questRestriction
+                    }
                 };
 
-                Portals.Add(portal);
+                ContentStore.Portals.Add(portal);
 
                 //Program.Log($"{lbi.Landblock:X4} {srcLbFlags} -> {destination.ObjCellId >> 16:X4} {dstLbFlags}");
             }
@@ -360,7 +322,7 @@ namespace UBDataGen.Lib.Scrapers {
             Program.Log($"\t\t No Collisions: \t{noCollisions:N0}");
             Program.Log($"\t\t Bad Pos: \t\t{badSrcOrDstPosition:N0}");
             Program.Log($"\t\t Unknown: \t\t{unknown:N0}");
-            Program.Log($"\t Total Saved: \t\t{Portals.Count:N0} / {total:N0}\n");
+            Program.Log($"\t Total Saved: \t\t{ContentStore.Portals.Count:N0} / {total:N0}\n");
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using UBCommon.Lib.UtilityBelt.Lib;
@@ -25,6 +26,24 @@ namespace UBCommon.Models {
             LocalX = x;
             LocalY = y;
             LocalZ = z;
+        }
+
+        public bool Serialize(BinaryWriter writer) {
+            writer.Write(Landblock);
+            writer.Write(LocalX);
+            writer.Write(LocalY);
+            writer.Write(LocalZ);
+
+            return true;
+        }
+
+        public bool Deserialize(BinaryReader reader) {
+            Landblock = reader.ReadUInt32();
+            LocalX = reader.ReadSingle();
+            LocalY = reader.ReadSingle();
+            LocalZ = reader.ReadSingle();
+
+            return true;
         }
 
         public double HeadingTo(Frame target) {

@@ -17,19 +17,16 @@ using System.Runtime.Serialization.Formatters.Binary;
 namespace UBDataGen.Lib.Scrapers {
     public class GDLEScraper : IScraper {
 
-        private Program.Options.GDLEDumpOptions Options;
+        private Program.Options.AllDumpOptions Options;
 
-        public override void Init(object opts, DatDumper datDumper) {
-            base.Init(opts, datDumper);
-
-            Options = (Program.Options.GDLEDumpOptions)opts;
-
-            LoadWeenies();
-            LoadLandblockInstances();
+        public GDLEScraper(object opts, DatDumper datDumper) {
+            Options = (Program.Options.AllDumpOptions)opts;
         }
 
-        public override void SaveData() {
-            SaveData(Options.OutputDirectory, "gdle");
+        public override void Load() {
+            LoadWeenies();
+            LoadLandblockInstances();
+            base.Load();
         }
 
         uint guid = 1;
@@ -39,8 +36,8 @@ namespace UBDataGen.Lib.Scrapers {
 
             Program.Log("Loading LandblockInstances from spawnmap jsons... ", false);
 
-            var spawnMapsDir = Path.Combine(Options.ContentDirectory, "spawnmaps");
-            var worldSpawnsFile = Path.Combine(Options.ContentDirectory, "worldspawns.json");
+            var spawnMapsDir = Path.Combine(Options.GDLEContentDirectory, "spawnmaps");
+            var worldSpawnsFile = Path.Combine(Options.GDLEContentDirectory, "worldspawns.json");
 
             if (!ACE.Adapter.GDLE.GDLELoader.TryLoadWorldSpawns(worldSpawnsFile, out ACE.Adapter.GDLE.Models.WorldSpawns worldSpawns)) {
                 Program.Log($"Failed to Load and Convert WorldSpawns");
@@ -81,7 +78,7 @@ namespace UBDataGen.Lib.Scrapers {
             sw.Start();
 
             Program.Log("Loading Weenies from weenies jsons... ", false);
-            var spawnMapsDir = Path.Combine(Options.ContentDirectory, "weenies");
+            var spawnMapsDir = Path.Combine(Options.GDLEContentDirectory, "weenies");
             List<ACE.Database.Models.World.Weenie> weenies;
 
             if (!ACE.Adapter.Lifestoned.LifestonedLoader.TryLoadWeeniesConvertedInParallel(spawnMapsDir, out weenies)) {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 
@@ -10,6 +11,32 @@ namespace UBCommon.Models {
         public string QuestRestriction { get; set; }
         public List<Key> Keys { get; set; } = new List<Key>();
         public int LockpickResist { get; set; }
+
+        public bool Serialize(BinaryWriter writer) {
+            writer.Write(MinLevel);
+            writer.Write(QuestRestriction);
+            writer.Write(LockpickResist);
+            writer.Write((uint)Keys.Count);
+            foreach (var key in Keys) {
+                key.Serialize(writer);
+            }
+
+            return true;
+        }
+
+        public bool Deserialize(BinaryReader reader) {
+            MinLevel = reader.ReadInt32();
+            QuestRestriction = reader.ReadString();
+            LockpickResist = reader.ReadInt32();
+            var keyCount = reader.ReadUInt32();
+            for (var i = 0; i < keyCount; i++) {
+                var key = new Key();
+                key.Deserialize(reader);
+                Keys.Add(key);
+            }
+
+            return true;
+        }
 
         public bool CanMeet(int level, List<string> questFlags) {
             if (level < MinLevel)

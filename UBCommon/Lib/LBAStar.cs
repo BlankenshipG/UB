@@ -78,7 +78,7 @@ namespace UBCommon.Lib {
             path.RemoveAt(0);
             //bool setFirstLandscapeNode = true;
             while (path.Count > 0) {
-                if (currentNode.Type == LBNode.NodeType.Landblock && path.Count > 0 && path.First().Type == LBNode.NodeType.Landblock) {
+                if (currentNode.Type == LBNode.NodeType.Landscape && path.Count > 0 && path.First().Type == LBNode.NodeType.Landscape) {
                     //if (setFirstLandscapeNode == true) {
                     //    cleanPath.Add(currentNode);
                     //    setFirstLandscapeNode = false;

@@ -13,26 +13,31 @@ using UBCommon.Models;
 using PortalBitmask = UBCommon.Enums.PortalBitmask;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using UBCommon.Lib.Data;
 
 namespace UBDataGen.Lib.Scrapers {
     public class ACEScraper : IScraper {
         public ACE.Database.Models.World.WorldDbContext DBContext { get; private set; }
 
-        private Program.Options.AceDumpOptions Options;
+        private Program.Options.AllDumpOptions Options;
+        public string Type { get; } = "ace";
 
-        public override void Init(object opts, DatDumper datDumper) {
-            base.Init(opts, datDumper);
+        public string OutputFilePath { get => Path.Combine(Options.OutputDirectory, OutputFile); }
 
-            Options = (Program.Options.AceDumpOptions)opts;
+        public string OutputFile { get => $"content_{Type}.ubd"; }
+
+        public ACEScraper(object opts, LandblockInfoStore lbStore) {
+            LandblockStore = lbStore;
+            Options = (Program.Options.AllDumpOptions)opts;
 
             ACE.Common.ConfigManager.Initialize(new ACE.Common.MasterConfiguration() {
                 MySql = new ACE.Common.DatabaseConfiguration() {
                     World = new ACE.Common.MySqlConfiguration() {
-                        Database = Options.DatabaseName,
-                        Host = Options.DatabaseHost,
-                        Port = Options.DatabasePort,
-                        Username = Options.DatabaseUser,
-                        Password = Options.DatabasePassword
+                        Database = Options.ACEDatabaseName,
+                        Host = Options.ACEDatabaseHost,
+                        Port = Options.ACEDatabasePort,
+                        Username = Options.ACEDatabaseUser,
+                        Password = Options.ACEDatabasePassword
                     }
                 },
                 Server = new ACE.Common.GameConfiguration(),
@@ -40,20 +45,38 @@ namespace UBDataGen.Lib.Scrapers {
             });
 
             DBContext = new ACE.Database.Models.World.WorldDbContext();
-
-            LoadWeenies();
-            LoadLandblockInstances();
         }
 
-        public override void SaveData() {
-            SaveData(Options.OutputDirectory, "ace");
+        public override void Load() {
+            Program.Log($"Loading EmuContent({Type})... ", false);
+            var sw = new Stopwatch();
+            sw.Start();
+
+            if (ContentStore.TryDeserialize(OutputFilePath)) {
+                sw.Stop();
+                Program.Log($"Loaded {ContentStore.Portals.Count:N0} portals, {ContentStore.Doors.Count:N0} doors, from cache {OutputFilePath} in {sw.ElapsedMilliseconds / 1000f:N3}s");
+                return;
+            }
+
+            Program.Log("");
+            LoadWeenies();
+            LoadLandblockInstances();
+            base.Load();
+            
+            sw.Stop();
+            Program.Log($"Took {sw.ElapsedMilliseconds / 1000f:N3}s to load {ContentStore.Portals.Count:N0} portals, {ContentStore.Doors.Count:N0} doors");
+
+            ContentStore.TrySerialize(OutputFilePath);
+
+            FileInfo fi = new FileInfo(OutputFilePath);
+            Program.Log($"Saved cached ContentStore to {OutputFilePath} ({fi.Length:N0} bytes)\n");
         }
 
         private void LoadLandblockInstances() {
             var sw = new Stopwatch();
             sw.Start();
 
-            Program.Log("Loading LandblockInstances from db... ", false);
+            Program.Log("\tLoading LandblockInstances from db... ", false);
             DBContext.LandblockInstance.Load();
             DBContext.LandblockInstanceLink.Load();
 
@@ -69,7 +92,7 @@ namespace UBDataGen.Lib.Scrapers {
             var sw = new Stopwatch();
             sw.Start();
 
-            Program.Log("Loading Weenies from db... ", false);
+            Program.Log("\tLoading Weenies from db... ", false);
             DBContext.Weenie.Load();
             DBContext.WeeniePropertiesPosition.Load();
             DBContext.WeeniePropertiesBool.Load();
