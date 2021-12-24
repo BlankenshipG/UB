@@ -97,15 +97,14 @@ namespace UtilityBelt.Tools {
                 target_y = endPos.Y;
                 target_z = endPos.Z;
                 waitingForPathing = true;
-                UB.Networking.SendObject(new NavPathRequest() {
+                UB.Networking.SendObject(new DetailedLandblockPathRequest() {
                     StartX = myPos.X,
                     StartY = myPos.Y,
                     StartZ = myPos.Z,
-                    StartLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
+                    Landblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
                     EndX = endPos.X,
                     EndY = endPos.Y,
-                    EndZ = endPos.Z,
-                    EndLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16)
+                    EndZ = endPos.Z
                 }, new MessageHeader() {
                     Flags = MessageHeaderFlags.MessageToServer
                 });
@@ -122,15 +121,14 @@ namespace UtilityBelt.Tools {
                 target_y = end_y;
                 target_z = end_z;
                 waitingForPathing = true;
-                UB.Networking.SendObject(new NavPathRequest() {
+                UB.Networking.SendObject(new DetailedLandblockPathRequest() {
                     StartX = myPos.X,
                     StartY = myPos.Y,
                     StartZ = myPos.Z,
-                    StartLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
+                    Landblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
                     EndX = end_x,
                     EndY = end_y,
-                    EndZ = end_z,
-                    EndLandblock = end_lb
+                    EndZ = end_z
                 }, new MessageHeader() {
                     Flags = MessageHeaderFlags.MessageToServer
                 });
@@ -191,7 +189,7 @@ namespace UtilityBelt.Tools {
                 UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
             }
             else {
-                UB.Networking.RunOnGameThread(() => {
+                UB.Plugin.RunOnGameThread(() => {
                     Start();
                 });
             }
@@ -228,7 +226,7 @@ namespace UtilityBelt.Tools {
             OnLandblockChanged += Navigation_OnLandblockChanged;
             UB.Networking.AddMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
             UB.Networking.AddMessageHandler<NavMeshGenResponse>(Handle_NavMeshGenResponse);
-            UB.Networking.AddMessageHandler<NavPathResult>(Handle_NavPathResult); 
+            UB.Networking.AddMessageHandler<DetailedLandblockPathResult>(Handle_NavPathResult); 
             UB.Core.RenderFrame += Core_RenderFrame;
             UB.Networking.OnConnected += Networking_OnConnected;
             UB.Networking.OnDisconnected += Networking_OnDisconnected;
@@ -267,7 +265,7 @@ namespace UtilityBelt.Tools {
             UB.Networking.OnDisconnected -= Networking_OnDisconnected;
             UB.Networking.RemoveMessageHandler<NavMeshGenRequest>(Handle_NavMeshGenRequestResponse);
             UB.Networking.RemoveMessageHandler<NavMeshGenResponse>(Handle_NavMeshGenResponse);
-            UB.Networking.RemoveMessageHandler<NavPathResult>(Handle_NavPathResult);
+            UB.Networking.RemoveMessageHandler<DetailedLandblockPathResult>(Handle_NavPathResult);
             DestroyRays();
             isRunning = false;
         }
@@ -346,7 +344,7 @@ namespace UtilityBelt.Tools {
         }
         private DateTime pathsStarted = DateTime.UtcNow;
         private uint pathCount = 0;
-        private void Handle_NavPathResult(MessageHeader header, NavPathResult res) {
+        private void Handle_NavPathResult(MessageHeader header, DetailedLandblockPathResult res) {
             waitingForPathing = false;
             var route = new OnceNavRoute();
             int jumpCount = 0;
@@ -463,15 +461,14 @@ namespace UtilityBelt.Tools {
 
             var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
             waitingForPathing = true;
-            UB.Networking.SendObject(new NavPathRequest() {
+            UB.Networking.SendObject(new DetailedLandblockPathRequest() {
                 StartX = myPos.X,
                 StartY = myPos.Y,
                 StartZ = myPos.Z,
-                StartLandblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
+                Landblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
                 EndX = target_x,
                 EndY = target_y,
-                EndZ = target_z,
-                EndLandblock = target_lb
+                EndZ = target_z
             }, new MessageHeader() {
                 Flags = MessageHeaderFlags.MessageToServer
             });

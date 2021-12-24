@@ -43,6 +43,7 @@
     <Compile Include="Data\DungeonsNames.cs" />
     <Compile Include="Enums\DoorOpenType.cs" />
     <Compile Include="Enums\LandblockFlag.cs" />
+    <Compile Include="Enums\LocationType.cs" />
     <Compile Include="Enums\PortalBitmask.cs" />
     <Compile Include="Enums\PortalTravelType.cs" />
     <Compile Include="Enums\PositionType.cs" />
@@ -65,6 +66,7 @@
     <Compile Include="Models\Data.cs" />
     <Compile Include="Models\Door.cs" />
     <Compile Include="Models\Frame.cs" />
+    <Compile Include="Models\ISerializable.cs" />
     <Compile Include="Models\Key.cs" />
     <Compile Include="Models\LandblockInstance.cs" />
     <Compile Include="Models\LandblockInstanceLink.cs" />
@@ -72,6 +74,7 @@
     <Compile Include="Models\LBGraph.cs" />
     <Compile Include="Models\LBNode.cs" />
     <Compile Include="Models\Lever.cs" />
+    <Compile Include="Models\POIBase.cs" />
     <Compile Include="Models\Polygon2d.cs" />
     <Compile Include="Models\Portal.cs" />
     <Compile Include="Models\UseRequirements.cs" />

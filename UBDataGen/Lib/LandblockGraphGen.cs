@@ -112,7 +112,7 @@ namespace UBDataGen.Lib {
 
                         var node = new LBNode() {
                             Frame = new Frame((uint)lbid << 16, 0, 0, 0),
-                            Type = LBNode.NodeType.Dungeon,
+                            Type = LocationType.Dungeon,
                             FriendlyName = UBCommon.Data.DungeonsNames.GetName((uint)lbid << 16),
                             Requirements = requirements
                         };
@@ -135,7 +135,7 @@ namespace UBDataGen.Lib {
                     if (lbFlag.HasFlag(LandblockFlag.Landscape)) {
                         var node = new LBNode() {
                             Frame = new Frame((uint)lbid << 16, 0, 0, 0),
-                            Type = LBNode.NodeType.Landscape,
+                            Type = LocationType.Landscape,
                             FriendlyName = $"LB.{lbid:X4}"
                         };
                         Graph.AddNode(node);
@@ -145,6 +145,7 @@ namespace UBDataGen.Lib {
 
                         landscapeNodesCache[lbid].Add(node);
                         poly.LBNode = node;
+                        node.RegionId = poly.RegionId;
                         polygonFromNodeIdLookup.Add(node.Id, poly);
                     }
                 }
@@ -154,13 +155,10 @@ namespace UBDataGen.Lib {
         private void BuildPortalNodes() {
             foreach (var (lbid, portalList) in portalCache) {
                 foreach (var portal in portalList) {
-                    if (portal.TravelType == PortalTravelType.DungeonToDungeon || portal.TravelType == PortalTravelType.LandscapeToDungeon || portal.TravelType == PortalTravelType.DungeonToLandscape || portal.TravelType == PortalTravelType.DungeonInternal)
-                        continue;
                     var node = new LBNode() {
                         Frame = portal.Frame,
-                        Type = LBNode.NodeType.Portal,
+                        Type = LocationType.Portal,
                         FriendlyName = portal.Name,
-                        WeenieId = portal.WeenieId,
                         Requirements = portal.Requirements
                     };
                     Graph.AddNode(node);
@@ -207,16 +205,15 @@ namespace UBDataGen.Lib {
                         // left
                         new List<short>(){ -1, 0 },
                         // top left
-                        //new List<short>(){ -1, 1 },
+                        new List<short>(){ -1, 1 },
                         // top right
-                        //new List<short>(){ 1, 1 },
+                        new List<short>(){ 1, 1 },
                         // bottom left
-                        //new List<short>(){ -1, -1 },
+                        new List<short>(){ -1, -1 },
                         // bottom right
-                        //new List<short>(){ 1, -1 },
+                        new List<short>(){ 1, -1 },
 
                     };
-
                 foreach (var dir in dirs) {
                     if (x + dir[0] >= 0 && x + dir[0] <= 254 && y + dir[1] >= 0 && y + dir[1] <= 254) {
                         var lc = (ushort)(((x + dir[0]) << 8) + (y + dir[1]));
@@ -229,14 +226,13 @@ namespace UBDataGen.Lib {
 
                         foreach (var checkNode in dirNodes) {
                             var checkPoly = polygonFromNodeIdLookup[checkNode.Id];
-
                             List<List<Vector2>> edgePairs = currentPoly.GetSharedEdgesWith(checkPoly);
-                            if (edgePairs.Count > 0) {
+
+                            if (edgePairs.Count > 0 && (dir[0] == 0 || dir[1] == 0)) {
                                 foreach (var edgePair in edgePairs) {
                                     currentNode.Edges.Add(new LBEdge() {
                                         OtherNodeId = checkNode.Id,
                                         Type = LBEdge.LBEdgeType.Landscape,
-                                        //TODO: fix frames...
                                         StartFrame = new Frame() {
                                             Landblock = (((uint)Math.Floor(edgePair[0].X / 192f) << 8) + (uint)Math.Floor(edgePair[0].Y / 192f)) << 16,
                                             LocalX = ((int)edgePair[0].X % 192),
@@ -250,6 +246,23 @@ namespace UBDataGen.Lib {
                                     });
                                     //Program.Log($"{currentNode.Edges.Last().StartFrame}   {currentNode.Edges.Last().DestinationFrame}");
                                 }
+                            }
+                            if (currentPoly.SharesVerticeWith(checkPoly) && dir[0] != 0 && dir[1] != 0) {
+                                var shared = currentPoly.GetSharedVertice(checkPoly);
+                                currentNode.Edges.Add(new LBEdge() {
+                                    OtherNodeId = checkNode.Id,
+                                    Type = LBEdge.LBEdgeType.Landscape,
+                                    StartFrame = new Frame() {
+                                        Landblock = (((uint)Math.Floor(shared.X / 192f) << 8) + (uint)Math.Floor(shared.Y / 192f)) << 16,
+                                        LocalX = ((int)shared.X % 192),
+                                        LocalY = ((int)shared.Y % 192),
+                                    },
+                                    DestinationFrame = new Frame() {
+                                        Landblock = (((uint)(Math.Floor(shared.X / 192f)) << 8) + (uint)Math.Floor(shared.Y / 192f)) << 16,
+                                        LocalX = ((int)shared.X % 192),
+                                        LocalY = ((int)shared.Y % 192),
+                                    },
+                                });
                             }
                         }
                     }
@@ -269,8 +282,6 @@ namespace UBDataGen.Lib {
                     var destX = destLbId >> 8;
                     var destY = destLbId & 0xFF;
                     var destLbFlag = LandblockStore.MapData[destX, destY];
-                    if (portal.TravelType != PortalTravelType.LandscapeToLandscape || lbFlag.HasFlag(LandblockFlag.Dungeon) || destLbFlag.HasFlag(LandblockFlag.Dungeon))
-                        continue;
 
                     // link landscape/dungeon node to this portal
                     if (lbFlag.HasFlag(LandblockFlag.Dungeon)) {
@@ -281,7 +292,9 @@ namespace UBDataGen.Lib {
                         var dungeonNode = dungeonNodesCache[lbId];
                         dungeonNode.Edges.Add(new LBEdge() {
                             OtherNodeId = portalNode.Id,
-                            Type = LBEdge.LBEdgeType.Portal
+                            Type = LBEdge.LBEdgeType.Portal,
+                            StartFrame = dungeonNode.Frame,
+                            DestinationFrame = portal.Frame
                         });
                     }
                     else {
@@ -289,7 +302,22 @@ namespace UBDataGen.Lib {
                             Program.Log($"Could not find polygonCache node: {lbId:X4}");
                             continue;
                         }
-                        polygonCache[lbId].First().LBNode.Edges.Add(new LBEdge());
+                        var foundpoint = false;
+                        foreach (var p in polygonCache[lbId]) {
+                            if (p.ContainsPoint(portal.Frame)) {
+                                p.LBNode.Edges.Add(new LBEdge() {
+                                    OtherNodeId = portalNode.Id,
+                                    Type = LBEdge.LBEdgeType.Portal,
+                                    StartFrame = p.LBNode.Frame,
+                                    DestinationFrame = portal.Frame
+                                });
+                                foundpoint = true;
+                                continue;
+                            }
+                        }
+                        if (!foundpoint) {
+                            Program.Log($"No point found for: {portal.Name}");
+                        }
                     }
 
                     // link portal to destination
@@ -368,7 +396,7 @@ namespace UBDataGen.Lib {
 
         private Dictionary<uint, Color> nodeColorCache = new Dictionary<uint, Color>();
         private Color GetNodeColor(LBNode node, int start = 160, int end = 200) {
-            if (!nodeColorCache.ContainsKey(node.Id)) {
+            if (true || !nodeColorCache.ContainsKey(node.Id)) {
                 var r = rand.Next(start, end);
                 var g = rand.Next(start, end);
                 var b = rand.Next(start, end);
@@ -379,7 +407,7 @@ namespace UBDataGen.Lib {
         }
 
         private void DrawLandblockGraph(LBGraph graph, string filename) {
-            var scale = 1 / 8f;
+            var scale = 1 / 4f;
             var mapSize = (int)(255 * LandblockMeshGen.BlockSize * scale);
             var portalPen = new Pen(new SolidBrush(Color.FromArgb(60, Color.Purple)), 1);
             var lcPen = new Pen(new SolidBrush(Color.FromArgb(50, Color.Orange)), 1);
@@ -388,7 +416,7 @@ namespace UBDataGen.Lib {
             var lbFontBrush = new SolidBrush(Color.FromArgb(255, Color.Red));
             var backgroundBrush = new SolidBrush(Color.FromArgb(255, Color.Black));
             var walkablePen = new Pen(new SolidBrush(Color.FromArgb(255, Color.Green)), 1);
-            var portalTravelPen = new Pen(new SolidBrush(Color.FromArgb(255, Color.Purple)), 4);
+            var portalTravelPen = new Pen(new SolidBrush(Color.FromArgb(255, Color.Purple)), 1);
 
             portalTravelPen.DashCap = System.Drawing.Drawing2D.DashCap.Round;
             portalTravelPen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
@@ -400,6 +428,8 @@ namespace UBDataGen.Lib {
             StringFormat stringFormat = new StringFormat();
             stringFormat.Alignment = StringAlignment.Center;
             stringFormat.LineAlignment = StringAlignment.Center;
+
+            GraphStore.Graph.BuildEdgeNodeCaches();
 
             using (var brush = new SolidBrush(Color.FromArgb(75, Color.Red)))
             using (var bmp = new Bitmap(mapSize, mapSize))
@@ -429,7 +459,7 @@ namespace UBDataGen.Lib {
                     var x = (int)((node.Frame.Landblock >> 24) * LandblockMeshGen.BlockSize * scale);
                     var y = (int)(254 * lbSize) - (int)(((node.Frame.Landblock >> 16) & 0xFF) * LandblockMeshGen.BlockSize * scale);
                     var halfX = x + ((int)LandblockMeshGen.BlockSize * scale / 2);
-                   // gfx.DrawString($"{(node.Frame.Landblock >> 16):X4}", lbFont, lbFontBrush, new PointF(halfX, y + 8), stringFormat);
+                    //gfx.DrawString($"{(node.Frame.Landblock >> 16):X4}", lbFont, lbFontBrush, new PointF(halfX, y + 8), stringFormat);
                 }
 
                 foreach (var node in portalNodes.Values) {
@@ -452,6 +482,7 @@ namespace UBDataGen.Lib {
 
                         portalTravelPen.Color = GetNodeColor(node, 50, 120);
                         gfx.DrawLine(portalTravelPen, new Point(x, y), new Point(destX, destY));
+                        //gfx.DrawString($"{(node.WeenieId)}", lbFont, lbFontBrush, new PointF(x, y), stringFormat);
                     }
                 }
 
@@ -461,14 +492,14 @@ namespace UBDataGen.Lib {
                     var halfX = x + ((int)LandblockMeshGen.BlockSize * scale / 2);
 
                     //gfx.FillRectangle(brush, new Rectangle(x, y, (int)LandblockMeshGen.BlockSize * scale, (int)LandblockMeshGen.BlockSize * scale));
-                    //gfx.DrawString($"{(node.Frame.Landblock >> 16):X4}", lbFont, lbFontBrush, new PointF(halfX, y + 8), stringFormat);
-                    //gfx.DrawString(UBCommon.Data.DungeonsNames.GetName(node.Frame.Landblock), dungeonFont, lbFontBrush, new Rectangle(x, (int)(y) + 8, lbSize, lbSize -8), stringFormat);
+                    gfx.DrawString($"{(node.Frame.Landblock >> 16):X4}", lbFont, lbFontBrush, new PointF(halfX, y + 8), stringFormat);
+                    gfx.DrawString(UBCommon.Data.DungeonsNames.GetName(node.Frame.Landblock), dungeonFont, lbFontBrush, new Rectangle(x, (int)(y) + 8, lbSize, lbSize -8), stringFormat);
                 }
 
                 foreach (var node in landscapeNodes.Values) {
+                    var i = 0;
                     foreach (var edge in node.Edges) {
-                        if (edge.Type != LBEdge.LBEdgeType.Landscape)
-                            continue;
+                        var other = node.EdgeNodes[i++];
 
                         var startX = (int)((edge.StartFrame.Landblock >> 24) * LandblockMeshGen.BlockSize * scale);
                         var startY = (int)(254 * lbSize) - (int)(((edge.StartFrame.Landblock >> 16) & 0xFF) * LandblockMeshGen.BlockSize * scale);
@@ -480,9 +511,33 @@ namespace UBDataGen.Lib {
                         destX += (int)(edge.DestinationFrame.LocalX * (lbSize / 192f));
                         destY += (int)(192f * scale) - (int)(edge.DestinationFrame.LocalY * (lbSize / 192f));
 
-                        gfx.DrawLine(landscapeTravelPen, new Point(startX, startY), new Point(destX, destY));
+                        var edgemid = new Vector2((startX + destX) / 2f, (startY + destY) / 2f);
+                        //Program.Log($"{lbmid.X}, {lbmid.Y}  --  {edgemid.X}, {edgemid.Y}");
+
+                        var v = new Vector2(startX - destX, startY - destY);
+                        var g = Vector2.Normalize(v);
+                        g = new Vector2(-g.Y, g.X);
+                        var d = 4f;
+                        var end = new Vector2(edgemid.X + (g.X * d), edgemid.Y + (g.Y * d));
+
+
+                        if (Math.Sqrt(Math.Pow(Math.Abs(startX - destX), 2) + Math.Pow(Math.Abs(startY - destY), 2)) < 2) {
+                            var s = 2;
+                            brush.Color = Color.Red;
+                            gfx.FillEllipse(brush, new Rectangle((int)startX - s / 2, (int)startY - s / 2, s, s));
+                        }
+                        else {
+                            gfx.DrawLine(landscapeTravelPen, new Point((int)edgemid.X, (int)edgemid.Y), new Point((int)end.X, (int)end.Y));
+                            var s = 2;
+                            brush.Color = Color.Red;
+                            gfx.FillEllipse(brush, new Rectangle((int)end.X - s / 2, (int)end.Y - s / 2, s, s));
+                        }
+
+                        //gfx.DrawLine(landscapeTravelPen, new Point(startX, startY), new Point(destX, destY));
                         //var s = 2;
-                        //brush.Color = Color.Green;
+                        //brush.Color = Color.Red;
+                        //gfx.FillEllipse(brush, new Rectangle(midX - s / 2, midY - s / 2, s, s));
+                        //brush.Color = Color.Red;
                         //gfx.FillEllipse(brush, new Rectangle(startX - s / 2, startY - s / 2, s, s));
                         //brush.Color = Color.Blue;
                         //gfx.FillEllipse(brush, new Rectangle(destX - s / 2, destY - s / 2, s, s));
@@ -497,7 +552,7 @@ namespace UBDataGen.Lib {
                     x += (int)(node.Frame.LocalX * (lbSize / 192f));
                     y += (int)(192f * scale) - (int)((node.Frame.LocalY) * (lbSize / 192f));
 
-                    var s = 5;
+                    var s = 2;
                     gfx.FillEllipse(brush, new Rectangle(x - s / 2, y - s / 2, s, s));
                     //gfx.DrawString($"{(node.Frame.Landblock >> 16):X4}", lbFont, lbFontBrush, new PointF(x, y), stringFormat);
 
@@ -518,7 +573,7 @@ namespace UBDataGen.Lib {
                 }
 
                 gfx.Save();
-                filename = Path.Combine(@"./out/", $"graph_{filename}.png");
+                filename = Path.Combine(OutputDirectory, $"graph_{filename}.png");
                 if (File.Exists(filename))
                     File.Delete(filename);
                 bmp.Save(filename, System.Drawing.Imaging.ImageFormat.Png);

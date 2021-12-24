@@ -11,5 +11,6 @@ namespace UBCommon.Models {
         public Frame Frame { get; set; }
 
         public List<LandblockInstanceLink> Links { get; set; }
+        public bool IsLinkChild { get; set; }
     }
 }

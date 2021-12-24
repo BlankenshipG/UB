@@ -39,6 +39,7 @@ namespace UBNetServer {
                     }
 
                     LoadDatFiles(@"C:\Turbine\Asheron's Call\");
+                    NavigationManager.Init();
                     lastclientAction = DateTime.UtcNow;
 
                     var server = new UBNetworking.UBServer(host, port, Log);
@@ -62,7 +63,7 @@ namespace UBNetServer {
             lastclientAction = DateTime.UtcNow;
 
             if (sender is ServerClient client) {
-                NavMeshManager.Unload(client.ClientId);
+                NavigationManager.Unload(client.ClientId);
             }
         }
 
@@ -88,11 +89,14 @@ namespace UBNetServer {
 
                         if (obj is NavMeshGenRequest navMeshGenRequest) {
                             Log($"Got NavMeshGenRequest from {client.ClientId} for {navMeshGenRequest.Landblock:X8}");
-                            NavMeshManager.LoadNavMeshGen(client, navMeshGenRequest);
+                            NavigationManager.LoadNavMeshGen(client, navMeshGenRequest);
                         }
-                        else if (obj is NavPathRequest navPathRequest) {
+                        else if (obj is DetailedLandblockPathRequest navPathRequest) {
                             //Log($"Got NavPathRequest from {client.ClientId}");
-                            NavMeshManager.FindPath(client, navPathRequest);
+                            NavigationManager.FindDetailedLandblockPath(client, navPathRequest);
+                        }
+                        else if (obj is RouteRequest routeRequest) {
+                            NavigationManager.FindRoute(client, routeRequest);
                         }
                     }
                 }

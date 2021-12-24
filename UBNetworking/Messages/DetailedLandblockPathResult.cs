@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UBNetworking.Lib;
 
 namespace UBNetworking.Messages {
     [Serializable]
-    public class NavPathRequest {
-        public uint StartLandblock { get; set; }
-        public uint EndLandblock { get; set; }
+    public class DetailedLandblockPathResult {
+        public uint Id { get; set; }
+        public uint Landblock { get; set; }
         public float StartX { get; set; }
         public float StartY { get; set; }
         public float StartZ { get; set; }
@@ -15,15 +16,20 @@ namespace UBNetworking.Messages {
         public float EndY { get; set; }
         public float EndZ { get; set; }
 
-        public NavPathRequest() { }
+        public List<Waypoint> Waypoints = new List<Waypoint>();
 
-        public NavPathRequest(float startX, float startY, float startZ, float endX, float endY, float endZ) {
+        public DetailedLandblockPathResult() { }
+
+        public DetailedLandblockPathResult(uint id, uint landblock, float startX, float startY, float startZ, float endX, float endY, float endZ, List<Waypoint> waypoints) {
+            Id = id;
+            Landblock = landblock;
             StartX = startX;
             StartY = startY;
             StartZ = startZ;
             EndX = endX;
             EndY = endY;
             EndZ = endZ;
+            Waypoints = waypoints;
         }
     }
 }

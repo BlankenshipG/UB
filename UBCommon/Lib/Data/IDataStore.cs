@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using StoreVersion = System.UInt32;
@@ -49,10 +50,10 @@ namespace UBCommon.Lib.Data {
                 return false;
 
             using (var stream = File.OpenRead(filename))
-            using (var reader = new BinaryReader(stream)) {
-                if (!stream.CanRead || stream.Length < sizeof(StoreType) + sizeof(StoreVersion) + sizeof(StoreVersion))
-                    return false;
-
+            using (var compressedStream = new GZipStream(stream, CompressionMode.Decompress))
+            using (var reader = new BinaryReader(compressedStream)) {
+                //if (!compressedStream.CanRead || compressedStream.Length < sizeof(StoreType) + sizeof(StoreVersion) + sizeof(StoreVersion))
+                //    return false;
                 return HasValidHeader(reader);
             }
         }
@@ -60,7 +61,8 @@ namespace UBCommon.Lib.Data {
         public bool TryDeserialize(string outputFile) {
             if (CanDeserializeFromFile(outputFile)) {
                 using (var stream = File.OpenRead(outputFile))
-                using (var reader = new BinaryReader(stream)) {
+                using (var compressedStream = new GZipStream(stream, CompressionMode.Decompress))
+                using (var reader = new BinaryReader(compressedStream)) {
                     if (Deserialize(reader)) {
                         return true;
                     }
@@ -75,7 +77,8 @@ namespace UBCommon.Lib.Data {
                 File.Delete(outputFile);
 
             using (var stream = File.OpenWrite(outputFile))
-            using (var writer = new BinaryWriter(stream)) {
+            using (var compressedStream = new GZipStream(stream, CompressionMode.Compress))
+            using (var writer = new BinaryWriter(compressedStream)) {
                 if (Serialize(writer)) {
                     return true;
                 }

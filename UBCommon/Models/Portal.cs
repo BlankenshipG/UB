@@ -6,11 +6,7 @@ using System.Text;
 using UBCommon.Enums;
 
 namespace UBCommon.Models {
-    [Serializable]
-    public class Portal {
-        public uint WeenieId { get; set; }
-        public string Name { get; set; }
-        public Frame Frame { get; set; } = new Frame();
+    public class Portal : POIBase {
         public Frame Destination { get; set; } = new Frame();
         public PortalBitmask Bitmask { get; set; }
         public PortalTravelType TravelType { get; set; }
@@ -18,30 +14,20 @@ namespace UBCommon.Models {
 
         public Portal() { }
 
-        public Portal(Frame frame, Frame destination, PortalBitmask bitmask) {
-            Frame = frame;
-            Destination = destination;
-            Bitmask = bitmask;
-        }
-
-        public bool Serialize(BinaryWriter writer) {
-            writer.Write(WeenieId);
-            writer.Write(Name);
+        public override bool Serialize(BinaryWriter writer) {
+            base.Serialize(writer);
             writer.Write((ushort)Bitmask);
             writer.Write((byte)TravelType);
-            Frame.Serialize(writer);
             Destination.Serialize(writer);
             Requirements.Serialize(writer);
 
             return true;
         }
 
-        public bool Deserialize(BinaryReader reader) {
-            WeenieId = reader.ReadUInt32();
-            Name = reader.ReadString();
+        public override bool Deserialize(BinaryReader reader) {
+            base.Deserialize(reader);
             Bitmask = (PortalBitmask)reader.ReadUInt16();
             TravelType = (PortalTravelType)reader.ReadByte();
-            Frame.Deserialize(reader);
             Destination.Deserialize(reader);
             Requirements.Deserialize(reader);
 

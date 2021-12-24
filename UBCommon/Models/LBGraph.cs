@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using UBCommon.Enums;
+using UBCommon.Lib;
 
 namespace UBCommon.Models {
     public class LBGraph {
@@ -10,10 +12,7 @@ namespace UBCommon.Models {
 
         [NonSerialized]
         public Dictionary<uint, LBNode> NodeLookup = new Dictionary<uint, LBNode>();
-
-        private uint _idGen = 1;
         public void AddNode(LBNode node) {
-            node.Id = _idGen++;
             Nodes.Add(node);
         }
 
@@ -27,28 +26,13 @@ namespace UBCommon.Models {
             return null;
         }
 
-        public double Cost(LBNode a, LBNode b) {
-            var cost = 1;
-            if (b.Type == LBNode.NodeType.Portal)
-                cost = 2;
-            else if (b.Type == LBNode.NodeType.Dungeon)
-                cost = 3;
-
-            return 1;
-        }
-
         public void BuildEdgeNodeCaches() {
-            NodeLookup = new Dictionary<uint, LBNode>();
-            if (Nodes == null)
-                return;
             foreach (var node in Nodes) {
-                if (node != null)
-                    NodeLookup.Add(node.Id, node);
+                NodeLookup.Add(node.Id, node);
             }
 
             foreach (var node in Nodes) {
-                if (node != null)
-                    node.EdgeNodes = node.Edges == null ? new List<LBNode>() : node.Edges.Select(e => NodeLookup[e.OtherNodeId]).ToList();
+                node.EdgeNodes = node.Edges == null ? new List<LBNode>() : node.Edges.Select(e => NodeLookup[e.OtherNodeId]).ToList();
             }
         }
 
@@ -66,6 +50,10 @@ namespace UBCommon.Models {
                 node.Deserialize(reader);
                 Nodes.Add(node);
             }
+        }
+
+        public List<LBAStar.LBTravelledNode> FindPath(LBNode start, LBNode end, List<string> questFlags, int minLevel, out float distance, out uint checkedNodeCount) {
+            return LBAStar.FindPath(this, start, end, questFlags, minLevel, out distance, out checkedNodeCount);
         }
     }
 }

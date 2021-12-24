@@ -15,7 +15,6 @@ using VirindiViewService.XMLParsers;
 namespace UtilityBelt.Views {
     public class LandscapeMapsView : BaseView {
         Timer timer;
-        HudFixedLayout LandscapeMapsRenderContainer;
 
         public LandscapeMapsView(UtilityBeltPlugin ub) : base(ub) {
             CreateFromXMLResource("UtilityBelt.Views.LandscapeMapsView.xml", false, false);
@@ -31,9 +30,6 @@ namespace UtilityBelt.Views {
                 );
                 view.Width = UB.LandscapeMaps.MapWindowWidth;
                 view.Height = UB.LandscapeMaps.MapWindowHeight;
-                
-
-                LandscapeMapsRenderContainer = (HudFixedLayout)view["LandscapeMapsRenderContainer"];
 
                 timer = new Timer(2000);
 

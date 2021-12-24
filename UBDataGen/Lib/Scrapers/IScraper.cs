@@ -19,6 +19,7 @@ namespace UBDataGen.Lib.Scrapers {
         protected LandblockInfoStore LandblockStore;
 
         public EmuContentStore ContentStore { get; } = new EmuContentStore();
+        public LandblockMeshStore MeshStore { get; protected set;  } = new LandblockMeshStore();
 
 
         public virtual void Load() {
@@ -110,8 +111,10 @@ namespace UBDataGen.Lib.Scrapers {
 
                             //Program.Log($"Found {weenie.ClassName} (LP:{lpResist}) link to {targetWeenie.ClassName} ({targetWeenie.WeenieType})");
                             levers.Add(new Lever() {
-                                WeenieId = targetWeenie.Id,
-                                Frame = targetLbi.Frame
+                                Name = weenie.GetProp(PropertyString.Name, "Unknown Lever"),
+                                WeenieId = weenie.Id,
+                                Frame = targetLbi.Frame,
+                                LocationType = targetIsLandscape ? LocationType.Landscape : (targetIsDungeon ? LocationType.Dungeon : LocationType.Unknown),
                             });
                         }
 
@@ -152,14 +155,16 @@ namespace UBDataGen.Lib.Scrapers {
 
 
                 var door = new Door() {
+                    Name = weenie.GetProp(PropertyString.Name, "Unknown Door"),
                     WeenieId = weenie.Id,
                     Frame = lbi.Frame,
                     OpenType = openType,
                     LockpickResist = lpResist,
+                    LocationType = srcIsLandscape ? LocationType.Landscape : (srcIsDungeon ? LocationType.Dungeon : LocationType.Unknown),
                     Key = keyWcid == 0 ? new Key() : new Key() {
-                        WeenieId = keyWcid,
                         Code = keyCode,
-                        Name = keyName
+                        Name = keyName,
+                        WeenieId = keyWcid
                     },
                     Levers = levers.Count() > 0 ? levers : new List<Lever>()
                 };
@@ -199,6 +204,7 @@ namespace UBDataGen.Lib.Scrapers {
             int minLevelRestricted = 0;
             int questRestricted = 0;
             int noCollisions = 0;
+            int generator = 0;
 
             foreach (var lbi in landblockInstanceCache.Values) {
                 if (!weenieCache.ContainsKey(lbi.WeenieClassId))
@@ -210,6 +216,12 @@ namespace UBDataGen.Lib.Scrapers {
                     continue;
 
                 total++;
+
+                // not currently include portals tied to generators
+                if (lbi.IsLinkChild) {
+                    generator++;
+                    continue;
+                }
 
                 // check that we have a destination set
                 if (!weenie.HasPosition(PositionType.Destination)) {
@@ -234,6 +246,38 @@ namespace UBDataGen.Lib.Scrapers {
                 var srcIsLandscape = srcLbFlags.HasFlag(LandblockFlag.Landscape);
                 var dstIsDungeon = dstLbFlags.HasFlag(LandblockFlag.Dungeon);
                 var dstIsLandscape = dstLbFlags.HasFlag(LandblockFlag.Landscape);
+
+                var terrainHeightDiffAllowance = 8.0f;
+
+                // check portal z against terrain height
+                if (srcIsLandscape) {
+                    var cellOffsetX = (lbi.Frame.Landblock << 16 >> 24);
+                    var cellOffsetY = (lbi.Frame.Landblock << 24 >> 24);
+                    var x = (srcX * 8) + cellOffsetX;
+                    var y = (srcY * 8) + cellOffsetY;
+                    //Program.Log($"src: {x}, {y} // ({srcX} * 8) + {(lbi.Frame.Landblock << 16 >> 24)}, ({srcY} * 8) + {(lbi.Frame.Landblock << 24 >> 24)}");
+                    if (lbi.Frame.LocalZ < -5 || lbi.Frame.LocalX < -5) {
+                        if (!(cellOffsetX > 8 || cellOffsetY > 8)) {
+                            Program.Log($"src Math.Abs({MeshStore.CellHeights[x, y]} - {lbi.Frame.LocalZ}) = {Math.Abs(MeshStore.CellHeights[x, y] - lbi.Frame.LocalZ) > terrainHeightDiffAllowance}");
+                        }
+                        srcIsLandscape = false;
+                    }
+                }
+
+                // check portal dest z against terrain height
+                if (dstIsLandscape) {
+                    var cellOffsetX = (destination.Landblock << 16 >> 24);
+                    var cellOffsetY = (destination.Landblock << 24 >> 24);
+                    var x = (dstX * 8) + cellOffsetX;
+                    var y = (dstY * 8) + cellOffsetY;
+                    //Program.Log($"src: {x}, {y} // ({dstX} * 8) + {(destination.Landblock << 16 >> 24)}, ({dstY} * 8) + {(destination.Landblock << 24 >> 24)}");
+                    if (destination.LocalZ < -5 || destination.LocalX < -5) {
+                        if (!(cellOffsetX > 8 || cellOffsetY > 8)) {
+                            Program.Log($"dst Math.Abs({MeshStore.CellHeights[x, y]} - {destination.LocalZ}) = {Math.Abs(MeshStore.CellHeights[x, y] - destination.LocalZ) > terrainHeightDiffAllowance}");
+                        }
+                        srcIsLandscape = false;
+                    }
+                }
 
                 // check valid src/dst
                 if (!(srcIsDungeon || srcIsLandscape) || !(dstIsDungeon || dstIsLandscape)) {
@@ -288,12 +332,13 @@ namespace UBDataGen.Lib.Scrapers {
                 }
 
                 var portal = new Portal() {
+                    WeenieId = weenie.Id,
                     Frame = lbi.Frame,
                     Destination = new Frame(destination.Landblock, destination.LocalX, destination.LocalY, destination.LocalZ),
                     Bitmask = (PortalBitmask)weenie.GetProp(PropertyInt.PortalBitmask),
                     TravelType = travelType,
                     Name = weenie.GetProp(PropertyString.Name),
-                    WeenieId = weenie.Id,
+                    LocationType = (travelType != PortalTravelType.LandscapeToLandscape && travelType != PortalTravelType.LandscapeToDungeon) ? LocationType.Dungeon : LocationType.Landscape,
                     Requirements = new UseRequirements() {
                         MinLevel = minLevel,
                         QuestRestriction = questRestriction
@@ -318,6 +363,7 @@ namespace UBDataGen.Lib.Scrapers {
             Program.Log($"\t\t Min Level: \t\t{minLevelRestricted:N0}");
             Program.Log($"\t\t Quest: \t\t{questRestricted:N0}");
             Program.Log($"\t Invalid: \t\t{noDestination + badSrcOrDstPosition + unknown:N0}");
+            Program.Log($"\t\t Generated: \t\t{generator:N0}");
             Program.Log($"\t\t No Dest: \t\t{noDestination:N0}");
             Program.Log($"\t\t No Collisions: \t{noCollisions:N0}");
             Program.Log($"\t\t Bad Pos: \t\t{badSrcOrDstPosition:N0}");

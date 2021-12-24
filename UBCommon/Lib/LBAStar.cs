@@ -2,28 +2,35 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UBCommon.Enums;
 using UBCommon.Models;
 
 namespace UBCommon.Lib {
     public class LBAStar {
+        public struct LBTravelledNode {
+            public LBNode Node;
+            public LBEdge Edge;
+        }
+
         static public double Heuristic(LBNode a, LBNode b, LBEdge edge = null) {
             double mod = 1;
             // dungeons cost more to navigate
-            if (a.Type == LBNode.NodeType.Dungeon)
-                mod = 2;
+            if (b.Type == LocationType.Dungeon || a.Type == LocationType.Dungeon)
+                mod = 3;
             // portals are fixed cost
             // TODO: how far can you run in the time it takes to enter/exit portalspace?
-            else if (a.Type == LBNode.NodeType.Portal)
-                return 5;
+            if (a.Type == LocationType.Portal)
+                return 1;
 
-            if (edge != null)
-                return edge.DestinationFrame.DistanceTo(edge.StartFrame) * mod;
-            else
-                return a.Frame.DistanceTo(b.Frame) * mod;
+            //if (edge != null)
+            //    return a.Frame.DistanceTo(edge.StartFrame) * mod;
+            //else
+                return a.DistanceTo(b) * mod;
         }
 
-        public static List<LBNode> FindPath(LBGraph graph, LBNode start, LBNode goal, List<string> questFlags, int minLevel, out float cost) {
+        public static List<LBTravelledNode> FindPath(LBGraph graph, LBNode start, LBNode goal, List<string> questFlags, int minLevel, out float cost, out uint checkedNodeCount) {
             cost = 0;
+            checkedNodeCount = 0;
             bool hasPath = false;
             LBNode current = null;
             Dictionary<LBNode, LBNode> cameFrom = new Dictionary<LBNode, LBNode>();
@@ -36,6 +43,7 @@ namespace UBCommon.Lib {
 
             while (frontier.Count > 0) {
                 current = frontier.Dequeue();
+                checkedNodeCount++;
 
                 if (current.Equals(goal)) {
                     cost = (float)costSoFar[current];
@@ -51,7 +59,7 @@ namespace UBCommon.Lib {
                     double newCost = costSoFar[current] + Heuristic(current, next, current.Edges[i]);
                     if (!costSoFar.ContainsKey(next) || newCost < costSoFar[next]) {
                         costSoFar[next] = newCost;
-                        double priority = newCost + Heuristic(next, goal);
+                        double priority = newCost;// + Heuristic(next, goal);
                         frontier.Enqueue(next, priority);
                         cameFrom[next] = current;
                     }
@@ -73,26 +81,21 @@ namespace UBCommon.Lib {
             path.Reverse();
 
             // clean path
-            var cleanPath = new List<LBNode>();
+            var cleanPath = new List<LBTravelledNode>();
             currentNode = path.First();
             path.RemoveAt(0);
-            //bool setFirstLandscapeNode = true;
             while (path.Count > 0) {
-                if (currentNode.Type == LBNode.NodeType.Landscape && path.Count > 0 && path.First().Type == LBNode.NodeType.Landscape) {
-                    //if (setFirstLandscapeNode == true) {
-                    //    cleanPath.Add(currentNode);
-                    //    setFirstLandscapeNode = false;
-                    //}
-                    currentNode = path.First();
-                    path.RemoveAt(0);
-                    continue;
-                }
-                //setFirstLandscapeNode = true;
-                cleanPath.Add(currentNode);
+                var nextNodeId = path.Count > 2 ? path.Skip(2).First().Id : goal.Id;
+                cleanPath.Add(new LBTravelledNode() {
+                    Node = currentNode,
+                    Edge = currentNode.Edges.Find(e => e.OtherNodeId == nextNodeId)
+                });
                 currentNode = path.First();
                 path.RemoveAt(0);
             }
-            cleanPath.Add(goal);
+            cleanPath.Add(new LBTravelledNode() {
+                Node = goal
+            });
 
             return cleanPath;
         }

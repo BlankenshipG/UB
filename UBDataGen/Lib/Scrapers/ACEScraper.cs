@@ -26,8 +26,9 @@ namespace UBDataGen.Lib.Scrapers {
 
         public string OutputFile { get => $"content_{Type}.ubd"; }
 
-        public ACEScraper(object opts, LandblockInfoStore lbStore) {
+        public ACEScraper(object opts, LandblockInfoStore lbStore, LandblockMeshStore meshStore) {
             LandblockStore = lbStore;
+            MeshStore = meshStore;
             Options = (Program.Options.AllDumpOptions)opts;
 
             ACE.Common.ConfigManager.Initialize(new ACE.Common.MasterConfiguration() {
@@ -112,6 +113,7 @@ namespace UBDataGen.Lib.Scrapers {
                 Guid = lbi.Guid,
                 WeenieClassId = lbi.WeenieClassId,
                 Frame = new Frame(lbi.ObjCellId, lbi.OriginX, lbi.OriginY, lbi.OriginZ),
+                IsLinkChild = lbi.IsLinkChild,
                 Links = lbi.LandblockInstanceLink.Select(s => new LandblockInstanceLink() {
                     ParentGuid = s.ParentGuid,
                     ChildGuid = s.ChildGuid

@@ -197,7 +197,6 @@ namespace UBDataGen.Lib {
             // - having at least 1 EnvCell (0x100+)
             // - contains no buildings 
 
-            // this seems wrong, doesnt catch 0x0105 (black spawn den) and a few others
             //foreach (var height in landblockData.Height) {
             //    if (height != 0) {
             //        return false;
@@ -206,8 +205,19 @@ namespace UBDataGen.Lib {
             return HasDungeon(landblockData, landblockInfo);
         }
 
+        private List<ushort> LandblocksWithDungeonsHack = new List<ushort>() {
+            0x200f,
+            0x77E7
+        };
+
         private bool HasDungeon(CellLandblock landblockData, LandblockInfo landblockInfo) {
-            return landblockInfo != null && landblockInfo.NumCells > 0 && landblockInfo.Buildings != null && landblockInfo.Buildings.Count == 0;
+            
+            // hack for landblocks that contain dungeons *and* buildings
+            if (landblockInfo != null && LandblocksWithDungeonsHack.Contains(((ushort)(landblockInfo.Id >> 16)))) {
+                return true;
+            }
+
+            return landblockInfo != null && landblockInfo.NumCells > 0  && landblockInfo.Buildings != null && landblockInfo.Buildings.Count ==0;
         }
     }
 }

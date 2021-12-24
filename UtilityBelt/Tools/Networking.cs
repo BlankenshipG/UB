@@ -39,7 +39,6 @@ namespace UtilityBelt.Tools {
 
         private UBClient ubNet;
 
-        private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
         private DateTime lastClientCleanup = DateTime.MinValue;
 
         #region Config
@@ -177,10 +176,6 @@ namespace UtilityBelt.Tools {
                         }
                     }
                 }
-
-                while (GameThreadActionQueue.TryDequeue(out Action action)) {
-                    action.Invoke();
-                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -190,9 +185,9 @@ namespace UtilityBelt.Tools {
                 StopClient();
             }
 
-            Action<Action> runOnMainThread = (a) => { GameThreadActionQueue.Enqueue(a); };
-            Action<string> log = (s) => { runOnMainThread.Invoke(() => Logger.LogException(s)); };
-            ubNet = new UBClient(ServerHost, ServerPort, log, runOnMainThread, new HotReloadSerializationBinder());
+            
+            Action<string> log = (s) => { UB.Plugin.RunOnGameThread(() => Logger.LogException(s)); };
+            ubNet = new UBClient(ServerHost, ServerPort, log, UB.Plugin.RunOnGameThread, new HotReloadSerializationBinder());
             ubNet.OnMessageReceived += UbNet_OnMessageReceived;
             ubNet.OnRemoteClientConnected += UbNet_OnRemoteClientConnected;
             ubNet.OnRemoteClientDisconnected += UbNet_OnRemoteClientDisconnected;
@@ -222,10 +217,6 @@ namespace UtilityBelt.Tools {
             RemoveMessageHandler<CharacterPositionMessage>(Handle_CharacterPositionMessage);
             ubNet.Dispose();
             IsRunning = false;
-        }
-
-        internal void RunOnGameThread(Action action) {
-            GameThreadActionQueue.Enqueue(action);
         }
 
         private ClientInfo GetClient(MessageHeader header) {

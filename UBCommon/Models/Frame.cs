@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
+using UBCommon.Data;
 using UBCommon.Lib.UtilityBelt.Lib;
 
 namespace UBCommon.Models {
@@ -14,11 +17,46 @@ namespace UBCommon.Models {
         public float LocalZ { get; set; }
 
         public float NS { get => ACGeometry.LandblockToNS(Landblock, LocalY); }
-        public float EW { get => ACGeometry.LandblockToEW(Landblock, LocalY); }
+        public float EW { get => ACGeometry.LandblockToEW(Landblock, LocalX); }
         public float WorldZ { get => LocalZ / 240.0f; }
+
+        public static Regex WorldCoordinateRegex = new Regex(@"(?<NSval>\d+.?\d*)\s*(?<NSchr>[ns]),?\s*(?<EWval>\d+.?\d*)(?<EWchr>[ew])(,?\s*(?<Zval>\-?\d+.?\d*)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        public static Regex LocalCoordinateRegex = new Regex(@"0x(?<landcell>[0-9a-f]{8}) \[(?<xVal>\-?\d+.?\d*), (?<yVal>\-?\d+.?\d*), (?<zVal>\-?\d+.?\d*)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public Frame() {
         
+        }
+
+        public Frame(string location) {
+            if (DungeonsNames.DungeonNames.ContainsValue(location)) {
+                Landblock = DungeonsNames.DungeonNames.Where(kv => kv.Value == location).First().Key << 16;
+            }
+            else if (WorldCoordinateRegex.IsMatch(location)) {
+                var m = WorldCoordinateRegex.Match(location);
+                var ns = double.Parse(m.Groups["NSval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                var ew = double.Parse(m.Groups["EWval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                ns *= m.Groups["NSchr"].Value.ToLower().Equals("n") ? 1 : -1;
+                ew *= m.Groups["EWchr"].Value.ToLower().Equals("e") ? 1 : -1;
+                Landblock = ACGeometry.GetLandblockFromCoordinates(ew, ns);
+                LocalX = ACGeometry.EWToLandblock(Landblock, (float)ew);
+                LocalY = ACGeometry.NSToLandblock(Landblock, (float)ns);
+                if (!string.IsNullOrEmpty(m.Groups["Zval"].Value))
+                    LocalZ = float.Parse(m.Groups["Zval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+            }
+            else if (LocalCoordinateRegex.IsMatch(location)) {
+                var m = LocalCoordinateRegex.Match(location);
+                Landblock = uint.Parse(m.Groups["landcell"].Value, System.Globalization.NumberStyles.HexNumber);
+                LocalX = float.Parse(m.Groups["xVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                LocalY = float.Parse(m.Groups["yVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                LocalZ = float.Parse(m.Groups["zVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+            }
+        }
+
+        public Frame(float ew, float ns) {
+            Landblock = ACGeometry.GetLandblockFromCoordinates(ew, ns);
+            LocalX = ACGeometry.EWToLandblock(Landblock, (float)ew);
+            LocalY = ACGeometry.NSToLandblock(Landblock, (float)ns);
         }
 
         public Frame(uint landblock, float x, float y, float z) {

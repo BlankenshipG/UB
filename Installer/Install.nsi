@@ -74,6 +74,12 @@ Section "" CoreSection
 	File "${BUILDPATH}\UBRecastDetourWrapper.dll"
 	File "${BUILDPATH}\UBRecastDetourWrapper.pdb"
 	File "${BUILDPATH}\Newtonsoft.Json.dll"
+
+	SetOutPath "$INSTDIR\data\"
+	File "${BUILDPATH}\data\content_ace.ubd"
+	File "${BUILDPATH}\data\landblockgraph_ace.ubd"
+	File "${BUILDPATH}\data\landblockinfo_eor.ubd"
+	File "${BUILDPATH}\data\landblockmesh_eor.ubd"
 SectionEnd
 
 Section -FinishSection
@@ -165,6 +171,10 @@ Section Uninstall
 	Delete "$INSTDIR\UBRecastDetourWrapper.dll"
 	Delete "$INSTDIR\UBRecastDetourWrapper.pdb"
 	Delete "$INSTDIR\Newtonsoft.Json.dll"
+	Delete "$INSTDIR\data\content_ace.ubd"
+	Delete "$INSTDIR\data\landblockgraph_ace.ubd"
+	Delete "$INSTDIR\data\landblockinfo_eor.ubd"
+	Delete "$INSTDIR\data\landblockmesh_eor.ubd"
 	RMDir "$INSTDIR\"
 
 SectionEnd

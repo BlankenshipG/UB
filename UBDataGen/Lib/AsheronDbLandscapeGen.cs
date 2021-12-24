@@ -197,7 +197,7 @@ namespace UBDataGen.Lib {
                                     tri2_i = new List<int>() { i1, i4, i3 };
                                 }
 
-                                var cPolys = DrawCellTris(landblockData, vertices, x, y, tri1_i, tri2_i);
+                                var cPolys = DrawCellTris(landblockData, vertices, x, y, (int)tileX, (int)tileY, tri1_i, tri2_i);
 
                                 if (cPolys.Count == 2) {
                                     // simplify

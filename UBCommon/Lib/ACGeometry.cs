@@ -11,34 +11,17 @@ namespace UBCommon.Lib {
 
     namespace UtilityBelt.Lib {
         public static class ACGeometry {
+            public static double MaxCoord = 102.15f;
+            public static double C = (255.0 * 192.0) / (MaxCoord * 2.0);
 
             public static uint GetLandblockFromCoordinates(float EW, float NS) {
                 return GetLandblockFromCoordinates((double)EW, (double)NS);
             }
 
             public static uint GetLandblockFromCoordinates(double EW, double NS) {
-                NS -= 0.5f;
-                EW -= 0.5f;
-                NS *= 10.0f;
-                EW *= 10.0f;
-
-                uint basex = (uint)(EW + 0x400);
-                uint basey = (uint)(NS + 0x400);
-
-                if ((int)(basex) < 0 || (int)(basey) < 0 || basex >= 0x7F8 || basey >= 0x7F8) {
-                    Console.WriteLine("Out of Bounds");
-                }
-                byte blockx = (byte)(basex >> 3);
-                byte blocky = (byte)(basey >> 3);
-                byte cellx = (byte)(basex & 7);
-                byte celly = (byte)(basey & 7);
-
-                int block = (blockx << 8) | (blocky);
-                int cell = (cellx << 3) | (celly);
-
-                int dwCell = (block << 16) | (cell + 1);
-
-                return (uint)dwCell;
+                uint x = (uint)Math.Floor((EW + MaxCoord) * C / 192f);
+                uint y = (uint)Math.Floor((NS + MaxCoord) * C / 192f);
+                return ((x << 8) + y) << 16;
             }
 
             public static int LandblockXDifference(uint originLandblock, uint landblock) {
@@ -56,15 +39,11 @@ namespace UBCommon.Lib {
             }
 
             public static float NSToLandblock(uint landcell, float ns) {
-                uint l = (uint)((landcell & 0x00FF0000) / 0x2000);
-                var yOffset = ((ns * 10) - l + 1019.5) * 24;
-                return (float)yOffset;
+                return (float)(((ns + MaxCoord) * C) % 192f);
             }
 
             public static float EWToLandblock(uint landcell, float ew) {
-                uint l = (uint)((landcell & 0xFF000000) / 0x200000);
-                var xOffset = ((ew * 10) - l + 1019.5) * 24;
-                return (float)xOffset;
+                return (float)(((ew + MaxCoord) * C) % 192f);
             }
 
             internal static double RelativeAngleOffset(double originAngle, double offsetAngle) {
@@ -74,15 +53,13 @@ namespace UBCommon.Lib {
             }
 
             public static float LandblockToNS(uint landcell, float yOffset) {
-                uint l = (uint)((landcell & 0x00FF0000) / 0x2000);
-                var ns = ((yOffset / 24) + l - 1019.5) / 10;
-                return (float)ns;
+                var y = ((landcell >> 16) & 0xFF) * 192f + yOffset;
+                return (float)((y / C) - MaxCoord);
             }
 
             public static float LandblockToEW(uint landcell, float xOffset) {
-                uint l = (uint)((landcell & 0xFF000000) / 0x200000);
-                var ew = ((xOffset / 24) + l - 1019.5) / 10;
-                return (float)ew;
+                var x = (landcell >> 24) * 192f + xOffset;
+                return (float)((x / C) - MaxCoord);
             }
 
             public static float Distance2d(float x1, float y1, float x2, float y2) {

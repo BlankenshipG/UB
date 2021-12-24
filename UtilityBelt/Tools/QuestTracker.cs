@@ -38,7 +38,7 @@ namespace UtilityBelt.Tools {
         HudList UIOnceQuestList;
 
         Timer questRedrawTimer = new Timer();
-        Dictionary<string, QuestFlag> questFlags = new Dictionary<string, QuestFlag>();
+        public Dictionary<string, QuestFlag> questFlags = new Dictionary<string, QuestFlag>();
         private QuestFlag.QuestSortType sortType = QuestFlag.QuestSortType.NameAscending;
 
         #region Config

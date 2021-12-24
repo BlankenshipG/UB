@@ -68,12 +68,16 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Lib\NavMeshManager.cs" />
+    <Compile Include="Lib\NavigationManager.cs" />
     <Compile Include="Lib\ObjExporter.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{C2281F39-53E8-4E09-9570-A390C18B3AC3}</Project>
+      <Name>UBCommon</Name>
+    </ProjectReference>
     <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
       <Project>{2829fc6e-2bec-4259-aa51-6cc180d3834b}</Project>
       <Name>UBNetworking</Name>

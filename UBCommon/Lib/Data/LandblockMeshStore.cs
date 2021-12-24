@@ -13,10 +13,18 @@ namespace UBCommon.Lib.Data {
         public const uint VERSION = 1;
 
         public List<Polygon2d> Polygons { get; } = new List<Polygon2d>();
-        public ushort[,] CellHeights = new ushort[254 * 8, 254 * 8];
+        public ushort[,] CellHeights = new ushort[255 * 8, 255 * 8];
+
+        public LandblockMeshStore() {
+            for (var x = 0; x < 255 * 8; x++) {
+                for (var y = 0; y < 255 * 8; y++) {
+                    CellHeights[x, y] = 0;
+                }
+            }
+        }
 
         public override StoreType GetStoreType() {
-            return StoreType.LandblockInfo;
+            return StoreType.LandblockMesh;
         }
 
         public override uint GetStoreVersion() {
@@ -31,8 +39,8 @@ namespace UBCommon.Lib.Data {
             foreach (var poly in Polygons)
                 poly.Serialize(writer);
 
-            for (var x = 0; x < 254 * 8; x++) {
-                for (var y = 0; y < 254 * 8; y++) {
+            for (var x = 0; x < 255 * 8; x++) {
+                for (var y = 0; y < 255 * 8; y++) {
                     writer.Write(CellHeights[x, y]);
                 }
             }
@@ -51,8 +59,8 @@ namespace UBCommon.Lib.Data {
                 Polygons.Add(poly);
             }
 
-            for (var x = 0; x < 254 * 8; x++) {
-                for (var y = 0; y < 254 * 8; y++) {
+            for (var x = 0; x < 255 * 8; x++) {
+                for (var y = 0; y < 255 * 8; y++) {
                     CellHeights[x, y] = reader.ReadUInt16();
                 }
             }

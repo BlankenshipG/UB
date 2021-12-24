@@ -5,29 +5,17 @@ using System.Linq;
 using System.Text;
 
 namespace UBCommon.Models {
-    [Serializable]
-    public class Lever {
-        public uint WeenieId { get; set; }
-        public Frame Frame { get; set; } = new Frame();
+    public class Lever : POIBase {
 
         public Lever() { }
 
-        public Lever(uint wcid, Frame frame) {
-            WeenieId = wcid;
-            Frame = frame;
-        }
-
-        public bool Serialize(BinaryWriter writer) {
-            writer.Write(WeenieId);
-            Frame.Serialize(writer);
-
+        public override bool Serialize(BinaryWriter writer) {
+            base.Serialize(writer);
             return true;
         }
 
-        public bool Deserialize(BinaryReader reader) {
-            WeenieId = reader.ReadUInt32();
-            Frame.Deserialize(reader);
-
+        public override bool Deserialize(BinaryReader reader) {
+            base.Deserialize(reader);
             return true;
         }
     }

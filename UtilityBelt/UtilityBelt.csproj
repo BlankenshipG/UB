@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!-- todo: move these somewhere easier to get to? -->
   <Import Project="..\packages\Antlr4.CodeGenerator.4.6.6\build\Antlr4.CodeGenerator.props" Condition="Exists('..\packages\Antlr4.CodeGenerator.4.6.6\build\Antlr4.CodeGenerator.props')" />
@@ -147,6 +147,7 @@
     <Compile Include="Lib\Chat\ChatType.cs" />
     <Compile Include="Lib\Constants\MovementCommand.cs" />
     <Compile Include="Lib\Constants\WeenieType.cs" />
+    <Compile Include="Lib\ContextMenu.cs" />
     <Compile Include="Lib\Coordinate.cs" />
     <Compile Include="Lib\Dungeon\Dungeon.cs" />
     <Compile Include="Lib\Dungeon\DungeonCell.cs" />
@@ -1063,6 +1064,10 @@
     <EmbeddedResource Include="Resources\icons\daynight.png" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{C2281F39-53E8-4E09-9570-A390C18B3AC3}</Project>
+      <Name>UBCommon</Name>
+    </ProjectReference>
     <ProjectReference Include="..\UBLoader\UBLoader.csproj">
       <Project>{bb14f564-6e92-4fd0-9394-120e517ea5ba}</Project>
       <Name>UBLoader</Name>

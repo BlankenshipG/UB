@@ -35,7 +35,7 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
             DrawPhysicsPolys.Changed += DrawPhysicsPolys_Changed;
-            UB.Networking.RunOnGameThread(() => {
+            UB.Plugin.RunOnGameThread(() => {
                 Start();
             });
         }

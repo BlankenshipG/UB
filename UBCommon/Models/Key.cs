@@ -5,33 +5,21 @@ using System.Linq;
 using System.Text;
 
 namespace UBCommon.Models {
-    [Serializable]
-    public class Key {
-        public uint WeenieId { get; set; }
+    public class Key : POIBase {
         public string Code { get; set; } = "";
-        public string Name { get; set; } = "";
 
         public Key() { }
 
-        public Key(uint wcid, string code, string name) {
-            WeenieId = wcid;
-            Code = code;
-            Name = name;
-        }
 
-        public bool Serialize(BinaryWriter writer) {
-            writer.Write(WeenieId);
+        public override bool Serialize(BinaryWriter writer) {
+            base.Serialize(writer);
             writer.Write(Code);
-            writer.Write(Name);
-
             return true;
         }
 
-        public bool Deserialize(BinaryReader reader) {
-            WeenieId = reader.ReadUInt32();
+        public override bool Deserialize(BinaryReader reader) {
+            base.Deserialize(reader);
             Code = reader.ReadString();
-            Name = reader.ReadString();
-
             return true;
         }
     }

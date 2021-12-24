@@ -15,6 +15,13 @@ using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using UBLoader.Lib.Settings;
+using ContextMenu = UtilityBelt.Lib.ContextMenu;
+using UBCommon.Data;
+using UBCommon.Lib.Data;
+using UBNetworking.Messages;
+using UBNetworking.Lib;
+using UBCommon.Enums;
+using UBCommon.Lib.UtilityBelt.Lib;
 
 namespace UtilityBelt.Tools {
     [Name("LandscapeMaps")]
@@ -36,6 +43,10 @@ namespace UtilityBelt.Tools {
         private bool isPanning = false;
         private string fontFace;
         private int fontWeight;
+        private bool hasContextMenuOpen = false;
+
+        public Lib.ContextMenu OpenContextMenu { get; private set; }
+        private Font contextMenuFont;
 
         private double mapTextureOffsetX;
         private double mapTextureOffsetY;
@@ -49,6 +60,15 @@ namespace UtilityBelt.Tools {
         private int lastMouseY;
         private double zoomTarget;
         private HudButton followButton;
+        private HudButton toHereButton;
+        private HudButton fromHereButton;
+        private HudTextBox toTextField;
+        private HudTextBox fromTextField;
+        private HudTabView mapNotebook;
+        private HudTextBox searchTextField;
+        private HudList searchResultsList;
+        private HudList routeResultsList;
+        private HudButton findRouteButton;
         private double lastHeading;
         private int lastPlayerHudY;
         private int lastPlayerHudX;
@@ -61,9 +81,18 @@ namespace UtilityBelt.Tools {
         private TimeSpan mapUpdateInterval = TimeSpan.FromMilliseconds(1000 / 30);
         private LandscapeMarkers markerData = null;
         private Dictionary<LandscapeMarkers.MarkerType, DxTexture> markerCache = new Dictionary<LandscapeMarkers.MarkerType, DxTexture>();
+        private EmuContentStore contentStore = null;
+
+        private int StartLocationIcon = 0x060011F7;
+        private int EndLocationIcon = 0x060011F9;
+
+        private UBCommon.Models.Frame StartLocation = new UBCommon.Models.Frame();
+        private UBCommon.Models.Frame EndLocation = new UBCommon.Models.Frame();
 
         private double centerX { get { return mapTextureOffsetX * scale; } }
         private double centerY { get { return mapTextureOffsetY * scale; } }
+
+        private ContextMenu landscapeContextMenu;
 
         private double zoom {
             get { return _zoom; }
@@ -144,11 +173,57 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
             followButton = (HudButton)UB.LandscapeMapView.view["FollowCharacter"];
+            toHereButton = (HudButton)UB.LandscapeMapView.view["ToHere"];
+            fromHereButton = (HudButton)UB.LandscapeMapView.view["FromHere"];
+            toTextField = (HudTextBox)UB.LandscapeMapView.view["ToText"];
+            fromTextField = (HudTextBox)UB.LandscapeMapView.view["FromText"];
+            mapNotebook = (HudTabView)UB.LandscapeMapView.view["MapNotebook"];
+            searchTextField = (HudTextBox)UB.LandscapeMapView.view["SearchText"];
+            searchResultsList = (HudList)UB.LandscapeMapView.view["SearchResultsList"];
+            routeResultsList = (HudList)UB.LandscapeMapView.view["RouteResultsList"];
+            findRouteButton = (HudButton)UB.LandscapeMapView.view["FindRoute"];
+
+            landscapeContextMenu = new ContextMenu() {
+                Title = "0.000s, 0.000w",
+                MenuItems = new List<Lib.ContextMenu.ContextMenuItem>() {
+                    new Lib.ContextMenu.ContextMenuItem() {
+                        Text = "Point Arrow here",
+                        Icon = 0x06002404,
+                        ClickHandler = (UBCommon.Models.Frame coords) => {
+                            UtilityBeltPlugin.Instance.Arrow.PointTo(coords.EW, coords.NS, "Map Target");
+                            Logger.WriteToChat($"Point Arrow: {coords}");
+                            return true;
+                        }
+                    },
+                    new Lib.ContextMenu.ContextMenuItem() {
+                        Text = "Start Route here",
+                        Icon = 0x060011F7,
+                        ClickHandler = (UBCommon.Models.Frame coords) => {
+                            SetStartLocation(coords.ToCoordinatesString(4));
+                            return true;
+                        }
+                    },
+                    new Lib.ContextMenu.ContextMenuItem() {
+                        Text = "End Route here",
+                        Icon = 0x060011F9,
+                        ClickHandler = (UBCommon.Models.Frame coords) => {
+                            SetEndLocation(coords.ToCoordinatesString(4));
+                            return true;
+                        }
+                    }
+                }
+            };
 
             followButton.Hit += FollowButton_Hit;
+            toHereButton.Hit += ToHereButton_Hit;
+            fromHereButton.Hit += FromHereButton_Hit;
+            mapNotebook.OpenTabChange += MapNotebook_OpenTabChange;
+            searchTextField.KeyEvent += SearchTextField_KeyEvent;
+            findRouteButton.Hit += FindRouteButton_Hit;
 
             fontFace = UB.LandscapeMapView.view.MainControl.Theme.GetVal<string>("DefaultTextFontFace");
             fontWeight = UB.LandscapeMapView.view.MainControl.Theme.GetVal<int>("ViewTextFontWeight");
+            contextMenuFont = new Font(UtilityBeltPlugin.Instance.LandscapeMapView.view.MainControl.Theme.GetVal<string>("DefaultTextFontFace"), 9f);
 
             UB.LandscapeMapView.view.VisibleChanged += View_VisibleChanged;
             Enabled.Changed += LandscapeMaps_PropertyChanged;
@@ -166,32 +241,308 @@ namespace UtilityBelt.Tools {
 
         private void View_VisibleChanged(object sender, EventArgs e) {
             try {
-                var renderContainer = UB.LandscapeMapView.view["LandscapeMapsRenderContainer"];
+                //var renderContainer = UB.LandscapeMapView.view["LandscapeMapsRenderContainer"];
                 if (Enabled && UB.LandscapeMapView.view.Visible) {
                     LoadResources();
 
                     UB.LandscapeMaps.CreateHud();
 
-                    AddDefaultMarkers();
-
-                    renderContainer.MouseEvent += LandscapeMaps_MouseEvent;
+                    //renderContainer.MouseEvent += LandscapeMaps_MouseEvent;
                     UB.Core.RenderFrame += Core_RenderFrame;
 
                     HudView.FocusChanged += HudView_FocusChanged;
                     UB.Core.RegionChange3D += Core_RegionChange3D;
+                    CoreManager.Current.WindowMessage += Core_WindowMessage;
                 }
                 else {
-                    renderContainer.MouseEvent -= LandscapeMaps_MouseEvent;
+                    //renderContainer.MouseEvent -= LandscapeMaps_MouseEvent;
                     UB.Core.RenderFrame -= Core_RenderFrame;
 
                     HudView.FocusChanged -= HudView_FocusChanged;
                     UB.Core.RegionChange3D -= Core_RegionChange3D;
+                    CoreManager.Current.WindowMessage -= Core_WindowMessage;
                     UB.LandscapeMaps.ClearHud();
                 }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
             }
+        }
+
+        private void MapNotebook_OpenTabChange(object sender, EventArgs e) {
+            try {
+                CreateHud();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void FindRouteButton_Hit(object sender, EventArgs e) {
+            try {
+                waitingForRoute = true;
+                FindRoute();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void FindRoute() {
+            UB.Networking.AddMessageHandler<RouteResponse>(Handle_RouteResponse);
+            UB.Networking.SendObject(new RouteRequest() {
+                StartLandblock = StartLocation.Landblock,
+                StartLocationType = LocationType.Landscape,
+                StartX = StartLocation.LocalX,
+                StartY = StartLocation.LocalY,
+                StartZ = StartLocation.LocalZ,
+                EndLandblock = EndLocation.Landblock,
+                EndLocationType = LocationType.Landscape,
+                EndX = EndLocation.LocalX,
+                EndY = EndLocation.LocalY,
+                EndZ = EndLocation.LocalZ,
+                Level = UB.Core.CharacterFilter.Level,
+                QuestFlags = UB.QuestTracker.questFlags.Values.Select(f => f.Key).ToList()
+            }, new MessageHeader() {
+                Flags = MessageHeaderFlags.MessageToServer
+            });
+        }
+
+        List<BaseMarker> pathmarkers = new List<BaseMarker>();
+
+        private void Handle_RouteResponse(MessageHeader header, RouteResponse res) {
+            try {
+                UB.Networking.RemoveMessageHandler<RouteResponse>(Handle_RouteResponse);
+                if (res.Status != RouteResponse.RouteStatus.Success) {
+                    Logger.Error($"Routing Error: {res.Status}");
+                    return;
+                }
+
+                foreach (var m in pathmarkers)
+                    m.Dispose();
+
+                pathmarkers.Clear();
+
+                var pathStrs = new List<string>();
+                Waypoint prevNode = res.Waypoints.First();
+                for (var i = 0; i < res.Waypoints.Count; i++) {
+                    var node = res.Waypoints[i];
+                    var startEW = ACGeometry.LandblockToEW(prevNode.Landblock, prevNode.X);
+                    var startNS = ACGeometry.LandblockToNS(prevNode.Landblock, prevNode.Y);
+                    var endEW = ACGeometry.LandblockToEW(node.Landblock, node.X);
+                    var endNS = ACGeometry.LandblockToNS(node.Landblock, node.Y);
+                    var m = new LineMarker(startEW, startNS, endEW, endNS, prevNode.LocationType == LocationType.Portal || node.LocationType == LocationType.PortalExit ? Color.Purple : Color.Red, 3);
+                    var q = new LineMarker(endEW, endNS, endEW + 0.02, endNS + 0.02, Color.Blue, 6);
+                    pathmarkers.Add(m);
+                    AddMarker(m);
+                    pathmarkers.Add(q);
+                    AddMarker(q);
+                    if (node.LocationType == LocationType.Dungeon) {
+                        pathStrs.Add($"- Enter Dungeon: {DungeonsNames.GetName(node.Landblock)}");   
+                    }
+                    else if (node.LocationType == LocationType.Portal) {
+                        if (prevNode.LocationType == LocationType.Dungeon) { 
+                            pathStrs.Add($"- Run to: 0x{node.Landblock:X8} [{node.X}, {node.Y}, {node.Z}]");
+                            pathStrs.Add($"- Use Portal: {node.Name}");
+                        }
+                        else {
+                            pathStrs.Add($"- Use Portal: {node.Name}");
+                        }
+                    }
+                    else if (node.LocationType == LocationType.Landscape) {
+                        if (i != res.Waypoints.Count - 1 && res.Waypoints[i + 1].LocationType == LocationType.Landscape) {
+                            prevNode = node;
+                            continue;
+                        }
+                        pathStrs.Add($"- Run To: {Coordinates.FromLocalPosition(node.Landblock, node.X, node.Y, node.Z)}");
+                    }
+                    prevNode = node;
+                }
+
+                routeResultsList.ClearRows();
+                foreach (var ps in pathStrs) {
+                    var row = routeResultsList.AddRow();
+                    ((HudStaticText)row[0]).Text = ps;
+                    Logger.WriteToChat(ps);
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void SearchTextField_KeyEvent(object sender, ControlKeyEventArgs e) {
+            if (e.EventType == ControlKeyEventArgs.KeyEventType.KeyUp) {
+                searchResultsList.ClearRows();
+                foreach (var portal in contentStore.Portals) {
+                    if (portal.TravelType != UBCommon.Enums.PortalTravelType.LandscapeToLandscape)
+                        continue;
+
+                    if (portal.Name.ToLower().Contains(searchTextField.Text.ToLower())) {
+                        var insertIndex = 0;
+                        for (var i = 0; i < searchResultsList.RowCount; i++) {
+                            if (((HudStaticText)(((HudList.HudListRowAccessor)searchResultsList[i])[1])).Text.ToLower().CompareTo(portal.Name.ToLower()) >= 0) {
+                                insertIndex = i;
+                                break;
+                            }
+                        }
+                        var row = searchResultsList.InsertRow(insertIndex);
+
+                        ((HudPictureBox)row[0]).Image = 0x0600106B;
+                        ((HudStaticText)row[1]).Text = portal.Name;
+                        ((HudPictureBox)row[2]).Image = StartLocationIcon; // Start
+                        ((HudPictureBox)row[3]).Image = EndLocationIcon; // End
+                    }
+                }
+                foreach (var dungeonName in UBCommon.Data.DungeonsNames.DungeonNames.Values) {
+                    if (dungeonName.ToLower().Contains(searchTextField.Text.ToLower())) {
+                        var insertIndex = 0;
+                        for (var i = 0; i < searchResultsList.RowCount; i++) {
+                            if (((HudStaticText)(((HudList.HudListRowAccessor)searchResultsList[i])[1])).Text.ToLower().CompareTo(dungeonName.ToLower()) >= 0) {
+                                insertIndex = i;
+                                break;
+                            }
+                        }
+                        var row = searchResultsList.InsertRow(insertIndex);
+
+                        ((HudPictureBox)row[0]).Image = 0x06001412;
+                        ((HudStaticText)row[1]).Text = dungeonName;
+                        ((HudPictureBox)row[2]).Image = StartLocationIcon; // Start
+                        ((HudPictureBox)row[3]).Image = EndLocationIcon; // End
+                    }
+                }
+            }
+        }
+
+        private void FromHereButton_Hit(object sender, EventArgs e) {
+            try {
+                SetStartLocation(GetCurrentLocationString());
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void ToHereButton_Hit(object sender, EventArgs e) {
+            try {
+                SetEndLocation(GetCurrentLocationString());
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private string GetCurrentLocationString() {
+            // todo: move this to ubcommon.Coordinates
+            if (DungeonsNames.DungeonNames.ContainsKey((uint)UB.Core.Actions.Landcell >> 16)) {
+                var phys = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
+                return $"0x{(uint)UB.Core.Actions.Landcell:X8} [{phys.X}, {phys.Y}, {phys.Z}]";
+            }
+            else {
+                var coords = Coordinates.Me;
+                return coords.ToString(4);
+            }
+        }
+
+        private void Core_WindowMessage(object sender, WindowMessageEventArgs e) {
+            var mousePos = new Point(e.LParam);
+            var relPos = new Point(mousePos.X - hud.Location.X, mousePos.Y - hud.Location.Y);
+
+            switch (e.Msg) {
+                case 0x0201: // WM_LBUTTONDOWN
+                    if ((mousePos.X < hud.Location.X || mousePos.X > hud.Location.X + hud.Texture.Width || mousePos.Y < hud.Location.Y || mousePos.Y > hud.Location.Y + hud.Texture.Height))
+                        return;
+                    if (MouseIsOverContextMenu(relPos)) {
+                        return;
+                    }
+
+                    CloseContextMenu();
+
+                    mapTextureStartOffsetX = mapTextureOffsetX;
+                    mapTextureStartOffsetY = mapTextureOffsetY;
+                    dragStartX = relPos.X;
+                    dragStartY = relPos.Y;
+                    isFollowingCharacter = false;
+                    hud.ZPriority = 1;
+
+                    if ((Control.ModifierKeys & Keys.Shift) == Keys.Shift) {
+                        //isRotating = true;
+                        //rotationStart = mapRotation;
+                    }
+                    else {
+                        isPanning = true;
+                    }
+                    needsRedraw = true;
+                    break;
+
+                case 0x0202: //WM_LBUTTONUP
+                    if (MouseIsOverContextMenu(relPos)) {
+                        if (OpenContextMenu.HandleClick(new Point(relPos.X - OpenContextMenu.X, relPos.Y - OpenContextMenu.Y))) {
+                            CloseContextMenu();
+                        }
+                        return;
+                    }
+                    isPanning = false;
+                    needsRedraw = true;
+                    break;
+
+                case 0x0204: //WM_RBUTTONDOWN
+                    if (!MouseIsOverContextMenu(relPos)) {
+                        CloseContextMenu();
+                        return;
+                    }
+
+                    break;
+
+                case 0x0205: // WM_RBUTTONUP
+                    if ((mousePos.X < hud.Location.X || mousePos.X > hud.Location.X + hud.Texture.Width || mousePos.Y < hud.Location.Y || mousePos.Y > hud.Location.Y + hud.Texture.Height))
+                        return;
+                    if (MouseIsOverContextMenu(relPos)) {
+                        return;
+                    }
+
+                    CloseContextMenu();
+
+                    var hudCoords = HudToCoordinates(mousePos.X - hud.Location.X, mousePos.Y - hud.Location.Y);
+                    landscapeContextMenu.Title = $"{Math.Abs(hudCoords.Y).ToString("F3")}{(hudCoords.Y >= 0 ? "N" : "S")}, {Math.Abs(hudCoords.X).ToString("F3")}{(hudCoords.X >= 0 ? "E" : "W")}";
+
+                    landscapeContextMenu.Frame = new UBCommon.Models.Frame($"{Math.Abs(hudCoords.Y).ToString("F5")}{(hudCoords.Y >= 0 ? "N" : "S")}, {Math.Abs(hudCoords.X).ToString("F5")}{(hudCoords.X >= 0 ? "E" : "W")}");
+                    OpenContextWindow(relPos.X, relPos.Y, landscapeContextMenu);
+                    break;
+
+                case 0x0200: // WM_MOUSEMOVE 
+                    lastMouseX = relPos.X;
+                    lastMouseY = relPos.Y;
+                    if (MouseIsOverContextMenu(relPos)) {
+                        OpenContextMenu.HandleMouseOver(new Point(relPos.X - OpenContextMenu.X, relPos.Y - OpenContextMenu.Y));
+                        return;
+                    }
+                    if (isPanning) {
+                        var angle = -(Math.Atan2(relPos.Y - dragStartY, dragStartX - relPos.X) * 180.0 / Math.PI);
+                        var distance = Math.Sqrt(Math.Pow(dragStartX - relPos.X, 2) + Math.Pow(dragStartY - relPos.Y, 2));
+                        var np = Util.MovePoint(new PointF((float)mapTextureStartOffsetX, (float)mapTextureStartOffsetY), angle, distance / scale);
+
+                        mapTextureOffsetX = np.X;
+                        mapTextureOffsetY = np.Y;
+                    }
+                    needsRedraw = true;
+                    break;
+                case 0x020A: // WM_MOUSEWHEEL
+                    if ((lastMouseX < 0 || lastMouseX > hud.Texture.Width || lastMouseY < 0 || lastMouseY > hud.Texture.Height))
+                        return;
+                    hud.ZPriority = 1;
+                    if (e.WParam != 0) {
+                        var originalMousePos = HudToCoordinates(lastMouseX, lastMouseY);
+                        zoom += e.WParam < 0 ? -0.04f : 0.04f;
+                        if (isFollowingCharacter == false) {
+                            var newMousePos = HudToCoordinates(lastMouseX, lastMouseY);
+                            var xo = CoordinatesToHud(originalMousePos.X, originalMousePos.Y).X - CoordinatesToHud(newMousePos.X, newMousePos.Y).X;
+                            var yo = CoordinatesToHud(originalMousePos.X, originalMousePos.Y).Y - CoordinatesToHud(newMousePos.X, newMousePos.Y).Y;
+                            mapTextureOffsetX += xo / scale;
+                            mapTextureOffsetY += yo / scale;
+                        }
+                        CloseContextMenu();
+                        needsRedraw = true;
+                    }
+                    break;
+            }
+        }
+
+        private bool MouseIsOverContextMenu(Point mousePos) {
+            if (hasContextMenuOpen && mousePos.X >= OpenContextMenu.X && mousePos.X <= OpenContextMenu.X + ContextMenu.MenuWidth && mousePos.Y >= OpenContextMenu.Y && mousePos.Y <= OpenContextMenu.Y + OpenContextMenu.Height) {
+                return true;
+            }
+            return false;
         }
 
         private void Core_RegionChange3D(object sender, RegionChange3DEventArgs e) {
@@ -203,11 +554,9 @@ namespace UtilityBelt.Tools {
             playerArrowTexture.Dispose();
             playerArrowTexture = null;
             markerCache.Clear();
-            addedMarkerIcons = false;
             markerData = null;
             _CoordsfontCache.Clear();
             LoadResources();
-            AddDefaultMarkers();
         }
 
         private void HudView_FocusChanged(object sender, EventArgs e) {
@@ -266,68 +615,28 @@ namespace UtilityBelt.Tools {
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
             }
-        }
 
-        private void LandscapeMaps_MouseEvent(object sender, VirindiViewService.Controls.ControlMouseEventArgs e) {
-            try {
-                switch (e.EventType) {
-                    case ControlMouseEventArgs.MouseEventType.MouseWheel:
-                        hud.ZPriority = 1;
-                        if (e.WheelAmount != 0) {
-                            var originalMousePos = HudToCoordinates(lastMouseX, lastMouseY);
-                            zoom += e.WheelAmount < 0 ? -0.04f : 0.04f;
-                            if (isFollowingCharacter == false) {
-                                var newMousePos = HudToCoordinates(lastMouseX, lastMouseY);
-                                var xo = CoordinatesToHud(originalMousePos.X, originalMousePos.Y).X - CoordinatesToHud(newMousePos.X, newMousePos.Y).X;
-                                var yo = CoordinatesToHud(originalMousePos.X, originalMousePos.Y).Y - CoordinatesToHud(newMousePos.X, newMousePos.Y).Y;
-                                mapTextureOffsetX += xo / scale;
-                                mapTextureOffsetY += yo / scale;
-                            }
-
-                            needsRedraw = true;
-                        }
-                        break;
-                    case ControlMouseEventArgs.MouseEventType.MouseDown:
-                        mapTextureStartOffsetX = mapTextureOffsetX;
-                        mapTextureStartOffsetY = mapTextureOffsetY;
-                        dragStartX = e.X;
-                        dragStartY = e.Y;
-                        isFollowingCharacter = false;
-                        hud.ZPriority = 1;
-
-                        if ((Control.ModifierKeys & Keys.Shift) == Keys.Shift) {
-                            //isRotating = true;
-                            //rotationStart = mapRotation;
-                        }
-                        else {
-                            isPanning = true;
-                        }
-                        needsRedraw = true;
-                        break;
-
-                    case ControlMouseEventArgs.MouseEventType.MouseUp:
-                        isPanning = false;
-                        needsRedraw = true;
-                        break;
-
-                    case ControlMouseEventArgs.MouseEventType.MouseMove:
-                        lastMouseX = e.X;
-                        lastMouseY = e.Y - 29 /* hud vertical offset from container */;
-                        if (isPanning) {
-                            var angle = -(Math.Atan2(e.Y - dragStartY, dragStartX - e.X) * 180.0 / Math.PI);
-                            var distance = Math.Sqrt(Math.Pow(dragStartX - e.X, 2) + Math.Pow(dragStartY - e.Y, 2));
-                            var np = Util.MovePoint(new PointF((float)mapTextureStartOffsetX, (float)mapTextureStartOffsetY), angle, distance / scale);
-
-                            mapTextureOffsetX = np.X;
-                            mapTextureOffsetY = np.Y;
-                        }
-                        needsRedraw = true;
-                        break;
-                }
+            if (hasContextMenuOpen && OpenContextMenu != null) {
+                RenderContextMenu();
             }
-            catch (Exception ex) { Logger.LogException(ex); }
         }
         #endregion
+
+        #region context menus
+        private void OpenContextWindow(int x, int y, ContextMenu menu) {
+            hasContextMenuOpen = true;
+            OpenContextMenu = menu;
+            menu.X = x;
+            menu.Y = y;
+            needsRedraw = true;
+        }
+
+        private void CloseContextMenu() {
+            hasContextMenuOpen = false;
+            OpenContextMenu = null;
+            needsRedraw = true;
+        }
+        #endregion context menus
 
         #region util
         private void LoadResources() {
@@ -342,36 +651,41 @@ namespace UtilityBelt.Tools {
             if (playerArrowTexture == null)
                 playerArrowTexture = TextureCache.TextureFromBitmapResource("UtilityBelt.Resources.icons.arrow.png");
 
-            if (markerData == null) {
-                markerData = new LandscapeMarkers();
+            if (contentStore == null) {
+                contentStore = new EmuContentStore();
+                UB.Plugin.RunOnWorkerThread(() => {
+                    // TODO: unhardcode this
+                    var contentDataPath = Path.Combine(Util.AssemblyDirectory, Path.Combine("data", "content_ace.ubd"));
 
-                foreach (var kv in markerData.DisplayOptions) {
-                    var texture = new DxTexture(new Size(16, 16));
-                    texture.BeginRender();
-                    texture.Fill(new Rectangle(0, 0, texture.Width, texture.Height), Color.Transparent);
-                    texture.DrawPortalImageNoBorder(kv.Value.Icon, new Rectangle(0, 0, 16, 16));
-                    texture.EndRender();
-                    markerCache.Add(kv.Key, texture);
-                }
-            }
-        }
+                    contentStore.TryDeserialize(contentDataPath);
+                    UB.Plugin.RunOnGameThread(() => {
+                        markerData = new LandscapeMarkers();
 
-        private void AddDefaultMarkers() {
-            if (addedMarkerIcons)
-                return;
-            foreach (var marker in markerData.Markers) {
-                var icon = new IconMarker(marker.Value.EW, marker.Value.NS, markerCache[marker.Value.Type]) {
-                    MinZoomLevel = markerData.DisplayOptions[marker.Value.Type].MinMarkerZoomLevel,
-                    MaxZoomLevel = markerData.DisplayOptions[marker.Value.Type].MaxMarkerZoomLevel
-                };
-                var label = new LabelMarker(marker.Value.Name, marker.Value.EW, marker.Value.NS) {
-                    MinZoomLevel = markerData.DisplayOptions[marker.Value.Type].MinLabelZoomLevel,
-                    MaxZoomLevel = markerData.DisplayOptions[marker.Value.Type].MaxLabelZoomLevel
-                };
-                label.SetParent(icon);
-                AddMarker(icon);
+                        foreach (var kv in markerData.DisplayOptions) {
+                            var texture = new DxTexture(new Size(16, 16));
+                            texture.BeginRender();
+                            texture.Fill(new Rectangle(0, 0, texture.Width, texture.Height), Color.Transparent);
+                            texture.DrawPortalImageNoBorder(kv.Value.Icon, new Rectangle(0, 0, 16, 16));
+                            texture.EndRender();
+                            markerCache.Add(kv.Key, texture);
+                        }
+
+                        var markers  = markerData.LoadFromContentStore(contentStore);
+                        foreach (var marker in markers) {
+                            var icon = new IconMarker(marker.EW, marker.NS, markerCache[marker.Type]) {
+                                MinZoomLevel = markerData.DisplayOptions[marker.Type].MinMarkerZoomLevel,
+                                MaxZoomLevel = markerData.DisplayOptions[marker.Type].MaxMarkerZoomLevel
+                            };
+                            var label = new LabelMarker(marker.Name, marker.EW, marker.NS) {
+                                MinZoomLevel = markerData.DisplayOptions[marker.Type].MinLabelZoomLevel,
+                                MaxZoomLevel = markerData.DisplayOptions[marker.Type].MaxLabelZoomLevel
+                            };
+                            label.SetParent(icon);
+                            AddMarker(icon);
+                        }
+                    });
+                });
             }
-            addedMarkerIcons = true;
         }
         #endregion
 
@@ -381,6 +695,20 @@ namespace UtilityBelt.Tools {
         /// </summary>
         public void Redraw() {
             needsRedraw = true;
+        }
+
+        public void SetStartLocation(string v) {
+            StartLocation = new UBCommon.Models.Frame(v);
+            fromTextField.Text = v;
+            Logger.WriteToChat($"Set Route Start: {StartLocation}");
+            FindRoute();
+        }
+
+        public void SetEndLocation(string v) {
+            EndLocation = new UBCommon.Models.Frame(v);
+            toTextField.Text = v;
+            Logger.WriteToChat($"Set Route End: {EndLocation}");
+            FindRoute();
         }
 
         /// <summary>
@@ -514,13 +842,23 @@ namespace UtilityBelt.Tools {
                 if (!Enabled || !UB.LandscapeMapView.view.Visible)
                     return;
 
-                var renderContainer = UB.LandscapeMapView.view["LandscapeMapsRenderContainer"];
-                int width = renderContainer.SavedViewRect.Width;
-                int height = renderContainer.SavedViewRect.Height;
-                int x = renderContainer.SavedViewRect.X;
-                int y = renderContainer.SavedViewRect.Y;
+                var xOffset = 242;
+                var yOffset = 40;
 
-                hud = new DxHud(new Point(x + 5, y + 69), new Size(width - 10, height - 74), 0);
+                if (mapNotebook.CurrentTab == 0) {
+                    xOffset = 0;
+                }
+                else if (mapNotebook.CurrentTab == mapNotebook.TabCount - 1) {
+                    xOffset = 0;
+                    yOffset = 70;
+                }
+
+                int width = UB.LandscapeMapView.view.Width - xOffset;
+                int height = UB.LandscapeMapView.view.Height - yOffset + 25;
+                int x = UB.LandscapeMapView.view.Location.X + xOffset + 5;
+                int y = UB.LandscapeMapView.view.Location.Y + yOffset;
+
+                hud = new DxHud(new Point(x, y), new Size(width, height), 0);
                 hud.Enabled = true;
                 needsRedraw = true;
             }
@@ -573,10 +911,10 @@ namespace UtilityBelt.Tools {
             }
         }
         private bool needsNewHud;
-        private bool addedMarkerIcons;
         private Dictionary<uint, BaseMarker> markers = new Dictionary<uint, BaseMarker>();
         private bool needsMarkerSort = true;
         private List<uint> sortedMarkerKeys = new List<uint>();
+        private bool waitingForRoute;
 
         private void RenderMarkers() {
             BaseMarker.ResetDraw();
@@ -633,6 +971,10 @@ namespace UtilityBelt.Tools {
 
             transform.AffineTransformation(0.5f, rotationCenter, rotQuat, new Vector3(x - 8, y - 8, 0));
             hud.Texture.DrawTextureWithTransform(playerArrowTexture, transform, tint);
+        }
+
+        private void RenderContextMenu() {
+            OpenContextMenu?.Draw(hud.Texture);
         }
 
         #region Coordinate borders
@@ -756,7 +1098,7 @@ namespace UtilityBelt.Tools {
                     UB.Core.RegionChange3D -= Core_RegionChange3D;
                     UB.Core.RenderFrame -= Core_RenderFrame;
                     VirindiViewService.HudView.FocusChanged -= HudView_FocusChanged;
-                    UB.LandscapeMapView.view["LandscapeMapsRenderContainer"].MouseEvent -= LandscapeMaps_MouseEvent;
+                    CoreManager.Current.WindowMessage -= Core_WindowMessage;
                     if (mapTexture != null) mapTexture.Dispose();
                     if (hud != null) hud.Dispose();
                     if (horizontalBorderTexture != null) horizontalBorderTexture.Dispose();

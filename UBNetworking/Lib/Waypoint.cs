@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using UBCommon.Enums;
 
 namespace UBNetworking.Lib {
 
-    public enum WaypointFlags:ushort {
+    public enum WaypointFlags : ushort {
         WALK = 0x0001,     // Ability to walk (ground, grass, road)
         SWIM = 0x0002,     // Ability to swim (water).
         DOOR = 0x0004,     // Ability to move through doors.
@@ -26,6 +27,9 @@ namespace UBNetworking.Lib {
         public float Y;
         public float Z;
         public uint Landblock;
+        public LocationType LocationType;
         public WaypointFlags Flags;
+        public uint UseId;
+        public string Name;
     }
 }

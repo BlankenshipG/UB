@@ -12,7 +12,7 @@ namespace UBCommon.Lib.Data {
         // causing them to be regenerated
 
         protected static Random rand = new Random();
-        public uint VERSION = (uint)rand.Next(int.MinValue, int.MaxValue);
+        public uint VERSION = 1;// (uint)rand.Next(int.MinValue, int.MaxValue);
 
         public LBGraph Graph = new LBGraph();
 

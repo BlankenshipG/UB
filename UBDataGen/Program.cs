@@ -8,7 +8,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using CommandLine;
+using UBCommon.Enums;
 using UBCommon.Lib;
+using UBCommon.Lib.Data;
 using UBCommon.Models;
 using UBDataGen.Lib;
 using UBDataGen.Lib.Scrapers;
@@ -18,8 +20,9 @@ namespace UBDataGen {
         public static bool Verbose { get; private set; }
 
         public class Options {
+            [Verb("dumpall", true)]
             public class AllDumpOptions {
-                [Option('o', "output-dir", Default = @"out\", HelpText = "Set output directory")]
+                [Option('o', "output-dir", Default = @"../../data/", HelpText = "Set output directory")]
                 public string OutputDirectory { get; set; }
 
                 [Option('p', "db-port", Default = (uint)3306, HelpText = "Database port for ace world db")]
@@ -49,10 +52,16 @@ namespace UBDataGen {
                 [Option('q', "classic-content-dir", Default = @"C:\ac\gdle-classic\", HelpText = "Set gdle classic content directory")]
                 public string ClassicContentDirectory { get; set; }
             }
+
+            [Verb("testpath")]
+            public class TestPathOptions {
+                [Option('o', "output-dir", Default = @"../../data/", HelpText = "Set output directory")]
+                public string OutputDirectory { get; set; }
+            }
         }
 
         static void Main(string[] args) {
-            var result = Parser.Default.ParseArguments<Options.AllDumpOptions>(args)
+            var result = Parser.Default.ParseArguments<Options.AllDumpOptions, Options.TestPathOptions>(args)
                 .WithParsed(Run);
         }
 
@@ -61,22 +70,26 @@ namespace UBDataGen {
             sw.Start();
 
             switch (obj) {
-                /*
-                case Options.GDLEClassicDumpOptions classicDumpOptions:
+                case Options.TestPathOptions testPathOptions:
                     // just testing pathfinding....
-                    var file = Path.Combine(classicDumpOptions.OutputDirectory, "eor.lbgraph.ubdat");
-                    BinaryFormatter formatter = new BinaryFormatter();
-                    FileStream fs = File.Open(file, FileMode.Open);
-                    object o = formatter.Deserialize(fs);
-                    LBGraph graph = (LBGraph)o;
-                    fs.Flush();
-                    fs.Close();
-                    fs.Dispose();
+                    var file = Path.Combine(testPathOptions.OutputDirectory, "landblockgraph_ace.ubd");
+                    var graphStore = new LandblockGraphStore();
 
+                    Program.Log($"CanDeserialize: {graphStore.CanDeserializeFromFile(file)}");
+
+                    if (graphStore.TryDeserialize(file)) {
+
+                        Program.Log($"Loaded graph with {graphStore.Graph.Nodes.Count:N0} nodes and {graphStore.Graph.Nodes.Sum(n => n.Edges.Count):N0} edges");
+                    }
+                    else {
+                        Program.Log($"Failed to load graph: {file}");
+                    }
+
+                    var graph = graphStore.Graph;
                     graph.BuildEdgeNodeCaches();
 
-                    var start = graph.Nodes.Where(n => (n.Landcell >> 16) == (0x00070000 >> 16)).FirstOrDefault();
-                    var goal = graph.Nodes.Where(n => (n.Landcell >> 16) == (0x02A10000 >> 16)).FirstOrDefault();
+                    var start = graph.Nodes.Where(n => (n.Frame.Landblock >> 16) == (0x00070000 >> 16)).FirstOrDefault();
+                    var goal = graph.Nodes.Where(n => (n.Frame.Landblock >> 16) == (0x02A10000 >> 16)).FirstOrDefault();
                     var questFlags = new List<string>() {  };
                     var minLevel = 32;
 
@@ -92,34 +105,34 @@ namespace UBDataGen {
                     var startName = $"Start: {start.FriendlyName}";
                     var goalName = $"End: {goal.FriendlyName}";
 
-                    if (start.Type == LBNode.NodeType.Dungeon)
-                        startName = UBCommon.Data.DungeonsNames.GetName(start.Landcell);
-                    if (goal.Type == LBNode.NodeType.Dungeon)
-                        goalName = UBCommon.Data.DungeonsNames.GetName(goal.Landcell);
+                    if (start.Type == LocationType.Dungeon)
+                        startName = UBCommon.Data.DungeonsNames.GetName(start.Frame.Landblock);
+                    if (goal.Type == LocationType.Dungeon)
+                        goalName = UBCommon.Data.DungeonsNames.GetName(goal.Frame.Landblock);
 
 
                     Program.Log($"Generating path from {startName} -> {goalName} (With Quest Flags: {(questFlags.Count > 0 ? string.Join(", ", questFlags) : "none")}, MinLevel: {minLevel})");
                     var sw2 = new Stopwatch();
                     sw2.Start();
-                    var path = LBAStar.FindPath(graph, start, goal, questFlags, minLevel, out float distance);
+                    var path = LBAStar.FindPath(graph, start, goal, questFlags, minLevel, out float distance, out uint checkedNodeCount);
                     sw2.Stop();
 
                     if (path == null) {
-                        Program.Log($"Path is null");
+                        Program.Log($"Path is null! Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to check {checkedNodeCount:N0} nodes");
                         return;
                     }
 
                     var pathStrs = new List<string>();
-                    var prevNode = path.First();
+                    var prevNode = path.First().Node;
                     for (var i = 0; i < path.Count; i++) {
-                        var node = path[i];
+                        var node = path[i].Node;
                         var reqs = node.Requirements == null ? "" : node.Requirements.ToString();
 
-                        if (node.Type == LBNode.NodeType.Dungeon) {
-                            pathStrs.Add($"- Enter Dungeon: {node.FriendlyName} [0x{node.Landcell >> 16:X4}] {reqs}");
+                        if (node.Type == LocationType.Dungeon) {
+                            pathStrs.Add($"- Enter Dungeon: {node.FriendlyName} [0x{node.Frame.Landblock >> 16:X4}] {reqs}");
                         }
-                        else if (node.Type == LBNode.NodeType.Portal) {
-                            if (prevNode.Type == LBNode.NodeType.Dungeon) {
+                        else if (node.Type == LocationType.Portal) {
+                            if (prevNode.Type == LocationType.Dungeon) {
                                 pathStrs.Add($"- Run to: {node.Frame.ToLocalString()}");
                                 pathStrs.Add($"- Use Portal: {node.FriendlyName} @ {node.Frame.ToLocalString()} {reqs}");
                             }
@@ -127,20 +140,23 @@ namespace UBDataGen {
                                 pathStrs.Add($"- Use Portal: {node.FriendlyName}[{node.WeenieId}] @ {node.Frame.ToCoordinatesString(3, false)} {reqs}");
                             }
                         }
-                        else {
+                        else if(node.Type == LocationType.Landscape) {
                             var dest = node.Frame.ToCoordinatesString(3, false);
-                            if (path.Count > i + 1 && path[i + 1].Type == LBNode.NodeType.Portal)
-                                dest = path[i + 1].Frame.ToCoordinatesString(3, false);
+                            if (path.Count > i + 1 && path[i + 1].Node.Type == LocationType.Portal)
+                                dest = path[i + 1].Node.Frame.ToCoordinatesString(3, false);
                             pathStrs.Add($"- Run To: {dest} {reqs}");
                         }
                         prevNode = node;
                     }
 
                     Program.Log($"{String.Join("\n", pathStrs)}\n-- Cost: {distance:N2}");
-                    Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to find path");
+                    Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to find path, with {checkedNodeCount:N0} nodes checked");
                     break;
-                */
+
                 case Options.AllDumpOptions allDumpOptions:
+                    if (!Directory.Exists(allDumpOptions.OutputDirectory)) {
+                        Directory.CreateDirectory(allDumpOptions.OutputDirectory);
+                    }
                     var dumper = new DatDumper(allDumpOptions.EORDatDirectory, allDumpOptions.OutputDirectory, "eor");
                     dumper.Load();
 
@@ -150,7 +166,7 @@ namespace UBDataGen {
                     //var asheronDbLandscape = new AsheronDbLandscapeGen(dumper, allDumpOptions.OutputDirectory, "eor");
                     //asheronDbLandscape.Load();
 
-                    var ACEScraper = new ACEScraper(allDumpOptions, dumper.LandblockStore);
+                    var ACEScraper = new ACEScraper(allDumpOptions, dumper.LandblockStore, meshGen.MeshStore);
                     ACEScraper.Load();
 
                     var graphGen = new LandblockGraphGen(allDumpOptions.OutputDirectory, "ace", dumper.LandblockStore, meshGen.MeshStore, ACEScraper.ContentStore);

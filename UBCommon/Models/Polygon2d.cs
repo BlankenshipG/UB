@@ -153,6 +153,19 @@ namespace UBCommon.Models {
             return false;
         }
 
+        public Vector2i GetSharedVertice(Polygon2d checkPoly) {
+            for (var vi = 0; vi < Vertices.Count; vi++) {
+                var curVert = Vertices[vi];
+                for (var ci = 0; ci < checkPoly.Vertices.Count; ci++) {
+                    var checkVert = checkPoly.Vertices[ci];
+                    if (checkVert.X == curVert.X && checkVert.Y == curVert.Y) {
+                        return checkVert;
+                    }
+                }
+            }
+            return new Vector2i();
+        }
+
         public bool OverlapsOrTouches(Polygon2d checkPoly) {
             foreach (var v in checkPoly.Vertices) {
                 if (PointIsInPoly(v, Vertices))
@@ -185,28 +198,27 @@ namespace UBCommon.Models {
             for (var vi = 0; vi < Vertices.Count; vi++) {
                 var curVert = Vertices[vi];
                 var nextCurVert = vi > 0 ? Vertices[vi - 1] : Vertices.Last();
-                var prevCurVert = vi < Vertices.Count - 2 ? Vertices[vi + 1] : Vertices.First();
                 for (var ci = 0; ci < checkPoly.Vertices.Count; ci++) {
                     var checkVert = checkPoly.Vertices[ci];
-                    var nextCheckVert = ci < checkPoly.Vertices.Count - 2 ? checkPoly.Vertices[ci + 1] : checkPoly.Vertices.First();
-                    var prevCheckVert = ci > 0 ? checkPoly.Vertices[ci - 1] : checkPoly.Vertices.Last();
+                    var nextCheckVert = ci > 0 ? checkPoly.Vertices[ci - 1] : checkPoly.Vertices.Last();
 
                     if ((checkVert.Equals(nextCurVert) && nextCheckVert.Equals(curVert)) || (checkVert.Equals(curVert) && nextCheckVert.Equals(nextCurVert))) {
                         sharedEdges.Add(new List<Vector2>() {
                             new Vector2(checkVert.X, checkVert.Y),
                             new Vector2(nextCheckVert.X, nextCheckVert.Y),
                         });
+                        // Program.Log($"Found shared verts edge");
                         continue;
                     }
-
+                    
                     var intersectionResults = Intersector.Intersection(
                         new System.Drawing.PointF(curVert.X, curVert.Y),
                         new System.Drawing.PointF(nextCurVert.X, nextCurVert.Y),
                         new System.Drawing.PointF(checkVert.X, checkVert.Y),
                         new System.Drawing.PointF(nextCheckVert.X, nextCheckVert.Y)
                         );
-
-                    if (intersectionResults.Length == 2) {
+                    //Program.Log($"{intersectionResults.Length}");
+                    if (intersectionResults.Length >= 2) {
                         sharedEdges.Add(new List<Vector2>() {
                             new Vector2(intersectionResults[0].X, intersectionResults[0].Y),
                             new Vector2(intersectionResults[1].X, intersectionResults[1].Y),
@@ -240,6 +252,24 @@ namespace UBCommon.Models {
 
         public Polygon2d Clone() {
             return new Polygon2d(Vertices.Select(v => new Vector2i(v.X, v.Y)).ToList(), Lbid, RegionId);
+        }
+
+        public bool ContainsPoint(Frame frame) {
+            var x = (frame.Landblock >> 24) * 192f;
+            var y = (((frame.Landblock >> 16) & 0xFF) * 192f);
+            x += frame.LocalX;
+            y += frame.LocalY;
+            bool result = false;
+            int j = Vertices.Count() - 1;
+            for (int i = 0; i < Vertices.Count(); i++) {
+                if ((float)Vertices[i].Y < y && (float)Vertices[j].Y >= y || (float)Vertices[j].Y < y && (float)Vertices[i].Y >= y) {
+                    if ((float)Vertices[i].X + (x - (float)Vertices[i].Y) / ((float)Vertices[j].Y - (float)Vertices[i].Y) * ((float)Vertices[j].X - (float)Vertices[i].X) < x) {
+                        result = !result;
+                    }
+                }
+                j = i;
+            }
+            return result;
         }
     }
 }

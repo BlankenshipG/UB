@@ -228,7 +228,7 @@ namespace UBDataGen.Lib {
                                     tri2_i = new List<int>() { i1, i4, i3 };
                                 }
 
-                                var cPolys = DrawCellTris(landblockData, vertices, x, y, tri1_i, tri2_i);
+                                var cPolys = DrawCellTris(landblockData, vertices, x, y, (int)tileX, (int)tileY, tri1_i, tri2_i);
 
                                 lbPolys.AddRange(cPolys);
                             }
@@ -250,7 +250,7 @@ namespace UBDataGen.Lib {
             return polys;
         }
 
-        protected List<Polygon2d> DrawCellTris(CellLandblock landblockData, List<Vector3> vertices, int x, int y, List<int> tri1_t, List<int> tri2_t) {
+        protected List<Polygon2d> DrawCellTris(CellLandblock landblockData, List<Vector3> vertices, int x, int y, int tileX, int tileY, List<int> tri1_t, List<int> tri2_t) {
             var polys = new List<Polygon2d>();
             var t1 = new List<Vector2i>() {
                                         new Vector2i((int)(x * BlockSize + vertices[tri1_t[0]].X), (int)(y * BlockSize + vertices[tri1_t[0]].Y)),
@@ -266,6 +266,8 @@ namespace UBDataGen.Lib {
             var tri2 = new List<Vector3>() { vertices[tri2_t[0]], vertices[tri2_t[1]], vertices[tri2_t[2]] };
 
             var lbId = (ushort)(((ushort)x << 8) + y);
+
+            MeshStore.CellHeights[(x * 8) + tileX, (y * 8) + tileY] = (ushort)Math.Round((tri1[0].Z + tri1[1].Z + tri1[2].Z + tri2[0].Z + tri2[1].Z + tri2[2].Z) / 6.0);
 
             AddCellPolys(landblockData, lbId, t1, tri1_t, tri1, ref polys);
             AddCellPolys(landblockData, lbId, t2, tri2_t, tri2, ref polys);
@@ -376,7 +378,7 @@ namespace UBDataGen.Lib {
                 //*/
 
                 gfx.Save();
-                bmp.Save(Path.Combine(@"./out/", $"landscape_{filename}.png"), System.Drawing.Imaging.ImageFormat.Png);
+                bmp.Save(Path.Combine(OutputDirectory, $"landscape_{filename}.png"), System.Drawing.Imaging.ImageFormat.Png);
             }
         }
     }

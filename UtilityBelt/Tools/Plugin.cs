@@ -20,6 +20,8 @@ using UBLoader.Lib.Settings;
 using System.Collections.ObjectModel;
 using Hellosam.Net.Collections;
 using Exceptionless.Extensions;
+using System.Collections.Concurrent;
+using System.Threading;
 
 namespace UtilityBelt.Tools {
     public class DelayedCommand {
@@ -46,7 +48,10 @@ namespace UtilityBelt.Tools {
         private int portalAttempts = 0;
         private static WorldObject portal = null;
         private bool isDelayListening;
-        readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>(); 
+        readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
+        private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
+        private ConcurrentQueue<Action> WorkerThreadActionQueue = new ConcurrentQueue<Action>();
+        private BackgroundWorker worker;
 
         /// <summary>
         /// The default character settings path
@@ -1668,6 +1673,49 @@ namespace UtilityBelt.Tools {
                 UBHelper.PCap.Enable(PCapBufferDepth);
             if (!BackgroundFrameLimit.IsDefault)
                 UBHelper.SimpleFrameLimiter.bgMax = BackgroundFrameLimit;
+
+            UB.Core.RenderFrame += Core_RenderFrame;
+            StartBackgroundWorker();
+        }
+
+        #region BackgroundWorker
+        private void StartBackgroundWorker() {
+            worker = new BackgroundWorker();
+            worker.WorkerSupportsCancellation = true;
+            worker.WorkerReportsProgress = false;
+            worker.DoWork += BackgroundWorker_DoWork;
+            worker.RunWorkerAsync();
+        }
+
+        private void BackgroundWorker_DoWork(object sender, DoWorkEventArgs e) {
+            BackgroundWorker worker = sender as BackgroundWorker;
+            while (worker.CancellationPending != true) {
+                try {
+                    while (WorkerThreadActionQueue.TryDequeue(out Action action)) {
+                        action.Invoke();
+                    }
+                }
+                catch (Exception ex) { RunOnGameThread(() => { Logger.LogException(ex); }); }
+                Thread.Sleep(15);
+            }
+        }
+        #endregion BackgroundWorker
+
+        public void RunOnWorkerThread(Action a) {
+            WorkerThreadActionQueue.Enqueue(a);
+        }
+
+        public void RunOnGameThread(Action a) {
+            GameThreadActionQueue.Enqueue(a);
+        }
+
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                while (GameThreadActionQueue.TryDequeue(out Action action)) {
+                    action.Invoke();
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void VideoPatchFocus_Changed(object sender, SettingChangedEventArgs e) {
@@ -1707,6 +1755,7 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    UB.Core.RenderFrame -= Core_RenderFrame;
                     VideoPatch.Changed -= VideoPatch_Changed;
                     VideoPatchFocus.Changed -= VideoPatchFocus_Changed;
                     BackgroundFrameLimit.Changed -= BackgroundFrameLimit_Changed;
@@ -1716,6 +1765,11 @@ namespace UtilityBelt.Tools {
                     UB.Core.RenderFrame -= Core_RenderFrame_Delay;
                     UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch_PortalOpen;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete_Follow;
+                    if (worker != null) {
+                        worker.DoWork -= BackgroundWorker_DoWork;
+                        worker.CancelAsync();
+                        worker.Dispose();
+                    }
                 }
                 disposedValue = true;
             }
