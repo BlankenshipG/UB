@@ -150,7 +150,7 @@ namespace UBNetServer.Lib {
                             p4.X = (tileX + 1) * 24;
                             p4.Y = (tileY + 1) * 24;
                             p4.Z = landblockData.Height[(int)v4] * 2;
-                            AddPolygon(new List<Vector3>() { p4, p2, p3  }, frames);
+                            AddPolygon(new List<Vector3>() { p4, p2, p3 }, frames);
                         }
                     }
                 }

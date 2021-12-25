@@ -70,7 +70,6 @@ Section "" CoreSection
 	File "${BUILDPATH}\Log4Net.Async.dll"
 	File "${BUILDPATH}\log4net.dll"
 	File "${BUILDPATH}\System.Configuration.ConfigurationManager.dll"
-	File "${BUILDPATH}\System.Numerics.Vectors.dll"
 	File "${BUILDPATH}\UBRecastDetourWrapper.dll"
 	File "${BUILDPATH}\UBRecastDetourWrapper.pdb"
 	File "${BUILDPATH}\UBCommon.dll"

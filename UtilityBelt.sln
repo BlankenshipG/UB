@@ -33,13 +33,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UtilityBelt.Tests", "Utilit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBNetworking", "UBNetworking\UBNetworking.csproj", "{2829FC6E-2BEC-4259-AA51-6CC180D3834B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBNetServer", "UBNetServer\UBNetServer.csproj", "{2444A625-B122-4147-AFBA-7F681DB3EB28}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UBRecastDetourWrapper", "UBRecastDetourWrapper\UBRecastDetourWrapper.vcxproj", "{4D7B972B-5ED3-4438-9212-B4BD38D81C68}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBDataGen", "UBDataGen\UBDataGen.csproj", "{8F405319-8539-461D-984B-B97A1418D021}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UBDataGen", "UBDataGen\UBDataGen.csproj", "{8F405319-8539-461D-984B-B97A1418D021}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBCommon", "UBCommon\UBCommon.csproj", "{C2281F39-53E8-4E09-9570-A390C18B3AC3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBNetServer", "UBNetServer\UBNetServer.csproj", "{FCAADF34-1051-4A3A-AF65-21B662FC17EA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -81,13 +81,6 @@ Global
 		{2829FC6E-2BEC-4259-AA51-6CC180D3834B}.Release|Any CPU.ActiveCfg = Release|x86
 		{2829FC6E-2BEC-4259-AA51-6CC180D3834B}.Release|x86.ActiveCfg = Release|x86
 		{2829FC6E-2BEC-4259-AA51-6CC180D3834B}.Release|x86.Build.0 = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Debug|Any CPU.ActiveCfg = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Debug|Any CPU.Build.0 = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Debug|x86.ActiveCfg = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Debug|x86.Build.0 = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Release|Any CPU.ActiveCfg = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Release|x86.ActiveCfg = Release|x86
-		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Release|x86.Build.0 = Release|x86
 		{4D7B972B-5ED3-4438-9212-B4BD38D81C68}.Debug|Any CPU.ActiveCfg = Release|Win32
 		{4D7B972B-5ED3-4438-9212-B4BD38D81C68}.Debug|Any CPU.Build.0 = Release|Win32
 		{4D7B972B-5ED3-4438-9212-B4BD38D81C68}.Debug|x86.ActiveCfg = Release|Win32
@@ -111,6 +104,14 @@ Global
 		{C2281F39-53E8-4E09-9570-A390C18B3AC3}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C2281F39-53E8-4E09-9570-A390C18B3AC3}.Release|x86.ActiveCfg = Release|Any CPU
 		{C2281F39-53E8-4E09-9570-A390C18B3AC3}.Release|x86.Build.0 = Release|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Debug|x86.Build.0 = Debug|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Release|x86.ActiveCfg = Release|Any CPU
+		{FCAADF34-1051-4A3A-AF65-21B662FC17EA}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
