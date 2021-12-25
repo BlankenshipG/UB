@@ -347,11 +347,6 @@
     </Antlr4>
     <None Include="Installer\Install.nsi" />
     <None Include="packages.config" />
-    <EmbeddedResource Include="Resources\mapdata\npcs.csv" />
-    <EmbeddedResource Include="Resources\mapdata\portals.csv" />
-    <EmbeddedResource Include="Resources\mapdata\vendors.csv" />
-    <EmbeddedResource Include="Resources\mapdata\towns.csv" />
-    <EmbeddedResource Include="Resources\mapdata\lifestones.csv" />
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="D3DService">

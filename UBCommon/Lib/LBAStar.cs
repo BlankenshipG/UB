@@ -20,7 +20,7 @@ namespace UBCommon.Lib {
             // portals are fixed cost
             // TODO: how far can you run in the time it takes to enter/exit portalspace?
             if (a.Type == LocationType.Portal)
-                return 1;
+                return 0;
 
             //if (edge != null)
             //    return a.Frame.DistanceTo(edge.StartFrame) * mod;

@@ -73,6 +73,8 @@ Section "" CoreSection
 	File "${BUILDPATH}\System.Numerics.Vectors.dll"
 	File "${BUILDPATH}\UBRecastDetourWrapper.dll"
 	File "${BUILDPATH}\UBRecastDetourWrapper.pdb"
+	File "${BUILDPATH}\UBCommon.dll"
+	File "${BUILDPATH}\UBCommon.pdb"
 	File "${BUILDPATH}\Newtonsoft.Json.dll"
 
 	SetOutPath "$INSTDIR\data\"
@@ -171,6 +173,8 @@ Section Uninstall
 	Delete "$INSTDIR\UBRecastDetourWrapper.dll"
 	Delete "$INSTDIR\UBRecastDetourWrapper.pdb"
 	Delete "$INSTDIR\Newtonsoft.Json.dll"
+	Delete "$INSTDIR\UBCommon.dll"
+	Delete "$INSTDIR\UBCommon.pdb"
 	Delete "$INSTDIR\data\content_ace.ubd"
 	Delete "$INSTDIR\data\landblockgraph_ace.ubd"
 	Delete "$INSTDIR\data\landblockinfo_eor.ubd"

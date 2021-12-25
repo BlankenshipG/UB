@@ -2,8 +2,8 @@
 <view icon="13249" title="Utility Belt Landscape Maps" width="592" height="367">
 		<control progid="DecalControls.Notebook" name="MapNotebook">
 		<page label="Map">
-			<control progid="DecalControls.FixedLayout" clipped="">
-				<control progid="DecalControls.PushButton" name="FollowCharacter" left="528" top="8" width="60" height="16" text="Follow"/>
+			<control progid="DecalControls.FixedLayout">
+				<control progid="DecalControls.PushButton" name="FollowCharacter" left="200" top="-20" width="60" height="16" text="Follow"/>
 			</control>
 		</page>
       <page label="Search">

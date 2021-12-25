@@ -52,6 +52,8 @@
     <Compile Include="Enums\PropertyString.cs" />
     <Compile Include="Enums\TerrainType.cs" />
     <Compile Include="Enums\Useable.cs" />
+    <Compile Include="Enums\WaypointRouteStatus.cs" />
+    <Compile Include="Enums\WaypointType.cs" />
     <Compile Include="Enums\WeenieType.cs" />
     <Compile Include="Lib\ACGeometry.cs" />
     <Compile Include="Lib\Data\EmuContentStore.cs" />
@@ -81,7 +83,9 @@
     <Compile Include="Models\Vector2.cs" />
     <Compile Include="Models\Vector2i.cs" />
     <Compile Include="Models\Vector3.cs" />
+    <Compile Include="Models\WaypointRoute.cs" />
     <Compile Include="Models\Weenie.cs" />
+    <Compile Include="Models\Waypoint.cs" />
     <Compile Include="UBCommon.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

@@ -98,13 +98,8 @@ namespace UtilityBelt.Tools {
                 target_z = endPos.Z;
                 waitingForPathing = true;
                 UB.Networking.SendObject(new DetailedLandblockPathRequest() {
-                    StartX = myPos.X,
-                    StartY = myPos.Y,
-                    StartZ = myPos.Z,
-                    Landblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
-                    EndX = endPos.X,
-                    EndY = endPos.Y,
-                    EndZ = endPos.Z
+                    StartFrame = new UBCommon.Models.Frame((uint)(UB.Core.Actions.Landcell >> 16 << 16), myPos.X, myPos.Y, myPos.Z),
+                    EndFrame = new UBCommon.Models.Frame((uint)(UB.Core.Actions.Landcell >> 16 << 16), endPos.X, endPos.Y, endPos.Z)
                 }, new MessageHeader() {
                     Flags = MessageHeaderFlags.MessageToServer
                 });
@@ -122,13 +117,8 @@ namespace UtilityBelt.Tools {
                 target_z = end_z;
                 waitingForPathing = true;
                 UB.Networking.SendObject(new DetailedLandblockPathRequest() {
-                    StartX = myPos.X,
-                    StartY = myPos.Y,
-                    StartZ = myPos.Z,
-                    Landblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
-                    EndX = end_x,
-                    EndY = end_y,
-                    EndZ = end_z
+                    StartFrame = new UBCommon.Models.Frame((uint)(UB.Core.Actions.Landcell >> 16 << 16), myPos.X, myPos.Y, myPos.Z),
+                    EndFrame = new UBCommon.Models.Frame((uint)(UB.Core.Actions.Landcell >> 16 << 16), end_x, end_y, end_z)
                 }, new MessageHeader() {
                     Flags = MessageHeaderFlags.MessageToServer
                 });
@@ -361,12 +351,12 @@ namespace UtilityBelt.Tools {
             }
 
             // skip the first nav point, because its us (or more likely slightly behind us because we are running)      
-            for (var i = 1; i < res.Waypoints.Count; i++) {
-                var waypoint = res.Waypoints[i];
-                if ((waypoint.Flags & WaypointFlags.JUMP) != 0 && i + 1 < res.Waypoints.Count) {
+            for (var i = 1; i < res.Route.Waypoints.Count; i++) {
+                var waypoint = res.Route.Waypoints[i];
+                if ((waypoint.WaypointType == UBCommon.Enums.WaypointType.Jump)&& i + 1 < res.Route.Waypoints.Count) {
                     route.Waypoints.Add(new JumpWaypoint() {
-                        StartCoords = Coordinates.FromLocalPosition(waypoint.Landblock, waypoint.X, waypoint.Y, waypoint.Z),
-                        Destination = Coordinates.FromLocalPosition(res.Waypoints[i + 1].Landblock, res.Waypoints[i + 1].X, res.Waypoints[i + 1].Y, res.Waypoints[i + 1].Z)
+                        StartCoords = Coordinates.FromLocalPosition(waypoint.Frame.Landblock, waypoint.Frame.LocalX, waypoint.Frame.LocalY, waypoint.Frame.LocalZ),
+                        Destination = Coordinates.FromLocalPosition(res.Route.Waypoints[i + 1].Frame.Landblock, res.Route.Waypoints[i + 1].Frame.LocalX, res.Route.Waypoints[i + 1].Frame.LocalY, res.Route.Waypoints[i + 1].Frame.LocalZ)
                     });
                     //Logger.WriteToChat($"JumpWaypoint:  {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4} ");
                     jumpCount++;
@@ -374,14 +364,14 @@ namespace UtilityBelt.Tools {
                 }
                 else {
                     route.Waypoints.Add(new RunWaypoint() {
-                        Destination = Coordinates.FromLocalPosition(waypoint.Landblock, waypoint.X, waypoint.Y, waypoint.Z),
-                        StopWhenFinished = i == res.Waypoints.Count - 1 ? true : false,
-                        WaypointMaxRange = i == res.Waypoints.Count - 1 ? 1.5 : 1.5
+                        Destination = Coordinates.FromLocalPosition(waypoint.Frame.Landblock, waypoint.Frame.LocalX, waypoint.Frame.LocalY, waypoint.Frame.LocalZ),
+                        StopWhenFinished = i == res.Route.Waypoints.Count - 1 ? true : false,
+                        WaypointMaxRange = i == res.Route.Waypoints.Count - 1 ? 1.5 : 1.5
                     });
                     //Logger.WriteToChat($"RunWaypoint: {waypoint.Landblock:X8} {waypoint.X:N4}, {waypoint.Y:N4}, {waypoint.Z:N4}");
                 }
             }
-            if (res.Waypoints.Count > 1) {
+            if (res.Route.Waypoints.Count > 1) {
                 //Logger.WriteToChat($"Got NavPathResult Response: WaypointCount: {(res.Waypoints.Count)} JumpCount: {jumpCount}"); 
                 // end eo: 0x002B0106 [17.504488 -126.828156 -59.993999]  
                 SetRoute(route);
@@ -462,13 +452,8 @@ namespace UtilityBelt.Tools {
             var myPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
             waitingForPathing = true;
             UB.Networking.SendObject(new DetailedLandblockPathRequest() {
-                StartX = myPos.X,
-                StartY = myPos.Y,
-                StartZ = myPos.Z,
-                Landblock = (uint)(UB.Core.Actions.Landcell >> 16 << 16),
-                EndX = target_x,
-                EndY = target_y,
-                EndZ = target_z
+                StartFrame = new UBCommon.Models.Frame((uint)(UB.Core.Actions.Landcell >> 16 << 16), myPos.X, myPos.Y, myPos.Z),
+                EndFrame = new UBCommon.Models.Frame((uint)(UB.Core.Actions.Landcell >> 16 << 16), target_x, target_y, target_z)
             }, new MessageHeader() {
                 Flags = MessageHeaderFlags.MessageToServer
             });

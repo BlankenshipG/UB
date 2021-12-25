@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using UBCommon.Data;
 using UBCommon.Enums;
 using UBCommon.Lib;
 using UBCommon.Lib.Data;
@@ -25,12 +27,14 @@ namespace UBNetServer {
         public static Dictionary<ushort, List<Polygon2d>> PolyCache;
 
         public static void Init() {
-            EmuContentStore.TryDeserialize(@"E:\projects\utilitybelt.gitlab.io\bin\data\content_ace.ubd");
-            MeshStore.TryDeserialize(@"E:\projects\utilitybelt.gitlab.io\bin\data\landblockmesh_eor.ubd");
+            string execPath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+            Program.Log(execPath);
+            EmuContentStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"content_ace.ubd"));
+            MeshStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"landblockmesh_eor.ubd"));
             PolyCache = BuildPolygonCache();
-            GraphStore.TryDeserialize(@"E:\projects\utilitybelt.gitlab.io\bin\data\landblockgraph_ace.ubd");
+            GraphStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd"));
             GraphStore.Graph.BuildEdgeNodeCaches();
-            Program.Log($"Loaded {GraphStore.Graph.Nodes.Count} nodes from graphStore {GraphStore.CanDeserializeFromFile(@"E:\projects\utilitybelt.gitlab.io\bin\data\landblockgraph_ace.ubd")}  {File.Exists(@"E:\projects\utilitybelt.gitlab.io\bin\data\landblockgraph_ace.ubd")}");
+            Program.Log($"Loaded {GraphStore.Graph.Nodes.Count} nodes from graphStore {GraphStore.CanDeserializeFromFile(Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd"))}  {File.Exists(Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd"))} {Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd")}");
         }
 
         private static Dictionary<ushort, List<Polygon2d>> BuildPolygonCache() {
@@ -121,19 +125,28 @@ namespace UBNetServer {
                 var sw = new Stopwatch();
                 sw.Start();
 
-                var start = new Waypoint() { X = navPathRequest.StartX, Y = navPathRequest.StartY, Z = navPathRequest.StartZ, Landblock = navPathRequest.Landblock };
-                var end = new Waypoint() { X = navPathRequest.EndX, Y = navPathRequest.EndY, Z = navPathRequest.EndZ, Landblock = navPathRequest.Landblock };
+                var start = new Waypoint() {
+                    X = navPathRequest.StartFrame.LocalX,
+                    Y = navPathRequest.StartFrame.LocalY,
+                    Z = navPathRequest.StartFrame.LocalZ,
+                    Landblock = navPathRequest.StartFrame.Landblock
+                };
+                var end = new Waypoint() {
+                    X = navPathRequest.EndFrame.LocalX,
+                    Y = navPathRequest.EndFrame.LocalY,
+                    Z = navPathRequest.EndFrame.LocalZ,
+                    Landblock = navPathRequest.EndFrame.Landblock
+                };
 
                 if (!rd.FindPath(start, end)) {
                     Program.Log("Unable to build path: " + rd.GetLastError());
                     var response = new DetailedLandblockPathResult() {
-                        StartX = navPathRequest.StartX,
-                        StartY = navPathRequest.StartY,
-                        StartZ = navPathRequest.StartZ,
-                        EndX = navPathRequest.EndX,
-                        EndY = navPathRequest.EndY,
-                        EndZ = navPathRequest.EndZ,
-                        Waypoints = new List<UBNetworking.Lib.Waypoint>() { new UBNetworking.Lib.Waypoint() }
+                        Id = navPathRequest.Id,
+                        Route = new WaypointRoute() {
+                            Status = WaypointRouteStatus.Impossible,
+                            StartFrame = navPathRequest.StartFrame,
+                            EndFrame = navPathRequest.EndFrame
+                        }
                     };
                     client.SendObject(new MessageHeader() {
                         SendingClientId = 0,
@@ -144,19 +157,16 @@ namespace UBNetServer {
                 else {
                     var path = rd.GetPath();
                     var response = new DetailedLandblockPathResult() {
-                        StartX = navPathRequest.StartX,
-                        StartY = navPathRequest.StartY,
-                        StartZ = navPathRequest.StartZ,
-                        EndX = navPathRequest.EndX,
-                        EndY = navPathRequest.EndY,
-                        EndZ = navPathRequest.EndZ,
-                        Waypoints = path.Select(w => new UBNetworking.Lib.Waypoint() {
-                            X = w.X,
-                            Y = w.Y,
-                            Z = w.Z,
-                            Landblock = w.Landblock,
-                            Flags = (WaypointFlags)w.Flags
-                        }).ToList()
+                        Id = navPathRequest.Id,
+                        Route = new WaypointRoute() {
+                            Status = WaypointRouteStatus.Success,
+                            StartFrame = navPathRequest.StartFrame,
+                            EndFrame = navPathRequest.EndFrame,
+                            Waypoints = path.Select(w => new UBCommon.Models.Waypoint() {
+                                Frame = new Frame(w.Landblock, w.X, w.Y, w.Z)
+                                //Flags = (WaypointFlags)w.Flags
+                            }).ToList()
+                        }
                     };
                     client.SendObject(new MessageHeader() {
                         SendingClientId = 0,
@@ -172,7 +182,7 @@ namespace UBNetServer {
         }
 
         internal static void FindRoute(ServerClient client, RouteRequest routeRequest) {
-            LBNode start = FindGraphNode(routeRequest.StartLandblock, routeRequest.StartLocationType, routeRequest.StartX, routeRequest.StartY, routeRequest.StartZ);
+            LBNode start = FindGraphNode(routeRequest.StartFrame);
             if (start == null) {
                 client.SendObject(new MessageHeader() {
                     SendingClientId = 0,
@@ -180,12 +190,16 @@ namespace UBNetServer {
                     Type = MessageHeaderType.Serialized
                 }, new RouteResponse() {
                     Id = routeRequest.Id,
-                    Status = RouteResponse.RouteStatus.NoStartFound
+                    Route = new WaypointRoute() {
+                        StartFrame = routeRequest.StartFrame,
+                        EndFrame = routeRequest.EndFrame,
+                        Status = WaypointRouteStatus.NoStartFound
+                    }
                 });
                 return;
             }
 
-            LBNode end = FindGraphNode(routeRequest.EndLandblock, routeRequest.EndLocationType, routeRequest.EndX, routeRequest.EndY, routeRequest.EndZ);
+            LBNode end = FindGraphNode(routeRequest.EndFrame);
             if (end == null) {
                 client.SendObject(new MessageHeader() {
                     SendingClientId = 0,
@@ -193,7 +207,11 @@ namespace UBNetServer {
                     Type = MessageHeaderType.Serialized
                 }, new RouteResponse() {
                     Id = routeRequest.Id,
-                    Status = RouteResponse.RouteStatus.NoEndFound
+                    Route = new WaypointRoute() {
+                        StartFrame = routeRequest.StartFrame,
+                        EndFrame = routeRequest.EndFrame,
+                        Status = WaypointRouteStatus.NoEndFound
+                    }
                 });
                 return;
             }
@@ -201,8 +219,8 @@ namespace UBNetServer {
             var questFlags = routeRequest.QuestFlags;
             var minLevel = routeRequest.Level;
 
-            var startName = $"Start: {start.FriendlyName}";
-            var goalName = $"End: {end.FriendlyName}";
+            var startName = $"Start: {routeRequest.StartFrame}";
+            var goalName = $"End: {routeRequest.EndFrame}";
 
             if (start.Type == LocationType.Dungeon)
                 startName = UBCommon.Data.DungeonsNames.GetName(start.Frame.Landblock);
@@ -224,20 +242,21 @@ namespace UBNetServer {
                     Type = MessageHeaderType.Serialized
                 }, new RouteResponse() {
                     Id = routeRequest.Id,
-                    Status = RouteResponse.RouteStatus.Impossible
+                    Route = new WaypointRoute() {
+                        StartFrame = routeRequest.StartFrame,
+                        EndFrame = routeRequest.EndFrame,
+                        Status = WaypointRouteStatus.Impossible
+                    }
                 });
                 return;
             }
 
             var pathStrs = new List<string>();
             var prevNode = path.First();
-            var waypoints = new List<UBNetworking.Lib.Waypoint>();
-            waypoints.Add(new UBNetworking.Lib.Waypoint() {
-                Landblock = routeRequest.StartLandblock,
-                X = routeRequest.StartX,
-                Y = routeRequest.StartY,
-                Z = routeRequest.StartZ,
-                LocationType = routeRequest.StartLocationType,
+            var waypoints = new List<UBCommon.Models.Waypoint>();
+            waypoints.Add(new UBCommon.Models.Waypoint() {
+                Frame = routeRequest.StartFrame,
+                WaypointType = WaypointType.Start,
                 Name = "Start"
             });
             for (var i = 0; i < path.Count - 1; i++) {
@@ -255,28 +274,22 @@ namespace UBNetServer {
                     f = new Frame(x, y);
                 }
 
-                if (node.Node.Type == LocationType.Portal && waypoints.Count > 0 && waypoints[waypoints.Count - 1].LocationType == LocationType.Landscape) {
+                if (node.Node.Type == LocationType.Portal && waypoints.Count > 0 && waypoints[waypoints.Count - 1].Frame.LocationType == LocationType.Landscape) {
                     waypoints.RemoveAt(waypoints.Count - 1);
                 }
 
-                waypoints.Add(new UBNetworking.Lib.Waypoint() {
-                    Landblock = f.Landblock,
-                    X = f.LocalX,
-                    Y = f.LocalY,
-                    Z = node.Node.Frame.LocalZ,
-                    LocationType = node.Node.Type,
+                waypoints.Add(new UBCommon.Models.Waypoint() {
+                    Frame = f,
+                    WaypointType = node.Node.Type != LocationType.Portal ? WaypointType.Run : (node.Node.Type == LocationType.Portal ? WaypointType.UsePortal : WaypointType.UseObject),
                     UseId = node.Node.WeenieId,
                     Name = node.Node.FriendlyName
                 });
 
                 prevNode = node;
             }
-            waypoints.Add(new UBNetworking.Lib.Waypoint() {
-                Landblock = routeRequest.EndLandblock,
-                X = routeRequest.EndX,
-                Y = routeRequest.EndY,
-                Z = routeRequest.EndZ,
-                LocationType = routeRequest.EndLocationType,
+            waypoints.Add(new UBCommon.Models.Waypoint() {
+                Frame = routeRequest.EndFrame,
+                WaypointType = WaypointType.End,
                 Name = "End"
             });
 
@@ -286,38 +299,37 @@ namespace UBNetServer {
                 Type = MessageHeaderType.Serialized
             }, new RouteResponse() {
                 Id = routeRequest.Id,
-                Status = RouteResponse.RouteStatus.Success,
-                StartLandblock = routeRequest.StartLandblock,
-                StartLocationType = routeRequest.StartLocationType,
-                StartX = routeRequest.StartX,
-                StartY = routeRequest.StartY,
-                StartZ = routeRequest.StartZ,
-                EndLandblock = routeRequest.EndLandblock,
-                EndLocationType = routeRequest.EndLocationType,
-                EndX = routeRequest.EndX,
-                EndY = routeRequest.EndY,
-                EndZ = routeRequest.EndZ,
-                Waypoints = waypoints
+                Route = new WaypointRoute() {
+                    Status = WaypointRouteStatus.Success,
+                    StartFrame = routeRequest.StartFrame,
+                    EndFrame = routeRequest.EndFrame,
+                    Waypoints = waypoints
+                }
             });
 
             //Program.Log($"{String.Join("\n", pathStrs)}\n-- Cost: {distance:N2}");
             Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to find path, with {checkedNodeCount:N0} nodes checked");
         }
 
-        private static LBNode FindGraphNode(uint startLandblock, LocationType startLocationType, float startX, float startY, float startZ) {
+        private static LBNode FindGraphNode(Frame frame) {
+            if (frame.LocationType == LocationType.Dungeon) {
+                // TODO: this should be a more specific check to see which "region" of the dungeon we land in. not all regions of the same dungeon are connected.
+                return GraphStore.Graph.Nodes.Where(n => n.Type == LocationType.Dungeon && n.Frame.Landblock >> 16 == frame.Landblock >> 16).FirstOrDefault();
+            }
+
             // this isnt the greatest... nodes dont have boundaries so we kinda just do a best guess kinda deal
-            var possibleNodes = GraphStore.Graph.Nodes.Where(n => (n.Frame.Landblock >> 16) == (startLandblock >> 16)).ToList();
+            var possibleNodes = GraphStore.Graph.Nodes.Where(n => (n.Frame.Landblock >> 16) == (frame.Landblock >> 16)).ToList();
             var checkFrame = new Frame() {
-                Landblock = startLandblock,
-                LocalX = startX,
-                LocalY = startY,
-                LocalZ = startZ
+                Landblock = frame.Landblock,
+                LocalX = frame.LocalX,
+                LocalY = frame.LocalY,
+                LocalZ = frame.LocalZ
             };
 
-            if (!PolyCache.ContainsKey((ushort)(startLandblock >> 16)))
+            if (!PolyCache.ContainsKey((ushort)(frame.Landblock >> 16)))
                 return null;
 
-            var polys = PolyCache[(ushort)(startLandblock >> 16)];
+            var polys = PolyCache[(ushort)(frame.Landblock >> 16)];
 
             foreach (var poly in polys) {
                 if (poly.ContainsPoint(checkFrame)) {

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using UBCommon.Data;
+using UBCommon.Enums;
 using UBCommon.Lib.UtilityBelt.Lib;
 
 namespace UBCommon.Models {
@@ -24,15 +25,16 @@ namespace UBCommon.Models {
 
         public static Regex LocalCoordinateRegex = new Regex(@"0x(?<landcell>[0-9a-f]{8}) \[(?<xVal>\-?\d+.?\d*), (?<yVal>\-?\d+.?\d*), (?<zVal>\-?\d+.?\d*)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        public string DungeonName { get => DungeonsNames.GetName(Landblock); }
+        public LocationType LocationType { get => IsDungeon() ? LocationType.Dungeon : LocationType.Landscape; }
+
         public Frame() {
         
         }
 
         public Frame(string location) {
-            if (DungeonsNames.DungeonNames.ContainsValue(location)) {
-                Landblock = DungeonsNames.DungeonNames.Where(kv => kv.Value == location).First().Key << 16;
-            }
-            else if (WorldCoordinateRegex.IsMatch(location)) {
+            location = location.ToLower().Trim();
+            if (WorldCoordinateRegex.IsMatch(location)) {
                 var m = WorldCoordinateRegex.Match(location);
                 var ns = double.Parse(m.Groups["NSval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
                 var ew = double.Parse(m.Groups["EWval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
@@ -50,6 +52,9 @@ namespace UBCommon.Models {
                 LocalX = float.Parse(m.Groups["xVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
                 LocalY = float.Parse(m.Groups["yVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
                 LocalZ = float.Parse(m.Groups["zVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+            }
+            else {
+                Landblock = DungeonsNames.DungeonNames.Where(kv => kv.Value.ToLower() == location).FirstOrDefault().Key << 16;
             }
         }
 
@@ -102,17 +107,26 @@ namespace UBCommon.Models {
             return Math.Abs(Math.Sqrt(Math.Pow(Math.Abs(nsdiff), 2) + Math.Pow(Math.Abs(ewdiff), 2)));
         }
 
+        public bool IsDungeon() {
+            return DungeonsNames.DungeonNames.ContainsKey(Landblock >> 16);
+        }
+
         public string ToCoordinatesString(int precision=3, bool showZ = true) {
             var pf = $"F{precision}";
             return $"{Math.Abs(NS).ToString(pf)}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString(pf)}{(EW >= 0 ? "E" : "W")}{(showZ ? $", {WorldZ.ToString(pf)}Z" : "")}";
         }
 
         public string ToLocalString() {
-            return $"[0x{Landblock:X8} {LocalX:F3}, {LocalY:F3}, {LocalZ:F3}]";
+            return $"[0x{Landblock >> 16:X4} {LocalX:F0}, {LocalY:F0}, {LocalZ:F0}]";
         }
 
         public override string ToString() {
-            return $"{ToCoordinatesString()} {ToLocalString()}";
+            if (!IsDungeon()) {
+                return $"{ToCoordinatesString(3, false)}";
+            }
+            else {
+                return $"{DungeonName} {ToLocalString()}";
+            }
         }
     }
 }

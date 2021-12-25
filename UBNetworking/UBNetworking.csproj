@@ -40,7 +40,6 @@
     <Compile Include="Lib\RemoteClientConnectionEventArgs.cs" />
     <Compile Include="Lib\ServerClient.cs" />
     <Compile Include="Lib\Vector3.cs" />
-    <Compile Include="Lib\Waypoint.cs" />
     <Compile Include="Messages\ClientInfoMessage.cs" />
     <Compile Include="Messages\LoginMessage.cs" />
     <Compile Include="Messages\NavMeshGenRequest.cs" />

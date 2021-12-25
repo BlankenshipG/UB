@@ -235,6 +235,7 @@ namespace UBNetworking.Lib {
                             LogAction?.Invoke($"Unable to deserialize message type, unknown: {typeStr}");
                             return;
                         }
+                        //LogAction?.Invoke($"deserialize message type: {typeStr}");
                         var obj = new BinaryFormatter() {
                             Binder = Binder
                         }.Deserialize(stream);

@@ -22,6 +22,8 @@ using UBNetworking.Messages;
 using UBNetworking.Lib;
 using UBCommon.Enums;
 using UBCommon.Lib.UtilityBelt.Lib;
+using UBCommon.Models;
+using Vector3 = Microsoft.DirectX.Vector3;
 
 namespace UtilityBelt.Tools {
     [Name("LandscapeMaps")]
@@ -69,6 +71,7 @@ namespace UtilityBelt.Tools {
         private HudList searchResultsList;
         private HudList routeResultsList;
         private HudButton findRouteButton;
+        private HudButton copyRouteButton;
         private double lastHeading;
         private int lastPlayerHudY;
         private int lastPlayerHudX;
@@ -146,6 +149,8 @@ namespace UtilityBelt.Tools {
         private PointF minVisibleCoords { get { return HudToCoordinates(0, 0); } }
         private PointF maxVisibleCoords { get { return HudToCoordinates(hud.Texture.Width, hud.Texture.Height); } }
 
+        public WaypointRoute CurrentRoute { get; private set; }
+
         #region Config
         [Summary("Enabled")]
         public readonly Setting<bool> Enabled = new Setting<bool>(true);
@@ -182,6 +187,7 @@ namespace UtilityBelt.Tools {
             searchResultsList = (HudList)UB.LandscapeMapView.view["SearchResultsList"];
             routeResultsList = (HudList)UB.LandscapeMapView.view["RouteResultsList"];
             findRouteButton = (HudButton)UB.LandscapeMapView.view["FindRoute"];
+            copyRouteButton = (HudButton)UB.LandscapeMapView.view["CopyRoute"];
 
             landscapeContextMenu = new ContextMenu() {
                 Title = "0.000s, 0.000w",
@@ -220,6 +226,7 @@ namespace UtilityBelt.Tools {
             mapNotebook.OpenTabChange += MapNotebook_OpenTabChange;
             searchTextField.KeyEvent += SearchTextField_KeyEvent;
             findRouteButton.Hit += FindRouteButton_Hit;
+            copyRouteButton.Hit += CopyRouteButton_Hit;
 
             fontFace = UB.LandscapeMapView.view.MainControl.Theme.GetVal<string>("DefaultTextFontFace");
             fontWeight = UB.LandscapeMapView.view.MainControl.Theme.GetVal<int>("ViewTextFontWeight");
@@ -253,6 +260,7 @@ namespace UtilityBelt.Tools {
                     HudView.FocusChanged += HudView_FocusChanged;
                     UB.Core.RegionChange3D += Core_RegionChange3D;
                     CoreManager.Current.WindowMessage += Core_WindowMessage;
+                    UB.Networking.AddMessageHandler<RouteResponse>(Handle_RouteResponse);
                 }
                 else {
                     //renderContainer.MouseEvent -= LandscapeMaps_MouseEvent;
@@ -261,6 +269,7 @@ namespace UtilityBelt.Tools {
                     HudView.FocusChanged -= HudView_FocusChanged;
                     UB.Core.RegionChange3D -= Core_RegionChange3D;
                     CoreManager.Current.WindowMessage -= Core_WindowMessage;
+                    UB.Networking.RemoveMessageHandler<RouteResponse>(Handle_RouteResponse);
                     UB.LandscapeMaps.ClearHud();
                 }
             }
@@ -284,83 +293,112 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void CopyRouteButton_Hit(object sender, EventArgs e) {
+            if (CurrentRoute != null) {
+                Clipboard.SetText(RouteToString(CurrentRoute, true));
+                Logger.WriteToChat($"Copied current route to clipboard");
+            }
+            else {
+                Logger.Error($"No Route active!");
+            }
+        }
+
         private void FindRoute() {
-            UB.Networking.AddMessageHandler<RouteResponse>(Handle_RouteResponse);
+            var start = new UBCommon.Models.Frame(fromTextField.Text);
+            var end = new UBCommon.Models.Frame(toTextField.Text);
             UB.Networking.SendObject(new RouteRequest() {
-                StartLandblock = StartLocation.Landblock,
-                StartLocationType = LocationType.Landscape,
-                StartX = StartLocation.LocalX,
-                StartY = StartLocation.LocalY,
-                StartZ = StartLocation.LocalZ,
-                EndLandblock = EndLocation.Landblock,
-                EndLocationType = LocationType.Landscape,
-                EndX = EndLocation.LocalX,
-                EndY = EndLocation.LocalY,
-                EndZ = EndLocation.LocalZ,
+                Id = __route_id++,
+                StartFrame = start,
+                EndFrame = end,
                 Level = UB.Core.CharacterFilter.Level,
                 QuestFlags = UB.QuestTracker.questFlags.Values.Select(f => f.Key).ToList()
             }, new MessageHeader() {
                 Flags = MessageHeaderFlags.MessageToServer
             });
+            Logger.WriteToChat($"Searching for route from {start} to {end}");
         }
 
         List<BaseMarker> pathmarkers = new List<BaseMarker>();
 
+        public string RouteToString(WaypointRoute route, bool shortVersion = false) {
+            var pathStrs = new List<string>();
+            Waypoint prevNode = route.Waypoints.First();
+            for (var i = 0; i < route.Waypoints.Count; i++) {
+                var node = route.Waypoints[i];
+                if (node.WaypointType == WaypointType.UseObject || node.WaypointType == WaypointType.UsePortal || node.WaypointType == WaypointType.UseNPC || node.WaypointType == WaypointType.UseVendor) {
+                    if (shortVersion) {
+                        pathStrs.Add($"Use: {node.Name} @ {node.Frame}");
+                    }
+                    else {
+                        if (prevNode.Frame.LocationType == LocationType.Dungeon) {
+                            pathStrs.Add($"- Run to: {node.Frame}");
+                            pathStrs.Add($"- Use Portal: {node.Name}");
+                        }
+                        else {
+                            pathStrs.Add($"- Run to: {node.Frame}");
+                            pathStrs.Add($"- Use Portal: {node.Name}");
+                        }
+                    }
+                }
+                else if (node.Frame.LocationType == LocationType.Dungeon && prevNode.Frame.LocationType != LocationType.Dungeon) {
+                    if (shortVersion)
+                        continue;
+                    else
+                        pathStrs.Add($"- Enter Dungeon: {node.Frame.DungeonName}");
+                }
+                else if (node.Frame.LocationType == LocationType.Landscape) {
+                    if (i != route.Waypoints.Count - 1 && route.Waypoints[i + 1].Frame.LocationType == LocationType.Landscape) {
+                        prevNode = node;
+                        continue;
+                    }
+                    if (shortVersion) {
+                        pathStrs.Add($"{node.Frame}");
+                    }
+                    else {
+                        pathStrs.Add($"- Run To: {node.Frame}");
+                    }
+                }
+                prevNode = node;
+            }
+
+            return string.Join((shortVersion ? " -> " : "\n"), pathStrs.ToArray());
+        }
+
         private void Handle_RouteResponse(MessageHeader header, RouteResponse res) {
             try {
-                UB.Networking.RemoveMessageHandler<RouteResponse>(Handle_RouteResponse);
-                if (res.Status != RouteResponse.RouteStatus.Success) {
-                    Logger.Error($"Routing Error: {res.Status}");
-                    return;
-                }
-
                 foreach (var m in pathmarkers)
                     m.Dispose();
 
                 pathmarkers.Clear();
+                CurrentRoute = res.Route;
 
-                var pathStrs = new List<string>();
-                Waypoint prevNode = res.Waypoints.First();
-                for (var i = 0; i < res.Waypoints.Count; i++) {
-                    var node = res.Waypoints[i];
-                    var startEW = ACGeometry.LandblockToEW(prevNode.Landblock, prevNode.X);
-                    var startNS = ACGeometry.LandblockToNS(prevNode.Landblock, prevNode.Y);
-                    var endEW = ACGeometry.LandblockToEW(node.Landblock, node.X);
-                    var endNS = ACGeometry.LandblockToNS(node.Landblock, node.Y);
-                    var m = new LineMarker(startEW, startNS, endEW, endNS, prevNode.LocationType == LocationType.Portal || node.LocationType == LocationType.PortalExit ? Color.Purple : Color.Red, 3);
-                    var q = new LineMarker(endEW, endNS, endEW + 0.02, endNS + 0.02, Color.Blue, 6);
+                if (res.Route.Status != WaypointRouteStatus.Success) {
+                    Logger.Error($"Routing Error: {res.Route.Status}");
+                    return;
+                }
+
+                Waypoint prevNode = res.Route.Waypoints.First();
+                for (var i = 1; i < res.Route.Waypoints.Count; i++) {
+                    var node = res.Route.Waypoints[i];
+                    var color = prevNode.WaypointType == WaypointType.UsePortal ? Color.Purple : Color.Red;
+                    var m = new LineMarker(prevNode.Frame.EW, prevNode.Frame.NS, node.Frame.EW, node.Frame.NS, color, 3);
+                    var q = new LineMarker(node.Frame.EW, node.Frame.NS, node.Frame.EW + 0.02, node.Frame.NS + 0.02, Color.Blue, 6);
                     pathmarkers.Add(m);
                     AddMarker(m);
                     pathmarkers.Add(q);
                     AddMarker(q);
-                    if (node.LocationType == LocationType.Dungeon) {
-                        pathStrs.Add($"- Enter Dungeon: {DungeonsNames.GetName(node.Landblock)}");   
-                    }
-                    else if (node.LocationType == LocationType.Portal) {
-                        if (prevNode.LocationType == LocationType.Dungeon) { 
-                            pathStrs.Add($"- Run to: 0x{node.Landblock:X8} [{node.X}, {node.Y}, {node.Z}]");
-                            pathStrs.Add($"- Use Portal: {node.Name}");
-                        }
-                        else {
-                            pathStrs.Add($"- Use Portal: {node.Name}");
-                        }
-                    }
-                    else if (node.LocationType == LocationType.Landscape) {
-                        if (i != res.Waypoints.Count - 1 && res.Waypoints[i + 1].LocationType == LocationType.Landscape) {
-                            prevNode = node;
-                            continue;
-                        }
-                        pathStrs.Add($"- Run To: {Coordinates.FromLocalPosition(node.Landblock, node.X, node.Y, node.Z)}");
-                    }
                     prevNode = node;
                 }
 
                 routeResultsList.ClearRows();
+                var routeString = RouteToString(res.Route, false);
+                var pathStrs = routeString.Split('\n');
                 foreach (var ps in pathStrs) {
                     var row = routeResultsList.AddRow();
                     ((HudStaticText)row[0]).Text = ps;
-                    Logger.WriteToChat(ps);
                 }
+
+                Logger.WriteToChat("Route: " + RouteToString(res.Route, true));
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -915,6 +953,7 @@ namespace UtilityBelt.Tools {
         private bool needsMarkerSort = true;
         private List<uint> sortedMarkerKeys = new List<uint>();
         private bool waitingForRoute;
+        private uint __route_id = 0;
 
         private void RenderMarkers() {
             BaseMarker.ResetDraw();
