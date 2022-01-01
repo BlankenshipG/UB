@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,7 +29,6 @@ namespace UBNetServer {
 
         public static void Init() {
             string execPath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
-            Program.Log(execPath);
             EmuContentStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"content_ace.ubd"));
             MeshStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"landblockmesh_eor.ubd"));
             PolyCache = BuildPolygonCache();
@@ -293,20 +293,28 @@ namespace UBNetServer {
                 Name = "End"
             });
 
+            var route = new WaypointRoute() {
+                Status = WaypointRouteStatus.Success,
+                StartFrame = routeRequest.StartFrame,
+                EndFrame = routeRequest.EndFrame,
+                Waypoints = waypoints
+            };
+
             client.SendObject(new MessageHeader() {
                 SendingClientId = 0,
                 TargetClientId = client.ClientId,
                 Type = MessageHeaderType.Serialized
             }, new RouteResponse() {
                 Id = routeRequest.Id,
-                Route = new WaypointRoute() {
-                    Status = WaypointRouteStatus.Success,
-                    StartFrame = routeRequest.StartFrame,
-                    EndFrame = routeRequest.EndFrame,
-                    Waypoints = waypoints
-                }
+                Route = route
             });
 
+
+            string output = JsonConvert.SerializeObject(route, Formatting.Indented);
+            string execPath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+            var saveDir = Path.Combine(execPath, "json");
+            Directory.CreateDirectory(saveDir);
+            File.WriteAllText(Path.Combine(saveDir, $"{route.StartFrame}-{route.EndFrame}.json"), output);
             //Program.Log($"{String.Join("\n", pathStrs)}\n-- Cost: {distance:N2}");
             Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to find path, with {checkedNodeCount:N0} nodes checked");
         }

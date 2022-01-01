@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -19,12 +20,17 @@ namespace UBCommon.Models {
 
         public float NS { get => ACGeometry.LandblockToNS(Landblock, LocalY); }
         public float EW { get => ACGeometry.LandblockToEW(Landblock, LocalX); }
+
+        [JsonIgnore]
         public float WorldZ { get => LocalZ / 240.0f; }
 
+        [NonSerialized]
         public static Regex WorldCoordinateRegex = new Regex(@"(?<NSval>\d+.?\d*)\s*(?<NSchr>[ns]),?\s*(?<EWval>\d+.?\d*)(?<EWchr>[ew])(,?\s*(?<Zval>\-?\d+.?\d*)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        [NonSerialized]
         public static Regex LocalCoordinateRegex = new Regex(@"0x(?<landcell>[0-9a-f]{8}) \[(?<xVal>\-?\d+.?\d*), (?<yVal>\-?\d+.?\d*), (?<zVal>\-?\d+.?\d*)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        [JsonIgnore]
         public string DungeonName { get => DungeonsNames.GetName(Landblock); }
         public LocationType LocationType { get => IsDungeon() ? LocationType.Dungeon : LocationType.Landscape; }
 
@@ -108,6 +114,7 @@ namespace UBCommon.Models {
         }
 
         public bool IsDungeon() {
+            // TODO: check actual position for inside dungeon vs landscape?
             return DungeonsNames.DungeonNames.ContainsKey(Landblock >> 16);
         }
 

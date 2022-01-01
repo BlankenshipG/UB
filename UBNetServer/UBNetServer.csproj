@@ -2,12 +2,13 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net5.0</TargetFramework>
+    <TargetFramework>netcoreapp2.1</TargetFramework>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
     <OutDir>./../bin/</OutDir>
     <PlatformTarget>x86</PlatformTarget>
+    <OutputPath>../bin/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
