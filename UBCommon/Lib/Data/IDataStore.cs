@@ -59,7 +59,8 @@ namespace UBCommon.Lib.Data {
         }
 
         public bool TryDeserialize(string outputFile) {
-            if (CanDeserializeFromFile(outputFile)) {
+            //if (CanDeserializeFromFile(outputFile)) {
+            try {
                 using (var stream = File.OpenRead(outputFile))
                 using (var compressedStream = new GZipStream(stream, CompressionMode.Decompress))
                 using (var reader = new BinaryReader(compressedStream)) {
@@ -68,6 +69,8 @@ namespace UBCommon.Lib.Data {
                     }
                 }
             }
+            catch { }
+            //}
 
             return false;
         }

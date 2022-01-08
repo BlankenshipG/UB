@@ -23,9 +23,6 @@ namespace UBCommon.Models {
         public Polygon2d(List<Vector2i> vertices, ushort lbid, uint regionId = 0) {
             Vertices.AddRange(vertices);
 
-            if (CCW)
-                Vertices.Reverse();
-
             RegionId = 0;
 
             Lbid = lbid;

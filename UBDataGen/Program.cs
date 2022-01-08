@@ -7,6 +7,8 @@ using System.Runtime.Serialization.Formatters.Binary;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using ACE.DatLoader.FileTypes;
+using ACE.Entity.Enum;
 using CommandLine;
 using UBCommon.Enums;
 using UBCommon.Lib;
