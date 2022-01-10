@@ -36,7 +36,7 @@ namespace UBDataGen {
                 [Option('u', "db-user", Default = "root", HelpText = "Database user for ace world db")]
                 public string ACEDatabaseUser { get; set; }
 
-                [Option('w', "db-pass", Default = "mysql", HelpText = "Database password for ace world db")]
+                [Option('w', "db-pass", Default = "", HelpText = "Database password for ace world db")]
                 public string ACEDatabasePassword { get; set; }
 
                 [Option('n', "db-name", Default = "ace_world", HelpText = "Database name for ace world db")]
