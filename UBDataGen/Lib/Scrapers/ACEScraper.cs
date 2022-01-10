@@ -1,6 +1,5 @@
 ﻿using ACE.Database;
 using ACE.Database.Adapter;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -78,12 +77,12 @@ namespace UBDataGen.Lib.Scrapers {
             sw.Start();
 
             Program.Log("\tLoading LandblockInstances from db... ", false);
-            DBContext.LandblockInstance.Load();
-            DBContext.LandblockInstanceLink.Load();
+            //DBContext.LandblockInstance.Load();
+            //DBContext.LandblockInstanceLink.Load();
 
-            foreach (var lbi in DBContext.LandblockInstance) {
-                landblockInstanceCache[lbi.Guid] = ConvertLandblockInstance(lbi);
-            }
+            //foreach (var lbi in DBContext.LandblockInstance) {
+            //    landblockInstanceCache[lbi.Guid] = ConvertLandblockInstance(lbi);
+            //}
 
             sw.Stop();
             Program.Log($"Took {sw.ElapsedMilliseconds / 1000f:N3}s to load {landblockInstanceCache.Count:N0} LandblockInstances");
@@ -94,15 +93,15 @@ namespace UBDataGen.Lib.Scrapers {
             sw.Start();
 
             Program.Log("\tLoading Weenies from db... ", false);
-            DBContext.Weenie.Load();
-            DBContext.WeeniePropertiesPosition.Load();
-            DBContext.WeeniePropertiesBool.Load();
-            DBContext.WeeniePropertiesInt.Load();
-            DBContext.WeeniePropertiesString.Load();
+            //DBContext.Weenie.Load();
+            //DBContext.WeeniePropertiesPosition.Load();
+            //DBContext.WeeniePropertiesBool.Load();
+            //DBContext.WeeniePropertiesInt.Load();
+            //DBContext.WeeniePropertiesString.Load();
 
-            foreach (var weenie in DBContext.Weenie) {
-                weenieCache[weenie.ClassId] = ConvertWeenie(weenie);
-            }
+            //foreach (var weenie in DBContext.Weenie) {
+            //    weenieCache[weenie.ClassId] = ConvertWeenie(weenie);
+            //}
 
             sw.Stop();
             Program.Log($"Took {sw.ElapsedMilliseconds / 1000f:N3}s to load {weenieCache.Count:N0} weenies");
