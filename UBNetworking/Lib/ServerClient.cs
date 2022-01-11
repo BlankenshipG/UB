@@ -1,15 +1,16 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
 using System.Threading;
 using UBNetworking.Messages;
+using System.Runtime.Serialization.Formatters.Binary;
+using System.Runtime.Serialization;
 
 namespace UBNetworking.Lib {
     public class ServerClient : ClientBase {
-
-        public ServerClient(int clientId, string connectionId, TcpClient client, Action<string> log, Action<Action> runOnMainThread) : base(clientId, connectionId, log, runOnMainThread, null) {
+        public ServerClient(int clientId, string connectionId, TcpClient client, Action<string> log, Action<Action> runOnMainThread, SerializationBinder binder=null) : base(clientId, connectionId, log, runOnMainThread, binder) {
             SetClient(client);
             IsRemote = true;
         }
