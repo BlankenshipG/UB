@@ -407,7 +407,7 @@ namespace UBDataGen.Lib {
         }
 
         private void DrawLandblockGraph(LBGraph graph, string filename) {
-            var scale = 1 / 4f;
+            var scale = 1 / 6f;
             var mapSize = (int)(255 * LandblockMeshGen.BlockSize * scale);
             var portalPen = new Pen(new SolidBrush(Color.FromArgb(60, Color.Purple)), 1);
             var lcPen = new Pen(new SolidBrush(Color.FromArgb(50, Color.Orange)), 1);
