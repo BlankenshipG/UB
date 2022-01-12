@@ -28,20 +28,20 @@ namespace UBNetServer {
         public static Dictionary<ushort, List<Polygon2d>> PolyCache;
 
         public static void Init() {
+            Program.Log($"Loading content stores... ");
             string execPath = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
             EmuContentStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"content_ace.ubd"));
             MeshStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"landblockmesh_eor.ubd"));
             PolyCache = BuildPolygonCache();
             GraphStore.TryDeserialize(Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd"));
             GraphStore.Graph.BuildEdgeNodeCaches();
-            Program.Log($"Loaded {GraphStore.Graph.Nodes.Count} nodes from graphStore {GraphStore.CanDeserializeFromFile(Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd"))}  {File.Exists(Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd"))} {Path.Combine(Path.Combine(execPath, "data"), @"landblockgraph_ace.ubd")}");
+            Program.Log($"Loaded {GraphStore.Graph.Nodes.Count} nodes from graphStore");
         }
 
         private static Dictionary<ushort, List<Polygon2d>> BuildPolygonCache() {
             var polys = new Dictionary<ushort, List<Polygon2d>>();
 
             foreach (var poly in MeshStore.Polygons) {
-                ;
                 if (!polys.ContainsKey(poly.Lbid))
                     polys.Add(poly.Lbid, new List<Polygon2d>());
 
@@ -319,7 +319,7 @@ namespace UBNetServer {
             Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to find path, with {checkedNodeCount:N0} nodes checked");
         }
 
-        private static LBNode FindGraphNode(Frame frame) {
+        internal static LBNode FindGraphNode(Frame frame) {
             if (frame.LocationType == LocationType.Dungeon) {
                 // TODO: this should be a more specific check to see which "region" of the dungeon we land in. not all regions of the same dungeon are connected.
                 return GraphStore.Graph.Nodes.Where(n => n.Type == LocationType.Dungeon && n.Frame.Landblock >> 16 == frame.Landblock >> 16).FirstOrDefault();

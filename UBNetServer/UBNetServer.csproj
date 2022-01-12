@@ -13,6 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommandLineParser" Version="2.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\UBCommon\UBCommon.csproj" />
     <ProjectReference Include="..\UBNetworking\UBNetworking.csproj" />
     <ProjectReference Include="..\UBRecastDetourWrapper\UBRecastDetourWrapper.vcxproj" />
