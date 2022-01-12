@@ -320,6 +320,9 @@ namespace UBNetServer {
         }
 
         internal static LBNode FindGraphNode(Frame frame) {
+            if (frame == null)
+                return null;
+
             if (frame.LocationType == LocationType.Dungeon) {
                 // TODO: this should be a more specific check to see which "region" of the dungeon we land in. not all regions of the same dungeon are connected.
                 return GraphStore.Graph.Nodes.Where(n => n.Type == LocationType.Dungeon && n.Frame.Landblock >> 16 == frame.Landblock >> 16).FirstOrDefault();

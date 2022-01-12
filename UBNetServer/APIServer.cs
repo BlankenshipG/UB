@@ -64,8 +64,8 @@ namespace UBNetServer {
 
                 RouteRequestBody routeReq = JsonConvert.DeserializeObject<RouteRequestBody>(body);
 
-                var startFrame = new Frame(routeReq.Start);
-                var endFrame = new Frame(routeReq.End);
+                var startFrame = UBCommon.Models.Frame.FromString(routeReq.Start);
+                var endFrame = UBCommon.Models.Frame.FromString(routeReq.End);
 
                 LBNode start = NavigationManager.FindGraphNode(startFrame);
                 if (start == null) {
@@ -170,6 +170,7 @@ namespace UBNetServer {
                         Waypoints = waypoints
                     }
                 }));
+                Program.Log($"Took {sw2.ElapsedMilliseconds / 1000f:N3} seconds total to check {checkedNodeCount:N0} nodes");
             }
             catch (Exception ex) {
                 Program.LogException(ex);

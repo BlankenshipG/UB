@@ -34,34 +34,44 @@ namespace UBCommon.Models {
         public string DungeonName { get => DungeonsNames.GetName(Landblock); }
         public LocationType LocationType { get => IsDungeon() ? LocationType.Dungeon : LocationType.Landscape; }
 
-        public Frame() {
-        
-        }
-
-        public Frame(string location) {
+        public static Frame FromString(string location) {
+            var f = new Frame();
             location = location.ToLower().Trim();
             if (WorldCoordinateRegex.IsMatch(location)) {
                 var m = WorldCoordinateRegex.Match(location);
                 var ns = double.Parse(m.Groups["NSval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
                 var ew = double.Parse(m.Groups["EWval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+
+                if (ns >= 103 || ew >= 103)
+                    return null;
+
                 ns *= m.Groups["NSchr"].Value.ToLower().Equals("n") ? 1 : -1;
                 ew *= m.Groups["EWchr"].Value.ToLower().Equals("e") ? 1 : -1;
-                Landblock = ACGeometry.GetLandblockFromCoordinates(ew, ns);
-                LocalX = ACGeometry.EWToLandblock(Landblock, (float)ew);
-                LocalY = ACGeometry.NSToLandblock(Landblock, (float)ns);
+                f.Landblock = ACGeometry.GetLandblockFromCoordinates(ew, ns);
+                f.LocalX = ACGeometry.EWToLandblock(f.Landblock, (float)ew);
+                f.LocalY = ACGeometry.NSToLandblock(f.Landblock, (float)ns);
                 if (!string.IsNullOrEmpty(m.Groups["Zval"].Value))
-                    LocalZ = float.Parse(m.Groups["Zval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                    f.LocalZ = float.Parse(m.Groups["Zval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
             }
             else if (LocalCoordinateRegex.IsMatch(location)) {
                 var m = LocalCoordinateRegex.Match(location);
-                Landblock = uint.Parse(m.Groups["landcell"].Value, System.Globalization.NumberStyles.HexNumber);
-                LocalX = float.Parse(m.Groups["xVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
-                LocalY = float.Parse(m.Groups["yVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
-                LocalZ = float.Parse(m.Groups["zVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                f.Landblock = uint.Parse(m.Groups["landcell"].Value, System.Globalization.NumberStyles.HexNumber);
+                f.LocalX = float.Parse(m.Groups["xVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                f.LocalY = float.Parse(m.Groups["yVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
+                f.LocalZ = float.Parse(m.Groups["zVal"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
             }
             else {
-                Landblock = DungeonsNames.DungeonNames.Where(kv => kv.Value.ToLower() == location).FirstOrDefault().Key << 16;
+                f.Landblock = DungeonsNames.DungeonNames.Where(kv => kv.Value.ToLower() == location).FirstOrDefault().Key << 16;
             }
+
+            if (f.Landblock == 0)
+                return null;
+
+            return f;
+        }
+
+        public Frame() {
+        
         }
 
         public Frame(float ew, float ns) {

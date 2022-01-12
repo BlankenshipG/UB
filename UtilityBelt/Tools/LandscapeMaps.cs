@@ -304,8 +304,8 @@ namespace UtilityBelt.Tools {
         }
 
         private void FindRoute() {
-            var start = new UBCommon.Models.Frame(fromTextField.Text);
-            var end = new UBCommon.Models.Frame(toTextField.Text);
+            var start = UBCommon.Models.Frame.FromString(fromTextField.Text);
+            var end = UBCommon.Models.Frame.FromString(toTextField.Text);
             UB.Networking.SendObject(new RouteRequest() {
                 Id = __route_id++,
                 StartFrame = start,
@@ -534,7 +534,7 @@ namespace UtilityBelt.Tools {
                     var hudCoords = HudToCoordinates(mousePos.X - hud.Location.X, mousePos.Y - hud.Location.Y);
                     landscapeContextMenu.Title = $"{Math.Abs(hudCoords.Y).ToString("F3")}{(hudCoords.Y >= 0 ? "N" : "S")}, {Math.Abs(hudCoords.X).ToString("F3")}{(hudCoords.X >= 0 ? "E" : "W")}";
 
-                    landscapeContextMenu.Frame = new UBCommon.Models.Frame($"{Math.Abs(hudCoords.Y).ToString("F5")}{(hudCoords.Y >= 0 ? "N" : "S")}, {Math.Abs(hudCoords.X).ToString("F5")}{(hudCoords.X >= 0 ? "E" : "W")}");
+                    landscapeContextMenu.Frame = UBCommon.Models.Frame.FromString($"{Math.Abs(hudCoords.Y).ToString("F5")}{(hudCoords.Y >= 0 ? "N" : "S")}, {Math.Abs(hudCoords.X).ToString("F5")}{(hudCoords.X >= 0 ? "E" : "W")}");
                     OpenContextWindow(relPos.X, relPos.Y, landscapeContextMenu);
                     break;
 
@@ -736,14 +736,14 @@ namespace UtilityBelt.Tools {
         }
 
         public void SetStartLocation(string v) {
-            StartLocation = new UBCommon.Models.Frame(v);
+            StartLocation = UBCommon.Models.Frame.FromString(v);
             fromTextField.Text = v;
             Logger.WriteToChat($"Set Route Start: {StartLocation}");
             FindRoute();
         }
 
         public void SetEndLocation(string v) {
-            EndLocation = new UBCommon.Models.Frame(v);
+            EndLocation = UBCommon.Models.Frame.FromString(v);
             toTextField.Text = v;
             Logger.WriteToChat($"Set Route End: {EndLocation}");
             FindRoute();
