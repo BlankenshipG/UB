@@ -1,0 +1,383 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A11349C4-0510-4F7D-86C7-F85E0A2D67A2}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>UBLootEditor</RootNamespace>
+    <AssemblyName>UBLootEditor</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <WarningLevel>4</WarningLevel>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <OutputPath>..\bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
+    <Prefer32Bit>true</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <OutputPath>bin\x86\Debug\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="PresentationFramework.Aero2" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xaml">
+      <RequiredTargetFramework>4.0</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Compile Include="Commands\AddRuleCondition.cs" />
+    <Compile Include="Commands\CopyProfileEntry.cs" />
+    <Compile Include="Commands\CutProfileEntry.cs" />
+    <Compile Include="Commands\DeleteProfileEntry.cs" />
+    <Compile Include="Commands\DuplicateProfileEntry.cs" />
+    <Compile Include="Commands\ExitApplication.cs" />
+    <Compile Include="Commands\Find.cs" />
+    <Compile Include="Commands\NewFile.cs" />
+    <Compile Include="Commands\NewFolder.cs" />
+    <Compile Include="Commands\NewRule.cs" />
+    <Compile Include="Commands\OpenDocumentation.cs" />
+    <Compile Include="Commands\OpenFile.cs" />
+    <Compile Include="Commands\OpenReportBug.cs" />
+    <Compile Include="Commands\OpenSalvageCombinationRules.cs" />
+    <Compile Include="Commands\PasteProfileEntry.cs" />
+    <Compile Include="Commands\Redo.cs" />
+    <Compile Include="Commands\RemoveRuleCondition.cs" />
+    <Compile Include="Commands\SaveFile.cs" />
+    <Compile Include="Commands\SaveFileAs.cs" />
+    <Compile Include="Commands\ToggleProfileEntry.cs" />
+    <Compile Include="Commands\Undo.cs" />
+    <Compile Include="Lib\Behaviors\ContextMenuLeftClickBehavior.cs" />
+    <Compile Include="Lib\Behaviors\TreeViewItemBehavior.cs" />
+    <Compile Include="Lib\BindingConverters\ColorConverter.cs" />
+    <Compile Include="Lib\BindingConverters\ConditionMultiConverter.cs" />
+    <Compile Include="Lib\BindingConverters\EnumConverter.cs" />
+    <Compile Include="Lib\BindingConverters\ThicknessConverter.cs" />
+    <Compile Include="Lib\BindingConverters\VisibilityConverter.cs" />
+    <Compile Include="Lib\Constants\ConditionFilterAttribute.cs" />
+    <Compile Include="Lib\Constants\DoubleValueKey.cs" />
+    <Compile Include="Lib\Constants\HasBuffedValueAttribute.cs" />
+    <Compile Include="Lib\Constants\IntValueKey.cs" />
+    <Compile Include="Lib\Constants\ObjectClass.cs" />
+    <Compile Include="Lib\Constants\RequiresServerDataAttribute.cs" />
+    <Compile Include="Lib\Constants\RuleConditionFilter.cs" />
+    <Compile Include="Lib\Constants\Material.cs" />
+    <Compile Include="Lib\Constants\SkillID.cs" />
+    <Compile Include="Lib\Constants\StringValueKey.cs" />
+    <Compile Include="Lib\Extensions\EnumerationExtension.cs" />
+    <Compile Include="Lib\Extensions\FocusExtension.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\InsertRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\InsertRuleConditionCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\MoveRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\MoveRuleConditionCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\RemoveRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\RemoveRuleConditionCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\ToggleRuleCommand.cs" />
+    <Compile Include="Lib\UndoRedo\Commands\UpdateObjectPropertyCommand.cs" />
+    <Compile Include="Lib\UndoRedo\IUndoRedoCommand.cs" />
+    <Compile Include="Lib\UndoRedo\UndoRedo.cs" />
+    <Compile Include="Lib\VTClassic\ColorXML.cs" />
+    <Compile Include="Lib\VTClassic\Constants.cs" />
+    <Compile Include="Lib\VTClassic\CountedStreamWriter.cs" />
+    <Compile Include="Lib\VTClassic\FileVersioning.cs" />
+    <Compile Include="Lib\VTClassic\LootRules.cs" />
+    <Compile Include="Lib\VTClassic\UTLBlock_SalvageCombine.cs" />
+    <Compile Include="Lib\VTClassic\UTLFileExtraBlockManager.cs" />
+    <Compile Include="Models\LootConditions\ColorCondition.cs" />
+    <Compile Include="Models\LootConditions\CharacterFreePackSpaceCondition.cs" />
+    <Compile Include="Models\LootConditions\CharacterLevelCondition.cs" />
+    <Compile Include="Models\LootConditions\CharacterSkillCondition.cs" />
+    <Compile Include="Models\LootConditions\MagCondition.cs" />
+    <Compile Include="Models\LootConditions\ObjectClassCondition.cs" />
+    <Compile Include="Models\LootConditions\DoubleValueCondition.cs" />
+    <Compile Include="Models\LootConditions\IntValueCondition.cs" />
+    <Compile Include="Models\LootConditions\RootCondition.cs" />
+    <Compile Include="Models\LootConditions\SpellCondition.cs" />
+    <Compile Include="Models\LootConditions\StringValueCondition.cs" />
+    <Compile Include="Models\LootDirectoryEntry.cs" />
+    <Compile Include="Models\LootProfileEntry.cs" />
+    <Compile Include="Models\LootProfile.cs" />
+    <Compile Include="Models\LootRuleEntry.cs" />
+    <Compile Include="SalvageCombinationRules.xaml.cs">
+      <DependentUpon>SalvageCombinationRules.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ViewModels\AppViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\ColorConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\CharacterFreePackSpaceConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\CharacterLevelConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\CharacterSkillConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\DoubleValueConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\IntValueConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\LootConditionBaseViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\MagConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\ObjectClassConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\RootConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\SpellConditionViewModel.cs" />
+    <Compile Include="ViewModels\Conditions\StringValueConditionViewModel.cs" />
+    <Compile Include="ViewModels\LootDirectoryViewModel.cs" />
+    <Compile Include="ViewModels\LootProfileEntryViewModel.cs" />
+    <Compile Include="ViewModels\LootProfileViewModel.cs" />
+    <Compile Include="ViewModels\LootRuleViewModel.cs" />
+    <Compile Include="Views\Icons\AddCommand.xaml.cs">
+      <DependentUpon>AddCommand.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Bug.xaml.cs">
+      <DependentUpon>Bug.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Copy.xaml.cs">
+      <DependentUpon>Copy.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\CopyItem.xaml.cs">
+      <DependentUpon>CopyItem.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Cut.xaml.cs">
+      <DependentUpon>Cut.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Delete.xaml.cs">
+      <DependentUpon>Delete.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\DocumentCollection.xaml.cs">
+      <DependentUpon>DocumentCollection.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Exit.xaml.cs">
+      <DependentUpon>Exit.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\FolderClosed.xaml.cs">
+      <DependentUpon>FolderClosed.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\NewFile.xaml.cs">
+      <DependentUpon>NewFile.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\NewFolder.xaml.cs">
+      <DependentUpon>NewFolder.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\OpenFile.xaml.cs">
+      <DependentUpon>OpenFile.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Paste.xaml.cs">
+      <DependentUpon>Paste.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Redo.xaml.cs">
+      <DependentUpon>Redo.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\RemoveCommand.xaml.cs">
+      <DependentUpon>RemoveCommand.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Save.xaml.cs">
+      <DependentUpon>Save.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\SaveAs.xaml.cs">
+      <DependentUpon>SaveAs.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Settings.xaml.cs">
+      <DependentUpon>Settings.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\TestRun.xaml.cs">
+      <DependentUpon>TestRun.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\ToggleButton.xaml.cs">
+      <DependentUpon>ToggleButton.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Icons\Undo.xaml.cs">
+      <DependentUpon>Undo.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\PropertyComboBox.xaml.cs">
+      <DependentUpon>PropertyComboBox.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\RuleConditions.xaml.cs">
+      <DependentUpon>RuleConditions.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\RuleForm.xaml.cs">
+      <DependentUpon>RuleForm.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\RuleList.xaml.cs">
+      <DependentUpon>RuleList.xaml</DependentUpon>
+    </Compile>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Page Include="SalvageCombinationRules.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Themes\Generic.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\Icons\AddCommand.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Bug.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Copy.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\CopyItem.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Cut.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Delete.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\DocumentCollection.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Exit.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\FolderClosed.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\NewFile.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\NewFolder.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\OpenFile.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Paste.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Redo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\RemoveCommand.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Save.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\SaveAs.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Settings.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\TestRun.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\ToggleButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Icons\Undo.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\PropertyComboBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\RuleConditions.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\RuleForm.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\RuleList.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Models\LootConditions\LootConditionBase.cs" />
+    <Compile Include="Models\LootConditions\MultipleCondition.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Resources\acicons\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\ColorSlots.Default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Resource Include="utilitybelt.png" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

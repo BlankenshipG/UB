@@ -1,0 +1,197 @@
+﻿<UserControl x:Class="UBLootEditor.Views.RuleForm"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:UBLootEditor.Views"
+             xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
+             xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
+             xmlns:ext="clr-namespace:UBLootEditor.Lib.Extensions"
+             xmlns:conditions="clr-namespace:UBLootEditor.Models.LootConditions"
+             xmlns:vmconditions="clr-namespace:UBLootEditor.ViewModels.Conditions"
+             xmlns:const="clr-namespace:UBLootEditor.Lib.Constants"
+             xmlns:behaviors="clr-namespace:UBLootEditor.Lib.Behaviors"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <converters:VisibilityConverter x:Key="visibilityConverter"/>
+        <converters:EnumConverter x:Key="enumConverter"/>
+        <converters:ColorConverter x:Key="colorConverter"/>
+        <converters:ConditionMultiConverter x:Key="conditionMultiConverter"/>
+    </UserControl.Resources>
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="auto" />
+        </Grid.ColumnDefinitions>
+        <Grid Grid.Column="0" Grid.Row="0" Height="20" Margin="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Rule:" VerticalAlignment="Center" Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}}"/>
+            <TextBlock Grid.Column="0" Text="Folder:" VerticalAlignment="Center" Visibility="{Binding Path=profile.HasFolderSelected, Converter={StaticResource visibilityConverter}}"/>
+            <TextBox Style="{DynamicResource InlineTextBoxStyle}" Grid.Column="1" Text="{Binding Name}" Width="auto" />
+        </Grid>
+        <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" Height="20" HorizontalAlignment="Right" Margin="5"  Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+            <CheckBox Height="20" VerticalAlignment="Center" IsChecked="{Binding IsEnabled}">
+                <TextBlock Text="Enabled" Height="20" VerticalAlignment="Center" />
+            </CheckBox>
+        </StackPanel>
+        <Grid Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}, Mode=OneWay}">
+            <Border BorderBrush="LightGray" BorderThickness="5,0,0,2" Margin="5,0,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5" VerticalAlignment="Center">
+                        <TextBlock Text="If " VerticalAlignment="Center" />
+                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+MultipleConditionType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.MultipleType}" SelectedValuePath="Value">
+                            <ComboBox.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+                        <TextBlock Text="of the below conditions are " VerticalAlignment="Center" />
+                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:MultipleCondition+ExpectedResultType}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.ExpectedResult}" SelectedValuePath="Value">
+                            <ComboBox.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+                        <TextBlock Text=" then " VerticalAlignment="Center" />
+                        <ComboBox Style="{DynamicResource InlineComboBoxStyle}" ItemsSource="{Binding Source={ext:Enumeration {x:Type conditions:RootCondition+LootAction}}}" DisplayMemberPath="DisplayValue" SelectedValue="{Binding RootCondition.Action}" SelectedValuePath="Value">
+                            <ComboBox.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Control.ToolTip" Value="{Binding Description}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+                        <TextBox Style="{DynamicResource InlineTextBoxStyle}" Margin="10,0,0,0" Width="40" Text="{Binding RootCondition.KeepUpToCount}" Visibility="{Binding Path=RootCondition.IsKeepUpToAction, Converter={StaticResource visibilityConverter}, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5,0,5,0">
+                        <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,5,0">
+                            <icons:TestRun Cursor="Hand" Width="20" Height="20"/>
+                        </Button>
+                        <Button Padding="0" BorderThickness="0" Background="Transparent" Margin="0,0,1,0" behaviors:ContextMenuLeftClickBehavior.IsLeftClickEnabled="True">
+                            <Button.Content>
+                                <icons:AddCommand Width="20" Height="20"/>
+                            </Button.Content>
+                            <Button.Style>
+                                <Style TargetType="{x:Type Button}">
+                                    <Setter Property="ContextMenu">
+                                        <Setter.Value>
+                                            <ContextMenu >
+                                                <Separator>
+                                                    <Separator.Template>
+                                                        <ControlTemplate TargetType="Separator">
+                                                            <StackPanel>
+                                                                <TextBlock Text="Add New Condition" />
+                                                                <Separator/>
+                                                            </StackPanel>
+                                                        </ControlTemplate>
+                                                    </Separator.Template>
+                                                </Separator>
+                                                <MenuItem Header="Character Free Pack Space" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.CharacterFreePackSpace}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Character Level" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.CharacterLevel}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Character Skill" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.CharacterSkill}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Color" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.Color}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Double Property Value" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.DoubleValue}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Int Property Value" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.IntValue}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="MagTools Calculated Property" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.Mag}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Object Class" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.ObjectClass}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="Spell" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.Spell}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                                <MenuItem Header="String Property Value" Command="{Binding AddRuleConditionCommand}">
+                                                    <MenuItem.CommandParameter>
+                                                        <MultiBinding Converter="{StaticResource conditionMultiConverter}">
+                                                            <Binding Source="{x:Static conditions:LootConditionType.StringValue}" />
+                                                            <Binding Path="." />
+                                                        </MultiBinding>
+                                                    </MenuItem.CommandParameter>
+                                                </MenuItem>
+                                            </ContextMenu>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="20,0,0,0" Orientation="Vertical" Visibility="{Binding Path=profile.HasRuleSelected, Converter={StaticResource visibilityConverter}}">
+            <local:RuleConditions DataContext="{Binding .}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

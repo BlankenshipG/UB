@@ -1,0 +1,124 @@
+﻿<Window x:Class="UBLootEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:UBLootEditor"
+        xmlns:vms="clr-namespace:UBLootEditor.ViewModels"
+        xmlns:views="clr-namespace:UBLootEditor.Views"
+        xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
+        xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
+        mc:Ignorable="d"
+        Title="UB Loot Editor" Height="450" Width="850" Icon="utilitybelt.png" Closing="Window_Closing">
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="N" Command="{Binding NewFileCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="O" Command="{Binding OpenFileCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="S" Command="{Binding SaveFileCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="S" Command="{Binding SaveFileAsCommand}" />
+        
+        <KeyBinding Modifiers="Ctrl" Key="Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Modifiers="Ctrl+Shift" Key="Z" Command="{Binding RedoCommand}" />
+        <KeyBinding Modifiers="Ctrl" Key="Y" Command="{Binding RedoCommand}" />
+
+        <KeyBinding Modifiers="Ctrl" Key="F" Command="{Binding FindCommand}" />
+
+        <KeyBinding Modifiers="Ctrl" Key="F1" Command="{Binding OpenDocumentationCommand}" />
+    </Window.InputBindings>
+    <Window.Resources>
+        <converters:VisibilityConverter x:Key="visibilityConverter"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="auto" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="auto"/>
+            </Grid.ColumnDefinitions>
+            <Menu DockPanel.Dock="Top" Grid.Column="0">
+                <MenuItem Header="_File">
+                    <MenuItem Header="_New" InputGestureText="Ctrl+N" Command="{Binding NewFileCommand}">
+                        <MenuItem.Icon>
+                            <icons:NewFile />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Open" InputGestureText="Ctrl+O" Command="{Binding OpenFileCommand}">
+                        <MenuItem.Icon>
+                            <icons:OpenFile />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="_Save" InputGestureText="Ctrl+S" Command="{Binding SaveFileCommand}">
+                        <MenuItem.Icon>
+                            <icons:Save />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Save As" InputGestureText="Ctrl+Shift+S" Command="{Binding SaveFileAsCommand}">
+                        <MenuItem.Icon>
+                            <icons:SaveAs />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="_Exit" InputGestureText="Alt+F4" Command="{Binding ExitApplicationCommand}">
+                        <MenuItem.Icon>
+                            <icons:Exit />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Edit">
+                    <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" IsEnabled="{Binding Path=UndoRedo.CanUndo}" Command="{Binding UndoCommand}">
+                        <MenuItem.Icon>
+                            <icons:Undo />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Redo" InputGestureText="Ctrl+Shift+Z" IsEnabled="{Binding Path=UndoRedo.CanRedo}" Command="{Binding RedoCommand}">
+                        <MenuItem.Icon>
+                            <icons:Redo />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Salvage Combination Rules" Command="{Binding OpenSalvageCombinationRulesCommand}">
+                </MenuItem>
+                <MenuItem Header="_Settings">
+                    <MenuItem Header="_Settings" Command="{Binding OpenSettingsCommand}">
+                        <MenuItem.Icon>
+                            <icons:Settings />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Help">
+                    <MenuItem Header="_Documentation" Command="{Binding OpenDocumentationCommand}">
+                        <MenuItem.Icon>
+                            <icons:DocumentCollection />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Report a bug" Command="{Binding OpenReportBugCommand}">
+                        <MenuItem.Icon>
+                            <icons:Bug />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+            </Menu>
+        </Grid>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <views:RuleList Grid.Column="0" DataContext="{Binding Profile}" />
+            <Grid Grid.Column="1" Visibility="{Binding Profile.HasSelectedRule, Converter={StaticResource visibilityConverter}, Mode=OneWay}" >
+                <views:RuleForm DataContext="{Binding Profile.SelectedRule}"/>
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="2">
+            <StatusBar BorderThickness="0,1,0,0" BorderBrush="DarkGray">
+                <StatusBarItem>
+                    <TextBlock Text="{Binding StatusText}" />
+                </StatusBarItem>
+            </StatusBar>
+        </Grid>
+    </Grid>
+</Window>

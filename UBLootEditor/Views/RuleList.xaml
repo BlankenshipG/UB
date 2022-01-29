@@ -1,0 +1,215 @@
+﻿<UserControl x:Class="UBLootEditor.Views.RuleList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:UBLootEditor.Views"
+             xmlns:vms="clr-namespace:UBLootEditor.ViewModels"
+             xmlns:icons="clr-namespace:UBLootEditor.Views.Icons"
+             xmlns:converters="clr-namespace:UBLootEditor.Lib.BindingConverters"
+             xmlns:extensions="clr-namespace:UBLootEditor.Lib.Extensions"
+             xmlns:behaviors="clr-namespace:UBLootEditor.Lib.Behaviors"
+             mc:Ignorable="d" 
+             Focusable="True"
+             d:DesignHeight="450" d:DesignWidth="400">
+    <UserControl.Resources>
+        <converters:ThicknessConverter x:Key="thicknessConverter"/>
+    </UserControl.Resources>
+    <UserControl.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="C" Command="{Binding CopyCommand}" CommandParameter="{Binding .}" />
+        <KeyBinding Modifiers="Ctrl" Key="X" Command="{Binding CutCommand}" CommandParameter="{Binding .}" />
+        <KeyBinding Modifiers="Ctrl" Key="V" Command="{Binding PasteCommand}" CommandParameter="{Binding .}" />
+        <KeyBinding Modifiers="Ctrl" Key="D" Command="{Binding DuplicateCommand}" CommandParameter="{Binding .}" />
+        
+        <KeyBinding Modifiers="Ctrl" Key="G" Command="{Binding NewFolderCommand}" CommandParameter="{Binding .}" />
+        <KeyBinding Modifiers="Ctrl" Key="R" Command="{Binding NewRuleCommand}" CommandParameter="{Binding .}" />
+
+        <KeyBinding Key="Space" Command="{Binding ToggleCommand}" CommandParameter="{Binding .}" />
+
+        <KeyBinding Key="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding .}" />
+        <KeyBinding Key="Backspace" Command="{Binding DeleteCommand}" CommandParameter="{Binding .}" />
+
+        <KeyBinding Modifiers="Ctrl" Key="F" Command="{Binding FindCommand}" CommandParameter="{Binding .}" />
+    </UserControl.InputBindings>
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Filter:" Margin="5" />
+            <TextBox Grid.Column="1" Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,5,5,5" extensions:FocusExtension.IsFocused="{Binding IsSearchFocused}" />
+        </Grid>
+        <TreeView Grid.Row="1" Height="auto" ItemsSource="{Binding RootDirectory.VisibleChildren}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard"  PreviewMouseLeftButtonDown="TreeView_PreviewMouseLeftButtonDown" PreviewMouseMove="TreeView_PreviewMouseMove" Drop="TreeView_Drop" DragEnter="TreeView_DragEnter" AllowDrop="True" BorderThickness="1,1,1,0" ScrollViewer.HorizontalScrollBarVisibility="Hidden" DragOver="TreeView_DragOver" DragLeave="TreeView_DragLeave">
+            <TreeView.ItemContainerStyle>
+                <Style TargetType="{x:Type TreeViewItem}">
+                    <Setter Property="behaviors:TreeViewItemBehavior.BringSelectedItemIntoView" Value="True" />
+
+                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                    <EventSetter Event="PreviewMouseRightButtonDown" Handler="TreeViewItem_PreviewMouseRightButtonDown" />
+                    <!-- <EventSetter Event="RequestBringIntoView" Handler="TreeViewItem_RequestBringIntoView" /> -->
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Above}">
+                            <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
+                            <Setter Property="BorderBrush" Value="Black"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding DragOverState}" Value="{x:Static vms:LootProfileEntryViewModel+DragOverStates.Below}">
+                            <Setter Property="BorderThickness" Value="{Binding DragOverState, Converter={StaticResource thicknessConverter}}" />
+                            <Setter Property="BorderBrush" Value="Black"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TreeView.ItemContainerStyle>
+            <TreeView.ContextMenu>
+                <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                    <MenuItem Header="_Paste" InputGestureText="Ctrl+V" Command="{Binding PasteCommand}" CommandParameter="{Binding Path=.}">
+                        <MenuItem.Icon>
+                            <icons:Paste />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="_New Folder" InputGestureText="Ctrl+G" Command="{Binding NewFolderCommand}" CommandParameter="{Binding Path=.}">
+                        <MenuItem.Icon>
+                            <icons:NewFolder />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_New Rule" InputGestureText="Ctrl+R" Command="{Binding NewRuleCommand}" CommandParameter="{Binding Path=.}">
+                        <MenuItem.Icon>
+                            <icons:NewFile />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </TreeView.ContextMenu>
+            <TreeView.Resources>
+                <HierarchicalDataTemplate DataType="{x:Type vms:LootDirectoryViewModel}" ItemsSource="{Binding VisibleChildren}">
+                    <StackPanel Orientation="Horizontal" Width="auto">
+                        <StackPanel.ContextMenu>
+                            <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                                <MenuItem Header="_Cut Folder" InputGestureText="Ctrl+X" Command="{Binding profile.CutCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Cut />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Copy Folder" InputGestureText="Ctrl+C" Command="{Binding profile.CopyCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Copy />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Paste Inside" InputGestureText="Ctrl+V" Command="{Binding profile.PasteCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Paste />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Duplicate Folder" InputGestureText="Ctrl+D" Command="{Binding profile.DuplicateCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:CopyItem />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="_New Folder" InputGestureText="Ctrl+G" Command="{Binding profile.NewFolderCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFolder />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_New Rule" InputGestureText="Ctrl+R" Command="{Binding profile.NewRuleCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFile />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="Delete Folder" InputGestureText="Del" Command="{Binding profile.DeleteCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Delete />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </StackPanel.ContextMenu>
+                        <icons:FolderClosed Width="16" Height="16" Margin="0,0,5,0" />
+                        <TextBlock Text="{Binding DisplayName}" Margin="0,0,5,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                            <Setter Property="TextDecorations" Value="Strikethrough" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </HierarchicalDataTemplate>
+                <DataTemplate DataType="{x:Type vms:LootRuleViewModel}">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel.ContextMenu>
+                            <ContextMenu Opened="ContextMenu_Opened" Closed="ContextMenu_Closed">
+                                <MenuItem Header="_Cut Rule" InputGestureText="Ctrl+X" Command="{Binding profile.CutCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Cut />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Copy Rule" InputGestureText="Ctrl+C" Command="{Binding profile.CopyCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Copy />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Paste Below" InputGestureText="Ctrl+V" Command="{Binding profile.PasteCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Paste />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Duplicate Rule" InputGestureText="Ctrl+D" Command="{Binding profile.DuplicateCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:CopyItem />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="_New Folder" InputGestureText="Ctrl+G" Command="{Binding profile.NewFolderCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFolder />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_New Rule" InputGestureText="Ctrl+R" Command="{Binding profile.NewRuleCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:NewFile />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="_Toggle Rule" InputGestureText="Space" Command="{Binding profile.ToggleCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:ToggleButton />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="Delete Rule" InputGestureText="Del" Command="{Binding profile.DeleteCommand}" CommandParameter="{Binding Path=.}">
+                                    <MenuItem.Icon>
+                                        <icons:Delete />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </StackPanel.ContextMenu>
+                        <TextBlock Text="{Binding DisplayName}" Margin="5,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                            <Setter Property="FontWeight" Value="Medium" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                            <Setter Property="Foreground" Value="Gray" />
+                                            <Setter Property="TextDecorations" Value="Strikethrough" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </DataTemplate>
+            </TreeView.Resources>
+        </TreeView>
+    </Grid>
+</UserControl>
