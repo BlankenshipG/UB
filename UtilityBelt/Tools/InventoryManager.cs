@@ -113,14 +113,14 @@ Provides a command-line interface to inventory management.
         [Example("/ub giveP 10 Prismatic Tapers to Zero", "Gives 10 Prismatic Tapers to a character with a name partially matching \"Zero\"")]
         [Example("/ub give Hero Token to Zero Cool", "Gives all Hero Tokens to Zero Cool")]
         [Example("/ub giver Hero.* to Zero Cool", "Gives all items matching the regex \"Hero.*\" to Zero Cool")]
-        [CommandPattern("give", @"^ *((?<Count>\d+)? ?(?<Item>.+) to (?<Target>.+)|(?<StopCommand>stop|cancel|quit|abort))$", true)]
+        [CommandPattern("give", @"^ *((?<Count>\d+)? ?(?<Item>.+?) to (?<Target>.+)|(?<StopCommand>stop|cancel|quit|abort))$", true)]
         public void DoGive(string command, Match args) {
             if (!string.IsNullOrEmpty(args.Groups["StopCommand"].Value)) {
                 IGStop();
             }
             else {
                 var partialMatchTarget = command.Contains('P');
-                var partialMatchItem = command.Contains('P');
+                var partialMatchItem = command.Contains('p');
                 var isRegex = command.Contains("r");
                 int count = 0;
                 if (!string.IsNullOrEmpty(args.Groups["Count"].Value))
@@ -410,7 +410,7 @@ Provides a command-line interface to inventory management.
         [Usage("/ub ig[p] <lootProfile> to <target>")]
         [Example("/ub ig muledItems.utl to Zero Cool", "Gives all items matching Keep rules in muledItems.utl to Zero Cool")]
         [Example("/ub igp muledItems.utl to Zero", "Gives all items matching Keep rules in muledItems.utl to a character partially matching the name Zero")]
-        [CommandPattern("ig", @"^ *(?<utlProfile>.+) to (?<Target>.+)|(?<StopCommand>(cancel|stop|abort|quit))$", true)]
+        [CommandPattern("ig", @"^ *(?<utlProfile>.+?) to (?<Target>.+)|(?<StopCommand>(cancel|stop|abort|quit))$", true)]
         public void DoItemGiver(string command, Match args) {
             if (!string.IsNullOrEmpty(args.Groups["StopCommand"].Value)) {
                 IGStop();
@@ -680,6 +680,27 @@ Provides a command-line interface to inventory management.
             return count;
         }
         #endregion //getitemcountininventorybynamerx[string name]
+        #region getinventorycountbytemplatetype[string name]
+        [ExpressionMethod("getinventorycountbytemplatetype")]
+        [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
+        [ExpressionReturn(typeof(double), "Returns a count of the number of items found. stack size is counted")]
+        [Summary("Counts how many items you have in your inventory of a certain template type. Stack sizes are counted")]
+        [Example("getinventorycountbytemplatetype[42137]", "Returns total count of inventory items with templaye type 42137 (level 10 ice tachi warden)")]
+        public object Getinventorycountbytemplatetype(double templateType) {
+            double count = 0;
+            List<int> weenies = new List<int>();
+            UBHelper.InventoryManager.GetInventory(ref weenies, UBHelper.InventoryManager.GetInventoryType.Everything, Weenie.INVENTORY_LOC.ALL_LOC);
+            foreach (var id in weenies) {
+                var weenie = new Weenie(id);
+                if (weenie.WCID == templateType) {
+                    count += (weenie.StackMax > 1 && weenie.StackCount >= 1) ? weenie.StackCount : 1;
+                }
+            }
+
+            return count;
+        }
+        #endregion //getinventorycountbytemplatetype[string name]
+
         #region actiontrygiveprofile[string lootprofile, string target]
         [ExpressionMethod("actiontrygiveprofile")]
         [ExpressionParameter(0, typeof(string), "lootprofile", "loot profile to give")]

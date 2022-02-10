@@ -20,6 +20,7 @@ using UBLoader.Lib.Settings;
 using System.Collections.ObjectModel;
 using Hellosam.Net.Collections;
 using Exceptionless.Extensions;
+using System.Diagnostics;
 
 namespace UtilityBelt.Tools {
     public class DelayedCommand {
@@ -29,6 +30,17 @@ namespace UtilityBelt.Tools {
 
         public DelayedCommand(string command, double delayMilliseconds) {
             Command = command;
+            Delay = delayMilliseconds;
+            RunAt = DateTime.UtcNow.AddMilliseconds(delayMilliseconds);
+        }
+    }
+    public class DelayedExpression {
+        public string Expression;
+        public double Delay;
+        public DateTime RunAt;
+
+        public DelayedExpression(string expression, double delayMilliseconds) {
+            Expression = expression;
             Delay = delayMilliseconds;
             RunAt = DateTime.UtcNow.AddMilliseconds(delayMilliseconds);
         }
@@ -46,7 +58,8 @@ namespace UtilityBelt.Tools {
         private int portalAttempts = 0;
         private static WorldObject portal = null;
         private bool isDelayListening;
-        readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>(); 
+        readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
+        readonly private List<DelayedExpression> delayedExpressions = new List<DelayedExpression>();
 
         /// <summary>
         /// The default character settings path
@@ -332,10 +345,11 @@ namespace UtilityBelt.Tools {
             var command = string.Join(" ", rest.Skip(1).ToArray());
             AddDelayedCommand(command, delay);
         }
+
         public void AddDelayedCommand(string command, double delay) {
             Logger.Debug($"Scheduling command `{command}` with delay of {delay}ms");
 
-            DelayedCommand delayed = new DelayedCommand(command, delay);
+            var delayed = new DelayedCommand(command, delay);
 
             delayedCommands.Add(delayed);
             delayedCommands.Sort((x, y) => x.RunAt.CompareTo(y.RunAt));
@@ -345,6 +359,20 @@ namespace UtilityBelt.Tools {
                 UB.Core.RenderFrame += Core_RenderFrame_Delay;
             }
         }
+        public void AddDelayedExpression(string expression, double delay) {
+            Logger.Debug($"Scheduling expression `{expression}` with delay of {delay}ms");
+
+            var delayed = new DelayedExpression(expression, delay);
+
+            delayedExpressions.Add(delayed);
+            delayedExpressions.Sort((x, y) => x.RunAt.CompareTo(y.RunAt));
+
+            if (!isDelayListening) {
+                isDelayListening = true;
+                UB.Core.RenderFrame += Core_RenderFrame_Delay;
+            }
+        }
+
         public void Core_RenderFrame_Delay(object sender, EventArgs e) {
             try {
                 while (delayedCommands.Count > 0 && delayedCommands[0].RunAt <= DateTime.UtcNow) {
@@ -353,7 +381,13 @@ namespace UtilityBelt.Tools {
                     delayedCommands.RemoveAt(0);
                 }
 
-                if (delayedCommands.Count == 0) {
+                while (delayedExpressions.Count > 0 && delayedExpressions[0].RunAt <= DateTime.UtcNow) {
+                    LogDebug($"Executing expression `{delayedExpressions[0].Expression}` (delay was {delayedExpressions[0].Delay}ms)");
+                    UB.VTank.EvaluateExpression(delayedExpressions[0].Expression, true);
+                    delayedExpressions.RemoveAt(0);
+                }
+
+                if (delayedCommands.Count == 0 && delayedExpressions.Count == 0) {
                     UB.Core.RenderFrame -= Core_RenderFrame_Delay;
                     isDelayListening = false;
                 }
@@ -382,6 +416,7 @@ namespace UtilityBelt.Tools {
         public void UB_portal(string portalName, bool partial) {
             portal = Util.FindName(portalName, partial, new ObjectClass[] { ObjectClass.Portal, ObjectClass.Npc });
             if (portal != null) {
+                Logger.WriteToChat($"Attempting to use portal: {portal.Name}");
                 UsePortal();
                 return;
             }
@@ -493,13 +528,17 @@ namespace UtilityBelt.Tools {
         [Summary("Evaluates a meta expression")]
         [Usage("/ub mexec <expression>")]
         [Example("/ub mexec <expression>", "Evaluates expression")]
-        [CommandPattern("mexec", @"^(?<Expression>.*)?$")]
+        [CommandPattern("mexec", @"^(?<Expression>.*)?$", true)]
         public void EvaluateExpressionCommand(string command, Match args) {
-            EvaluateExpression(args.Groups["Expression"].Value);
+            EvaluateExpression(args.Groups["Expression"].Value, command.Replace("mexec", "").Equals("m"));
         }
 
-        public void EvaluateExpression(string expression) {
+        public void EvaluateExpression(string expression, bool silent=false) {
             try {
+                if (silent) {
+                    UB.VTank.EvaluateExpression(expression);
+                    return;
+                }
                 var watch = new System.Diagnostics.Stopwatch();
                 Logger.WriteToChat($"Evaluating expression: \"{expression}\"", Logger.LogMessageType.Expression, true, false);
                 watch.Start();
@@ -538,11 +577,33 @@ namespace UtilityBelt.Tools {
             var d = PhysicsObject.GetDistance(wo.Id);
             var lc = PhysicsObject.GetLandcell(wo.Id);
 
+            Logger.WriteToChat($"Id: {wo.Id} ( 0x{wo.Id:X8} )");
             Logger.WriteToChat($"Offset: {wo.Offset()}");
             Logger.WriteToChat($"Coords: {wo.Coordinates()}");
             Logger.WriteToChat($"RawCoords: {wo.RawCoordinates()}"); //same as offset?
             Logger.WriteToChat($"Phys lb: {lc.ToString("X8")}");
             Logger.WriteToChat($"Phys pos: x:{pos.X} y:{pos.Y} z:{pos.Z}");
+        }
+        #endregion
+        #region /ub id
+        [Summary("Prints object id for the currently selected object")]
+        [Usage("/ub id")]
+        [CommandPattern("id", @"^$")]
+        public void DoId(string _, Match _1) {
+            var selected = UB.Core.Actions.CurrentSelection;
+
+            if (selected == 0 || !UB.Core.Actions.IsValidObject(selected)) {
+                Logger.Error("Id: No object selected");
+                return;
+            }
+
+            var wo = UB.Core.WorldFilter[selected];
+
+            if (wo == null) {
+                Logger.Error("Id: null object selected");
+                return;
+            }
+            Logger.WriteToChat($"Id: {wo.Id} ( 0x{wo.Id:X8} )");
         }
         #endregion
         #region /ub printcolors
@@ -794,7 +855,6 @@ namespace UtilityBelt.Tools {
             WorldObject woTwo = null;
             WorldObject excludeObject = null;
 
-
             if (string.IsNullOrEmpty(itemOne)) return;
 
             woOne = excludeObject = Util.FindObjectByName(itemOne, flags, partial, null);
@@ -805,15 +865,27 @@ namespace UtilityBelt.Tools {
                     Logger.WriteToChat("using " + woOne.Name);
                     if (woOne.ObjectClass == ObjectClass.Portal) UB_portal(woOne.Name, partial);
                     else if (woOne.ObjectClass == ObjectClass.Vendor) UB.AutoVendor.UB_vendor_open(woOne.Name, partial);
+                    else if (woOne.ObjectClass == ObjectClass.Container || woOne.ObjectClass == ObjectClass.Corpse) UB.Looter.OpenContainer(woOne.Id);
                     else UB.Core.Actions.UseItem(woOne.Id, 0);
                 }
                 else if (!string.IsNullOrEmpty(itemTwo)) {
                     woTwo = Util.FindObjectByName(itemTwo, Util.WOSearchFlags.All, partial, excludeObject);
-                    if (woTwo == null) Logger.WriteToChat(itemTwo + " is null");
-                    //UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
+                    if (woTwo == null) {
+                        Logger.WriteToChat(itemTwo + " is null");
+                        return;
+                    }
                     Logger.WriteToChat("using " + woOne.Name + " on " + woTwo.Name);
-                    UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
+                    if (woOne.ObjectClass == ObjectClass.WandStaffOrb) {
+                        if (UB.Core.Actions.CombatMode == CombatState.Magic && UB.Core.Actions.BusyState == 0) {
+                            UB.Core.Actions.SelectItem(woTwo.Id);
+                            UB.Core.Actions.UseItem(woOne.Id, 1, woTwo.Id);
+                        }
+                    }
+                    else UB.Core.Actions.ApplyItem(woOne.Id, woTwo.Id);
                 }
+            }
+            else {
+                Logger.Error($"Could not find object: {itemOne}");
             }
         }
         #endregion
@@ -850,9 +922,79 @@ namespace UtilityBelt.Tools {
 
         }
         #endregion
+        #region /ub close <corpse|chest>
+        [Summary("Close the open corpse")]
+        [Usage("/ub close corpse")]
+        [Example("/ub close corpse", "Close the corpse if one is open")]
+        [CommandPattern("close", @"^(?<objectclass>.+)?$", true)]
+        public void DoClose(string command, Match args) {
+            string objectClass = args.Groups["objectclass"].Value;
+            if (objectClass.Length == 0) objectClass = null;
+            int openContainer = UB.Core.Actions.OpenedContainer;
+            if (objectClass == "corpse" && UB.Core.WorldFilter[openContainer].ObjectClass == ObjectClass.Corpse) {
+                UB.Core.Actions.UseItem(openContainer, 0);
+            }
+            else if (objectClass == "chest" && UB.Core.WorldFilter[openContainer].ObjectClass == ObjectClass.Container) {
+                UB.Core.Actions.UseItem(openContainer, 0);
+            }
+
+        }
+        #endregion
         #endregion
 
         #region Expressions
+        #region exec[]
+        [ExpressionMethod("exec")]
+        [ExpressionParameter(0, typeof(string), "text", "The expression string to evaluate")]
+        [ExpressionReturn(typeof(object), "Returns the result of evaluating the expression string")]
+        [Summary("Evaluates a string as an expression")]
+        [Example("exec[`1+1`]", "returns 2")]
+        public object Exec(string expression) {
+            return UB.VTank.EvaluateExpression(expression, true);
+        }
+        #endregion //exec[]
+        #region delayexec[]
+        [ExpressionMethod("delayexec")]
+        [ExpressionParameter(0, typeof(double), "delay", "The delay in milliseconds. 1 second = 1000 milliseconds.")]
+        [ExpressionParameter(1, typeof(string), "text", "The expression string to evaluate")]
+        [ExpressionReturn(typeof(object), "Returns 1")]
+        [Summary("Evaluates a string as an expression, after the specified delay")]
+        [Example("delayexec[1000, `1+1`]", "evaluates the expression `1+1` after a 1000ms (1s) delay")]
+        public object DelayExec(double delay, string expression) {
+            AddDelayedExpression(expression, delay);
+            return (double)1;
+        }
+        #endregion //delayexec[]
+        #region ifthen[]
+        [ExpressionMethod("ifthen")]
+        [ExpressionParameter(0, typeof(object), "value", "value to check for truthiness")]
+        [ExpressionParameter(1, typeof(string), "trueexpr", "expression string to evaluate if value is truthy")]
+        [ExpressionParameter(2, typeof(string), "falseexpr", "expression string to evaluate if value is *not* truthy, optional")]
+        [ExpressionReturn(typeof(object), "Returns the result of evaluating the conditional expression string")]
+        [Summary("If value is truthy, will execute the trueexpr string and return the results. If value is *not* truthy it will evaluate falseexpr string and return the results")]
+        [Example("ifthen[1, `chatbox[\\`true\\`]`,`chatbox[\\`false\\`]`]", "writes `true` to the chatbox")]
+        [Example("ifthen[0, `chatbox[\\`true\\`]`,`chatbox[\\`false\\`]`]", "writes `false` to the chatbox")]
+        public object IfThen(object condition, string trueExpression, string falseExpression=null) {
+            if (ExpressionVisitor.IsTruthy(condition)) {
+                return UB.VTank.EvaluateExpression(trueExpression, true);
+            }
+            else if (falseExpression != null) {
+                return UB.VTank.EvaluateExpression(falseExpression, true);
+            }
+
+            return (double)0;
+        }
+        #endregion //ifthen[]
+        #region tostring[object obj]
+        [ExpressionMethod("tostring")]
+        [ExpressionParameter(0, typeof(object), "obj", "The object to convert to a string")]
+        [ExpressionReturn(typeof(object), "Returns the object, converted to a string")]
+        [Summary("Converts an object to a string")]
+        [Example("tostring[2]", "returns the string `2`")]
+        public object ObjToString(object obj) {
+            return obj.ToString();
+        }
+        #endregion //vitae[]
         #region vitae[]
         [ExpressionMethod("vitae")]
         [ExpressionReturn(typeof(double), "Returns a number")]
@@ -871,6 +1013,39 @@ namespace UtilityBelt.Tools {
             return UBHelper.Core.WorldName;
         }
         #endregion //getworldname[]
+        #region getdatetimelocal[string format]
+        [ExpressionMethod("getdatetimelocal")]
+        [ExpressionParameter(0, typeof(string), "text", "The format to return the date/time")]
+        [ExpressionReturn(typeof(string), "Returns the local date and time")]
+        [Summary("Gets the local date and time using the format provided")]
+        [Example("getdatetimelocal[`hh:mm:ss tt`]", "Returns current local time '06:09:01 PM'")]
+        public string Getdatetimelocal(string format = "hh:mm:ss tt") {
+            try {
+                return DateTime.Now.ToString(format).ToString();
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat(ex.Message);
+            }
+            return "";
+        }
+        #endregion //getdatetimelocal[string format]
+        #region getdatetimeutc[string format]
+        [ExpressionMethod("getdatetimeutc")]
+        [ExpressionParameter(0, typeof(string), "text", "The format to return the date/time")]
+        [ExpressionReturn(typeof(string), "Returns the universal date and time")]
+        [Summary("Gets the universal date and time using the format provided")]
+        [Example("getdatetimeutc[`hh:mm:ss tt`]", "Returns current universal time '06:09:01 PM'")]
+        public string Getdatetimeutc(string format = "hh:mm:ss tt") {
+            try {
+                return DateTime.UtcNow.ToString(format).ToString();
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat(ex.Message);
+            }
+            return "";
+        }
+        #endregion //getdatetimeutc[string format]
+
         #region wobjectfindnearestbytemplatetype[int templatetype]
         [ExpressionMethod("wobjectfindnearestbytemplatetype")]
         [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
@@ -994,6 +1169,15 @@ namespace UtilityBelt.Tools {
             return (heading * 180f / Math.PI) % 360 + 180;
         }
         #endregion //getheading[wobject obj]
+        #region hexstr[number d, number h]
+        [ExpressionMethod("hexstr")]
+        [ExpressionParameter(0, typeof(double), "d", "the number to convert")]
+        [ExpressionReturn(typeof(double), "Returns a string")]
+        [Summary("converts a number to a hexadecimal string")]
+        public object Hexstr(double d) {
+            return $"0x{(int)d:X}";
+        }
+        #endregion //acos[number d]
         #region Math Expressions
         #region acos[number d]
         [ExpressionMethod("acos")]
@@ -1282,7 +1466,127 @@ namespace UtilityBelt.Tools {
             list.Items.Clear();
             return list;
         }
-        #endregion //lsitclear[list]
+        #endregion //lsitclear[list list, string expression]
+        #region listfilter[list list, string expression]
+        [ExpressionMethod("listfilter")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to filter")]
+        [ExpressionParameter(1, typeof(string), "expression", "The expression to use for filtering. $0 (getvar[\\`0\\`]) will be set to the current iteration count, $1 will be set to the current item. return 1 to include, 0 to exclude")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a new filtered list")]
+        [Summary("Creates a new list filtered by the specified expression")]
+        [Example("listfilter[wobjectfindallbyobjectclass[24],`wobjectgetintprop[$1,25]==275`]", "creates a new list with all nearby level 275 characters")]
+        public object ListFilter(ExpressionList list, string expression) {
+            var results = new ExpressionList();
+            var compiled = UB.VTank.CompileExpression(expression);
+            var i = 0;
+            var _0 = UB.VTank.Getvar("0");
+            var _1 = UB.VTank.Getvar("1");
+            var _2 = UB.VTank.Getvar("2");
+            foreach (var item in list.Items) {
+                UB.VTank.Setvar("0", i++);
+                UB.VTank.Setvar("1", item);
+                if (ExpressionVisitor.IsTruthy(compiled.Run())) {
+                    results.Items.Add(item);
+                    UB.VTank.Setvar("0", _0);
+                    UB.VTank.Setvar("1", _1);
+                    UB.VTank.Setvar("2", _2);
+                }
+            }
+            return results;
+        }
+        #endregion //listfilter[list list, string expression]
+        #region listmap[list list, string expression]
+        [ExpressionMethod("listmap")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to map")]
+        [ExpressionParameter(0, typeof(string), "expression", "The expression to use for mapping. $0 (getvar[\\`0\\`]) will be set to the current iteration count, $1 will be set to the current item. return the mapped result")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a new mapped list")]
+        [Summary("Creates a new list mapped by the specified expression")]
+        [Example("listmap[wobjectfindallbyobjectclass[24],`wobjectgetstringprop[$1,5]", "creates a new list with all nearby players titles")]
+        public object ListMap(ExpressionList list, string expression) {
+            var results = new ExpressionList();
+            var compiled = UB.VTank.CompileExpression(expression);
+            var i = 0;
+            var _0 = UB.VTank.Getvar("0");
+            var _1 = UB.VTank.Getvar("1");
+            var _2 = UB.VTank.Getvar("2");
+            foreach (var item in list.Items) {
+                UB.VTank.Setvar("0", i++);
+                UB.VTank.Setvar("1", item);
+                results.Items.Add(compiled.Run());
+                UB.VTank.Setvar("0", _0);
+                UB.VTank.Setvar("1", _1);
+                UB.VTank.Setvar("2", _2);
+            }
+            return results;
+        }
+        #endregion //listmap[list list, string expression]
+        #region listreduce[list list, string expression]
+        [ExpressionMethod("listreduce")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to reduce to a single value")]
+        [ExpressionParameter(1, typeof(string), "expression", "The expression to use for reducing. $0 (getvar[\\`0\\`]) will be set to the current iteration count, $1 will be set to the current item, $2 will be set to the current reduced value, return the modified result")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a list reduced to a single value")]
+        [Summary("Reduces a list down into a single value")]
+        [Example("listreduce[wobjectfindallbyobjectclass[24],`$2+wobjectgetintprop[$1,25]`]", "find the sum of all nearby character levels")]
+        public object ListReduce(ExpressionList list, string expression) { 
+            object result = 0;
+            var compiled = UB.VTank.CompileExpression(expression);
+            var i = 0;
+            var _0 = UB.VTank.Getvar("0");
+            var _1 = UB.VTank.Getvar("1");
+            var _2 = UB.VTank.Getvar("2");
+            foreach (var item in list.Items) {
+                UB.VTank.Setvar("0", i++);
+                UB.VTank.Setvar("1", item);
+                UB.VTank.Setvar("2", result);
+                result = compiled.Run();
+                UB.VTank.Setvar("0", _0);
+                UB.VTank.Setvar("1", _1);
+                UB.VTank.Setvar("2", _2);
+            }
+            return result;
+        }
+        #endregion //listreduce[list list, string expression]
+        #region listsort[list list, string expression]
+        [ExpressionMethod("listsort")]
+        [ExpressionParameter(0, typeof(ExpressionList), "list", "The list to sort")]
+        [ExpressionParameter(1, typeof(string), "expression", "The expression to use for sorting. $1 (getvar[\\`1\\`]) will be set to item a, $2 will be set item b, return 0 if they are equal, -1 if $1 is less than $2, and 1 if $1 is greater than $2")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a new list sorted by expression")]
+        [Summary("Creates a list from another, sorted by expression")]
+        [Example("listsort[wobjectfindallbyobjectclass[24],`setvar[la,wobjectgetintprop[$1,25]];setvar[lb,wobjectgetintprop[$2,25]];iif[$la==$lb,0,iif[$la<$lb,-1,1]]`]", "get a list of all characters sorted by level")]
+        public object ListSort(ExpressionList list, string expression="") {
+            var results = new ExpressionList();
+            var orig = list.Items.ToList();
+            if (string.IsNullOrEmpty(expression)) {
+                orig.Sort();
+            }
+            else {
+                var compiled = UB.VTank.CompileExpression(expression);
+                orig.Sort((a, b) => {
+                    UB.VTank.Setvar("1", a);
+                    UB.VTank.Setvar("2", b);
+                    return Convert.ToInt32(compiled.Run());
+                });
+            }
+            foreach (var item in orig) {
+                results.Items.Add(item);
+            }
+            return results;
+        }
+        #endregion //listsort[list list, string expression]
+        #region listfromrange[int start, int end]
+        [ExpressionMethod("listfromrange")]
+        [ExpressionParameter(0, typeof(double), "start", "inclusive start")]
+        [ExpressionParameter(1, typeof(double), "end", "inclusive end")]
+        [ExpressionReturn(typeof(ExpressionList), "Returns a list of numbers between start to end, inclusive")]
+        [Summary("Create a list of numbers between start and end inclusively")]
+        [Example("listfromrange[1,10]", "returns a list with numbers 1-10")]
+        public object ListFromRange(double start, double end) {
+            var results = new ExpressionList();
+            for (var i = (int)start; i <= (int)end; i += (start < end) ? 1 : -1) {
+                results.Items.Add(i);
+            }
+            return results;
+        }
+        #endregion listfromrange[int start, int end]
         #endregion //List Expresions
         #region Dictionary Expressions
 
@@ -1490,6 +1794,89 @@ namespace UtilityBelt.Tools {
             return re.Match(text).Value;
         }
         #endregion //getregexmatch[string text, string regex]
+        #region uboptget[string name]
+        [ExpressionMethod("uboptget")]
+        [ExpressionParameter(0, typeof(string), "name", "The name of the variable to get. Prepend global options with `global.`.")]
+        [ExpressionReturn(typeof(object), "Returns the value of the setting, if valid. 0 if invalid setting.")]
+        [Summary("Returns the value of a ub setting.")]
+        [Example("uboptget[`Plugin.Debug`]", "Gets the current value for the `Plugin.Debug` setting")]
+        public object uboptget(string name) {
+            name = name.ToLower();
+            OptionResult option;
+            if (name.StartsWith("global."))
+                option = UBLoader.FilterCore.Settings.Get(name);
+            else if (UB.Settings.Exists(name))
+                option = UB.Settings.Get(name);
+            else
+                option = UB.State.Get(name);
+
+            if (option == null || option.Setting == null) {
+                Logger.Error("Invalid option: " + name);
+                return 0;
+            }
+
+            if (option.Setting.GetValue() is System.Collections.IList list) {
+                var elist = new ExpressionList();
+                foreach (var item in list) {
+                    elist.Items.Add(item);
+                }
+
+                return elist;
+            }
+
+            return option.Setting.GetValue();
+        }
+        #endregion //uboptget[string name]
+        #region uboptset[string name, object newValue]
+        [ExpressionMethod("uboptset")]
+        [ExpressionParameter(0, typeof(string), "name", "The name of the variable to set. Prepend global options with `global.`.")]
+        [ExpressionParameter(1, typeof(object), "newValue", "The new value to set.")]
+        [ExpressionReturn(typeof(object), "Returns 1 if successful, 0 if it failed.")]
+        [Summary("Changes the value of a ub setting.")]
+        [Example("uboptset[`Plugin.Debug`, 1]", "Sets the current value for the `Plugin.Debug` setting to true")]
+        public object uboptset(string name, object newValue) {
+            name = name.ToLower();
+            OptionResult option;
+            if (name.StartsWith("global."))
+                option = UBLoader.FilterCore.Settings.Get(name);
+            else if (UB.Settings.Exists(name))
+                option = UB.Settings.Get(name);
+            else
+                option = UB.State.Get(name);
+
+            if (option == null || option.Setting == null) {
+                Logger.Error("Invalid option: " + name);
+                return 0;
+            }
+
+            if (option.Setting.GetValue() is System.Collections.IList list) {
+                if (!(newValue is ExpressionList)) {
+                    Logger.Error($"{name} expects a value of type list");
+                    return 0;
+                }
+                list.Clear();
+                foreach (var eItem in ((ExpressionList)newValue).Items) {
+                    list.Add(eItem);
+                }
+                return 1;
+            }
+            else {
+                try {
+                    option.Setting.SetValue(newValue);
+                    if (!UB.Plugin.Debug)
+                        Logger.WriteToChat(option.Setting.FullDisplayValue());
+                    return 1;
+                }
+                catch (Exception ex) {
+                    Logger.Error(ex.Message);
+                    return 0;
+                }
+            }
+
+            return 0;
+        }
+        #endregion //uboptset[string name, object value]
+
         #endregion //Expressions
 
         public Plugin(UtilityBeltPlugin ub, string name) : base(ub, name) {

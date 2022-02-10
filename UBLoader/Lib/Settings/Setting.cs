@@ -54,6 +54,13 @@ namespace UBLoader.Lib.Settings {
                     InvokeChange();
                 };
             }
+            else if (Value != null && Value is ObservableDictionary<XpTarget, double> ddict) {
+                DefaultValue = (T)Convert.ChangeType(new ObservableDictionary<XpTarget, double>(), Value.GetType());
+                var defaultDict = DefaultValue as ObservableDictionary<XpTarget, double>;
+                ddict.CollectionChanged += (s, e) => {
+                    InvokeChange();
+                };
+            }
         }
 
         public void AssignDefault(bool force=false) {
@@ -77,7 +84,15 @@ namespace UBLoader.Lib.Settings {
         }
 
         public override void SetValue(object newValue) {
-            if (Value is ObservableCollection<string>) {
+            if (Value == null) {
+                try {
+                    Value = (T)Convert.ChangeType(newValue, typeof(T));
+                }
+                catch {
+                    Value = (T)newValue;
+                }
+            }
+            else if (Value is ObservableCollection<string>) {
                 foreach (var v in (IEnumerable)newValue) {
                     (Value as ObservableCollection<string>).Add(v.ToString());
                 }
@@ -89,6 +104,9 @@ namespace UBLoader.Lib.Settings {
                 }
             }
             else if (Value is ObservableDictionary<string, string>) {
+                throw new NotImplementedException();
+            }
+            else if (Value is ObservableDictionary<XpTarget, double>) {
                 throw new NotImplementedException();
             }
             else {
