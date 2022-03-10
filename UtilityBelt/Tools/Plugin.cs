@@ -774,6 +774,15 @@ namespace UtilityBelt.Tools {
             Util.Think($"My vitae is {UB.Core.CharacterFilter.Vitae}%");
         }
         #endregion
+        #region /ub combatstate
+        [Summary("Sets combat state")]
+        [Usage("/ub combatstate (peace|melee|missile|magic)")]
+        [CommandPattern("combatstate", @"^(?<combatState>.+)?$")]
+        public void DoCombatState(string command, Match args) {
+            string combatState = args.Groups["combatState"].Value;
+            setcombatstate(combatState.ToString());
+        }
+        #endregion
         #region /ub swearallegiance[p] <name|id|selected>
         /// <summary>
         /// Temporary Home. TODO: Finish Allegiance.cs
@@ -1169,6 +1178,48 @@ namespace UtilityBelt.Tools {
             return (heading * 180f / Math.PI) % 360 + 180;
         }
         #endregion //getheading[wobject obj]
+        #region getcombatstate[]
+        [ExpressionMethod("getcombatstate")]
+        [ExpressionReturn(typeof(double), "Returns the number corresponding to your combat state")]
+        [Summary("Get the combat state of your character and returns a number for the state (1=peace, 2=melee, 4=missile, 8=magic")]
+        [Example("getcombatstate[]", "Returns the number associated with your characters current combat state")]
+        public object getcombatstate() {
+            return (string)UB.Core.Actions.CombatMode.ToString();
+        }
+        #endregion getcombatstate[]
+        #region setcombatstate[]
+        [ExpressionMethod("setcombatstate")]
+        [ExpressionParameter(0, typeof(object), "obj", "combatstate to set")]
+        [ExpressionReturn(typeof(double), "Sets your combat state")]
+        [Summary("Sets the combat state of your character (1=peace, 2=melee, 4=missile, 8=magic")]
+        [Example("setcombatstate[1]", "Sets your combat state to peace mode")]
+        public object setcombatstate(string combatState) {
+            switch (combatState) {
+               case "peace":
+                   UB.Core.Actions.SetCombatMode(CombatState.Peace);
+                   break;
+               case "melee":
+                   UB.Core.Actions.SetCombatMode(CombatState.Melee);
+                   break;
+               case "missile":
+                   UB.Core.Actions.SetCombatMode(CombatState.Missile);
+                   break;
+               case "magic":
+                   UB.Core.Actions.SetCombatMode(CombatState.Magic);
+                   break;
+            }
+            return (double)1;
+        }
+        #endregion //setcombatstate[]
+        #region getbusystate[]
+        [ExpressionMethod("getbusystate")]
+        [ExpressionReturn(typeof(int), "Returns the number corresponding to your busy state (moving an item)")]
+        [Summary("Get the busy state of your character and returns a number for the state (0=idle, 1=busy")]
+        [Example("getbusystate[]", "Returns 1 if your character is currently moving an item, otherwise returns 0 for not busy.")]
+        public object getbusystate() {
+            return UB.Core.Actions.BusyState;
+        }
+        #endregion //getbusystate[]
         #region hexstr[number d, number h]
         [ExpressionMethod("hexstr")]
         [ExpressionParameter(0, typeof(double), "d", "the number to convert")]
