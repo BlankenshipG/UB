@@ -1214,10 +1214,10 @@ namespace UtilityBelt.Tools {
         #region getbusystate[]
         [ExpressionMethod("getbusystate")]
         [ExpressionReturn(typeof(int), "Returns the number corresponding to your busy state (moving an item)")]
-        [Summary("Get the busy state of your character and returns a number for the state (0=idle, 1=busy")]
-        [Example("getbusystate[]", "Returns 1 if your character is currently moving an item, otherwise returns 0 for not busy.")]
+        [Summary("Get the busy state of your character and returns a number for the state (0=idle, 1=combining a stack, 2=splitting a stack, 3=???, 4=picking up an item from the ground, 5=moving or unequipping an item, 6=dropping an item to the ground, 7=equipping an item")]
+        [Example("getbusystate[]", "Returns 0 if your character is idle, otherwise returns the appropriate value")]
         public object getbusystate() {
-            return UB.Core.Actions.BusyState;
+            return (double)UB.Core.Actions.BusyState;
         }
         #endregion //getbusystate[]
         #region hexstr[number d, number h]
