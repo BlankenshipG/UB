@@ -1195,7 +1195,6 @@ namespace UtilityBelt.Tools {
         [Example("setcombatstate[peace]", "Sets your combat state to peace mode")]
         public object setcombatstate(string combatState) {
             combatState = combatState.ToLower();
-            Logger.WriteToChat(combatState);
             switch (combatState) {
                case "peace":
                    UB.Core.Actions.SetCombatMode(CombatState.Peace);
