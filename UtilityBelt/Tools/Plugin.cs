@@ -1189,10 +1189,10 @@ namespace UtilityBelt.Tools {
         #endregion getcombatstate[]
         #region setcombatstate[]
         [ExpressionMethod("setcombatstate")]
-        [ExpressionParameter(0, typeof(object), "obj", "combatstate to set")]
-        [ExpressionReturn(typeof(double), "Sets your combat state")]
+        [ExpressionParameter(0, typeof(string), "str", "combatstate to set")]
+        [ExpressionReturn(typeof(object), "Returns 1 if executed successfully.")]
         [Summary("Sets the combat state of your character (1=peace, 2=melee, 4=missile, 8=magic")]
-        [Example("setcombatstate[1]", "Sets your combat state to peace mode")]
+        [Example("setcombatstate[peace]", "Sets your combat state to peace mode")]
         public object setcombatstate(string combatState) {
             switch (combatState) {
                case "peace":
@@ -1207,6 +1207,9 @@ namespace UtilityBelt.Tools {
                case "magic":
                    UB.Core.Actions.SetCombatMode(CombatState.Magic);
                    break;
+                default:
+                    Logger.Error(combatState + " is not a valid option");
+                    return (double)0;
             }
             return (double)1;
         }
