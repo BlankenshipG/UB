@@ -1191,7 +1191,7 @@ namespace UtilityBelt.Tools {
         [ExpressionMethod("setcombatstate")]
         [ExpressionParameter(0, typeof(string), "str", "combatstate to set")]
         [ExpressionReturn(typeof(double), "Returns 1 if executed successfully.")]
-        [Summary("Sets the combat state of your character (1=peace, 2=melee, 4=missile, 8=magic)")]
+        [Summary("Sets the combat state of your character")]
         [Example("setcombatstate[peace]", "Sets your combat state to peace mode")]
         public object setcombatstate(string combatState) {
             switch (combatState) {
