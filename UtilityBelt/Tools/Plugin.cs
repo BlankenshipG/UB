@@ -1191,7 +1191,7 @@ namespace UtilityBelt.Tools {
         [ExpressionMethod("setcombatstate")]
         [ExpressionParameter(0, typeof(string), "str", "combatstate to set")]
         [ExpressionReturn(typeof(object), "Returns 1 if executed successfully.")]
-        [Summary("Sets the combat state of your character (1=peace, 2=melee, 4=missile, 8=magic")]
+        [Summary("Sets the combat state of your character (1=peace, 2=melee, 4=missile, 8=magic)")]
         [Example("setcombatstate[peace]", "Sets your combat state to peace mode")]
         public object setcombatstate(string combatState) {
             switch (combatState) {
@@ -1217,7 +1217,7 @@ namespace UtilityBelt.Tools {
         #region getbusystate[]
         [ExpressionMethod("getbusystate")]
         [ExpressionReturn(typeof(int), "Returns the number corresponding to your busy state (moving an item)")]
-        [Summary("Get the busy state of your character and returns a number for the state (0=idle, 1=combining a stack, 2=splitting a stack, 3=???, 4=picking up an item from the ground, 5=moving or unequipping an item, 6=dropping an item to the ground, 7=equipping an item")]
+        [Summary("Get the busy state of your character and returns a number for the state (0=idle, 1=combining a stack, 2=splitting a stack, 3=???, 4=picking up an item from the ground, 5=moving or unequipping an item, 6=dropping an item to the ground, 7=equipping an item)")]
         [Example("getbusystate[]", "Returns 0 if your character is idle, otherwise returns the appropriate value")]
         public object getbusystate() {
             return (double)UB.Core.Actions.BusyState;
