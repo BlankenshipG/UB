@@ -162,6 +162,7 @@ namespace UtilityBelt {
         public InventoryManager InventoryManager;
         public Jumper Jumper;
         public LandscapeMaps LandscapeMaps;
+        public Looter Looter;
         public LSD LSD;
         public Nametags Nametags;
         public Navigation Navigation;
@@ -172,6 +173,7 @@ namespace UtilityBelt {
         public Professors Professors;
         public QuestTracker QuestTracker;
         public Renderer Renderer;
+        public SpellManager SpellManager;
         //public Tags Tags { get; private set; }
         public VisualNav VisualNav;
         public VTankControl VTank;

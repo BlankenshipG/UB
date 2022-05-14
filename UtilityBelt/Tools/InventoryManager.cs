@@ -12,6 +12,7 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using VTClassic;
 using UBLoader.Lib.Settings;
+using UtilityBelt.Lib.Expressions;
 
 namespace UtilityBelt.Tools {
     [Name("InventoryManager")]
@@ -112,7 +113,7 @@ Provides a command-line interface to inventory management.
         [Example("/ub giveP 10 Prismatic Tapers to Zero", "Gives 10 Prismatic Tapers to a character with a name partially matching \"Zero\"")]
         [Example("/ub give Hero Token to Zero Cool", "Gives all Hero Tokens to Zero Cool")]
         [Example("/ub giver Hero.* to Zero Cool", "Gives all items matching the regex \"Hero.*\" to Zero Cool")]
-        [CommandPattern("give", @"^ *((?<Count>\d+)? ?(?<Item>.+) to (?<Target>.+)|(?<StopCommand>stop|cancel|quit|abort))$", true)]
+        [CommandPattern("give", @"^ *((?<Count>\d+)? ?(?<Item>.+?) to (?<Target>.+)|(?<StopCommand>stop|cancel|quit|abort))$", true)]
         public void DoGive(string command, Match args) {
             if (!string.IsNullOrEmpty(args.Groups["StopCommand"].Value)) {
                 IGStop();
@@ -225,7 +226,7 @@ Provides a command-line interface to inventory management.
         [Usage("/ub ig[p] <lootProfile> to <target>")]
         [Example("/ub ig muledItems.utl to Zero Cool", "Gives all items matching Keep rules in muledItems.utl to Zero Cool")]
         [Example("/ub igp muledItems.utl to Zero", "Gives all items matching Keep rules in muledItems.utl to a character partially matching the name Zero")]
-        [CommandPattern("ig", @"^ *(?<utlProfile>.+) to (?<Target>.+)|(?<StopCommand>(cancel|stop|abort|quit))$", true)]
+        [CommandPattern("ig", @"^ *(?<utlProfile>.+?) to (?<Target>.+)|(?<StopCommand>(cancel|stop|abort|quit))$", true)]
         public void DoItemGiver(string command, Match args) {
             if (!string.IsNullOrEmpty(args.Groups["StopCommand"].Value)) {
                 IGStop();
@@ -495,6 +496,22 @@ Provides a command-line interface to inventory management.
             return count;
         }
         #endregion //getitemcountininventorybynamerx[string name]
+        #region wobjectgetspellids[wobject obj]
+        [ExpressionMethod("wobjectgetspellids")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get spells of")]
+        [ExpressionReturn(typeof(ExpressionList), "List of spell IDs")]
+        [Summary("Returns a list of spells on a World Object.")]
+        [Example("wobjectgetspellids[wobjectgetselection[]]", "Returns a list of spell IDs of the selected item")]
+        public object Wobjectgetspellids(ExpressionWorldObject obj) {
+            var list = new ExpressionList();
+
+            for (var i = 0; i < obj.Wo.SpellCount; i++) {
+                list.Items.Add(obj.Wo.Spell(i));
+            }
+
+            return list;
+        }
+        #endregion wobjectgetspellids[wobject obj]
         #region getinventorycountbytemplatetype[string name]
         [ExpressionMethod("getinventorycountbytemplatetype")]
         [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
