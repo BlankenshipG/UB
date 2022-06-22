@@ -966,7 +966,9 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
                 StringBuilder sellAdded = new StringBuilder("Autovendor Sell List: ");
                 while (sellItemCount < sellItems.Count && sellItemCount < 99) { // GDLE limits transactions to 99 items. (less than 100)
-                    var item = sellItems[sellItemCount];
+                    var item = (from s in sellItems
+                                where s.Name != nextBuyItem.Name
+                                select s).ToList()[sellItemCount];//sellItems[sellItemCount];
                     var value = GetVendorBuyPrice(item);
                     var stackSize = item.Values(LongValueKey.StackCount, 1);
                     bool nestedBreak = false;
@@ -978,7 +980,14 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     }
 
                     // dont sell notes if we are trying to buy notes...
-                    if (((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && item.ObjectClass == ObjectClass.TradeNote) {
+                    Logger.WriteToChat("nextBuyItem.ObjectClass:" + nextBuyItem.ObjectClass.ToString());
+                    Logger.WriteToChat("item.ObjectClass:" + item.Name.ToString());
+                    Logger.WriteToChat("item.ObjectClass:" + item.ObjectClass.ToString());
+                    Logger.WriteToChat("item.Value:" + item.Values(LongValueKey.Value).ToString());
+                    Logger.WriteToChat("item.StackCount:" + item.Values(LongValueKey.StackCount).ToString());
+                    Logger.WriteToChat("item.SingleValue:" + (item.Values(LongValueKey.Value) / item.Values(LongValueKey.StackCount)).ToString());
+                    Logger.WriteToChat("nextBuyItem.Value:" + nextBuyItem.Value.ToString());
+                    if (((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && item.ObjectClass == ObjectClass.TradeNote && (item.Values(LongValueKey.Value)/item.Values(LongValueKey.StackCount)) == nextBuyItem.Value) {
                         Logger.Debug($"AutoVendor bail: buyItem: {(nextBuyItem == null ? "null" : nextBuyItem.Name)} sellItem: {Util.GetObjectName(item.Id)}");
                         break;
                     }
