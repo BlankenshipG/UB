@@ -969,34 +969,18 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
                 StringBuilder sellAdded = new StringBuilder("Autovendor Sell List: ");
                 while (sellItemCount < sellItems.Count && sellItemCount < 99) { // GDLE limits transactions to 99 items. (less than 100)
-                    Logger.WriteToChat("sellItems.Count " + sellItems.Count.ToString());
-                    Logger.WriteToChat("sellItemCount " + sellItemCount.ToString());
-                    Logger.WriteToChat("sellItem[sellItemCount] " + sellItems[sellItemCount].Name.ToString());
                     List<WorldObject> filteredSellList = new List<WorldObject>();
                     if (sellItems.Count > 0) {
-                        filteredSellList = (from s in sellItems
+                        filteredSellList = (from s in sellItems //filteredSellList is used to skip over if the same item is being bought and sold
                                             where s.Name != nextBuyItem.Name
                                             select s).ToList();
                     }
-                    Logger.WriteToChat("filteredSellList.Count " + filteredSellList.Count.ToString());
-
-                    foreach (var f in sellItems) {
-                        Logger.WriteToChat("sellItems " + f.Name.ToString());
-                    }
-                    foreach (var f in filteredSellList) {
-                        Logger.WriteToChat("filteredSellList " + f.Name.ToString());
-                    }
                     WorldObject item = null;
-                    //Logger.WriteToChat("filteredSellList[sellItemCount] " + filteredSellList[sellItemCount].Name.ToString());
-                    //Logger.WriteToChat("filteredListCount: " + filteredSellList.Count());
                     item = sellItems[sellItemCount];
-                    
-                    //if (filteredSellList.Count > 0 && item.ObjectClass == ObjectClass.TradeNote && nextBuyItem.ObjectClass == ObjectClass.TradeNote) {
-                    //    item = filteredSellList[sellItemCount];
-                    //}
                     var value = GetVendorBuyPrice(item);
                     var stackSize = item.Values(LongValueKey.StackCount, 1);
-                    if (ExchangeNotes && item.ObjectClass == ObjectClass.TradeNote && item.Values(LongValueKey.Value) / stackSize == nextBuyItem.Value && filteredSellList.Count > 0 && sellItemCount < 1) {
+                    if (ExchangeNotes && item.ObjectClass == ObjectClass.TradeNote && item.Values(LongValueKey.Value) / stackSize == nextBuyItem.Value && 
+                        filteredSellList.Count > 0 && sellItemCount < 1) { //only update item if we are not currently selling other items
                         item = filteredSellList[sellItemCount];
                     }
                     bool nestedBreak = false;
@@ -1007,14 +991,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                             stackSize = 1;
                     }
 
-                    // dont sell notes if we are trying to buy notes...
-                    Logger.WriteToChat("nextBuyItem.ObjectClass:" + nextBuyItem.ObjectClass.ToString());
-                    Logger.WriteToChat("item.anem:" + item.Name.ToString());
-                    Logger.WriteToChat("item.ObjectClass:" + item.ObjectClass.ToString());
-                    Logger.WriteToChat("item.Value:" + item.Values(LongValueKey.Value).ToString());
-                    Logger.WriteToChat("item.StackCount:" + item.Values(LongValueKey.StackCount).ToString());
-                    Logger.WriteToChat("item.SingleValue:" + (item.Values(LongValueKey.Value) / (item.Values(LongValueKey.StackCount, 1))).ToString());
-                    Logger.WriteToChat("nextBuyItem.Value:" + nextBuyItem.Value.ToString());
+                    // dont sell the trade note we are trying to buy...
                     if (((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && item.ObjectClass == ObjectClass.TradeNote && (!ExchangeNotes || (ExchangeNotes &&(item.Values(LongValueKey.Value)/item.Values(LongValueKey.StackCount)) == nextBuyItem.Value))) {
                         Logger.Debug($"AutoVendor bail: buyItem: {(nextBuyItem == null ? "null" : nextBuyItem.Name)} sellItem: {Util.GetObjectName(item.Id)}");
                         break;
