@@ -7,8 +7,10 @@
         <control progid="DecalControls.PushButton" name="AutoVendorTestMode" left="96" top="8" width="22" height="24" text="T"/>
         <control progid="DecalControls.PushButton" name="AutoTradeEnable" left="8" top="40" width="88" height="24" text="  Auto Trade"/>
         <control progid="DecalControls.PushButton" name="AutoTradeTestMode" left="96" top="40" width="22" height="24" text="T"/>
-        <control progid="DecalControls.PushButton" name="ArrowEnabled" left="8" top="72" width="110" height="24" text="Arrow"/>
-        <control progid="DecalControls.PushButton" name="ChatFilterEnabled" left="8" top="104" width="110" height="24" text="Chat Filter"/>
+        <control progid="DecalControls.PushButton" name="ArrowEnabled" left="8" top="72" width="110" height="24" text="Arrow     "/>
+        <control progid="DecalControls.PushButton" name="ChatFilterEnabled" left="8" top="104" width="110" height="24" text="Chat Filter "/>
+        <control progid="DecalControls.PushButton" name="NavigationEnabled" left="8" top="136" width="88" height="24" text="  Navigation"/>
+        <control progid="DecalControls.PushButton" name="NavigationEdit" left="96" top="136" width="22" height="24" text="E"/>
         <control progid="DecalControls.PushButton" name="ExportPCap" left="8" top="184" width="110" height="24" text="Export PCAP"/>
 
         <control progid="DecalControls.PushButton" name="DungeonMapsEnabled" left="144" top="8" width="110" height="24" text=" Dungeon Maps"/>
@@ -49,6 +51,12 @@
         <control progid="DecalControls.Choice" name="GameEventsProfilesCombo" left="108" top="92" width="140" height="19"/>
         <control progid="DecalControls.PushButton" name="GameEventsProfileCopyTo" left="256" top="92" width="48" height="16" text="Copy To"/>
         <control progid="DecalControls.PushButton" name="GameEventsProfileReset" left="312" top="92" width="32" height="16" text="Reset"/>
+        
+        <control progid="DecalControls.StaticText" name="NavRouteLabel" left="4" top="120" width="84" height="16" text="NavRoute:"/>
+        <control progid="DecalControls.Choice" name="NavRouteProfilesCombo" left="108" top="120" width="140" height="19"/>
+        <control progid="DecalControls.PushButton" name="NavRouteProfileCopyTo" left="256" top="120" width="48" height="16" text="Copy To"/>
+        <control progid="DecalControls.PushButton" name="NavRouteProfileReset" left="312" top="120" width="32" height="16" text="Reset"/>
+        <control progid="DecalControls.PushButton" name="NavRouteProfileEdit" left="352" top="120" width="40" height="16" text="Edit"/>
         <!--
         <control progid="DecalControls.StaticText" name="CharacterOptionsLabel" left="4" top="64" width="84" height="16" text="Char Options:"/>
         <control progid="DecalControls.Choice" name="CharacterOptionsProfilesCombo" left="108" top="64" width="140" height="19"/>

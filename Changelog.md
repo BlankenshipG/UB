@@ -1,3 +1,6 @@
+## 0.3.0 (TBD)
+- Add route finding to landscape maps
+
 ## 0.2.6 (TBD)
 - Add expression: getaccounthash[]
 - Add expression: wobjectgetspellids[WorldObject]

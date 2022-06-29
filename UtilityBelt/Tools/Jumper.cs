@@ -8,6 +8,10 @@ using UtilityBelt.Lib;
 using System.ComponentModel;
 using UtilityBelt.Lib.Settings;
 using UBLoader.Lib.Settings;
+using UtilityBelt.Lib.Renderer;
+using System.Drawing;
+using Microsoft.DirectX;
+using System.Collections.Generic;
 
 namespace UtilityBelt.Tools {
     [Name("Jumper")]
@@ -34,6 +38,26 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
         private bool waitingForJump = false;
         private int jumpTries = 0;
         private bool renderFrameSubscribed = false;
+        private Sphere jumpTargetSphere = null;
+        private List<Sphere> jumpSimulationSpheres = new List<Sphere>();
+        private bool hasAirTurnHeading;
+        private double wantedAirTurnHeading;
+
+        private bool _isJumping;
+
+        public bool IsJumping {
+            get {
+                return _isJumping;
+            }
+            private set {
+                if (value == _isJumping)
+                    return;
+                _isJumping = value;
+            }
+        }
+
+        public event EventHandler JumpStarted;
+        public event EventHandler JumpFinished;
 
         public event EventHandler JumperFinished;
 
@@ -102,7 +126,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
         [Example("/ub jumpsw 180 500", "Face 180 degrees (south) and jump forward with 500/1000 power.")]
         [Example("/ub jumpsx 300", "Jump backward with 300/1000 power.")]
         [Example("/ub jump", "Taps jump.")]
-        [CommandPattern("jump", @"^ *((?<faceDirection>[\.\d]+)\s+)?(?<msToHoldDown>\d+)?$", true)]
+        [CommandPattern("jump", @"^ *((?<faceDirection>[\.\d]+)\s+)?(?<msToHoldDown>\d+)? *$", true)]
         public void DoJump(string command, Match args) {
             if (needToJump || waitingForJump) {
                 LogError("You are already jumping. try again later.");
@@ -112,7 +136,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
             //set jump duration in ms
             if (!string.IsNullOrEmpty(args.Groups["msToHoldDown"].Value)) {
                 if (!int.TryParse(args.Groups["msToHoldDown"].Value, out msToHoldDown)) return;
-                if (msToHoldDown < 0 || msToHoldDown > 1000) {  //check jump held for 0-1000 ms
+                if (msToHoldDown < 0 || msToHoldDown > 1000) {  //check jump held for 0-1000 ms 
                     LogError("holdtime should be a number between 0 and 1000");
                     return;
                 }
@@ -153,6 +177,8 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
             if (!renderFrameSubscribed) {
                 UB.Core.RenderFrame += Core_RenderFrame;
             }
+            JumpStarted?.Invoke(this, EventArgs.Empty);
+            IsJumping = true;
         }
         #endregion
         #endregion
@@ -189,6 +215,123 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
 
         }
 
+        public override void Init() {
+            base.Init();
+        }
+
+        private List<Sphere> GetJumpSphereSimulation(Coordinates start, float heading, float speed, Vector3 wantedVelocity, float time, Color color) {
+            var stepCount = speed > 5 ? (int)Math.Floor(time / 0.04f) : (int)Math.Floor(time / 0.075f);
+            var currentVelocity = new Vector3(wantedVelocity.X, wantedVelocity.Y, wantedVelocity.Z);
+            var acceleration = new Vector3(0, 0, -9.8000002f);
+            var spheres = new List<Sphere>();
+            for (var s = 0; s < stepCount; s++) {
+                float quantum = time / (float)stepCount * (float)s;
+                var movement = acceleration * 0.5f * quantum * quantum + currentVelocity * quantum;
+                var currentPos = new Coordinates();
+                currentPos.EW = start.EW + ((movement.X / 24f)) / 10f;
+                currentPos.NS = start.NS + ((movement.Y / 24f)) / 10f;
+                currentPos.Z = start.Z + movement.Z;
+                spheres.Add(UB.Renderer.CreateSphere(0.1f, color, currentPos));
+            }
+            //Logger.WriteToChat($"Drew {stepCount} simulation spheres in time: {time}");
+            return spheres;
+        }
+
+        public bool DoTargetJump(Coordinates end) {
+            float speed = Character.GetBaseSpeed();
+            var heading = (float)Coordinates.Me.HeadingTo(end);
+            float time = 0;
+            Vector3 wantedVelocity;
+
+            // try to solve with full speed forward jump
+            if (SolveBallisticArc(Coordinates.Me.World, speed * 4.0f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    //UBHelper.Jumper.Jump(heading, power, false, true, false, false, false);
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpw {heading} {Math.Round(power * 1000.0)}");
+                    return true;
+                }
+            }
+
+            //try to solve with walking sidestep jump
+            if (SolveBallisticArc(Coordinates.Me.World, speed * 0.82f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    //UBHelper.Jumper.Jump(heading + 90f, power, true, false, false, true, false);
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpsz {(heading + 90f > 360f ? heading + 90f - 360f : heading + 90f)} {Math.Round(power * 1000.0)}");
+                    return true;
+                }
+            }
+
+            //try to solve with walking backwards jump 
+            if (SolveBallisticArc(Coordinates.Me.World, speed * 1.05f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    //UBHelper.Jumper.Jump(heading - 180f, power, true, false, true, false, false);  
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpsx {(heading - 180f < 0 ? heading + 360f - 180f : heading - 180f)} {Math.Round(power * 1000.0)}");
+                    return true;
+                }
+            }
+
+            //try to solve with walking forward jump 
+            if (SolveBallisticArc(Coordinates.Me.World, speed * 1.23f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    //UBHelper.Jumper.Jump(heading, power, true, true, false, false, false);
+                    Util.Decal_DispatchOnChatCommand($"/ub jumpsw {heading} {Math.Round(power * 1000.0)}");
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool GetJumpSpheres(Coordinates start, Coordinates end, out List<Sphere> spheres) {
+            float speed = Character.GetBaseSpeed();
+            float time = 0;
+            Vector3 wantedVelocity;
+            spheres = new List<Sphere>();
+            var heading = (float)start.HeadingTo(end);
+
+            //try to solve with walking forward jump
+            if (SolveBallisticArc(start.World, speed * 1.25f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    spheres = GetJumpSphereSimulation(start, heading, speed * 1.25f, wantedVelocity, time, Color.FromArgb(160, Color.Green));
+                    return true;
+                }
+            }
+
+            // try to solve with walking sidestep jump 
+            if (SolveBallisticArc(start.World, speed * 0.82f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    spheres = GetJumpSphereSimulation(start, heading + 90, speed * 0.82f, wantedVelocity, time, Color.FromArgb(160, Color.Purple));
+                    return true;
+                }
+            }
+
+            // try to solve with walking backwards jump 
+            if (SolveBallisticArc(start.World, speed * 1.05f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    spheres = GetJumpSphereSimulation(start, heading, speed * 1.05f, wantedVelocity, time, Color.FromArgb(160, Color.Orange));
+                    return true;
+                }
+            }
+
+            // try to solve with full speed forward jump 
+            if (SolveBallisticArc(start.World, speed * 4.0f, end.World, out wantedVelocity, out time)) {
+                var power = (float)Character.GetJumpPowerFromTargetVelocity(wantedVelocity);
+                if (power <= 1) {
+                    spheres = GetJumpSphereSimulation(start, heading, speed * 4.0f, wantedVelocity, time, Color.FromArgb(160, Color.Blue));
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public void Core_RenderFrame(object sender, EventArgs e) {
             try {
                 if (isTurning && DateTime.UtcNow - lastThought >= TimeSpan.FromMilliseconds(100)) {
@@ -217,6 +360,7 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                     needToJump = false;
                     enableNavTimer = TimeSpan.FromMilliseconds(msToHoldDown + 5000);
                     UBHelper.Jumper.JumpComplete += Jumper_JumpComplete;
+                    UBHelper.Jumper.JumpStarted += Jumper_JumpStarted; 
                     UBHelper.Jumper.Jump((float)targetDirection, ((float)msToHoldDown / 1000), addShift, addW, addX, addZ, addC);
                     waitingForJump = true;
 
@@ -252,6 +396,14 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void Jumper_JumpStarted() {
+            UBHelper.Jumper.JumpStarted -= Jumper_JumpStarted;
+            if (hasAirTurnHeading) {
+                hasAirTurnHeading = false;
+                UB.Core.Actions.Heading = wantedAirTurnHeading;
+            }
+        }
+
         public void Jumper_CancelJump() {
             JumperFinished?.Invoke(this, EventArgs.Empty);
             UBHelper.Jumper.JumpCancel();
@@ -265,8 +417,6 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
             addShift = addW = addZ = addX = addC = false;
             jumpTries = 0;
         }
-
-
         private void Jumper_JumpComplete() {
             try {
                 UBHelper.Jumper.JumpComplete -= Jumper_JumpComplete;
@@ -281,15 +431,65 @@ Jumper is used for well... Jumping and turning. These commands will turn off Vta
                 //clear settings
                 addShift = addW = addZ = addX = addC = false;
                 jumpTries = 0;
+                JumpFinished?.Invoke(this, EventArgs.Empty);
                 JumperFinished?.Invoke(this, EventArgs.Empty);
+                IsJumping = false;
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        // from ace / https://www.forrestthewoods.com/blog/solving_ballistic_trajectories/
+        /// <summary>
+        /// Solve for a firing arc with a fixed gravity. Method was adapted for use by ACE by gmriggs from the original
+        /// </summary>
+        /// <param name="projectilePosition"></param>
+        /// <param name="lateralSpeed"></param>
+        /// <param name="targetPosition"></param>
+        /// <param name="velocityVector"></param>
+        /// <param name="time"></param>
+        /// <returns></returns>
+        public static bool SolveBallisticArc(Vector3 projectilePosition, float lateralSpeed, Vector3 targetPosition, out Vector3 velocityVector, out float time) {
+            // Handling these cases is up to your project's coding standards
+            //Debug.Assert(projectilePosition != targetPosition && lateralSpeed > 0, "fts.solve_ballistic_arc called with invalid data");
+            velocityVector = new Vector3(0, 0, 0);
+            time = float.NaN;
+
+            if (projectilePosition == targetPosition || lateralSpeed <= 0)
+                return false;
+
+            Vector3 diff = targetPosition - projectilePosition;
+            Vector3 diffXY = new Vector3(diff.X, diff.Y, 0f);
+            float lateralDist = diffXY.Length();
+
+            if (lateralDist == 0)
+                return false;
+
+            time = lateralDist / lateralSpeed;
+
+            velocityVector = Vector3.Normalize(diffXY) * lateralSpeed;
+
+            // System of equations. Hit max_height at t=.5*time. Hit target at t=time.
+            //
+            // peak = z0 + vertical_speed*halfTime + .5*gravity*halfTime^2
+            // end = z0 + vertical_speed*time + .5*gravity*time^s
+            // Wolfram Alpha: solve b = a + .5*v*t + .5*g*(.5*t)^2, c = a + vt + .5*g*t^2 for g, v
+            float a = projectilePosition.Z; // initial
+            float c = targetPosition.Z;     // final
+
+            // Gravity value pulled from ACE property
+            var g = -9.8000002f;
+            var b = (4 * a + 4 * c - g * time * time) / 8;
+
+            velocityVector.Z = (2 * a - 2 * c + g * time * time) / (time * 2) * -1;
+
+            return true;
         }
 
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
                     UB.Core.RenderFrame -= Core_RenderFrame;
+                    UBHelper.Jumper.JumpStarted -= Jumper_JumpStarted;
                     UBHelper.Jumper.JumpComplete -= Jumper_JumpComplete;
                     UBHelper.Jumper.JumpCancel();
                     base.Dispose(disposing);

@@ -40,6 +40,7 @@ namespace UtilityBelt.Views {
         private ACImage icon;
         private SettingsView settingsView = null;
         private HudButton SettingsButton;
+        private HudButton NavigationEditButton;
 
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
                     { "AutoVendorEnable", "AutoVendor.Enabled" },
@@ -58,6 +59,7 @@ namespace UtilityBelt.Views {
                     { "NetworkUIEnabled", "NetworkUI.Enabled" },
                     { "Debug", "Plugin.Debug" },
                     { "ChatFilterEnabled", "ChatFilter.Enabled" },
+                    { "NavigationEnabled", "Navigation.Enabled" }
                 };
 
         public MainView(UtilityBeltPlugin ub) : base(ub) {
@@ -90,6 +92,8 @@ namespace UtilityBelt.Views {
                 CheckForUpdate = (HudButton)view["CheckForUpdate"];
                 ExportPCap = (HudButton)view["ExportPCap"];
                 SettingsButton = (HudButton)view["Settings"];
+                NavigationEditButton = (HudButton)view["NavigationEdit"];
+
                 SettingsProfilesCombo = (HudCombo)view["SettingsProfilesCombo"];
                 SettingsProfileCopyTo = (HudButton)view["SettingsProfileCopyTo"];
                 SettingsProfileReset = (HudButton)view["SettingsProfileReset"];
@@ -117,6 +121,7 @@ namespace UtilityBelt.Views {
                 CheckForUpdate.Hit += CheckForUpdate_Hit;
                 ExportPCap.Hit += ExportPCap_Hit;
                 SettingsButton.Hit += SettingsButton_Hit;
+                NavigationEditButton.Hit += NavigationEditButton_Hit;
 
                 UB.Plugin.PCap.Changed += PCap_Changed;
                 UB.Plugin.SettingsProfile.Changed += SettingsProfile_Changed;
@@ -160,6 +165,10 @@ namespace UtilityBelt.Views {
             }
             catch (Exception ex) { Logger.LogException(ex); }
 
+        }
+
+        private void NavigationEditButton_Hit(object sender, EventArgs e) {
+            throw new NotImplementedException();
         }
 
         private void SettingsButton_Hit(object sender, EventArgs e) {

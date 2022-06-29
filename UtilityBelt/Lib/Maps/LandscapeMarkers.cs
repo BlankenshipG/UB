@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using UBCommon.Lib.Data;
 
 namespace UtilityBelt.Lib.Maps {
     class LandscapeMarkers {
@@ -43,19 +44,11 @@ namespace UtilityBelt.Lib.Maps {
             }
         }
 
-        public Dictionary<int, Marker> Markers = new Dictionary<int, Marker>();
         private int _id = 0;
 
         public LandscapeMarkers() {
             try {
                 SetupDisplayOptions();
-
-                LoadPortalData();
-                LoadCSVMapData("npcs", MarkerType.NPC);
-                LoadCSVMapData("vendors", MarkerType.Vendor);
-                LoadCSVMapData("lifestones", MarkerType.Lifestone);
-
-                LoadTowns();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -103,111 +96,25 @@ namespace UtilityBelt.Lib.Maps {
             });
         }
 
-        public void LoadPortalData() {
-            var markers = LoadPortalsCSV("UtilityBelt.Resources.mapdata.portals.csv");
-            foreach (var marker in markers) {
-                var dungeon = Dungeon.Dungeon.GetCached((int)marker.DestLandcell);
-                if (dungeon.IsDungeon()) {
-                    marker.Type = MarkerType.Dungeon;
-                    marker.Name = dungeon.Name;
-                }
-                else {
-                    marker.Type = MarkerType.Portal;
-                }
-                Markers.Add(marker.Id, marker);
-            }
-        }
-
-        public void LoadCSVMapData(string name, MarkerType type) {
-            var markers = LoadCSV("UtilityBelt.Resources.mapdata." + name + ".csv");
-            markers.ForEach(m => {
-                m.Type = type;
-                Markers.Add(m.Id, m);
-            });
-        }
-
-        public List<Marker> LoadCSV(string resourcePath) {
+        internal List<Marker> LoadFromContentStore(EmuContentStore contentStore) {
             var markers = new List<Marker>();
-            using (Stream manifestResourceStream = typeof(LandscapeMarkers).Assembly.GetManifestResourceStream(resourcePath)) {
-                using (StreamReader reader = new StreamReader(manifestResourceStream)) {
-                    string line;
-                    reader.ReadLine(); // columns header
-                    var lineRe = new Regex(@"^""(?<classId>\d+)"",""(?<name>.*)"",""(?<landcell>[0-9A-F]{8})"",""(?<x>\-?[\d\.]+)"",""(?<y>\-?[\d\.]+)"",""(?<z>\-?[\d\.]+)""$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-                    while ((line = reader.ReadLine()) != null) {
-                        if (!lineRe.IsMatch(line))
-                            continue;
+            foreach (var portal in contentStore.Portals) {
+                if (portal.TravelType != UBCommon.Enums.PortalTravelType.LandscapeToLandscape && portal.TravelType != UBCommon.Enums.PortalTravelType.LandscapeToDungeon) 
+                    continue;
 
-                        var matches = lineRe.Match(line);
-                        uint landcell = (uint)int.Parse(matches.Groups["landcell"].Value, System.Globalization.NumberStyles.HexNumber);
-                        var x = float.Parse(matches.Groups["x"].Value);
-                        var y = float.Parse(matches.Groups["y"].Value);
-
-                        markers.Add(new Marker(++_id) {
-                            Name = matches.Groups["name"].Value,
-                            NS = Geometry.LandblockToNS(landcell, y),
-                            EW = Geometry.LandblockToEW(landcell, x)
-                        });
-                    }
-                }
+                var id = ++_id;
+                markers.Add(new Marker(id) {
+                    Type = MarkerType.Portal,
+                    Name = portal.Name,
+                    NS = Geometry.LandblockToNS(portal.Frame.Landblock, portal.Frame.LocalY),
+                    EW = Geometry.LandblockToEW(portal.Frame.Landblock, portal.Frame.LocalX),
+                    DestEW = Geometry.LandblockToEW(portal.Destination.Landblock, portal.Destination.LocalX),
+                    DestNS = Geometry.LandblockToNS(portal.Destination.Landblock, portal.Destination.LocalY),
+                    DestLandcell = portal.Destination.Landblock,
+                });
             }
+
             return markers;
-        }
-
-        public List<Marker> LoadPortalsCSV(string resourcePath) {
-            var markers = new List<Marker>();
-            using (Stream manifestResourceStream = typeof(LandscapeMarkers).Assembly.GetManifestResourceStream(resourcePath)) {
-                using (StreamReader reader = new StreamReader(manifestResourceStream)) {
-                    string line;
-                    reader.ReadLine(); // columns header
-                    var lineRe = new Regex(@"^""(?<classId>\d+)"",""(?<name>.*)"",""(?<landcell>[0-9A-F]{8})"",""(?<x>\-?[\d\.]+)"",""(?<y>\-?[\d\.]+)"",""(?<z>\-?[\d\.]+)"",""(?<destCell>[0-9A-F]{8})"",""(?<dx>\-?[\d\.]+)"",""(?<dy>\-?[\d\.]+)"",""(?<dz>\-?[\d\.]+)""$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-                    while ((line = reader.ReadLine()) != null) {
-                        if (!lineRe.IsMatch(line))
-                            continue;
-
-                        var matches = lineRe.Match(line);
-                        uint landcell = uint.Parse(matches.Groups["landcell"].Value, System.Globalization.NumberStyles.HexNumber);
-                        uint dlandcell = uint.Parse(matches.Groups["destCell"].Value, System.Globalization.NumberStyles.HexNumber);
-                        var x = float.Parse(matches.Groups["x"].Value);
-                        var y = float.Parse(matches.Groups["y"].Value);
-                        var dx = float.Parse(matches.Groups["dx"].Value);
-                        var dy = float.Parse(matches.Groups["dy"].Value);
-
-                        markers.Add(new Marker(++_id) {
-                            Name = matches.Groups["name"].Value,
-                            NS = Geometry.LandblockToNS(landcell, y),
-                            EW = Geometry.LandblockToEW(landcell, x),
-                            DestEW = Geometry.LandblockToEW(dlandcell, dx),
-                            DestNS = Geometry.LandblockToNS(dlandcell, dy),
-                            DestLandcell = dlandcell
-                        });
-                    }
-                }
-            }
-            return markers;
-        }
-
-        public void LoadTowns() {
-            using (Stream manifestResourceStream = typeof(LandscapeMarkers).Assembly.GetManifestResourceStream("UtilityBelt.Resources.mapdata.towns.csv")) {
-                using (StreamReader reader = new StreamReader(manifestResourceStream)) {
-                    string line;
-                    reader.ReadLine(); // columns header
-                    var lineRe = new Regex(@"^(?<name>.*),(?<type>.*),(?<ns>\-?[\d\.]+),(?<ew>\-?[\d\.]+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-                    while ((line = reader.ReadLine()) != null) {
-                        if (!lineRe.IsMatch(line))
-                            continue;
-
-                        var matches = lineRe.Match(line);
-
-                        var marker = new Marker(++_id) {
-                            Name = matches.Groups["name"].Value,
-                            NS = float.Parse(matches.Groups["ns"].Value),
-                            EW = float.Parse(matches.Groups["ew"].Value),
-                            Type = (MarkerType)Enum.Parse(typeof(MarkerType), matches.Groups["type"].Value)
-                        };
-                        Markers.Add(marker.Id, marker);
-                    }
-                }
-            }
         }
     }
 }

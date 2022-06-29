@@ -5,6 +5,7 @@ using System.Text;
 
 namespace UBNetworking.Lib {
     public enum MessageHeaderFlags : int {
-        None           = 0x00000000
+        None           = 0x00000000,
+        MessageToServer = 0x1
     }
 }

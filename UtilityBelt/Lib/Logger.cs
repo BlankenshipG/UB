@@ -79,6 +79,10 @@ namespace UtilityBelt {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        internal static void Log(string v) {
+            //throw new NotImplementedException();
+        }
+
         private static bool GetChatShouldShow(LogMessageType messageType) {
             if (UtilityBeltPlugin.Instance == null || UtilityBeltPlugin.Instance.Plugin == null)
                 return true;

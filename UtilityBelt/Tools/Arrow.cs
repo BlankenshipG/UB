@@ -87,7 +87,6 @@ Hold ctrl and drag to move the overlay position.  You can click the exit icon wh
         #endregion
 
         public Arrow(UtilityBeltPlugin ub, string name) : base(ub, name) {
-
         }
 
         public override void Init() {

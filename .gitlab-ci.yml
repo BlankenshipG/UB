@@ -6,6 +6,7 @@ variables:
   HUGO_PATH: 'C:\Tools\hugo.exe'
   CURL_PATH: 'C:\Tools\curl.exe'
   INSTALLER_PATH: '.\Installer\Install.nsi'
+  UBDATAGEN_PATH: '.\bin\ubdatagen\net5.0\UBDataGen.exe'
   BUILD_PATH: '.\bin'
   STAGING_URL: 'https://ubstaging.surge.sh'
   DATA_URL: 'https://ubdata.surge.sh'
@@ -13,6 +14,7 @@ variables:
 
 stages:
   - build
+  - gen
   - test
   - deploy staging
 
@@ -22,6 +24,15 @@ build:
     - '& "$env:NUGET_PATH" restore'
     - '& "$env:MSBUILD_PATH" -target:Clean'
     - '& "$env:MSBUILD_PATH" /p:Configuration=Release /clp:ErrorsOnly'
+  artifacts:
+    expire_in: 30 days
+    paths:
+      - '$env:BUILD_PATH\'
+
+gen:
+  stage: gen
+  script:
+    - '& "$env:UBDATAGEN_PATH" dumpall -o "$env:BUILD_PATH\data\"'
     - '& "$env:NSIS_PATH" "$env:INSTALLER_PATH"'
   artifacts:
     expire_in: 30 days

@@ -20,6 +20,8 @@ using UBLoader.Lib.Settings;
 using System.Collections.ObjectModel;
 using Hellosam.Net.Collections;
 using Exceptionless.Extensions;
+using System.Collections.Concurrent;
+using System.Threading;
 using System.Diagnostics;
 
 namespace UtilityBelt.Tools {
@@ -59,6 +61,11 @@ namespace UtilityBelt.Tools {
         private static WorldObject portal = null;
         private bool isDelayListening;
         readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
+
+        private ConcurrentQueue<Action> GameThreadActionQueue = new ConcurrentQueue<Action>();
+        private ConcurrentQueue<Action> WorkerThreadActionQueue = new ConcurrentQueue<Action>();
+        private BackgroundWorker worker;
+
         readonly private List<DelayedExpression> delayedExpressions = new List<DelayedExpression>();
 
         /// <summary>
@@ -576,10 +583,12 @@ namespace UtilityBelt.Tools {
             var pos = PhysicsObject.GetPosition(wo.Id);
             var d = PhysicsObject.GetDistance(wo.Id);
             var lc = PhysicsObject.GetLandcell(wo.Id);
+            var c = new Coordinates(Geometry.LandblockToEW((uint)lc, pos.X), Geometry.LandblockToNS((uint)lc, pos.Y), pos.Z);
 
             Logger.WriteToChat($"Id: {wo.Id} ( 0x{wo.Id:X8} )");
             Logger.WriteToChat($"Offset: {wo.Offset()}");
             Logger.WriteToChat($"Coords: {wo.Coordinates()}");
+            Logger.WriteToChat($"DCoords: {c.EW}EW, {c.NS}NS, {c.Z}Z");
             Logger.WriteToChat($"RawCoords: {wo.RawCoordinates()}"); //same as offset?
             Logger.WriteToChat($"Phys lb: {lc.ToString("X8")}");
             Logger.WriteToChat($"Phys pos: x:{pos.X} y:{pos.Y} z:{pos.Z}");
@@ -2023,6 +2032,49 @@ namespace UtilityBelt.Tools {
                 UBHelper.PCap.Enable(PCapBufferDepth);
             if (!BackgroundFrameLimit.IsDefault)
                 UBHelper.SimpleFrameLimiter.bgMax = BackgroundFrameLimit;
+
+            UB.Core.RenderFrame += Core_RenderFrame;
+            StartBackgroundWorker();
+        }
+
+        #region BackgroundWorker
+        private void StartBackgroundWorker() {
+            worker = new BackgroundWorker();
+            worker.WorkerSupportsCancellation = true;
+            worker.WorkerReportsProgress = false;
+            worker.DoWork += BackgroundWorker_DoWork;
+            worker.RunWorkerAsync();
+        }
+
+        private void BackgroundWorker_DoWork(object sender, DoWorkEventArgs e) {
+            BackgroundWorker worker = sender as BackgroundWorker;
+            while (worker.CancellationPending != true) {
+                try {
+                    while (WorkerThreadActionQueue.TryDequeue(out Action action)) {
+                        action.Invoke();
+                    }
+                }
+                catch (Exception ex) { RunOnGameThread(() => { Logger.LogException(ex); }); }
+                Thread.Sleep(15);
+            }
+        }
+        #endregion BackgroundWorker
+
+        public void RunOnWorkerThread(Action a) {
+            WorkerThreadActionQueue.Enqueue(a);
+        }
+
+        public void RunOnGameThread(Action a) {
+            GameThreadActionQueue.Enqueue(a);
+        }
+
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                while (GameThreadActionQueue.TryDequeue(out Action action)) {
+                    action.Invoke();
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void VideoPatchFocus_Changed(object sender, SettingChangedEventArgs e) {
@@ -2062,6 +2114,7 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
+                    UB.Core.RenderFrame -= Core_RenderFrame;
                     VideoPatch.Changed -= VideoPatch_Changed;
                     VideoPatchFocus.Changed -= VideoPatchFocus_Changed;
                     BackgroundFrameLimit.Changed -= BackgroundFrameLimit_Changed;
@@ -2071,6 +2124,11 @@ namespace UtilityBelt.Tools {
                     UB.Core.RenderFrame -= Core_RenderFrame_Delay;
                     UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch_PortalOpen;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete_Follow;
+                    if (worker != null) {
+                        worker.DoWork -= BackgroundWorker_DoWork;
+                        worker.CancelAsync();
+                        worker.Dispose();
+                    }
                 }
                 disposedValue = true;
             }

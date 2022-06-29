@@ -166,11 +166,14 @@ namespace UtilityBelt {
         public LSD LSD;
         public Movement Movement;
         public Nametags Nametags;
+        public Navigation Navigation;
         public Networking Networking;
         public NetworkUI NetworkUI;
+        public Physics Physics;
         public PlayerOptions PlayerOptions;
         public Professors Professors;
         public QuestTracker QuestTracker;
+        public Renderer Renderer;
         public SpellManager SpellManager;
         //public Tags Tags { get; private set; }
         public VisualNav VisualNav;

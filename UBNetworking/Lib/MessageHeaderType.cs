@@ -9,6 +9,6 @@ namespace UBNetworking.Lib {
         Serialized = 2,
         RemoteClientConnected = 3,
         RemoteClientDisconnected = 4,
-        ClientInit = 5,
+        ClientInit = 5
     }
 }

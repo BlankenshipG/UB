@@ -14,7 +14,7 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <OutputPath>bin\x86\Release\</OutputPath>
+    <OutputPath>..\bin\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
@@ -39,13 +39,25 @@
     <Compile Include="Lib\OnMessageEventArgs.cs" />
     <Compile Include="Lib\RemoteClientConnectionEventArgs.cs" />
     <Compile Include="Lib\ServerClient.cs" />
+    <Compile Include="Lib\Vector3.cs" />
     <Compile Include="Messages\ClientInfoMessage.cs" />
     <Compile Include="Messages\LoginMessage.cs" />
+    <Compile Include="Messages\NavMeshGenRequest.cs" />
+    <Compile Include="Messages\NavMeshGenResponse.cs" />
+    <Compile Include="Messages\DetailedLandblockPathRequest.cs" />
+    <Compile Include="Messages\DetailedLandblockPathResult.cs" />
     <Compile Include="Messages\PlayerUpdateMessage.cs" />
+    <Compile Include="Messages\RouteRequest.cs" />
+    <Compile Include="Messages\RouteResponse.cs" />
     <Compile Include="UBClient.cs" />
     <Compile Include="UBServer.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{c2281f39-53e8-4e09-9570-a390c18b3ac3}</Project>
+      <Name>UBCommon</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.DirectX;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,6 +11,7 @@ namespace UtilityBelt.Lib {
         public double NS { get; set; }
         public double EW { get; set; }
         public double Z { get; set; }
+        public double Heading { get; set; }
 
         public static Coordinates Me {
             get {
@@ -17,7 +19,25 @@ namespace UtilityBelt.Lib {
                 var pos = PhysicsObject.GetPosition(me);
                 var ew = Geometry.LandblockToEW((uint)PhysicsObject.GetLandcell(me), pos.X);
                 var ns = Geometry.LandblockToNS((uint)PhysicsObject.GetLandcell(me), pos.Y);
-                return new Coordinates(ew, ns, pos.Z);
+                return new Coordinates(ew, ns, pos.Z, UtilityBeltPlugin.Instance.Core.Actions.Heading);
+            }
+        }
+
+        public Vector3 World {
+            get {
+                var yOffset = (float)((NS * 10.0) + 1019.5) * 24.0f;
+                var xOffset = (float)((EW * 10.0) + 1019.5) * 24.0f;
+
+                return new Vector3(xOffset, yOffset, (float)Z);
+            }
+        }
+
+        public Vector3 Local {
+            get {
+                var yOffset = ((float)((NS * 10.0) + 1019.5) * 24.0f) - Geometry.NSToLandblock(LandBlock, 0);
+                var xOffset = ((float)((EW * 10.0) + 1019.5) * 24.0f) - Geometry.EWToLandblock(LandBlock, 0);
+
+                return new Vector3(xOffset, yOffset, (float)Z);
             }
         }
 
@@ -25,14 +45,21 @@ namespace UtilityBelt.Lib {
 
         public static Regex CoordinateRegex = new Regex(@"(?<NSval>-?\d+.?\d+?)(?<NSchr>[ns])?,\s?(?<EWval>-?\d+.?\d+)(?<EWchr>[ew])?(,?\s*(?<Zval>\-?\d+.?\d+)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        internal double HeadingTo(Coordinates target) {
+            var deltaY = target.NS - NS;
+            var deltaX = target.EW - EW;
+            return (360 - (Math.Atan2(deltaY, deltaX) * 180 / Math.PI) + 90) % 360;
+        }
+
         public Coordinates() {
 
         }
 
-        public Coordinates(double ew, double ns, double z = 0) {
+        public Coordinates(double ew, double ns, double z = 0, double heading=0) {
             EW = ew;
             NS = ns;
             Z = z;
+            Heading = heading;
         }
 
         public static Coordinates FromString(string coordsToParse) {
@@ -55,6 +82,12 @@ namespace UtilityBelt.Lib {
             return coords;
         }
 
+        internal static Coordinates FromLocalPosition(uint landblock, float x, float y, float z) {
+            var ew = Geometry.LandblockToEW(landblock, x);
+            var ns = Geometry.LandblockToNS(landblock, y);
+            return new Coordinates(ew, ns, z, UtilityBeltPlugin.Instance.Core.Actions.Heading);
+        }
+
         public double DistanceTo(Coordinates other) {
             var nsdiff = (((NS * 10) + 1019.5) * 24) - (((other.NS * 10) + 1019.5) * 24);
             var ewdiff = (((EW * 10) + 1019.5) * 24) - (((other.EW * 10) + 1019.5) * 24);
@@ -68,7 +101,11 @@ namespace UtilityBelt.Lib {
         }
 
         public override string ToString() {
-            return $"{Math.Abs(NS).ToString("F2")}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString("F2")}{(EW >= 0 ? "E" : "W")}, {(Z/240).ToString("F2")}Z";
+            return $"{Math.Abs(NS).ToString("F2")}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString("F2")}{(EW >= 0 ? "E" : "W")}, {(Z / 240).ToString("F2")}Z";
+        }
+
+        public string ToString(int precision) {
+            return $"{Math.Abs(NS).ToString($"F{precision}")}{(NS >= 0 ? "N" : "S")}, {Math.Abs(EW).ToString($"F{precision}")}{(EW >= 0 ? "E" : "W")}, {(Z / 240).ToString($"F{precision}")}Z";
         }
     }
 }

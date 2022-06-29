@@ -4,8 +4,8 @@
   <Import Project="..\packages\Antlr4.CodeGenerator.4.6.6\build\Antlr4.CodeGenerator.props" />
   <PropertyGroup>
     <Major>0</Major>
-    <Minor>2</Minor>
-    <Build>6</Build>
+    <Minor>3</Minor>
+    <Build>0</Build>
     <Revision>0</Revision>
     <Branch>master</Branch>
   </PropertyGroup>
@@ -84,6 +84,12 @@
     <Reference Include="Microsoft.DirectX, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
       <Private>False</Private>
     </Reference>
+    <Reference Include="Microsoft.DirectX.Direct3D, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>C:\Windows\Microsoft.NET\DirectX for Managed Code\1.0.2902.0\Microsoft.DirectX.Direct3D.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.VisualC" />
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
@@ -126,13 +132,22 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Lib\ACMessageDefs\ACDataTypes.cs" />
+    <Compile Include="Lib\ACMessageDefs\ACEnums.cs" />
+    <Compile Include="Lib\ACMessageDefs\ACMessageTypes.cs" />
+    <Compile Include="Lib\ACMessageDefs\ACVectorTypes.cs" />
+    <Compile Include="Lib\ACMessageDefs\BinaryHelpers.cs" />
+    <Compile Include="Lib\ACMessageDefs\IACDataType.cs" />
     <Compile Include="Lib\ActionQueue.cs" />
     <Compile Include="Lib\Actions\ChatCommandAction.cs" />
     <Compile Include="Lib\Actions\ChatExpressionAction.cs" />
     <Compile Include="Lib\Actions\ExpressionAction.cs" />
     <Compile Include="Lib\Attributes.cs" />
+    <Compile Include="Lib\Character.cs" />
     <Compile Include="Lib\Chat\ChatType.cs" />
+    <Compile Include="Lib\Constants\MovementCommand.cs" />
     <Compile Include="Lib\Constants\WeenieType.cs" />
+    <Compile Include="Lib\ContextMenu.cs" />
     <Compile Include="Lib\Coordinate.cs" />
     <Compile Include="Lib\Dungeon\Dungeon.cs" />
     <Compile Include="Lib\Dungeon\DungeonCell.cs" />
@@ -146,6 +161,7 @@
     <Compile Include="Lib\Expressions\ExpressionUIControl.cs" />
     <Compile Include="Lib\Expressions\ExpressionVisitor.cs" />
     <Compile Include="Lib\Expressions\ExpressionWorldObject.cs" />
+    <Compile Include="Lib\Frame.cs" />
     <Compile Include="Lib\GameEvents\BaseGameEvent.cs" />
     <Compile Include="Lib\GameEvents\CharacterDeathGameEvent.cs" />
     <Compile Include="Lib\GameEvents\LoginCompleteGameEvent.cs" />
@@ -153,6 +169,7 @@
     <Compile Include="Lib\GameEvents\LogoutGameEvent.cs" />
     <Compile Include="Lib\GameEvents\UBGameEvent.cs" />
     <Compile Include="Lib\HotkeyWrapper.cs" />
+    <Compile Include="Lib\InputManager.cs" />
     <Compile Include="Lib\Inventory.cs" />
     <Compile Include="Lib\Maps\markers\BaseMarker.cs" />
     <Compile Include="Lib\Maps\markers\IconMarker.cs" />
@@ -172,11 +189,31 @@
     <Compile Include="Lib\Models\Weenie.cs" />
     <Compile Include="Lib\Models\WeenieAttribute.cs" />
     <Compile Include="Lib\Models\WeenieSpawn.cs" />
+    <Compile Include="Lib\Movement.cs" />
+    <Compile Include="Lib\Nav\CircularNavRoute.cs" />
+    <Compile Include="Lib\Nav\Constants.cs" />
+    <Compile Include="Lib\Nav\BaseNavRoute.cs" />
+    <Compile Include="Lib\Nav\LinearNavRoute.cs" />
+    <Compile Include="Lib\Nav\TargetNavRoute.cs" />
+    <Compile Include="Lib\Nav\Waypoints\CastWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\ChatWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\IWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\JumpWaypoint.cs" />
+    <Compile Include="Lib\Nav\OnceNavRoute.cs" />
+    <Compile Include="Lib\Nav\Waypoints\PauseWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\RunWaypoint.cs" />
+    <Compile Include="Lib\Nav\Waypoints\UseWaypoint.cs" />
     <Compile Include="Lib\Networking\ClientInfo.cs" />
     <Compile Include="Lib\Networking\HotReloadTypeBinder.cs" />
     <Compile Include="Lib\Networking\Messages\CharacterPositionMessage.cs" />
     <Compile Include="Lib\Networking\Messages\TrackedItemUpdateMessage.cs" />
     <Compile Include="Lib\Networking\TrackedItemStatus.cs" />
+    <Compile Include="Lib\Physics\Ray.cs" />
+    <Compile Include="Lib\Renderer\Camera.cs" />
+    <Compile Include="Lib\Renderer\Polygon.cs" />
+    <Compile Include="Lib\Renderer\Primitive.cs" />
+    <Compile Include="Lib\Renderer\Renderable.cs" />
+    <Compile Include="Lib\Renderer\Sphere.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
     <Compile Include="Lib\Networking\Messages\CastAttemptMessage.cs" />
     <Compile Include="Lib\Networking\Messages\CastSuccessMessage.cs" />
@@ -210,10 +247,12 @@
     <Compile Include="Tools\Aliases.cs" />
     <Compile Include="Tools\Arrow.cs" />
     <Compile Include="Tools\GameEvents.cs" />
+    <Compile Include="Tools\Navigation.cs" />
     <Compile Include="Tools\Looter.cs" />
     <Compile Include="Tools\Movement.cs" />
     <Compile Include="Tools\Networking.cs" />
     <Compile Include="Tools\NetworkUI.cs" />
+    <Compile Include="Tools\Physics.cs" />
     <Compile Include="Tools\PlayerOptions.cs" />
     <Compile Include="Tools\Client.cs" />
     <Compile Include="Tools\DerethTime.cs" />
@@ -259,6 +298,7 @@
     <Compile Include="Lib\Logger.cs" />
     <Compile Include="Tools\PrepClick.cs" />
     <Compile Include="Tools\Professors.cs" />
+    <Compile Include="Tools\Renderer.cs" />
     <Compile Include="Tools\SpellManager.cs" />
     <Compile Include="UtilityBelt.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -311,11 +351,6 @@
     </Antlr4>
     <None Include="Installer\Install.nsi" />
     <None Include="packages.config" />
-    <EmbeddedResource Include="Resources\mapdata\npcs.csv" />
-    <EmbeddedResource Include="Resources\mapdata\portals.csv" />
-    <EmbeddedResource Include="Resources\mapdata\vendors.csv" />
-    <EmbeddedResource Include="Resources\mapdata\towns.csv" />
-    <EmbeddedResource Include="Resources\mapdata\lifestones.csv" />
   </ItemGroup>
   <ItemGroup>
     <COMReference Include="D3DService">
@@ -1028,6 +1063,10 @@
     <EmbeddedResource Include="Resources\icons\daynight.png" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{C2281F39-53E8-4E09-9570-A390C18B3AC3}</Project>
+      <Name>UBCommon</Name>
+    </ProjectReference>
     <ProjectReference Include="..\UBLoader\UBLoader.csproj">
       <Project>{bb14f564-6e92-4fd0-9394-120e517ea5ba}</Project>
       <Name>UBLoader</Name>
@@ -1035,7 +1074,7 @@
     <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
       <Project>{2829fc6e-2bec-4259-aa51-6cc180d3834b}</Project>
       <Name>UBNetworking</Name>
-      <Private>False</Private>
+      <Private>True</Private>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
@@ -1060,6 +1099,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Views\NetworkClientsView.xml" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
@@ -1093,5 +1133,5 @@
     </ReadLinesFromFile>
     <WriteLinesToFile File="Properties\AssemblyInfo.cs" Lines="@(AssemblyLines)" Overwrite="true" Encoding="Unicode" />
   </Target>
-  <Import Project="..\packages\Antlr4.CodeGenerator.4.6.6\build\Antlr4.CodeGenerator.targets" />
+  <Import Project="..\packages\Antlr4.CodeGenerator.4.6.6\build\Antlr4.CodeGenerator.targets" Condition="Exists('..\packages\Antlr4.CodeGenerator.4.6.6\build\Antlr4.CodeGenerator.targets')" />
 </Project>

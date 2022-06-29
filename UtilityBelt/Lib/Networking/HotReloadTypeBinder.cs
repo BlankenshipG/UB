@@ -32,6 +32,7 @@ namespace UtilityBelt.Lib.Networking {
 
         private Type GetFlatTypeMapping(string typeName) {
             var res = typeof(UBClient).Assembly.GetType(typeName);
+            res = res == null ? typeof(UBCommon.UBCommon).Assembly.GetType(typeName) : res;
             res = res == null ? GetType().Assembly.GetType(typeName) : res;
             res = res == null ? Type.GetType(typeName) : res;
             return res;
