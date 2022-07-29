@@ -14,21 +14,18 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.gitignore = .gitignore
 		.gitlab-ci.yml = .gitlab-ci.yml
 		Changelog.md = Changelog.md
+		GitVersion.yml = GitVersion.yml
 		Installer\Install.nsi = Installer\Install.nsi
+		scripts\post-build.ps1 = scripts\post-build.ps1
+		scripts\pre-build.ps1 = scripts\pre-build.ps1
 		README.md = README.md
 		ReleaseInstructions.md = ReleaseInstructions.md
+		scripts\shared.ps1 = scripts\shared.ps1
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBLoader", "UBLoader\UBLoader.csproj", "{BB14F564-6E92-4FD0-9394-120E517EA5BA}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBDocsGen", "UBDocsGen\UBDocsGen.csproj", "{895DDC02-40BC-4F5A-8212-7032231216AE}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBLoader.Tests", "UBLoader.Tests\UBLoader.Tests.csproj", "{6D6BC2D4-2251-469F-8E67-BBCFF83EF703}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UtilityBelt.Tests", "UtilityBelt.Tests\UtilityBelt.Tests.csproj", "{1C1F3A9B-1B2F-496B-84EE-A3AC6A3100C1}"
-	ProjectSection(ProjectDependencies) = postProject
-		{C2880823-67E7-4B3D-A481-9ADC9847C39C} = {C2880823-67E7-4B3D-A481-9ADC9847C39C}
-	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UBNetworking", "UBNetworking\UBNetworking.csproj", "{2829FC6E-2BEC-4259-AA51-6CC180D3834B}"
 EndProject
@@ -45,10 +42,6 @@ Global
 		{BB14F564-6E92-4FD0-9394-120E517EA5BA}.Release|x86.Build.0 = Release|x86
 		{895DDC02-40BC-4F5A-8212-7032231216AE}.Release|x86.ActiveCfg = Release|x86
 		{895DDC02-40BC-4F5A-8212-7032231216AE}.Release|x86.Build.0 = Release|x86
-		{6D6BC2D4-2251-469F-8E67-BBCFF83EF703}.Release|x86.ActiveCfg = Release|x86
-		{6D6BC2D4-2251-469F-8E67-BBCFF83EF703}.Release|x86.Build.0 = Release|x86
-		{1C1F3A9B-1B2F-496B-84EE-A3AC6A3100C1}.Release|x86.ActiveCfg = Release|x86
-		{1C1F3A9B-1B2F-496B-84EE-A3AC6A3100C1}.Release|x86.Build.0 = Release|x86
 		{2829FC6E-2BEC-4259-AA51-6CC180D3834B}.Release|x86.ActiveCfg = Release|x86
 		{2829FC6E-2BEC-4259-AA51-6CC180D3834B}.Release|x86.Build.0 = Release|x86
 		{2444A625-B122-4147-AFBA-7F681DB3EB28}.Release|x86.ActiveCfg = Release|x86

@@ -1,0 +1,28 @@
+mode: ContinuousDeployment
+assembly-informational-format: '{FullSemVer}+{ShortSha}'
+tag-prefix: 'release-'
+branches:
+  main:
+    tag: beta
+    mode: ContinuousDeployment
+    is-mainline: false
+    increment: Patch
+  release:
+    regex: ^release$
+    mode: ContinuousDelivery
+    tag: ''
+    prevent-increment-of-merged-branch-version: true
+    track-merge-target: false
+    increment: Patch
+    source-branches:
+    - develop
+    tracks-release-branches: false
+    is-release-branch: true
+    is-mainline: false
+    pre-release-weight: 30000
+  pull-request:
+    regex: ^(?!.*(master|release)).*$
+    increment: Patch
+    tag: useBranchName
+    source-branches:
+    - main

@@ -12,8 +12,8 @@ variables:
   WEB_PATH: 'C:\UtilityBelt\www\'
 
 stages:
+  - .pre
   - build
-  - test
   - deploy staging
 
 build:
@@ -27,12 +27,6 @@ build:
     expire_in: 30 days
     paths:
       - '$env:BUILD_PATH\'
-
-test:
-  stage: test
-  script:
-    - '& "$env:VSTEST_PATH" "$env:BUILD_PATH\tests\UBLoader.Tests.dll"'
-    - '& "$env:VSTEST_PATH" "$env:BUILD_PATH\tests\UtilityBelt.Tests.dll"'
 
 deploy staging:
   stage: deploy staging
