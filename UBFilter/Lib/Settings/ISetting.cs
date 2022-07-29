@@ -7,7 +7,7 @@ using System.Text;
 using System.Collections.ObjectModel;
 using Newtonsoft.Json;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public enum SettingType {
         Unknown,
         Global,

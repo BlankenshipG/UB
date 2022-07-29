@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public class OptionResult {
         public ISetting Setting;
         public object Parent;

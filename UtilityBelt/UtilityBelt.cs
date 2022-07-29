@@ -11,7 +11,7 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Tools;
 using UtilityBelt.Views;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using UtilityBelt.Lib.Expressions;
 
 namespace UtilityBelt {
@@ -195,14 +195,14 @@ namespace UtilityBelt {
         /// <param name="assemblyLocation">The full path including filename to this assembly dll</param>
         /// <param name="storagePath">The directory where this plugin should store files</param>
         /// <param name="databaseFile">The absolute file name where the database should be stored</param>
-        /// <param name="host">NetServiceHost instance passed from UBLoader filter</param>
-        /// <param name="core">CoreManager instance passed from UBLoader filter</param>
+        /// <param name="host">NetServiceHost instance passed from UBFilter filter</param>
+        /// <param name="core">CoreManager instance passed from UBFilter filter</param>
         /// <param name="accountName">Account name for the current session</param>
         /// <param name="characterName">Name of the logged in character</param>
         /// <param name="serverName">Name of the server currently logged in to</param>
         public void Startup(string assemblyLocation, string storagePath, string databaseFile, NetServiceHost host, CoreManager core) {
 			try {
-                if (UBLoader.FilterCore.Global.UploadExceptions) {
+                if (UBFilter.FilterCore.Global.UploadExceptions) {
                     Exceptionless.ExceptionlessClient.Current.Configuration.IncludePrivateInformation = false;
                     Exceptionless.ExceptionlessClient.Current.Startup();
                 }
@@ -294,7 +294,7 @@ namespace UtilityBelt {
 
             Settings.Changed += Settings_Changed;
             State.Changed += State_Changed;
-            UBLoader.FilterCore.Settings.Changed += FilterSettings_Changed;
+            UBFilter.FilterCore.Settings.Changed += FilterSettings_Changed;
         }
 
         private void InitSettings() {
@@ -326,7 +326,7 @@ namespace UtilityBelt {
         }
 
         private void FilterSettings_Changed(object sender, SettingChangedEventArgs e) {
-            if (UBLoader.FilterCore.Settings.ShouldSave || (UBLoader.FilterCore.Settings.IsLoaded && UBLoader.FilterCore.Settings.IsLoading))
+            if (UBFilter.FilterCore.Settings.ShouldSave || (UBFilter.FilterCore.Settings.IsLoaded && UBFilter.FilterCore.Settings.IsLoading))
                 Logger.Debug(e.Setting.FullDisplayValue());
         }
 
@@ -583,7 +583,7 @@ namespace UtilityBelt {
         /// </summary>
         public void Shutdown() {
             try {
-                UBLoader.FilterCore.Settings.Changed -= FilterSettings_Changed;
+                UBFilter.FilterCore.Settings.Changed -= FilterSettings_Changed;
                 if (Settings != null) {
                     Settings.Changed -= Settings_Changed;
                     if (Settings.NeedsSave)
@@ -623,7 +623,7 @@ namespace UtilityBelt {
 
                 Lib.ActionQueue.Dispose();
                 PerfMonitor?.Dispose();
-                UBLoader.Lib.File.FlushFiles();
+                UBFilter.Lib.File.FlushFiles();
                 Settings?.Dispose();
                 State?.Dispose();
                 ClientUISettings?.Dispose();

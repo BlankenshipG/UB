@@ -12,7 +12,6 @@ variables:
   WEB_PATH: 'C:\UtilityBelt\www\'
 
 stages:
-  - .pre
   - build
   - deploy staging
 

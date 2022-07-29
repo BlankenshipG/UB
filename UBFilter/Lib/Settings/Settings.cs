@@ -11,7 +11,7 @@ using Decal.Interop.Input;
 using Hellosam.Net.Collections;
 using System.Collections.ObjectModel;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public class Settings : IDisposable {
         public bool ShouldSave = true;
 
@@ -103,7 +103,7 @@ namespace UBLoader.Lib.Settings {
                 if (parent is ISetting && ((ISetting)parent).SettingType != SettingType.Unknown)
                     setting.SettingType = ((ISetting)parent).SettingType;
                 else
-                    setting.SettingType = Parent.GetType() == typeof(UBLoader.FilterCore) ? SettingType.Global : SettingType.Profile;
+                    setting.SettingType = Parent.GetType() == typeof(UBFilter.FilterCore) ? SettingType.Global : SettingType.Profile;
             }
 
             if (setting.Settings == null && (ShouldSerializeCheck == null || ShouldSerializeCheck(setting))) {

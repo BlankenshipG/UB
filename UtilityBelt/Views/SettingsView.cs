@@ -13,7 +13,7 @@ using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using VirindiViewService.XMLParsers;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using Hellosam.Net.Collections;
 
 namespace UtilityBelt.Views {
@@ -194,13 +194,13 @@ namespace UtilityBelt.Views {
 
         private void SetupCategories() {
             var allSettings = new List<ISetting>();
-            var loaderSettings = typeof(UBLoader.FilterCore).GetFields(Settings.BindingFlags)
+            var loaderSettings = typeof(UBFilter.FilterCore).GetFields(Settings.BindingFlags)
                 .Where(f => typeof(ISetting).IsAssignableFrom(f.FieldType))
                 .Select(f => (ISetting)f.GetValue(null));
             allSettings.AddRange(loaderSettings);
-            var globalSettings = typeof(UBLoader.FilterCore.GlobalSettings).GetFields(Settings.BindingFlags)
+            var globalSettings = typeof(UBFilter.FilterCore.GlobalSettings).GetFields(Settings.BindingFlags)
                 .Where(f => typeof(ISetting).IsAssignableFrom(f.FieldType))
-                .Select(f => (ISetting)f.GetValue(UBLoader.FilterCore.Global));
+                .Select(f => (ISetting)f.GetValue(UBFilter.FilterCore.Global));
 
             foreach (var tool in UB.GetToolInfos()) {
                 var toolInstance = (ToolBase)tool.GetValue(UB);

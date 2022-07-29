@@ -1,5 +1,5 @@
 mode: ContinuousDeployment
-assembly-informational-format: '{FullSemVer}+{ShortSha}'
+assembly-informational-format: '{FullSemVer}.{ShortSha}'
 tag-prefix: 'release-'
 branches:
   main:

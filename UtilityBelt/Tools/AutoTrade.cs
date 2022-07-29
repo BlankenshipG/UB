@@ -10,7 +10,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("AutoTrade")]
@@ -178,7 +178,7 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
             if (autoAcceptList.Count <= 0)
                 File.Delete(path);
             else
-                UBLoader.Lib.File.TryWrite(path, JsonConvert.SerializeObject(autoAcceptList), false);
+                UBFilter.Lib.File.TryWrite(path, JsonConvert.SerializeObject(autoAcceptList), false);
         }
 
         private void WorldFilter_AcceptTrade(object sender, AcceptTradeEventArgs e) {

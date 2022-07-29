@@ -5,9 +5,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Decal.Adapter;
 using UtilityBelt.Lib;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using Hellosam.Net.Collections;
-using UBLoader.Lib;
+using UBFilter.Lib;
 
 namespace UtilityBelt.Tools {
     [Name("AutoXp")]

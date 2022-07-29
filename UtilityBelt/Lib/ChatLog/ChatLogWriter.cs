@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 
 namespace UtilityBelt.Lib.ChatLog
 {

@@ -77,16 +77,15 @@
       <HintPath>..\packages\Exceptionless.1.5.2121\lib\net35\Exceptionless.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="LiteDB, Version=4.1.4.0, Culture=neutral, PublicKeyToken=4ee40123013c9f27, processorArchitecture=MSIL">
-      <HintPath>..\packages\LiteDB.4.1.4\lib\net35\LiteDB.dll</HintPath>
-      <Private>False</Private>
+    <Reference Include="LiteDB">
+      <HintPath>..\UBFilter\Deps\LiteDB.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.DirectX, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
       <Private>False</Private>
     </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
-      <Private>False</Private>
+    <Reference Include="Newtonsoft.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\UBFilter\Deps\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.configuration" />
@@ -96,8 +95,7 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="UBHelper">
-      <HintPath>..\UBLoader\Deps\UBHelper.dll</HintPath>
-      <Private>False</Private>
+      <HintPath>..\UBFilter\Deps\UBHelper.dll</HintPath>
     </Reference>
     <Reference Include="utank2-i">
       <HintPath>C:\Games\VirindiPlugins\VirindiTank\utank2-i.dll</HintPath>
@@ -1030,9 +1028,9 @@
     <EmbeddedResource Include="Resources\icons\daynight.png" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\UBLoader\UBLoader.csproj">
-      <Project>{bb14f564-6e92-4fd0-9394-120e517ea5ba}</Project>
-      <Name>UBLoader</Name>
+    <ProjectReference Include="..\UBFilter\UBFilter.csproj">
+      <Project>{ac384e8f-2368-44d3-b4fb-c5975f7bbce1}</Project>
+      <Name>UBFilter</Name>
     </ProjectReference>
     <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
       <Project>{2829fc6e-2bec-4259-aa51-6cc180d3834b}</Project>

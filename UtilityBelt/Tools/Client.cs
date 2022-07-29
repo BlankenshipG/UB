@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using VirindiViewService.Controls;
 using System.IO;
 using UtilityBelt.Views;
@@ -340,9 +340,9 @@ namespace UtilityBelt.Tools {
                 LogError($"Requested frameRate was not valid ({frameRate}). Must be betwen 0-500");
                 return;
             }
-            UBLoader.FilterCore.Global.FrameRate.Value = frameRate;
+            UBFilter.FilterCore.Global.FrameRate.Value = frameRate;
             if (!UB.Plugin.Debug)
-                Logger.WriteToChat(UBLoader.FilterCore.Global.FrameRate.FullDisplayValue());
+                Logger.WriteToChat(UBFilter.FilterCore.Global.FrameRate.FullDisplayValue());
         }
         #endregion
         #region /ub bgframelimit <frameRate>

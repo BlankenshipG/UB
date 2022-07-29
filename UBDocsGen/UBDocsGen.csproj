@@ -50,13 +50,15 @@
     <Reference Include="Decal.FileService">
       <HintPath>C:\Program Files (x86)\Decal 3.0\Decal.FileService.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
-      <Private>True</Private>
+    <Reference Include="Newtonsoft.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\UBFilter\Deps\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Extensions.Design" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Data" />
@@ -78,9 +80,9 @@
     <Compile Include="Properties\AssemblyVersion.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\UBLoader\UBLoader.csproj">
-      <Project>{bb14f564-6e92-4fd0-9394-120e517ea5ba}</Project>
-      <Name>UBLoader</Name>
+    <ProjectReference Include="..\UBFilter\UBFilter.csproj">
+      <Project>{ac384e8f-2368-44d3-b4fb-c5975f7bbce1}</Project>
+      <Name>UBFilter</Name>
     </ProjectReference>
     <ProjectReference Include="..\UtilityBelt\UtilityBelt.csproj">
       <Project>{c2880823-67e7-4b3d-a481-9adc9847c39c}</Project>

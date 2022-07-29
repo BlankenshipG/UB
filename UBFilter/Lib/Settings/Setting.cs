@@ -7,7 +7,7 @@ using System.Collections.Specialized;
 using Newtonsoft.Json;
 using System.Collections;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public class Setting<T> : ISetting {
         private bool hasDefault = false;
         private T _value;

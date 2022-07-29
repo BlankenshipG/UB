@@ -10,11 +10,11 @@ using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
-using System.Web.UI;
 using UtilityBelt;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
+using System.Web.UI;
 
 namespace UBDocsGen {
     #region UB Attribute data
@@ -121,19 +121,14 @@ namespace UBDocsGen {
         static string RepoURL = "https://gitlab.com/utilitybelt/utilitybelt.gitlab.io";
         static string StagingURL = "https://ubstaging.surge.sh/";
 
-        public static string BuildBranch { get; private set; }
         public static string AssemblyPath { get; private set; }
         public static string ProjectRoot { get; private set; }
         public static UtilityBeltPlugin UB { get; private set; }
-        public static UBLoader.FilterCore Loader { get; private set; }
+        public static UBFilter.FilterCore Filter { get; private set; }
         public static List<SettingInfo> GlobalSettingInfos { get; private set; }
 
         static void Main(string[] args) {
             try {
-                BuildBranch = args[0];
-                if (string.IsNullOrEmpty(BuildBranch)) {
-                    throw new Exception($"BuildBranch invalid: {BuildBranch}");
-                }
                 AssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
                 ProjectRoot = Path.GetFullPath(Path.Combine(AssemblyPath, Path.Combine("..", "..")));
                 Console.WriteLine($"Project Root: {ProjectRoot}");
@@ -146,14 +141,14 @@ namespace UBDocsGen {
         }
 
         private static void Init() {
-            Loader = new UBLoader.FilterCore();
-            UBLoader.FilterCore.Settings = new Settings(Loader, "");
+            Filter = new UBFilter.FilterCore();
+            UBFilter.FilterCore.Settings = new Settings(Filter, "");
             UB = new UtilityBeltPlugin();
             UB.Settings = new Settings(UB, "");
             UB.LoadTools();
 
             InitToolInfo(UB);
-            GlobalSettingInfos = GetSettings(Loader, "Global");
+            GlobalSettingInfos = GetSettings(Filter, "Global");
 
             GenerateToolSummaries(Path.Combine(ProjectRoot, "Site/layouts/partials/tool-summaries.html"));
             GenerateReleases(Path.Combine(ProjectRoot, "Site/content/releases/"), Path.Combine(ProjectRoot, "Site/layouts/partials/"));
@@ -167,8 +162,8 @@ namespace UBDocsGen {
 
         private static void MakeFooter() {
             var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(AssemblyPath, "UtilityBelt.dll")).ProductVersion;
-            //0.1.7.bin-cleanup.3bcea54 (2020-11-25 00:13:21)
-            var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)\.(?<branch>[^\.]+)\.(?<commit>\S+) (?<releaseDate>.*)");
+            // 0.2.8-auto-update-channels.3+3cc1b84
+            var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)-(?<branch>[^\.]+)\.(?<build>\d+)\+(?<commit>\d+)");
             var matches = versionRe.Match(productVersion);
 
             StringWriter stringWriter = new StringWriter();
@@ -188,8 +183,6 @@ namespace UBDocsGen {
                 writer.RenderBeginTag(HtmlTextWriterTag.A); // Begin a
                 writer.Write(matches.Groups["commit"].Value);
                 writer.RenderEndTag(); // End a
-
-                writer.Write($" {matches.Groups["releaseDate"].Value}");
             }
 
             File.WriteAllText(Path.Combine(ProjectRoot, "Site/layouts/partials/footer_custom.html"), stringWriter.ToString());
@@ -468,19 +461,26 @@ namespace UBDocsGen {
                     if (releaseDate == "TBD") {
                         // we want this to throw an exception if it fails, so the build will fail
                         var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(AssemblyPath, "UtilityBelt.dll")).ProductVersion;
-                        //0.1.7.bin-cleanup.3bcea54 (2020-11-25 00:13:21)
-                        var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)\.(?<branch>[^\.]+)\.(?<commit>\S+) (?<releaseDate>.*)");
+                        // 0.2.8-auto-update-channels.3.3cc1b84
+                        var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)-(?<branch>.*)\.(?<build>\d+)\.(?<commit>\S+)");
                         var matches = versionRe.Match(productVersion);
-                        var installerName = $"UtilityBeltInstaller-{ matches.Groups["version"].Value}.exe";
-                        var newInstallerName = $"UtilityBeltInstaller-{ matches.Groups["version"].Value}-{BuildBranch}.exe";
+                        var installerName = $"UtilityBeltInstaller-{matches.Groups["version"].Value}.exe";
+                        var newInstallerName = $"UtilityBeltInstaller-{productVersion}.exe";
                         var expectedInstallerPath = Path.Combine(ProjectRoot, $"bin/{installerName}");
-
+                        var branch = matches.Groups["branch"].Value;
                         if (!File.Exists(expectedInstallerPath)) {
                             throw new Exception($"Could not find installer: {expectedInstallerPath}");
                         }
-                        installerPath = $"{StagingURL}{BuildBranch}/{newInstallerName}";
-                        Directory.CreateDirectory(Path.Combine(ProjectRoot, $"public\\{BuildBranch}"));
-                        File.Copy(expectedInstallerPath, Path.Combine(ProjectRoot, $"public\\{BuildBranch}\\{newInstallerName}"));
+                        var newInstallerPath = Path.Combine(ProjectRoot, Path.Combine(ProjectRoot, $"bin/{newInstallerName}"));
+                        if (File.Exists(newInstallerPath))
+                            File.Delete(newInstallerPath);
+                        File.Copy(expectedInstallerPath, newInstallerPath);
+                        installerPath = $"{StagingURL}{branch}/{newInstallerName}";
+                        Directory.CreateDirectory(Path.Combine(ProjectRoot, $"public\\{branch}"));
+                        var webInstallerPath = Path.Combine(ProjectRoot, $"public\\{branch}\\{newInstallerName}");
+                        if (File.Exists(webInstallerPath))
+                            File.Delete(webInstallerPath);
+                        File.Copy(newInstallerPath, webInstallerPath);
                         releaseDate = DateTime.Now.ToString("yyyy-MM-dd");
                     }
                     else {

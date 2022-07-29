@@ -4,7 +4,7 @@ using Decal.Interop.Render;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace UBLoader {
+namespace UBFilter {
     internal static class VersionWatermark {
         public static string text;
         public static int color = Color.FromArgb(0xA0, 0xFF, 0xFF, 0xFF).ToArgb();

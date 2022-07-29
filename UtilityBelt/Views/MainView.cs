@@ -13,7 +13,7 @@ using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using VirindiViewService.XMLParsers;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using Hellosam.Net.Collections;
 
 namespace UtilityBelt.Views {
@@ -233,7 +233,7 @@ namespace UtilityBelt.Views {
 
         private OptionResult GetSettingPropFromText(string setting) {
             if (setting.StartsWith("Global."))
-                return UBLoader.FilterCore.Settings.Get(setting);
+                return UBFilter.FilterCore.Settings.Get(setting);
             else if (UB.Settings.Exists(setting))
                 return UB.Settings.Get(setting);
             else

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Constants;
 using VirindiViewService;
@@ -38,11 +38,11 @@ namespace UtilityBelt.Tools {
         [Example("/ub dumpskills", "Prints all skills and training levels to chat")]
         [CommandPattern("dumpskills", @"^$")]
         public void DumpSkills(string _, Match _1) {
-            var skillIds = UBLoader.FilterCore.PlayerDescSkillState.Keys.ToList();
+            var skillIds = UBFilter.FilterCore.PlayerDescSkillState.Keys.ToList();
             skillIds.Sort();
             Logger.WriteToChat($"Login_PlayerDesc (0x0013) Skills:");
             foreach (var skillId in skillIds) {
-                var skillTraining = UBLoader.FilterCore.PlayerDescSkillState[skillId];
+                var skillTraining = UBFilter.FilterCore.PlayerDescSkillState[skillId];
                 Logger.WriteToChat($"  {(Skills)skillId} ({skillId}) = {(TrainingType)skillTraining} ({skillTraining})");
             }
         }
@@ -53,7 +53,7 @@ namespace UtilityBelt.Tools {
         private static Dictionary<int, CastReplacementInfo> CastReplacements = new Dictionary<int, CastReplacementInfo>();
         private static Dictionary<int, int> LevelSevenLookup = new Dictionary<int, int>();
 
-        private static Dictionary<int, int> PlayerDescSkillState { get => UBLoader.FilterCore.PlayerDescSkillState; }
+        private static Dictionary<int, int> PlayerDescSkillState { get => UBFilter.FilterCore.PlayerDescSkillState; }
 
         public VTankExtensions(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -82,7 +82,7 @@ namespace UtilityBelt.Tools {
         private void CheckForClassic() {
             if (!EnableAutoClassicPatch)
                 return;
-            if (!UBLoader.FilterCore.PlayerDescSkillState.ContainsKey(54)) {
+            if (!UBFilter.FilterCore.PlayerDescSkillState.ContainsKey(54)) {
                 PatchVTankClassic();
             }
         }

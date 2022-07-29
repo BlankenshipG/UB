@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace UBLoader.Lib {
+namespace UBFilter.Lib {
     #region Xp Target Helpers
     public static class XpHelper {
         //Costs to level for 

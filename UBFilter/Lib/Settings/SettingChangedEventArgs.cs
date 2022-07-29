@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public class SettingChangedEventArgs : EventArgs {
         public string PropertyName { get; private set; }
         public string FullName { get; private set; }

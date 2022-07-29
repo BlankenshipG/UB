@@ -5,7 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public enum ChatMessageType : uint {
         /// <summary>
         /// allegiance MOTD

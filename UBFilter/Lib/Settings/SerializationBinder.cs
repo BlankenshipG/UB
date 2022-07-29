@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     public class SerializationBinder : ISerializationBinder {
         public Type BindToType(string assemblyName, string typeName) {
             return FilterCore.CurrentAssembly.GetTypes().First(t => t.Name == typeName);

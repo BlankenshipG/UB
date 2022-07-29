@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace UBLoader.Lib {
+namespace UBFilter.Lib {
     public static class File {
         private static bool isHooked_pendingFile = false;
         // this is never Disposed. It's static- it will live until acclient dies.

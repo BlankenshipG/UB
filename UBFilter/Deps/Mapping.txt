@@ -1,0 +1,1657 @@
+Renamed Types:
+
+[UBHelper]UBHelper.P -> [UBHelper] . 
+{
+	[UBHelper]UBHelper.P::Call_CBaseQualities__InqInt[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32*, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CBaseQualities__InqInt64[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int64* ) ->  
+	[UBHelper]UBHelper.P::Call_CBaseQualities__InqBool[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Boolean* ) ->  
+	[UBHelper]UBHelper.P::Call_CBaseQualities__InqFloat[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Double*, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CBaseQualities__InqDataID[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32* ) ->  
+	[UBHelper]UBHelper.P::Call_CBaseQualities__InqInstanceID[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32* ) ->  
+	[UBHelper]UBHelper.P::Call_ACCWeenieObject__GetObjectName[2]( [mscorlib]System.Int32, [UBHelper]UBHelper.NameType ) ->  
+	[UBHelper]UBHelper.P::Call_Proto_UI__LogOffCharacter[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIFlow__UseNewMode[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_Device__DoFrameSleep[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_Device_Activate[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_Device__Deactivate[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_SmartBox__SetNormalMode[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_SmartBox__update_viewer[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_SmartBox__Draw[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIElement__GetChildRecursive[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIElement__MoveTo[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIElement__ResizeTo[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIRegion__GetX[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIRegion__GetY[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIRegion__GetWidth[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_UIRegion__GetHeight[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_UI__SendNotice_PlayerDescReceived[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CPlayerSystem__SetLogOffStarted[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_AC1Legacy__PStringBase_char__PStringBase_char[2]( [mscorlib]System.Int32, [mscorlib]System.String ) ->  
+	[UBHelper]UBHelper.P::Call_CObjectMaint__GetObjectA[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CObjectMaint__GetWeenieObject[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CObjectMaint__UpdateVisibleObjectList[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CObjectMaint__DeleteObject[1]( [mscorlib]System.Int32 ) -> ​
+	[UBHelper]UBHelper.P::Call_CPhysicsObj__set_heading[3]( [mscorlib]System.Int32, [mscorlib]System.Single, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CMotionInterp__HitGround[1]( [mscorlib]System.Int32 ) -> ‐
+	[UBHelper]UBHelper.P::Call_CMotionInterp__LeaveGround[1]( [mscorlib]System.Int32 ) -> ‑
+	[UBHelper]UBHelper.P::Call_CMotionInterp__get_max_speed[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_CPlayerSystem__Handle_Login__CharacterSet[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32 ) ->  
+	[UBHelper]UBHelper.P::Call_ClientUISystem__Handle_Character__ConfirmationRequest[3]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_ClientUISystem_IncrementBusyCount[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_ClientUISystem_DecrementBusyCount[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_ClientCombatSystem__CommenceJump[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_ClientCombatSystem__DoJump[1]( [mscorlib]System.Int32 ) -> ‒
+	[UBHelper]UBHelper.P::Call_CPlayerModule__SaveToServer[1]( [mscorlib]System.Boolean ) ->  
+	[UBHelper]UBHelper.P::Call_PlayerModule__GetOption[1]( [mscorlib]System.Int32 ) -> –
+	[UBHelper]UBHelper.P::Call_PlayerModule__SetOption[2]( [mscorlib]System.Int32, [mscorlib]System.Boolean ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Character__Event_ConfirmationResponse[3]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Character__Event_LoginCompleteNotification[0]( ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Character__SendNotice_SetPowerbarLevel[2]( [UBHelper]UBHelper.Jumper/PowerBarMode, [mscorlib]System.Single ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Communication__Event_TalkDirect[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_AssignNewLeader[1]( [mscorlib]System.Int32 ) -> —
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_ChangeFellowOpeness[1]( [mscorlib]System.Int32 ) -> ―
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_Dismiss[1]( [mscorlib]System.Int32 ) -> •
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_Quit[1]( [mscorlib]System.Int32 ) -> ․
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_Recruit[1]( [mscorlib]System.Int32 ) -> ‥
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_UpdateRequest[1]( [mscorlib]System.Int32 ) -> ‧
+	[UBHelper]UBHelper.P::Call_CM_Fellowship__Event_Create[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Allegiance__Event_BreakAllegiance[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Allegiance__Event_SwearAllegiance[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Vendor__SendNotice_CloseVendor[1]( [mscorlib]System.Int32 ) -> ‪
+	[UBHelper]UBHelper.P::Call_CM_Vendor__SendNotice_OpenVendor[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_DropItem[1]( [mscorlib]System.Int32 ) -> ‫
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_GiveObjectRequest[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_PutItemInContainer[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_StackableMerge[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_StackableSplitToContainer[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_UseEvent[1]( [mscorlib]System.Int32 ) -> ‬
+	[UBHelper]UBHelper.P::Call_CM_Inventory__Event_UseWithTargetEvent[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_CommandInterpreter__TurnToHeading[2]( [mscorlib]System.Single, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::Call_Proto_UI__SendEnterWorld[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::get_CBaseQualities[0]( ) ->  
+	[UBHelper]UBHelper.P::get_gmExternalContainerUI[0]( ) ->  
+	[UBHelper]UBHelper.P::get_gmExternalContainerUI_m_itemList[0]( ) ->  
+	[UBHelper]UBHelper.P::VirtualProtectEx[5]( [mscorlib]System.IntPtr, [mscorlib]System.IntPtr, [mscorlib]System.UIntPtr, [mscorlib]System.Int32, [mscorlib]System.Int32& ) ->  
+	[UBHelper]UBHelper.P::GetForegroundWindow[0]( ) ->  
+	[UBHelper]UBHelper.P::ResolveHandler[1]( [mscorlib]System.Int32 ) -> ‭
+	[UBHelper]UBHelper.P::Write[2]( [mscorlib]System.IntPtr, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.P::PatchCall[2]( [mscorlib]System.Int32, [mscorlib]System.IntPtr ) ->  
+	[UBHelper]UBHelper.P::ReadCall[1]( [mscorlib]System.Int32 ) -> ‮
+	[UBHelper]UBHelper.P::SwapBytes[1]( [mscorlib]System.Int16 ) ->  
+	[UBHelper]UBHelper.P::Cleanup[0]( ) ->  
+
+	[UBHelper]UBHelper.P::.cctor[0]( ) skipped:  special name
+
+	System.UIntPtr [UBHelper]System.UIntPtr UBHelper.P::doublesize ->  
+	System.UIntPtr [UBHelper]System.UIntPtr UBHelper.P::longsize ->  
+	System.UIntPtr [UBHelper]System.UIntPtr UBHelper.P::intsize ->  
+	System.UIntPtr [UBHelper]System.UIntPtr UBHelper.P::floatsize ->  
+	System.UIntPtr [UBHelper]System.UIntPtr UBHelper.P::shortsize ->  
+	System.UIntPtr [UBHelper]System.UIntPtr UBHelper.P::bytesize ->  
+	System.IntPtr [UBHelper]System.IntPtr UBHelper.P::ResolutionPatchWidth ->  
+	System.IntPtr [UBHelper]System.IntPtr UBHelper.P::ResolutionPatchHeight ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::Proto_UI__LogOffCharacter ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::UIFlow__UseNewMode ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::Device__DoFrameSleep ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::SmartBox__Draw ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CM_UI__SendNotice_PlayerDescReceived ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CPlayerSystem__SetLogOffStarted ->  
+	System.IntPtr [UBHelper]System.IntPtr UBHelper.P::Entrypoint_CObjectMaint__GetObjectInventory ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CObjectMaint__UpdateVisibleObjectList ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CMotionInterp__HitGround ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CMotionInterp__LeaveGround ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CPlayerSystem__Handle_Login__CharacterSet ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::ClientUISystem__Handle_Character__ConfirmationRequest ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CM_Character__Event_LoginCompleteNotification ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CM_Character__SendNotice_SetPowerbarLevel ->  
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CM_Vendor__SendNotice_CloseVendor -> ​
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::CM_Vendor__SendNotice_OpenVendor -> ‐
+	UBHelper.Hooker [UBHelper]UBHelper.Hooker UBHelper.P::Proto_UI__SendEnterWorld -> ‑
+	System.Delegate [UBHelper]System.Delegate UBHelper.P::Del_extern_sendto ->  
+	UBHelper.P/extern_sendto [UBHelper]UBHelper.P/extern_sendto UBHelper.P::Rtrn_extern_sendto ->  
+	System.Delegate [UBHelper]System.Delegate UBHelper.P::Del_extern_recvfrom ->  
+	UBHelper.P/extern_recvfrom [UBHelper]UBHelper.P/extern_recvfrom UBHelper.P::Rtrn_extern_recvfrom ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::Ptr_extern_sendto ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::Ptr_extern_recvfrom ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.P::Entrypoint_extern_sendto ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.P::Entrypoint_extern_recvfrom ->  
+	System.Double* [UBHelper]System.Double* UBHelper.P::Timer__cur_time ->  
+	System.Double* [UBHelper]System.Double* UBHelper.P::uptime ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::gmClient ->  
+	System.Byte* [UBHelper]System.Byte* UBHelper.P::Device__m_bIsActiveApp ->  
+	System.Byte* [UBHelper]System.Byte* UBHelper.P::Device__m_bTrackLeaveCalled ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::Device__m_hWnd ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::GlobalEventHandler ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::Smartbox ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::CObjectMaint ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::CPhysicsPart__player_iid ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::CPhysicsPart__player_object ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::CPlayerModule ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ClientUISystem ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ClientFellowshipSystem ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ClientAllegianceSystem ->  
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ClientCombatSystem -> ​
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ACCWeenieObject__selectedID -> ‐
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ACCWeenieObject__prevRequest -> ‑
+	System.Int32* [UBHelper]System.Int32* UBHelper.P::ACCWeenieObject__prevRequestObjectID -> ‒
+	System.Double* [UBHelper]System.Double* UBHelper.P::ACCWeenieObject__prevRequestTime ->  
+	System.UInt16* [UBHelper]System.UInt16* UBHelper.P::Device__m_DisplayPrefs_Resolution_Height ->  
+	System.UInt16* [UBHelper]System.UInt16* UBHelper.P::Device__m_DisplayPrefs_Resolution_Width ->  
+	System.Byte* [UBHelper]System.Byte* UBHelper.P::Device__m_DisplayPrefs_LandscapeDetail ->  
+	System.Byte* [UBHelper]System.Byte* UBHelper.P::Device__m_DisplayPrefs_EnvironmentDetail ->  
+	System.UInt32* [UBHelper]System.UInt32* UBHelper.P::Device__m_DisplayPrefs_Landscape ->  
+	System.UInt32* [UBHelper]System.UInt32* UBHelper.P::Device__m_DisplayPrefs_Environment ->  
+	System.UInt32* [UBHelper]System.UInt32* UBHelper.P::Device__m_DisplayPrefs_SceneryDraw ->  
+	System.UInt32* [UBHelper]System.UInt32* UBHelper.P::Device__m_DisplayPrefs_LandscapeDraw ->  
+	System.Collections.Generic.List`1<UBHelper.Hooker> [UBHelper]System.Collections.Generic.List`1<UBHelper.Hooker> UBHelper.P::hookers ->  
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.P::CBaseQualities -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.P::gmExternalContainerUI -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.P::gmExternalContainerUI_m_itemList -> dropped
+}
+
+[UBHelper]UBHelper.InventoryManager/<>c -> [UBHelper]UBHelper.InventoryManager/ 
+{
+	[UBHelper]UBHelper.InventoryManager/<>c::<GetInventory>b__0_0[1]( [mscorlib]System.Int32 ) ->  
+
+	[UBHelper]UBHelper.InventoryManager/<>c::.cctor[0]( ) skipped:  special name
+	[UBHelper]UBHelper.InventoryManager/<>c::.ctor[0]( ) skipped:  special name
+
+	UBHelper.InventoryManager/<>c [UBHelper]UBHelper.InventoryManager/<>c UBHelper.InventoryManager/<>c::<>9 ->  
+	System.Predicate`1<System.Int32> [UBHelper]System.Predicate`1<System.Int32> UBHelper.InventoryManager/<>c::<>9__0_0 ->  
+}
+
+[UBHelper]UBHelper.PCap/Data -> [UBHelper]UBHelper.PCap/ 
+{
+	[UBHelper]UBHelper.PCap/Data::StorePacket[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.PCap/Data::Incit[0]( ) ->  
+	[UBHelper]UBHelper.PCap/Data::Print[1]( [mscorlib]System.String ) ->  
+
+	[UBHelper]UBHelper.PCap/Data::.ctor[1]( [mscorlib]System.Int32 ) skipped:  special name
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.PCap/Data::bufferDepth ->  
+	System.Int32[] [UBHelper]System.Int32[] UBHelper.PCap/Data::size ->  
+	System.Byte[0...,0...] [UBHelper]System.Byte[0...,0...] UBHelper.PCap/Data::data ->  
+	System.Int64[] [UBHelper]System.Int64[] UBHelper.PCap/Data::ts ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.PCap/Data::it ->  
+	System.Int32[] [UBHelper]System.Int32[] UBHelper.PCap/Data::bytes ->  
+	System.Int32[] [UBHelper]System.Int32[] UBHelper.PCap/Data::pkts ->  
+}
+
+[UBHelper]UBHelper.P/def_CBaseQualities__InqInt -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt::Invoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32*, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt::BeginInvoke[7]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32*, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CBaseQualities__InqInt64 -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt64::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt64::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int64* ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt64::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int64*, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInt64::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CBaseQualities__InqBool -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqBool::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqBool::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Boolean* ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqBool::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Boolean*, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqBool::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CBaseQualities__InqFloat -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqFloat::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqFloat::Invoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Double*, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqFloat::BeginInvoke[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Double*, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqFloat::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CBaseQualities__InqDataID -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqDataID::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqDataID::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32* ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqDataID::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32*, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqDataID::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CBaseQualities__InqInstanceID -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInstanceID::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInstanceID::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32* ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInstanceID::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32*, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CBaseQualities__InqInstanceID::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_ACCWeenieObject__GetObjectName -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_ACCWeenieObject__GetObjectName::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ACCWeenieObject__GetObjectName::Invoke[3]( [mscorlib]System.Int32, [UBHelper]UBHelper.NameType, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ACCWeenieObject__GetObjectName::BeginInvoke[5]( [mscorlib]System.Int32, [UBHelper]UBHelper.NameType, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ACCWeenieObject__GetObjectName::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_Proto_UI__LogOffCharacter -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_Proto_UI__LogOffCharacter::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Proto_UI__LogOffCharacter::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Proto_UI__LogOffCharacter::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Proto_UI__LogOffCharacter::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_UIFlow__UseNewMode -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_UIFlow__UseNewMode::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIFlow__UseNewMode::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIFlow__UseNewMode::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIFlow__UseNewMode::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_Device__DoFrameSleep -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_Device__DoFrameSleep::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Device__DoFrameSleep::Invoke[0]( ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Device__DoFrameSleep::BeginInvoke[2]( [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Device__DoFrameSleep::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_Device__Deactivate -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_Device__Deactivate::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Device__Deactivate::Invoke[0]( ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Device__Deactivate::BeginInvoke[2]( [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Device__Deactivate::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_SmartBox__SetNormalMode -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_SmartBox__SetNormalMode::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__SetNormalMode::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__SetNormalMode::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__SetNormalMode::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_SmartBox__update_viewer -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_SmartBox__update_viewer::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__update_viewer::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__update_viewer::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__update_viewer::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_SmartBox__Draw -> [UBHelper] . /​
+{
+
+	[UBHelper]UBHelper.P/def_SmartBox__Draw::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__Draw::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__Draw::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_SmartBox__Draw::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_UIElement__GetChildRecursive -> [UBHelper] . /‐
+{
+
+	[UBHelper]UBHelper.P/def_UIElement__GetChildRecursive::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__GetChildRecursive::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__GetChildRecursive::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__GetChildRecursive::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_UIElement__MoveTo -> [UBHelper] . /‑
+{
+
+	[UBHelper]UBHelper.P/def_UIElement__MoveTo::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__MoveTo::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__MoveTo::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__MoveTo::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_UIElement__ResizeTo -> [UBHelper] . /‒
+{
+
+	[UBHelper]UBHelper.P/def_UIElement__ResizeTo::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__ResizeTo::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__ResizeTo::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIElement__ResizeTo::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_UIRegion_Get -> [UBHelper] . /–
+{
+
+	[UBHelper]UBHelper.P/def_UIRegion_Get::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIRegion_Get::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIRegion_Get::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_UIRegion_Get::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_UI__SendNotice_PlayerDescReceived -> [UBHelper] . /—
+{
+
+	[UBHelper]UBHelper.P/def_CM_UI__SendNotice_PlayerDescReceived::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_UI__SendNotice_PlayerDescReceived::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_UI__SendNotice_PlayerDescReceived::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_UI__SendNotice_PlayerDescReceived::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CPlayerSystem__SetLogOffStarted -> [UBHelper] . /―
+{
+
+	[UBHelper]UBHelper.P/def_CPlayerSystem__SetLogOffStarted::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerSystem__SetLogOffStarted::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerSystem__SetLogOffStarted::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerSystem__SetLogOffStarted::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_AC1Legacy__PStringBase_char__PStringBase_char -> [UBHelper] . /•
+{
+
+	[UBHelper]UBHelper.P/def_AC1Legacy__PStringBase_char__PStringBase_char::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_AC1Legacy__PStringBase_char__PStringBase_char::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.String ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_AC1Legacy__PStringBase_char__PStringBase_char::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.String, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_AC1Legacy__PStringBase_char__PStringBase_char::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectA -> [UBHelper] . /․
+{
+
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectA::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectA::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectA::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectA::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CObjectMaint__GetWeenieObject -> [UBHelper] . /‥
+{
+
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetWeenieObject::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetWeenieObject::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetWeenieObject::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetWeenieObject::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectInventory -> [UBHelper] . /‧
+{
+
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectInventory::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectInventory::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectInventory::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__GetObjectInventory::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CObjectMaint__UpdateVisibleObjectList -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CObjectMaint__UpdateVisibleObjectList::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__UpdateVisibleObjectList::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__UpdateVisibleObjectList::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__UpdateVisibleObjectList::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CObjectMaint__DeleteObject -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CObjectMaint__DeleteObject::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__DeleteObject::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__DeleteObject::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CObjectMaint__DeleteObject::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CPhysicsObj__set_heading -> [UBHelper] . /‪
+{
+
+	[UBHelper]UBHelper.P/def_CPhysicsObj__set_heading::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPhysicsObj__set_heading::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Single, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPhysicsObj__set_heading::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Single, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPhysicsObj__set_heading::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CMotionInterp__HitGround -> [UBHelper] . /‫
+{
+
+	[UBHelper]UBHelper.P/def_CMotionInterp__HitGround::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__HitGround::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__HitGround::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__HitGround::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CMotionInterp__LeaveGround -> [UBHelper] . /‬
+{
+
+	[UBHelper]UBHelper.P/def_CMotionInterp__LeaveGround::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__LeaveGround::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__LeaveGround::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__LeaveGround::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CMotionInterp__get_max_speed -> [UBHelper] . /‭
+{
+
+	[UBHelper]UBHelper.P/def_CMotionInterp__get_max_speed::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__get_max_speed::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__get_max_speed::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CMotionInterp__get_max_speed::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CPlayerSystem__Handle_Login__CharacterSet -> [UBHelper] . /‮
+{
+
+	[UBHelper]UBHelper.P/def_CPlayerSystem__Handle_Login__CharacterSet::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerSystem__Handle_Login__CharacterSet::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerSystem__Handle_Login__CharacterSet::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.UInt32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerSystem__Handle_Login__CharacterSet::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_ClientUISystem__Handle_Character__ConfirmationRequest -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_ClientUISystem__Handle_Character__ConfirmationRequest::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem__Handle_Character__ConfirmationRequest::Invoke[3]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem__Handle_Character__ConfirmationRequest::BeginInvoke[5]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem__Handle_Character__ConfirmationRequest::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_ClientUISystem_IncrementBusyCount -> [UBHelper] . /′
+{
+
+	[UBHelper]UBHelper.P/def_ClientUISystem_IncrementBusyCount::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem_IncrementBusyCount::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem_IncrementBusyCount::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem_IncrementBusyCount::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_ClientUISystem_DecrementBusyCount -> [UBHelper] . /‵
+{
+
+	[UBHelper]UBHelper.P/def_ClientUISystem_DecrementBusyCount::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem_DecrementBusyCount::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem_DecrementBusyCount::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientUISystem_DecrementBusyCount::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_ClientCombatSystem__CommenceJump -> [UBHelper] . /″
+{
+
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__CommenceJump::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__CommenceJump::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__CommenceJump::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__CommenceJump::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_ClientCombatSystem__DoJump -> [UBHelper] . /‶
+{
+
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__DoJump::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__DoJump::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__DoJump::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_ClientCombatSystem__DoJump::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CPlayerModule__SaveToServer -> [UBHelper] . /‾
+{
+
+	[UBHelper]UBHelper.P/def_CPlayerModule__SaveToServer::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerModule__SaveToServer::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Boolean ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerModule__SaveToServer::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Boolean, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CPlayerModule__SaveToServer::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_PlayerModule__GetOption -> [UBHelper] . /⁇
+{
+
+	[UBHelper]UBHelper.P/def_PlayerModule__GetOption::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_PlayerModule__GetOption::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_PlayerModule__GetOption::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_PlayerModule__GetOption::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_PlayerModule__SetOption -> [UBHelper] . /⁈
+{
+
+	[UBHelper]UBHelper.P/def_PlayerModule__SetOption::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_PlayerModule__SetOption::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Boolean ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_PlayerModule__SetOption::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Boolean, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_PlayerModule__SetOption::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Character__Event_ConfirmationResponse -> [UBHelper] . /⁉
+{
+
+	[UBHelper]UBHelper.P/def_CM_Character__Event_ConfirmationResponse::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__Event_ConfirmationResponse::Invoke[3]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__Event_ConfirmationResponse::BeginInvoke[5]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__Event_ConfirmationResponse::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Character__Event_LoginCompleteNotification -> [UBHelper] . /⁊
+{
+
+	[UBHelper]UBHelper.P/def_CM_Character__Event_LoginCompleteNotification::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__Event_LoginCompleteNotification::Invoke[0]( ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__Event_LoginCompleteNotification::BeginInvoke[2]( [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__Event_LoginCompleteNotification::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Character__SendNotice_SetPowerbarLevel -> [UBHelper] . /⁋
+{
+
+	[UBHelper]UBHelper.P/def_CM_Character__SendNotice_SetPowerbarLevel::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__SendNotice_SetPowerbarLevel::Invoke[2]( [UBHelper]UBHelper.Jumper/PowerBarMode, [mscorlib]System.Single ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__SendNotice_SetPowerbarLevel::BeginInvoke[4]( [UBHelper]UBHelper.Jumper/PowerBarMode, [mscorlib]System.Single, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Character__SendNotice_SetPowerbarLevel::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Communication__Event_TalkDirect -> [UBHelper] . /⁌
+{
+
+	[UBHelper]UBHelper.P/def_CM_Communication__Event_TalkDirect::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Communication__Event_TalkDirect::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Communication__Event_TalkDirect::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Communication__Event_TalkDirect::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_AssignNewLeader -> [UBHelper] . /⁍
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_AssignNewLeader::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_AssignNewLeader::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_AssignNewLeader::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_AssignNewLeader::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_ChangeFellowOpeness -> [UBHelper] . /⁎
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_ChangeFellowOpeness::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_ChangeFellowOpeness::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_ChangeFellowOpeness::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_ChangeFellowOpeness::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Dismiss -> [UBHelper] . /⁏
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Dismiss::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Dismiss::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Dismiss::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Dismiss::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Quit -> [UBHelper] . /⁐
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Quit::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Quit::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Quit::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Quit::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Recruit -> [UBHelper] . /⁑
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Recruit::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Recruit::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Recruit::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Recruit::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_UpdateRequest -> [UBHelper] . /⁒
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_UpdateRequest::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_UpdateRequest::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_UpdateRequest::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_UpdateRequest::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Create -> [UBHelper] . /⁓
+{
+
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Create::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Create::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Create::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Fellowship__Event_Create::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Allegiance__Event_BreakAllegiance -> [UBHelper] . /⁔
+{
+
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_BreakAllegiance::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_BreakAllegiance::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_BreakAllegiance::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_BreakAllegiance::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Allegiance__Event_SwearAllegiance -> [UBHelper] . /⁕
+{
+
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_SwearAllegiance::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_SwearAllegiance::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_SwearAllegiance::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Allegiance__Event_SwearAllegiance::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_CloseVendor -> [UBHelper] . /⁖
+{
+
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_CloseVendor::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_CloseVendor::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_CloseVendor::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_CloseVendor::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_OpenVendor -> [UBHelper] . /⁗
+{
+
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_OpenVendor::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_OpenVendor::Invoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_OpenVendor::BeginInvoke[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Vendor__SendNotice_OpenVendor::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_DropItem -> [UBHelper] . /⁘
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_DropItem::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_DropItem::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_DropItem::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_DropItem::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_GiveObjectRequest -> [UBHelper] . /⁙
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_GiveObjectRequest::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_GiveObjectRequest::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_GiveObjectRequest::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_GiveObjectRequest::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_PutItemInContainer -> [UBHelper] . /⁚
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_PutItemInContainer::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_PutItemInContainer::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_PutItemInContainer::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_PutItemInContainer::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableMerge -> [UBHelper] . /⁛
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableMerge::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableMerge::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableMerge::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableMerge::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableSplitToContainer -> [UBHelper] . /⁜
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableSplitToContainer::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableSplitToContainer::Invoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableSplitToContainer::BeginInvoke[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_StackableSplitToContainer::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseEvent -> [UBHelper] . /⁝
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseEvent::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseEvent::Invoke[1]( [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseEvent::BeginInvoke[3]( [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseEvent::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseWithTargetEvent -> [UBHelper] . /⁞
+{
+
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseWithTargetEvent::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseWithTargetEvent::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseWithTargetEvent::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CM_Inventory__Event_UseWithTargetEvent::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_CommandInterpreter__TurnToHeading -> [UBHelper] . / 
+{
+
+	[UBHelper]UBHelper.P/def_CommandInterpreter__TurnToHeading::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CommandInterpreter__TurnToHeading::Invoke[3]( [mscorlib]System.Int32, [mscorlib]System.Single, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CommandInterpreter__TurnToHeading::BeginInvoke[5]( [mscorlib]System.Int32, [mscorlib]System.Single, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_CommandInterpreter__TurnToHeading::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/def_Proto_UI__SendEnterWorld -> [UBHelper] . /⁠
+{
+
+	[UBHelper]UBHelper.P/def_Proto_UI__SendEnterWorld::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Proto_UI__SendEnterWorld::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Proto_UI__SendEnterWorld::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/def_Proto_UI__SendEnterWorld::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/extern_sendto -> [UBHelper] . /⁡
+{
+
+	[UBHelper]UBHelper.P/extern_sendto::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/extern_sendto::Invoke[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/extern_sendto::BeginInvoke[8]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/extern_sendto::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/extern_recvfrom -> [UBHelper] . /⁢
+{
+
+	[UBHelper]UBHelper.P/extern_recvfrom::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/extern_recvfrom::Invoke[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/extern_recvfrom::BeginInvoke[8]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/extern_recvfrom::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.P/__vecDelDtor -> [UBHelper] . /⁣
+{
+
+	[UBHelper]UBHelper.P/__vecDelDtor::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.P/__vecDelDtor::Invoke[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  runtime method
+	[UBHelper]UBHelper.P/__vecDelDtor::BeginInvoke[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.P/__vecDelDtor::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+Skipped Types:
+
+[UBHelper]UBHelper.Jumper skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.Jumper::Core_RadarUpdate[1]( [mscorlib]System.Double ) ->  
+	[UBHelper]UBHelper.Jumper::Hook_CM_Character__SendNotice_SetPowerbarLevel[2]( [UBHelper]UBHelper.Jumper/PowerBarMode, [mscorlib]System.Single ) ->  
+	[UBHelper]UBHelper.Jumper::Hook_CMotionInterp__LeaveGround[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Jumper::Hook_CMotionInterp__HitGround[1]( [mscorlib]System.Int32 ) ->  
+
+	[UBHelper]UBHelper.Jumper::add_JumpComplete[1]( [UBHelper]UBHelper.Core/callback ) skipped:  skip by event
+	[UBHelper]UBHelper.Jumper::remove_JumpComplete[1]( [UBHelper]UBHelper.Core/callback ) skipped:  skip by event
+	[UBHelper]UBHelper.Jumper::add_JumpStarted[1]( [UBHelper]UBHelper.Core/callback ) skipped:  skip by event
+	[UBHelper]UBHelper.Jumper::remove_JumpStarted[1]( [UBHelper]UBHelper.Core/callback ) skipped:  skip by event
+	[UBHelper]UBHelper.Jumper::Jump[7]( [mscorlib]System.Single, [mscorlib]System.Single, [mscorlib]System.Boolean, [mscorlib]System.Boolean, [mscorlib]System.Boolean, [mscorlib]System.Boolean, [mscorlib]System.Boolean ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Jumper::JumpCancel[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Jumper::.cctor[0]( ) skipped:  special name
+
+	System.Boolean [UBHelper]System.Boolean UBHelper.Jumper::isJumping ->  
+	System.Single [UBHelper]System.Single UBHelper.Jumper::JumpTrigger ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.Jumper::holdZ ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.Jumper::holdC ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.Jumper::holdW ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.Jumper::holdX ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.Jumper::holdSHIFT ->  
+	System.Double [UBHelper]System.Double UBHelper.Jumper::JumpStart ->  
+	System.Single [UBHelper]System.Single UBHelper.Jumper::direction ->  
+	UBHelper.Core/callback [UBHelper]UBHelper.Core/callback UBHelper.Jumper::JumpComplete ->  
+	UBHelper.Core/callback [UBHelper]UBHelper.Core/callback UBHelper.Jumper::JumpStarted ->  
+
+
+	UBHelper.Core/callback [UBHelper]UBHelper.Core/callback UBHelper.Jumper::JumpComplete skipped:  KeepPublicApi option in configuration
+	UBHelper.Core/callback [UBHelper]UBHelper.Core/callback UBHelper.Jumper::JumpStarted skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Hooker skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.Hooker::.ctor[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  special name
+	[UBHelper]UBHelper.Hooker::Setup[1]( [mscorlib]System.Delegate ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Hooker::Remove[0]( ) skipped:  KeepPublicApi option in configuration
+
+	System.IntPtr [UBHelper]System.IntPtr UBHelper.Hooker::Entrypoint ->  
+	System.Delegate [UBHelper]System.Delegate UBHelper.Hooker::Del ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.Hooker::call ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.Hooker::Hooked ->  
+}
+
+[UBHelper]UBHelper.UIElement skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.UIElement::value__ skipped:  special name
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::SBOX skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::CHAT skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::FCH1 skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::FCH2 skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::FCH3 skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::FCH4 skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::EXAM skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::VITS skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::SVIT skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::ENVP skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::PANS skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::TBAR skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::INDI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::PBAR skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::COMB skipped:  KeepPublicApi option in configuration
+	UBHelper.UIElement [UBHelper]UBHelper.UIElement UBHelper.UIElement::RADA skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.NameType skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.NameType::value__ skipped:  special name
+	UBHelper.NameType [UBHelper]UBHelper.NameType UBHelper.NameType::NAME_SINGULAR skipped:  KeepPublicApi option in configuration
+	UBHelper.NameType [UBHelper]UBHelper.NameType UBHelper.NameType::NAME_PLURAL skipped:  KeepPublicApi option in configuration
+	UBHelper.NameType [UBHelper]UBHelper.NameType UBHelper.NameType::NAME_APPROPRIATE skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.ConfirmationType skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.ConfirmationType::value__ skipped:  special name
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::UNDEF skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::ALLEGIANCE_SWEAR skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::ALTER_SKILL skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::ALTER_ATTRIBUTE skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::FELLOWSHIP_RECRUIT skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::CRAFT_INTERACTION skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::USE_AUGMENTATION skipped:  KeepPublicApi option in configuration
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationType::YESNO skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.SimpleFrameLimiter skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.SimpleFrameLimiter::Hook_Device__DoFrameSleep[0]( ) ->  
+
+	[UBHelper]UBHelper.SimpleFrameLimiter::get_globalMax[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.SimpleFrameLimiter::set_globalMax[1]( [mscorlib]System.Int32 ) skipped:  skip by property
+	[UBHelper]UBHelper.SimpleFrameLimiter::get_bgMax[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.SimpleFrameLimiter::set_bgMax[1]( [mscorlib]System.Int32 ) skipped:  skip by property
+	[UBHelper]UBHelper.SimpleFrameLimiter::get_Enabled[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.SimpleFrameLimiter::set_Enabled[1]( [mscorlib]System.Boolean ) skipped:  skip by property
+
+	System.Boolean [UBHelper]System.Boolean UBHelper.SimpleFrameLimiter::_enabled ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.SimpleFrameLimiter::_globalMax ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.SimpleFrameLimiter::_globalTime ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.SimpleFrameLimiter::_bgMax ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.SimpleFrameLimiter::_bgTime ->  
+
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.SimpleFrameLimiter::globalMax skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.SimpleFrameLimiter::bgMax skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.SimpleFrameLimiter::Enabled skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.vTank skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.vTank::get_Instance[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.vTank::set_Instance[1]( [uTank2]uTank2.PluginCore/cExternalInterfaceTrustedRelay ) skipped:  skip by property
+	[UBHelper]UBHelper.vTank::Enable[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.vTank::Disable[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.vTank::Decision_Lock[2]( [uTank2]uTank2.ActionLockType, [mscorlib]System.TimeSpan ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.vTank::Decision_UnLock[1]( [uTank2]uTank2.ActionLockType ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.vTank::Tell[3]( [mscorlib]System.String, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.vTank::.cctor[0]( ) skipped:  special name
+
+	System.Collections.IList [UBHelper]System.Collections.IList UBHelper.vTank::ChatQueue ->  
+	System.Type [UBHelper]System.Type UBHelper.vTank::ChatType ->  
+	uTank2.PluginCore/cExternalInterfaceTrustedRelay [UBHelper]uTank2.PluginCore/cExternalInterfaceTrustedRelay UBHelper.vTank::<Instance>k__BackingField ->  
+
+	System.Collections.Generic.Dictionary`2<uTank2.ActionLockType,System.DateTime> [UBHelper]System.Collections.Generic.Dictionary`2<uTank2.ActionLockType,System.DateTime> UBHelper.vTank::locks skipped:  KeepPublicApi option in configuration
+
+
+	uTank2.PluginCore/cExternalInterfaceTrustedRelay [UBHelper]uTank2.PluginCore/cExternalInterfaceTrustedRelay UBHelper.vTank::Instance skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Weenie skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.Weenie::_ObjectClass[0]( ) ->  
+
+	[UBHelper]UBHelper.Weenie::get_WeeniePtr[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::set_WeeniePtr[1]( [mscorlib]System.Int32 ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Id[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ObjInventory[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Valid[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_SellState[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_TradeState[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_PhysicsPtr[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Name[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_WCID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Icon[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_IconOverlay[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_IconUnderlay[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ContainerID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_WielderID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Priority[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ValidLocations[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Location[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ItemsCapacity[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ItemsContained[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::set_ItemsContained[1]( [mscorlib]System.Int32 ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_FreeSpace[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ContainersCapacity[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ContainersContained[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Type[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Value[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Useability[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_UsesRemaining[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_UsesMax[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_StackCount[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::set_StackCount[1]( [mscorlib]System.Int32 ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_StackMax[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Bools[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Burden[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Monarch[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Material[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Workmanship[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_ObjectClass[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Collidable[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_Distance[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::get_InInventory[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Weenie::GetName[1]( [UBHelper]UBHelper.NameType ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::.ctor[1]( [mscorlib]System.Int32 ) skipped:  special name
+	[UBHelper]UBHelper.Weenie::Drop[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::GiveTo[2]( [UBHelper]UBHelper.Weenie, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::Use[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::UseOn[1]( [UBHelper]UBHelper.Weenie ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::StackTo[2]( [UBHelper]UBHelper.Weenie, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::MoveTo[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::Split[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Weenie::Delete[0]( ) skipped:  KeepPublicApi option in configuration
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::<WeeniePtr>k__BackingField ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::_itemsContained ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::_stackCount ->  
+	System.Nullable`1<Decal.Adapter.Wrappers.ObjectClass> [UBHelper]System.Nullable`1<Decal.Adapter.Wrappers.ObjectClass> UBHelper.Weenie::_objectclass ->  
+
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::WeeniePtr skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Id skipped:  KeepPublicApi option in configuration
+	System.Int32* [UBHelper]System.Int32* UBHelper.Weenie::ObjInventory skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Weenie::Valid skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Weenie::SellState skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Weenie::TradeState skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::PhysicsPtr skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.Weenie::Name skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::WCID skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Icon skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::IconOverlay skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::IconUnderlay skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::ContainerID skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::WielderID skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Priority skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie::ValidLocations skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie::Location skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::ItemsCapacity skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::ItemsContained skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::FreeSpace skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::ContainersCapacity skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::ContainersContained skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie::Type skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Value skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie::Useability skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::UsesRemaining skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::UsesMax skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::StackCount skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::StackMax skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie::Bools skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Burden skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Monarch skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie::Material skipped:  KeepPublicApi option in configuration
+	System.Single [UBHelper]System.Single UBHelper.Weenie::Workmanship skipped:  KeepPublicApi option in configuration
+	Decal.Adapter.Wrappers.ObjectClass [UBHelper]Decal.Adapter.Wrappers.ObjectClass UBHelper.Weenie::ObjectClass skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Weenie::Collidable skipped:  KeepPublicApi option in configuration
+	System.Single [UBHelper]System.Single UBHelper.Weenie::Distance skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Weenie::InInventory skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.PCap skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.PCap::Hook_extern_sendto[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.PCap::Hook_extern_recvfrom[6]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+
+	[UBHelper]UBHelper.PCap::Enable[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.PCap::Disable[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.PCap::Print[1]( [mscorlib]System.String ) skipped:  KeepPublicApi option in configuration
+
+	UBHelper.PCap/Data [UBHelper]UBHelper.PCap/Data UBHelper.PCap::data ->  
+}
+
+[UBHelper]UBHelper.FellowMember skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.FellowMember::.ctor[0]( ) skipped:  special name
+
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.FellowMember::id skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.FellowMember::name skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.FellowMember::level skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.FellowMember::cur_health skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.FellowMember::max_health skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Vendor skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.Vendor::Enable[0]( ) ->  
+	[UBHelper]UBHelper.Vendor::Disable[0]( ) ->  
+	[UBHelper]UBHelper.Vendor::Hook_CM_Vendor__SendNotice_CloseVendor[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Vendor::Hook_CM_Vendor__SendNotice_OpenVendor[4]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+
+	[UBHelper]UBHelper.Vendor::get_Id[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Vendor::add_VendorClosed[1]( [mscorlib]System.EventHandler`1<[mscorlib]System.EventArgs> ) skipped:  skip by event
+	[UBHelper]UBHelper.Vendor::remove_VendorClosed[1]( [mscorlib]System.EventHandler`1<[mscorlib]System.EventArgs> ) skipped:  skip by event
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Vendor::_vendorId ->  
+	System.EventHandler`1<System.EventArgs> [UBHelper]System.EventHandler`1<System.EventArgs> UBHelper.Vendor::VendorClosed ->  
+
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Vendor::Id skipped:  KeepPublicApi option in configuration
+
+
+	System.EventHandler`1<System.EventArgs> [UBHelper]System.EventHandler`1<System.EventArgs> UBHelper.Vendor::VendorClosed skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.ConfirmationRequest skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.ConfirmationRequest::Enable[0]( ) ->  
+	[UBHelper]UBHelper.ConfirmationRequest::Disable[0]( ) ->  
+	[UBHelper]UBHelper.ConfirmationRequest::Hook_ClientUISystem__Handle_Character__ConfirmationRequest[3]( [UBHelper]UBHelper.ConfirmationType, [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.ConfirmationRequest::Core_RenderFrame[2]( [mscorlib]System.Object, [mscorlib]System.EventArgs ) ->  
+
+	[UBHelper]UBHelper.ConfirmationRequest::add_ConfirmationRequestEvent[1]( [mscorlib]System.EventHandler`1<[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs> ) skipped:  skip by event
+	[UBHelper]UBHelper.ConfirmationRequest::remove_ConfirmationRequestEvent[1]( [mscorlib]System.EventHandler`1<[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs> ) skipped:  skip by event
+	[UBHelper]UBHelper.ConfirmationRequest::.cctor[0]( ) skipped:  special name
+
+	System.EventHandler`1<UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs> [UBHelper]System.EventHandler`1<UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs> UBHelper.ConfirmationRequest::ConfirmationRequestEvent ->  
+	System.DateTime [UBHelper]System.DateTime UBHelper.ConfirmationRequest::cReqReceivedAt ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.ConfirmationRequest::context ->  
+	System.Int32 [UBHelper]System.Int32 UBHelper.ConfirmationRequest::accepted ->  
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationRequest::confirm ->  
+
+
+	System.EventHandler`1<UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs> [UBHelper]System.EventHandler`1<UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs> UBHelper.ConfirmationRequest::ConfirmationRequestEvent skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Core skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.Core::Hook_CObjectMaint__UpdateVisibleObjectList[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Core::get_CommandInterpreter[0]( ) ->  
+	[UBHelper]UBHelper.Core::get_MovementManager[0]( ) ->  
+	[UBHelper]UBHelper.Core::get_CMotionInterp[0]( ) ->  
+	[UBHelper]UBHelper.Core::get_ClientNet[0]( ) ->  
+	[UBHelper]UBHelper.Core::get_ReceiverData[0]( ) ->  
+	[UBHelper]UBHelper.Core::Hook_CM_Character__Event_LoginCompleteNotification[0]( ) ->  
+	[UBHelper]UBHelper.Core::Hook_CM_UI__SendNotice_PlayerDescReceived[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Core::Hook_Proto_UI__LogOffCharacter[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Core::Hook_UIFlow__UseNewMode[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Core::get_GetBusyCount[0]( ) ->  
+	[UBHelper]UBHelper.Core::IncrementBusyCount[0]( ) ->  
+	[UBHelper]UBHelper.Core::DecrementBusyCount[0]( ) ->  
+	[UBHelper]UBHelper.Core::WriteToChat[2]( [mscorlib]System.String, [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Core::Error[1]( [mscorlib]System.String ) ->  
+	[UBHelper]UBHelper.Core::PStringBase_char_new[1]( [mscorlib]System.String ) ->  
+	[UBHelper]UBHelper.Core::DisposeObject[1]( [mscorlib]System.Int32* ) ->  
+	[UBHelper]UBHelper.Core::PStringBase_char_read[1]( [mscorlib]System.Int32* ) ->  
+	[UBHelper]UBHelper.Core::PSRefBufferCharData_char_read[1]( [mscorlib]System.Int32* ) ->  
+	[UBHelper]UBHelper.Core::PSRefBufferCharData_ushort_read[1]( [mscorlib]System.Int32* ) ->  
+	[UBHelper]UBHelper.Core::GetPhysicsPtr[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Core::GetWeeniePtr[1]( [mscorlib]System.Int32 ) ->  
+
+	[UBHelper]UBHelper.Core::get_Uptime[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_isFocused[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_isTracked[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_Client_HWND[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_VendorID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_curTime[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_CPhysics[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_UIPersistantData[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_GameState[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::set_GameState[1]( [UBHelper]UBHelper.GameState ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_GetBusyState[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_GetBusyStateId[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_GetBusyStateTime[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_prevRequestObjectID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_selectedID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_playerID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_gmExternalContainerUI_id[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_gmExternalContainerUI_itemList_Position[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_gmExternalContainerUI_itemList_Size[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_gmExternalContainerUI_position[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_LoginCharacterID[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_TeleportInProgress[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_UserName[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_WorldName[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_ServerAddress[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::get_CharacterSet[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Core::add_RadarUpdate[1]( [UBHelper]UBHelper.Core/Del_RadarUpdate ) skipped:  skip by event
+	[UBHelper]UBHelper.Core::remove_RadarUpdate[1]( [UBHelper]UBHelper.Core/Del_RadarUpdate ) skipped:  skip by event
+	[UBHelper]UBHelper.Core::add_GameStateChanged[1]( [UBHelper]UBHelper.Core/Del_GameState ) skipped:  skip by event
+	[UBHelper]UBHelper.Core::remove_GameStateChanged[1]( [UBHelper]UBHelper.Core/Del_GameState ) skipped:  skip by event
+	[UBHelper]UBHelper.Core::Startup[1]( [mscorlib]System.String ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::FilterStartup[2]( [mscorlib]System.String, [mscorlib]System.String ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::FilterShutdown[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::Shutdown[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::ClearBusyCount[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::ClearBusyState[1]( [mscorlib]System.Boolean ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::SendTellByGUID[2]( [mscorlib]System.Int32, [mscorlib]System.String ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::LogException[1]( [mscorlib]System.Exception ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::WriteToDebugLog[1]( [mscorlib]System.String ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::TurnToHeading[1]( [mscorlib]System.Single ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::SetResolution[2]( [mscorlib]System.UInt16, [mscorlib]System.UInt16 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::SetTextures[6]( [mscorlib]System.UInt32, [mscorlib]System.Byte, [mscorlib]System.UInt32, [mscorlib]System.Byte, [mscorlib]System.UInt32, [mscorlib]System.UInt32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::MoveElement[2]( [UBHelper]UBHelper.UIElement, [System.Drawing]System.Drawing.Rectangle ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::GetElementPosition[1]( [UBHelper]UBHelper.UIElement ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::DirtyDistance[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Core::.cctor[0]( ) skipped:  special name
+
+	System.String [UBHelper]System.String UBHelper.Core::assemblyPath ->  
+	System.String [UBHelper]System.String UBHelper.Core::pluginDirectory ->  
+	System.String [UBHelper]System.String UBHelper.Core::CharacterName ->  
+	System.Double [UBHelper]System.Double UBHelper.Core::lastRequestLog ->  
+	UBHelper.Core/Del_RadarUpdate [UBHelper]UBHelper.Core/Del_RadarUpdate UBHelper.Core::RadarUpdate ->  
+	UBHelper.Core/Del_GameState [UBHelper]UBHelper.Core/Del_GameState UBHelper.Core::GameStateChanged ->  
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.Core::gameState ->  
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::version skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Core::Debug skipped:  KeepPublicApi option in configuration
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::CommandInterpreter -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::MovementManager -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::CMotionInterp -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::ClientNet -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::ReceiverData -> dropped
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::GetBusyCount -> dropped
+
+	System.Double [UBHelper]System.Double UBHelper.Core::Uptime skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Core::isFocused skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Core::isTracked skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::Client_HWND skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::VendorID skipped:  KeepPublicApi option in configuration
+	System.Double [UBHelper]System.Double UBHelper.Core::curTime skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::CPhysics skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::UIPersistantData skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.Core::GameState skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::GetBusyState skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::GetBusyStateId skipped:  KeepPublicApi option in configuration
+	System.Double [UBHelper]System.Double UBHelper.Core::GetBusyStateTime skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::prevRequestObjectID skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::selectedID skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::playerID skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::gmExternalContainerUI_id skipped:  KeepPublicApi option in configuration
+	System.Drawing.Point [UBHelper]System.Drawing.Point UBHelper.Core::gmExternalContainerUI_itemList_Position skipped:  KeepPublicApi option in configuration
+	System.Drawing.Point [UBHelper]System.Drawing.Point UBHelper.Core::gmExternalContainerUI_itemList_Size skipped:  KeepPublicApi option in configuration
+	Decal.Interop.Core.tagRECT [UBHelper]Decal.Interop.Core.tagRECT UBHelper.Core::gmExternalContainerUI_position skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Core::LoginCharacterID skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Core::TeleportInProgress skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.Core::UserName skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.Core::WorldName skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.Core::ServerAddress skipped:  KeepPublicApi option in configuration
+	System.Collections.Generic.Dictionary`2<System.Int32,System.String> [UBHelper]System.Collections.Generic.Dictionary`2<System.Int32,System.String> UBHelper.Core::CharacterSet skipped:  KeepPublicApi option in configuration
+
+
+	UBHelper.Core/Del_RadarUpdate [UBHelper]UBHelper.Core/Del_RadarUpdate UBHelper.Core::RadarUpdate skipped:  KeepPublicApi option in configuration
+	UBHelper.Core/Del_GameState [UBHelper]UBHelper.Core/Del_GameState UBHelper.Core::GameStateChanged skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.GameState skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.GameState::value__ skipped:  special name
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Initial skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Game_Started skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Character_Select_Screen skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Creating_Character skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Entering_Game skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::PlayerDesc_Received skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::In_Game skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Logging_Out skipped:  KeepPublicApi option in configuration
+	UBHelper.GameState [UBHelper]UBHelper.GameState UBHelper.GameState::Disconnected skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.UIMode skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.UIMode::value__ skipped:  special name
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::None skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::IntroUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::DisconnectedUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::DataPatchUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::CreditsUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::GamePlayUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::EpilogueUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::CharacterManagementUI skipped:  KeepPublicApi option in configuration
+	UBHelper.UIMode [UBHelper]UBHelper.UIMode UBHelper.UIMode::CharGenMainUI skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.VideoPatch skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.VideoPatch::Hook_SmartBox__Draw[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.VideoPatch::Core_WindowMessage_VideoPatchFocusToggle[2]( [mscorlib]System.Object, [Decal.Adapter]Decal.Adapter.WindowMessageEventArgs ) ->  
+
+	[UBHelper]UBHelper.VideoPatch::get_Enabled[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.VideoPatch::set_Enabled[1]( [mscorlib]System.Boolean ) skipped:  skip by property
+	[UBHelper]UBHelper.VideoPatch::get_bgOnly[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.VideoPatch::set_bgOnly[1]( [mscorlib]System.Boolean ) skipped:  skip by property
+	[UBHelper]UBHelper.VideoPatch::add_Changed[1]( [UBHelper]UBHelper.Core/callback ) skipped:  skip by event
+	[UBHelper]UBHelper.VideoPatch::remove_Changed[1]( [UBHelper]UBHelper.Core/callback ) skipped:  skip by event
+
+	System.Boolean [UBHelper]System.Boolean UBHelper.VideoPatch::_enabled ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.VideoPatch::invokeChanged ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.VideoPatch::_bgOnly ->  
+	UBHelper.Core/callback [UBHelper]UBHelper.Core/callback UBHelper.VideoPatch::Changed ->  
+
+
+	System.Boolean [UBHelper]System.Boolean UBHelper.VideoPatch::Enabled skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.VideoPatch::bgOnly skipped:  KeepPublicApi option in configuration
+
+
+	UBHelper.Core/callback [UBHelper]UBHelper.Core/callback UBHelper.VideoPatch::Changed skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Jumper/PowerBarMode skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Jumper/PowerBarMode::value__ skipped:  special name
+	UBHelper.Jumper/PowerBarMode [UBHelper]UBHelper.Jumper/PowerBarMode UBHelper.Jumper/PowerBarMode::PBM_UNDEF skipped:  KeepPublicApi option in configuration
+	UBHelper.Jumper/PowerBarMode [UBHelper]UBHelper.Jumper/PowerBarMode UBHelper.Jumper/PowerBarMode::PBM_COMBAT skipped:  KeepPublicApi option in configuration
+	UBHelper.Jumper/PowerBarMode [UBHelper]UBHelper.Jumper/PowerBarMode UBHelper.Jumper/PowerBarMode::PBM_ADVANCED_COMBAT skipped:  KeepPublicApi option in configuration
+	UBHelper.Jumper/PowerBarMode [UBHelper]UBHelper.Jumper/PowerBarMode UBHelper.Jumper/PowerBarMode::PBM_JUMP skipped:  KeepPublicApi option in configuration
+	UBHelper.Jumper/PowerBarMode [UBHelper]UBHelper.Jumper/PowerBarMode UBHelper.Jumper/PowerBarMode::PBM_DDD skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.InventoryManager/GetInventoryType skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.InventoryManager/GetInventoryType::value__ skipped:  special name
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::MainPack skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack1 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack2 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack3 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack4 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack5 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack6 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack7 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Pack8 skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::AllPacks skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Containers skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::AllItems skipped:  KeepPublicApi option in configuration
+	UBHelper.InventoryManager/GetInventoryType [UBHelper]UBHelper.InventoryManager/GetInventoryType UBHelper.InventoryManager/GetInventoryType::Everything skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Weenie/Bitfield skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie/Bitfield::value__ skipped:  special name
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_OPENABLE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_INSCRIBABLE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_STUCK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_PLAYER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_ATTACKABLE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_PLAYER_KILLER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_HIDDEN_ADMIN skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_UI_HIDDEN skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_BOOK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_VENDOR skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_PKSWITCH skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_NPKSWITCH skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_DOOR skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_CORPSE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_LIFESTONE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_FOOD skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_HEALER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_LOCKPICK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_PORTAL skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_ADMIN skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_FREE_PKSTATUS skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_IMMUNE_CELL_RESTRICTIONS skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_REQUIRES_PACKSLOT skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_RETAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_PKLITE_PKSTATUS skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_INCLUDES_SECOND_HEADER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_BINDSTONE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_VOLATILE_RARE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_WIELD_ON_USE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Bitfield [UBHelper]UBHelper.Weenie/Bitfield UBHelper.Weenie/Bitfield::BF_WIELD_LEFT skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Weenie/Useable skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie/Useable::value__ skipped:  special name
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_UNDEF skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_NO skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SELF skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_WIELDED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_VIEWED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_OBJSELF skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_CONTAINED_VIEWED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_CONTAINED_VIEWED_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_CONTAINED_VIEWED_REMOTE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_VIEWED_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_VIEWED_REMOTE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_REMOTE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_WIELDED_TARGET_WIELDED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_WIELDED_TARGET_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_WIELDED_TARGET_VIEWED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_WIELDED_TARGET_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_WIELDED_TARGET_REMOTE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_WIELDED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_OBJSELF_OR_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_SELF_OR_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_VIEWED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_REMOTE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_CONTAINED_TARGET_REMOTE_OR_SELF skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_VIEWED_TARGET_WIELDED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_VIEWED_TARGET_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_VIEWED_TARGET_VIEWED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_VIEWED_TARGET_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_REMOTE_TARGET_WIELDED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_REMOTE_TARGET_CONTAINED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_REMOTE_TARGET_VIEWED skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_REMOTE_TARGET_REMOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_REMOTE_TARGET_REMOTE_NEVER_WALK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_SOURCE_MASK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::USEABLE_TARGET_MASK skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/Useable [UBHelper]UBHelper.Weenie/Useable UBHelper.Weenie/Useable::FORCE_ITEM_USEABLE_32_BIT skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Weenie/INVENTORY_LOC skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie/INVENTORY_LOC::value__ skipped:  special name
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::NONE_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::HEAD_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::CHEST_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::ABDOMEN_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::UPPER_ARM_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::LOWER_ARM_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::HAND_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::UPPER_LEG_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::LOWER_LEG_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::FOOT_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::CHEST_ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::ABDOMEN_ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::UPPER_ARM_ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::LOWER_ARM_ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::UPPER_LEG_ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::LOWER_LEG_ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::NECK_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::WRIST_WEAR_LEFT_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::WRIST_WEAR_RIGHT_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::FINGER_WEAR_LEFT_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::FINGER_WEAR_RIGHT_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::MELEE_WEAPON_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::SHIELD_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::MISSILE_WEAPON_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::MISSILE_AMMO_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::HELD_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::TWO_HANDED_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::TRINKET_ONE_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::CLOAK_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::SIGIL_ONE_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::SIGIL_TWO_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::SIGIL_THREE_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::CLOTHING_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::ARMOR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::JEWELRY_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::WRIST_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::FINGER_WEAR_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::SIGIL_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::READY_SLOT_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::WEAPON_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::WEAPON_READY_SLOT_LOC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/INVENTORY_LOC [UBHelper]UBHelper.Weenie/INVENTORY_LOC UBHelper.Weenie/INVENTORY_LOC::ALL_LOC skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Weenie/ITEM_TYPE skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Weenie/ITEM_TYPE::value__ skipped:  special name
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_UNDEF skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_MELEE_WEAPON skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_ARMOR skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CLOTHING skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_JEWELRY skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CREATURE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_FOOD skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_MONEY skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_MISC skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_MISSILE_WEAPON skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CONTAINER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_USELESS skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_GEM skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_SPELL_COMPONENTS skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_WRITABLE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_KEY skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CASTER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_PORTAL skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_LOCKABLE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_PROMISSORY_NOTE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_MANASTONE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_SERVICE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_MAGIC_WIELDABLE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CRAFT_COOKING_BASE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CRAFT_ALCHEMY_BASE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CRAFT_FLETCHING_BASE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CRAFT_ALCHEMY_INTERMEDIATE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_CRAFT_FLETCHING_INTERMEDIATE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_LIFESTONE skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_TINKERING_TOOL skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_TINKERING_MATERIAL skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_GAMEBOARD skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_PORTAL_MAGIC_TARGET skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_LOCKABLE_MAGIC_TARGET skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_VESTEMENTS skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_WEAPON skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_WEAPON_OR_CASTER skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_ITEM skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_REDIRECTABLE_ITEM_ENCHANTMENT_TARGET skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_ITEM_ENCHANTABLE_TARGET skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_SELF skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_VENDOR_SHOPKEEP skipped:  KeepPublicApi option in configuration
+	UBHelper.Weenie/ITEM_TYPE [UBHelper]UBHelper.Weenie/ITEM_TYPE UBHelper.Weenie/ITEM_TYPE::TYPE_VENDOR_GROCER skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Player/PlayerOption skipped:  KeepPublicApi option in configuration
+{
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Player/PlayerOption::value__ skipped:  special name
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::AutoRepeatAttack skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::IgnoreAllegianceRequests skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::IgnoreFellowshipRequests skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::IgnoreTradeRequests skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisableMostWeatherEffects skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::PersistentAtDay skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::AllowGive skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::ViewCombatTarget skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::ShowTooltips skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::UseDeception skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::ToggleRun skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::StayInChatMode skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::AdvancedCombatUI skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::AutoTarget skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::VividTargetingIndicator skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::FellowshipShareXP skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::AcceptLootPermits skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::FellowshipShareLoot skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::FellowshipAutoAcceptRequests skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::SideBySideVitals skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::CoordinatesOnRadar skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::SpellDuration skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisableHouseRestrictionEffects skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DragItemOnPlayerOpensSecureTrade skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayAllegianceLogonNotifications skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::UseChargeAttack skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::UseCraftSuccessDialog skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::HearAllegianceChat skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayDateOfBirth skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayAge skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayChessRank skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayFishingSkill skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayNumberDeaths skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayTimeStamps skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::SalvageMultiple skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::HearGeneralChat skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::HearTradeChat skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::HearLFGChat skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::HearRoleplayChat skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::AppearOffline skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisplayNumberCharacterTitles skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::MainPackPreferred skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::LeadMissileTargets skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::UseFastMissiles skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::FilterLanguage skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::ConfirmVolatileRareUse skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::HearSocietyChat skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::ShowHelm skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::DisableDistanceFog skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::UseMouseTurning skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::ShowCloak skipped:  KeepPublicApi option in configuration
+	UBHelper.Player/PlayerOption [UBHelper]UBHelper.Player/PlayerOption UBHelper.Player/PlayerOption::LockUI skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::get_Confirm[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::set_Confirm[1]( [UBHelper]UBHelper.ConfirmationType ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::get_Text[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::set_Text[1]( [mscorlib]System.String ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::get_ClickYes[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::set_ClickYes[1]( [mscorlib]System.Boolean ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::get_ClickNo[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::set_ClickNo[1]( [mscorlib]System.Boolean ) skipped:  skip by property
+	[UBHelper]UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::.ctor[0]( ) skipped:  special name
+
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::<Confirm>k__BackingField ->  
+	System.String [UBHelper]System.String UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::<Text>k__BackingField ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::<ClickYes>k__BackingField ->  
+	System.Boolean [UBHelper]System.Boolean UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::<ClickNo>k__BackingField ->  
+
+
+	UBHelper.ConfirmationType [UBHelper]UBHelper.ConfirmationType UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::Confirm skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::Text skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::ClickYes skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.ConfirmationRequest/ConfirmationRequestEventArgs::ClickNo skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Allegiance skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.Allegiance::get_MonarchPtr[0]( ) ->  
+
+	[UBHelper]UBHelper.Allegiance::get_Name[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Allegiance::get_Locked[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Allegiance::SwearAllegiance[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Allegiance::BreakAllegiance[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+
+	System.Int32* [UBHelper]System.Int32* UBHelper.Allegiance::MonarchPtr -> dropped
+
+	System.String [UBHelper]System.String UBHelper.Allegiance::Name skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Allegiance::Locked skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Fellow skipped:  KeepPublicApi option in configuration
+{
+	[UBHelper]UBHelper.Fellow::FindFellow[1]( [mscorlib]System.Int32 ) ->  
+	[UBHelper]UBHelper.Fellow::get_CFellowship[0]( ) ->  
+
+	[UBHelper]UBHelper.Fellow::get_InFellowship[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_Name[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_Leader[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::set_Leader[1]( [mscorlib]System.Int32 ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_IsLeader[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_MemberCount[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_Members[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_ShareXP[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_EvenXPSplit[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_Open[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::set_Open[1]( [mscorlib]System.Boolean ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::get_Locked[0]( ) skipped:  skip by property
+	[UBHelper]UBHelper.Fellow::Create[1]( [mscorlib]System.String ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Fellow::Quit[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Fellow::IsInFellowship[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Fellow::Disband[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Fellow::Dismiss[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Fellow::Recruit[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Fellow::Update[1]( [mscorlib]System.Boolean ) skipped:  KeepPublicApi option in configuration
+
+	System.Int32 [UBHelper]System.Int32 UBHelper.Fellow::CFellowship -> dropped
+
+	System.Boolean [UBHelper]System.Boolean UBHelper.Fellow::InFellowship skipped:  KeepPublicApi option in configuration
+	System.String [UBHelper]System.String UBHelper.Fellow::Name skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Fellow::Leader skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Fellow::IsLeader skipped:  KeepPublicApi option in configuration
+	System.Int32 [UBHelper]System.Int32 UBHelper.Fellow::MemberCount skipped:  KeepPublicApi option in configuration
+	System.Collections.Generic.Dictionary`2<System.Int32,UBHelper.FellowMember> [UBHelper]System.Collections.Generic.Dictionary`2<System.Int32,UBHelper.FellowMember> UBHelper.Fellow::Members skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Fellow::ShareXP skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Fellow::EvenXPSplit skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Fellow::Open skipped:  KeepPublicApi option in configuration
+	System.Boolean [UBHelper]System.Boolean UBHelper.Fellow::Locked skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.InventoryManager skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.InventoryManager::GetInventory[3]( [mscorlib]System.Collections.Generic.List`1<System.Int32>&, [UBHelper]UBHelper.InventoryManager/GetInventoryType, [UBHelper]UBHelper.Weenie/INVENTORY_LOC ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.InventoryManager::IsDoorOpen[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Player skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.Player::SetOption[2]( [UBHelper]UBHelper.Player/PlayerOption, [mscorlib]System.Boolean ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::GetOption[1]( [UBHelper]UBHelper.Player/PlayerOption ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::SaveOptions[0]( ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::SetHeading[1]( [mscorlib]System.Single ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqInt[3]( [mscorlib]System.Int32, [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqInt64[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqBool[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqFloat[2]( [mscorlib]System.Int32, [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqDataID[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqInstanceID[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+	[UBHelper]UBHelper.Player::InqString[1]( [mscorlib]System.Int32 ) skipped:  KeepPublicApi option in configuration
+}
+
+[UBHelper]UBHelper.Core/callback skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.Core/callback::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/callback::Invoke[0]( ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/callback::BeginInvoke[2]( [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/callback::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.Core/Del_RadarUpdate skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.Core/Del_RadarUpdate::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/Del_RadarUpdate::Invoke[1]( [mscorlib]System.Double ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/Del_RadarUpdate::BeginInvoke[3]( [mscorlib]System.Double, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/Del_RadarUpdate::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+[UBHelper]UBHelper.Core/Del_GameState skipped:  KeepPublicApi option in configuration
+{
+
+	[UBHelper]UBHelper.Core/Del_GameState::.ctor[2]( [mscorlib]System.Object, [mscorlib]System.IntPtr ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/Del_GameState::Invoke[2]( [UBHelper]UBHelper.GameState, [UBHelper]UBHelper.GameState ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/Del_GameState::BeginInvoke[4]( [UBHelper]UBHelper.GameState, [UBHelper]UBHelper.GameState, [mscorlib]System.AsyncCallback, [mscorlib]System.Object ) skipped:  runtime method
+	[UBHelper]UBHelper.Core/Del_GameState::EndInvoke[1]( [mscorlib]System.IAsyncResult ) skipped:  runtime method
+}
+
+Renamed Resources:
+
+
+Skipped Resources:
+

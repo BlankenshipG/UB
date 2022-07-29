@@ -117,7 +117,7 @@ namespace UtilityBelt {
         }
 
         private static void PruneOldLogs() {
-            PruneLogDirectory(UBLoader.FilterCore.Global.LogDirectory);
+            PruneLogDirectory(UBFilter.FilterCore.Global.LogDirectory);
         }
 
         private static void PruneLogDirectory(string logDirectory) {
@@ -139,7 +139,7 @@ namespace UtilityBelt {
                 }
             }
         }
-        private static string exceptionsLog => Path.Combine(UBLoader.FilterCore.Global.LogDirectory, "exceptions.txt");
+        private static string exceptionsLog => Path.Combine(UBFilter.FilterCore.Global.LogDirectory, "exceptions.txt");
         private static void TruncateLogFiles() {
             TruncateLogFile(exceptionsLog);
         }
@@ -162,12 +162,12 @@ namespace UtilityBelt {
             if (exceptionCount > MAX_LOG_EXCEPTION) return;
             exceptionCount++;
 
-            UBLoader.Lib.File.TryWrite(exceptionsLog, $"== {DateTime.Now} ==================================================\r\n{ex.ToString()}\r\n============================================================================\r\n\r\n", true);
+            UBFilter.Lib.File.TryWrite(exceptionsLog, $"== {DateTime.Now} ==================================================\r\n{ex.ToString()}\r\n============================================================================\r\n\r\n", true);
 
             try {
-                if (logToMothership && UBLoader.FilterCore.Global.UploadExceptions && !UBLoader.FilterCore.IsDevelopmentVersion()) {
+                if (logToMothership && UBFilter.FilterCore.Global.UploadExceptions && !UBFilter.FilterCore.IsDevelopmentVersion()) {
                     ex.ToExceptionless(false)
-                        .SetUserName(UBLoader.FilterCore.GetAnonymousUserId())
+                        .SetUserName(UBFilter.FilterCore.GetAnonymousUserId())
                         .AddObject(new ExceptionlessUserData())
                         .Submit();
                 }
@@ -175,7 +175,7 @@ namespace UtilityBelt {
             catch { }
         }
         public static void LogException(string ex) {
-            UBLoader.Lib.File.TryWrite(exceptionsLog, $"== {DateTime.Now} {ex}\r\n", true);
+            UBFilter.Lib.File.TryWrite(exceptionsLog, $"== {DateTime.Now} {ex}\r\n", true);
         }
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace UBLoader.Lib.Settings {
+namespace UBFilter.Lib.Settings {
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Class | AttributeTargets.Method | AttributeTargets.Field)]
     public class SummaryAttribute : Attribute {
         public string Summary { get; }

@@ -11,7 +11,7 @@ using UtilityBelt.Lib.Settings;
 using VirindiViewService;
 using VirindiViewService.Controls;
 using VirindiViewService.XMLParsers;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 
 namespace UtilityBelt.Views {
     public class DungeonMapsView : BaseView {

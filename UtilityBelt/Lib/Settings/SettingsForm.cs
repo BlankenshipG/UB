@@ -7,9 +7,9 @@ using System.Text;
 using UtilityBelt.Views;
 using VirindiViewService;
 using VirindiViewService.Controls;
-using UBLoader.Lib.Settings;
+using UBFilter.Lib.Settings;
 using UtilityBelt.Lib.Settings;
-using UBLoader.Lib;
+using UBFilter.Lib;
 
 namespace UtilityBelt.Lib.Settings {
     public class SettingsForm : IDisposable {
