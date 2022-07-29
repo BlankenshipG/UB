@@ -162,15 +162,15 @@ namespace UBDocsGen {
 
         private static void MakeFooter() {
             var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(AssemblyPath, "UtilityBelt.dll")).ProductVersion;
-            // 0.2.8-auto-update-channels.3+3cc1b84
-            var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)-(?<branch>[^\.]+)\.(?<build>\d+)\+(?<commit>\d+)");
+            // 0.2.8-auto-update-channels.3.3cc1b84
+            var versionRe = new Regex(@"(?<version>\d+\.\d+\.\d+)-(?<branch>.*)\.(?<build>\d+)\.(?<commit>\S+)");
             var matches = versionRe.Match(productVersion);
 
             StringWriter stringWriter = new StringWriter();
             using (HtmlTextWriter writer = new HtmlTextWriter(stringWriter)) {
                 writer.Write(matches.Groups["version"].Value);
 
-                writer.Write(".");
+                writer.Write("-");
 
                 writer.AddAttribute(HtmlTextWriterAttribute.Href, $"{RepoURL}/-/tree/{matches.Groups["branch"].Value}");
                 writer.RenderBeginTag(HtmlTextWriterTag.A); // Begin a
@@ -183,6 +183,8 @@ namespace UBDocsGen {
                 writer.RenderBeginTag(HtmlTextWriterTag.A); // Begin a
                 writer.Write(matches.Groups["commit"].Value);
                 writer.RenderEndTag(); // End a
+
+                writer.Write($" ({System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffffffK")})");
             }
 
             File.WriteAllText(Path.Combine(ProjectRoot, "Site/layouts/partials/footer_custom.html"), stringWriter.ToString());
