@@ -172,6 +172,7 @@ namespace UtilityBelt {
         public Professors Professors;
         public QuestTracker QuestTracker;
         public SpellManager SpellManager;
+        public Statistics Statistics;
         //public Tags Tags { get; private set; }
         public VisualNav VisualNav;
         public VTankControl VTank;
