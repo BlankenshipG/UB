@@ -18,7 +18,8 @@ namespace UBLoader.Lib.Settings {
         SpellBars,
         CharacterSettings,
         Alias,
-        GameEvent
+        GameEvent,
+        HudComponent
     };
 
     public abstract class ISetting {

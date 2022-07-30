@@ -10,13 +10,19 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Dungeon;
 using UBLoader.Lib.Settings;
 using VirindiViewService;
+using System.Collections.ObjectModel;
+using UtilityBelt.Lib.GameEvents;
 
 namespace UtilityBelt.Tools {
     [Name("Statistics")]
     [Summary("todo")]
     [FullDescription(@"todo")]
     unsafe public class Statistics : ToolBase {
-
+        private int HUD_WIDTH = 450;
+        private int HUD_HEIGHT = 432;
+        private const int HUD_REFRESH_RATE = 1000 * 5;
+        private const int SAMPLE_RATE = 1500;   //Should be slower than radar update if that's what I'm using
+        private const float AVERAGING_PERIOD = 1000 * 60 * 60;
 
         #region Config
         [Summary("Enabled")]
@@ -29,7 +35,7 @@ namespace UtilityBelt.Tools {
         public readonly CharacterState<int> HudY = new CharacterState<int>(5);
 
         [Summary("Display HUD")]
-        public readonly Setting<bool> ShowLabel = new Setting<bool>(true);
+        public readonly Setting<bool> ShowHUD = new Setting<bool>(true);
 
         [Summary("Show the average experience in the HUD")]
         public readonly Setting<bool> ShowXp = new Setting<bool>(true);
@@ -37,21 +43,43 @@ namespace UtilityBelt.Tools {
         [Summary("Show the average luminance in the HUD")]
         public readonly Setting<bool> ShowLum = new Setting<bool>(true);
 
-        [Summary("Sample period #1 in minutes")]
+        //[Summary("Sample rate in ms")]
+        //public readonly Setting<int> SampleRate = new Setting<int>(2000);
+
+        [Summary("Sample period #1 in minutes (1-720)")]
         public readonly Setting<float> SamplePeriod1 = new Setting<float>(5.0f);
 
-        [Summary("Sample period #2 in minutes")]
+        [Summary("Sample period #2 in minutes (1-720)")]
         public readonly Setting<float> SamplePeriod2 = new Setting<float>(60.0f);
 
-        [Summary("Sample period #3 in minutes")]
-        public readonly Setting<float> SamplePeriod3 = new Setting<float>(0.0f);
+        [Summary("Defined aliases")]
+        public readonly GameEvent<ObservableCollection<UBGameEvent>> GameEventHandlers = new GameEvent<ObservableCollection<UBGameEvent>>(new ObservableCollection<UBGameEvent>());
+        #endregion // Config
 
-        [Summary("Sample rate in ms")]
-        public readonly Setting<int> SampleRate = new Setting<int>(2000);
+
+        //[Summary("Sample period #3 in minutes (1-720)")]
+        //public readonly Setting<float> SamplePeriod3 = new Setting<float>(0.0f);
 
 
         //Todo: interval / sample rate
         //Todo: possibly split into different labels
+#endregion
+
+        #region Commands
+        [Summary("Dumps information from the currently collected statistics.")]
+        [Usage("/ub stats")]
+        //[Example("/ub autosalvage", "Adds all matching items to your salvage window")]
+        [CommandPattern("stats", @"")]
+        public void DoAutoSalvage(string command, Match args) {
+            //Start(!string.IsNullOrEmpty(args.Groups["Force"].Value));
+            Logger.WriteToChat($"Samples taken every {SAMPLE_RATE} ms.\r\n" +
+                $"Period averaged over {AVERAGING_PERIOD} ms." +
+                $"There are {trackedStats.Count} stats being tracked:");
+
+            foreach (var stat in trackedStats) {
+                Logger.WriteToChat($"Samples: {stat.SamplesTaken} - Slots: {stat.SampleSlots} - {stat.HourlyAverage():0,000} / hour");
+            }
+        }
         #endregion
 
         #region Expressions
@@ -68,6 +96,8 @@ namespace UtilityBelt.Tools {
 
         #endregion //Expressions
 
+        private List<RollingStatisticCollection> trackedStats;
+        private DateTime lastUpdate = DateTime.Now;
         //private DxTexture daynightIcon = null;
         //private DxTexture pointerIcon;
         private string fontFace;
@@ -81,39 +111,94 @@ namespace UtilityBelt.Tools {
 
         }
 
+        #region Statistics Code
         //Todo: rethink this for other types of statistics that might be of interest
-        public interface IStatistic {
-            //public string Display();
-            //public void PollSample();
+        private interface IStatisticCollection {
+            public void Init();
+            public void Dispose();
+            public void Update();
+            public string Display();
         }
 
-        public class AccumulatorStatistic : IStatistic {
-            private long[] samples;
-            private long samplesTaken = 0;
-            private int sampleRate;
-            private float samplePeriod;
+        protected abstract class RollingStatisticCollection : IStatisticCollection {
+            const int MIN_SAMPLES = 10;     //Min samples taken before a non-zero average
+            const int MIN_SLOTS = 2;
 
-            //private int SampleSlots { get { return Math.Floor((60.0 * samplePeriod) / sampleRate); } }
+            //Todo: ask about using time lapse of radar/render frame vs DateTime
+            //private DateTime lastUpdate = DateTime.Now;
 
+            //Poll interval
+            protected int sampleRate;
+            //Period in minutes
+            protected float samplePeriod;
+            //Number of samples @ rate per period
+            public int SampleSlots => (int)(60.0 * 1000 * samplePeriod / sampleRate);
+            //Holds samples, loops around
+            protected long[] samples;
+            //Used to keep track of the next sample slot
+            public long SamplesTaken { get; set; } = 0;
+            //Index/Previous in the samples
+            protected long Index => SamplesTaken % SampleSlots;
+            protected long LastIndex => (SampleSlots - 1 + SamplesTaken) % SampleSlots;
+            protected long NextIndex => (1 + SamplesTaken) % SampleSlots;
 
-            public double Average() {
-                if (samplesTaken < 10)  //todo: decide on constants
+            public RollingStatisticCollection(int sampleRate, float samplePeriod) {
+                this.sampleRate = sampleRate;
+                this.samplePeriod = samplePeriod;
+                Init();
+            }
+
+            public float HourlyAverage() {
+                if (samples.Length < MIN_SLOTS || SamplesTaken < MIN_SAMPLES)  //todo: decide on constants / disabling the statistic
                     return 0;
-                
 
-                //if(samplesTaken < SampleSlots)
-                return 1;
+                //long xpChange = SamplesTaken >= SampleSlots ? samples[Index] - samples[NextIndex] : samples[Index] - samples[0];
+                //long msLapsed = SamplesTaken >= SampleSlots ? SAMPLE_RATE * SampleSlots : SAMPLE_RATE * SamplesTaken;
+                //Logger.WriteToChat($"{Index} set to {samples[Index]} @ {SamplesTaken} for change of {xpChange} over {msLapsed}ms");
+                //Logger.WriteToChat($"{(msLapsed / AVERAGING_PERIOD)}%  - {xpChange / (msLapsed / AVERAGING_PERIOD):n} xp/hr");
+
+                //Adjust for whether a full cycle has been completed.  Todo: maybe split this up later
+                long xpChange = SamplesTaken >= SampleSlots ? samples[Index] - samples[NextIndex] : samples[Index] - samples[0];
+                long msLapsed = SamplesTaken >= SampleSlots ? SAMPLE_RATE * SampleSlots : SAMPLE_RATE * SamplesTaken;
+                //Logger.WriteToChat($"{Index} set to {samples[Index]} @ {SamplesTaken} for change of {xpChange} over {msLapsed}ms");
+                //Logger.WriteToChat($"{(msLapsed / AVERAGING_PERIOD)}%  - {xpChange / (msLapsed / AVERAGING_PERIOD):n} xp/hr");
+
+                return xpChange / (msLapsed / AVERAGING_PERIOD);
             }
 
-            string Display() {
-                throw new NotImplementedException();
+            public void Init() {
+                samples = new long[SampleSlots];
             }
 
-            void PollSample() {
-                throw new NotImplementedException();
+            public void Dispose() { }
+
+            public abstract void TakeSample();
+            public abstract string Display();
+
+            public void Update() {
+                TakeSample();
             }
         }
 
+        private class ExperienceStatistics : RollingStatisticCollection {
+            public ExperienceStatistics(int sampleRate, float samplePeriod) : base(sampleRate, samplePeriod) { }
+
+            public override string Display() {
+                //return $"Rate={sampleRate} Period={samplePeriod} {Index}/{SampleSlots} samples, {SamplesTaken} total\r\nCurrent={samples[Index]} Last={samples[LastIndex]}\r\nAverage={HourlyAverage()}\r\n";
+                return $"XP/Hr ({(int)this.samplePeriod}m) : {HourlyAverage()} xp/h\r\n";
+            }
+
+            public override void TakeSample() {
+                samples[Index] = CoreManager.Current.CharacterFilter.TotalXP;
+
+                //long xpChange = SamplesTaken >= SampleSlots ? samples[Index] - samples[NextIndex] : samples[Index] - samples[0];
+                //long msLapsed = SamplesTaken >= SampleSlots ? SAMPLE_RATE * SampleSlots : SAMPLE_RATE * SamplesTaken;
+                //Logger.WriteToChat($"{Index} set to {samples[Index]} @ {SamplesTaken} for change of {xpChange} over {msLapsed}ms");
+                //Logger.WriteToChat($"{(msLapsed / AVERAGING_PERIOD)}%  - {xpChange / (msLapsed / AVERAGING_PERIOD):n} xp/hr");
+                SamplesTaken++;
+            }
+        }
+        #endregion
 
         public override void Init() {
             base.Init();
@@ -121,8 +206,17 @@ namespace UtilityBelt.Tools {
                 fontFace = UB.LandscapeMapView.view.MainControl.Theme.GetVal<string>("DefaultTextFontFace");
                 fontWeight = UB.LandscapeMapView.view.MainControl.Theme.GetVal<int>("ViewTextFontWeight");
 
+                UBHelper.Core.RadarUpdate += UpdateStatistics;  //Todo: decide if it makes sense to check for enabled in radar or add/remove event on enable toggle
+                //UB.Core.RenderFrame += UpdateStatisticsRenderFrame; 
+
                 Enabled.Changed += Statistics_PropertyChanged;
-                ShowLabel.Changed += Statistics_PropertyChanged; //todo?
+                ShowHUD.Changed += Statistics_PropertyChanged;
+                SamplePeriod1.Changed += Statistics_PropertyChanged;
+                SamplePeriod2.Changed += Statistics_PropertyChanged;
+                //SamplePeriod3.Changed += Statistics_PropertyChanged;
+                //SampleRate.Changed += Statistics_PropertyChanged;
+
+                trackedStats = new List<IStatisticCollection>();
 
                 if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
                     UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
@@ -132,22 +226,59 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void UpdateStatisticsRenderFrame(object sender, EventArgs e) {
+            UpdateStatistics(0);
+        }
+
+        private void UpdateStatistics(double uptime) {
+            //Logger.WriteToChat($"{Enabled} - {trackedStats.Count} - {(lastUpdate - DateTime.Now).TotalMilliseconds}");
+            if (!Enabled)
+                return;
+
+            //if ((DateTime.Now - lastUpdate).TotalMilliseconds < this.SampleRate.Value)
+            if ((DateTime.Now - lastUpdate).TotalMilliseconds < SAMPLE_RATE)
+                return;
+
+            lastUpdate = DateTime.Now;
+
+            foreach (var stat in trackedStats)
+                stat.TakeSample();
+        }
+
+        private void SetupTrackedStatistics() {
+            trackedStats = new List<RollingStatisticCollection>();
+            if (SamplePeriod1.Value > 0)
+                trackedStats.Add(new ExperienceStatistics(SAMPLE_RATE, SamplePeriod1.Value));
+            if (SamplePeriod2.Value > 0)
+                trackedStats.Add(new ExperienceStatistics(SAMPLE_RATE, SamplePeriod2.Value));
+            //    if (SamplePeriod3.Value > 0)
+            //        trackedStats.Add(new ExperienceStatistics(SAMPLE_RATE, SamplePeriod3.Value));
+        }
+
         private void TryEnable() {
             if (Enabled) {
-                CreateHud();
-                if (drawTimer == null) {
-                    drawTimer = new TimerClass();
-                    drawTimer.Timeout += DrawTimer_Timeout;
-                    drawTimer.Start(1000 * 5); // 0.2 fps max
+                //Enabled tracks stats but doesn't require a HUD to be displayed
+                SetupTrackedStatistics();
+
+                //Only show HUD if enabled and HUD toggled
+                if (ShowHUD) {
+                    CreateHud();
+                    if (drawTimer == null) {
+                        drawTimer = new TimerClass();
+                        drawTimer.Timeout += DrawTimer_Timeout;
+                        drawTimer.Start(HUD_REFRESH_RATE); // 0.2 fps max
+                    }
+                    hud.Render();
+
+                    return;
                 }
-                hud.Render();
             }
-            else {
-                if (drawTimer != null)
-                    drawTimer.Stop();
-                ClearHud();
-                drawTimer = null;
-            }
+            trackedStats = null;
+
+            if (drawTimer != null)
+                drawTimer.Stop();
+            ClearHud();
+            drawTimer = null;
         }
 
         #region Event Handlers
@@ -160,15 +291,18 @@ namespace UtilityBelt.Tools {
             if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
                 return;
 
-            switch (e.PropertyName) {
-                case "Enabled":
-                    TryEnable();
-                    break;
-                case "ShowLabel":
-                    hud?.Resize(ShowLabel ? 150 : 32, 32);
-                    hud?.Render();
-                    break;
-            }
+            //Clamp values?
+
+            TryEnable();
+            //switch (e.PropertyName) {
+            //    case "Enabled":
+            //        TryEnable();
+            //        break;
+            //    case "ShowLabel":
+            //        hud?.Resize(ShowHUD ? HUD_WIDTH : HUD_HEIGHT, HUD_HEIGHT);
+            //        hud?.Render();
+            //        break;
+            //}
         }
 
         private void DrawTimer_Timeout(Decal.Interop.Input.Timer Source) {
@@ -195,7 +329,8 @@ namespace UtilityBelt.Tools {
                 //CreateTextures();
 
                 if (hud == null) {
-                    hud = UB.Huds.CreateHud(HudX, HudY, ShowLabel ? 150 : 32, 32);
+                    //hud = UB.Huds.CreateHud(HudX, HudY, ShowHUD ? HUD_WIDTH : HUD_HEIGHT, HUD_HEIGHT);
+                    hud = UB.Huds.CreateHud(HudX, HudY, HUD_WIDTH, HUD_HEIGHT);
                     hud.OnRender += Hud_OnRender;
                     hud.OnMove += Hud_OnMove;
                     hud.OnClose += Hud_OnClose;
@@ -230,7 +365,8 @@ namespace UtilityBelt.Tools {
 
 
         private void Hud_OnRender(object sender, EventArgs e) {
-            if (!Enabled || hud == null || hud.Texture == null || hud.Texture.IsDisposed)
+            if (!Enabled || hud == null || !ShowHUD)
+                //|| hud.Texture == null || hud.Texture.IsDisposed)
                 return;
 
             try {
@@ -245,30 +381,34 @@ namespace UtilityBelt.Tools {
                 //var arrowSize = 8;
                 //hud.Texture.DrawTextureRotated(pointerIcon, new Rectangle(0, 0, 32, arrowSize), new Point(16, arrowSize / 2), Color.White.ToArgb(), (float)(180 * Math.PI / 180));
 
-                if (ShowLabel) {
-                    string text = "";
-                    //int minutesLeft = 0;
-                    //if (IsDay) {
-                    //    minutesLeft = TicksUntilNight / 60;
-                    //    text = $"{minutesLeft:N0}m until night";
-                    //}
-                    //else {
-                    //    minutesLeft = TicksUntilDay / 60;
-                    //    text = $"{minutesLeft:N0}m until day";
-                    //}
+                //if (ShowHUD) {
+                string text = "";
+                //int minutesLeft = 0;
+                //if (IsDay) {
+                //    minutesLeft = TicksUntilNight / 60;
+                //    text = $"{minutesLeft:N0}m until night";
+                //}
+                //else {
+                //    minutesLeft = TicksUntilDay / 60;
+                //    text = $"{minutesLeft:N0}m until day";
+                //}
 
-                    Color labelColor = Color.White;
-                    //if (minutesLeft <= 1)
-                    //    labelColor = Color.Red;
-                    //else if (minutesLeft <= 3)
-                    //    labelColor = Color.DarkOrange;
-                    //else if (minutesLeft <= 5)
-                    //    labelColor = Color.Orange;
-                    text = "Statistics go here...";
-                    hud.Texture.BeginText(fontFace, LabelFontSize, 200, false);
-                    hud.DrawShadowText(text, 34, 8, hud.Width - 32, hud.Height - 32, labelColor, Color.Black);
-                    hud.Texture.EndText();
+                Color labelColor = Color.White;
+                //if (minutesLeft <= 1)
+                //    labelColor = Color.Red;
+                //else if (minutesLeft <= 3)
+                //    labelColor = Color.DarkOrange;
+                //else if (minutesLeft <= 5)
+                //    labelColor = Color.Orange;
+
+                foreach (var stat in trackedStats) {
+                    text += stat.Display();
                 }
+                hud.Texture.BeginText(fontFace, LabelFontSize, 200, false);
+                //hud.DrawShadowText(text, 34, 8, hud.Width - 32, hud.Height - 32, labelColor, Color.Black);
+                hud.DrawShadowText(text, 34, 8, 500, 500, labelColor, Color.Black);
+                hud.Texture.EndText();
+                //}
             }
             catch (Exception ex) { Logger.LogException(ex); }
             finally {
@@ -280,7 +420,14 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
             Enabled.Changed -= Statistics_PropertyChanged;
-            ShowLabel.Changed -= Statistics_PropertyChanged;
+            ShowHUD.Changed -= Statistics_PropertyChanged;
+
+            UBHelper.Core.RadarUpdate -= UpdateStatistics;
+            SamplePeriod1.Changed -= Statistics_PropertyChanged;
+            SamplePeriod2.Changed -= Statistics_PropertyChanged;
+            //SamplePeriod3.Changed -= Statistics_PropertyChanged;
+            //SampleRate.Changed -= Statistics_PropertyChanged;
+
             if (drawTimer != null) drawTimer.Stop();
             if (hud != null) {
                 hud.OnRender -= Hud_OnRender;
