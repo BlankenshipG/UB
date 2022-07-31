@@ -96,6 +96,7 @@
     <Compile Include="Lib\Settings\CharacterState.cs" />
     <Compile Include="Lib\Settings\ChatLogRule.cs" />
     <Compile Include="Lib\Settings\GameEvent.cs" />
+    <Compile Include="Lib\Settings\HudComponent.cs" />
     <Compile Include="Lib\Settings\ISetting.cs" />
     <Compile Include="Lib\Settings\OptionResult.cs" />
     <Compile Include="Lib\Settings\SerializationBinder.cs" />

@@ -54,7 +54,7 @@ namespace UtilityBelt.Views {
                     { "VitalSharingEnabled", "VTank.VitalSharing" },
                     { "ArrowEnabled", "Arrow.Enabled" },
                     { "DerethTimeEnabled", "DerethTime.Enabled" },
-                    { "StatisticsEnabled", "Statistics.Enabled" },
+                    { "HudHostEnabled", "HudHost.Enabled" },
                     { "LandscapeMapsEnabled", "LandscapeMaps.Enabled" },
                     { "NetworkUIEnabled", "NetworkUI.Enabled" },
                     { "Debug", "Plugin.Debug" },

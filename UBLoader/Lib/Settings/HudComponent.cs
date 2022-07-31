@@ -5,9 +5,8 @@ using System.Text;
 
 namespace UBLoader.Lib.Settings {
     public class HudComponent<T> : Setting<T> {
-            public HudComponent(T initialValue) : base(initialValue) {
-                SettingType = SettingType.GameEvent;
-            }
+        public HudComponent(T initialValue) : base(initialValue) {
+            SettingType = SettingType.GameEvent;
         }
     }
 }
