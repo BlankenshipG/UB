@@ -21,7 +21,6 @@ namespace UtilityBelt.Tools {
         private const int MIN_HUD_WIDTH = 50;               //Min dimensions to keep Hud.Resize in expected range and allow moving a HUD without components on it
         private const int MIN_HUD_HEIGHT = 50;
         private const int HUD_REFRESH_RATE = 1000 * 5;      //Rate HUD calls Render
-        private const float WEIGHT_TO_EM_RATIO = 16 * 0.75f; //Conversion to px with * 16 and a constant ratio I fudged
         private static int MIN_REFRESH_RATE = 100;          //Used to gate re-rendering requested from components.  Min of .2 fps?
         private DateTime lastRender = DateTime.MinValue;
         private bool loggingOff = false;
@@ -37,6 +36,10 @@ namespace UtilityBelt.Tools {
         #region Config
         [Summary("Enabled")]
         public readonly Setting<bool> Enabled = new Setting<bool>(true);
+
+        //Conversion to px with * 16 and a constant ratio I fudged.  No luck measuring text properly (with large space formatting
+        [Summary("HudHost Scale")]
+        public readonly Setting<float> HudTextScale = new Setting<float>(16f);
 
         [Summary("HudHost HUD Position X")]
         public readonly CharacterState<int> HudX = new CharacterState<int>(415);
@@ -459,22 +462,66 @@ namespace UtilityBelt.Tools {
         //Example of component that calls render by itself/uses some alternative trigger
         protected class EventCounter : IHudComponent {
             int namesClicked, vendorsApproached, timesHit;
+            string afk = "", dropped = "";
 
             public override void Init() {
                 CoreManager.Current.ChatNameClicked += Current_ChatNameClicked;
                 CoreManager.Current.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
                 CoreManager.Current.CharacterFilter.ChangeVital += CharacterFilter_ChangeVital;
+                CoreManager.Current.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
+                CoreManager.Current.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
             }
 
             public override void Dispose() {
                 CoreManager.Current.ChatNameClicked -= Current_ChatNameClicked;
                 CoreManager.Current.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
                 CoreManager.Current.CharacterFilter.ChangeVital -= CharacterFilter_ChangeVital;
+                CoreManager.Current.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+                CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+            }
+
+            private void EchoFilter_ClientDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
+                try {
+                    switch (e.Message.Type) {
+                        case 0xF7B1:    //GameAction
+                            switch (e.Message.Value<int>("action")) {
+                                case 0x0010:
+                                    afk = e.Message.Value<string>("text");
+                                    UtilityBeltPlugin.Instance.HudHost.RequestRender();
+                                    break;
+                            }
+                            break;
+                    }
+                }
+                catch (Exception ex) {
+                    Logger.LogException(ex);
+                }
+            }
+
+            private void EchoFilter_ServerDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
+                try {
+                    switch (e.Message.Type) {
+                        case 0xF7B0:    //Game event	
+                            switch (e.Message.Value<int>("event")) {
+                                case 0x019A: //Dropped from inventory
+                                    afk = e.Message.Value<string>("text");
+                                    var itemId = e.Message.Value<int>("item");
+                                    var item = CoreManager.Current.WorldFilter[itemId];
+                                    dropped = item is null ? $"{itemId} not found?" : item.Name;
+                                    UtilityBeltPlugin.Instance.HudHost.RequestRender();
+                                    break;
+                            }
+                            break;
+                    }
+                }
+                catch (Exception ex) {
+                    Logger.LogException(ex);
+                }
             }
 
             private void WorldFilter_ApproachVendor(object sender, Decal.Adapter.Wrappers.ApproachVendorEventArgs e) => vendorsApproached++;
 
-            public override string Display() => $"Names={namesClicked} Vendors={vendorsApproached} Hit={timesHit}";
+            public override string Display() => $"Names={namesClicked,-10} Vendors={vendorsApproached,-10} Hit={timesHit}\r\nAFK Message={afk,-10}Dropped a {dropped}";
             private void Current_ChatNameClicked(object sender, ChatClickInterceptEventArgs e) => namesClicked++;
             //Renders when health lost
             private void CharacterFilter_ChangeVital(object sender, Decal.Adapter.Wrappers.ChangeVitalEventArgs e) {
@@ -505,9 +552,10 @@ namespace UtilityBelt.Tools {
             try {
                 fontFace = UB.LandscapeMapView.view.MainControl.Theme.GetVal<string>("DefaultTextFontFace");
                 fontWeight = UB.LandscapeMapView.view.MainControl.Theme.GetVal<int>("ViewTextFontWeight");
-                font = new Font(fontFace, fontWeight * WEIGHT_TO_EM_RATIO);
+                font = new Font(fontFace, fontWeight);
 
                 Enabled.Changed += HudHost_PropertyChanged;
+                HudTextScale.Changed += HudHost_PropertyChanged;
                 HudComponents.Value.CollectionChanged += HudComponentsChanged;
                 UB.Core.CharacterFilter.Logoff += CharacterFilter_Logoff;
 
@@ -636,7 +684,10 @@ namespace UtilityBelt.Tools {
 
                 //Get the display size and resize
                 var size = font.GetStringDimensions(text);
-                hud?.Resize(Math.Max(MIN_HUD_WIDTH, size.Width), Math.Max(MIN_HUD_HEIGHT, size.Height));
+                int width = (int)(size.Width * HudTextScale.Value);
+                int height = (int)(size.Height * HudTextScale.Value);
+                //var size = font.GetStringDimensions(text.Replace(' ','.'));
+                hud?.Resize(Math.Max(MIN_HUD_WIDTH, width), Math.Max(MIN_HUD_HEIGHT, height));
 
                 //Draw the needful
                 hud.Texture.BeginRender();
@@ -644,8 +695,8 @@ namespace UtilityBelt.Tools {
                 hud.Texture.Fill(new Rectangle(0, 0, hud.Texture.Width, hud.Texture.Height), Color.FromArgb(0, 0, 0, 0));
 
                 Color labelColor = Color.White;
-                hud.Texture.BeginText(fontFace, LabelFontSize, 200, false);
-                hud.DrawShadowText(text, 0, 0, size.Width, size.Height, labelColor, Color.Black);
+                hud.Texture.BeginText(fontFace, LabelFontSize, fontWeight, false);
+                hud.DrawShadowText(text, 0, 0, width, height, labelColor, Color.Black);
 
                 hud.Texture.EndText();
             }
@@ -659,6 +710,7 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
             Enabled.Changed -= HudHost_PropertyChanged;
+            HudTextScale.Changed -= HudHost_PropertyChanged;
 
             //foreach (var component in hudComponents)
             foreach (var component in HudComponents.Value)
@@ -680,6 +732,9 @@ namespace UtilityBelt.Tools {
     public static class HudExtentions {
         //https://stackoverflow.com/questions/7714022/how-to-get-a-string-width
         public static Size GetStringDimensions(this Font font, string text) => TextRenderer.MeasureText(text, font);
+        //Alternative approach.  Above failed with spaces.  Both give the same value when tested.
+        static Graphics fontGraphics = Graphics.FromImage(new Bitmap(1, 1));
+        public static SizeF MeasureString(this Font font, string text) => fontGraphics.MeasureString(text, font);
 
         //Enum conversion based on https://stackoverflow.com/questions/12828443/net-3-5-doesnt-have-enum-tryparse-how-to-safely-parse-string-to-enum-then?noredirect=1&lq=1
         public static bool EnumTryParse<T>(this string strType, out T result) {
