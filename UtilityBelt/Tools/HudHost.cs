@@ -2,21 +2,15 @@
 using Decal.Interop.Input;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Drawing;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using UtilityBelt.Lib;
-using UtilityBelt.Lib.Dungeon;
 using UBLoader.Lib.Settings;
-using VirindiViewService;
 using System.Collections.ObjectModel;
-using UtilityBelt.Lib.GameEvents;
 using System.Text;
-using Antlr4.Runtime.Misc;
 using UtilityBelt.Lib.Expressions;
 using System.Linq;
-using static UtilityBelt.Tools.HudHost;
 
 namespace UtilityBelt.Tools {
     [Name("HudHost")]
@@ -214,6 +208,9 @@ namespace UtilityBelt.Tools {
         public enum HudComponentType {
             Ex,
             Expression = Ex,
+            Xp,
+            EventCounter,
+            Ec = EventCounter,
         }
 
         public class HudComponentFactory {
@@ -242,11 +239,17 @@ namespace UtilityBelt.Tools {
                     case HudComponentType.Expression or HudComponentType.Ex:
                         component = new ExpressionHudComponent();
                         break;
+                    case HudComponentType.Xp:
+                        component = new ExperienceStatistics();
+                        break;
+                    case HudComponentType.EventCounter or HudComponentType.Ec:
+                        component = new EventCounter();
+                        break;
                 }
 
                 if (component.TryInitFromString(args, out string error)) {
                     if (!silent)
-                        Logger.WriteToChat($"Created {componentType} from: {args}");
+                        Logger.WriteToChat($"Created {componentType}{(String.IsNullOrEmpty(args) ? "" : $" from: {args}")}");
                     return true;
                 }
 
@@ -259,7 +262,6 @@ namespace UtilityBelt.Tools {
         #endregion
 
         #region HudHost Classes
-
         public abstract class IHudComponent {
             public virtual string Name { get; set; } = "<unnamed>";    //Todo: Make this immutable?  Names used for querying components
             public virtual void Init() { }
@@ -316,7 +318,7 @@ namespace UtilityBelt.Tools {
 
                 //Check failure
                 if (!match.Success) {
-                    error = $"Failed to create {this.GetType().Name} from: {args}";
+                    error = $"Failed to create {this.GetType().Name}{(String.IsNullOrEmpty(args) ? $" from: " + args : ".")}";
                     return false;
                 }
 
@@ -337,126 +339,150 @@ namespace UtilityBelt.Tools {
 
                 return true;
             }
-
         }
 
-        //protected abstract class RollingStatisticsCollector : IHudComponent {
-        //    private const int MIN_SAMPLES = 10;     //Min samples taken before a non-zero average
-        //    private const int MIN_SLOTS = 2;
-        //    private const int SAMPLE_RATE = 1500;   //Should be slower than radar update if that's what I'm using
-        //    private const float AVERAGING_PERIOD = 1000 * 60 * 60;
+        protected abstract class RollingStatisticsCollector : IHudComponent {
+            private const int MIN_SAMPLES = 2;          //Min samples taken before a non-zero average
+            private const int SAMPLE_RATE = 1500;       //Should be slower than radar update if that's what is used
+            private const float AVERAGING_PERIOD_IN_MS = 60 * 60 * 1000;  //In ms
+            private DateTime lastUpdate = DateTime.MinValue;
 
-        //    //Todo: ask about using time lapse of radar/render frame vs DateTime
-        //    //private DateTime lastUpdate = DateTime.Now;
+            // Period over which a statistic is collected in minutes
+            protected float samplingPeriod;
 
-        //    //Poll interval
-        //    protected int sampleRate;
-        //    //Period in minutes
-        //    protected float samplePeriod;
-        //    //Number of samples @ rate per period
-        //    public int SampleSlots => (int)(60.0 * 1000 * samplePeriod / sampleRate);
-        //    //Holds samples, loops around
-        //    protected long[] samples;
-        //    //Used to keep track of the next sample slot
-        //    public long SamplesTaken { get; set; } = 0;
-        //    //Index/Previous in the samples
-        //    protected long Index => SamplesTaken % SampleSlots;
-        //    protected long LastIndex => (SampleSlots - 1 + SamplesTaken) % SampleSlots;
-        //    protected long NextIndex => (1 + SamplesTaken) % SampleSlots;
+            //Number of samples @ rate per period
+            public int SampleSlots => (int)(60.0 * 1000 * samplingPeriod / SAMPLE_RATE);
+            //Holds samples, loops around
+            protected long[] samples;
+            //Used to keep track of the next sample slot
+            public int SamplesTaken { get; set; } = 0;
+            //Index/Previous in the samples
+            protected int Index => SamplesTaken % SampleSlots;
+            //Most recent sample index available
+            protected int LastIndex => (SamplesTaken - 1 + SampleSlots) % SampleSlots;
+            //Least recent index available
+            protected int ComparedIndex => PeriodCompletion < 1 ? 0 : (SamplesTaken + 1) % SampleSlots;
+            //Fraction of a full period completed
+            protected float PeriodCompletion => SamplesTaken > SampleSlots ? 1 : (float)SamplesTaken / SampleSlots;
+            //Time in ms sampled
+            protected float TimeSampledInMs => PeriodCompletion * SAMPLE_RATE * SampleSlots;
+            protected float Delta => samples[LastIndex] - samples[ComparedIndex];
 
-        //    public bool Visible => throw new NotImplementedException();
+            public RollingStatisticsCollector(float samplePeriod = 5) {
+                this.samplingPeriod = samplePeriod;
+                Init();
+            }
 
-        //    public string Name { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+            public float AverageForPeriod() {
+                if (SamplesTaken < MIN_SAMPLES || samples is null)
+                    return 0;
 
-        //    public RollingStatisticsCollector(int sampleRate, float samplePeriod) {
-        //        this.sampleRate = sampleRate;
-        //        this.samplePeriod = samplePeriod;
-        //        Init();
-        //    }
+                return (Delta / PeriodCompletion) * (AVERAGING_PERIOD_IN_MS / TimeSampledInMs);
+            }
 
-        //    public float HourlyAverage() {
-        //        if (samples.Length < MIN_SLOTS || SamplesTaken < MIN_SAMPLES)  //todo: decide on constants / disabling the statistic
-        //            return 0;
+            private void Core_RadarUpdate(double uptime) {
+                Update();
+            }
 
-        //        //long xpChange = SamplesTaken >= SampleSlots ? samples[Index] - samples[NextIndex] : samples[Index] - samples[0];
-        //        //long msLapsed = SamplesTaken >= SampleSlots ? SAMPLE_RATE * SampleSlots : SAMPLE_RATE * SamplesTaken;
-        //        //Logger.WriteToChat($"{Index} set to {samples[Index]} @ {SamplesTaken} for change of {xpChange} over {msLapsed}ms");
-        //        //Logger.WriteToChat($"{(msLapsed / AVERAGING_PERIOD)}%  - {xpChange / (msLapsed / AVERAGING_PERIOD):n} xp/hr");
+            public void Update() {
+                if ((DateTime.Now - lastUpdate).TotalMilliseconds < SAMPLE_RATE)
+                    return;
 
-        //        //Adjust for whether a full cycle has been completed.  Todo: maybe split this up later
-        //        long xpChange = SamplesTaken >= SampleSlots ? samples[Index] - samples[NextIndex] : samples[Index] - samples[0];
-        //        long msLapsed = SamplesTaken >= SampleSlots ? SAMPLE_RATE * SampleSlots : SAMPLE_RATE * SamplesTaken;
-        //        //Logger.WriteToChat($"{Index} set to {samples[Index]} @ {SamplesTaken} for change of {xpChange} over {msLapsed}ms");
-        //        //Logger.WriteToChat($"{(msLapsed / AVERAGING_PERIOD)}%  - {xpChange / (msLapsed / AVERAGING_PERIOD):n} xp/hr");
+                lastUpdate = DateTime.Now;
+                TakeSample();
+            }
+            public abstract void TakeSample();
 
-        //        return xpChange / (msLapsed / AVERAGING_PERIOD);
-        //    }
+            public override void Init() {
+                UBHelper.Core.RadarUpdate += Core_RadarUpdate;
+            }
 
-        //    public void Init() {
-        //        samples = new long[SampleSlots];
-        //        UBHelper.Core.RadarUpdate += Core_RadarUpdate;
-        //    }
+            public override void Dispose() {
+                UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
+            }
+        }
 
-        //    private void Core_RadarUpdate(double uptime) {
-        //        Update();
-        //    }
+        private class ExperienceStatistics : RollingStatisticsCollector {
+            const string ArgsPattern = @"^\s*(?<period>[+-]?([0-9]*[.])?[0-9]+)\s*$";  //Match floats
 
-        //    public void Dispose() {
-        //        UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
-        //    }
+            public ExperienceStatistics(float samplePeriod = 5) : base(samplePeriod) {
+                this.Name = $"{this.GetType().Name}: {(int)samplePeriod}m";
+            }
 
-        //    public abstract void TakeSample();
-        //    public abstract string Display();
+            public override bool TryInitFromString(string args, out string error) {
+                //Parse args
+                var match = Regex.Match(args, ArgsPattern);
 
-        //    public void Update() {
+                //Check failure
+                if (!match.Success) {
+                    error = $"Failed to create {this.GetType().Name} from: {args}";
+                    return false;
+                }
 
+                //Initialize
+                if (!float.TryParse(match.Groups["period"].Value, out float period)) {
+                    error = $"No sample period provided.";
+                    return false;
+                }
+                if (period < 1 || period > 720) {
+                    error = $"Sample period must be between 1-720 minutes.";
+                    return false;
+                }
 
-        //        TakeSample();
-        //    }
-        //}
+                samplingPeriod = period;
+                Name = $"{this.GetType().Name}: {(int)samplingPeriod}m";
+                samples = new long[SampleSlots];
 
-        //public abstract class UpdatingHudComponent : IHudComponent {
-        //    public bool Visible => true;
+                error = "";
+                return true;
+            }
 
-        //    public string Name { get; set; }
+            public override string Display() {
+                if (samples is null)
+                    return "XP Hud not initialized";
 
-        //    public string Display() {
-        //        return new string('O', new Random().Next(20, 100));
-        //    }
+                //return $"Period={samplingPeriod} {Index}/{SampleSlots} samples, {SamplesTaken} total Time Sampled(ms)={TimeSampledInMs}\r\n" +
+                //    $"Current({LastIndex})={samples[LastIndex]} Comparison({ComparedIndex})={samples[ComparedIndex]}\r\n" +
+                //    $"Average={AverageForPeriod()} Difference={Delta} Completion={PeriodCompletion}";
+                return $"XP/Hr ({(int)this.samplingPeriod + "m)",-5} : {AverageForPeriod():0,000}";
+            }
 
-        //    public void Dispose() {
-        //        UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
-        //    }
+            public override void TakeSample() {
+                if (samples is null)
+                    samples = new long[SampleSlots];
 
-        //    public void Init() {
-        //        UBHelper.Core.RadarUpdate += Core_RadarUpdate;
-        //    }
+                samples[Index] = CoreManager.Current.CharacterFilter.TotalXP;
+                SamplesTaken++;
+            }
+        }
 
-        //    private void Core_RadarUpdate(double uptime) {
-        //        //counter = uptime;
-        //    }
-        //}
+        //Example of component that calls render by itself/uses some alternative trigger
+        protected class EventCounter : IHudComponent {
+            int namesClicked, vendorsApproached, timesHit;
 
-        //private class ExperienceStatistics : RollingStatisticsCollector {
-        //    public ExperienceStatistics(int sampleRate, float samplePeriod) : base(sampleRate, samplePeriod) {
-        //        Name = $"XP / {(int)samplePeriod}";
-        //    }
+            public override void Init() {
+                CoreManager.Current.ChatNameClicked += Current_ChatNameClicked;
+                CoreManager.Current.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
+                CoreManager.Current.CharacterFilter.ChangeVital += CharacterFilter_ChangeVital;
+            }
 
-        //    public override string Display() {
-        //        //return $"Rate={sampleRate} Period={samplePeriod} {Index}/{SampleSlots} samples, {SamplesTaken} total\r\nCurrent={samples[Index]} Last={samples[LastIndex]}\r\nAverage={HourlyAverage()}\r\n";
-        //        return $"XP/Hr ({(int)this.samplePeriod}m) : {HourlyAverage()} xp/h\r\n";
-        //    }
+            public override void Dispose() {
+                CoreManager.Current.ChatNameClicked -= Current_ChatNameClicked;
+                CoreManager.Current.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
+                CoreManager.Current.CharacterFilter.ChangeVital -= CharacterFilter_ChangeVital;
+            }
 
-        //    public override void TakeSample() {
-        //        samples[Index] = CoreManager.Current.CharacterFilter.TotalXP;
+            private void WorldFilter_ApproachVendor(object sender, Decal.Adapter.Wrappers.ApproachVendorEventArgs e) => vendorsApproached++;
 
-        //        //long xpChange = SamplesTaken >= SampleSlots ? samples[Index] - samples[NextIndex] : samples[Index] - samples[0];
-        //        //long msLapsed = SamplesTaken >= SampleSlots ? SAMPLE_RATE * SampleSlots : SAMPLE_RATE * SamplesTaken;
-        //        //Logger.WriteToChat($"{Index} set to {samples[Index]} @ {SamplesTaken} for change of {xpChange} over {msLapsed}ms");
-        //        //Logger.WriteToChat($"{(msLapsed / AVERAGING_PERIOD)}%  - {xpChange / (msLapsed / AVERAGING_PERIOD):n} xp/hr");
-        //        SamplesTaken++;
-        //    }
-        //}
+            public override string Display() => $"Names={namesClicked} Vendors={vendorsApproached} Hit={timesHit}";
+            private void Current_ChatNameClicked(object sender, ChatClickInterceptEventArgs e) => namesClicked++;
+            //Renders when health lost
+            private void CharacterFilter_ChangeVital(object sender, Decal.Adapter.Wrappers.ChangeVitalEventArgs e) {
+                if (e.Amount < 0 && e.Type == Decal.Adapter.Wrappers.CharFilterVitalType.Health)
+                    timesHit++;
+                UtilityBeltPlugin.Instance.HudHost.RequestRender();
+            }
+        }
         #endregion
 
         #region HudHost Code
@@ -472,33 +498,6 @@ namespace UtilityBelt.Tools {
                 return;
 
             AddHudComponent(component);
-            ////var match = Regex.Match(componentString, AddComponentPattern);
-
-            ////if (!match.Groups["component"].Value.EnumTryParse<HudComponentType>(out var component)) {
-            ////    Logger.WriteToChat($"Invalid type of HUD component:\n/ub hud add <{ComponentTypes}> [match]");
-            ////    return;
-            ////}
-
-            //var args = match.Groups["args"].Value;
-            //bool noArgs = String.IsNullOrEmpty(args);
-
-            //IHudComponent createdComponent;
-            ////Todo: maybe handle component creation/error handling in the component..?
-            //switch (component) {
-            //    case HudComponentType.Expression or HudComponentType.Ex:    //Example of an alias
-            //        if (noArgs) {
-            //            Logger.WriteToChat("Expression Components need args");   //todo: change
-            //            return;
-            //        }
-            //        createdComponent = new ExpressionHudComponent(args, 5);
-            //        break;
-
-            //    //This shouldn't be reachable?  
-            //    default:
-            //        Logger.WriteToChat($"Invalid HUD component {component}:  /ub hud add <{ComponentTypes}> [args]");
-            //        return;
-            //}
-
         }
 
         public override void Init() {
@@ -605,6 +604,10 @@ namespace UtilityBelt.Tools {
             hud = null;
         }
 
+        //Used by other tools/components to request rendering
+        public void RequestRender() {
+            Render();
+        }
         private void HudComponentsChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
             Render();
         }
