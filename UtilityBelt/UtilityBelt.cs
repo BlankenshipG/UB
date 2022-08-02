@@ -160,8 +160,10 @@ namespace UtilityBelt {
         public GameEvents GameEvents;
         public HealthTracker HealthTracker;
         public InventoryManager InventoryManager;
+        public ItemDescriptions ItemDescriptions;
         public Jumper Jumper;
         public LandscapeMaps LandscapeMaps;
+        public LoginManager LoginManager;
         public Looter Looter;
         public LSD LSD;
         public Movement Movement;
