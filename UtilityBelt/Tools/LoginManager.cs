@@ -18,6 +18,7 @@ using Antlr4.Runtime.Misc;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Reflection;
 
 namespace UtilityBelt.Tools {
     /// <summary>
@@ -25,9 +26,47 @@ namespace UtilityBelt.Tools {
     /// </summary>
     [Name("LoginManagerCommand")]
     public class LoginManager : ToolBase {
-
+    
         #region Expressions
-
+        #region getcharacterindex[string name]
+        [ExpressionMethod("getcharacterindex")]
+        [ExpressionParameter(0, typeof(string), "name", "Name substring")]
+        [ExpressionReturn(typeof(double), "Returns alphabetic index of the specified character or -1")]
+        [Summary("Gets the alphabetic index of the specified character or -1")]
+        [Example("getcharacterindex[``]", "Get index of the current character")]
+        [Example("getcharacterindex[`mule`]", "Get index the first character with `mule` in the name")]
+        public object Getcharacterindex(string name) {
+            var names = GetSortedCharacterNames();
+            if (String.IsNullOrEmpty(name))
+                name = CoreManager.Current.CharacterFilter.Name;
+            Logger.WriteToChat($"Check name of {names}");
+            return names.FindIndex(x => x.ContainsCaseInsensitive(name));
+        }
+        #endregion getcharacterindex[string name]
+        #region setnextlogin[string nameOrIndex]
+        [ExpressionMethod("setnextlogin")]
+        [ExpressionParameter(0, typeof(string), "nameOrIndex", "name substring or index offset")]
+        [ExpressionReturn(typeof(double), "Returns 1 if login was set")]
+        [Summary("Sets the next login by name substring or relative index")]
+        [Example("setnextlogin[`1`]", "Sets next login to the next alphabetically")]
+        [Example("setnextlogin[`mule`]", "Sets next login to the first with `mule` in their name")]
+        public object Setnextlogin(string nameOrIndex) {
+            if (int.TryParse(nameOrIndex, out int index))
+                return SetNextLogin(index, true, true, true);
+            else
+                return SetNextLoginByName(nameOrIndex, true);
+        }
+        #endregion clearnextlogin[]
+        #region clearnextlogin[]
+        [ExpressionMethod("clearnextlogin")]
+        [ExpressionReturn(typeof(double), "Returns 1 if login was cleared")]
+        [Summary("Clears the next login")]
+        [Example("clearnextlogin[]", "Clears the next login")]
+        public object Clearnextlogin() {
+            ClearLogin(true);
+            return 1;
+        }
+        #endregion clearnextlogin[]
         #endregion Expressions
 
         #region Commands
@@ -97,7 +136,7 @@ namespace UtilityBelt.Tools {
 
         public LoginManager(UtilityBeltPlugin ub, string name) : base(ub, name) { }
 
-        //LINQ causes errors with Characters
+        //LINQ causes errors with Characters?
         private List<string> GetSortedCharacterNames() {
             var names = new List<string>();
             var chars = CoreManager.Current.CharacterFilter.Characters;
@@ -108,27 +147,30 @@ namespace UtilityBelt.Tools {
             return names;
         }
 
-        public void ClearLogin() {
+        public void ClearLogin(bool silent = false) {
+            if(!silent)
             Logger.WriteToChat("Next login cleared.");
             UBLoader.LoaderLogin.ClearNextLogin();
         }
 
-        public void SetNextLoginByName(string name) {
+        public bool SetNextLoginByName(string name, bool silent = false) {
             var chars = GetSortedCharacterNames();
 
             var index = chars.FindIndex(x => x.Contains(name, StringComparison.InvariantCultureIgnoreCase));
             if (index < 0) {
-                Logger.WriteToChat($"No character found with name {name}.  Clearing next login.");
-                ClearLogin();
+                if (!silent)
+                    Logger.WriteToChat($"No character found with name {name}.  Clearing next login.");
+                ClearLogin(silent);
+                return false;
             }
 
-            SetNextLogin(index);
+            return SetNextLogin(index, silent: silent);
         }
 
         /// <summary>
         /// Set next login by name or relative index.
         /// </summary>
-        public void SetNextLogin(int index, bool relative = false, bool looping = false) {
+        public bool SetNextLogin(int index, bool relative = false, bool looping = false, bool silent = false) {
             //Get a sorted list of characters
             var chars = GetSortedCharacterNames();
             var currentName = CoreManager.Current.CharacterFilter.Name;
@@ -138,9 +180,10 @@ namespace UtilityBelt.Tools {
                 var currentIndex = chars.FindIndex(x => x.Contains(currentName, StringComparison.InvariantCultureIgnoreCase));
 
                 if (currentIndex < 0) {
+                    if(!silent)
                     Logger.WriteToChat("Unable to login relative to newly created characters.");
-                    ClearLogin();
-                    return;
+                    ClearLogin(silent);
+                    return false;
                 }
                 index += currentIndex;
             }
@@ -150,13 +193,15 @@ namespace UtilityBelt.Tools {
                 index = ((index + chars.Count) % chars.Count + chars.Count) % chars.Count;
 
             if (index < 0 || index >= chars.Count) {
-                Logger.WriteToChat($"Login index is out of bounds.  Use the [l]oop option to wrap around: /ub login nextl -100");
-                ClearLogin();
-                return;
+                if (!silent)
+                    Logger.WriteToChat($"Login index is out of bounds.  Use the [l]oop option to wrap around: /ub login nextl -100");
+                ClearLogin(silent);
+                return false;
             }
 
-            Logger.WriteToChat($"Logging in as {chars[index]} next at index {index}");
-            UBLoader.LoaderLogin.SetNextLogin(index, chars[index]);
+            if (!silent)
+                Logger.WriteToChat($"Logging in as {chars[index]} next at index {index}");
+            return UBLoader.LoaderLogin.SetNextLogin(index, chars[index]);
         }
 
         public void PrintLogins() {
