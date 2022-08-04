@@ -15,14 +15,20 @@ namespace UBLoader {
         const int XPixelOffset = 121;
         const int YTopOfBox = 209;
         const int YBottomOfBox = 532;
-        
+
         static int characterSlots = 10;
-        static string name;
+        static string name; //Unused at the moment
         static int index;
 
-        public static void SetNextLogin(int nextIndex, string nextName = null) {
-            name = nextName;
-            index = nextIndex;
+        public static bool SetNextLogin(int nextIndex, string nextName = null) {
+            name = UBHelper.Core.CharacterSet.Values.Contains(nextName) ? nextName : null;
+
+            if (nextIndex > 0 && nextIndex <= UBHelper.Core.CharacterSet.Count) {
+                index = nextIndex;
+                return true;
+            }
+
+            return false;
         }
 
         public static void ClearNextLogin() {
@@ -50,70 +56,6 @@ namespace UBLoader {
         public static void SetSlots(int slots) {
             characterSlots = slots;
         }
-        #region AutoRetry / Unused login methods
-        //UBHelper.Core.CharacterSet
-        //public bool LoginCharacter(int id) {
-        //    for (int i = 0; i < characters.Count; i++) {
-        //        if (characters[i].Id == id)
-        //            return Login(i);
-        //    }
-
-        //    return false;
-        //}
-
-        //public bool LoginCharacter(string name) {
-        //    for (int i = 0; i < characters.Count; i++) {
-        //        if (characters[i].Name.StartsWith("+") && !name.StartsWith("+")) {
-        //            if (String.Compare(characters[i].Name.TrimStart('+'), name, StringComparison.OrdinalIgnoreCase) == 0)
-        //                return Login(i);
-        //        }
-        //        else {
-        //            if (String.Compare(characters[i].Name, name, StringComparison.OrdinalIgnoreCase) == 0)
-        //                return Login(i);
-        //        }
-        //    }
-        //    return false;
-        //}
-
-        //class AutoRetryLogin {
-        //    readonly System.Windows.Forms.Timer loginRetryTimer = new System.Windows.Forms.Timer();
-        //    int state;
-
-        //    public AutoRetryLogin() {
-        //        loginRetryTimer.Tick += new EventHandler(loginRetryTimer_Tick);
-        //        loginRetryTimer.Interval = 200;
-        //    }
-
-        //    public void FilterCore_ClientDispatch(object sender, NetworkMessageEventArgs e) {
-        //        if (e.Message.Type == 0xF7C8) // Enter Game - Big Login button clicked
-        //            loginRetryTimer.Stop();
-        //    }
-
-        //    public void FilterCore_ServerDispatch(object sender, NetworkMessageEventArgs e) {
-        //        if (e.Message.Type == 0xF659) // One of your characters is still in the world. Please try again in a few minutes.
-        //        {
-        //            state = 0;
-
-        //            loginRetryTimer.Start();
-        //        }
-        //    }
-
-        //    void loginRetryTimer_Tick(object sender, EventArgs e) {
-        //        if (state == 0) {
-        //            // Click the OK button
-        //            PostMessageTools.ClickOK();
-
-        //            state = 1;
-        //        }
-        //        else {
-        //            // Click the Enter button
-        //            PostMessageTools.SendMouseClick(0x015C, 0x0185);
-
-        //            state = 0;
-        //        }
-        //    }
-        //}
-        #endregion
         #region Mag PostMessage stuff
         public static class PostMessageTools {
             // http://msdn.microsoft.com/en-us/library/dd375731%28v=vs.85%29.aspx
@@ -444,7 +386,7 @@ namespace UBLoader {
             [DllImport("user32.dll")]
             [return: MarshalAs(UnmanagedType.Bool)]
             public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-        } 
+        }
         #endregion
     }
 }
