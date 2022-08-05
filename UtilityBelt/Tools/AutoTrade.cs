@@ -84,7 +84,7 @@ AutoTrade supports a list of patterns you want to auto-accept any incoming trade
 
         private void AutoAcceptChars_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
             try {
-                //OnPropertyChanged(nameof(AutoAcceptChars));
+                //OnPropertyChanged(nameof(HudComponents));
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

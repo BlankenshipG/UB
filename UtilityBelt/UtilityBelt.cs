@@ -159,6 +159,7 @@ namespace UtilityBelt {
         public FellowshipManager FellowshipManager;
         public GameEvents GameEvents;
         public HealthTracker HealthTracker;
+        public HudHost HudHost;
         public InventoryManager InventoryManager;
         public Jumper Jumper;
         public LandscapeMaps LandscapeMaps;
@@ -172,7 +173,6 @@ namespace UtilityBelt {
         public Professors Professors;
         public QuestTracker QuestTracker;
         public SpellManager SpellManager;
-        public HudHost HudHost;
         //public Tags Tags { get; private set; }
         public VisualNav VisualNav;
         public VTankControl VTank;
