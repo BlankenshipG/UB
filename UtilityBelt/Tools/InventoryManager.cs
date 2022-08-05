@@ -573,11 +573,67 @@ Provides a command-line interface to inventory management.
             return 1;
         }
         #endregion //actiontrygiveprofile[string lootprofile, string target]
+        #region actiontrymove[objectId, destinationId, slot, addToStack]
+        [ExpressionMethod("actiontrymove")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "object", "The id/wobject of the object to move.")]
+        [ExpressionParameter(1, typeof(ExpressionWorldObject), "destination", "The id/wobject of the destination container.")]
+        [ExpressionParameter(2, typeof(double), "slot", "The slot within the container, where 0 is the first slot. If this number is greater than the number of items in the container, the object will be placed in the first unused slot in the container.")]
+        [ExpressionParameter(0, typeof(double), "addToStack", "A flag indicating whether to add the object to a stack in the pack, if one exists. (1 is add to stack, 0 dont)")]
+        [ExpressionReturn(typeof(double), "Returns 1 if it attempted to move the item, 0 if you were too busy.")]
+        [Summary("Moves an item to a container")]
+        [Example("actiontrymove[wobjectgetselection[],wobjectgetplayer[]]", "Moves the selected item to your main pack")]
+        public object Actiontrymove(ExpressionWorldObject item, ExpressionWorldObject destination, double slot=0, double addToStack=1) {
+            if (UB.Core.Actions.BusyState == 0) {
+                UB.Core.Actions.MoveItem(item.Id, destination.Id, (int)slot, addToStack != 0);
+                return 1;
+            }
+            return 0;
+        }
+        #endregion //actiontrymove[string name]
+        #region actiontrydrop[objectId]
+        [ExpressionMethod("actiontrydrop")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "object", "The id/wobject of the object to drop.")]
+        [ExpressionReturn(typeof(double), "Returns 1 if it attempted to drop the item, 0 if you were too busy.")]
+        [Summary("Drops an item")]
+        [Example("actiontrydrop[wobjectgetselection[]]", "Attempts to drop your current selection")]
+        public object Actiontrydrop(ExpressionWorldObject item) {
+            if (UB.Core.Actions.BusyState == 0) {
+                UB.Core.Actions.DropItem(item.Id);
+                return 1;
+            }
+            return 0;
+        }
+        #endregion //actiontrydrop[objectId]
+        #region actiontrysplit[objectId]
+        [ExpressionMethod("actiontrysplit")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "object", "The id/wobject of the object to split.")]
+        [ExpressionParameter(1, typeof(double), "newStackSize", "The new stack size.")]
+        [ExpressionParameter(2, typeof(ExpressionWorldObject), "destination", "Optional id/wobject of the destination container. If not specified defaults to your main pack.")]
+        [ExpressionParameter(3, typeof(double), "destinationSlot", "Optional slot position in the destination container. If not specified defaults to 0.")]
+        [ExpressionParameter(3, typeof(double), "doMerge", "Optionally merge into existing stacks. 1 will merge to existing stacks, 0 creates a new stack. If not specified defaults to 0.")]
+        [ExpressionReturn(typeof(double), "Returns 1 if it attempted to split the item, 0 if you were too busy.")]
+        [Summary("Splits an item into a new stack. This expression will cause you to select the newly created stack.")]
+        [Example("actiontrysplit[wobjectgetselection[], 10]", "Attempts to split your current selection into a new stack of 10.")]
+        public object Actiontrysplit(ExpressionWorldObject item, double newStackSize, ExpressionWorldObject destination=null, double destinationSlot = 0, double doMerge = 0) {
+            int objectId = item.Id;
+            int destinationId = (destination == null) ? UB.Core.CharacterFilter.Id : destination.Id;
+
+            if (UB.Core.Actions.BusyState == 0) {
+                var originalSelection = UB.Core.Actions.CurrentSelection;
+                UB.Core.Actions.SelectItem(objectId);
+                UB.Core.Actions.SelectedStackCount = (int)newStackSize;
+                UB.Core.Actions.MoveItem(objectId, destinationId, (int)destinationSlot, doMerge != 0);
+                return 1;
+            }
+
+            return 0;
+        }
+        #endregion //actiontrysplit[objectId]
         #endregion //Expressions
 
         // TODO: support AutoPack profiles when cramming
         public InventoryManager(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            
+
         }
 
         public override void Init() {

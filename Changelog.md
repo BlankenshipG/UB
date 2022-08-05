@@ -1,5 +1,14 @@
 ## 0.2.8 (TBD)
-- Changes go here
+- Add functionality of MagFilter to login as a substring or index after logging out with `/ub login` tool
+- Add expressions getcharacterindex[string name], setnextlogin[string nameOrIndex], clearnextlogin[]
+- Add test mode to Looter to describe items to be looted without looting
+- Add MagTools-style ItemDescriptions
+- Add expressions: actiontrymove[], actiontrydrop[]
+- Modified expression delayexec[] to return an identifier that can be used to clear the exec with cleardelay[]
+- Add expression: actiontrysplit[]
+- All expressions that accept WorldObjects now also accept ids
+- Improve overall expression performance
+- Add support for foolproof imbues within autotinker
 
 ## 0.2.7 (2022-07-27) [UtilityBeltInstaller-0.2.7.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/f24f9359893592252815818da7b3b7ba/UtilityBeltInstaller-0.2.7.exe)
 - Add expression: wobjectgetactivespellids[WorldObject]
