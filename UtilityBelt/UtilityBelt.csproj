@@ -211,6 +211,7 @@
     <Compile Include="Tools\Aliases.cs" />
     <Compile Include="Tools\Arrow.cs" />
     <Compile Include="Tools\GameEvents.cs" />
+    <Compile Include="Tools\HudComponent.cs" />
     <Compile Include="Tools\ItemDescriptions.cs" />
     <Compile Include="Tools\LoginManager.cs" />
     <Compile Include="Tools\Looter.cs" />
