@@ -1,14 +1,9 @@
-﻿using Decal.Filters;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System;
 using System.Text.RegularExpressions;
 using UBLoader.Lib.Settings;
 using static UtilityBelt.Tools.HudHost;
 using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib;
-using System.Collections;
 using Newtonsoft.Json;
 using Decal.Adapter;
 
@@ -97,11 +92,6 @@ namespace UtilityBelt.Tools {
         DateTime lastUpdate = DateTime.MinValue;
 
         public ExpressionHudComponent() { }
-        public ExpressionHudComponent(string expression, float interval = 5000) {
-            this.expression = expression;
-            updateInterval = interval;
-            this.FriendlyName = $"{this.GetType().Name}: {expression}";
-        }
 
         public override string Display() {
             //Gate update
@@ -276,79 +266,79 @@ namespace UtilityBelt.Tools {
     #endregion
 
     #region Example of a component that calls render by itself/uses some alternative trigger like getting hit
-    public class EventCounter : IHudComponent {
-        int namesClicked, vendorsApproached, timesHit;
-        string afk = "", dropped = "";
+    //public class EventCounter : IHudComponent {
+    //    int namesClicked, vendorsApproached, timesHit;
+    //    string afk = "", dropped = "";
 
-        public override bool Init(string args) {
-            CoreManager.Current.ChatNameClicked += Current_ChatNameClicked;
-            CoreManager.Current.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
-            CoreManager.Current.CharacterFilter.ChangeVital += CharacterFilter_ChangeVital;
-            CoreManager.Current.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
-            CoreManager.Current.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
-            if (String.IsNullOrEmpty(FriendlyName))
-                FriendlyName = "EventCounter";
-            return true;
-        }
+    //    public override bool Init(string args) {
+    //        CoreManager.Current.ChatNameClicked += Current_ChatNameClicked;
+    //        CoreManager.Current.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
+    //        CoreManager.Current.CharacterFilter.ChangeVital += CharacterFilter_ChangeVital;
+    //        CoreManager.Current.EchoFilter.ClientDispatch += EchoFilter_ClientDispatch;
+    //        CoreManager.Current.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
+    //        if (String.IsNullOrEmpty(FriendlyName))
+    //            FriendlyName = "EventCounter";
+    //        return true;
+    //    }
 
-        public override void Dispose() {
-            CoreManager.Current.ChatNameClicked -= Current_ChatNameClicked;
-            CoreManager.Current.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
-            CoreManager.Current.CharacterFilter.ChangeVital -= CharacterFilter_ChangeVital;
-            CoreManager.Current.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
-            CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
-        }
+    //    public override void Dispose() {
+    //        CoreManager.Current.ChatNameClicked -= Current_ChatNameClicked;
+    //        CoreManager.Current.WorldFilter.ApproachVendor -= WorldFilter_ApproachVendor;
+    //        CoreManager.Current.CharacterFilter.ChangeVital -= CharacterFilter_ChangeVital;
+    //        CoreManager.Current.EchoFilter.ClientDispatch -= EchoFilter_ClientDispatch;
+    //        CoreManager.Current.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+    //    }
 
-        private void EchoFilter_ClientDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
-            try {
-                switch (e.Message.Type) {
-                    case 0xF7B1:    //GameAction
-                        switch (e.Message.Value<int>("action")) {
-                            case 0x0010:
-                                afk = e.Message.Value<string>("text");
-                                UtilityBeltPlugin.Instance.HudHost.RequestRender();
-                                break;
-                        }
-                        break;
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
+    //    private void EchoFilter_ClientDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
+    //        try {
+    //            switch (e.Message.Type) {
+    //                case 0xF7B1:    //GameAction
+    //                    switch (e.Message.Value<int>("action")) {
+    //                        case 0x0010:
+    //                            afk = e.Message.Value<string>("text");
+    //                            UtilityBeltPlugin.Instance.HudHost.RequestRender();
+    //                            break;
+    //                    }
+    //                    break;
+    //            }
+    //        }
+    //        catch (Exception ex) {
+    //            Logger.LogException(ex);
+    //        }
+    //    }
 
-        private void EchoFilter_ServerDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
-            try {
-                switch (e.Message.Type) {
-                    case 0xF7B0:    //Game event	
-                        switch (e.Message.Value<int>("event")) {
-                            case 0x019A: //Dropped from inventory
-                                afk = e.Message.Value<string>("text");
-                                var itemId = e.Message.Value<int>("item");
-                                var item = CoreManager.Current.WorldFilter[itemId];
-                                dropped = item is null ? $"{itemId} not found?" : item.Name;
-                                UtilityBeltPlugin.Instance.HudHost.RequestRender();
-                                break;
-                        }
-                        break;
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
+    //    private void EchoFilter_ServerDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
+    //        try {
+    //            switch (e.Message.Type) {
+    //                case 0xF7B0:    //Game event	
+    //                    switch (e.Message.Value<int>("event")) {
+    //                        case 0x019A: //Dropped from inventory
+    //                            afk = e.Message.Value<string>("text");
+    //                            var itemId = e.Message.Value<int>("item");
+    //                            var item = CoreManager.Current.WorldFilter[itemId];
+    //                            dropped = item is null ? $"{itemId} not found?" : item.Name;
+    //                            UtilityBeltPlugin.Instance.HudHost.RequestRender();
+    //                            break;
+    //                    }
+    //                    break;
+    //            }
+    //        }
+    //        catch (Exception ex) {
+    //            Logger.LogException(ex);
+    //        }
+    //    }
 
-        private void WorldFilter_ApproachVendor(object sender, Decal.Adapter.Wrappers.ApproachVendorEventArgs e) => vendorsApproached++;
+    //    private void WorldFilter_ApproachVendor(object sender, Decal.Adapter.Wrappers.ApproachVendorEventArgs e) => vendorsApproached++;
 
-        public override string Display() => $"Names={namesClicked,-10} Vendors={vendorsApproached,-10} Hit={timesHit}\r\nAFK Message={afk,-10}Dropped a {dropped}";
-        private void Current_ChatNameClicked(object sender, ChatClickInterceptEventArgs e) => namesClicked++;
-        //Renders when health lost
-        private void CharacterFilter_ChangeVital(object sender, Decal.Adapter.Wrappers.ChangeVitalEventArgs e) {
-            if (e.Amount < 0 && e.Type == Decal.Adapter.Wrappers.CharFilterVitalType.Health)
-                timesHit++;
-            UtilityBeltPlugin.Instance.HudHost.RequestRender();
-        }
-    }
+    //    public override string Display() => $"Names={namesClicked,-10} Vendors={vendorsApproached,-10} Hit={timesHit}\r\nAFK Message={afk,-10}Dropped a {dropped}";
+    //    private void Current_ChatNameClicked(object sender, ChatClickInterceptEventArgs e) => namesClicked++;
+    //    //Renders when health lost
+    //    private void CharacterFilter_ChangeVital(object sender, Decal.Adapter.Wrappers.ChangeVitalEventArgs e) {
+    //        if (e.Amount < 0 && e.Type == Decal.Adapter.Wrappers.CharFilterVitalType.Health)
+    //            timesHit++;
+    //        UtilityBeltPlugin.Instance.HudHost.RequestRender();
+    //    }
+    //}
     #endregion
 
     #region Untested expression that would request its own rendering
@@ -381,16 +371,14 @@ namespace UtilityBelt.Tools {
 
     public enum HudComponentType {
         Expression, Ex = Expression,
-        //RefreshingExpression, REx = Expression,
         ExperienceTracker, Xp = ExperienceTracker,
-        EventCounter, Ec = EventCounter,
-        //ClientFilter,
-        //ServerFilter,
+        //EventCounter, Ec = EventCounter,
+        //RefreshingExpression, REx = Expression,
     }
 
     #region Factory
     public class HudComponentFactory {
-        public static bool TryParseFromString(string argsWithType, out IHudComponent component, bool silent = false) {
+        public static bool TryParseFromString(string argsWithType, out IHudComponent component, string name = "", bool silent = false) {
             component = null;
             var match = IHudComponent.ComponentRegex.Match(argsWithType);
 
@@ -400,12 +388,12 @@ namespace UtilityBelt.Tools {
                 return false;
             }
 
-            var header = IHudComponent.CreateHeader(componentType);
+            var header = IHudComponent.CreateHeader(componentType, name: name);
 
             return TryParseFromString(componentType, header + match.Groups["body"].Value, out component);
         }
 
-        public static bool TryParseFromString(HudComponentType componentType, string args, out IHudComponent component, bool silent = false) {
+        public static bool TryParseFromString(HudComponentType componentType, string args, out IHudComponent component, string name = "", bool silent = false) {
             component = null;
 
             switch (componentType) {
@@ -415,8 +403,8 @@ namespace UtilityBelt.Tools {
                 case HudComponentType.ExperienceTracker or HudComponentType.Xp:
                     component = new ExperienceStatistics();
                     break;
-                case HudComponentType.EventCounter or HudComponentType.Ec:
-                    component = new EventCounter();
+                //case HudComponentType.EventCounter or HudComponentType.Ec:
+                //    component = new EventCounter();
                     break;
                 //case HudComponentType or HudComponentType.REx:
                 //    component = new RefreshingExpressionHudComponent();

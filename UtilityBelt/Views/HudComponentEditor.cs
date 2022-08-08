@@ -113,12 +113,11 @@ namespace UtilityBelt.Views {
                         Cancel.Visible = true;
                         Duplicate.Visible = true;
 
-                        BodyValue.Text = Collection[selectedIndex].Body;
-                        FriendlyName.Text = Collection[selectedIndex].FriendlyName;
-
-                        //Set combo?
-                        ComponentType.Current = (int)Collection[selectedIndex].Type;
-
+                        if (selectedIndex >= 0 && selectedIndex < Collection.Count) {
+                            BodyValue.Text = Collection[selectedIndex].Body;
+                            FriendlyName.Text = Collection[selectedIndex].FriendlyName;
+                            ComponentType.Current = (int)Collection[selectedIndex].Type;
+                        }
                         Redraw();
                         break;
 
@@ -155,7 +154,7 @@ namespace UtilityBelt.Views {
                 var body = BodyValue.Text;
                 var header = IHudComponent.CreateHeader(type, name: name);
 
-                if (!HudComponentFactory.TryParseFromString(type, header + body, out var component, true)) {
+                if (!HudComponentFactory.TryParseFromString(type, header + body, out var component, silent: true)) {
                     Logger.WriteToChat($"Unable to create component:\n  Header: {header}\n    Body: {body}");
                     return;
                 }
@@ -195,7 +194,7 @@ namespace UtilityBelt.Views {
         private void Duplicate_Hit(object sender, EventArgs e) {
             try {
                 if (selectedIndex != -1) {  //Check shouldn't be needed
-                    if (HudComponentFactory.TryParseFromString(Collection[selectedIndex]?.ToString(), out var dupe, true))
+                    if (HudComponentFactory.TryParseFromString(Collection[selectedIndex]?.ToString(), out var dupe, silent: true))
                         Collection.Insert(selectedIndex, dupe);
                 }
                 ResetForm();
