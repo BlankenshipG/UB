@@ -22,7 +22,7 @@ namespace UtilityBelt.Tools {
         public string Header => ComponentRegex.Match(ToString()).Groups["header"].Value;
         [JsonIgnore]
         public string Body => ComponentRegex.Match(ToString()).Groups["body"].Value;
-        public string ComponentString { get; set; }  //Hack for serialization
+        public string ComponentString { get; set; }                 //Hack for serialization
         [JsonIgnore]
         public HudComponentType Type { get; set; }
         [JsonIgnore]
@@ -30,7 +30,7 @@ namespace UtilityBelt.Tools {
         public virtual string FriendlyName { get; set; }            //Used for querying components.  Setting uses Name/FullName?
 
         public IHudComponent() { }
-        public virtual string Display() => "";                        // What's shown by the hud
+        public virtual string Display() => "";                      // What's shown by the hud
         //public void Update();
 
         //Really don't love this, but not sure of a less clumsy way of checking if a string works to make a component without an instance?
@@ -93,7 +93,7 @@ namespace UtilityBelt.Tools {
         const string ArgsPattern = @"^\s*((?<interval>\d+)\s+)?(?<expression>.+)$";
         string expression;
         string expressionResult;        //Cached expression result
-        float updateInterval = 5000;    //Min time between updates in ms
+        protected float updateInterval = 5000;    //Min time between updates in ms
         DateTime lastUpdate = DateTime.MinValue;
 
         public ExpressionHudComponent() { }
@@ -162,6 +162,7 @@ namespace UtilityBelt.Tools {
         }
     }
 
+    #region Statistics Component Example
     public class RollingStatisticsCollector : IHudComponent {
         private const int MIN_SAMPLES = 2;          //Min samples taken before a non-zero average
         private const int SAMPLE_RATE = 1500;       //Should be slower than radar update if that's what is used
@@ -272,8 +273,9 @@ namespace UtilityBelt.Tools {
         }
 
     }
+    #endregion
 
-    //Example of component that calls render by itself/uses some alternative trigger
+    #region Example of a component that calls render by itself/uses some alternative trigger like getting hit
     public class EventCounter : IHudComponent {
         int namesClicked, vendorsApproached, timesHit;
         string afk = "", dropped = "";
@@ -349,8 +351,37 @@ namespace UtilityBelt.Tools {
     }
     #endregion
 
+    #region Untested expression that would request its own rendering
+    /// <summary>
+    /// Possible example of an expression that requests its own refreshes
+    /// </summary>
+    //public class RefreshingExpressionHudComponent : ExpressionHudComponent {
+    //    DateTime lastRender = DateTime.MinValue;
+    //    public override bool Init(string args) {
+    //        CoreManager.Current.RenderFrame += Current_RenderFrame;
+    //        return base.Init(args);
+    //    }
+
+    //    private void Current_RenderFrame(object sender, EventArgs e) {
+    //        if ((DateTime.Now - lastRender).TotalMilliseconds < this.updateInterval)
+    //            return;
+
+    //        UtilityBeltPlugin.Instance.HudHost.RequestRender();
+    //        lastRender = DateTime.Now;
+    //    }
+
+    //    public override void Dispose() {
+    //        CoreManager.Current.RenderFrame -= Current_RenderFrame;
+    //        base.Dispose();
+    //    }
+    //}
+
+    #endregion
+    #endregion
+
     public enum HudComponentType {
         Expression, Ex = Expression,
+        //RefreshingExpression, REx = Expression,
         ExperienceTracker, Xp = ExperienceTracker,
         EventCounter, Ec = EventCounter,
         //ClientFilter,
@@ -387,6 +418,9 @@ namespace UtilityBelt.Tools {
                 case HudComponentType.EventCounter or HudComponentType.Ec:
                     component = new EventCounter();
                     break;
+                //case HudComponentType or HudComponentType.REx:
+                //    component = new RefreshingExpressionHudComponent();
+                //    break;
             }
 
             return component.TryInitFromString(args);

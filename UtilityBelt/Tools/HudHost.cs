@@ -84,7 +84,7 @@ namespace UtilityBelt.Tools {
 
             //Create filtered (IHudComp,index) based on args used by most commands
             var filter = HudComponents.Value.Select((c, index) => new { c, index }).Where(x => x.c.FriendlyName is null || x.c.FriendlyName.Contains(argsText));
-            if (cmd != HudHostCommand.TC && cmd != HudHostCommand.TE &&
+            if (cmd != HudHostCommand.TC && 
                 cmd != HudHostCommand.Add) {
                 //Early quit if there aren't any HudComponents and one isn't being added
                 if (filter.Count() == 0) {
@@ -109,8 +109,6 @@ namespace UtilityBelt.Tools {
                     HudComponents.Value.Add(d);
                     //HudComponents.Value.Clear();
                     //Components.Clear();
-                    break;
-                case HudHostCommand.TE:
                     break;
 
                 case HudHostCommand.Add:
@@ -183,7 +181,7 @@ namespace UtilityBelt.Tools {
             Toggle,
             Hide,
             Show,
-            TC, TE,
+            TC,
             //Enable,
             //Disable,
         }
@@ -233,6 +231,7 @@ namespace UtilityBelt.Tools {
             Logger.WriteToChat($"Removing {comp.c.GetType().Name} at index {comp.i}:\n  {comp.c.FriendlyName}\n  {comp.c.ToString()}");
             RemoveHudComponent(comp.c);
         }
+
         //Find the first Component that matches the body of the HudComponent
         private void RemoveHudComponent(IHudComponent comp) {
             comp?.Dispose();
@@ -388,6 +387,8 @@ namespace UtilityBelt.Tools {
                     case ObservableChange.Replace:
                     case ObservableChange.Remove:
                         ((IHudComponent)e.OldItems[0])?.Dispose();
+                        break;
+                    case ObservableChange.Reset:
                         break;
                 }
                 Render();

@@ -29,6 +29,9 @@ namespace UtilityBelt.Views {
         private HudTextBox FriendlyName;
         private HudButton Cancel;
         private HudButton AddOrUpdate;
+        private HudButton Duplicate;
+        private HudButton ClearAll;
+
         private MainView mainView;
         private int selectedIndex = -1;
         private SettingsForm form;
@@ -68,6 +71,9 @@ namespace UtilityBelt.Views {
 
             Cancel = (HudButton)view["Cancel"];
             AddOrUpdate = (HudButton)view["AddOrUpdate"];
+            Duplicate = (HudButton)view["Duplicate"];
+            ClearAll = (HudButton)view["ClearAll"];
+
 
             for (var i = 0; i < uniqueTypes.Length; i++)
                 ComponentType.AddItem(uniqueTypes[i].ToString(), uniqueTypes[i]);
@@ -76,6 +82,8 @@ namespace UtilityBelt.Views {
 
             Cancel.Hit += Cancel_Hit;
             AddOrUpdate.Hit += AddOrUpdate_Hit;
+            Duplicate.Hit += Duplicate_Hit;
+            ClearAll.Hit += ClearAll_Hit;
             ChildList.Click += ChildList_Click;
 
             view.VisibleChanged += View_VisibleChanged;
@@ -93,18 +101,17 @@ namespace UtilityBelt.Views {
                         if (selectedIndex != -1) {
                             ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).TextColor = view.Theme.GetColor("ListText");
                             ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).TextColor = view.Theme.GetColor("ListText");
-                            //((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[2]).TextColor = view.Theme.GetColor("ListText");
                         }
 
                         selectedIndex = row;
                         ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).TextColor = Color.Red;
                         ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).TextColor = Color.Red;
-                        //((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[2]).TextColor = Color.Red;
                         form.SetValue(((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).Text);
                         form.SetValue(((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).Text);
-                        //form.SetValue(((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[2]).Text);
+
                         AddOrUpdate.Text = "Update";
                         Cancel.Visible = true;
+                        Duplicate.Visible = true;
 
                         BodyValue.Text = Collection[selectedIndex].Body;
                         FriendlyName.Text = Collection[selectedIndex].FriendlyName;
@@ -174,8 +181,31 @@ namespace UtilityBelt.Views {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void ClearAll_Hit(object sender, EventArgs e) {
+            try {
+                foreach (var comp in Collection) {
+                    comp.Dispose();
+                }
+                Collection.Clear();
+                ResetForm();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void Duplicate_Hit(object sender, EventArgs e) {
+            try {
+                if (selectedIndex != -1) {  //Check shouldn't be needed
+                    if (HudComponentFactory.TryParseFromString(Collection[selectedIndex]?.ToString(), out var dupe, true))
+                        Collection.Insert(selectedIndex, dupe);
+                }
+                ResetForm();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
         private void ResetForm() {
             Cancel.Visible = false;
+            Duplicate.Visible = false;
             AddOrUpdate.Text = "Add";
             selectedIndex = -1;
             Redraw();
