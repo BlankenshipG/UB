@@ -17,6 +17,10 @@ using ObservableChange = System.Collections.Specialized.NotifyCollectionChangedA
 using System.ComponentModel;
 using static UtilityBelt.Tools.HudHost;
 using System.Reflection;
+using Hellosam.Net.Collections;
+using System.Collections.Concurrent;
+using UtilityBelt.Lib.Networking;
+using UtilityBelt.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("HudHost")]
@@ -34,11 +38,10 @@ namespace UtilityBelt.Tools {
         private int fontWeight;
         private Font font;
         private int LabelFontSize = 10;
-        private bool _suppressHudObserve;                   //Prevents the observable collection from raising events
 
         private UBHud hud;
         private TimerClass drawTimer;
-        readonly List<IHudComponent> Components = new List<IHudComponent>();
+        //readonly List<IHudComponent> Comps = new List<IHudComponent>();
         #endregion
 
         #region Config
@@ -55,93 +58,8 @@ namespace UtilityBelt.Tools {
         [Summary("HudHost HUD Position Y")]
         public readonly CharacterState<int> HudY = new CharacterState<int>(5);
 
-        [Summary("Custom")]
-        public readonly Setting<ObservableCollection<IHudComponent>> Rules = new Setting<ObservableCollection<IHudComponent>>(new ObservableCollection<IHudComponent>());
-
-
-        //[Summary("Persistent Components?")]
-        //public readonly HudComponent<ObservableCollection<IHudComponent>> Components = new HudComponent<ObservableCollection<IHudComponent>>(new ObservableCollection<IHudComponent>());
-
-        [Summary("String representation of HUD Components used for serialization")]
-        public readonly Setting<ObservableCollection<string>> HudComponents = new Setting<ObservableCollection<string>>(new ObservableCollection<string>());
-        private void HudComponents_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
-            if (_suppressHudObserve) {
-                Logger.WriteToChat("Skipping change: " + e.Action);
-                return;
-            }
-
-            try {
-                string componentString = e.Action switch {
-                    ObservableChange.Add => e.NewItems[0].ToString(),
-                    ObservableChange.Remove => e.OldItems[0].ToString(),
-                    ObservableChange.Replace => e.OldItems[0].ToString() + "\n-->" +
-                                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
-                    ObservableChange.Reset => e.OldItems is null ? "<null>" : e.OldItems[0].ToString() + "\n-->" +
-                                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
-                    _ => null
-                };
-                int index = e.Action switch {
-                    ObservableChange.Add => e.NewStartingIndex,
-                    ObservableChange.Remove => e.OldStartingIndex,
-                    ObservableChange.Replace => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,  //Just used for debug.
-                    ObservableChange.Reset => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,
-                    _ => -1
-                };
-                Logger.WriteToChat($"Observable Change {e.Action}:\n  {index} - {componentString}");
-
-                switch (e.Action) {
-                    case ObservableChange.Add:
-                        //Remove component added if it can't make a HudComponent
-                        //Todo: make sure removal logic works
-                        if (!TryCreateHudComponent(componentString, out IHudComponent component)) {
-                            Logger.WriteToChat($"Failed to add item:\n  {componentString}\nRemoving:\n  {HudComponents.Value[index]}");
-                            HudComponents.Value.RemoveAt(index);
-                            return;
-                        }
-                        AddHudComponent(component);
-                        break;
-
-                    case ObservableChange.Remove:
-                        Logger.WriteToChat($"Trying to remove item at {index} ({HudComponents.Value.Count} HC | {Components.Count} C):\n  {componentString}");
-                        
-                        //Being safe by removing component ToString instead of index
-                        //TryCreateHudComponent(componentString, out C)
-                        var comp = Components.Where(x => x.ToString() == componentString).FirstOrDefault();
-                        Logger.WriteToChat($"--Component is {(comp is null ? "null" : comp.ToString())}");
-                        if (!Components.Remove(comp)) {
-                            Logger.WriteToChat($"Failed to find item to remove from {index} ({HudComponents.Value.Count} HC | {Components.Count} C):\n  {componentString}");
-
-                            foreach(var c in Components) {
-                                Logger.WriteToChat($"{(componentString == c.ToString() ? "==" : "!=")}  {c.ToString()}");
-                            }
-                            return;
-                        }
-                        //Dispose component if successfully removed
-                        comp.Dispose();
-                        break;
-
-                    case ObservableChange.Replace:
-                        //Todo: figure how changing hud components update themselves?
-                        //For now, compare and ignore if they're the same, otherwise update based on the IHudComponent
-                        Logger.WriteToChat($"Observable Change {e.Action}:\n  {index} - {componentString}");
-                        if(e.OldItems[0].ToString() != e.NewItems[0].ToString()) {
-                            Logger.WriteToChat($"Updated stored Component:\n  {e.OldItems[0].ToString()}\n-->{e.NewItems[0].ToString()}");
-                            HudComponents.Value[index] = e.NewItems[0].ToString();
-                        }
-                        break;
-
-                    case ObservableChange.Reset:
-                        //Not used, but if HudComponents is cleared, clear/dispose all components
-                        foreach (var c in Components)
-                            c.Dispose();
-                        Components.Clear();
-                        break;
-                }
-
-                Render();
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
+        [Summary("Hud Components")]
+        public readonly Setting<ObservableCollection<IHudComponent>> HudComponents = new Setting<ObservableCollection<IHudComponent>>(new ObservableCollection<IHudComponent>());
         #endregion // Config
 
         #region Commands
@@ -165,7 +83,7 @@ namespace UtilityBelt.Tools {
             bool noArgs = String.IsNullOrEmpty(argsText);
 
             //Create filtered (IHudComp,index) based on args used by most commands
-            var filter = Components.Select((c, index) => new { c, index }).Where(x => x.c.Name is null || x.c.Name.Contains(argsText));
+            var filter = HudComponents.Value.Select((c, index) => new { c, index }).Where(x => x.c.FriendlyName is null || x.c.FriendlyName.Contains(argsText));
             if (cmd != HudHostCommand.TC && cmd != HudHostCommand.TE &&
                 cmd != HudHostCommand.Add) {
                 //Early quit if there aren't any HudComponents and one isn't being added
@@ -174,27 +92,25 @@ namespace UtilityBelt.Tools {
                     return;
                 }
             }
-            //Check for issues between strings/comps
-            if (Components.Count != HudComponents.Value.Count) {
-                Logger.WriteToChat($"Components do not match HudComponents: {filter.Count()} -- {HudComponents.Value.Count}");
-                //Todo: decide about reconstructing?
-                RebuildHudComponents();
-                return;
-            }
 
             switch (cmd) {
                 case HudHostCommand.TC:
-                    //var sf = new Lib.Settings.SettingsForm(HudComponents, new VirindiViewService.Controls.HudFixedLayout());
-                    //sf.draw
-                    //UtilityBeltPlugin.Instance.MainView
-                    HudComponents.Value.Clear();
-                    Components.Clear();
+                    TryCreateHudComponentFromCommand("ex test", out var test);
+                    TryCreateHudComponentFromCommand("ex foo", out var foo);
+                    TryCreateHudComponentFromCommand("ex a", out var a);
+                    TryCreateHudComponentFromCommand("ex b", out var b);
+                    TryCreateHudComponentFromCommand("ex c", out var c);
+                    TryCreateHudComponentFromCommand("ex d", out var d);
+                    HudComponents.Value.Add(test);
+                    HudComponents.Value.Add(foo);
+                    HudComponents.Value.Add(a);
+                    HudComponents.Value.Add(b);
+                    HudComponents.Value.Add(c);
+                    HudComponents.Value.Add(d);
+                    //HudComponents.Value.Clear();
+                    //Components.Clear();
                     break;
                 case HudHostCommand.TE:
-                    HudComponents.Value.Add("V:Ex:test");
-                    HudComponents.Value.Add("V:Ex:testing");
-                    HudComponents.Value.Remove("V:Ex:test");
-                    HudComponents.Value.Clear();
                     break;
 
                 case HudHostCommand.Add:
@@ -203,13 +119,13 @@ namespace UtilityBelt.Tools {
                         return;
                     }
                     if (TryCreateHudComponentFromCommand(argsText, out var component)) {
-                        HudComponents.Value.Add(component.ToString());  //Adding/removing components is handled by the persistent HudComponents
+                        HudComponents.Value.Add(component);  
                     }
                     break;
                 case HudHostCommand.List:
                     Logger.WriteToChat($"Components {(String.IsNullOrEmpty(argsText) ? "" : " matching " + argsText)}:");
                     foreach (var comp in filter) {
-                        Logger.WriteToChat($"Index {comp.index}\n  {comp.c.Name}\n  {HudComponents.Value[comp.index]}");
+                        Logger.WriteToChat($"Index {comp.index}\n  {comp.c.FriendlyName}\n  {HudComponents.Value[comp.index]}");
                     }
                     break;
                 case HudHostCommand.Clear:
@@ -222,19 +138,19 @@ namespace UtilityBelt.Tools {
                 case HudHostCommand.Hide:
                     Logger.WriteToChat($"Hiding {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
-                        Components[comp.index].Visible = false;
+                        HudComponents.Value[comp.index].Visible = false;
                     }
                     break;
                 case HudHostCommand.Show:
                     Logger.WriteToChat($"Showing {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
-                        Components[comp.index].Visible = true;
+                        HudComponents.Value[comp.index].Visible = true;
                     }
                     break;
                 case HudHostCommand.Toggle:
                     Logger.WriteToChat($"Toggling visibility of {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
-                        Components[comp.index].Visible = !Components[comp.index].Visible;
+                        HudComponents.Value[comp.index].Visible = !HudComponents.Value[comp.index].Visible;
                     }
                     break;
             }
@@ -271,26 +187,16 @@ namespace UtilityBelt.Tools {
             //Enable,
             //Disable,
         }
-
         #endregion
 
         #region HudHost Code
         public void AddHudComponent(IHudComponent component) {
             Logger.WriteToChat($"Adding new {component.GetType().Name}.");
-            Components.Add(component);
+            HudComponents.Value.Add(component);
             //Render();   //Todo: Decide on rendering on add/remove?
         }
 
-        //public void AddHudComponent(string componentString) {
-        //    Logger.WriteToChat("Trying to add component string: " + componentString);
-        //    if (!HudComponentFactory.TryParseFromString(componentString, out IHudComponent component))
-        //        return;
-
-        //    AddHudComponent(component);
-        //}
-
-        //The command line creates components with a missing header and a different delimeter: <type> <args>
-        //This maps command line to component string
+        //The command line creates components with a missing header and a different delimeter: <type> <bodyArgs>
         public bool TryCreateHudComponentFromCommand(string commandString, out IHudComponent component) {
             var match = Regex.Match(commandString, AddComponentPattern, RegexOptions.IgnoreCase);
             component = null;
@@ -317,57 +223,22 @@ namespace UtilityBelt.Tools {
 
         //Components are changed when HudComponents changes.  Translate removal by name / IHudComponent to removing the corresponding Component
         private void RemoveHudComponentByName(string name) {
-            var comp = Components.Select((c, i) => new { c, i }).FirstOrDefault(x => x.c.Name == name);
+            var comp = HudComponents.Value.Select((c, i) => new { c, i }).FirstOrDefault(x => x.c.FriendlyName == name);
 
             if (comp is null) {
                 Logger.WriteToChat($"No HUD component found matching {name}.");
                 return;
             }
 
-            Logger.WriteToChat($"Removing {comp.c.GetType().Name} at index {comp.i}:\n  {comp.c.Name}\n  {comp.c.ToString()}");
+            Logger.WriteToChat($"Removing {comp.c.GetType().Name} at index {comp.i}:\n  {comp.c.FriendlyName}\n  {comp.c.ToString()}");
             RemoveHudComponent(comp.c);
         }
         //Find the first Component that matches the body of the HudComponent
         private void RemoveHudComponent(IHudComponent comp) {
-            //int index = Components.IndexOf(comp);
-            //if (index < 0) {
-            //    Logger.WriteToChat($"Component {comp.GetType().Name} not found in Hud :\n  {comp.Name}\n  {comp.ToString()}.");
-            //    return;
-            //}
-            //Logger.WriteToChat($"Removing {comp.GetType().Name} at index {index}:\n  {comp.Name}\n  {comp.ToString()}");
-            ////RemoveHudComponent(index);
-
-            var bodyMatch = HudComponents.Value.Where(x => x.Contains(comp.Body)).FirstOrDefault();
-            _suppressHudObserve = true;
-            comp.Dispose();
-            Components.Remove(comp);
-            if (!HudComponents.Value.Remove(bodyMatch)) 
-                Logger.WriteToChat($"Failed to find match for component with body:\n  {comp.Body}");
-
-            _suppressHudObserve = false;
+            comp?.Dispose();
+            HudComponents.Value.Remove(comp);
         }
-        //private void RemoveHudComponent(int index) {
-        //    if (index < 0 || index >= HudComponents.Value.Count) {
-        //        Logger.WriteToChat($"Trying to remove out of range HudComponent: {index}/{HudComponents.Value.Count}");
-        //        return;
-        //    }
-        //    HudComponents.Value.RemoveAt(index);
-        //}
 
-        private void RebuildHudComponents() {
-            //Clean up
-            foreach (var comp in Components)
-                comp.Dispose();
-            Components.Clear();
-            //Rebuild
-            foreach (var compString in HudComponents.Value) {
-                if (TryCreateHudComponent(compString, out var comp))
-                    AddHudComponent(comp);
-                else
-                    Logger.WriteToChat($"Unable to load component: {compString}");
-            }
-            Render();
-        }
         public override void Init() {
             base.Init();
             try {
@@ -377,12 +248,11 @@ namespace UtilityBelt.Tools {
 
                 Enabled.Changed += HudHost_PropertyChanged;
                 HudTextScale.Changed += HudHost_PropertyChanged;
-                //Components.CollectionChanged += HudComponentsChanged;
                 UB.Core.CharacterFilter.Logoff += CharacterFilter_Logoff;
 
                 HudComponents.Value.CollectionChanged += HudComponents_CollectionChanged;
 
-                RebuildHudComponents();
+                //RebuildHudComponents();
 
                 if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
                     UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
@@ -393,7 +263,7 @@ namespace UtilityBelt.Tools {
         }
 
         private void TryEnable() {
-            if (Enabled && Components is not null) {
+            if (Enabled && HudComponents.Value is not null) {
                 CreateHud();
                 if (drawTimer == null) {
                     drawTimer = new TimerClass();
@@ -417,8 +287,6 @@ namespace UtilityBelt.Tools {
             //Make sure rendering isn't done?  Was getting occasional DX9 errors
             loggingOff = true;
             hud.Dispose();
-            foreach (var comp in Components)
-                comp.Dispose();
         }
 
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
@@ -455,7 +323,6 @@ namespace UtilityBelt.Tools {
         internal void CreateHud() {
             try {
                 if (hud == null) {
-                    //hud = UB.Huds.CreateHud(HudX, HudY, ShowHUD ? HUD_WIDTH : HUD_HEIGHT, HUD_HEIGHT);
                     hud = UB.Huds.CreateHud(HudX, HudY, MIN_HUD_WIDTH, MIN_HUD_HEIGHT);
                     hud.OnRender += Hud_OnRender;
                     hud.OnMove += Hud_OnMove;
@@ -481,7 +348,41 @@ namespace UtilityBelt.Tools {
         public void RequestRender() {
             Render();
         }
-        private void HudComponentsChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
+        private void HudComponents_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
+            try {
+                string componentString = e.Action switch {
+                    ObservableChange.Add => e.NewItems[0].ToString(),
+                    ObservableChange.Remove => e.OldItems[0].ToString(),
+                    ObservableChange.Replace => e.OldItems[0].ToString() + "\n-->" +
+                                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
+                    ObservableChange.Reset => e.OldItems is null ? "<null>" : e.OldItems[0].ToString() + "\n-->" +
+                                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
+                    _ => null
+                };
+                int index = e.Action switch {
+                    ObservableChange.Add => e.NewStartingIndex,
+                    ObservableChange.Remove => e.OldStartingIndex,
+                    ObservableChange.Replace => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,  //Just used for debug.
+                    ObservableChange.Reset => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,
+                    _ => -1
+                };
+                Logger.WriteToChat($"Observable Change {e.Action}:\n  {index} - {componentString}");
+                return;
+                switch (e.Action) {
+                    case ObservableChange.Add:
+                        break;
+                    case ObservableChange.Remove:
+                        break;
+                    case ObservableChange.Replace:
+                        break;
+                    case ObservableChange.Reset:
+                        break;
+                }
+
+                Render();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+
             Render();
         }
         private void Hud_OnRender(object sender, EventArgs e) {
@@ -502,7 +403,7 @@ namespace UtilityBelt.Tools {
                 //Get display string
                 var sb = new StringBuilder();
 
-                foreach (var component in Components.Where(x => x.Visible)) {
+                foreach (var component in HudComponents.Value.Where(x => x.Visible)) {
                     sb.AppendLine(component.Display());
                 }
                 string text = sb.ToString();
@@ -539,9 +440,8 @@ namespace UtilityBelt.Tools {
 
             //Stop mirroring and make sure all IHudComponents are serialized/disposed
             HudComponents.Value.CollectionChanged -= HudComponents_CollectionChanged;
-            HudComponents.Value.Clear();
-            foreach (var component in Components) {
-                HudComponents.Value.Add(component.ToString());
+            //HudComponents.Value.Clear();
+            foreach (var component in HudComponents.Value) {
                 component.Dispose();
             }
 
@@ -554,44 +454,4 @@ namespace UtilityBelt.Tools {
             }
         }
     }
-
-    #region Extensions
-    //public static class HudExtentions {
-    //    //https://stackoverflow.com/questions/7714022/how-to-get-a-string-width
-    //    public static Size GetStringDimensions(this Font font, string text) => TextRenderer.MeasureText(text, font);
-    //    //Alternative approach.  Above failed with spaces.  Both give the same value when tested.
-    //    static Graphics fontGraphics = Graphics.FromImage(new Bitmap(1, 1));
-    //    public static SizeF MeasureString(this Font font, string text) => fontGraphics.MeasureString(text, font);
-
-    //    //Enum conversion based on https://stackoverflow.com/questions/12828443/net-3-5-doesnt-have-enum-tryparse-how-to-safely-parse-string-to-enum-then?noredirect=1&lq=1
-    //    public static bool EnumTryParse<T>(this string strType, out T result) {
-    //        string strTypeFixed = strType.Replace(' ', '_');
-    //        if (Enum.IsDefined(typeof(T), strTypeFixed)) {
-    //            result = (T)Enum.Parse(typeof(T), strTypeFixed, true);
-    //            return true;
-    //        }
-    //        else {
-    //            foreach (string value in Enum.GetNames(typeof(T))) {
-    //                if (value.Equals(strTypeFixed, StringComparison.OrdinalIgnoreCase)) {
-    //                    result = (T)Enum.Parse(typeof(T), value);
-    //                    return true;
-    //                }
-    //            }
-    //            result = default(T);
-    //            return false;
-    //        }
-    //    }
-
-    //    public static bool TryParse<TEnum>(this string value, out TEnum result)
-    //where TEnum : struct, IConvertible {
-    //        var retValue = value == null ?
-    //                    false :
-    //                    Enum.IsDefined(typeof(TEnum), value);
-    //        result = retValue ?
-    //                    (TEnum)Enum.Parse(typeof(TEnum), value) :
-    //                    default(TEnum);
-    //        return retValue;
-    //    }
-    //}
-    #endregion
 }

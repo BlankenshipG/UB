@@ -212,6 +212,7 @@
     <Compile Include="Tools\Arrow.cs" />
     <Compile Include="Tools\GameEvents.cs" />
     <Compile Include="Tools\HudComponent.cs" />
+    <Compile Include="Tools\ItemBest.cs" />
     <Compile Include="Tools\ItemDescriptions.cs" />
     <Compile Include="Tools\LoginManager.cs" />
     <Compile Include="Tools\Looter.cs" />
@@ -294,6 +295,7 @@
     <Compile Include="Views\KeyValueTreeView.cs" />
     <Compile Include="Views\ItemGiver.cs" />
     <Compile Include="Views\LandscapeMapsView.cs" />
+    <Compile Include="Views\HudComponentEditor.cs" />
     <Compile Include="Views\ListEditor.cs" />
     <Compile Include="Views\DungeonMapsView.cs" />
     <Compile Include="Views\LongStringEditor.cs" />
@@ -1065,6 +1067,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Views\NetworkClientsView.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Views\HudComponentEditor.xml" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

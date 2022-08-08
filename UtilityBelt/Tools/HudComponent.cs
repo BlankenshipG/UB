@@ -8,6 +8,7 @@ using UBLoader.Lib.Settings;
 using static UtilityBelt.Tools.HudHost;
 using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib;
+using System.Collections;
 
 namespace UtilityBelt.Tools {
     //internal class HudComponent : ISetting {
@@ -15,20 +16,33 @@ namespace UtilityBelt.Tools {
     //    }
     //}
     #region HudHost Component Classes
-    public abstract class IHudComponent {
+    public  class IHudComponent : ISetting {
         const string HeaderDelimeter = ":";
         const string HeaderPattern = $@"^\s*(?<header>(?<visible>[Vv]){HeaderDelimeter}(?<type>.+){HeaderDelimeter})(?<body>.*)?$";
         public static readonly Regex ComponentRegex = new Regex(HeaderPattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
         public string Header => ComponentRegex.Match(ToString()).Groups["header"].Value;
         public string Body => ComponentRegex.Match(ToString()).Groups["body"].Value;
 
+        #region ISetting
+        public override object GetValue() {
+            return this.ToString();
+        }
+        public override void SetValue(object newValue) {
+            if (!TryInitFromString(newValue.ToString()))
+                Logger.WriteToChat($"Error setting up IHudComponent from:\n  {newValue}");
+        }
+        public override object GetDefaultValue() {
+            return base.GetDefaultValue();
+        }
+        #endregion
+        public IHudComponent() { }
         private HudComponentType Type { get; set; }
-        public virtual string Name { get; set; }       //Names used for querying components
+        public virtual string FriendlyName { get; set; }            //Used for querying components.  Setting uses Name/FullName?
+        public abstract string Display();                           //
         public virtual bool Init(string argsBody) { return true; }
         public virtual void Dispose() { }
+        public bool Visible { get; set; } 
         //public void Update();
-        public abstract string Display();
-        public bool Visible { get; set; }   //Todo: decide is changes in things like visibility should call Render on their own
 
         //Todo: really don't love this, but not sure of a less clumsy way of checking if a string works to make a component without an instance?
         //public virtual
@@ -55,7 +69,7 @@ namespace UtilityBelt.Tools {
             }
             //Logger.WriteToChat("Component found?");// + componentType);
             Type = componentType;
-            Name = $"<unknown {Type}>"; //Default
+            FriendlyName = $"<unknown {Type}>"; //Default
 
             //Logger.WriteToChat($"Initializing body of {componentType} with {matches.Groups["body"].Value}");
             return Init(matches.Groups["body"].Value);
@@ -82,7 +96,7 @@ namespace UtilityBelt.Tools {
         public ExpressionHudComponent(string expression, float interval = 5000) {
             this.expression = expression;
             updateInterval = interval;
-            this.Name = $"{this.GetType().Name}: {expression}";
+            this.FriendlyName = $"{this.GetType().Name}: {expression}";
         }
 
         public override string Display() {
@@ -124,7 +138,7 @@ namespace UtilityBelt.Tools {
             if (match.Groups["interval"].Success)
                 this.updateInterval = float.Parse(match.Groups["interval"].Value);
             this.expression = match.Groups["expression"].Value;
-            this.Name = $"{this.GetType().Name}: {expression}";
+            this.FriendlyName = $"{this.GetType().Name}: {expression}";
 
             //Silently run expression to test.
             //Todo: decide if this results in a failure to initialize vs just being a potentially temp invalid expression?
@@ -333,8 +347,8 @@ namespace UtilityBelt.Tools {
 
     #region Factory
     public enum HudComponentType {
-        Ex, Expression = Ex,
-        Xp,
+        Expression, Ex = Expression,
+        ExperienceTracker, Xp = ExperienceTracker,
         EventCounter, Ec = EventCounter,
         //ClientFilter,
         //ServerFilter,

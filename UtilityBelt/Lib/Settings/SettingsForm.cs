@@ -10,6 +10,7 @@ using VirindiViewService.Controls;
 using UBLoader.Lib.Settings;
 using UtilityBelt.Lib.Settings;
 using UBLoader.Lib;
+using UtilityBelt.Tools;
 
 namespace UtilityBelt.Lib.Settings {
     public class SettingsForm : IDisposable {
@@ -25,10 +26,10 @@ namespace UtilityBelt.Lib.Settings {
         private static Bitmap colorPreviewBitmap;
         private LongStringEditor longStringEditor;
 
-        public SettingsForm(ISetting setting, HudFixedLayout parentLayout, Type type=null, object value=null) {
+        public SettingsForm(ISetting setting, HudFixedLayout parentLayout, Type type = null, object value = null) {
             Setting = setting;
             ParentLayout = parentLayout;
-            
+
             Type = type == null ? Setting.GetValue().GetType() : type;
             Value = value == null ? setting.GetValue() : value;
 
@@ -129,6 +130,9 @@ namespace UtilityBelt.Lib.Settings {
             }
             else if (Type == typeof(System.Collections.ObjectModel.ObservableCollection<string>)) {
                 new ListEditor<string>(UtilityBeltPlugin.Instance.MainView, setting);
+            }
+            else if (Type == typeof(System.Collections.ObjectModel.ObservableCollection<IHudComponent>)) {
+                new HudComponentEditor(UtilityBeltPlugin.Instance.MainView, setting);
             }
             else if (Type == typeof(System.Collections.ObjectModel.ObservableCollection<TrackedItem>)) {
                 new ListEditor<TrackedItem>(UtilityBeltPlugin.Instance.MainView, setting);

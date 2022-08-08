@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0"?>
-<view icon="8123" title="List Editor" width="350" height="240">
+<view icon="8123" title="List Editor" width="350" height="440">
   <control progid="DecalControls.FixedLayout" clipped="">
     <control progid="DecalControls.List" name="ChildList" left="0" top="0" width="350" height="152">
       <column progid="DecalControls.TextColumn" fixedwidth="275" name="Value" />
