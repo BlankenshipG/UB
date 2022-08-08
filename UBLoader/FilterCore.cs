@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -84,6 +84,7 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("Newtonsoft_Json"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("Antlr4_Runtime"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
+            System.Reflection.Assembly.Load((byte[])rm.GetObject("ACE_DatLoader"));
         }
 
         /// <summary>
@@ -196,7 +197,6 @@ namespace UBLoader {
                 //Find number of character slots.  Todo: remove this if Yonneh implements a direct approach
                 if(e.Message.Type == 0xF658) {
                     LoaderLogin.SetSlots(Convert.ToInt32(e.Message["slotCount"]));
-                    LogError($"Set character slots to {Convert.ToInt32(e.Message["slotCount"])}");
                 }
                 if (e.Message.Type == 0x02DD) {
                     var key = e.Message.Value<int>("key");
