@@ -11,6 +11,7 @@ using VirindiViewService;
 using VirindiViewService.Controls;
 using UBLoader.Lib.Settings;
 using UtilityBelt.Tools;
+using Decal.Filters;
 
 namespace UtilityBelt.Views {
 
@@ -25,6 +26,7 @@ namespace UtilityBelt.Views {
         private HudCombo ComponentType;
         private HudStaticText BodyLabel;
         private HudTextBox BodyValue;
+        private HudTextBox FriendlyName;
         private HudButton Cancel;
         private HudButton AddOrUpdate;
         private MainView mainView;
@@ -62,6 +64,7 @@ namespace UtilityBelt.Views {
             ComponentType = (HudCombo)view["ComponentType"];
             BodyLabel = (HudStaticText)view["BodyLabel"];
             BodyValue = (HudTextBox)view["BodyValue"];
+            FriendlyName = (HudTextBox)view["FriendlyName"];
 
             Cancel = (HudButton)view["Cancel"];
             AddOrUpdate = (HudButton)view["AddOrUpdate"];
@@ -80,46 +83,56 @@ namespace UtilityBelt.Views {
         }
 
         private void View_VisibleChanged(object sender, EventArgs e) {
-            Logger.WriteToChat("ViewVisible");
             Dispose();
         }
 
         private void ChildList_Click(object sender, int row, int col) {
             try {
                 switch (col) {
-                    case 0: // edit
+                    case 0 or 1: // name / body
                         if (selectedIndex != -1) {
                             ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).TextColor = view.Theme.GetColor("ListText");
+                            ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).TextColor = view.Theme.GetColor("ListText");
+                            //((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[2]).TextColor = view.Theme.GetColor("ListText");
                         }
 
                         selectedIndex = row;
                         ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).TextColor = Color.Red;
+                        ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).TextColor = Color.Red;
+                        //((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[2]).TextColor = Color.Red;
                         form.SetValue(((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).Text);
+                        form.SetValue(((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).Text);
+                        //form.SetValue(((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[2]).Text);
                         AddOrUpdate.Text = "Update";
                         Cancel.Visible = true;
-                        Redraw();
 
                         BodyValue.Text = Collection[selectedIndex].Body;
+                        FriendlyName.Text = Collection[selectedIndex].FriendlyName;
+
+                        //Set combo?
+                        ComponentType.Current = (int)Collection[selectedIndex].Type;
+
+                        Redraw();
                         break;
 
-                    case 1: // delete
+                    case 2: // delete
                         Collection.RemoveAt(row);
                         ResetForm();
                         break;
 
-                    case 2: // up
+                    case 3: // up
                         if (row > 0)
                             Collection.Move(row, row - 1);
                         ResetForm();
                         break;
 
-                    case 3: // down
+                    case 4: // down
                         if (row < Collection.Count - 1)
                             Collection.Move(row, row + 1);
                         ResetForm();
                         break;
 
-                    case 4: // visible
+                    case 5: // visible
                         Collection[row].Visible = !Collection[row].Visible;
                         ResetForm();
                         break;
@@ -131,12 +144,12 @@ namespace UtilityBelt.Views {
         private void AddOrUpdate_Hit(object sender, EventArgs e) {
             try {
                 var type = uniqueTypes[ComponentType.Current];
+                var name = FriendlyName.Text;
                 var body = BodyValue.Text;
-                var header = IHudComponent.CreateHeader(type);
-                Logger.WriteToChat($"Add/update a {type} with header/body:\n  {header}\n  {body}");
+                var header = IHudComponent.CreateHeader(type, name: name);
 
-                if(!HudComponentFactory.TryParseFromString(type, header + body, out var component, true)) {
-                    Logger.WriteToChat($"Unable to create component.");
+                if (!HudComponentFactory.TryParseFromString(type, header + body, out var component, true)) {
+                    Logger.WriteToChat($"Unable to create component:\n  Header: {header}\n    Body: {body}");
                     return;
                 }
 
@@ -190,31 +203,19 @@ namespace UtilityBelt.Views {
                 }
 
                 //((HudStaticText)row[0]).Text = child.ToString();
-                ((HudStaticText)row[0]).Text = child.Body;
-                ((HudPictureBox)row[1]).Image = 0x060011F8; // delete
-                ((HudPictureBox)row[2]).Image = 100673788;  // up arrow
-                ((HudPictureBox)row[3]).Image = 100673789;  // down arrow
-                ((HudPictureBox)row[4]).Image = child.Visible ? 0x060011F9 : 0x060011FA; // green empty circle vs green plus
+                ((HudStaticText)row[0]).Text = $"{child.FriendlyName}";
+                ((HudStaticText)row[1]).Text = $"{child.Body}";
+                ((HudPictureBox)row[2]).Image = 0x060011F8; // delete
+                ((HudPictureBox)row[3]).Image = 100673788;  // up arrow
+                ((HudPictureBox)row[4]).Image = 100673789;  // down arrow
+                ((HudPictureBox)row[5]).Image = child.Visible ? 0x060011F9 : 0x060011FA; // green empty circle vs green plus
 
                 i++;
             }
             ChildList.ScrollPosition = scrollPosition;
 
-            if (form == null) {
-                //if (typeof(IHudComponent).GetConstructor(new Type[0]) != null) {
-                //    object newInstance = Activator.CreateInstance(typeof(IHudComponent));
-                //    form = new SettingsForm(Setting, SettingsFormLayout, typeof(IHudComponent), newInstance);
-                //}
-                //else {
-                //    form = new SettingsForm(Setting, SettingsFormLayout, typeof(IHudComponent), "");
-                //}
-                //if (typeof().GetConstructor(new Type[0]) != null) {
-                //    object newInstance = Activator.CreateInstance(typeof(IHudComponent));
-                //    form = new SettingsForm(Setting, SettingsFormLayout, typeof(IHudComponent), newInstance);
-                //}
-                //else {
-                    form = new SettingsForm(Setting, SettingsFormLayout, typeof(IHudComponent), "");
-                //}
+            if (form is null) {
+                form = new SettingsForm(Setting, SettingsFormLayout, typeof(IHudComponent), "");
             }
         }
 

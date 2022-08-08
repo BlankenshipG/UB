@@ -96,11 +96,11 @@ namespace UtilityBelt.Tools {
             switch (cmd) {
                 case HudHostCommand.TC:
                     TryCreateHudComponentFromCommand("ex test", out var test);
-                    TryCreateHudComponentFromCommand("ex foo", out var foo);
-                    TryCreateHudComponentFromCommand("ex a", out var a);
-                    TryCreateHudComponentFromCommand("ex b", out var b);
-                    TryCreateHudComponentFromCommand("ex c", out var c);
-                    TryCreateHudComponentFromCommand("ex d", out var d);
+                    TryCreateHudComponentFromCommand("ex coordinategetns[getplayercoordinates[]]", out var foo);
+                    TryCreateHudComponentFromCommand("ex getplayercoordinates[]", out var a);
+                    TryCreateHudComponentFromCommand("ec", out var b);
+                    TryCreateHudComponentFromCommand("xp 5", out var c);
+                    TryCreateHudComponentFromCommand("xp 60", out var d);
                     HudComponents.Value.Add(test);
                     HudComponents.Value.Add(foo);
                     HudComponents.Value.Add(a);
@@ -272,6 +272,8 @@ namespace UtilityBelt.Tools {
                 }
                 hud.Render();
 
+                RecreateComponents();
+                Render();
                 return;
             }
 
@@ -279,6 +281,20 @@ namespace UtilityBelt.Tools {
                 drawTimer.Stop();
             ClearHud();
             drawTimer = null;
+        }
+
+        //Recreate components from a stored component string?
+        private void RecreateComponents() {
+            for (var i = 0; i < HudComponents.Value.Count; i++) {
+                var comp = HudComponents.Value[i];
+                if (TryCreateHudComponent(comp.ComponentString, out var newComp)) {
+                    HudComponents.Value[i] = newComp;
+                    comp.Dispose();
+                }
+                else {
+                    Logger.WriteToChat($"Failed to create component:\n  {comp}");
+                }
+            }
         }
         #endregion
 
@@ -350,40 +366,33 @@ namespace UtilityBelt.Tools {
         }
         private void HudComponents_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
             try {
-                string componentString = e.Action switch {
-                    ObservableChange.Add => e.NewItems[0].ToString(),
-                    ObservableChange.Remove => e.OldItems[0].ToString(),
-                    ObservableChange.Replace => e.OldItems[0].ToString() + "\n-->" +
-                                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
-                    ObservableChange.Reset => e.OldItems is null ? "<null>" : e.OldItems[0].ToString() + "\n-->" +
-                                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
-                    _ => null
-                };
-                int index = e.Action switch {
-                    ObservableChange.Add => e.NewStartingIndex,
-                    ObservableChange.Remove => e.OldStartingIndex,
-                    ObservableChange.Replace => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,  //Just used for debug.
-                    ObservableChange.Reset => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,
-                    _ => -1
-                };
-                Logger.WriteToChat($"Observable Change {e.Action}:\n  {index} - {componentString}");
+                //string componentString = e.Action switch {
+                //    ObservableChange.Add => e.NewItems[0].ToString(),
+                //    ObservableChange.Remove => e.OldItems[0].ToString(),
+                //    ObservableChange.Replace => e.OldItems[0].ToString() + "\n-->" +
+                //                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
+                //    ObservableChange.Reset => e.OldItems is null ? "<null>" : e.OldItems[0].ToString() + "\n-->" +
+                //                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
+                //    _ => null
+                //};
+                //int index = e.Action switch {
+                //    ObservableChange.Add => e.NewStartingIndex,
+                //    ObservableChange.Remove => e.OldStartingIndex,
+                //    ObservableChange.Replace => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,  //Just used for debug.
+                //    ObservableChange.Reset => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,
+                //    _ => -1
+                //};
+                //Logger.WriteToChat($"Observable Change {e.Action}:\n  {index} - {componentString}");
                 return;
                 switch (e.Action) {
-                    case ObservableChange.Add:
-                        break;
-                    case ObservableChange.Remove:
-                        break;
                     case ObservableChange.Replace:
-                        break;
-                    case ObservableChange.Reset:
+                    case ObservableChange.Remove:
+                        ((IHudComponent)e.OldItems[0])?.Dispose();
                         break;
                 }
-
                 Render();
             }
             catch (Exception ex) { Logger.LogException(ex); }
-
-            Render();
         }
         private void Hud_OnRender(object sender, EventArgs e) {
             Render();
