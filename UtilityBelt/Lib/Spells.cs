@@ -51,7 +51,7 @@ namespace UtilityBelt.Lib {
         }
 
         /// <summary>
-        /// Checks if the player has the required skill to cast spellId. Difficulty is modified by the 
+        /// Checks if the player has the required skill to cast spellId. Difficulty is modified by the  
         /// SpellDiffExcessThreshold-Buff vtank setting.
         /// </summary>
         /// <param name="spellId">spell id to check</param>

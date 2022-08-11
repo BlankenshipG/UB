@@ -1,0 +1,196 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using UBLoader.Lib.Settings;
+using UtilityBelt.Lib;
+using MoonSharp.Interpreter;
+using System.Text.RegularExpressions;
+using System.Text;
+using System.IO;
+using UtilityBelt.Lib.ScriptInterface;
+using ACE.DatLoader.Entity;
+using Decal.Filters;
+
+namespace UtilityBelt.Tools {
+    [Name("Scripts")]
+    [Summary("TODO Scripts")]
+    [FullDescription(@"TODO Scripts")]
+    public class Scripts : ToolBase {
+        #region Config
+        [Summary("Enabled")]
+        public Setting<bool> Enabled = new Setting<bool>(true);
+        private Script globalScript;
+        #endregion // Config
+
+        #region Commands
+
+        #region /ub lexec
+        [Summary("Run lua code")]
+        [Usage("/ub lexec <script>")]
+        [Example("/ub lexec 1+1", "returns 2")]
+        [CommandPattern("lexec", @"^ *(?<script>.*)$")]
+        public void Lexec(string command, Match args) {
+            var scriptContents = args.Groups["script"].Value;
+
+            var watch = new System.Diagnostics.Stopwatch();
+            Logger.WriteToChat($"Evaluating script: \"{scriptContents}\"", Logger.LogMessageType.Expression, true, false);
+            watch.Start();
+            var result = RunLua(scriptContents);
+            watch.Stop();
+            Logger.WriteToChat($"Result: [{(result == null ? "null" : result.GetType().ToString())}] {(result == null ? "null" : result)} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Expression);
+            Logger.WriteToChat($"GetPerformanceLog: {globalScript.PerformanceStats.GetPerformanceLog()}");
+        }
+        #endregion // /ub lexec
+
+        #region /ub lexecf
+        [Summary("Run lua code from a file")]
+        [Usage("/ub lexec <file>")]
+        [Example("/ub lexec file.lua", "returns 2")]
+        [CommandPattern("lexecf", @"^ *(?<file>.*)$")]
+        public void Lexecf(string command, Match args) {
+            var filename = args.Groups["file"].Value;
+            if (!File.Exists(filename)) {
+                Logger.Error($"File does not exist: {filename}");
+            }
+
+            var watch = new System.Diagnostics.Stopwatch();
+            Logger.WriteToChat($"Evaluating script: \"{filename}\"", Logger.LogMessageType.Expression, true, false);
+            watch.Start();
+            var result = RunLuaFile(filename);
+
+
+            watch.Stop();
+            Logger.WriteToChat($"Result: [{(result == null ? "null" : result.GetType().ToString())}] {(result == null ? "null" : result)} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Expression);
+
+            Logger.WriteToChat($"GetPerformanceLog: {globalScript.PerformanceStats.GetPerformanceLog()}");
+        }
+        #endregion // /ub lexec
+
+        #endregion //Commands
+
+        public Scripts(UtilityBeltPlugin ub, string name) : base(ub, name) {
+
+        }
+
+        public override void Init() {
+            base.Init();
+
+            MoonSharp.Interpreter.Script.GlobalOptions.RethrowExceptionNested = true;
+
+            globalScript = MakeNewScriptInstance();
+
+            //UB.Core.CharacterFilter.Nam
+        }
+
+        private Script MakeNewScriptInstance() {
+            var script = new Script();
+            script.Options.DebugPrint = (s) => {
+                s = Regex.Replace(s, @"[^\u0000-\u007F]+", string.Empty);
+                s = s.Replace("\t", "  ");
+                Logger.WriteToChat($"<Script:Global> {s}");
+            };
+            script.DebuggerEnabled = true;
+            script.Options.UseLuaErrorLocations = true;
+            script.PerformanceStats.Enabled = true;
+
+            UserData.RegisterType<Decal.Adapter.CoreManager>();
+            UserData.RegisterType<Decal.Filters.SpellTable>();
+            UserData.RegisterType<Decal.Filters.SpellSchool>();
+            UserData.RegisterType<Decal.Filters.Spell>();
+            UserData.RegisterType<Decal.Adapter.Wrappers.CharacterFilter>();
+            
+            var scriptInterface = new ScriptInterface();
+            scriptInterface.Init();
+            var fs = UB.Core.Filter<FileService>();
+            
+            script.Globals["decal"] = UserData.Create(UB.Core);
+            script.Globals["spellTable"] = UserData.Create(fs.SpellTable);
+
+            return script;
+        }
+
+        #region Public API
+        public object RunLua(string scriptCode) {
+            DynValue result = null;
+
+            try {
+                result = globalScript.DoString(scriptCode);
+            }
+            catch (ScriptRuntimeException ex) {
+                foreach (var s in ex.CallStack) {
+                    Logger.Error($"  Line {s.Location.ToLine}");
+                }
+                Logger.Error($"An error occured! {ex.DecoratedMessage}");
+            }
+            catch (Exception ex) {
+                Logger.Error($"Error running script:");
+                Logger.Error(ex.ToString());
+            }
+
+            return FixResult(result);
+        }
+
+        public object RunLuaFile(string filename) {
+            DynValue result = null;
+
+            try {
+                result = globalScript.DoFile(filename);
+            }
+            catch (ScriptRuntimeException ex) {
+                Logger.Error($"{ex.DecoratedMessage}");
+            }
+            catch (Exception ex) {
+                Logger.Error($"Error running script:");
+                Logger.Error(ex.ToString());
+            }
+
+            if (result == null) {
+                return null;
+            }
+
+            return FixResult(result);
+        }
+        #endregion //Public API
+
+
+        private object FixResult(DynValue result) {
+            if (result == null) {
+                return null;
+            }
+
+            switch (result.Type) {
+                case DataType.Boolean:
+                    return result.Boolean;
+                case DataType.ClrFunction:
+                    return result.Callback;
+                case DataType.Function:
+                    return result.Function;
+                case DataType.Nil:
+                    return null;
+                case DataType.Number:
+                    return result.Number;
+                case DataType.String:
+                    return result.String;
+                case DataType.Table:
+                    return result.Table;
+                case DataType.TailCallRequest:
+                    return result.TailCallData;
+                case DataType.Thread:
+                    return result.Coroutine;
+                case DataType.Tuple:
+                    return result.Tuple;
+                case DataType.UserData:
+                    return result.UserData;
+                case DataType.Void:
+                    return null;
+                case DataType.YieldRequest:
+                    return result.YieldRequest;
+                default:
+                    return null;
+            }
+        }
+        protected override void Dispose(bool disposing) {
+            base.Dispose(disposing);
+        }
+    }
+}

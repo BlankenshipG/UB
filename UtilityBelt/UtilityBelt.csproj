@@ -94,6 +94,14 @@
       <HintPath>C:\Windows\Microsoft.NET\DirectX for Managed Code\1.0.2902.0\Microsoft.DirectX.Direct3D.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.VisualC" />
+    <Reference Include="MoonSharp.Interpreter, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
+      <HintPath>..\packages\MoonSharp.2.0.0.0\lib\net35-client\MoonSharp.Interpreter.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MoonSharp.RemoteDebugger, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
+      <HintPath>..\packages\MoonSharp.Debugger.2.0.0.0\lib\net35-client\MoonSharp.RemoteDebugger.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
@@ -191,6 +199,8 @@
     <Compile Include="Lib\Networking\Messages\TrackedItemUpdateMessage.cs" />
     <Compile Include="Lib\Networking\TrackedItemStatus.cs" />
     <Compile Include="Lib\DynamicObjectGeometry.cs" />
+    <Compile Include="Lib\ScriptInterface\IScriptInterface.cs" />
+    <Compile Include="Lib\ScriptInterface\SpellData.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
     <Compile Include="Lib\Networking\Messages\CastAttemptMessage.cs" />
     <Compile Include="Lib\Networking\Messages\CastSuccessMessage.cs" />
@@ -277,6 +287,7 @@
     <Compile Include="Lib\Logger.cs" />
     <Compile Include="Tools\PrepClick.cs" />
     <Compile Include="Tools\Professors.cs" />
+    <Compile Include="Tools\Scripts.cs" />
     <Compile Include="Tools\SpellManager.cs" />
     <Compile Include="Tools\VTankExtensions.cs" />
     <Compile Include="UtilityBelt.cs" />
@@ -1079,6 +1090,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Views\NetworkClientsView.xml" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

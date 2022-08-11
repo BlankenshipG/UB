@@ -85,6 +85,7 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("Antlr4_Runtime"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("ACE_DatLoader"));
+            System.Reflection.Assembly.Load((byte[])rm.GetObject("MoonSharp_Interpreter"));
         }
 
         /// <summary>
