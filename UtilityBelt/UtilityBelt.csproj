@@ -102,6 +102,10 @@
       <HintPath>..\packages\MoonSharp.Debugger.2.0.0.0\lib\net35-client\MoonSharp.RemoteDebugger.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="MoonSharp.VsCodeDebugger, Version=1.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
+      <HintPath>..\packages\MoonSharp.Debugger.VsCode.2.0.0.0\lib\net35-client\MoonSharp.VsCodeDebugger.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>

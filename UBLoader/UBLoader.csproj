@@ -73,6 +73,9 @@
     <Reference Include="MoonSharp.RemoteDebugger, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.Debugger.2.0.0.0\lib\net35-client\MoonSharp.RemoteDebugger.dll</HintPath>
     </Reference>
+    <Reference Include="MoonSharp.VsCodeDebugger, Version=1.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
+      <HintPath>..\packages\MoonSharp.Debugger.VsCode.2.0.0.0\lib\net35-client\MoonSharp.VsCodeDebugger.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net35\Newtonsoft.Json.dll</HintPath>
@@ -130,6 +133,7 @@
     <Content Include="Deps\Antlr4.Runtime.dll" />
     <Content Include="Deps\LiteDB.dll" />
     <Content Include="Deps\MoonSharp.Interpreter.dll" />
+    <Content Include="Deps\MoonSharp.VsCodeDebugger.dll" />
     <Content Include="Deps\System.Threading.dll" />
     <Content Include="Deps\UBHelper.dll" />
   </ItemGroup>

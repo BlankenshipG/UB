@@ -10,6 +10,7 @@ using System.IO;
 using UtilityBelt.Lib.ScriptInterface;
 using ACE.DatLoader.Entity;
 using Decal.Filters;
+using MoonSharp.VsCodeDebugger;
 
 namespace UtilityBelt.Tools {
     [Name("Scripts")]
@@ -20,6 +21,7 @@ namespace UtilityBelt.Tools {
         [Summary("Enabled")]
         public Setting<bool> Enabled = new Setting<bool>(true);
         private Script globalScript;
+        private MoonSharpVsCodeDebugServer debugServer;
         #endregion // Config
 
         #region Commands
@@ -49,8 +51,14 @@ namespace UtilityBelt.Tools {
         [CommandPattern("lexecf", @"^ *(?<file>.*)$")]
         public void Lexecf(string command, Match args) {
             var filename = args.Groups["file"].Value;
-            if (!File.Exists(filename)) {
-                Logger.Error($"File does not exist: {filename}");
+
+            if (string.IsNullOrEmpty(filename))
+                filename = "test.lua";
+
+            var filepath = Path.Combine("h:\\lua\\", filename);
+
+            if (!File.Exists(filepath)) {
+                Logger.Error($"File does not exist: {filepath}");
             }
 
             var watch = new System.Diagnostics.Stopwatch();
@@ -76,17 +84,25 @@ namespace UtilityBelt.Tools {
             base.Init();
 
             MoonSharp.Interpreter.Script.GlobalOptions.RethrowExceptionNested = true;
-
-            globalScript = MakeNewScriptInstance();
+            // Create the debugger server
+            debugServer = new MoonSharpVsCodeDebugServer();
+            debugServer.Logger = (s) => { Logger.WriteToChat($"LuaDebugServer: {s}"); Logger.LogException($"LuaDebugServer: {s}"); };
+            // Start the debugger server
+            debugServer.Start();
+            globalScript = MakeNewScriptInstance("test.lua");
         }
 
-        private Script MakeNewScriptInstance() {
+        private Script MakeNewScriptInstance(string filename) {
             var script = new Script();
+            script.DoString("return 1+1;", null, filename);
             script.Options.DebugPrint = (s) => {
                 s = Regex.Replace(s, @"[^\u0000-\u007F]+", string.Empty);
                 s = s.Replace("\t", "  ");
                 Logger.WriteToChat($"<Script:Global> {s}");
             };
+
+            // https://marketplace.visualstudio.com/items?itemName=xanathar.moonsharp-debug
+
             script.DebuggerEnabled = true;
             script.Options.UseLuaErrorLocations = true;
             script.PerformanceStats.Enabled = true;
@@ -153,18 +169,27 @@ namespace UtilityBelt.Tools {
             return FixResult(result);
         }
 
+        private bool didDebugAttach = false;
+
         public object RunLuaFile(string filename) {
             DynValue result = null;
 
             try {
-                globalScript.DoString("onScriptExit()");
+                globalScript.DoString("onScriptExit()", globalScript.Globals, filename);
             }
             catch { }
 
-            globalScript = MakeNewScriptInstance();
+            try {
+                debugServer.Detach(globalScript);
+            }
+            catch { }
+
+            globalScript = MakeNewScriptInstance(filename);
 
             try {
-                result = globalScript.DoFile(filename);
+                //result = globalScript.DoString(File.ReadAllText(Path.Combine("h:\\lua\\", filename)), globalScript.Globals, "test.lua");
+                result = globalScript.DoFile(Path.Combine("h:\\lua\\", filename));
+                debugServer.AttachToScript(globalScript, Path.Combine("h:\\lua\\", filename));
             }
             catch (ScriptRuntimeException ex) {
                 Logger.Error($"{ex.DecoratedMessage}");
@@ -221,6 +246,11 @@ namespace UtilityBelt.Tools {
         }
         protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
+            try {
+                debugServer.Detach(globalScript);
+            }
+            catch { }
+            debugServer.Dispose();
         }
     }
 }

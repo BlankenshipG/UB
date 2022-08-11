@@ -86,6 +86,7 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("ACE_DatLoader"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("MoonSharp_Interpreter"));
+            System.Reflection.Assembly.Load((byte[])rm.GetObject("MoonSharp_VsCodeDebugger"));
         }
 
         /// <summary>
