@@ -96,7 +96,35 @@ namespace UtilityBelt.Tools {
             var scriptInterface = new ScriptInterface();
             scriptInterface.Init();
             var fs = UB.Core.Filter<FileService>();
-            
+
+            script.Globals["AttributeType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.AttributeType>();
+            script.Globals["Augmentations"] = UserData.CreateStatic<Decal.Adapter.Wrappers.Augmentations>();
+            script.Globals["BoolValueKey"] = UserData.CreateStatic<Decal.Adapter.Wrappers.BoolValueKey>();
+            script.Globals["CastEventType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.CastEventType>();
+            script.Globals["CharFilterAttributeType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.CharFilterAttributeType>();
+            script.Globals["CharFilterIndex"] = UserData.CreateStatic<Decal.Adapter.Wrappers.CharFilterIndex>();
+            script.Globals["CharFilterSkillType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.CharFilterSkillType>();
+            script.Globals["CharFilterVitalType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.CharFilterVitalType>();
+            script.Globals["CombatState"] = UserData.CreateStatic<Decal.Adapter.Wrappers.CombatState>();
+            script.Globals["D3DShape"] = UserData.CreateStatic<Decal.Adapter.Wrappers.D3DShape>();
+            script.Globals["D3DTextType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.D3DTextType>();
+            script.Globals["DoubleValueKey"] = UserData.CreateStatic<Decal.Adapter.Wrappers.DoubleValueKey>();
+            script.Globals["FellowshipEventType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.FellowshipEventType>();
+            script.Globals["FontWeight"] = UserData.CreateStatic<Decal.Adapter.Wrappers.FontWeight>();
+            script.Globals["LogoffEventType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.LogoffEventType>();
+            script.Globals["LongValueKey"] = UserData.CreateStatic<Decal.Adapter.Wrappers.LongValueKey>();
+            script.Globals["ObjectClass"] = UserData.CreateStatic<Decal.Adapter.Wrappers.ObjectClass>();
+            script.Globals["PlayerModifyEventType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.PlayerModifyEventType>();
+            script.Globals["PlayerXPEventType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.PlayerXPEventType>();
+            script.Globals["PortalEventType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.PortalEventType>();
+            script.Globals["SkillType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.SkillType>();
+            script.Globals["StringValueKey"] = UserData.CreateStatic<Decal.Adapter.Wrappers.StringValueKey>();
+            script.Globals["TrainingType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.TrainingType>();
+            script.Globals["UIElementType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.UIElementType>();
+            script.Globals["VitalType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.VitalType>();
+            script.Globals["WorldChangeType"] = UserData.CreateStatic<Decal.Adapter.Wrappers.WorldChangeType>();
+            script.Globals["WriteTextFormats"] = UserData.CreateStatic<Decal.Adapter.Wrappers.WriteTextFormats>();
+
             script.Globals["decal"] = UserData.Create(UB.Core);
             script.Globals["spellTable"] = UserData.Create(fs.SpellTable);
             script.Globals["decalfs"] = UserData.Create(fs);
@@ -127,6 +155,13 @@ namespace UtilityBelt.Tools {
 
         public object RunLuaFile(string filename) {
             DynValue result = null;
+
+            try {
+                globalScript.DoString("onScriptExit()");
+            }
+            catch { }
+
+            globalScript = MakeNewScriptInstance();
 
             try {
                 result = globalScript.DoFile(filename);
