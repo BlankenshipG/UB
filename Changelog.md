@@ -11,6 +11,7 @@
 - Add support for foolproof imbues within autotinker
 - Added previously unknown `/ub propertydump` property names
 - Added new [Overlay Maps](/docs/tools/OverlayMaps/)
+- Added lua scripting with `/ub lexec <string>` and `/ub lexec <file>` (API will change, currently exposes CoreManager at decal global, and decal FileService at decalfs global)
 
 ## 0.2.7 (2022-07-27) [UtilityBeltInstaller-0.2.7.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/f24f9359893592252815818da7b3b7ba/UtilityBeltInstaller-0.2.7.exe)
 - Add expression: wobjectgetactivespellids[WorldObject]

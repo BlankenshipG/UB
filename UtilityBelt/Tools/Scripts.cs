@@ -78,8 +78,6 @@ namespace UtilityBelt.Tools {
             MoonSharp.Interpreter.Script.GlobalOptions.RethrowExceptionNested = true;
 
             globalScript = MakeNewScriptInstance();
-
-            //UB.Core.CharacterFilter.Nam
         }
 
         private Script MakeNewScriptInstance() {
@@ -93,11 +91,7 @@ namespace UtilityBelt.Tools {
             script.Options.UseLuaErrorLocations = true;
             script.PerformanceStats.Enabled = true;
 
-            UserData.RegisterType<Decal.Adapter.CoreManager>();
-            UserData.RegisterType<Decal.Filters.SpellTable>();
-            UserData.RegisterType<Decal.Filters.SpellSchool>();
-            UserData.RegisterType<Decal.Filters.Spell>();
-            UserData.RegisterType<Decal.Adapter.Wrappers.CharacterFilter>();
+            UserData.RegistrationPolicy = MoonSharp.Interpreter.Interop.InteropRegistrationPolicy.Automatic;
             
             var scriptInterface = new ScriptInterface();
             scriptInterface.Init();
@@ -105,6 +99,7 @@ namespace UtilityBelt.Tools {
             
             script.Globals["decal"] = UserData.Create(UB.Core);
             script.Globals["spellTable"] = UserData.Create(fs.SpellTable);
+            script.Globals["decalfs"] = UserData.Create(fs);
 
             return script;
         }
