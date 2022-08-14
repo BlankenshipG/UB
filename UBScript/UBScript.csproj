@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A5D58E3E-C916-4186-B370-C77B89771534}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>UBScript</RootNamespace>
+    <AssemblyName>UBScript</AssemblyName>
+    <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
+    <OutputPath>bin\x86\Release\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <ErrorReport>prompt</ErrorReport>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MoonSharp.Interpreter, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
+      <HintPath>..\packages\MoonSharp.2.0.0.0\lib\net35-client\MoonSharp.Interpreter.dll</HintPath>
+    </Reference>
+    <Reference Include="MoonSharp.VsCodeDebugger, Version=1.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
+      <HintPath>..\packages\MoonSharp.Debugger.VsCode.2.0.0.0\lib\net35-client\MoonSharp.VsCodeDebugger.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Enums\AmmoType.cs" />
+    <Compile Include="Enums\AttributeID.cs" />
+    <Compile Include="Enums\BoolPropertyID.cs" />
+    <Compile Include="Enums\CoverageMask.cs" />
+    <Compile Include="Enums\DataPropertyID.cs" />
+    <Compile Include="Enums\FloatPropertyID.cs" />
+    <Compile Include="Enums\InstancePropertyID.cs" />
+    <Compile Include="Enums\Int64PropertyID.cs" />
+    <Compile Include="Enums\IntPropertyId.cs" />
+    <Compile Include="Enums\EquipMask.cs" />
+    <Compile Include="Enums\HookType.cs" />
+    <Compile Include="Enums\IconHighlight.cs" />
+    <Compile Include="Enums\MaterialType.cs" />
+    <Compile Include="Enums\ObjectDescriptionFlag.cs" />
+    <Compile Include="Enums\ObjectType.cs" />
+    <Compile Include="Enums\RadarBehavior.cs" />
+    <Compile Include="Enums\RadarColor.cs" />
+    <Compile Include="Enums\StringPropertyID.cs" />
+    <Compile Include="Enums\UsableType.cs" />
+    <Compile Include="Enums\VitalID.cs" />
+    <Compile Include="Enums\WeenieHeaderFlag.cs" />
+    <Compile Include="Enums\WieldType.cs" />
+    <Compile Include="Interfaces\IAnimPartChange.cs" />
+    <Compile Include="Interfaces\IAttribute.cs" />
+    <Compile Include="Interfaces\ISkill.cs" />
+    <Compile Include="Enums\AddRemoveEventType.cs" />
+    <Compile Include="Enums\CastEventType.cs" />
+    <Compile Include="Enums\CharacterOptions1.cs" />
+    <Compile Include="Enums\CharacterOptions2.cs" />
+    <Compile Include="Enums\ClientState.cs" />
+    <Compile Include="Enums\FellowshipEventType.cs" />
+    <Compile Include="Enums\PhysicsDescriptionFlag.cs" />
+    <Compile Include="Enums\PhysicsState.cs" />
+    <Compile Include="Enums\PortalEventType.cs" />
+    <Compile Include="Enums\SkillTrainingType.cs" />
+    <Compile Include="Enums\SkillID.cs" />
+    <Compile Include="Enums\VitalType.cs" />
+    <Compile Include="Enums\XPChangeType.cs" />
+    <Compile Include="EventArgs\CharacterSelectScreenEventArgs.cs" />
+    <Compile Include="EventArgs\ClientStateChangedEventArgs.cs" />
+    <Compile Include="EventArgs\DeathEventArgs.cs" />
+    <Compile Include="EventArgs\EnchantmentsChangedEventArgs.cs" />
+    <Compile Include="EventArgs\ExperienceChangedEventArgs.cs" />
+    <Compile Include="EventArgs\FellowshipChangedEventArgs.cs" />
+    <Compile Include="EventArgs\LoginCompleteEventArgs.cs" />
+    <Compile Include="EventArgs\LoginEventArgs.cs" />
+    <Compile Include="EventArgs\PortalModeChangedEventArgs.cs" />
+    <Compile Include="EventArgs\KnownSpellsChangedEventArgs.cs" />
+    <Compile Include="EventArgs\SpellCastEventArgs.cs" />
+    <Compile Include="EventArgs\VitalsChangedEventArgs.cs" />
+    <Compile Include="Interfaces\ICharacterInterface.cs" />
+    <Compile Include="Interfaces\IFrame.cs" />
+    <Compile Include="Interfaces\IGameInterface.cs" />
+    <Compile Include="Interfaces\IObjectDesc.cs" />
+    <Compile Include="Interfaces\IPhysicsChild.cs" />
+    <Compile Include="Interfaces\IPhysicsDescription.cs" />
+    <Compile Include="Interfaces\IPosition.cs" />
+    <Compile Include="Interfaces\IQuaternion.cs" />
+    <Compile Include="Interfaces\IRestrictionDB.cs" />
+    <Compile Include="Interfaces\IVector3.cs" />
+    <Compile Include="Interfaces\IVital.cs" />
+    <Compile Include="Interfaces\IWeenieDescription.cs" />
+    <Compile Include="Interfaces\IWorldInterface.cs" />
+    <Compile Include="ScriptContext.cs" />
+    <Compile Include="ScriptManager.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Interfaces\ISubpalette.cs" />
+    <Compile Include="Interfaces\ITextureMapChange.cs" />
+    <Compile Include="UBScript.cs" />
+    <Compile Include="Interfaces\IWeenie.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

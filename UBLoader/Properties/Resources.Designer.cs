@@ -93,26 +93,6 @@ namespace UBLoader.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
-        internal static byte[] MoonSharp_Interpreter {
-            get {
-                object obj = ResourceManager.GetObject("MoonSharp_Interpreter", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
-        internal static byte[] MoonSharp_VsCodeDebugger {
-            get {
-                object obj = ResourceManager.GetObject("MoonSharp_VsCodeDebugger", resourceCulture);
-                return ((byte[])(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Byte[].
-        /// </summary>
         internal static byte[] Newtonsoft_Json {
             get {
                 object obj = ResourceManager.GetObject("Newtonsoft_Json", resourceCulture);

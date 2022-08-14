@@ -37,6 +37,11 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Deps\0Harmony.dll</HintPath>
     </Reference>
+    <Reference Include="ACMessageDefs, Version=1.0.0.0, Culture=neutral, processorArchitecture=x86">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Deps\ACMessageDefs.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
     <Reference Include="Decal.Adapter">
       <HintPath>C:\Program Files (x86)\Decal 3.0\Decal.Adapter.dll</HintPath>
       <Private>False</Private>
@@ -69,9 +74,11 @@
     </Reference>
     <Reference Include="MoonSharp.Interpreter, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.2.0.0.0\lib\net35-client\MoonSharp.Interpreter.dll</HintPath>
+      <Private>True</Private>
     </Reference>
     <Reference Include="MoonSharp.RemoteDebugger, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.Debugger.2.0.0.0\lib\net35-client\MoonSharp.RemoteDebugger.dll</HintPath>
+      <Private>True</Private>
     </Reference>
     <Reference Include="MoonSharp.VsCodeDebugger, Version=1.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.Debugger.VsCode.2.0.0.0\lib\net35-client\MoonSharp.VsCodeDebugger.dll</HintPath>
@@ -98,9 +105,30 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Lib\ScriptInterface\ACCharacterInterface.cs" />
+    <Compile Include="Lib\ScriptInterface\ACGameInterface.cs" />
+    <Compile Include="Lib\ScriptInterface\ACWorldInterface.cs" />
+    <Compile Include="Lib\ScriptInterface\AnimPartChange.cs" />
+    <Compile Include="Lib\ScriptInterface\Attribute.cs" />
+    <Compile Include="Lib\ScriptInterface\Skill.cs" />
+    <Compile Include="Lib\ScriptInterface\CharacterState.cs" />
     <Compile Include="Lib\File.cs" />
     <Compile Include="FilterCore.cs" />
+    <Compile Include="Lib\ScriptInterface\Frame.cs" />
+    <Compile Include="Lib\ScriptInterface\GameState.cs" />
     <Compile Include="Lib\ObservableDictionary.cs" />
+    <Compile Include="Lib\ScriptInterface\ObjectDesc.cs" />
+    <Compile Include="Lib\ScriptInterface\PhysicsChild.cs" />
+    <Compile Include="Lib\ScriptInterface\PhysicsDescription.cs" />
+    <Compile Include="Lib\ScriptInterface\Position.cs" />
+    <Compile Include="Lib\ScriptInterface\Quaternion.cs" />
+    <Compile Include="Lib\ScriptInterface\RestrictionDB.cs" />
+    <Compile Include="Lib\ScriptInterface\Subpalette.cs" />
+    <Compile Include="Lib\ScriptInterface\TextureMapChange.cs" />
+    <Compile Include="Lib\ScriptInterface\Vector3.cs" />
+    <Compile Include="Lib\ScriptInterface\Vital.cs" />
+    <Compile Include="Lib\ScriptInterface\Weenie.cs" />
+    <Compile Include="Lib\ScriptInterface\WeenieDescription.cs" />
     <Compile Include="Lib\Settings\Alias.cs" />
     <Compile Include="Lib\Settings\CharacterState.cs" />
     <Compile Include="Lib\Settings\ChatLogRule.cs" />
@@ -112,6 +140,7 @@
     <Compile Include="Lib\Settings\SettingAttributes.cs" />
     <Compile Include="Lib\Settings\SettingChangedEventArgs.cs" />
     <Compile Include="Lib\Settings\Settings.cs" />
+    <Compile Include="Lib\ScriptInterface\WorldState.cs" />
     <Compile Include="Lib\XPHelper.cs" />
     <Compile Include="LoaderLogin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -130,6 +159,7 @@
     <None Include="Deps\Newtonsoft.Json.dll" />
     <Content Include="Deps\0Harmony.dll" />
     <Content Include="Deps\ACE.DatLoader.dll" />
+    <Content Include="Deps\ACMessageDefs.dll" />
     <Content Include="Deps\Antlr4.Runtime.dll" />
     <Content Include="Deps\LiteDB.dll" />
     <Content Include="Deps\MoonSharp.Interpreter.dll" />
@@ -143,7 +173,12 @@
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\UBScript\UBScript.csproj">
+      <Project>{a5d58e3e-c916-4186-b370-c77b89771534}</Project>
+      <Name>UBScript</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\MSBuildTasks.1.5.0.235\build\MSBuildTasks.targets" Condition="Exists('..\packages\MSBuildTasks.1.5.0.235\build\MSBuildTasks.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

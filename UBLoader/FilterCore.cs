@@ -14,6 +14,9 @@ using UBLoader.Lib.Settings;
 using Exceptionless;
 using System.Text;
 using System.Text.RegularExpressions;
+using UBScript;
+using UBLoader.Lib;
+using UBLoader.Lib.ScriptInterface;
 
 namespace UBLoader {
     [FriendlyName("UtilityBelt")]
@@ -22,12 +25,15 @@ namespace UBLoader {
         public static Assembly CurrentAssembly;
         public static Type PluginType;
         public static FileSystemWatcher PluginWatcher = null;
+
+        public static CoreManager DecalCore { get; private set; }
         public static Settings Settings { get; set; }
         public static bool PluginsReady = false;
 
         private bool needsReload = false;
         private DateTime lastFileChange = DateTime.UtcNow;
         private static bool hasLoaded = false;
+        private static bool didInitScripts = false;
 
         // we store player skills from PlayerDesc message because decal doesn't like old skills
         public static Dictionary<int, int> PlayerDescSkillState = new Dictionary<int, int>();
@@ -54,6 +60,12 @@ namespace UBLoader {
                 return System.IO.Path.Combine(PluginAssemblyDirectory, $"{PluginAssemblyName}.config");
             }
         }
+
+        public static ScriptManager<ACGameInterface> Scripts { get; private set; }
+        public static GameState GameState { get; private set; }
+
+        public static event EventHandler<NetworkMessageEventArgs> _ClientDispatch;
+        public static event EventHandler<NetworkMessageEventArgs> _ServerDispatch;
 
         #region Global Settings
         public class GlobalSettings : ISetting {
@@ -85,8 +97,6 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("Antlr4_Runtime"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("ACE_DatLoader"));
-            System.Reflection.Assembly.Load((byte[])rm.GetObject("MoonSharp_Interpreter"));
-            System.Reflection.Assembly.Load((byte[])rm.GetObject("MoonSharp_VsCodeDebugger"));
         }
 
         /// <summary>
@@ -94,6 +104,10 @@ namespace UBLoader {
         /// </summary>
         protected override void Startup() {
             try {
+                ClientDispatch += (s, e) => _ClientDispatch?.Invoke(s, e);
+                ServerDispatch += (s, e) => _ServerDispatch?.Invoke(s, e);
+
+                DecalCore = Core;
                 Settings = new Settings(this, System.IO.Path.Combine(PluginAssemblyDirectory, "utilitybelt.settings.json"));
                 Settings.Load();
 
@@ -110,6 +124,15 @@ namespace UBLoader {
 
                 if (!Global.FrameRate.IsDefault)
                     UBHelper.SimpleFrameLimiter.globalMax = Global.FrameRate;
+
+                GameState = new GameState();
+                var options = new ScriptManagerOptions() {
+                    LogAction = (s) => LogError(s),
+                    ScriptDirectory = System.IO.Path.Combine(PluginAssemblyDirectory, "scripts"),
+                    StartVSCodeDebugServer = true
+                };
+
+                Scripts = new ScriptManager<ACGameInterface>(options);
             }
             catch (Exception ex) { LogException(ex); }
         }
@@ -299,6 +322,7 @@ namespace UBLoader {
                 if (Settings.NeedsSave)
                     Settings.Save();
                 Global.FrameRate.Changed -= FrameRate_Changed;
+                GameState?.Dispose();
                 Settings.Dispose();
                 UBHelper.Core.GameStateChanged -= Core_GameStateChanged;
                 UnloadPluginAssembly();

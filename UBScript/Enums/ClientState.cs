@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace UBScript.Enums {
+    public enum ClientState {
+        Initial = 0,
+        Game_Started = 1,
+        Character_Select_Screen = 2,
+        Creating_Character = 3,
+        Entering_Game = 4,
+        PlayerDesc_Received = 5,
+        In_Game = 6,
+        Logging_Out = 7,
+        Disconnected = 8
+    }
+}
