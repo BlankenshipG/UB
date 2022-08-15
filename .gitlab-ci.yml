@@ -4,6 +4,7 @@ variables:
   VSTEST_PATH: 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\Common7\IDE\Extensions\TestPlatform\vstest.console.exe'
   NSIS_PATH: 'C:\Program Files (x86)\NSIS\makensis.exe'
   HUGO_PATH: 'C:\Tools\hugo.exe'
+  DOCFX_PATH: 'C:\ProgramData\chocolatey\bin\docfx.exe'
   CURL_PATH: 'C:\Tools\curl.exe'
   INSTALLER_PATH: '.\Installer\Install.nsi'
   BUILD_PATH: '.\bin'
@@ -34,15 +35,16 @@ deploy staging:
     - '$env:UB_INSTALLER_OUT = ".\public\$env:CI_COMMIT_REF_NAME\" + (Get-ChildItem $env:BUILD_PATH\UtilityBeltInstaller*.exe).Name'
     - 'Remove-Item -Force ".\public" -Recurse -ErrorAction Ignore; echo 1'
     - '& "$env:BUILD_PATH\ubdocsgen\UBDocsGen.exe" "$env:CI_COMMIT_REF_NAME"'
-    - '& "$env:HUGO_PATH" --themesDir .\Site\themes\ --destination ".\public\$env:CI_COMMIT_REF_NAME\" --baseURL $env:STAGING_URL/$env:CI_COMMIT_REF_NAME/'
+    - '& "$env:DOCFX_PATH" .\docs\docfx.json'
     - 'Remove-Item -Force "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse -ErrorAction Ignore; echo 1'
-    - 'Copy-Item -Path ".\public\*" -Destination "$env:WEB_PATH" -Recurse'
+    - 'Create-Item -Path "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME"'
+    - 'Copy-Item -Path ".\docs\_site\*" -Destination "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse'
     - 'python .\scripts\clean-and-generate-staging-index.py'
     - 'surge --domain $env:STAGING_URL $env:WEB_PATH'
   artifacts:
     expire_in: 30 days
     paths:
-      - '.\public\$env:CI_COMMIT_REF_NAME\'
+      - '.\docs\_site\'
   except:
     - release
 
@@ -51,7 +53,8 @@ pages:
   script:
   - 'Remove-Item -Force ".\public" -Recurse -ErrorAction Ignore; echo 1'
   - '& "$env:BUILD_PATH\ubdocsgen\UBDocsGen.exe" release'
-  - '& "$env:HUGO_PATH" --themesDir .\Site\themes\'
+  - 'Create-Item -Path ".\public"'
+  - 'Copy-Item -Path ".\docs\_site\*" -Destination ".\public" -Recurse'
   artifacts:
     paths:
     - public

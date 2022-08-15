@@ -68,6 +68,7 @@ namespace UBLoader {
         public static event EventHandler<NetworkMessageEventArgs> _ServerDispatch;
 
         #region Global Settings
+        [Summary("Global Settings")]
         public class GlobalSettings : ISetting {
             [Summary("Plugin storage directory path")]
             public Setting<string> PluginStorageDirectory = new Setting<string>(System.IO.Path.Combine(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Personal), "Decal Plugins"), PluginName));

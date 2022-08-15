@@ -1,0 +1,7 @@
+code {
+  word-break: break-all;
+}
+
+#affix {
+  overflow-y: auto;
+}

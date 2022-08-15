@@ -1,0 +1,13 @@
+- name: Releases
+  href: releases/
+  homepage: releases/index.md
+- name: Documentation
+  href: docs/
+  homepage: docs/overview.md
+- name: Scripting Api
+  href: api/
+  homepage: api/index.md
+- name: Discord
+  href: https://discord.gg/c75pPaz
+- name: GitLab
+  href: https://gitlab.com/utilitybelt/utilitybelt.gitlab.io

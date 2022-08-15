@@ -138,7 +138,7 @@ namespace UBScript.Interfaces {
         uint Header2 { get; }
 
         /// <summary>
-        /// plural object name (if not specified, use <name> followed by 's' or 'es')
+        /// plural object name (if not specified, use name followed by 's' or 'es')
         /// </summary>
         string PluralName { get; }
 

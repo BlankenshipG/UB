@@ -124,9 +124,64 @@ namespace UBDocsGen {
         public static string BuildBranch { get; private set; }
         public static string AssemblyPath { get; private set; }
         public static string ProjectRoot { get; private set; }
+        public static string DocFXRoot { get; private set; }
         public static UtilityBeltPlugin UB { get; private set; }
         public static UBLoader.FilterCore Loader { get; private set; }
         public static List<SettingInfo> GlobalSettingInfos { get; private set; }
+
+        public class Route {
+            public Route Parent { get; set; } = null;
+            public string Name { get; set; } = "";
+            public string MarkDown { get; set; } = "";
+            public string Path {
+                get {
+                    if (!string.IsNullOrEmpty(CustomPath))
+                        return CustomPath;
+                    if (Children.Count > 0) {
+                        return EncodePath(Name);
+                    }
+                    else {
+                        return $"{EncodePath(Name)}.md";
+                    }
+                }
+            }
+
+            public string File { get; set; } = "";
+            public List<Route> Children { get; } = new List<Route>();
+            public bool WriteMarkdown { get; internal set; } = true;
+            public string CustomPath { get; internal set; }
+
+            public void AddChild(Route route) {
+                route.Parent = this;
+                Children.Add(route);
+            }
+
+            public string GetFullPath() {
+                var current = this;
+                var parts = new List<string>();
+                while (current != null) {
+                    parts.Insert(0, current.Path);
+                    current = current.Parent;
+                }
+
+                return $"{string.Join("/", parts.ToArray())}";
+            }
+
+            public string GetMarkdownContent() {
+                if (!string.IsNullOrEmpty(File) && System.IO.File.Exists(File)) {
+                    return System.IO.File.ReadAllText(File);
+                }
+
+                return MarkDown;
+            }
+
+            public static string EncodePath(string name) {
+                return name.ToLower().Replace(" ", "-");
+            }
+        }
+
+        public static List<Route> DocRoutes = new List<Route>();
+        public static List<Route> ReleaseRoutes = new List<Route>();
 
         static void Main(string[] args) {
             try {
@@ -135,7 +190,8 @@ namespace UBDocsGen {
                     throw new Exception($"BuildBranch invalid: {BuildBranch}");
                 }
                 AssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                ProjectRoot = Path.GetFullPath(Path.Combine(AssemblyPath, Path.Combine("..", "..")));
+                ProjectRoot = Path.GetFullPath(Path.Combine(Path.Combine(Path.GetFullPath(AssemblyPath), ".."), ".."));
+                DocFXRoot = Path.Combine(ProjectRoot, "docs");
                 Console.WriteLine($"Project Root: {ProjectRoot}");
                 Init();
             }
@@ -146,6 +202,14 @@ namespace UBDocsGen {
         }
 
         private static void Init() {
+            docsDir = Path.Combine(DocFXRoot, "docs");
+            if (Directory.Exists(docsDir))
+                Directory.Delete(docsDir, true);
+            Directory.CreateDirectory(docsDir);
+            if (Directory.Exists(Path.Combine(ProjectRoot, "public")))
+                Directory.Delete(Path.Combine(ProjectRoot, "public"), true);
+            Directory.CreateDirectory(Path.Combine(ProjectRoot, "public"));
+
             Loader = new UBLoader.FilterCore();
             UBLoader.FilterCore.Settings = new Settings(Loader, "");
             UB = new UtilityBeltPlugin();
@@ -155,14 +219,79 @@ namespace UBDocsGen {
             InitToolInfo(UB);
             GlobalSettingInfos = GetSettings(Loader, "Global");
 
-            GenerateToolSummaries(Path.Combine(ProjectRoot, "Site/layouts/partials/tool-summaries.html"));
-            GenerateReleases(Path.Combine(ProjectRoot, "Site/content/releases/"), Path.Combine(ProjectRoot, "Site/layouts/partials/"));
-            GenerateToolPages(Path.Combine(ProjectRoot, "Site/content/docs/tools/"));
-            GenerateSettingsPage(Path.Combine(ProjectRoot, "Site/content/docs/plugin-settings.md"));
-            GenerateCommandLinePage(Path.Combine(ProjectRoot, "Site/content/docs/command-line.md"));
-            GenerateExpressionsPage(Path.Combine(ProjectRoot, "Site/content/docs/expressions.md"));
+            Console.WriteLine($"Global Settings: {GlobalSettingInfos.Count}");
 
-            MakeFooter();
+            DocRoutes.Add(new Route() { Name = "Overview", File = Path.Combine(Path.Combine(Path.Combine(DocFXRoot, "content"), "docs"), "overview.md") });
+            DocRoutes.Add(new Route() { Name = "Config Files", File = Path.Combine(Path.Combine(Path.Combine(DocFXRoot, "content"), "docs"), "config-files.md") });
+
+
+            GenerateToolSummaries(Path.Combine(DocFXRoot, "docs/tools/index.md"));
+            GenerateToolPages(Path.Combine(DocFXRoot, "docs/tools/"));
+            GenerateCommandLinePage(Path.Combine(DocFXRoot, "docs/command-line.md"));
+            GenerateExpressionsPage(Path.Combine(DocFXRoot, "docs/expressions.md"));
+            GenerateSettingsPage(Path.Combine(DocFXRoot, "docs/settings.md"));
+            GenerateReleases(Path.Combine(DocFXRoot, "releases/"), Path.Combine(DocFXRoot, "content/partials/"));
+
+            DocRoutes.Add(new Route() { Name = "Scripts", File = Path.Combine(Path.Combine(Path.Combine(Path.Combine(DocFXRoot, "content"), "docs"), "scripts"), "index.md") });
+            DocRoutes.Add(new Route() { Name = "Reporting Bugs", File = Path.Combine(Path.Combine(Path.Combine(DocFXRoot, "content"), "docs"), "reporting-bugs.md") });
+
+            GenerateDocs(DocRoutes);
+        }
+
+        private static void GenerateDocs(List<Route> routes) {
+            var stringBuilder = new StringBuilder();
+            foreach (var route in routes) {
+                WriteRouteFiles(stringBuilder, route, 0);
+            }
+
+            WriteTOC(Path.Combine(docsDir, "toc.yml"), routes);
+        }
+
+        private static void WriteTOC(string v, List<Route> routes) {
+            Console.WriteLine($"Generating TOC: {v}");
+            var stringBuilder = new StringBuilder();
+            foreach (var route in routes) {
+                WriteRouteTOC(stringBuilder, route, 0);
+            }
+
+            File.WriteAllText(v, stringBuilder.ToString());
+        }
+
+        private static void WriteRouteTOC(StringBuilder stringbuilder, Route route, int depth) {
+            var pad = new string(' ', depth * 2);
+            stringbuilder.AppendLine($"{pad}- name: {route.Name}");
+
+            var path = Path.Combine(DocFXRoot, Path.Combine("docs", route.GetFullPath()));
+
+            if (route.Children.Count > 0) {
+                stringbuilder.AppendLine($"{pad}  href: {route.GetFullPath()}/index.md");
+                stringbuilder.AppendLine($"{pad}  homepage: {route.Path}/index.md");
+                stringbuilder.AppendLine($"{pad}  items:");
+                foreach (var child in route.Children) {
+                    WriteRouteTOC(stringbuilder, child, depth + 1);
+                }
+            }
+            else {
+                stringbuilder.AppendLine($"{pad}  href: {route.GetFullPath()}");
+            }
+        }
+
+        private static void WriteRouteFiles(StringBuilder stringbuilder, Route route, int depth) { 
+            var path = Path.Combine(DocFXRoot, Path.Combine("docs", route.GetFullPath()));
+
+            if (route.Children.Count > 0) {
+                Directory.CreateDirectory(path);
+                foreach (var child in route.Children) {
+                    WriteRouteFiles(stringbuilder, child, depth + 1);
+                }
+
+                if (route.WriteMarkdown)
+                    File.WriteAllText(Path.Combine(path, "index.md"), route.GetMarkdownContent());
+            }
+            else {
+                if (route.WriteMarkdown)
+                    File.WriteAllText(path, route.GetMarkdownContent());
+            }
         }
 
         private static void MakeFooter() {
@@ -209,6 +338,11 @@ namespace UBDocsGen {
                         var commands = GetCommands(toolProp);
                         var settings = GetSettings(toolProp.GetValue(UB), toolProp.Name);
                         var expressions = GetExpressions(toolProp);
+
+                        commands.Sort((a, b) => a.Verb.CompareTo(b.Verb));
+                        settings.Sort((a, b) => a.Name.CompareTo(b.Name));
+                        expressions.Sort((a, b) => a.MethodName.CompareTo(b.MethodName));
+
 
                         var info = new ToolInfo(name, summary, description, commands, settings, expressions);
 
@@ -328,16 +462,23 @@ namespace UBDocsGen {
 
         private static List<SettingInfo> GetSettings(object parent, string history="") {
             var settings = new List<SettingInfo>();
-            if (parent == null)
+            if (parent == null) {
+                Console.WriteLine($"parent null: {history}");
                 return settings;
+            }
+
+            if (parent.GetType() == typeof(UBLoader.FilterCore)) {
+                parent = parent.GetType().GetField("Global").GetValue(parent);
+            }
 
             var children = parent.GetType().GetFields(Settings.BindingFlags);
             if (children != null && children.Length > 0) {
                 var childrenSettings = children.ToList().Where(f => typeof(ISetting).IsAssignableFrom(f.FieldType));
                 foreach (var field in childrenSettings) {
                     var settingInfo = RegisterSetting(field, parent, history);
-                    if (settingInfo != null)
+                    if (settingInfo != null) {
                         settings.Add(settingInfo);
+                    }
                 }
             }
             return settings;
@@ -392,40 +533,40 @@ namespace UBDocsGen {
 
         #region Template Generators
         private static void GenerateToolSummaries(string v) {
-            StringWriter stringWriter = new StringWriter();
+            Directory.CreateDirectory(Path.GetDirectoryName(v));
+            StringBuilder stringWriter = new StringBuilder();
+            stringWriter.AppendLine(File.ReadAllText(Path.Combine(DocFXRoot, "content/docs/tools/index.md")));
 
-            using (HtmlTextWriter writer = new HtmlTextWriter(stringWriter)) {
-                foreach (var kp in AvailableTools) {
-                    // skip tools without a summary defined
-                    if (string.IsNullOrEmpty(kp.Value.Summary)) continue;
+            foreach (var kp in AvailableTools) {
+                // skip tools without a summary defined
+                if (string.IsNullOrEmpty(kp.Value.Summary)) continue;
 
-                    writer.RenderBeginTag(HtmlTextWriterTag.Div); // Begin div
-
-                    writer.RenderBeginTag(HtmlTextWriterTag.H3); // Begin h3
-
-                    writer.AddAttribute(HtmlTextWriterAttribute.Href, $"docs/tools/{kp.Key.ToLower()}/");
-                    writer.RenderBeginTag(HtmlTextWriterTag.A); // Begin 1
-                    writer.Write(kp.Key);
-                    writer.RenderEndTag(); // End 1
-
-                    writer.RenderEndTag(); // End h3
-
-                    writer.RenderBeginTag(HtmlTextWriterTag.Blockquote); // Begin Blockquote
-                    writer.Write(kp.Value.Summary);
-                    writer.RenderEndTag(); // End Blockquote
-
-                    writer.RenderEndTag(); // End div
-                    writer.Write("\n");
-                }
+                stringWriter.AppendLine($"### [{kp.Key}](/docs/tools/{Route.EncodePath(kp.Key)}.html)");
+                stringWriter.AppendLine("");
+                stringWriter.AppendLine(kp.Value.Summary);
+                stringWriter.AppendLine("");
             }
-
             File.WriteAllText(v, stringWriter.ToString());
         }
 
         private static Regex changelogTitleRe = new Regex(@"^## (?<version>\d+\.\d+\.\d+) ?\(?(?<releaseDate>[^)]+)\)? ?(?<downloadMarkdown>\[(?<downloadText>[^]]+)\])?(\((?<downloadLink>[^\)]+)\))?");
+        private static string docsDir;
 
         private static void GenerateReleases(string releasePagesPath, string partialsPath) {
+            if (Directory.Exists(releasePagesPath))
+                Directory.Delete(releasePagesPath, true);
+            Directory.CreateDirectory(releasePagesPath);
             var changelog = File.ReadAllLines(Path.Combine(ProjectRoot, "./Changelog.md"));
+
+            var latestRelease = new Route() {
+                Name = "Latest Release",
+                CustomPath = "index.md"
+            };
+            ReleaseRoutes.Add(latestRelease);
+            var oldReleases = new Route() {
+                Name = "Old Releases"
+            };
+            ReleaseRoutes.Add(oldReleases);
 
             var stringWriter = new StringWriter();
             var title = "";
@@ -433,6 +574,8 @@ namespace UBDocsGen {
             var downloadLink = "";
             var installerPath = "";
             bool didWriteLatest = false;
+
+            var releaseIndexContent = new StringWriter();
 
             var i = 23;
             foreach (var line in changelog) {
@@ -443,14 +586,19 @@ namespace UBDocsGen {
                         stringWriter.WriteLine($"<div class='download-installer'><a href='{installerPath}' class='btn btn-success btn-lg get-started-btn'>Download UtilityBelt {title} Installer</a></div>");
 
                         Console.WriteLine($"Writing Release: {title} to {path}");
-                        File.WriteAllText(path, stringWriter.ToString());
+                       // File.WriteAllText(path, stringWriter.ToString());
+
+                        if (didWriteLatest) {
+                            releaseIndexContent.WriteLine(stringWriter.ToString());
+                        }
+                        else {
+                            didWriteLatest = true;
+                            latestRelease.File = path;
+                            latestRelease.Name = $"Latest Release ({title})";
+                            File.WriteAllText(Path.Combine(releasePagesPath, $"index.md"), $"## Latest Release\n\n{stringWriter}");
+                        }
 
                         if (releaseDate != match.Groups["releaseDate"].Value) i = 23;
-
-                        if (!didWriteLatest) {
-                            didWriteLatest = true;
-                            File.WriteAllText(Path.Combine(partialsPath, "download-latest.html"), $"<a href='{installerPath}' class='btn btn-success btn-lg get-started-btn'>Download UtilityBelt {title} Installer</a>");
-                        }
 
                         i--;
 
@@ -478,9 +626,12 @@ namespace UBDocsGen {
                         if (!File.Exists(expectedInstallerPath)) {
                             throw new Exception($"Could not find installer: {expectedInstallerPath}");
                         }
-                        installerPath = $"{StagingURL}{BuildBranch}/{newInstallerName}";
-                        Directory.CreateDirectory(Path.Combine(ProjectRoot, $"public\\{BuildBranch}"));
-                        File.Copy(expectedInstallerPath, Path.Combine(ProjectRoot, $"public\\{BuildBranch}\\{newInstallerName}"));
+                        installerPath = $"{StagingURL}{BuildBranch}/installers/{newInstallerName}";
+                        Directory.CreateDirectory(Path.Combine(DocFXRoot, $"installers"));
+                        var p = Path.Combine(DocFXRoot, $"installers\\{newInstallerName}");
+                        if (File.Exists(p))
+                            File.Delete(p);
+                        File.Copy(expectedInstallerPath, p);
                         releaseDate = DateTime.Now.ToString("yyyy-MM-dd");
                     }
                     else {
@@ -489,7 +640,10 @@ namespace UBDocsGen {
                     }
 
                     // TZ is for hacky ordering of releases on the same day, since thats all we track...
-                    WritePageHeader(stringWriter, title, $"{releaseDate}T00:00:{i:D2}Z", "");
+                    //WritePageHeader(stringWriter, title, $"{releaseDate}T00:00:{i:D2}Z", "");
+
+                    stringWriter.WriteLine($"### {title}");
+                    stringWriter.WriteLine($"");
                 }
                 else {
                     if (line.StartsWith("- ")) {
@@ -502,75 +656,110 @@ namespace UBDocsGen {
 
                 stringWriter.Flush();
             }
+
+
+            var fp = Path.Combine(Path.Combine(DocFXRoot, "releases"), "old-releases.md");
+            File.WriteAllText(fp, $"## Old Releases\n\n{releaseIndexContent.ToString()}");
+            oldReleases.File = fp;
+
+            WriteTOC(Path.Combine(Path.Combine(DocFXRoot, "releases"), "toc.yml"), ReleaseRoutes);
         }
 
         private static void GenerateToolPages(string toolDocsPath) {
+            Directory.CreateDirectory(toolDocsPath);
+            var toolsRoute = new Route() { Name = "Tools", WriteMarkdown = false };
+            DocRoutes.Add(toolsRoute);
             foreach (var kp in AvailableTools) {
                 if (string.IsNullOrEmpty(kp.Value.Summary)) continue;
 
-                var outFile = Path.Combine(toolDocsPath, kp.Key + ".md");
+                var outFile = Path.Combine(toolDocsPath, kp.Key.ToLower() + ".md");
                 var stringWriter = new StringWriter();
 
-                WritePageHeader(stringWriter, kp.Key, "", "tool: true");
+                //WritePageHeader(stringWriter, kp.Key, "", "tool: true");
                 WriteToolPage(stringWriter, kp);
 
-                Console.WriteLine($"Writing Tool Docs: {outFile}");
-                File.WriteAllText(outFile, stringWriter.ToString());
+                toolsRoute.AddChild(new Route() {
+                    Name = kp.Value.Name,
+                    MarkDown = stringWriter.ToString()
+                });
             }
         }
 
         private static void GenerateSettingsPage(string v) {
             var stringWriter = new StringWriter();
+            stringWriter.WriteLine(File.ReadAllText(Path.Combine(DocFXRoot, "content/docs/settings.md")));
 
-            WritePageHeader(stringWriter, "Settings", "", "");
-
-            stringWriter.WriteLine(@"
-All settings take immediate effect on the plugin, and will save to your [character settings](/docs/configfiles/#settings-json) file. You can manipulate settings from the command line using the command below.
-            ");
+            stringWriter.WriteLine("");
+            stringWriter.WriteLine("### Setting Commands");
+            stringWriter.WriteLine("");
 
             WriteCommand(stringWriter, AvailableTools["Plugin"].Commands.Find(t => t.Verb == "opt"));
 
+            stringWriter.WriteLine("");
+            stringWriter.WriteLine("### Global Settings");
+            stringWriter.WriteLine("");
+
+            GlobalSettingInfos.Sort((a, b) => a.Name.CompareTo(b.Name));
             foreach (var setting in GlobalSettingInfos) {
                 WriteSetting(stringWriter, setting);
             }
 
+            stringWriter.WriteLine("");
+            stringWriter.WriteLine("### Character Settings");
+            stringWriter.WriteLine("");
+
+            var settings = new List<SettingInfo>();
             foreach (var tool in AvailableTools) {
                 foreach (var setting in tool.Value.Settings) {
-                    WriteSetting(stringWriter, setting);
+                    settings.Add(setting);
                 }
             }
 
+            settings.Sort((a, b) => a.Name.CompareTo(b.Name));
+            foreach (var setting in settings) {
+                WriteSetting(stringWriter, setting);
+            }
+
             File.WriteAllText(v, stringWriter.ToString());
+            DocRoutes.Add(new Route() { Name = "Settings", File = v });
         }
 
         private static void GenerateCommandLinePage(string v) {
             var stringWriter = new StringWriter();
+            stringWriter.WriteLine(File.ReadAllText(Path.Combine(DocFXRoot, "content/docs/command-line.md")));
 
-            WritePageHeader(stringWriter, "Command Line", "", "");
-
+            var commands = new List<CommandInfo>();
             foreach (var tool in AvailableTools) {
                 foreach (var command in tool.Value.Commands) {
-                    WriteCommand(stringWriter, command);
+                    commands.Add(command);
                 }
             }
 
+            commands.Sort((a, b) => a.Verb.CompareTo(b.Verb));
+            foreach (var command in commands) {
+                WriteCommand(stringWriter, command);
+            }
+
             File.WriteAllText(v, stringWriter.ToString());
+            DocRoutes.Add(new Route() { Name = "Command Line", File = v });
         }
 
         private static void GenerateExpressionsPage(string v) {
             var stringWriter = new StringWriter();
-
-            WritePageHeader(stringWriter, "Expressions", "", "");
-
-            stringWriter.WriteLine(File.ReadAllText(Path.Combine(ProjectRoot, @"Site/content/docs/_expressions_summary.md")));
-
+            stringWriter.WriteLine(File.ReadAllText(Path.Combine(DocFXRoot, "content/docs/expressions.md")));
+            var methods = new List<ExpressionInfo>();
             foreach (var tool in AvailableTools) {
                 foreach (var method in tool.Value.ExpressionMethods) {
-                    WriteExpressionMethod(stringWriter, method);
+                    methods.Add(method);
                 }
             }
 
+            methods.Sort((a, b) => a.MethodName.CompareTo(b.MethodName));
+            foreach (var method in methods) {
+                WriteExpressionMethod(stringWriter, method);
+            }
             File.WriteAllText(v, stringWriter.ToString());
+            DocRoutes.Add(new Route() { Name = "Expressions", File = v });
         }
         #endregion
 
@@ -596,7 +785,8 @@ All settings take immediate effect on the plugin, and will save to your [charact
         }
 
         private static void WriteCommand(StringWriter stringWriter, CommandInfo command) {
-            stringWriter.WriteLine($"#### {HttpUtility.HtmlEncode(command.Usage)}");
+            stringWriter.WriteLine($"#### {HttpUtility.HtmlEncode(command.Verb)}");
+            stringWriter.WriteLine($"##### **{HttpUtility.HtmlEncode(command.Usage)}**");
             stringWriter.WriteLine("> ");
             stringWriter.WriteLine("> " + command.Summary);
 
@@ -621,21 +811,25 @@ All settings take immediate effect on the plugin, and will save to your [charact
             }
 
             stringWriter.WriteLine($"#### {HttpUtility.HtmlEncode(method.MethodName)}");
+            var ps = string.Join(", ", method.Parameters.Select(p => $"{p.FriendlyType} {p.Name}").ToArray());
+            stringWriter.WriteLine($"> ##### **{HttpUtility.HtmlEncode(method.MethodName)}[{ps}]**");
             stringWriter.WriteLine("> ");
             stringWriter.WriteLine("> " + method.Summary);
+            stringWriter.WriteLine("> ");
 
             if (method.Parameters.Count > 0) {
-                stringWriter.WriteLine("> ");
                 stringWriter.WriteLine("> **Parameters:**<br />");
                 stringWriter.WriteLine("> ");
+                stringWriter.WriteLine("> | \\# | Name | Type | Description | Default |");
+                stringWriter.WriteLine("> |-----|------|------|-------------|---------|");
 
                 var i = 0;
                 foreach (var p in method.Parameters) {
-                    stringWriter.WriteLine($"> * Param #{i++}: {p.Name} ({p.FriendlyType}) {(p.DefaultValue != null ? $"(Default: {p.DefaultValue})" : "")} - {p.Description}");
+                    stringWriter.WriteLine($"> | \\#{i++} | {p.Name} | {p.FriendlyType} | {p.Description} | {(p.DefaultValue != null ? $"(Default: {p.DefaultValue})" : "")} |");
                 }
+                stringWriter.WriteLine("> ");
             }
 
-            stringWriter.WriteLine("> ");
             stringWriter.WriteLine($"> **Returns:** {method.ReturnInfo.FriendlyType} - {method.ReturnInfo.Description}");
             stringWriter.WriteLine("> ");
 
@@ -643,9 +837,11 @@ All settings take immediate effect on the plugin, and will save to your [charact
                 stringWriter.WriteLine("> ");
                 stringWriter.WriteLine("> **Examples:**<br />");
                 stringWriter.WriteLine("> ");
+                stringWriter.WriteLine("> | Code | Description |");
+                stringWriter.WriteLine("> |------|-------------|");
 
                 foreach (var example in method.Examples) {
-                    stringWriter.WriteLine($"> * &nbsp;```{example.Key}``` - {example.Value}");
+                    stringWriter.WriteLine($"> | ```{example.Key}``` | {example.Value} |");
                 }
             }
 
@@ -665,6 +861,9 @@ All settings take immediate effect on the plugin, and will save to your [charact
         }
 
         private static void WriteToolPage(StringWriter stringWriter, KeyValuePair<string, ToolInfo> kp) {
+            stringWriter.WriteLine($"## {kp.Value.Name}");
+            stringWriter.WriteLine("");
+
             stringWriter.WriteLine("### Overview");
             stringWriter.WriteLine(kp.Value.Description);
             stringWriter.WriteLine("");
