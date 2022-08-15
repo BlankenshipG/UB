@@ -39,6 +39,8 @@ deploy staging:
     - 'Remove-Item -Force "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse -ErrorAction Ignore; echo 1'
     - 'New-Item -Path "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -ItemType Directory'
     - 'Copy-Item -Path ".\docs\_site\*" -Destination "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse'
+    - 'New-Item -Path "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME\installers" -ItemType Directory'
+    - 'Copy-Item -Path ".\docs\installers\*" -Destination "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME\installers\" -Recurse'
     - 'python .\scripts\clean-and-generate-staging-index.py'
     - 'surge --domain $env:STAGING_URL $env:WEB_PATH'
   artifacts:
