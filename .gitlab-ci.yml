@@ -37,7 +37,7 @@ deploy staging:
     - '& "$env:BUILD_PATH\UBDocsGen.exe" "$env:CI_COMMIT_REF_NAME"'
     - '& "$env:DOCFX_PATH" .\docs\docfx.json'
     - 'Remove-Item -Force "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse -ErrorAction Ignore; echo 1'
-    - 'Create-Item -Path "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME"'
+    - 'New-Item -Path "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -ItemType Directory'
     - 'Copy-Item -Path ".\docs\_site\*" -Destination "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse'
     - 'python .\scripts\clean-and-generate-staging-index.py'
     - 'surge --domain $env:STAGING_URL $env:WEB_PATH'
@@ -53,7 +53,7 @@ pages:
   script:
   - 'Remove-Item -Force ".\public" -Recurse -ErrorAction Ignore; echo 1'
   - '& "$env:BUILD_PATH\ubdocsgen\UBDocsGen.exe" release'
-  - 'Create-Item -Path ".\public"'
+  - 'New-Item -Path ".\public" -ItemType Directory'
   - 'Copy-Item -Path ".\docs\_site\*" -Destination ".\public" -Recurse'
   artifacts:
     paths:
