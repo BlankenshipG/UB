@@ -190,7 +190,7 @@ namespace UBDocsGen {
                     throw new Exception($"BuildBranch invalid: {BuildBranch}");
                 }
                 AssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                ProjectRoot = Path.GetFullPath(Path.Combine(Path.Combine(Path.GetFullPath(AssemblyPath), ".."), ".."));
+                ProjectRoot = Path.GetFullPath(Path.Combine(Path.GetFullPath(AssemblyPath), ".."));
                 DocFXRoot = Path.Combine(ProjectRoot, "docs");
                 Console.WriteLine($"Project Root: {ProjectRoot}");
                 Init();
