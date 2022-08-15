@@ -32,9 +32,9 @@ deploy staging:
   stage: deploy staging
   script:
     - '$env:UB_INSTALLER = "$env:BUILD_PATH\" + (Get-ChildItem $env:BUILD_PATH\UtilityBeltInstaller*.exe).Name'
-    - '$env:UB_INSTALLER_OUT = ".\public\$env:CI_COMMIT_REF_NAME\" + (Get-ChildItem $env:BUILD_PATH\UtilityBeltInstaller*.exe).Name'
+    - '$env:UB_INSTALLER_OUT = ".\public\installers\" + (Get-ChildItem $env:BUILD_PATH\UtilityBeltInstaller*.exe).Name'
     - 'Remove-Item -Force ".\public" -Recurse -ErrorAction Ignore; echo 1'
-    - '& "$env:BUILD_PATH\ubdocsgen\UBDocsGen.exe" "$env:CI_COMMIT_REF_NAME"'
+    - '& "$env:BUILD_PATH\UBDocsGen.exe" "$env:CI_COMMIT_REF_NAME"'
     - '& "$env:DOCFX_PATH" .\docs\docfx.json'
     - 'Remove-Item -Force "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME" -Recurse -ErrorAction Ignore; echo 1'
     - 'Create-Item -Path "C:\UtilityBelt\www\$env:CI_COMMIT_REF_NAME"'
