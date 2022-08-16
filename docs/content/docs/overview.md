@@ -1,4 +1,4 @@
-UtilityBelt is a multipurpose decal plugin organized into modules called "Tools".  Each tool optionally defines [settings](/docs/plugin-settings/) and [commands](/docs/command-line/) which you can find listed on each tool's respective documentation page.
+UtilityBelt is a multipurpose decal plugin organized into modules called "Tools".  Each tool optionally defines [settings](settings.html) and [commands](command-line.html) which you can find listed on each tool's respective documentation page.
 
 
 Browse the links to the left to learn more about specific parts of UtilityBelt.
@@ -11,4 +11,4 @@ Currently UtiltyBelt has the following requirements:
 * Virindi View System (comes with the Virindi bundle linked above)
 
 ### Installing
-Download and run the latest installer from the [releases](/releases/) page.
+Download and run the latest installer from the [releases](../releases/index.html) page.
