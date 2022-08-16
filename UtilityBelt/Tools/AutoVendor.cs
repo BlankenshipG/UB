@@ -159,9 +159,10 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         #endregion
         #region /ub vendor {open[p] [vendorname,vendorid,vendorhex],opencancel,buyall,sellall,clearbuy,clearsell}
         [Summary("Vendor commands, with build in VTank pausing.")]
-        [Usage("/ub vendor {open[p] <vendorname,vendorid,vendorhex> | buyall | sellall | clearbuy | clearsell | opencancel}")]
+        [Usage("/ub vendor {open[p] <vendorname,vendorid,vendorhex> | buyall | sellall | clearbuy | clearsell | opencancel | addbuy[p] <item> | addsell[p] <item>}")]
         [Example("/ub vendor open Tunlok Weapons Master", "Opens vendor with name \"Tunlok Weapons Master\"")]
         [Example("/ub vendor opencancel", "Quietly cancels the last /ub vendor open* command")]
+        [Example("/ub vendor addbuy 10 Mana Scarab", "Adds 10 Mana Scarabs to the buy list. use /ub vendor buyall to actually buy")]
         [CommandPattern("vendor", @"^ *(?<params>(openp? ?.+|buy(all)?|sell(all)?|clearbuy|clearsell|opencancel|addsellp? .+|addbuyp? .+)) *$")]
         public void DoVendor(string _, Match args) {
             UB_vendor(args.Groups["params"].Value);
