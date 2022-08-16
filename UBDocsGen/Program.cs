@@ -225,6 +225,7 @@ namespace UBDocsGen {
             DocRoutes.Add(new Route() { Name = "Config Files", File = Path.Combine(Path.Combine(Path.Combine(DocFXRoot, "content"), "docs"), "config-files.md") });
 
 
+            GenerateIndexPage(Path.Combine(DocFXRoot, "index.md"));
             GenerateToolSummaries(Path.Combine(DocFXRoot, "docs/tools/index.md"));
             GenerateToolPages(Path.Combine(DocFXRoot, "docs/tools/"));
             GenerateCommandLinePage(Path.Combine(DocFXRoot, "docs/command-line.md"));
@@ -532,6 +533,23 @@ namespace UBDocsGen {
         #endregion
 
         #region Template Generators
+        private static void GenerateIndexPage(string v) {
+            Directory.CreateDirectory(Path.GetDirectoryName(v));
+            StringBuilder stringWriter = new StringBuilder();
+            var templateContents = File.ReadAllText(Path.Combine(DocFXRoot, "content/index.md"));
+
+            stringWriter.AppendLine("| Tool | Description |");
+            stringWriter.AppendLine("|------|-------------|");
+            foreach (var kp in AvailableTools) {
+                // skip tools without a summary defined
+                if (string.IsNullOrEmpty(kp.Value.Summary)) continue;
+
+                stringWriter.AppendLine($"| **[{kp.Key}](/docs/tools/{Route.EncodePath(kp.Key)}.html)** | {kp.Value.Summary} |");
+            }
+            stringWriter.AppendLine("");
+            File.WriteAllText(v, templateContents.Replace("{{tool_summaries}}", stringWriter.ToString()));
+        }
+
         private static void GenerateToolSummaries(string v) {
             Directory.CreateDirectory(Path.GetDirectoryName(v));
             StringBuilder stringWriter = new StringBuilder();

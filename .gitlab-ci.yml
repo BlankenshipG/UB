@@ -24,7 +24,7 @@ build:
     - '& "$env:MSBUILD_PATH" /p:Configuration=Release /clp:ErrorsOnly'
     - '& "$env:NSIS_PATH" "$env:INSTALLER_PATH"'
   artifacts:
-    expire_in: 14 days
+    expire_in: 7 days
     paths:
       - '$env:BUILD_PATH\'
 
@@ -44,7 +44,7 @@ deploy staging:
     - 'python .\scripts\clean-and-generate-staging-index.py'
     - 'surge --domain $env:STAGING_URL $env:WEB_PATH'
   artifacts:
-    expire_in: 14 days
+    expire_in: 7 days
     paths:
       - '.\docs\_site\'
   except:
