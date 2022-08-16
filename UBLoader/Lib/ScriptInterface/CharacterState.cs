@@ -1,10 +1,11 @@
-﻿using ACMessageDefs;
-using ACMessageDefs.HandlerEventArgs;
+﻿using UBCommon;
+using UBCommon.HandlerEventArgs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UBScript.Enums;
+using UBCommon.Enums;
 
 namespace UBLoader.Lib.ScriptInterface {
     public class CharacterState : IDisposable {
@@ -22,7 +23,7 @@ namespace UBLoader.Lib.ScriptInterface {
         }
 
         private void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
-            CharacterOptions1 = (CharacterOptions1)e.Data.playerModule.options;
+            CharacterOptions1 = e.Data.playerModule.options;
         }
 
         public void Dispose() {

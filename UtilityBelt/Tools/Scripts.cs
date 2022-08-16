@@ -9,6 +9,7 @@ using System.IO;
 using UtilityBelt.Lib.ScriptInterface;
 using ACE.DatLoader.Entity;
 using Decal.Filters;
+using UBCommon.Enums;
 
 namespace UtilityBelt.Tools {
     [Name("Scripts")]
@@ -62,7 +63,7 @@ namespace UtilityBelt.Tools {
             try {
                 foreach (var weenie in script.Context.GameInterface.World.Weenies) {
                     if (!UB.Core.Actions.IsValidObject((int)weenie.Id)) {
-                        Logger.Error($"Script Weenie {weenie.Value(UBScript.Enums.StringPropertyID.Name)} (0x{weenie.Id:X8}) does not exist in decal");
+                        Logger.Error($"Script Weenie {weenie.Value(StringPropertyID.Name)} (0x{weenie.Id:X8}) does not exist in decal");
                     }
                 }
 

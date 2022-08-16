@@ -4,7 +4,8 @@
       "src": [
         {
           "files": [
-            "UBScript/UBScript.csproj"
+            "UBScript/UBScript.csproj",
+            "UBCommon/UBCommon.csproj"
           ],
           "src": "../"
         }

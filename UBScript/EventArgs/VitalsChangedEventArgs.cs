@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UBCommon.Enums;
 using UBScript.Enums;
 
 namespace UBScript.EventArgs {
@@ -9,7 +10,7 @@ namespace UBScript.EventArgs {
         /// <summary>
         /// The vital that changed
         /// </summary>
-        public VitalType Type { get; }
+        public VitalID Type { get; }
 
         /// <summary>
         /// The new amount

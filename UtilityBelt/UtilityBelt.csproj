@@ -1050,6 +1050,11 @@
     <EmbeddedResource Include="Resources\icons\daynight.png" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{51959A9E-15BA-4C44-808C-829629E4359D}</Project>
+      <Name>UBCommon</Name>
+      <Private>False</Private>
+    </ProjectReference>
     <ProjectReference Include="..\UBLoader\UBLoader.csproj">
       <Project>{bb14f564-6e92-4fd0-9394-120e517ea5ba}</Project>
       <Name>UBLoader</Name>

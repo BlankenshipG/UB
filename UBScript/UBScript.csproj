@@ -38,43 +38,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Enums\AmmoType.cs" />
-    <Compile Include="Enums\AttributeID.cs" />
-    <Compile Include="Enums\BoolPropertyID.cs" />
-    <Compile Include="Enums\CoverageMask.cs" />
-    <Compile Include="Enums\DataPropertyID.cs" />
-    <Compile Include="Enums\FloatPropertyID.cs" />
-    <Compile Include="Enums\InstancePropertyID.cs" />
-    <Compile Include="Enums\Int64PropertyID.cs" />
-    <Compile Include="Enums\IntPropertyId.cs" />
-    <Compile Include="Enums\EquipMask.cs" />
-    <Compile Include="Enums\HookType.cs" />
-    <Compile Include="Enums\IconHighlight.cs" />
-    <Compile Include="Enums\MaterialType.cs" />
-    <Compile Include="Enums\ObjectDescriptionFlag.cs" />
-    <Compile Include="Enums\ObjectType.cs" />
-    <Compile Include="Enums\RadarBehavior.cs" />
-    <Compile Include="Enums\RadarColor.cs" />
-    <Compile Include="Enums\StringPropertyID.cs" />
-    <Compile Include="Enums\UsableType.cs" />
-    <Compile Include="Enums\VitalID.cs" />
-    <Compile Include="Enums\WeenieHeaderFlag.cs" />
-    <Compile Include="Enums\WieldType.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
     <Compile Include="Interfaces\IAttribute.cs" />
     <Compile Include="Interfaces\ISkill.cs" />
     <Compile Include="Enums\AddRemoveEventType.cs" />
     <Compile Include="Enums\CastEventType.cs" />
-    <Compile Include="Enums\CharacterOptions1.cs" />
-    <Compile Include="Enums\CharacterOptions2.cs" />
     <Compile Include="Enums\ClientState.cs" />
     <Compile Include="Enums\FellowshipEventType.cs" />
-    <Compile Include="Enums\PhysicsDescriptionFlag.cs" />
-    <Compile Include="Enums\PhysicsState.cs" />
     <Compile Include="Enums\PortalEventType.cs" />
-    <Compile Include="Enums\SkillTrainingType.cs" />
-    <Compile Include="Enums\SkillID.cs" />
-    <Compile Include="Enums\VitalType.cs" />
     <Compile Include="Enums\XPChangeType.cs" />
     <Compile Include="EventArgs\CharacterSelectScreenEventArgs.cs" />
     <Compile Include="EventArgs\ClientStateChangedEventArgs.cs" />
@@ -90,7 +61,7 @@
     <Compile Include="EventArgs\VitalsChangedEventArgs.cs" />
     <Compile Include="Interfaces\ICharacterInterface.cs" />
     <Compile Include="Interfaces\IFrame.cs" />
-    <Compile Include="Interfaces\IGameInterface.cs" />
+    <Compile Include="Interfaces\GameInterface.cs" />
     <Compile Include="Interfaces\IObjectDesc.cs" />
     <Compile Include="Interfaces\IPhysicsChild.cs" />
     <Compile Include="Interfaces\IPhysicsDescription.cs" />
@@ -112,6 +83,11 @@
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{51959a9e-15ba-4c44-808c-829629e4359d}</Project>
+      <Name>UBCommon</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

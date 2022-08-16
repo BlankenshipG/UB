@@ -15,7 +15,7 @@ namespace UBScript {
         public string ScriptDirectory { get; set; } = "C:\\Games\\Decal Plugins\\UtilityBelt\\scripts\\";
     }
 
-    public class ScriptManager<T> : IDisposable where T : IGameInterface {
+    public class ScriptManager<T> : IDisposable where T : GameInterface {
         public ScriptManagerOptions Options { get; }
 
         private Dictionary<string, UBScript> _activeScripts = new Dictionary<string, UBScript>();
@@ -38,15 +38,27 @@ namespace UBScript {
         private void SetupScriptData() {
             UserData.RegistrationPolicy = MoonSharp.Interpreter.Interop.InteropRegistrationPolicy.Default;
 
-            // register types
-            var assembly = GetType().Assembly;
-            foreach (var type in assembly.GetTypes()) {
+            // register common types
+            var commonAssembly = typeof(UBCommon.MessageHandler).Assembly;
+            foreach (var type in commonAssembly.GetTypes()) {
+                if (type.FullName.StartsWith("UBCommon.Enums.")) {
+                    UserData.RegisterType(type);
+                }
+                else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
+                    UserData.RegisterType(type);
+                }
+                else if (type.FullName.Equals("UBCommon.MessageHandler")) {
+                    UserData.RegisterType(type);
+                }
+            }
+
+            // register script types
+            var scriptAssembly = GetType().Assembly;
+            foreach (var type in scriptAssembly.GetTypes()) {
                 if (type.FullName.StartsWith("UBScript.Enums.")) {
-                    //Options.LogAction($"REgister type: {type.FullName}");
                     UserData.RegisterType(type);
                 }
                 else if (type.FullName.StartsWith("UBScript.Interfaces.")) {
-                    //Options.LogAction($"REgister type: {type.FullName}");
                     UserData.RegisterType(type);
                 }
             }
@@ -59,10 +71,22 @@ namespace UBScript {
             // these globals will be available to all scripts
             context.Globals.Add("game", UserData.Create(context.GameInterface));
 
+            // todo: cache statics, reflection is slow
+
             // create statics
             var assembly = GetType().Assembly;
             foreach (var type in assembly.GetTypes()) {
                 if (type.FullName.StartsWith("UBScript.Enums.")) {
+                    context.Globals.Add(type.Name, UserData.CreateStatic(type));
+                }
+            }
+
+            var commonAssembly = typeof(UBCommon.MessageHandler).Assembly;
+            foreach (var type in commonAssembly.GetTypes()) {
+                if (type.FullName.StartsWith("UBCommon.Enums.")) {
+                    context.Globals.Add(type.Name, UserData.CreateStatic(type));
+                }
+                else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
                     context.Globals.Add(type.Name, UserData.CreateStatic(type));
                 }
             }

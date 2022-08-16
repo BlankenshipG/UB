@@ -1,7 +1,4 @@
-﻿using ACMessageDefs;
-using ACMessageDefs.DataTypes;
-using ACMessageDefs.HandlerEventArgs;
-using Decal.Adapter;
+﻿using Decal.Adapter;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,6 +6,10 @@ using System.Linq;
 using System.Text;
 using UBScript.Enums;
 using UBScript.EventArgs;
+using UBCommon;
+using UBCommon.DataTypes;
+using UBCommon.HandlerEventArgs;
+using UBCommon.Enums;
 
 namespace UBLoader.Lib.ScriptInterface {
     public class GameState : IDisposable {

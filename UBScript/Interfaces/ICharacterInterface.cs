@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UBCommon.Enums;
 using UBScript.Enums;
 using UBScript.EventArgs;
 
@@ -43,7 +44,7 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Raised when your character casts a spell
         /// </summary>
-        event EventHandler<SpellCastEventArgs> SpellCast;
+        event EventHandler<SpellCastEventArgs> OnSpellCast;
 
         /// <summary>
         /// Id of the currently logged in character

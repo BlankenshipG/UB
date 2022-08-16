@@ -37,11 +37,6 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Deps\0Harmony.dll</HintPath>
     </Reference>
-    <Reference Include="ACMessageDefs, Version=1.0.0.0, Culture=neutral, processorArchitecture=x86">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>Deps\ACMessageDefs.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
     <Reference Include="Decal.Adapter">
       <HintPath>C:\Program Files (x86)\Decal 3.0\Decal.Adapter.dll</HintPath>
       <Private>False</Private>
@@ -174,6 +169,10 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\UBCommon\UBCommon.csproj">
+      <Project>{51959a9e-15ba-4c44-808c-829629e4359d}</Project>
+      <Name>UBCommon</Name>
+    </ProjectReference>
     <ProjectReference Include="..\UBScript\UBScript.csproj">
       <Project>{a5d58e3e-c916-4186-b370-c77b89771534}</Project>
       <Name>UBScript</Name>

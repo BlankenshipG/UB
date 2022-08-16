@@ -1,9 +1,10 @@
-﻿using ACMessageDefs.DataTypes;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UBScript.Enums;
 using UBScript.Interfaces;
+using UBCommon.Enums;
+using UBCommon.DataTypes;
 
 namespace UBLoader.Lib.ScriptInterface {
     public class Weenie : IWeenie {
@@ -258,7 +259,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return vital;
         }
 
-        internal void UpdateVital(VitalID key, ACMessageDefs.DataTypes.SecondaryAttribute value) {
+        internal void UpdateVital(VitalID key, SecondaryAttribute value) {
             if (value == null)
                 return;
             Vital vital = AddOrCreateVital(key);
@@ -286,7 +287,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return attribute;
         }
 
-        internal void UpdateAttribute(AttributeID key, ACMessageDefs.DataTypes.Attribute value) {
+        internal void UpdateAttribute(AttributeID key, UBCommon.DataTypes.Attribute value) {
             if (value == null)
                 return;
             Attribute attribute = AddOrCreateAttribute(key);
@@ -314,7 +315,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return skill;
         }
 
-        internal void UpdateSkillTraining(SkillID key, ACMessageDefs.Enums.SkillState value) {
+        internal void UpdateSkillTraining(SkillID key, SkillState value) {
             Skill skill = AddOrCreateSkill(key);
 
             skill.Training = (SkillTrainingType)value;
@@ -326,7 +327,7 @@ namespace UBLoader.Lib.ScriptInterface {
             skill.PointsRaised = value;
         }
 
-        internal void UpdateSkill(SkillID key, ACMessageDefs.DataTypes.Skill value) {
+        internal void UpdateSkill(SkillID key, UBCommon.DataTypes.Skill value) {
             if (value == null)
                 return;
             Skill skill = AddOrCreateSkill(key);
@@ -571,7 +572,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<ACMessageDefs.Enums.BooleanPropertyID, bool> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<BoolPropertyID, bool> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -579,7 +580,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<ACMessageDefs.Enums.FloatPropertyID, double> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<FloatPropertyID, double> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -587,7 +588,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<ACMessageDefs.Enums.IntPropertyID, int> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<IntPropertyID, int> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -595,7 +596,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<ACMessageDefs.Enums.Int64PropertyID, long> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<Int64PropertyID, long> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -603,7 +604,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<ACMessageDefs.Enums.StringPropertyID, string> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<StringPropertyID, string> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -611,7 +612,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<ACMessageDefs.Enums.DataPropertyID, uint> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<DataPropertyID, uint> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {

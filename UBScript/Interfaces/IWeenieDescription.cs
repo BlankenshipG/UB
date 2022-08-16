@@ -1,4 +1,5 @@
 ﻿using UBScript.Enums;
+using UBCommon.Enums;
 
 namespace UBScript.Interfaces {
     public interface IWeenieDescription {

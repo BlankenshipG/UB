@@ -1,5 +1,4 @@
-﻿using ACMessageDefs.HandlerEventArgs;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,13 +6,15 @@ using UBScript;
 using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
+using UBCommon.HandlerEventArgs;
 
 namespace UBLoader.Lib.ScriptInterface {
-    public class ACGameInterface : IGameInterface {
+    public class ACGameInterface : GameInterface {
         private GameState _gameState => FilterCore.GameState;
 
         private ACCharacterInterface _character = null;
-        public ICharacterInterface Character {
+
+        public override ICharacterInterface Character {
             get {
                 if (_gameState.CharacterId == 0)
                     return null;
@@ -25,10 +26,10 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        public string ServerName => _gameState.ServerName;
-        public string AccountName => _gameState.AccountName;
+        public override string ServerName => _gameState.ServerName;
+        public override string AccountName => _gameState.AccountName;
 
-        public ClientState CurrentClientState => _gameState.CurrentState;
+        public override ClientState CurrentClientState => _gameState.CurrentState;
 
         private ACWorldInterface _world = null;
         public IWorldInterface World {
@@ -42,11 +43,11 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        public event EventHandler<CharacterSelectScreenEventArgs> OnCharacterSelectScreen;
-        public event EventHandler<LoginEventArgs> OnLogin;
-        public event EventHandler<LoginCompleteEventArgs> OnLoginComplete;
-        public event EventHandler<EventArgs> OnLogout;
-        public event EventHandler<EventArgs> OnShutdown;
+        //public override event EventHandler<CharacterSelectScreenEventArgs> OnCharacterSelectScreen;
+        public override event EventHandler<LoginEventArgs> OnLogin;
+        public override event EventHandler<LoginCompleteEventArgs> OnLoginComplete;
+        public override event EventHandler<EventArgs> OnLogout;
+        public override event EventHandler<EventArgs> OnShutdown;
 
         public ACGameInterface() {
             _gameState.OnCharacterSelectScreen += _gameState_OnCharacterSelectScreen;
@@ -77,14 +78,15 @@ namespace UBLoader.Lib.ScriptInterface {
         }
 
         private void _gameState_OnCharacterSelectScreen(object sender, CharacterSelectScreenEventArgs e) {
-            OnCharacterSelectScreen?.Invoke(this, e);
+            //OnCharacterSelectScreen?.Invoke(this, e);
         }
 
-        public void LogText(string text) {
+        public override void LogText(string text) {
             FilterCore.LogError(text);
         }
 
-        public void Dispose() {
+        public new void Dispose() {
+            base.Dispose();
             _character?.Dispose();
             _character = null;
             OnShutdown?.Invoke(this, EventArgs.Empty);

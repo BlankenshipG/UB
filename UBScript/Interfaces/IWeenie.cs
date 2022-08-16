@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using UBScript.Enums;
 using UBScript.Interfaces;
+using UBCommon.Enums;
 
 namespace UBScript.Interfaces {
     public interface IWeenie {

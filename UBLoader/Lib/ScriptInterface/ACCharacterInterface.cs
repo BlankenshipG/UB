@@ -1,10 +1,11 @@
-﻿using ACMessageDefs.HandlerEventArgs;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UBScript;
 using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
+using UBCommon.HandlerEventArgs;
+using UBCommon.Enums;
 
 namespace UBLoader.Lib.ScriptInterface {
     public class ACCharacterInterface : ICharacterInterface {
@@ -70,7 +71,7 @@ namespace UBLoader.Lib.ScriptInterface {
         public event EventHandler<PortalModeChangedEventArgs> OnPortalModeChanged;
         public event EventHandler<DeathEventArgs> OnDeath;
         public event EventHandler<KnownSpellsChangedEventArgs> OnKnownSpellsChanged;
-        public event EventHandler<SpellCastEventArgs> SpellCast;
+        public event EventHandler<SpellCastEventArgs> OnSpellCast;
 
 
         public ACCharacterInterface(uint gid, GameState gameState) {

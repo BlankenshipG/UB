@@ -7,7 +7,7 @@ using UBScript.Interfaces;
 
 namespace UBScript {
     public class ScriptContext {
-        public IGameInterface GameInterface { get; set; }
+        public GameInterface GameInterface { get; set; }
 
         public Dictionary<string, DynValue> Globals { get; } = new Dictionary<string, DynValue>();
     }

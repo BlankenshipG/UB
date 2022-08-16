@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UBScript.Enums;
+using UBCommon.Enums;
 
 namespace UBScript.Interfaces {
     public interface IAttribute {

@@ -1,11 +1,11 @@
-﻿using ACMessageDefs;
-using ACMessageDefs.Enums;
-using ACMessageDefs.HandlerEventArgs;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using UBScript;
 using UBScript.Enums;
+using UBCommon;
+using UBCommon.Enums;
+using UBCommon.HandlerEventArgs;
 
 namespace UBLoader.Lib.ScriptInterface {
     public class WorldState : IDisposable {
@@ -113,7 +113,7 @@ namespace UBLoader.Lib.ScriptInterface {
                         continue;
 
                     if (DateTime.UtcNow - weenie.LastAccessTime > TimeSpan.FromSeconds(FORGET_OBJECT_TIME_SECONDS)) {
-                        FilterCore.LogError($"Forgetting weenie: 0x{weenie.Id:X8}: {weenie.Value(UBScript.Enums.StringPropertyID.Name)} (dist: {distance})");
+                        FilterCore.LogError($"Forgetting weenie: 0x{weenie.Id:X8}: {weenie.Value(StringPropertyID.Name)} (dist: {distance})");
                         RemoveWeenie(id);
                     }
                 }
@@ -195,17 +195,17 @@ namespace UBLoader.Lib.ScriptInterface {
 
         private void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
             foreach (var kv in e.Data.qualities.skillTable.table) {
-                CharacterWeenie.UpdateSkill((UBScript.Enums.SkillID)kv.Key, kv.Value);
+                CharacterWeenie.UpdateSkill(kv.Key, kv.Value);
             }
 
             foreach (var contentProfile in e.Data.contentProfile.items) {
                 var weenie = GetOrCreateWeenie(contentProfile.iid);
-                weenie.AddOrUpdateValue(UBScript.Enums.InstancePropertyID.Container, _gameState.CharacterId);
+                weenie.AddOrUpdateValue(InstancePropertyID.Container, _gameState.CharacterId);
             }
 
             foreach (var invPlacement in e.Data.inventoryPlacement.items) {
                 var weenie = GetOrCreateWeenie(invPlacement.iid);
-                weenie.AddOrUpdateValue(UBScript.Enums.InstancePropertyID.Container, _gameState.CharacterId);
+                weenie.AddOrUpdateValue(InstancePropertyID.Container, _gameState.CharacterId);
             }
         }
 
@@ -222,87 +222,87 @@ namespace UBLoader.Lib.ScriptInterface {
         }
 
         private void MessageHandler_Qualities_PrivateUpdateSkill_S2C(object sender, Qualities_PrivateUpdateSkill_S2C_EventArgs e) {
-            CharacterWeenie.UpdateSkill((UBScript.Enums.SkillID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateSkill(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateSkillLevel_S2C(object sender, Qualities_PrivateUpdateSkillLevel_S2C_EventArgs e) {
-            CharacterWeenie.UpdateSkillPointsRaised((UBScript.Enums.SkillID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateSkillPointsRaised(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateSkillAC_S2C(object sender, Qualities_PrivateUpdateSkillAC_S2C_EventArgs e) {
-            CharacterWeenie.UpdateSkillTraining((UBScript.Enums.SkillID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateSkillTraining(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateAttribute_S2C(object sender, Qualities_PrivateUpdateAttribute_S2C_EventArgs e) {
-            CharacterWeenie.UpdateAttribute((UBScript.Enums.AttributeID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateAttribute(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateAttributeLevel_S2C(object sender, Qualities_PrivateUpdateAttributeLevel_S2C_EventArgs e) {
-            CharacterWeenie.UpdateAttributePointsRaised((UBScript.Enums.AttributeID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateAttributePointsRaised(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateAttribute2nd_S2C(object sender, Qualities_PrivateUpdateAttribute2nd_S2C_EventArgs e) {
-            CharacterWeenie.UpdateVital((UBScript.Enums.VitalID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateVital(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateAttribute2ndLevel_S2C(object sender, Qualities_PrivateUpdateAttribute2ndLevel_S2C_EventArgs e) {
-            CharacterWeenie.UpdateVitalPointsRaised((UBScript.Enums.VitalID)e.Data.key, e.Data.value);
+            CharacterWeenie.UpdateVitalPointsRaised((VitalID)e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateDataID_S2C(object sender, Qualities_PrivateUpdateDataID_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.DataPropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveDataIDEvent_S2C(object sender, Qualities_PrivateRemoveDataIDEvent_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.DataPropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateInstanceID_S2C(object sender, Qualities_PrivateUpdateInstanceID_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.InstancePropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveInstanceIDEvent_S2C(object sender, Qualities_PrivateRemoveInstanceIDEvent_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.InstancePropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateString_S2C(object sender, Qualities_PrivateUpdateString_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.StringPropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveStringEvent_S2C(object sender, Qualities_PrivateRemoveStringEvent_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.StringPropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateFloat_S2C(object sender, Qualities_PrivateUpdateFloat_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.FloatPropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveFloatEvent_S2C(object sender, Qualities_PrivateRemoveFloatEvent_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.FloatPropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateInt64_S2C(object sender, Qualities_PrivateUpdateInt64_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.Int64PropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveInt64Event_S2C(object sender, Qualities_PrivateRemoveInt64Event_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.Int64PropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateInt_S2C(object sender, Qualities_PrivateUpdateInt_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.IntPropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveIntEvent_S2C(object sender, Qualities_PrivateRemoveIntEvent_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.IntPropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdateBool_S2C(object sender, Qualities_PrivateUpdateBool_S2C_EventArgs e) {
-            CharacterWeenie.AddOrUpdateValue((UBScript.Enums.BoolPropertyID)e.Data.key, e.Data.value);
+            CharacterWeenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_PrivateRemoveBoolEvent_S2C(object sender, Qualities_PrivateRemoveBoolEvent_S2C_EventArgs e) {
-            CharacterWeenie.RemoveValue((UBScript.Enums.BoolPropertyID)e.Data.type);
+            CharacterWeenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_PrivateUpdatePosition_S2C(object sender, Qualities_PrivateUpdatePosition_S2C_EventArgs e) {
@@ -319,23 +319,23 @@ namespace UBLoader.Lib.ScriptInterface {
 
         private void MessageHandler_Qualities_UpdateString_S2C(object sender, Qualities_UpdateString_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.StringPropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateSkill_S2C(object sender, Qualities_UpdateSkill_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.UpdateSkill((UBScript.Enums.SkillID)e.Data.key, e.Data.value);
+            weenie.UpdateSkill(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateSkillLevel_S2C(object sender, Qualities_UpdateSkillLevel_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
             // todo: is this right?
-            weenie.UpdateSkillPointsRaised((UBScript.Enums.SkillID)e.Data.key, e.Data.value);
+            weenie.UpdateSkillPointsRaised(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateSkillAC_S2C(object sender, Qualities_UpdateSkillAC_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.UpdateSkillTraining((UBScript.Enums.SkillID)e.Data.key, e.Data.value);
+            weenie.UpdateSkillTraining(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdatePosition_S2C(object sender, Qualities_UpdatePosition_S2C_EventArgs e) {
@@ -353,54 +353,54 @@ namespace UBLoader.Lib.ScriptInterface {
 
         private void MessageHandler_Qualities_UpdateInt64_S2C(object sender, Qualities_UpdateInt64_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.Int64PropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateInstanceID_S2C(object sender, Qualities_UpdateInstanceID_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.InstancePropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateFloat_S2C(object sender, Qualities_UpdateFloat_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.FloatPropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateDataID_S2C(object sender, Qualities_UpdateDataID_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.DataPropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateBool_S2C(object sender, Qualities_UpdateBool_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.BoolPropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateAttribute_S2C(object sender, Qualities_UpdateAttribute_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.UpdateAttribute((UBScript.Enums.AttributeID)e.Data.key, e.Data.value);
+            weenie.UpdateAttribute(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateAttributeLevel_S2C(object sender, Qualities_UpdateAttributeLevel_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
             // todo: is this right?
-            weenie.UpdateAttributePointsRaised((UBScript.Enums.AttributeID)e.Data.key, e.Data.value);
+            weenie.UpdateAttributePointsRaised(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateAttribute2nd_S2C(object sender, Qualities_UpdateAttribute2nd_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.UpdateVital((UBScript.Enums.VitalID)e.Data.key, e.Data.value);
+            weenie.UpdateVital(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateAttribute2ndLevel_S2C(object sender, Qualities_UpdateAttribute2ndLevel_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
             // todo: is this right?
-            weenie.UpdateVitalPointsRaised((UBScript.Enums.VitalID)e.Data.key, e.Data.value);
+            weenie.UpdateVitalPointsRaised((VitalID)e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_RemoveStringEvent_S2C(object sender, Qualities_RemoveStringEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.StringPropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_RemovePositionEvent_S2C(object sender, Qualities_RemovePositionEvent_S2C_EventArgs e) {
@@ -409,42 +409,42 @@ namespace UBLoader.Lib.ScriptInterface {
 
         private void MessageHandler_Qualities_RemoveIntEvent_S2C(object sender, Qualities_RemoveIntEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.IntPropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_RemoveInt64Event_S2C(object sender, Qualities_RemoveInt64Event_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.Int64PropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_RemoveInstanceIDEvent_S2C(object sender, Qualities_RemoveInstanceIDEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.InstancePropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_RemoveFloatEvent_S2C(object sender, Qualities_RemoveFloatEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.FloatPropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_RemoveDataIDEvent_S2C(object sender, Qualities_RemoveDataIDEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.DataPropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_RemoveBoolEvent_S2C(object sender, Qualities_RemoveBoolEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.sender);
-            weenie.RemoveValue((UBScript.Enums.BoolPropertyID)e.Data.type);
+            weenie.RemoveValue(e.Data.type);
         }
 
         private void MessageHandler_Qualities_UpdateInt_S2C(object sender, Qualities_UpdateInt_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie.AddOrUpdateValue((UBScript.Enums.IntPropertyID)e.Data.key, e.Data.value);
+            weenie.AddOrUpdateValue(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Item_WearItem_S2C(object sender, Item_WearItem_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.itemID);
-            weenie._WeenieDesc.Location = (UBScript.Enums.EquipMask)e.Data.slot;
+            weenie._WeenieDesc.Location = e.Data.slot;
         }
 
         private void MessageHandler_Item_UpdateStackSize_S2C(object sender, Item_UpdateStackSize_S2C_EventArgs e) {
@@ -466,7 +466,7 @@ namespace UBLoader.Lib.ScriptInterface {
 
         private void MessageHandler_Item_SetState_S2C(object sender, Item_SetState_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie._PhysicsDesc.State = (UBScript.Enums.PhysicsState)e.Data.newState;
+            weenie._PhysicsDesc.State = e.Data.newState;
             weenie._PhysicsDesc.ObjectInstanceSequence = e.Data.objectInstanceSequence;
             weenie._PhysicsDesc.ObjectStateSequence = e.Data.objectStateSequence;
         }
