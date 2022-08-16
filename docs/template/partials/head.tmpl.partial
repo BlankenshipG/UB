@@ -19,7 +19,7 @@
   {{#_enableNewTab}}<meta property="docfx:newtab" content="true">{{/_enableNewTab}}
   <script type="text/javascript">
     var parts = document.location.pathname.split("/");
-    if (document.location.hostname == "ubstaging.surge.sh" && parts.length >= 3) {
+    if (document.location.hostname == "ubstaging.surge.sh" && parts.length >= 2) {
       var baseUrl = document.location.origin + "/" + parts[1] + "/";
       window.IsBetaSite = true;
       document.write("<base href='" + baseUrl + "' />");
