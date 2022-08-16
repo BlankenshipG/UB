@@ -544,7 +544,7 @@ namespace UBDocsGen {
                 // skip tools without a summary defined
                 if (string.IsNullOrEmpty(kp.Value.Summary)) continue;
 
-                stringWriter.AppendLine($"| **[{kp.Key}](/docs/tools/{Route.EncodePath(kp.Key)}.html)** | {kp.Value.Summary} |");
+                stringWriter.AppendLine($"| **[{kp.Key}](docs/tools/{Route.EncodePath(kp.Key)}.md)** | {kp.Value.Summary} |");
             }
             stringWriter.AppendLine("");
             File.WriteAllText(v, templateContents.Replace("{{tool_summaries}}", stringWriter.ToString()));
@@ -559,7 +559,7 @@ namespace UBDocsGen {
                 // skip tools without a summary defined
                 if (string.IsNullOrEmpty(kp.Value.Summary)) continue;
 
-                stringWriter.AppendLine($"### [{kp.Key}](/docs/tools/{Route.EncodePath(kp.Key)}.html)");
+                stringWriter.AppendLine($"### [{kp.Key}]({Route.EncodePath(kp.Key)}.html)");
                 stringWriter.AppendLine("");
                 stringWriter.AppendLine(kp.Value.Summary);
                 stringWriter.AppendLine("");

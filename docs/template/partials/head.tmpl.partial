@@ -18,13 +18,7 @@
   {{#_enableSearch}}<meta property="docfx:rel" content="{{_rel}}">{{/_enableSearch}}
   {{#_enableNewTab}}<meta property="docfx:newtab" content="true">{{/_enableNewTab}}
   <script type="text/javascript">
-    var parts = document.location.pathname.split("/");
-    if (document.location.hostname == "ubstaging.surge.sh" && parts.length >= 2) {
-      var baseUrl = document.location.origin + "/" + parts[1] + "/";
-      window.IsBetaSite = true;
-      document.write("<base href='" + baseUrl + "' />");
-    }
-    if (document.location.hostname == "localhost") {
+    if (document.location.hostname == "ubstaging.surge.sh" || document.location.hostname == "localhost") {
       window.IsBetaSite = true;
     }
   </script>
