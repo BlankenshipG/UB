@@ -1,6 +1,6 @@
 ## UtilityBelt
 
-UtilityBelt is a multipurpose decal plugin for Asheron's Call that provides a number of different tools.  Check out the [documentation](docs/index.html) to get started, or check out the links below for more information about a tool.
+UtilityBelt is a multipurpose decal plugin for Asheron's Call that provides a number of different tools.  Check out the [documentation](docs/overview.html) to get started, or check out the links below for more information about a tool.
 
 ### Releases
 Check the [releases](releases/index.html) to grab the latest version.
