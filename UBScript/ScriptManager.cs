@@ -44,6 +44,12 @@ namespace UBScript {
                 if (type.FullName.StartsWith("UBCommon.Enums.")) {
                     UserData.RegisterType(type);
                 }
+                else if (type.FullName.StartsWith("UBCommon.DataTypes.")) {
+                    UserData.RegisterType(type);
+                }
+                else if (type.FullName.StartsWith("UBCommon.MessageTypes.")) {
+                    UserData.RegisterType(type);
+                }
                 else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
                     UserData.RegisterType(type);
                 }
