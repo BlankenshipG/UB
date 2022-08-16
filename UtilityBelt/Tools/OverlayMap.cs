@@ -21,7 +21,7 @@ using ACE.DatLoader.Entity;
 namespace UtilityBelt.Tools {
     [Name("OverlayMap")]
     [Summary("Provides ingame 3d map overlay.")]
-    [FullDescription(@"Todo...")]
+    [FullDescription(@"You can use this tool to provide a custom 3d renderer in place of the default game 3d renderer.  Combining it with the video patch option allows you to lower cpu usage while still seeing what's going on in the game world.")]
     public class OverlayMap : ToolBase {
         #region Config
         [Summary("Enabled")]

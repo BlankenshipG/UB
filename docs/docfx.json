@@ -46,7 +46,8 @@
     "resource": [
       {
         "files": [
-          "images/**"
+          "images/**",
+          "utl/**"
         ]
       }
     ],

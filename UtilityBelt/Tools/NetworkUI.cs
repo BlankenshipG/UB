@@ -24,11 +24,13 @@ namespace UtilityBelt.Tools {
     [FullDescription(@"
 Provides a hud for drawing active network clients. There are also options to follow / use selected item when the full window is show.
 
-![](/screenshots/NetworkUI/mainwindow.png)
-
 To enable, set `NetworkUI.Enabled` to true.  A new icon will appear on your vvs bar, and the hud should start drawing immediately. Other characters need to have `VTank.VitalSharing` enabled for information to be sent across the wire. This option will likely change in the future to be specific to ub networking.
 
 Holding ctrl allows you to click and drag the hud to reposition it, while the window is closed.  Holding shift and clicking on character vitals will select that character.
+
+#### Screenshots
+
+![NetworkUI HUD Preview](../../images/screenshots/NetworkUI/mainwindow.png)
     ")]
     public class NetworkUI : ToolBase {
         private NetworkClientsView clientsView;
