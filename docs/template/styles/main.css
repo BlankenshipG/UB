@@ -5,3 +5,9 @@ code {
 #affix {
   overflow-y: auto;
 }
+
+a.navbar-brand {
+  display: inline-block;
+  height: 50px;
+  width: 50px;
+}
