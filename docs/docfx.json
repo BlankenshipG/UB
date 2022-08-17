@@ -4,7 +4,6 @@
       "src": [
         {
           "files": [
-            "UBCommon/UBCommon.csproj",
             "UBScript/UBScript.csproj"
           ],
           "src": "../"
@@ -66,7 +65,7 @@
     "dest": "_site",
     "globalMetadataFiles": [],
     "fileMetadataFiles": [],
-    "template": ["default", "template"],
+    "template": ["statictoc", "template"],
     "markdownEngineName": "markdig",
     "noLangKeyword": false,
     "keepFileLink": false,
