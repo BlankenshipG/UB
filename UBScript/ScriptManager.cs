@@ -232,7 +232,7 @@ namespace UBScript {
             var commonAssembly = typeof(MessageHandler).Assembly;
             foreach (var type in commonAssembly.GetTypes()) {
                 if (type.FullName.StartsWith("UBCommon.Enums.")) {
-                    UserData.RegisterType(type);
+                    //UserData.RegisterType(type);
                 }
                 else if (type.FullName.StartsWith("UBCommon.DataTypes.")) {
                     //UserData.RegisterType(type);

@@ -4,8 +4,8 @@
       "src": [
         {
           "files": [
-            "UBScript/UBScript.csproj",
-            "UBCommon/UBCommon.csproj"
+            "UBCommon/UBCommon.csproj",
+            "UBScript/UBScript.csproj"
           ],
           "src": "../"
         }
@@ -67,11 +67,14 @@
     "globalMetadataFiles": [],
     "fileMetadataFiles": [],
     "template": ["default", "template"],
-    "postProcessors": [],
     "markdownEngineName": "markdig",
     "noLangKeyword": false,
     "keepFileLink": false,
     "cleanupCacheHistory": false,
-    "disableGitFeatures": false
+    "disableGitFeatures": false,
+    "postProcessors": [ "ExtractSearchIndex" ],
+    "globalMetadata": {
+      "_enableSearch": "true"
+    }
   }
 }
