@@ -17,6 +17,7 @@ using System.Text.RegularExpressions;
 using UBScript;
 using UBLoader.Lib;
 using UBLoader.Lib.ScriptInterface;
+using UBScript.Interfaces;
 
 namespace UBLoader {
     [FriendlyName("UtilityBelt")]
@@ -61,7 +62,7 @@ namespace UBLoader {
             }
         }
 
-        public static ScriptManager<ACGameInterface> Scripts { get; private set; }
+        public static ScriptManager Scripts { get; private set; }
         public static GameState GameState { get; private set; }
 
         public static event EventHandler<NetworkMessageEventArgs> _ClientDispatch;
@@ -105,8 +106,6 @@ namespace UBLoader {
         /// </summary>
         protected override void Startup() {
             try {
-                ClientDispatch += (s, e) => _ClientDispatch?.Invoke(s, e);
-                ServerDispatch += (s, e) => _ServerDispatch?.Invoke(s, e);
 
                 DecalCore = Core;
                 Settings = new Settings(this, System.IO.Path.Combine(PluginAssemblyDirectory, "utilitybelt.settings.json"));
@@ -133,9 +132,68 @@ namespace UBLoader {
                     StartVSCodeDebugServer = true
                 };
 
-                Scripts = new ScriptManager<ACGameInterface>(options);
+                Scripts = new ScriptManager(options);
+                Scripts.RegisterComponent(typeof(ILogger), typeof(GameLogger), true, new GameLogger());
+                Scripts.Initialize();
+
+                ClientDispatch += FilterCore_ClientDispatch;
+                ServerDispatch += FilterCore_ServerDispatch;
             }
             catch (Exception ex) { LogException(ex); }
+        }
+
+        private void FilterCore_ServerDispatch(object sender, NetworkMessageEventArgs e) {
+            using (MemoryStream stream = new MemoryStream(e.Message.RawData))
+            using (BinaryReader buffer = new BinaryReader(stream)) {
+                try {
+                    Scripts.MessageHandler.HandleIncomingMessageData(buffer);
+                }
+                catch (EndOfStreamException ex) {
+                    var data = new StringBuilder();
+                    for (var i = 0; i < e.Message.RawData.Length; i++) {
+                        data.Append($"{e.Message.RawData[i]:X2} ");
+                    }
+                    FilterCore.LogError($"Error reading incoming data at offset {buffer.BaseStream.Position}/{buffer.BaseStream.Length}. Message was: {e.Message.Type:X4} Data was: {data}");
+                    FilterCore.LogException(ex);
+                }
+                catch (Exception ex) {
+                    FilterCore.LogException(ex);
+                }
+            }
+
+            try {
+                _ServerDispatch?.Invoke(sender, e);
+            }
+            catch (Exception ex) {
+                FilterCore.LogException(ex);
+            }
+        }
+
+        private void FilterCore_ClientDispatch(object sender, NetworkMessageEventArgs e) {
+            using (MemoryStream stream = new MemoryStream(e.Message.RawData))
+            using (BinaryReader buffer = new BinaryReader(stream)) {
+                try {
+                    Scripts.MessageHandler.HandleOutgoingMessageData(buffer);
+                }
+                catch (EndOfStreamException ex) {
+                    var data = new StringBuilder();
+                    for (var i = 0; i < e.Message.RawData.Length; i++) {
+                        data.Append($"{e.Message.RawData[i]:X2} ");
+                    }
+                    FilterCore.LogError($"Error reading incoming data at offset {buffer.BaseStream.Position}/{buffer.BaseStream.Length}. Message was: {e.Message.Type:X4} Data was: {data}");
+                    FilterCore.LogException(ex);
+                }
+                catch (Exception ex) {
+                    FilterCore.LogException(ex);
+                }
+            }
+
+            try {
+                _ClientDispatch?.Invoke(sender, e);
+            }
+            catch (Exception ex) {
+                FilterCore.LogException(ex);
+            }
         }
 
         private void FrameRate_Changed(object sender, SettingChangedEventArgs e) {

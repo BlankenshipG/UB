@@ -31,11 +31,11 @@ namespace UBLoader.Lib.ScriptInterface {
         public event EventHandler<EventArgs> OnShutdown;
 
         public GameState() {
-            MessageHandler = new MessageHandler();
+            //MessageHandler = new MessageHandler();
 
-            FilterCore._ClientDispatch += EchoFilter_ClientDispatch;
-            FilterCore._ServerDispatch += EchoFilter_ServerDispatch;
-
+            //FilterCore._ClientDispatch += EchoFilter_ClientDispatch;
+           // FilterCore._ServerDispatch += EchoFilter_ServerDispatch;
+            /*
             MessageHandler.Login_LoginCharacterSet_S2C += MessageHandler_Login_LoginCharacterSet_S2C;
             MessageHandler.Login_WorldInfo_S2C += MessageHandler_Login_WorldInfo_S2C;
             MessageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
@@ -43,13 +43,7 @@ namespace UBLoader.Lib.ScriptInterface {
             MessageHandler.Login_SendEnterWorld_C2S += MessageHandler_Login_SendEnterWorld_C2S;
             MessageHandler.Login_LogOffCharacter_S2C += MessageHandler_Login_LogOffCharacter_S2C;
             MessageHandler.Character_LoginCompleteNotification_C2S += MessageHandler_Character_LoginCompleteNotification_C2S;
-        }
-
-
-        private void MessageHandler_Character_LoginCompleteNotification_C2S(object sender, Character_LoginCompleteNotification_C2S_EventArgs e) {
-            OnLoginComplete?.Invoke(this, new LoginCompleteEventArgs() {
-                Id = CharacterId
-            });
+            */
         }
 
         private void EchoFilter_ServerDispatch(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
@@ -92,68 +86,9 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        #region Message Handlers
-        private void MessageHandler_Login_LogOffCharacter_S2C(object sender, Login_LogOffCharacter_S2C_EventArgs e) {
-            CharacterId = 0;
-            CharacterState?.Dispose();
-            CharacterState = null;
-            WorldState?.Dispose();
-            WorldState = null;
-            OnLogout?.Invoke(this, EventArgs.Empty);
-        }
-
-        private void MessageHandler_Login_SendEnterWorld_C2S(object sender, Login_SendEnterWorld_C2S_EventArgs e) {
-            FilterCore.LogError($"Got MessageHandler_Login_SendEnterWorld_C2S");
-            CharacterId = e.Data.gid;
-            WorldState = new WorldState(MessageHandler);
-            CharacterState = new CharacterState(CharacterId, MessageHandler);
-        }
-
-        private void MessageHandler_Login_EnterGame_ServerReady_S2C(object sender, Login_EnterGame_ServerReady_S2C_EventArgs e) {
-            FilterCore.LogError($"Got MessageHandler_Login_EnterGame_ServerReady_S2C");
-            OnLogin?.Invoke(this, new LoginEventArgs() {
-                Id = CharacterId
-            });
-        }
-
-        private void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
-            FilterCore.LogError($"Got MessageHandler_Login_PlayerDescription_S2C");
-
-        }
-
-        private void MessageHandler_Login_WorldInfo_S2C(object sender, Login_WorldInfo_S2C_EventArgs e) {
-            FilterCore.LogError($"Got MessageHandler_Login_WorldInfo_S2C");
-            ServerName = e.Data.worldName;
-            FilterCore.LogError($"Setting world name: {ServerName}");
-        }
-
-        private void MessageHandler_Login_LoginCharacterSet_S2C(object sender, Login_LoginCharacterSet_S2C_EventArgs e) {
-            FilterCore.LogError($"Got MessageHandler_Login_LoginCharacterSet_S2C");
-            AccountName = e.Data.account;
-            FilterCore.LogError($"Setting AccountName: {AccountName}");
-            OnCharacterSelectScreen.Invoke(this, new CharacterSelectScreenEventArgs() {
-                AccountName = e.Data.account,
-                NumberAllowedCharacters = e.Data.numAllowedCharacters,
-                Characters = e.Data.set.Select(c => new CharacterInfo() {
-                    Id = c.gid,
-                    Name = c.name,
-                    SecondsGreyedOut = c.secondsGreyedOut
-                }).ToList()
-            });
-        }
-        #endregion // Message Handlers
-
         public void Dispose() {
             FilterCore._ClientDispatch -= EchoFilter_ClientDispatch;
             FilterCore._ServerDispatch -= EchoFilter_ServerDispatch;
-
-            MessageHandler.Login_LoginCharacterSet_S2C -= MessageHandler_Login_LoginCharacterSet_S2C;
-            MessageHandler.Login_WorldInfo_S2C -= MessageHandler_Login_WorldInfo_S2C;
-            MessageHandler.Login_PlayerDescription_S2C -= MessageHandler_Login_PlayerDescription_S2C;
-            MessageHandler.Login_EnterGame_ServerReady_S2C -= MessageHandler_Login_EnterGame_ServerReady_S2C;
-            MessageHandler.Login_SendEnterWorld_C2S -= MessageHandler_Login_SendEnterWorld_C2S;
-            MessageHandler.Login_LogOffCharacter_S2C -= MessageHandler_Login_LogOffCharacter_S2C;
-            MessageHandler.Character_LoginCompleteNotification_C2S -= MessageHandler_Character_LoginCompleteNotification_C2S;
         }
     }
 }

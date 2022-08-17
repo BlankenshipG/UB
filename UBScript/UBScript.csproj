@@ -38,6 +38,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Enums\LogLevel.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
     <Compile Include="Interfaces\IAttribute.cs" />
     <Compile Include="Interfaces\ISkill.cs" />
@@ -59,7 +60,7 @@
     <Compile Include="EventArgs\KnownSpellsChangedEventArgs.cs" />
     <Compile Include="EventArgs\SpellCastEventArgs.cs" />
     <Compile Include="EventArgs\VitalsChangedEventArgs.cs" />
-    <Compile Include="Interfaces\ICharacterInterface.cs" />
+    <Compile Include="Interfaces\CharacterInterface.cs" />
     <Compile Include="Interfaces\IFrame.cs" />
     <Compile Include="Interfaces\GameInterface.cs" />
     <Compile Include="Interfaces\IObjectDesc.cs" />
@@ -71,7 +72,10 @@
     <Compile Include="Interfaces\IVector3.cs" />
     <Compile Include="Interfaces\IVital.cs" />
     <Compile Include="Interfaces\IWeenieDescription.cs" />
-    <Compile Include="Interfaces\IWorldInterface.cs" />
+    <Compile Include="Interfaces\WorldInterface.cs" />
+    <Compile Include="Interfaces\ILogger.cs" />
+    <Compile Include="Lib\DefaultLogger.cs" />
+    <Compile Include="ScriptComponent.cs" />
     <Compile Include="ScriptContext.cs" />
     <Compile Include="ScriptManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

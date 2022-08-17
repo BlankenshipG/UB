@@ -31,6 +31,9 @@ namespace UtilityBelt.Tools {
         [CommandPattern("lexec", @"^ *(?<script>.*)$")]
         public void Lexec(string command, Match args) {
             try {
+                if (script == null) {
+                    script = UBLoader.FilterCore.Scripts.CreateScript("test");
+                }
 
                 // /ub lexec local s=""; for a,b in pairs(game.world.weenies) do s = s .. tostring(a) .. "    " .. string.format("0x%x", b.id) .. "    " .. string.format("%-40s", b.value(StringPropertyID.name)) .. "    " .. tostring(b.weenieDesc.type) .. "\n"; end; print(s)
                 var watch = new System.Diagnostics.Stopwatch();
@@ -59,8 +62,9 @@ namespace UtilityBelt.Tools {
         [Example("/ub comparescriptweenies", "stuff")]
         [CommandPattern("comparescriptweenies", @"^.*$")]
         public void CompareScriptWeenies(string command, Match args) {
-            Logger.WriteToChat($"Starting script environment comparison to decal");
+            Logger.WriteToChat($"Starting script environment comparison to decal"); 
             try {
+                /*
                 foreach (var weenie in script.Context.GameInterface.World.Weenies) {
                     if (!UB.Core.Actions.IsValidObject((int)weenie.Id)) {
                         Logger.Error($"Script Weenie {weenie.Value(StringPropertyID.Name)} (0x{weenie.Id:X8}) does not exist in decal");
@@ -74,6 +78,7 @@ namespace UtilityBelt.Tools {
                     }
                 }
                 wos.Dispose();
+                */
             }
             catch (Exception ex) { Logger.Error(ex.ToString()); }
             Logger.WriteToChat($"Done comparing. If no errors above everything is good.");
@@ -93,9 +98,13 @@ namespace UtilityBelt.Tools {
         }
 
         private void Core_GameStateChanged(UBHelper.GameState previous, UBHelper.GameState new_state) {
-            if (new_state == UBHelper.GameState.In_Game) {
-                script = UBLoader.FilterCore.Scripts.CreateScript("test");
+            try {
+                Logger.WriteToChat($"Core_GameStateChanged: {new_state}");
+                if (new_state == UBHelper.GameState.In_Game) {
+                    script = UBLoader.FilterCore.Scripts.CreateScript("test");
+                }
             }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         protected override void Dispose(bool disposing) {

@@ -100,9 +100,8 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Lib\GameLogger.cs" />
     <Compile Include="Lib\ScriptInterface\ACCharacterInterface.cs" />
-    <Compile Include="Lib\ScriptInterface\ACGameInterface.cs" />
-    <Compile Include="Lib\ScriptInterface\ACWorldInterface.cs" />
     <Compile Include="Lib\ScriptInterface\AnimPartChange.cs" />
     <Compile Include="Lib\ScriptInterface\Attribute.cs" />
     <Compile Include="Lib\ScriptInterface\Skill.cs" />

@@ -8,7 +8,7 @@ using UBCommon.HandlerEventArgs;
 using UBCommon.Enums;
 
 namespace UBLoader.Lib.ScriptInterface {
-    public class ACCharacterInterface : ICharacterInterface {
+    public class ACCharacterInterface {
         private GameState _gameState;
         private string _lastDeathMessage;
         private uint _lastDeathKiller;
