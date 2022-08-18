@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text;
 using UBCommon;
 using UBScript.Enums;
+using UBScript.EventArgs;
 using UBScript.Interfaces;
 using UBScript.Lib;
 
@@ -22,22 +23,25 @@ namespace UBScript {
     public class ScriptManager : IDisposable {
         private readonly Dictionary<Type, ScriptComponent> _registeredComponents = new Dictionary<Type, ScriptComponent>();
 
-        public ScriptManagerOptions Options { get; }
-
         private Dictionary<string, UBScript> _activeScripts = new Dictionary<string, UBScript>();
         private MoonSharpVsCodeDebugServer vsCodeDebugServer = null;
+
+        public event EventHandler<ScriptEventArgs> OnScriptStarted;
+        public event EventHandler<ScriptEventArgs> OnScriptPaused;
+        public event EventHandler<ScriptEventArgs> OnScriptUnpaused;
+        public event EventHandler<ScriptEventArgs> OnScriptStopped;
+
+        public event EventHandler<MessageBytesEventArgs> OnIncomingData;
+        public event EventHandler<MessageBytesEventArgs> OnOutgoingData;
+
+        public ScriptManagerOptions Options { get; }
 
         public UBScript GlobalScriptContext { get; private set; }
 
         /// <summary>
-        /// Reference to the GameInterface implementation being used.
-        /// </summary>
-        public GameInterface GameInterface => Resolve<GameInterface>();
-
-        /// <summary>
         /// Reference to the MessageHandler implementation being used.
         /// </summary>
-        public MessageHandler MessageHandler => Resolve<MessageHandler>();
+        public MessageHandler MessageHandler { get; private set; }
 
         /// <summary>
         /// Reference to the ILogger implementation being used.
@@ -54,26 +58,52 @@ namespace UBScript {
         /// Initialize the script manager. Make sure custom components are registered before calling this.
         /// </summary>
         public void Initialize() {
+            MessageHandler = new MessageHandler();
+            var logger = new DefaultLogger();
+
             // ScriptManagers should register themselves. This allows other components to have access
             // to the IoC container.
             RegisterComponent(typeof(ScriptManager), typeof(ScriptManager), true, this);
-            RegisterComponent(typeof(MessageHandler), typeof(MessageHandler), true, new MessageHandler());
+            RegisterComponent(typeof(MessageHandler), typeof(MessageHandler));
+            RegisterComponent(typeof(GameState), typeof(GameState), true, new GameState(MessageHandler, this, logger));
 
             // default interface implementations
             if (!_registeredComponents.ContainsKey(typeof(ILogger)))
-                RegisterComponent(typeof(ILogger), typeof(DefaultLogger), true);
+                RegisterComponent(typeof(ILogger), typeof(DefaultLogger), true, logger);
             if (!_registeredComponents.ContainsKey(typeof(GameInterface)))
                 RegisterComponent(typeof(GameInterface), typeof(GameInterface));
             if (!_registeredComponents.ContainsKey(typeof(CharacterInterface)))
                 RegisterComponent(typeof(CharacterInterface), typeof(CharacterInterface));
             if (!_registeredComponents.ContainsKey(typeof(WorldInterface)))
                 RegisterComponent(typeof(WorldInterface), typeof(WorldInterface));
+            if (!_registeredComponents.ContainsKey(typeof(UBScript)))
+                RegisterComponent(typeof(UBScript), typeof(UBScript));
+            if (!_registeredComponents.ContainsKey(typeof(WorldState)))
+                RegisterComponent(typeof(WorldState), typeof(WorldState));
+            if (!_registeredComponents.ContainsKey(typeof(CharacterState)))
+                RegisterComponent(typeof(CharacterState), typeof(CharacterState));
 
             if (Options.StartVSCodeDebugServer)
                 StartVSCodeDebugServer();
 
             SetupScriptData();
             StartGlobalScriptContext();
+        }
+
+        public void HandleIncoming(byte[] rawData) {
+            try {
+                MessageHandler.HandleIncomingMessageData(rawData);
+                OnIncomingData?.Invoke(this, new MessageBytesEventArgs(rawData));
+            }
+            catch (Exception ex) { Logger?.Log(ex); }
+        }
+
+        public void HandleOutgoing(byte[] rawData) {
+            try {
+                MessageHandler.HandleOutgoingMessageData(rawData);
+                OnOutgoingData?.Invoke(this, new MessageBytesEventArgs(rawData));
+            }
+            catch (Exception ex) { Logger?.Log(ex); }
         }
 
         #region Dependency Injection
@@ -113,15 +143,23 @@ namespace UBScript {
         /// <typeparam name="T">Type to resolve</typeparam>
         /// <returns></returns>
         public T Resolve<T>() where T : class {
-            if (_registeredComponents.TryGetValue(typeof(T), out ScriptComponent component)) {
-                var instance = (T)GetInstance(component);
-                if (instance != null) {
-                    return instance;
+            try {
+                if (_registeredComponents.TryGetValue(typeof(T), out ScriptComponent component)) {
+                    var instance = (T)GetInstance(component);
+                    if (instance != null) {
+                        return instance;
+                    }
+                }
+
+                if (!(typeof(ILogger).IsAssignableFrom(typeof(T)))) {
+                    Logger?.Log((new Exception()).StackTrace);
+                    throw new Exception($"Resolve {typeof(T)} WAS NULL") ;
                 }
             }
-
-            if (!(typeof(ILogger).IsAssignableFrom(typeof(T))))
-                Logger?.Log($"Resolve {typeof(T)} as {component.ImplementedType} WAS NULL", LogLevel.Warning);
+            catch (Exception ex) {
+                Logger?.Log($"Error while resolving type {typeof(T)}: ", LogLevel.Error);
+                Logger?.Log(ex);
+            }
 
             return null;
         }
@@ -216,6 +254,8 @@ namespace UBScript {
                     continue;
                 }
 
+                Logger?.Log($"Could not satisfy type: {param.Name} ({param.ParameterType})", LogLevel.Error);
+
                 foundAllParams = false;
                 break;
             }
@@ -228,23 +268,28 @@ namespace UBScript {
         private void SetupScriptData() {
             UserData.RegistrationPolicy = MoonSharp.Interpreter.Interop.InteropRegistrationPolicy.Default;
 
+            // this only gets called once so no need to cache
+
+            // system stuff
+            UserData.RegisterType(typeof(System.EventArgs));
+
             // register common types
             var commonAssembly = typeof(MessageHandler).Assembly;
             foreach (var type in commonAssembly.GetTypes()) {
                 if (type.FullName.StartsWith("UBCommon.Enums.")) {
-                    //UserData.RegisterType(type);
+                    UserData.RegisterType(type);
                 }
                 else if (type.FullName.StartsWith("UBCommon.DataTypes.")) {
-                    //UserData.RegisterType(type);
+                    UserData.RegisterType(type);
                 }
                 else if (type.FullName.StartsWith("UBCommon.MessageTypes.")) {
-                    //UserData.RegisterType(type);
+                    UserData.RegisterType(type);
                 }
                 else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
-                    //UserData.RegisterType(type);
+                    UserData.RegisterType(type);
                 }
                 else if (type.FullName.Equals("UBCommon.MessageHandler")) {
-                    //UserData.RegisterType(type);
+                    UserData.RegisterType(type);
                 }
             }
 
@@ -257,53 +302,47 @@ namespace UBScript {
                 else if (type.FullName.StartsWith("UBScript.Interfaces.")) {
                     UserData.RegisterType(type);
                 }
-            }
-        }
-
-        private ScriptContext MakeScriptContext() {
-            ScriptContext context = new ScriptContext();
-            context.GameInterface = Resolve<GameInterface>();
-
-            // these globals will be available to all scripts
-            context.Globals.Add("game", UserData.Create(context.GameInterface));
-
-            // todo: cache statics, reflection is slow
-
-            // create statics
-            var assembly = GetType().Assembly;
-            foreach (var type in assembly.GetTypes()) {
-                if (type.FullName.StartsWith("UBScript.Enums.")) {
-                    context.Globals.Add(type.Name, UserData.CreateStatic(type));
+                else if (type.FullName.StartsWith("UBScript.Lib.")) {
+                    UserData.RegisterType(type);
                 }
             }
-
-            var commonAssembly = typeof(MessageHandler).Assembly;
-            foreach (var type in commonAssembly.GetTypes()) {
-                if (type.FullName.StartsWith("UBCommon.Enums.")) {
-                    context.Globals.Add(type.Name, UserData.CreateStatic(type));
-                }
-                else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
-                    //context.Globals.Add(type.Name, UserData.CreateStatic(type));
-                }
-            }
-
-            return context;
         }
 
         private void StartGlobalScriptContext() {
-            var context = MakeScriptContext();
-            GlobalScriptContext = new UBScript("Global", "", context);
+            GlobalScriptContext = Resolve<UBScript>(new Dictionary<object, object> {
+                { "name", "Global" },
+                { "directory", "" },
+                { typeof(ScriptContext), new ScriptContext(this) }
+            });
             vsCodeDebugServer?.AttachToScript(GlobalScriptContext._MoonScript, "Global");
+            OnScriptStarted?.Invoke(this, new ScriptEventArgs(GlobalScriptContext));
         }
 
         private void StartVSCodeDebugServer() {
-            vsCodeDebugServer = new MoonSharpVsCodeDebugServer();
-            vsCodeDebugServer.Logger = Options.LogAction;
+            //vsCodeDebugServer = new MoonSharpVsCodeDebugServer();
+            //vsCodeDebugServer.Logger = Options.LogAction;
             
-            vsCodeDebugServer.Start();
+            //vsCodeDebugServer.Start();
         }
 
         #region Public API
+        public IEnumerable<UBScript> GetAll() {
+            return _activeScripts.Values.ToList();
+        }
+
+        public IEnumerable<string> GetAvailable() {
+            var scripts = Directory.GetDirectories(Options.ScriptDirectory, "*", SearchOption.TopDirectoryOnly)
+                .Select(d => Path.Combine(d, "index.lua"))
+                .Where(d => File.Exists(d))
+                .Select(d => Directory.GetParent(d).Name)
+                .Where(d => !d.Contains(" "))
+                .ToList();
+
+            scripts.Sort();
+
+            return scripts;
+        }
+
         public UBScript GetScript(string name) {
             if (_activeScripts.TryGetValue(name, out UBScript script)) {
                 return script;
@@ -311,45 +350,80 @@ namespace UBScript {
             return null;
         }
 
-        public UBScript CreateScript(string name) {
+        public UBScript StartScript(string name) {
             if (name.ToLower().Equals("global")) {
                 throw new Exception("Can't create a UB script named 'global', that name is reserved for internal use.");
             }
 
-            var script = new UBScript(name, Path.Combine(Options.ScriptDirectory, name), MakeScriptContext());
+            var existingScript = GetScript(name);
+            if (existingScript != null)
+                StopScript(name);
+
+            var script = Resolve<UBScript>(new Dictionary<object, object> {
+                { "name", name },
+                { "directory", Path.Combine(Options.ScriptDirectory, name) },
+                { typeof(ScriptContext), new ScriptContext(this) }
+            });
 
             _activeScripts.Add(name, script);
             vsCodeDebugServer?.AttachToScript(script._MoonScript, name);
 
-            Logger.Log($"Created script: {name} {script}");
+            Logger.Log($"Created script: {name}", LogLevel.Verbose);
+            OnScriptStarted?.Invoke(this, new ScriptEventArgs(script));
 
             return script;
         }
 
         public UBScript RestartScript(string name) {
-            StopScript(name);
-            return CreateScript(name);
+            Logger.Log($"Restarting script: {name}", LogLevel.Verbose);
+            return StartScript(name);
         }
 
         public void PauseScript(string name) {
-            GetScript(name)?.Pause();
-        }
-
-        public void UnPauseScript(string name) {
-            GetScript(name)?.UnPause();
-        }
-
-        public void StopScript(string name) {
+            Logger.Log($"Pausing script: {name}", LogLevel.Verbose);
             var script = GetScript(name);
             if (script != null) {
-                vsCodeDebugServer?.Detach(script._MoonScript);
-                GetScript(name)?.Dispose();
-                _activeScripts.Remove(name);
+                script.Pause();
+                OnScriptPaused?.Invoke(this, new ScriptEventArgs(script));
+            }
+            else {
+                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
             }
         }
 
+        public void UnPauseScript(string name) {
+            Logger.Log($"Unpausing script: {name}", LogLevel.Verbose);
+            var script = GetScript(name);
+            if (script != null) {
+                script.Unpause();
+                OnScriptUnpaused?.Invoke(this, new ScriptEventArgs(script));
+            }
+            else {
+                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
+            }
+        }
+
+        public void StopScript(string name) {
+            Logger.Log($"Stopping script: {name}", LogLevel.Verbose);
+            var script = GetScript(name);
+            if (script != null) {
+                _activeScripts.Remove(name);
+                vsCodeDebugServer?.Detach(script._MoonScript);
+                OnScriptStopped?.Invoke(this, new ScriptEventArgs(script));
+                script.Dispose();
+            }
+            else {
+                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
+            }
+        }
+        #endregion // Public API
+
         public void Dispose() {
+            OnScriptStopped?.Invoke(this, new ScriptEventArgs(GlobalScriptContext));
+            GlobalScriptContext?.Dispose();
+            GlobalScriptContext = null;
             foreach (var script in _activeScripts.Values) {
+                OnScriptStopped?.Invoke(this, new ScriptEventArgs(script));
                 vsCodeDebugServer?.Detach(script._MoonScript);
                 script.Dispose();
             }
@@ -357,7 +431,5 @@ namespace UBScript {
 
             vsCodeDebugServer?.Dispose();
         }
-
-        #endregion // Public API
     }
 }

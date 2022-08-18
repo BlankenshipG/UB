@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using UBScript.Interfaces;
 
 namespace UBScript {
     public class UBScript : IDisposable {
@@ -12,29 +13,29 @@ namespace UBScript {
             Paused
         }
 
+        private ILogger _log;
+
         public string Name { get; }
         public string Directory { get; }
         public ScriptContext Context { get; }
         public Script _MoonScript;
         public State CurrentState { get; private set; }
 
-        public UBScript(string name, string directory, ScriptContext context) {
+        public UBScript(string name, string directory, ScriptContext context, ILogger logger) {
+            _log = logger;
             Name = name;
             Directory = directory;
             Context = context;
 
             _MoonScript = new Script(CoreModules.Preset_SoftSandbox | CoreModules.Debug);
 
-            _MoonScript.Options.DebugPrint = (s) => Context.GameInterface.LogText(s);
+            _MoonScript.Options.DebugPrint = (s) => _log.Log($"[Script:{Name}] {s}", Enums.LogLevel.Info);
             _MoonScript.Options.UseLuaErrorLocations = true;
 
             foreach (var kv in Context.Globals) {
                 _MoonScript.Globals.Set(kv.Key, kv.Value);
             }
 
-            _MoonScript.Options.DebugPrint("testing debug print");
-
-            _MoonScript.DoString("return 1;");
             CurrentState = State.Running;
 
             LoadDirectoryScripts();
@@ -44,15 +45,15 @@ namespace UBScript {
             if (Name.Equals("Global"))
                 return;
 
-            var indexScript = "index.lua";
             // todo: support for projectinfo.json that allows for customized start script?
+            var indexScript = "index.lua";
             var scriptPath = Path.Combine(Directory, indexScript);
 
             if (File.Exists(scriptPath)) {
                 RunFile(scriptPath);
             }
             else {
-                Context.GameInterface.LogText($"Could not find script: {scriptPath}");
+                throw new Exception($"Could not find script: {scriptPath}");
             }
         }
 
@@ -60,7 +61,7 @@ namespace UBScript {
             CurrentState = State.Paused;
         }
 
-        public void UnPause() {
+        public void Unpause() {
             CurrentState = State.Running;
         }
 
@@ -72,11 +73,11 @@ namespace UBScript {
                 result = _MoonScript.DoFile(scriptPath);
             }
             catch (ScriptRuntimeException ex) {
-                Context.GameInterface.LogText($"An error occured! {ex.DecoratedMessage}");
+                _log.Log($"An error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
             }
             catch (Exception ex) {
-                Context.GameInterface.LogText($"Error running script:");
-                Context.GameInterface.LogText(ex.ToString());
+                _log.Log($"Error running script: ", Enums.LogLevel.Error);
+                _log.Log(ex);
             }
 
             return FixResult(result);
@@ -89,11 +90,11 @@ namespace UBScript {
                 result = _MoonScript.DoString(scriptCode);
             }
             catch (ScriptRuntimeException ex) {
-                Context.GameInterface.LogText($"An error occured! {ex.DecoratedMessage}");
+                _log.Log($"An error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
             }
             catch (Exception ex) {
-                Context.GameInterface.LogText($"Error running script:");
-                Context.GameInterface.LogText(ex.ToString());
+                _log.Log($"Error running script: ", Enums.LogLevel.Error);
+                _log.Log(ex);
             }
 
             return FixResult(result);
@@ -137,7 +138,7 @@ namespace UBScript {
         }
 
         public void Dispose() {
-            Context.GameInterface.Dispose();
+            Context.Dispose();
         }
     }
 }

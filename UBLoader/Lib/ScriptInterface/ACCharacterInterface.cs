@@ -6,6 +6,7 @@ using UBScript.EventArgs;
 using UBScript.Interfaces;
 using UBCommon.HandlerEventArgs;
 using UBCommon.Enums;
+using UBScript.Lib;
 
 namespace UBLoader.Lib.ScriptInterface {
     public class ACCharacterInterface {
@@ -78,7 +79,7 @@ namespace UBLoader.Lib.ScriptInterface {
             Id = gid;
             _gameState = gameState;
 
-            _gameState.MessageHandler.Combat_HandlePlayerDeathEvent_S2C += MessageHandler_Combat_HandlePlayerDeathEvent_S2C;
+            //_gameState.MessageHandler.Combat_HandlePlayerDeathEvent_S2C += MessageHandler_Combat_HandlePlayerDeathEvent_S2C;
         }
 
         private void MessageHandler_Combat_HandlePlayerDeathEvent_S2C(object sender, Combat_HandlePlayerDeathEvent_S2C_EventArgs e) {
@@ -89,7 +90,7 @@ namespace UBLoader.Lib.ScriptInterface {
         }
 
         public void Dispose() {
-            _gameState.MessageHandler.Combat_HandlePlayerDeathEvent_S2C -= MessageHandler_Combat_HandlePlayerDeathEvent_S2C;
+            //_gameState.MessageHandler.Combat_HandlePlayerDeathEvent_S2C -= MessageHandler_Combat_HandlePlayerDeathEvent_S2C;
         }
     }
 }

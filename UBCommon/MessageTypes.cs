@@ -563,6 +563,7 @@ namespace UBCommon.MessageTypes {
         /// Reads instance data from a binary reader
         /// </summary>
         public void ReadFromBuffer(BinaryReader buffer) {
+            var throwaway = BinaryHelpers.ReadUInt32(buffer); // what is this?
             displayTitle = BinaryHelpers.ReadUInt32(buffer);
             titleList = new PList<uint>();
             titleList.ReadFromBuffer(buffer);

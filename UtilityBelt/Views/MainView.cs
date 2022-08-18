@@ -233,7 +233,7 @@ namespace UtilityBelt.Views {
 
         private OptionResult GetSettingPropFromText(string setting) {
             if (setting.StartsWith("Global."))
-                return UBLoader.FilterCore.Settings.Get(setting);
+                return UBLoader.FilterCore.SettingsGlobal.Get(setting);
             else if (UB.Settings.Exists(setting))
                 return UB.Settings.Get(setting);
             else

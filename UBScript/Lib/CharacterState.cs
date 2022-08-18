@@ -1,24 +1,24 @@
-﻿using UBCommon;
-using UBCommon.HandlerEventArgs;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using UBScript.Enums;
+using UBCommon;
 using UBCommon.Enums;
+using UBCommon.HandlerEventArgs;
 
-namespace UBLoader.Lib.ScriptInterface {
+namespace UBScript.Lib {
     public class CharacterState : IDisposable {
         public uint CharacterId { get; }
-        public string CharacterName { get; private set; }
+
         public CharacterOptions1 CharacterOptions1 { get; private set; }
 
-        private MessageHandler messageHandler;
+        private readonly MessageHandler messageHandler;
+        private readonly GameState gameState;
 
-        public CharacterState(uint characterId, MessageHandler messageHandler) {
+        public CharacterState(uint characterId, MessageHandler messageHandler, GameState gameState) {
             CharacterId = characterId;
             this.messageHandler = messageHandler;
-
+            this.gameState = gameState;
             messageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
         }
 

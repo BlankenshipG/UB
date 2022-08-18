@@ -5,19 +5,20 @@ using UBScript.Enums;
 using UBScript.Interfaces;
 using UBCommon.Enums;
 using UBCommon.DataTypes;
+using UBLoader.Lib.ScriptInterface;
 
-namespace UBLoader.Lib.ScriptInterface {
-    public class Weenie : IWeenie {
+namespace UBScript.Lib {
+    public class Weenie {
         public uint Id { get; set; }
 
-        internal ObjectDesc _ObjectDesc { get; } = new ObjectDesc();
+        public string Name => Value(StringPropertyID.Name);
+
+        public ObjectDesc _ObjectDesc { get; } = new ObjectDesc();
         public IObjectDesc ObjectDesc => _ObjectDesc;
 
-        internal PhysicsDescription _PhysicsDesc { get; } = new PhysicsDescription();
-        public IPhysicsDescription PhysicsDesc => _PhysicsDesc;
+        public PhysicsDescription _PhysicsDesc { get; } = new PhysicsDescription();
 
-        internal WeenieDescription _WeenieDesc { get; } = new WeenieDescription();
-        public IWeenieDescription WeenieDesc => _WeenieDesc;
+        public WeenieDescription _WeenieDesc { get; } = new WeenieDescription();
 
         public IDictionary<IntPropertyID, int> IntValues { get; } = new Dictionary<IntPropertyID, int>();
         public IDictionary<Int64PropertyID, long> Int64Values { get; } = new Dictionary<Int64PropertyID, long>();
@@ -32,12 +33,13 @@ namespace UBLoader.Lib.ScriptInterface {
         public IDictionary<AttributeID, IAttribute> Attributes { get; } = new Dictionary<AttributeID, IAttribute>();
 
         public IDictionary<VitalID, IVital> Vitals { get; } = new Dictionary<VitalID, IVital>();
-        public DateTime LastAccessTime { get; internal set; }
-        public DateTime CreatedAt { get; internal set; }
+        public DateTime LastAccessTime { get; set; }
+        public DateTime CreatedAt { get; set; }
 
-        internal float DistanceToParent() {
+        public float DistanceToParent() {
             Weenie finalParent = GetFinalParent();
-            return finalParent._PhysicsDesc._Position.DistanceTo(FilterCore.GameState.WorldState.CharacterWeenie._PhysicsDesc.Position);
+            return 0;
+            //return finalParent._PhysicsDesc._Position.DistanceTo(FilterCore.GameState.WorldState.CharacterWeenie._PhysicsDesc.Position);
         }
 
         private readonly InstancePropertyID[] _parentInstanceIds = {
@@ -53,11 +55,11 @@ namespace UBLoader.Lib.ScriptInterface {
                 foreach (var instancePropertyID in _parentInstanceIds) {
                     var instanceId = finalParent.Value(InstancePropertyID.Container);
                     if (instanceId != 0) {
-                        if (FilterCore.GameState.WorldState.Weenies.TryGetValue(instanceId, out Weenie instance)) {
-                            finalParent = instance;
+                        //if (FilterCore.GameState.WorldState.Weenies.TryGetValue(instanceId, out Weenie instance)) {
+                            //finalParent = instance;
                             foundInstance = true;
                             continue;
-                        }
+                        //}
                     }
                 }
 
@@ -153,7 +155,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return @default;
         }
 
-        internal void AddOrUpdateValue(IntPropertyID key, int value) {
+        public void AddOrUpdateValue(IntPropertyID key, int value) {
             if (IntValues.ContainsKey(key)) {
                 IntValues[key] = value;
             }
@@ -162,7 +164,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void AddOrUpdateValue(Int64PropertyID key, long value) {
+        public void AddOrUpdateValue(Int64PropertyID key, long value) {
             if (Int64Values.ContainsKey(key)) {
                 Int64Values[key] = value;
             }
@@ -171,7 +173,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void AddOrUpdateValue(FloatPropertyID key, float value) {
+        public void AddOrUpdateValue(FloatPropertyID key, float value) {
             if (FloatValues.ContainsKey(key)) {
                 FloatValues[key] = value;
             }
@@ -180,7 +182,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void AddOrUpdateValue(StringPropertyID key, string value) {
+        public void AddOrUpdateValue(StringPropertyID key, string value) {
             if (StringValues.ContainsKey(key)) {
                 StringValues[key] = value;
             }
@@ -189,7 +191,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void AddOrUpdateValue(BoolPropertyID key, bool value) {
+        public void AddOrUpdateValue(BoolPropertyID key, bool value) {
             if (BoolValues.ContainsKey(key)) {
                 BoolValues[key] = value;
             }
@@ -198,7 +200,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void AddOrUpdateValue(InstancePropertyID key, uint value) {
+        public void AddOrUpdateValue(InstancePropertyID key, uint value) {
             if (InstanceValues.ContainsKey(key)) {
                 InstanceValues[key] = value;
             }
@@ -207,7 +209,7 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void AddOrUpdateValue(DataPropertyID key, uint value) {
+        public void AddOrUpdateValue(DataPropertyID key, uint value) {
             if (DataValues.ContainsKey(key)) {
                 DataValues[key] = value;
             }
@@ -216,37 +218,37 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        internal void RemoveValue(BoolPropertyID key) {
+        public void RemoveValue(BoolPropertyID key) {
             BoolValues.Remove(key);
         }
 
-        internal void RemoveValue(FloatPropertyID key) {
+        public void RemoveValue(FloatPropertyID key) {
             FloatValues.Remove(key);
         }
 
-        internal void RemoveValue(IntPropertyID key) {
+        public void RemoveValue(IntPropertyID key) {
             IntValues.Remove(key);
         }
 
-        internal void RemoveValue(Int64PropertyID key) {
+        public void RemoveValue(Int64PropertyID key) {
             Int64Values.Remove(key);
         }
 
-        internal void RemoveValue(InstancePropertyID key) {
+        public void RemoveValue(InstancePropertyID key) {
             InstanceValues.Remove(key);
         }
 
-        internal void RemoveValue(StringPropertyID key) {
+        public void RemoveValue(StringPropertyID key) {
             StringValues.Remove(key);
         }
 
-        internal void RemoveValue(DataPropertyID key) {
+        public void RemoveValue(DataPropertyID key) {
             DataValues.Remove(key);
         }
         #endregion Property Methods
 
         #region MessageDef converters
-        private Vital AddOrCreateVital(VitalID key) {
+        private object AddOrCreateVital(VitalID key) {
             Vital vital = null;
             if (Vitals.TryGetValue(key, out IVital iVital)) {
                 vital = (Vital)iVital;
@@ -259,19 +261,19 @@ namespace UBLoader.Lib.ScriptInterface {
             return vital;
         }
 
-        internal void UpdateVital(VitalID key, SecondaryAttribute value) {
+        public void UpdateVital(VitalID key, SecondaryAttribute value) {
             if (value == null)
                 return;
-            Vital vital = AddOrCreateVital(key);
-            vital.InitLevel = value.attribute.initLevel;
-            vital.PointsRaised = value.attribute.levelFromCp;
-            vital.XP = value.attribute.cpSpent;
+            //Vital vital = AddOrCreateVital(key);
+            //vital.InitLevel = value.attribute.initLevel;
+            //vital.PointsRaised = value.attribute.levelFromCp;
+            //vital.XP = value.attribute.cpSpent;
         }
 
-        internal void UpdateVitalPointsRaised(VitalID key, uint value) {
-            Vital vital = AddOrCreateVital(key);
+        public void UpdateVitalPointsRaised(VitalID key, uint value) {
+            //Vital vital = AddOrCreateVital(key);
 
-            vital.PointsRaised = value;
+            //vital.PointsRaised = value;
         }
 
         private Attribute AddOrCreateAttribute(AttributeID key) {
@@ -287,7 +289,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return attribute;
         }
 
-        internal void UpdateAttribute(AttributeID key, UBCommon.DataTypes.Attribute value) {
+        public void UpdateAttribute(AttributeID key, UBCommon.DataTypes.Attribute value) {
             if (value == null)
                 return;
             Attribute attribute = AddOrCreateAttribute(key);
@@ -296,7 +298,7 @@ namespace UBLoader.Lib.ScriptInterface {
             attribute.XP = value.cpSpent;
         }
 
-        internal void UpdateAttributePointsRaised(AttributeID key, uint value) {
+        public void UpdateAttributePointsRaised(AttributeID key, uint value) {
             Attribute attribute = AddOrCreateAttribute(key);
 
             attribute.PointsRaised = value;
@@ -315,19 +317,19 @@ namespace UBLoader.Lib.ScriptInterface {
             return skill;
         }
 
-        internal void UpdateSkillTraining(SkillID key, SkillState value) {
+        public void UpdateSkillTraining(SkillID key, SkillState value) {
             Skill skill = AddOrCreateSkill(key);
 
             skill.Training = (SkillTrainingType)value;
         }
 
-        internal void UpdateSkillPointsRaised(SkillID key, uint value) {
+        public void UpdateSkillPointsRaised(SkillID key, uint value) {
             Skill skill = AddOrCreateSkill(key);
 
             skill.PointsRaised = value;
         }
 
-        internal void UpdateSkill(SkillID key, UBCommon.DataTypes.Skill value) {
+        public void UpdateSkill(SkillID key, UBCommon.DataTypes.Skill value) {
             if (value == null)
                 return;
             Skill skill = AddOrCreateSkill(key);
@@ -342,48 +344,49 @@ namespace UBLoader.Lib.ScriptInterface {
             skill.XP = value.pp;
         }
 
-        internal void UpdateObjDesc(ObjDesc objDesc) {
+        public void UpdateObjDesc(ObjDesc objDesc) {
             if (objDesc == null)
                 return;
             _ObjectDesc._APChanges.Clear();
             _ObjectDesc._APChanges.AddRange(objDesc.apChanges.Select(a => new AnimPartChange() {
-                PartID = a.partID,
-                PartIndex = a.partIndex
+                //PartID = a.partID,
+                //PartIndex = a.partIndex
             }));
             _ObjectDesc.ModelCount = objDesc.modelCount;
             _ObjectDesc.Palette = objDesc.palette;
             _ObjectDesc.PaletteCount = objDesc.paletteCount;
             _ObjectDesc._Subpallettes.Clear();
             _ObjectDesc._Subpallettes.AddRange(objDesc.subpalettes.Select(s => new Subpalette() {
-                NumColors = s.numColors,
-                Offset = s.offset,
-                Palette = s.palette
+                //NumColors = s.numColors,
+                //Offset = s.offset,
+                //Palette = s.palette
             }));
             _ObjectDesc.TextureCount = objDesc.textureCount;
             _ObjectDesc._TMChanges.Clear();
             _ObjectDesc._TMChanges.AddRange(objDesc.tmChanges.Select(t => new TextureMapChange() {
-                NewTexID = t.newTexID,
-                OldTexID = t.oldTexID,
-                PartIndex = t.partIndex
+                //NewTexID = t.newTexID,
+                //OldTexID = t.oldTexID,
+                //PartIndex = t.partIndex
             }));
             _ObjectDesc.Version = objDesc.version;
         }
 
-        internal void UpdatePhysicsDesc(PhysicsDesc physicsDesc) {
+        public void UpdatePhysicsDesc(PhysicsDesc physicsDesc) {
             if (physicsDesc == null)
                 return;
 
             // todo: flags
 
-            _PhysicsDesc._Acceleration.X = physicsDesc.accelerationX;
-            _PhysicsDesc._Acceleration.Y = physicsDesc.accelerationY;
-            _PhysicsDesc._Acceleration.Z = physicsDesc.accelerationZ;
+            //_PhysicsDesc._Acceleration.X = physicsDesc.accelerationX;
+            //_PhysicsDesc._Acceleration.Y = physicsDesc.accelerationY;
+            //_PhysicsDesc._Acceleration.Z = physicsDesc.accelerationZ;
             _PhysicsDesc.AnimationFrame = physicsDesc.animationFrame;
             _PhysicsDesc.Autonomous = physicsDesc.autonomous;
             ((List<byte>)_PhysicsDesc.Bytes).Clear();
             if (physicsDesc.bytes != null) {
                 ((List<byte>)_PhysicsDesc.Bytes).AddRange(physicsDesc.bytes);
             }
+            /*
             _PhysicsDesc._Children.Clear();
             if (physicsDesc.children != null) {
                 _PhysicsDesc._Children.AddRange(physicsDesc.children.Select(c => new PhysicsChild() {
@@ -391,7 +394,9 @@ namespace UBLoader.Lib.ScriptInterface {
                     LocationID = c.locationID
                 }));
             }
+            */
             if (physicsDesc.position != null) {
+                /*
                 _PhysicsDesc._Position.Landcell = physicsDesc.position.landcell;
                 _PhysicsDesc._Position._Frame._Origin.X = physicsDesc.position.frame.origin.x;
                 _PhysicsDesc._Position._Frame._Origin.Y = physicsDesc.position.frame.origin.y;
@@ -400,6 +405,7 @@ namespace UBLoader.Lib.ScriptInterface {
                 _PhysicsDesc._Position._Frame._Orientation.Y = physicsDesc.position.frame.orientation.y;
                 _PhysicsDesc._Position._Frame._Orientation.Z = physicsDesc.position.frame.orientation.z;
                 _PhysicsDesc._Position._Frame._Orientation.W = physicsDesc.position.frame.orientation.w;
+                */
             }
             _PhysicsDesc.DefaultScript = physicsDesc.defaultScript;
             _PhysicsDesc.DefaultScriptIntensity = physicsDesc.defaultScriptIntensity;
@@ -420,9 +426,9 @@ namespace UBLoader.Lib.ScriptInterface {
             _PhysicsDesc.ObjectTeleportSequence = physicsDesc.objectTeleportSequence;
             _PhysicsDesc.ObjectVectorSequence = physicsDesc.objectVectorSequence;
             _PhysicsDesc.ObjectVisualDescSequence = physicsDesc.objectVisualDescSequence;
-            _PhysicsDesc._Omega.X = physicsDesc.omegaX;
-            _PhysicsDesc._Omega.Y = physicsDesc.omegaY;
-            _PhysicsDesc._Omega.Z = physicsDesc.omegaZ;
+            //_PhysicsDesc._Omega.X = physicsDesc.omegaX;
+           //_PhysicsDesc._Omega.Y = physicsDesc.omegaY;
+            //_PhysicsDesc._Omega.Z = physicsDesc.omegaZ;
             _PhysicsDesc.Parent = physicsDesc.parent;
             _PhysicsDesc.PhysicsScriptTableID = physicsDesc.physicsScriptTableID;
             _PhysicsDesc.Scale = physicsDesc.scale;
@@ -430,15 +436,15 @@ namespace UBLoader.Lib.ScriptInterface {
             _PhysicsDesc.SoundTableID = physicsDesc.soundTableID;
             _PhysicsDesc.State = (PhysicsState)physicsDesc.state;
             _PhysicsDesc.Translucency = physicsDesc.translucency;
-            _PhysicsDesc._Velocity.X = physicsDesc.velocityX;
-            _PhysicsDesc._Velocity.Y = physicsDesc.velocityY;
-            _PhysicsDesc._Velocity.Z = physicsDesc.velocityZ;
+            //_PhysicsDesc._Velocity.X = physicsDesc.velocityX;
+            //_PhysicsDesc._Velocity.Y = physicsDesc.velocityY;
+            //_PhysicsDesc._Velocity.Z = physicsDesc.velocityZ;
 
             if ((physicsDesc.flags & 0x00000020) != 0)
                 AddOrUpdateValue(InstancePropertyID.Wielder, physicsDesc.parent);
         }
 
-        internal void UpdateWeenieDesc(PublicWeenieDesc wdesc) {
+        public void UpdateWeenieDesc(PublicWeenieDesc wdesc) {
             if (wdesc == null)
                 return;
 
@@ -485,7 +491,7 @@ namespace UBLoader.Lib.ScriptInterface {
                 AddOrUpdateValue(DataPropertyID.IconUnderlay, wdesc.iconUnderlay);
 
             if ((flag1 & WeenieHeaderFlag.ItemsCapacity) != 0)
-                AddOrUpdateValue(IntPropertyID.ItemsCapacity, (int)wdesc.itemsCapacity);
+                AddOrUpdateValue(IntPropertyID.ItemsCapacity, wdesc.itemsCapacity);
 
             if ((flag1 & WeenieHeaderFlag.CurrentlyWieldedLocation) != 0)
                 AddOrUpdateValue(IntPropertyID.CurrentWieldedLocation, (int)wdesc.location);
@@ -494,10 +500,10 @@ namespace UBLoader.Lib.ScriptInterface {
                 AddOrUpdateValue(IntPropertyID.MaterialType, (int)wdesc.material);
 
             if ((flag1 & WeenieHeaderFlag.MaxStackSize) != 0)
-                AddOrUpdateValue(IntPropertyID.MaxStackSize, (int)wdesc.maxStackSize);
+                AddOrUpdateValue(IntPropertyID.MaxStackSize, wdesc.maxStackSize);
 
             if ((flag1 & WeenieHeaderFlag.MaxUses) != 0)
-                AddOrUpdateValue(IntPropertyID.MaxStructure, (int)wdesc.maxStructure);
+                AddOrUpdateValue(IntPropertyID.MaxStructure, wdesc.maxStructure);
 
             if ((flag1 & WeenieHeaderFlag.Monarch) != 0)
                 AddOrUpdateValue(InstancePropertyID.Monarch, wdesc.monarch);
@@ -555,12 +561,13 @@ namespace UBLoader.Lib.ScriptInterface {
                 AddOrUpdateValue(IntPropertyID.ItemWorkmanship, (int)wdesc.workmanship);
 
 
-            _WeenieDesc.Bitfield = (ObjectDescriptionFlag)wdesc.bitfield;
+            _WeenieDesc.Bitfield = wdesc.bitfield;
             _WeenieDesc.Burden = wdesc.burden;
-            _WeenieDesc.Effects = (IconHighlight)wdesc.effects;
+            _WeenieDesc.Effects = wdesc.effects;
             _WeenieDesc.WeenieClassID = wdesc.weenieClassID;
-            _WeenieDesc.Type = (ObjectType)wdesc.type;
+            _WeenieDesc.Type = wdesc.type;
 
+            /*
             if (wdesc.restrictions != null) {
                 _WeenieDesc._Restrictions.Bitmask = wdesc.restrictions.bitmask;
                 _WeenieDesc._Restrictions.MonarchID = wdesc.restrictions.monarchID;
@@ -570,53 +577,54 @@ namespace UBLoader.Lib.ScriptInterface {
                 }
                 _WeenieDesc._Restrictions.Version = wdesc.restrictions.version;
             }
+            */
         }
 
-        internal void UpdateStatsTable(PackableHashTable<BoolPropertyID, bool> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<BoolPropertyID, bool> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                AddOrUpdateValue((BoolPropertyID)kv.Key, kv.Value);
+                AddOrUpdateValue(kv.Key, kv.Value);
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<FloatPropertyID, double> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<FloatPropertyID, double> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                AddOrUpdateValue((FloatPropertyID)kv.Key, (float)kv.Value);
+                AddOrUpdateValue(kv.Key, (float)kv.Value);
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<IntPropertyID, int> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<IntPropertyID, int> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                AddOrUpdateValue((IntPropertyID)kv.Key, kv.Value);
+                AddOrUpdateValue(kv.Key, kv.Value);
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<Int64PropertyID, long> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<Int64PropertyID, long> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                AddOrUpdateValue((Int64PropertyID)kv.Key, kv.Value);
+                AddOrUpdateValue(kv.Key, kv.Value);
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<StringPropertyID, string> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<StringPropertyID, string> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                AddOrUpdateValue((StringPropertyID)kv.Key, kv.Value);
+                AddOrUpdateValue(kv.Key, kv.Value);
             }
         }
 
-        internal void UpdateStatsTable(PackableHashTable<DataPropertyID, uint> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<DataPropertyID, uint> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                AddOrUpdateValue((DataPropertyID)kv.Key, kv.Value);
+                AddOrUpdateValue(kv.Key, kv.Value);
             }
         }
         #endregion // MessageDef converters

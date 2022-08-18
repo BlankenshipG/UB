@@ -145,7 +145,6 @@ namespace UtilityBelt {
         internal Device D3Ddevice;
 
         internal List<ToolBase> LoadedTools = new List<ToolBase>();
-        private static List<string> expressionExceptions = new List<string>();
         public CellDatDatabase CellDat { get; private set; }
         public PortalDatDatabase PortalDat { get; private set; }
 
@@ -239,7 +238,7 @@ namespace UtilityBelt {
 
                 // if we are logged in already, we need to init manually.
                 // this happens during hot reloads while logged in.
-                if (UBHelper.Core.GameState == UBHelper.GameState.In_Game) {
+                if (Core.CharacterFilter.LoginStatus >= 1) {
                     Init();
                 }
                 else {
@@ -314,7 +313,7 @@ namespace UtilityBelt {
 
             Settings.Changed += Settings_Changed;
             State.Changed += State_Changed;
-            UBLoader.FilterCore.Settings.Changed += FilterSettings_Changed;
+            UBLoader.FilterCore.SettingsGlobal.Changed += FilterSettings_Changed;
 
             LoadDats();
         }
@@ -366,7 +365,7 @@ namespace UtilityBelt {
         }
 
         private void FilterSettings_Changed(object sender, SettingChangedEventArgs e) {
-            if (UBLoader.FilterCore.Settings.ShouldSave || (UBLoader.FilterCore.Settings.IsLoaded && UBLoader.FilterCore.Settings.IsLoading))
+            if (UBLoader.FilterCore.SettingsGlobal.ShouldSave || (UBLoader.FilterCore.SettingsGlobal.IsLoaded && UBLoader.FilterCore.SettingsGlobal.IsLoading))
                 Logger.Debug(e.Setting.FullDisplayValue());
         }
 
@@ -625,7 +624,7 @@ namespace UtilityBelt {
         /// </summary>
         public void Shutdown() {
             try {
-                UBLoader.FilterCore.Settings.Changed -= FilterSettings_Changed;
+                UBLoader.FilterCore.SettingsGlobal.Changed -= FilterSettings_Changed;
                 if (Settings != null) {
                     Settings.Changed -= Settings_Changed;
                     if (Settings.NeedsSave)

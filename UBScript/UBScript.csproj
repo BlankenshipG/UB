@@ -39,6 +39,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Enums\LogLevel.cs" />
+    <Compile Include="EventArgs\MessageBytesEventArgs.cs" />
+    <Compile Include="Interfaces\IGameActions.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
     <Compile Include="Interfaces\IAttribute.cs" />
     <Compile Include="Interfaces\ISkill.cs" />
@@ -54,7 +56,6 @@
     <Compile Include="EventArgs\EnchantmentsChangedEventArgs.cs" />
     <Compile Include="EventArgs\ExperienceChangedEventArgs.cs" />
     <Compile Include="EventArgs\FellowshipChangedEventArgs.cs" />
-    <Compile Include="EventArgs\LoginCompleteEventArgs.cs" />
     <Compile Include="EventArgs\LoginEventArgs.cs" />
     <Compile Include="EventArgs\PortalModeChangedEventArgs.cs" />
     <Compile Include="EventArgs\KnownSpellsChangedEventArgs.cs" />
@@ -74,9 +75,20 @@
     <Compile Include="Interfaces\IWeenieDescription.cs" />
     <Compile Include="Interfaces\WorldInterface.cs" />
     <Compile Include="Interfaces\ILogger.cs" />
+    <Compile Include="Lib\Attribute.cs" />
+    <Compile Include="Lib\CharacterState.cs" />
     <Compile Include="Lib\DefaultLogger.cs" />
+    <Compile Include="Lib\GameState.cs" />
+    <Compile Include="Lib\ObjectDesc.cs" />
+    <Compile Include="Lib\PhysicsDescription.cs" />
+    <Compile Include="Lib\Skill.cs" />
+    <Compile Include="Lib\Vital.cs" />
+    <Compile Include="Lib\Weenie.cs" />
+    <Compile Include="Lib\WeenieDescription.cs" />
+    <Compile Include="Lib\WorldState.cs" />
     <Compile Include="ScriptComponent.cs" />
     <Compile Include="ScriptContext.cs" />
+    <Compile Include="EventArgs\ScriptEventArgs.cs" />
     <Compile Include="ScriptManager.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Interfaces\ISubpalette.cs" />

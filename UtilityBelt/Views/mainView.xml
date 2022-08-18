@@ -205,7 +205,7 @@
         <control progid="DecalControls.PushButton" name="GameEventUpdate" left="336" top="208" width="60" height="16" text="Add"/>
       </control>
     </page>
-    <page label="QuestTracker">
+    <page label="Quests">
       <control progid="DecalControls.FixedLayout" clipped="" height="270">
         <control progid="DecalControls.StaticText" name="QuestsListFilterLabel" left="1" top="4" width="45" height="16" text="Search:"/>
         <control progid="DecalControls.Edit" name="QuestsListFilter" left="48" top="4" width="176" height="16" imageportalsrc="4726" text=""/>
@@ -250,6 +250,21 @@
         </control>
         <control progid="DecalControls.PushButton" name="QuestListRefresh" left="8" top="205" width="110" height="20" text="Refresh"/>
         <control progid="DecalControls.StaticText" name="QuestListRefreshLoading" left="8" top="205" width="110" height="20" justify="Center" text="Please Wait..."/>
+      </control>
+    </page>
+    <page label="Scripts">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <control progid="DecalControls.StaticText" name="ScriptsListNameLabel" left="2" top="8" width="290" height="16" text="Script Name"/>
+        <control progid="DecalControls.StaticText" name="ScriptsListStatusLabel" left="300" top="8" width="176" height="16" text="Status"/>
+        <control progid="DecalControls.StaticText" name="ScriptsListStopLabel" left="370" top="8" width="176" height="16" text="Stop"/>
+        <control progid="DecalControls.List" name="ScriptList" left="0" top="24" width="400" height="168">
+          <column progid="DecalControls.TextColumn" name="ScriptName" fixedwidth="290" />
+          <column progid="DecalControls.TextColumn" name="ScriptStatus" fixedwidth="60" />
+          <column progid="DecalControls.IconColumn" name="ScriptStopColumn" />
+        </control>
+        <control progid="DecalControls.StaticText" name="AvailableScriptsLabel" left="8" top="200" width="112" height="16" text="Available Scripts:"/>
+        <control progid="DecalControls.Choice" name="AvailableScriptsCombo" left="104" top="200" width="166" height="24"/>
+        <control progid="DecalControls.PushButton" name="LoadSelectedScriptButton" left="278" top="198" width="114" height="24" text="Load Selected Script"/>
       </control>
     </page>
   </control>

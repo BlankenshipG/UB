@@ -5069,6 +5069,7 @@ namespace UBCommon.HandlerEventArgs {
 }
 
 namespace UBCommon {
+    using System.Text;
     using UBCommon.HandlerEventArgs;
 
     public class MessageHandler {
@@ -6871,6 +6872,37 @@ namespace UBCommon {
         /// </summary>
         public event EventHandler<DDD_EndDDDMessage_C2S_EventArgs> DDD_EndDDDMessage_C2S;
 
+        public void HandleOutgoingMessageData(byte[] rawData) {
+            using (MemoryStream stream = new MemoryStream(rawData))
+            using (BinaryReader buffer = new BinaryReader(stream)) {
+                try {
+                    HandleOutgoingMessageData(buffer);
+                }
+                catch (EndOfStreamException ex) {
+                    var data = new StringBuilder();
+                    for (var i = 0; i < rawData.Length; i++) {
+                        data.Append($"{rawData[i]:X2} ");
+                    }
+                    throw new Exception($"Error reading outgoing data at offset {buffer.BaseStream.Position}/{buffer.BaseStream.Length}. Data was: {data}", ex);
+                }
+            }
+        }
+
+        public void HandleIncomingMessageData(byte[] rawData) {
+            using (MemoryStream stream = new MemoryStream(rawData))
+            using (BinaryReader buffer = new BinaryReader(stream)) {
+                try {
+                    HandleIncomingMessageData(buffer);
+                }
+                catch (EndOfStreamException ex) {
+                    var data = new StringBuilder();
+                    for (var i = 0; i < rawData.Length; i++) {
+                        data.Append($"{rawData[i]:X2} ");
+                    }
+                    throw new Exception($"Error reading incoming data at offset {buffer.BaseStream.Position}/{buffer.BaseStream.Length}. Data was: {data}", ex);
+                }
+            }
+        }
 
         public void HandleOutgoingMessageData(BinaryReader buffer) {
             IACDataType data;
@@ -8069,7 +8101,6 @@ namespace UBCommon {
                     break;
             }
         }
-
 
 
         public void HandleIncomingMessageData(BinaryReader buffer) {

@@ -10,34 +10,56 @@ using UtilityBelt.Lib.ScriptInterface;
 using ACE.DatLoader.Entity;
 using Decal.Filters;
 using UBCommon.Enums;
+using VirindiViewService.Controls;
+using System.Collections.ObjectModel;
 
 namespace UtilityBelt.Tools {
     [Name("Scripts")]
     [Summary("TODO Scripts")]
-    [FullDescription(@"TODO Scripts")]
+    [FullDescription(@"TODO Scripts  ")]
     public class Scripts : ToolBase {
-        #region Config
-        [Summary("Enabled")]
-        public Setting<bool> Enabled = new Setting<bool>(true);
-        private UBScript.UBScript script;
-        #endregion // Config
+        #region Settings
+        [Summary("List of scripts to auto load for this character. Does not take effect until client is restarted.")]
+        public readonly Global<ObservableCollection<string>> AutoLoadScripts = new Global<ObservableCollection<string>>(new ObservableCollection<string>());
+        #endregion //Settings
 
         #region Commands
 
         #region /ub lexec
-        [Summary("Run lua code")]
+        [Summary("Run lua code in the global script context.")]
         [Usage("/ub lexec <script>")]
         [Example("/ub lexec 1+1", "returns 2")]
         [CommandPattern("lexec", @"^ *(?<script>.*)$")]
         public void Lexec(string command, Match args) {
             try {
+                var watch = new System.Diagnostics.Stopwatch();
+                Logger.WriteToChat($"Evaluating script (context `Global`): \"{args.Groups["script"].Value}\"", Logger.LogMessageType.Expression, true, false);
+                watch.Start();
+                var res = UBLoader.FilterCore.Scripts.GlobalScriptContext.RunText(args.Groups["script"].Value);
+                watch.Stop();
+                Logger.WriteToChat($"Result: [{(res == null ? "null" : res.GetType().ToString())}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)");
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+        #endregion // /ub lexec
+
+        #region /ub lexec
+        [Summary("Run lua code in a specified script context.")]
+        [Usage("/ub lexecs <name> <script>")]
+        [Example("/ub lexecs test 1+1", "returns 2. Runs in the context of a loaded script called 'test'")]
+        [CommandPattern("lexecs", @"^ *(?<name>\S+) +(?<script>.*)$")]
+        public void Lexecs(string command, Match args) {
+            try {
+                var name = args.Groups["name"].Value;
+                var script = UBLoader.FilterCore.Scripts.GetScript(name);
                 if (script == null) {
-                    script = UBLoader.FilterCore.Scripts.CreateScript("test");
+                    var loadedScripts = string.Join(", ", UBLoader.FilterCore.Scripts.GetAll().Select(s => s.Name).ToArray());
+                    Logger.Error($"Unable to find script named `{name}`. Loaded scripts: {loadedScripts}");
+                    return;
                 }
 
-                // /ub lexec local s=""; for a,b in pairs(game.world.weenies) do s = s .. tostring(a) .. "    " .. string.format("0x%x", b.id) .. "    " .. string.format("%-40s", b.value(StringPropertyID.name)) .. "    " .. tostring(b.weenieDesc.type) .. "\n"; end; print(s)
                 var watch = new System.Diagnostics.Stopwatch();
-                Logger.WriteToChat($"Evaluating script: \"{args.Groups["script"].Value}\"", Logger.LogMessageType.Expression, true, false);
+                Logger.WriteToChat($"Evaluating script (context `{name}`): \"{args.Groups["script"].Value}\"", Logger.LogMessageType.Expression, true, false);
                 watch.Start();
                 var res = script.RunText(args.Groups["script"].Value);
                 watch.Stop();
@@ -47,45 +69,30 @@ namespace UtilityBelt.Tools {
         }
         #endregion // /ub lexec
 
-        #region /ub lexecf
-        [Summary("Run lua code from a file")]
-        [Usage("/ub lexec <file>")]
-        [Example("/ub lexec file.lua", "returns 2")]
-        [CommandPattern("lexecf", @"^ *(?<file>.*)$")]
-        public void Lexecf(string command, Match args) {
-        }
-        #endregion // /ub lexec
-
-        #region /ub comparescriptweenies
-        [Summary("debug command to compare differences between script environment weenies and decal weenies")]
-        [Usage("/ub comparescriptweenies")]
-        [Example("/ub comparescriptweenies", "stuff")]
-        [CommandPattern("comparescriptweenies", @"^.*$")]
-        public void CompareScriptWeenies(string command, Match args) {
-            Logger.WriteToChat($"Starting script environment comparison to decal"); 
-            try {
-                /*
-                foreach (var weenie in script.Context.GameInterface.World.Weenies) {
-                    if (!UB.Core.Actions.IsValidObject((int)weenie.Id)) {
-                        Logger.Error($"Script Weenie {weenie.Value(StringPropertyID.Name)} (0x{weenie.Id:X8}) does not exist in decal");
-                    }
-                }
-
-                var wos = UB.Core.WorldFilter.GetAll();
-                foreach (var wo in wos) {
-                    if (script.Context.GameInterface.World.GetWeenie((uint)wo.Id) == null) {
-                        Logger.Error($"Decal Weenie {wo.Name} (0x{wo.Id:X8}) does not exist in scipt environment");
-                    }
-                }
-                wos.Dispose();
-                */
+        #region /ub script
+        [Summary("Control running ub scripts. Scripts are stored in `Global.ScriptStorageDirectory`. Script names/directories must not contain any spaces.")]
+        [Usage("/ub script {start <scriptname> | stop <scriptname>}")]
+        [Example("/ub script start myscript", "Starts running the script: `Global.ScriptStorageDirectory` + `/myscript/index.lua` ")]
+        [Example("/ub script stop myscript", "Stops running the script: `Global.ScriptStorageDirectory` + `/myscript/index.lua` ")]
+        [CommandPattern("script", @"^ *(?<command>start|stop) +(?<scriptname>\S*)$")]
+        public void ScriptCommand(string command, Match args) {
+            var scriptname = args.Groups["scriptname"].Value;
+            switch (args.Groups["command"].Value.ToLower()) {
+                case "start":
+                    UBLoader.FilterCore.Scripts.StartScript(scriptname);
+                    break;
+                case "stop":
+                    UBLoader.FilterCore.Scripts.StopScript(scriptname);
+                    break;
             }
-            catch (Exception ex) { Logger.Error(ex.ToString()); }
-            Logger.WriteToChat($"Done comparing. If no errors above everything is good.");
         }
-        #endregion // /ub comparescriptweenies
+        #endregion // /ub script
 
         #endregion //Commands
+
+        HudList UIScriptList;
+        HudCombo UIAvailableScriptsCombo;
+        HudButton UILoadSelectedScriptButton;
 
         public Scripts(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -94,24 +101,150 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
 
-            UBHelper.Core.GameStateChanged += Core_GameStateChanged;
+            UIScriptList = (HudList)UB.MainView.view["ScriptList"];
+            UIAvailableScriptsCombo = (HudCombo)UB.MainView.view["AvailableScriptsCombo"];
+            UILoadSelectedScriptButton = (HudButton)UB.MainView.view["LoadSelectedScriptButton"];
+
+            if (!UBLoader.FilterCore.Global.EnableScripts)
+                return;
+
+            UBLoader.FilterCore.Scripts.OnScriptStarted += Scripts_OnScriptStarted;
+            UBLoader.FilterCore.Scripts.OnScriptStopped += Scripts_OnScriptStopped;
+            UBLoader.FilterCore.Scripts.OnScriptPaused += Scripts_OnScriptPaused;
+            UBLoader.FilterCore.Scripts.OnScriptUnpaused += Scripts_OnScriptUnpaused;
+
+            UB.MainView.view.VisibleChanged += View_VisibleChanged;
+            UIScriptList.Click += UIScriptList_Click;
+            UIAvailableScriptsCombo.GotFocus += UIAvailableScriptsCombo_GotFocus;
+            UILoadSelectedScriptButton.Hit += UILoadSelectedScriptButton_Hit;
+
+            LoadScripts();
         }
 
-        private void Core_GameStateChanged(UBHelper.GameState previous, UBHelper.GameState new_state) {
+        private void UILoadSelectedScriptButton_Hit(object sender, EventArgs e) {
             try {
-                Logger.WriteToChat($"Core_GameStateChanged: {new_state}");
-                if (new_state == UBHelper.GameState.In_Game) {
-                    script = UBLoader.FilterCore.Scripts.CreateScript("test");
+                if (UIAvailableScriptsCombo.Count == 0) {
+                    return;
+                }
+
+                var selectedScript = ((HudStaticText)UIAvailableScriptsCombo[UIAvailableScriptsCombo.Current]).Text;
+                UBLoader.FilterCore.Scripts.StartScript(selectedScript);
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void UIAvailableScriptsCombo_GotFocus(object sender, EventArgs e) {
+            try {
+                PopulateAvailableScripts();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void PopulateAvailableScripts() {
+            var availableScripts = UBLoader.FilterCore.Scripts.GetAvailable();
+            var newCurrent = 0;
+            var current = "";
+            if (UIAvailableScriptsCombo.Count > 0)
+                current = ((HudStaticText)UIAvailableScriptsCombo[UIAvailableScriptsCombo.Current]).Text;
+            UIAvailableScriptsCombo.Clear();
+
+            var _i = 0;
+            foreach (var script in availableScripts) {
+                if (script.Equals(current))
+                    newCurrent = _i;
+                UIAvailableScriptsCombo.AddItem(script, script);
+                _i++;
+            }
+
+            UIAvailableScriptsCombo.Current = newCurrent;
+        }
+
+        private void UIScriptList_Click(object sender, int row, int col) {
+            try {
+                var scriptName = ((HudStaticText)UIScriptList[row][0]).Text;
+
+                switch (col) {
+                    case 0: // name
+                        break;
+                    case 1: // status
+                        break;
+                    case 2: // stop
+                        UBLoader.FilterCore.Scripts.StopScript(scriptName);
+                        break;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void View_VisibleChanged(object sender, EventArgs e) {
+            try {
+                if (UB.MainView.view.Visible)
+                    RefreshUI();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        #region Script Events
+        private void Scripts_OnScriptUnpaused(object sender, UBScript.EventArgs.ScriptEventArgs e) {
+            try {
+                RefreshUI();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void Scripts_OnScriptPaused(object sender, UBScript.EventArgs.ScriptEventArgs e) {
+            try {
+                RefreshUI();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void Scripts_OnScriptStopped(object sender, UBScript.EventArgs.ScriptEventArgs e) {
+            try {
+                RefreshUI();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void Scripts_OnScriptStarted(object sender, UBScript.EventArgs.ScriptEventArgs e) {
+            try {
+                RefreshUI();
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+        #endregion // Script Events
+
+        private void RefreshUI() {
+            UIScriptList.ClearRows();
+            var allScripts = UBLoader.FilterCore.Scripts.GetAll();
+            foreach (var script in allScripts) {
+                var row = UIScriptList.AddRow();
+                ((HudStaticText)row[0]).Text = script.Name;
+                ((HudStaticText)row[1]).Text = script.CurrentState.ToString();
+                ((HudPictureBox)row[2]).Image = 0x060011F8; // stop
+            }
+
+            PopulateAvailableScripts();
+        }
+
+        private void LoadScripts() {
+            foreach (var script in AutoLoadScripts.Value) {
+                try {
+                    UBLoader.FilterCore.Scripts.StartScript(script);
+                }
+                catch (Exception ex) { Logger.LogException(ex); }
+            }
+        }
+
         protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
-            UBHelper.Core.GameStateChanged -= Core_GameStateChanged;
-            script?.Dispose();
-            script = null;
+            UB.MainView.view.VisibleChanged -= View_VisibleChanged;
+            UIScriptList.Click -= UIScriptList_Click;
+
+            UBLoader.FilterCore.Scripts.OnScriptStarted -= Scripts_OnScriptStarted;
+            UBLoader.FilterCore.Scripts.OnScriptStopped -= Scripts_OnScriptStopped;
+            UBLoader.FilterCore.Scripts.OnScriptPaused -= Scripts_OnScriptPaused;
+            UBLoader.FilterCore.Scripts.OnScriptUnpaused -= Scripts_OnScriptUnpaused;
         }
     }
 }

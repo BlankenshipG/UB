@@ -92,6 +92,7 @@
     <Reference Include="Microsoft.DirectX.Direct3D, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>C:\Windows\Microsoft.NET\DirectX for Managed Code\1.0.2902.0\Microsoft.DirectX.Direct3D.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="Microsoft.VisualC" />
     <Reference Include="Newtonsoft.Json">
@@ -1062,7 +1063,7 @@
     <ProjectReference Include="..\UBNetworking\UBNetworking.csproj">
       <Project>{2829fc6e-2bec-4259-aa51-6cc180d3834b}</Project>
       <Name>UBNetworking</Name>
-      <Private>False</Private>
+      <Private>True</Private>
     </ProjectReference>
     <ProjectReference Include="..\UBScript\UBScript.csproj">
       <Project>{a5d58e3e-c916-4186-b370-c77b89771534}</Project>

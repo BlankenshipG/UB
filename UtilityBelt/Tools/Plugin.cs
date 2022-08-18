@@ -216,7 +216,7 @@ namespace UtilityBelt.Tools {
                 string newValue = match.Groups["value"].Value;
                 OptionResult option;
                 if (name.StartsWith("global."))
-                    option = UBLoader.FilterCore.Settings.Get(name);
+                    option = UBLoader.FilterCore.SettingsGlobal.Get(name);
                 else if (UB.Settings.Exists(name))
                     option = UB.Settings.Get(name);
                 else
@@ -295,7 +295,7 @@ namespace UtilityBelt.Tools {
             var results = "";
             var settings = UB.Settings.GetAll();
             var state = UB.State.GetAll();
-            var globalSettings = UBLoader.FilterCore.Settings.GetAll();
+            var globalSettings = UBLoader.FilterCore.SettingsGlobal.GetAll();
 
             foreach (var setting in globalSettings) {
                 results += $"{setting.FullName} ({setting.SettingType}) = {setting.DisplayValue(true)}\n";
@@ -1950,7 +1950,7 @@ namespace UtilityBelt.Tools {
             name = name.ToLower();
             OptionResult option;
             if (name.StartsWith("global."))
-                option = UBLoader.FilterCore.Settings.Get(name);
+                option = UBLoader.FilterCore.SettingsGlobal.Get(name);
             else if (UB.Settings.Exists(name))
                 option = UB.Settings.Get(name);
             else
@@ -1984,7 +1984,7 @@ namespace UtilityBelt.Tools {
             name = name.ToLower();
             OptionResult option;
             if (name.StartsWith("global."))
-                option = UBLoader.FilterCore.Settings.Get(name);
+                option = UBLoader.FilterCore.SettingsGlobal.Get(name);
             else if (UB.Settings.Exists(name))
                 option = UB.Settings.Get(name);
             else

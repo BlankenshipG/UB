@@ -11,8 +11,10 @@ namespace UBLoader.Lib.Settings {
     public enum SettingType {
         Unknown,
         Global,
+        Account,
         Profile,
         State,
+
 
         ClientUI,
         SpellBars,
