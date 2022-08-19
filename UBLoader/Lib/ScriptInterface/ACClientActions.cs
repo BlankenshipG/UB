@@ -233,7 +233,7 @@ namespace UBLoader.Lib.ScriptInterface {
             FilterCore.Scripts.MessageHandler.Qualities_PrivateUpdateAttribute2nd_S2C += handleAttributeUpdate;
             FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C += handleTextboxString;
 
-            //Core.Actions.AddVitalExperience((Decal.Adapter.Wrappers.VitalType)vital, (int)experienceToSpend);
+            Core.Actions.AddVitalExperience((Decal.Adapter.Wrappers.VitalType)vital, (int)experienceToSpend);
 
             return true;
         }
