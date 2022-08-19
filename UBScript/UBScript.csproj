@@ -14,7 +14,7 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x86'">
-    <OutputPath>bin\x86\Release\</OutputPath>
+    <OutputPath>..\bin\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
@@ -22,6 +22,7 @@
     <LangVersion>7.3</LangVersion>
     <ErrorReport>prompt</ErrorReport>
     <DebugSymbols>true</DebugSymbols>
+    <DocumentationFile>..\bin\UBScript.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="MoonSharp.Interpreter, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
@@ -38,9 +39,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Enums\AddAttributeExperienceError.cs" />
     <Compile Include="Enums\LogLevel.cs" />
+    <Compile Include="EventArgs\ActionResult.cs" />
+    <Compile Include="EventArgs\AddAttributeExperienceResult.cs" />
     <Compile Include="EventArgs\MessageBytesEventArgs.cs" />
-    <Compile Include="Interfaces\IGameActions.cs" />
+    <Compile Include="Interfaces\IClientActions.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
     <Compile Include="Interfaces\IAttribute.cs" />
     <Compile Include="Interfaces\ISkill.cs" />
@@ -76,8 +80,10 @@
     <Compile Include="Interfaces\WorldInterface.cs" />
     <Compile Include="Interfaces\ILogger.cs" />
     <Compile Include="Lib\Attribute.cs" />
+    <Compile Include="Lib\Callback.cs" />
     <Compile Include="Lib\CharacterState.cs" />
     <Compile Include="Lib\DefaultLogger.cs" />
+    <Compile Include="Lib\ClientActions.cs" />
     <Compile Include="Lib\GameState.cs" />
     <Compile Include="Lib\ObjectDesc.cs" />
     <Compile Include="Lib\PhysicsDescription.cs" />

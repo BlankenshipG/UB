@@ -166,9 +166,11 @@ namespace UtilityBelt.Tools {
                 switch (col) {
                     case 0: // name
                         break;
-                    case 1: // status
+                    case 1: // AutoLoad
                         break;
-                    case 2: // stop
+                    case 2: // status
+                        break;
+                    case 3: // stop
                         UBLoader.FilterCore.Scripts.StopScript(scriptName);
                         break;
                 }
@@ -218,10 +220,15 @@ namespace UtilityBelt.Tools {
             UIScriptList.ClearRows();
             var allScripts = UBLoader.FilterCore.Scripts.GetAll();
             foreach (var script in allScripts) {
+                var isGlobalAutoLoad = UBLoader.FilterCore.Global.AutoLoadScripts.Value.Contains(script.Name);
+                var isAccountAutoLoad = UBLoader.FilterCore.Account.AutoLoadScripts.Value.Contains(script.Name);
+                var isCharacterAutoLoad = AutoLoadScripts.Value.Contains(script.Name);
+
                 var row = UIScriptList.AddRow();
                 ((HudStaticText)row[0]).Text = script.Name;
-                ((HudStaticText)row[1]).Text = script.CurrentState.ToString();
-                ((HudPictureBox)row[2]).Image = 0x060011F8; // stop
+                ((HudStaticText)row[1]).Text = (isGlobalAutoLoad ? "Global" : (isAccountAutoLoad ? "Account" : (isCharacterAutoLoad ? "Character" : "None")));
+                ((HudStaticText)row[2]).Text = script.CurrentState.ToString();
+                ((HudPictureBox)row[3]).Image = 0x060011F8; // stop
             }
 
             PopulateAvailableScripts();

@@ -19,6 +19,10 @@ using UBLoader.Lib;
 using UBLoader.Lib.ScriptInterface;
 using UBScript.Interfaces;
 using System.Collections.ObjectModel;
+using UBScript.Lib;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TrackBar;
+using ACE.DatLoader;
+using UBCommon.Lib;
 
 namespace UBLoader {
     [FriendlyName("UtilityBelt")]
@@ -48,6 +52,8 @@ namespace UBLoader {
         public static string PluginName { get { return "UtilityBelt"; } }
         public static string PluginAssemblyNamespace { get { return "UtilityBelt.UtilityBeltPlugin"; } }
         public static string PluginAssemblyName { get { return "UtilityBelt.dll"; } }
+        public static CellDatDatabase CellDat { get; private set; }
+        public static PortalDatDatabase PortalDat { get; private set; }
 
         public static string PluginAssemblyDirectory {
             get {
@@ -151,6 +157,8 @@ namespace UBLoader {
 
                 UBCommon.Lib.Logger.LogAction = (s) => LogError(s);
 
+                LoadDats();
+
                 if (Global.EnableScripts) {
                     var options = new ScriptManagerOptions() {
                         LogAction = (s) => LogError(s),
@@ -158,12 +166,21 @@ namespace UBLoader {
                         StartVSCodeDebugServer = true
                     };
 
+                    var gameLogger = new GameLogger();
+
                     Scripts = new ScriptManager(options);
-                    Scripts.RegisterComponent(typeof(ILogger), typeof(GameLogger), true, new GameLogger());
+                    Scripts.RegisterComponent(typeof(ILogger), typeof(GameLogger), true, gameLogger);
+                    Scripts.RegisterComponent(typeof(IClientActions), typeof(ACClientActions), true, new ACClientActions(gameLogger, Scripts));
                     Scripts.Initialize();
 
                     ClientDispatch += FilterCore_ClientDispatch;
                     ServerDispatch += FilterCore_ServerDispatch;
+                    Core.RenderFrame += (s, e) => {
+                        try {
+                            Scripts.Tick();
+                        }
+                        catch (Exception ex) { gameLogger.Log(ex); }
+                    };
                 }
 
 
@@ -171,6 +188,24 @@ namespace UBLoader {
                 ServerDispatch += EchoFilter_ServerDispatch;
             }
             catch (Exception ex) { LogException(ex); }
+        }
+
+        private void LoadDats() {
+            var datDirectory = "";
+            var cellDatPath = System.IO.Path.Combine(datDirectory, "client_cell_1.dat");
+            var portalDatPath = System.IO.Path.Combine(datDirectory, "client_portal.dat");
+
+            if (!System.IO.File.Exists(cellDatPath)) {
+                LogError($"Unable to load cellDat: {cellDatPath}");
+                return;
+            }
+            if (!System.IO.File.Exists(portalDatPath)) {
+                LogError($"Unable to load portalDat: {portalDatPath}");
+                return;
+            }
+
+            CellDat = new CellDatDatabase(cellDatPath, true);
+            PortalDat = new PortalDatDatabase(portalDatPath, true);
         }
 
         private void FilterCore_ServerDispatch(object sender, NetworkMessageEventArgs e) {

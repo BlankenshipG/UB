@@ -48,10 +48,27 @@ namespace UBScript {
         /// </summary>
         private ILogger Logger => Resolve<ILogger>();
 
+        private List<Callback> _callbacks = new List<Callback>();
+
         public ScriptManager(ScriptManagerOptions options) {
             Options = options;
 
             Script.GlobalOptions.RethrowExceptionNested = true;
+
+            Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
+                DataType.Function,
+                typeof(Action<AddAttributeExperienceResult>),
+                val => {
+                    return (Action<AddAttributeExperienceResult>)delegate(AddAttributeExperienceResult e) {
+                        val.Function.Call(e);
+                    };
+                }
+            );
+
+            Script.GlobalOptions.CustomConverters.SetClrToScriptCustomConversion(
+                typeof(AddAttributeExperienceResult),
+                (script, val) => UserData.Create(val)
+            );
         }
 
         /// <summary>
@@ -82,6 +99,8 @@ namespace UBScript {
                 RegisterComponent(typeof(WorldState), typeof(WorldState));
             if (!_registeredComponents.ContainsKey(typeof(CharacterState)))
                 RegisterComponent(typeof(CharacterState), typeof(CharacterState));
+            if (!_registeredComponents.ContainsKey(typeof(IClientActions)))
+                RegisterComponent(typeof(IClientActions), typeof(ClientActions), true, new ClientActions());
 
             if (Options.StartVSCodeDebugServer)
                 StartVSCodeDebugServer();
@@ -104,6 +123,13 @@ namespace UBScript {
                 OnOutgoingData?.Invoke(this, new MessageBytesEventArgs(rawData));
             }
             catch (Exception ex) { Logger?.Log(ex); }
+        }
+
+        public Callback RegisterCallback<T>(Action<T> callback) where T : ActionResult {
+            var cb = new Callback(Logger, this);
+            cb.CallbackFunc = (e) => callback(e as T);
+            _callbacks.Add(cb);
+            return cb;
         }
 
         #region Dependency Injection
@@ -305,6 +331,9 @@ namespace UBScript {
                 else if (type.FullName.StartsWith("UBScript.Lib.")) {
                     UserData.RegisterType(type);
                 }
+                else if (type.FullName.StartsWith("UBScript.EventArgs.")) {
+                    UserData.RegisterType(type);
+                }
             }
         }
 
@@ -326,6 +355,21 @@ namespace UBScript {
         }
 
         #region Public API
+        public void Tick() {
+            var outstandingCallbacks = _callbacks.ToArray();
+            foreach (var callback in outstandingCallbacks) {
+                if (DateTime.UtcNow - callback.StartedAt > callback.Timeout) {
+                    callback.Invoke(new ActionResult(1, false) {
+                        ErrorString = $"Timed out ({callback.Timeout} seconds)."
+                    });
+                }
+                if (callback.WasCalled) {
+                    _callbacks.Remove(callback);
+                    continue;
+                }
+            }
+        }
+
         public IEnumerable<UBScript> GetAll() {
             return _activeScripts.Values.ToList();
         }

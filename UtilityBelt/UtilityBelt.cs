@@ -145,8 +145,8 @@ namespace UtilityBelt {
         internal Device D3Ddevice;
 
         internal List<ToolBase> LoadedTools = new List<ToolBase>();
-        public CellDatDatabase CellDat { get; private set; }
-        public PortalDatDatabase PortalDat { get; private set; }
+        public CellDatDatabase CellDat => UBLoader.FilterCore.CellDat;
+        public PortalDatDatabase PortalDat => UBLoader.FilterCore.PortalDat;
 
         #region Tools
         public Plugin Plugin;
@@ -314,26 +314,6 @@ namespace UtilityBelt {
             Settings.Changed += Settings_Changed;
             State.Changed += State_Changed;
             UBLoader.FilterCore.SettingsGlobal.Changed += FilterSettings_Changed;
-
-            LoadDats();
-        }
-
-        private void LoadDats() {
-            var datDirectory = "";
-            var cellDatPath = Path.Combine(datDirectory, "client_cell_1.dat");
-            var portalDatPath = Path.Combine(datDirectory, "client_portal.dat");
-
-            if (!File.Exists(cellDatPath)) {
-                Logger.Error($"Unable to load cellDat: {cellDatPath}");
-                return;
-            }
-            if (!File.Exists(portalDatPath)) {
-                Logger.Error($"Unable to load portalDat: {portalDatPath}");
-                return;
-            }
-
-            CellDat = new CellDatDatabase(cellDatPath, true);
-            PortalDat = new PortalDatDatabase(portalDatPath, true);
         }
 
         private void InitSettings() {

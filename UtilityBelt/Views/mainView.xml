@@ -255,10 +255,12 @@
     <page label="Scripts">
       <control progid="DecalControls.FixedLayout" clipped="">
         <control progid="DecalControls.StaticText" name="ScriptsListNameLabel" left="2" top="8" width="290" height="16" text="Script Name"/>
+        <control progid="DecalControls.StaticText" name="ScriptsListAutoRunLabel" left="200" top="8" width="176" height="16" text="AutoLoad"/>
         <control progid="DecalControls.StaticText" name="ScriptsListStatusLabel" left="300" top="8" width="176" height="16" text="Status"/>
         <control progid="DecalControls.StaticText" name="ScriptsListStopLabel" left="370" top="8" width="176" height="16" text="Stop"/>
         <control progid="DecalControls.List" name="ScriptList" left="0" top="24" width="400" height="168">
-          <column progid="DecalControls.TextColumn" name="ScriptName" fixedwidth="290" />
+          <column progid="DecalControls.TextColumn" name="ScriptName" fixedwidth="190" />
+          <column progid="DecalControls.TextColumn" name="ScriptAutoRun" fixedwidth="90" />
           <column progid="DecalControls.TextColumn" name="ScriptStatus" fixedwidth="60" />
           <column progid="DecalControls.IconColumn" name="ScriptStopColumn" />
         </control>

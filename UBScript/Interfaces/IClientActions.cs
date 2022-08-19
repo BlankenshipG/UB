@@ -3,8 +3,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UBCommon.Enums;
+using UBScript.EventArgs;
+using UBScript.Lib;
 
 namespace UBScript.Interfaces {
+    /// <summary>
+    /// Provides an interface to perform client actions.
+    /// </summary>
+    public interface IClientActions : IDisposable {
+        /// <summary>
+        /// Adds experience towards raising an attribute. For proper verification you'll need to check that the
+        /// server responded with an attribute increase message.
+        /// </summary>
+        /// <param name="attribute">The attribute to spend experience towards</param>
+        /// <param name="experienceToSpend">The amount of experience to spend</param>
+        /// <param name="callback">Called when the action completes.</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not. (not enough xp, attribute maxed)</returns>
+        bool AddAttributeExperience(AttributeID attribute, uint experienceToSpend, Action<AddAttributeExperienceResult> callback = null);
+        bool IsBusy();
+        bool OpenTrade(uint playerId);
+    }
+
+
     /*
 public interface IClientActions {
     //

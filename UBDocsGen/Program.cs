@@ -211,7 +211,7 @@ namespace UBDocsGen {
             Directory.CreateDirectory(Path.Combine(ProjectRoot, "public"));
 
             Loader = new UBLoader.FilterCore();
-            UBLoader.FilterCore.Settings = new Settings(Loader, "");
+            UBLoader.FilterCore.SettingsGlobal = new Settings(Loader, "");
             UB = new UtilityBeltPlugin();
             UB.Settings = new Settings(UB, "");
             UB.LoadTools();
