@@ -23,5 +23,13 @@ namespace UBScript.Lib {
         public bool IsBusy() {
             throw new NotImplementedException();
         }
+
+        public bool AddSkillExperience(SkillID skill, uint experienceToSpend, Action<AddSkillExperienceResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public bool AddVitalExperience(VitalID vital, uint experienceToSpend, Action<AddVitalExperienceResult> callback = null) {
+            throw new NotImplementedException();
+        }
     }
 }

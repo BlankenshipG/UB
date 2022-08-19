@@ -40,9 +40,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Enums\AddAttributeExperienceError.cs" />
+    <Compile Include="Enums\AddSkillExperienceError.cs" />
+    <Compile Include="Enums\AddVitalExperienceError.cs" />
     <Compile Include="Enums\LogLevel.cs" />
     <Compile Include="EventArgs\ActionResult.cs" />
     <Compile Include="EventArgs\AddAttributeExperienceResult.cs" />
+    <Compile Include="EventArgs\AddSkillExperienceResult.cs" />
+    <Compile Include="EventArgs\AddVitalExperienceResult.cs" />
     <Compile Include="EventArgs\MessageBytesEventArgs.cs" />
     <Compile Include="Interfaces\IClientActions.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />

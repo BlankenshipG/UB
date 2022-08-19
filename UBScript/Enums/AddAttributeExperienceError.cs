@@ -23,11 +23,11 @@ namespace UBScript.Enums {
         /// <summary>
         /// Attribute can't be raised any further.
         /// </summary>
-        AttributeAlreadyMaxed,
+        AlreadyMaxed,
 
         /// <summary>
-        /// Spending this much experience would "overflow" the skill.  You need to cap
-        /// spendExperience at the total amount left to max the skill.
+        /// Spending this much experience would "overflow" the attribute.  You need to cap
+        /// spendExperience at the total amount left to max the attribute.
         /// </summary>
         TooMuchSpendExperience,
 

@@ -12,14 +12,32 @@ namespace UBScript.Interfaces {
     /// </summary>
     public interface IClientActions : IDisposable {
         /// <summary>
-        /// Adds experience towards raising an attribute. For proper verification you'll need to check that the
-        /// server responded with an attribute increase message.
+        /// Adds experience towards raising an attribute.
         /// </summary>
         /// <param name="attribute">The attribute to spend experience towards</param>
         /// <param name="experienceToSpend">The amount of experience to spend</param>
         /// <param name="callback">Called when the action completes.</param>
-        /// <returns>Returns true if the attempt will probably succeed, false if not. (not enough xp, attribute maxed)</returns>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         bool AddAttributeExperience(AttributeID attribute, uint experienceToSpend, Action<AddAttributeExperienceResult> callback = null);
+
+        /// <summary>
+        /// Adds experience towards raising a skill.
+        /// </summary>
+        /// <param name="skill">The skill to spend experience towards</param>
+        /// <param name="experienceToSpend">The amount of experience to spend</param>
+        /// <param name="callback">Called when the action completes.</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool AddSkillExperience(SkillID skill, uint experienceToSpend, Action<AddSkillExperienceResult> callback = null);
+
+        /// <summary>
+        /// Adds experience towards raising a vital.
+        /// </summary>
+        /// <param name="vital">The vital to spend experience towards</param>
+        /// <param name="experienceToSpend">The amount of experience to spend</param>
+        /// <param name="callback">Called when the action completes.</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool AddVitalExperience(VitalID vital, uint experienceToSpend, Action<AddVitalExperienceResult> callback = null);
+
         bool IsBusy();
         bool OpenTrade(uint playerId);
     }
@@ -27,105 +45,8 @@ namespace UBScript.Interfaces {
 
     /*
 public interface IClientActions {
-    //
-    // Summary:
-    //     Spends experience points on an attribute.
-    //
-    // Parameters:
-    //   attrib:
-    //     The attribute to raise.
-    //
-    //   experience:
-    //     The number of experience points to spend. Cannot be more than the player's unspent
-    //     experience.
     public void AddAttributeExperience(AttributeType attrib, int experience);
-    //
-    // Summary:
-    //     Adds a line of text to the default chat window for the specified text color.
-    //
-    // Parameters:
-    //   text:
-    //     The text to add to the chat window.
-    //
-    //   color:
-    //     The color ID of the text to add. This also determines in which chat window the
-    //     text will appear, as per the user's chat settings.
-    public void AddChatText(string text, int color);
-    //
-    // Summary:
-    //     Adds a line of text to the specified chat window.
-    //
-    // Parameters:
-    //   text:
-    //     The text to add to the chat window.
-    //
-    //   color:
-    //     The color ID of the text to add.
-    //
-    //   target:
-    //     The chat window where the text will appear.
-    //     0 is the default chat window for the given color, 1 is main chat, and 2-5 are
-    //     chat tabs #1-4, respectively.
-    public void AddChatText(string text, int color, int target);
-    //
-    // Summary:
-    //     Adds text to the default chat window for the specified text color.
-    //
-    // Parameters:
-    //   text:
-    //     The text to add to the chat window.
-    //
-    //   color:
-    //     The color ID of the text to add. This also determines in which chat window the
-    //     text will appear, as per the user's chat settings.
-    public void AddChatTextRaw(string text, int color);
-    //
-    // Summary:
-    //     Adds text to the specified chat window.
-    //
-    // Parameters:
-    //   text:
-    //     The text to add to the chat window.
-    //
-    //   color:
-    //     The color ID of the text to add.
-    //
-    //   target:
-    //     The chat window where the text will appear.
-    //     0 is the default chat window for the given color, 1 is main chat, and 2-5 are
-    //     chat tabs #1-4, respectively.
-    public void AddChatTextRaw(string text, int color, int target);
-    //
-    // Summary:
-    //     Spends experience points on a skill.
-    //
-    // Parameters:
-    //   skill:
-    //     The skill to raise.
-    //
-    //   experience:
-    //     The number of experience points to spend. Cannot be more than the player's unspent
-    //     experience.
     public void AddSkillExperience(SkillType skill, int experience);
-    //
-    // Summary:
-    //     Adds a red status message to the status area at the top of the screen.
-    //
-    // Parameters:
-    //   text:
-    //     The status message.
-    public void AddStatusText(string text);
-    //
-    // Summary:
-    //     Spends experience points on a vital.
-    //
-    // Parameters:
-    //   vital:
-    //     The vital to raise.
-    //
-    //   experience:
-    //     The number of experience points to spend. Cannot be more than the player's unspent
-    //     experience.
     public void AddVitalExperience(VitalType vital, int experience);
     //
     // Summary:

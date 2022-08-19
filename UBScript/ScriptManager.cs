@@ -59,15 +59,30 @@ namespace UBScript {
                 DataType.Function,
                 typeof(Action<AddAttributeExperienceResult>),
                 val => {
-                    return (Action<AddAttributeExperienceResult>)delegate(AddAttributeExperienceResult e) {
+                    return (Action<AddAttributeExperienceResult>)delegate (AddAttributeExperienceResult e) {
                         val.Function.Call(e);
                     };
                 }
             );
 
-            Script.GlobalOptions.CustomConverters.SetClrToScriptCustomConversion(
-                typeof(AddAttributeExperienceResult),
-                (script, val) => UserData.Create(val)
+            Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
+                DataType.Function,
+                typeof(Action<AddVitalExperienceResult>),
+                val => {
+                    return (Action<AddVitalExperienceResult>)delegate (AddVitalExperienceResult e) {
+                        val.Function.Call(e);
+                    };
+                }
+            );
+
+            Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
+                DataType.Function,
+                typeof(Action<AddAttributeExperienceResult>),
+                val => {
+                    return (Action<AddAttributeExperienceResult>)delegate (AddAttributeExperienceResult e) {
+                        val.Function.Call(e);
+                    };
+                }
             );
         }
 
@@ -359,9 +374,7 @@ namespace UBScript {
             var outstandingCallbacks = _callbacks.ToArray();
             foreach (var callback in outstandingCallbacks) {
                 if (DateTime.UtcNow - callback.StartedAt > callback.Timeout) {
-                    callback.Invoke(new ActionResult(1, false) {
-                        ErrorString = $"Timed out ({callback.Timeout} seconds)."
-                    });
+                    callback.HandleTimeout?.Invoke();
                 }
                 if (callback.WasCalled) {
                     _callbacks.Remove(callback);

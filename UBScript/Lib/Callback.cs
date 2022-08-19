@@ -10,13 +10,14 @@ namespace UBScript.Lib {
         private readonly ILogger _log;
 
         public Action CleanupAction { get; set; }
-        
+        public Action HandleTimeout { get; set; }
+
         public Action<object> CallbackFunc { get; set; }
         
         public DateTime StartedAt { get; set; }
 
         // todo: whats a good default timeout?
-        public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(15);
+        public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(5);
 
         public bool WasCalled { get; private set; } = false;
 
