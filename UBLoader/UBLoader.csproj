@@ -117,6 +117,10 @@
       <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net35\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="RSG.Promise, Version=3.0.1.0, Culture=neutral, PublicKeyToken=7019fe0722eef3a4, processorArchitecture=MSIL">
+      <HintPath>..\packages\RSG.Promise.3.0.1\lib\net35\RSG.Promise.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.configuration" />
     <Reference Include="System.Core" />
@@ -186,11 +190,11 @@
     <None Include="Deps\Newtonsoft.Json.dll" />
     <Content Include="Deps\0Harmony.dll" />
     <Content Include="Deps\ACE.DatLoader.dll" />
-    <Content Include="Deps\ACMessageDefs.dll" />
     <Content Include="Deps\Antlr4.Runtime.dll" />
     <Content Include="Deps\LiteDB.dll" />
     <Content Include="Deps\MoonSharp.Interpreter.dll" />
     <Content Include="Deps\MoonSharp.VsCodeDebugger.dll" />
+    <Content Include="Deps\RSG.Promise.dll" />
     <Content Include="Deps\System.Threading.dll" />
     <Content Include="Deps\UBHelper.dll" />
   </ItemGroup>

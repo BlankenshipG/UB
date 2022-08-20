@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RSG;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -29,6 +30,18 @@ namespace UBScript.Lib {
         }
 
         public bool AddVitalExperience(VitalID vital, uint experienceToSpend, Action<AddVitalExperienceResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public bool ApplyItem(uint sourceObjectId, uint targetObjectId, Action<ApplyItemResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public FakePromise<AutoWieldItemResult> AutoWield(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null) {
             throw new NotImplementedException();
         }
     }

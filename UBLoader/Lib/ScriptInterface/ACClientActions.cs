@@ -1,4 +1,7 @@
-﻿using MoonSharp.Interpreter;
+﻿using ACE.Entity.Enum;
+using MoonSharp.Interpreter;
+using MoonSharp.VsCodeDebugger.SDK;
+using RSG;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +15,8 @@ using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
 using UBScript.Lib;
+using static UBHelper.Core;
+using ChatMessageType = UBCommon.Enums.ChatMessageType;
 
 namespace UBLoader.Lib.ScriptInterface {
 
@@ -26,21 +31,10 @@ namespace UBLoader.Lib.ScriptInterface {
             _manager = manager;
         }
 
-        /// <summary>
-        /// Checks if the character is busy performing an action.
-        /// Actions include moving an item or casting a spell currently.
-        /// </summary>
-        /// <returns></returns>
         public bool IsBusy() {
             return Core.Actions.BusyState != 0;
         }
 
-        /// <summary>
-        /// Opens a trade window with another character. You must be nearby.
-        /// TODO: how nearby?
-        /// </summary>
-        /// <param name="playerId"></param>
-        /// <returns></returns>
         public bool OpenTrade(uint playerId) {
             if (!IsBusy()) {
                 Core.Actions.UseItem((int)playerId, 0);
@@ -236,6 +230,306 @@ namespace UBLoader.Lib.ScriptInterface {
             Core.Actions.AddVitalExperience((Decal.Adapter.Wrappers.VitalType)vital, (int)experienceToSpend);
 
             return true;
+        }
+
+        public bool ApplyItem(uint sourceObjectId, uint targetObjectId, Action<ApplyItemResult> callback = null) {
+            // /ub lexec return game.actions.applyItem(sourceObjectId, targetObjectId, function(res) print("ApplyItem Error: "..res.ErrorString) end);
+
+            var sCallback = CreateCallback(callback);
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TooBusy, false, sourceObjectId, targetObjectId));
+                return false;
+            }
+
+            // can't use item on itself
+            if (sourceObjectId == targetObjectId) {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.CantUseOnItself, false, sourceObjectId, targetObjectId));
+                return false;
+            }
+
+            // items must exist
+            if (!Core.Actions.IsValidObject((int)sourceObjectId)) {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.InvalidSourceItem, false, sourceObjectId, targetObjectId));
+                return false;
+            }
+            if (!Core.Actions.IsValidObject((int)targetObjectId)) {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.InvalidTargetItem, false, sourceObjectId, targetObjectId));
+                return false;
+            }
+
+            // todo: check item use types so we can short circuit before we call to server if they are not compatible
+
+            // sourceItem must be in inventory
+            bool foundSourceInInventory = false;
+            bool foundTargetInInventoryOrLandscape = false;
+            using (var inventoryWOs = Core.WorldFilter.GetInventory()) {
+                foreach (var wo in inventoryWOs) {
+                    if (wo.Id == (int)sourceObjectId) {
+                        foundSourceInInventory = true;
+                    }
+                    else if (wo.Id == (int)targetObjectId) {
+                        foundTargetInInventoryOrLandscape = true;
+                    }
+                }
+            }
+
+            if (!foundSourceInInventory) {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.SourceItemNotInInventory, false, sourceObjectId, targetObjectId));
+                return false;
+            }
+
+            // check landscape for target if it wasn't in our inventory
+            if (!foundTargetInInventoryOrLandscape) {
+                using (var landscapeWOs = Core.WorldFilter.GetLandscape()) {
+                    foreach (var wo in landscapeWOs) {
+                        if (wo.Id == (int)targetObjectId) {
+                            foundTargetInInventoryOrLandscape = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!foundSourceInInventory) {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TargetItemNotInInventoryOrLandscape, false, sourceObjectId, targetObjectId));
+                return false;
+            }
+
+            EventHandler<Item_UseDone_S2C_EventArgs> handleUseDone = null;
+            EventHandler<Communication_TextboxString_S2C_EventArgs> handleTextboxString = null;
+            EventHandler<Communication_TransientString_S2C_EventArgs> handleTransientString = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_UseDone_S2C -= handleUseDone;
+                FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C -= handleTextboxString;
+                FilterCore.Scripts.MessageHandler.Communication_TransientString_S2C -= handleTransientString;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TimedOut, false, sourceObjectId, targetObjectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleUseDone = (s, e) => {
+                switch (e.Data.failureType) {
+                    case StatusMessage.None:
+                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.None, true, sourceObjectId, targetObjectId));
+                        break;
+
+                    case StatusMessage.YouHaveBeenInPKBattleTooRecently:
+                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.YouHaveBeenInPKBattleTooRecently, false, sourceObjectId, targetObjectId));
+                        break;
+
+                    case StatusMessage.TradeItemBeingTraded:
+                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ItemBeingTraded, false, sourceObjectId, targetObjectId));
+                        break;
+
+                    case StatusMessage.YoureTooBusy:
+                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TooBusy, false, sourceObjectId, targetObjectId));
+                        break;
+
+                    case StatusMessage.YouDoNotPassCraftingRequirements:
+                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.YouDoNotPassCraftingRequirements, false, sourceObjectId, targetObjectId));
+                        break;
+
+                    default:
+                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                            ErrorString = $"Server Said: {e.Data.failureType}"
+                        });
+                        break;
+                }
+            };
+
+            handleTextboxString = (s, e) => {
+                if (e.Data.type == ChatMessageType.Default && Regex.IsMatch(e.Data.text, $"You must (wield|contain) the .* to use it\\.")) {
+                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+                else if (e.Data.type == ChatMessageType.Craft && Regex.IsMatch(e.Data.text, $"The .* cannot be combined with itself\\.")) {
+                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.CantUseOnItself, false, sourceObjectId, targetObjectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+                else if (e.Data.type == ChatMessageType.Craft && Regex.IsMatch(e.Data.text, $"The .* cannot be used on the .*\\.")) {
+                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+            };
+
+            handleTransientString = (s, e) => {
+                if (Regex.IsMatch(e.Data.text, "Cannot use the .* with the .*")) {
+                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_UseDone_S2C += handleUseDone;
+            FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C += handleTextboxString;
+            FilterCore.Scripts.MessageHandler.Communication_TransientString_S2C += handleTransientString;
+
+            Core.Actions.ApplyItem((int)sourceObjectId, (int)targetObjectId);
+
+            return true;
+        }
+
+        public bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null) {
+            // /ub mexec chatbox[`/ub lexec objectId=`+hexstr[wobjectgetid[wobjectgetselection[]]]]
+            // /ub mexec chatbox[`/ub lexec objectId2=`+hexstr[wobjectgetid[wobjectgetselection[]]]]
+            // /ub lexec return game.actions.autoWield(objectId, function(res) print("AutoWieldItem: "..res.itemId.." was "..(res.success and "Success!" or "Error: "..res.errorString)) end);
+
+            var sCallback = CreateCallback(callback);
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.TooBusy, false, objectId));
+                return false;
+            }
+
+            // object must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.InvalidItem, false, objectId));
+                return false;
+            }
+
+            // check if item is already wielded
+            var wo = Core.WorldFilter[(int)objectId];
+            if (wo.Values(Decal.Adapter.Wrappers.LongValueKey.EquippedSlots, 0) != 0) {
+                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ItemAlreadyWielded, false, objectId));
+                return false;
+            }
+
+            // objectId must be in inventory or landscape
+            bool foundObjectInInventory = false;
+            using (var inventoryWOs = Core.WorldFilter.GetInventory()) {
+                foreach (var invWO in inventoryWOs) {
+                    if (invWO.Id == (int)objectId) {
+                        foundObjectInInventory = true;
+                        break;
+                    }
+                }
+            }
+
+            bool foundObjectInLandscape = false;
+            if (!foundObjectInInventory) {
+                using (var landscapeWOs = Core.WorldFilter.GetLandscape()) {
+                    foreach (var landWO in landscapeWOs) {
+                        if (landWO.Id == (int)objectId) {
+                            foundObjectInLandscape = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!foundObjectInInventory && !foundObjectInLandscape) {
+                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ItemNotInInventoryOrLandscape, false, objectId));
+                return false;
+            }
+
+            // must be in peace mode if object is in landscape
+            if (foundObjectInLandscape) {
+                // update timeout so we have time to run over there
+                sCallback.Timeout = TimeSpan.FromSeconds(10);
+                if (Core.Actions.CombatMode != Decal.Adapter.Wrappers.CombatState.Peace) {
+                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.CannotPickThatUpWhileNotAtPeace, false, objectId));
+                    return false;
+                }
+            }
+
+            EventHandler<Item_UseDone_S2C_EventArgs> handleUseDone = null;
+            EventHandler<Communication_TransientString_S2C_EventArgs> handleTransientString = null;
+            EventHandler<Item_WearItem_S2C_EventArgs> handleWearItem = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_UseDone_S2C -= handleUseDone;
+                FilterCore.Scripts.MessageHandler.Communication_TransientString_S2C -= handleTransientString;
+                FilterCore.Scripts.MessageHandler.Item_WearItem_S2C -= handleWearItem;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleWearItem = (s, e) => {
+                if (e.Data.itemID == objectId) {
+                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.None, true, objectId));
+                }
+            };
+
+            handleUseDone = (s, e) => {
+                switch (e.Data.failureType) {
+                    case StatusMessage.None:
+                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ServerError, false, objectId));
+                        break;
+
+                    case StatusMessage.Stuck:
+                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.YouCantPickThatUp, false, objectId));
+                        break;
+
+                    case StatusMessage.InvalidInventoryLocation:
+                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.InvalidInventoryLocation, false, objectId));
+                        break;
+
+                    default:
+                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ServerError, false, objectId) {
+                            ErrorString = $"Server Said: {e.Data.failureType}"
+                        });
+                        break;
+                }
+            };
+
+            handleTransientString = (s, e) => {
+                if (e.Data.text.Equals("Item not found!")) {
+                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.InvalidItem, false, objectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+                else if (e.Data.text.Equals("You are too encumbered to carry that!")) {
+                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.TooEncumbered, false, objectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+                else if (e.Data.text.Equals("Cannot pick that up and wield it while not at peace!")) {
+                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.CannotPickThatUpWhileNotAtPeace, false, objectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_UseDone_S2C += handleUseDone;
+            FilterCore.Scripts.MessageHandler.Communication_TransientString_S2C += handleTransientString;
+            FilterCore.Scripts.MessageHandler.Item_WearItem_S2C += handleWearItem;
+
+            Core.Actions.UseItem((int)objectId, 0);
+
+            return true;
+        }
+
+        // /ub mexec chatbox[`/ub lexec objectId=`+hexstr[wobjectgetid[wobjectgetselection[]]]]
+        // /ub mexec chatbox[`/ub lexec objectId2=`+hexstr[wobjectgetid[wobjectgetselection[]]]]
+        // /ub lexec game.actions.autoWield(objectId).next(function(res) print("next res: "..tostring(res)) end);
+        // /ub lexec game.actions.autoWield(objectId).next(function(res) game.actions.autoWield(objectId2) end).next(function(res) game.actions.autoWield(objectId) end).next(function(res) return 123; end).next(function(res) print("Final was:"..tostring(res)) end);
+        // /ub lexec game.actions.autoWield(objectId).next(function(res) return game.actions.autoWield(objectId2) end).next(function(res) print("res was:"..tostring(res)); return "test"; end).next(function(res) print("final res was: ", res) end);
+
+        // /ub lexec game.actions.autoWield(objectId).next(function(res) return game.actions.autoWield(objectId2) end).next(function(res) return game.actions.autoWield(objectId) end).next(function(res) print("Finished") end)
+        // /ub lexec return tostring(game.actions.autoWield(0x80000733).next(function(res) print("resolved: " .. tostring(res)) end).catch(function(res) print("rejected: " .. tostring(res)) end))
+        public FakePromise<AutoWieldItemResult> AutoWield(uint objectId) {
+            var promise = new FakePromise<AutoWieldItemResult>(_log, _manager);
+
+            AutoWield(objectId, (res) => {
+                if (res.Success)
+                    promise.Resolve(res);
+                else
+                    promise.Reject(res);
+            });
+
+            return promise;
         }
     }
 }

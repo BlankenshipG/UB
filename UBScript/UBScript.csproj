@@ -31,6 +31,9 @@
     <Reference Include="MoonSharp.VsCodeDebugger, Version=1.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.Debugger.VsCode.2.0.0.0\lib\net35-client\MoonSharp.VsCodeDebugger.dll</HintPath>
     </Reference>
+    <Reference Include="RSG.Promise, Version=3.0.1.0, Culture=neutral, PublicKeyToken=7019fe0722eef3a4, processorArchitecture=MSIL">
+      <HintPath>..\packages\RSG.Promise.3.0.1\lib\net35\RSG.Promise.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -42,11 +45,15 @@
     <Compile Include="Enums\AddAttributeExperienceError.cs" />
     <Compile Include="Enums\AddSkillExperienceError.cs" />
     <Compile Include="Enums\AddVitalExperienceError.cs" />
+    <Compile Include="Enums\ApplyItemResult.cs" />
+    <Compile Include="Enums\AutoWieldItemError.cs" />
     <Compile Include="Enums\LogLevel.cs" />
     <Compile Include="EventArgs\ActionResult.cs" />
     <Compile Include="EventArgs\AddAttributeExperienceResult.cs" />
     <Compile Include="EventArgs\AddSkillExperienceResult.cs" />
     <Compile Include="EventArgs\AddVitalExperienceResult.cs" />
+    <Compile Include="EventArgs\ApplyItemResult.cs" />
+    <Compile Include="EventArgs\AutoWieldItemResult.cs" />
     <Compile Include="EventArgs\MessageBytesEventArgs.cs" />
     <Compile Include="Interfaces\IClientActions.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
@@ -88,6 +95,7 @@
     <Compile Include="Lib\CharacterState.cs" />
     <Compile Include="Lib\DefaultLogger.cs" />
     <Compile Include="Lib\ClientActions.cs" />
+    <Compile Include="Lib\FakePromise.cs" />
     <Compile Include="Lib\GameState.cs" />
     <Compile Include="Lib\ObjectDesc.cs" />
     <Compile Include="Lib\PhysicsDescription.cs" />

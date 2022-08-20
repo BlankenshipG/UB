@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RSG;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -38,6 +39,30 @@ namespace UBScript.Interfaces {
         /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         bool AddVitalExperience(VitalID vital, uint experienceToSpend, Action<AddVitalExperienceResult> callback = null);
 
+        /// <summary>
+        /// Attempt to use one item on another.
+        /// </summary>
+        /// <param name="sourceObjectId">source item id</param>
+        /// <param name="targetObjectId">target item id</param>
+        /// <param name="callback">Called when the action completes.</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool ApplyItem(uint sourceObjectId, uint targetObjectId, Action<ApplyItemResult> callback = null);
+
+        /// <summary>
+        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// </summary>
+        /// <param name="objectId">the item id to wield</param>
+        /// <returns>A Promise</returns>
+        FakePromise<AutoWieldItemResult> AutoWield(uint objectId);
+
+        /// <summary>
+        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// </summary>
+        /// <param name="objectId">the item id to wield</param>
+        /// <param name="callback">Called when the action completes.</param>
+        /// <returns></returns>
+        bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null);
+
         bool IsBusy();
         bool OpenTrade(uint playerId);
     }
@@ -48,19 +73,6 @@ public interface IClientActions {
     public void AddAttributeExperience(AttributeType attrib, int experience);
     public void AddSkillExperience(SkillType skill, int experience);
     public void AddVitalExperience(VitalType vital, int experience);
-    //
-    // Summary:
-    //     Uses one item on another (for crafting, etc.)
-    //     This command will fail if the player is busy using an item, casting a spell,
-    //     etc. If you are using multiple items, you must wait until the previous action
-    //     is complete before attempting to use the next item.
-    //
-    // Parameters:
-    //   useThis:
-    //     The GUID of the item to use.
-    //
-    //   onThis:
-    //     The GUID of the target.
     public void ApplyItem(int useThis, int onThis);
     //
     // Summary:

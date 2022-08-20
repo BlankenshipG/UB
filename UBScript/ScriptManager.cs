@@ -55,33 +55,47 @@ namespace UBScript {
 
             Script.GlobalOptions.RethrowExceptionNested = true;
 
+            RegisterConverters();
+        }
+
+        private void RegisterConverters() {
+            // todo: can we do this with reflection? should we?
+            RegisterActionResultConversion<AddAttributeExperienceResult>();
+            RegisterActionResultConversion<AddVitalExperienceResult>();
+            RegisterActionResultConversion<AddSkillExperienceResult>();
+            RegisterActionResultConversion<ApplyItemResult>();
+            RegisterActionResultConversion<AutoWieldItemResult>();
+
             Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
                 DataType.Function,
-                typeof(Action<AddAttributeExperienceResult>),
+                typeof(Func<object, object>),
                 val => {
-                    return (Action<AddAttributeExperienceResult>)delegate (AddAttributeExperienceResult e) {
+                    return (Func<object, object>)delegate (object e) {
+                        return val.Function.Call(e);
+                    };
+                }
+            );
+        }
+
+        private void RegisterActionResultConversion<T>() {
+            Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
+                DataType.Function,
+                typeof(Action<T>),
+                val => {
+                    return (Action<T>)delegate (T e) {
                         val.Function.Call(e);
                     };
                 }
             );
+            Script.GlobalOptions.CustomConverters.SetClrToScriptCustomConversion(
+                typeof(FakePromise<T>),
+                (script, val) => {
+                    var nonGenericFakePromise = new FakePromise(Logger, this);
+                    (val as FakePromise<T>)
+                        .Next(res => nonGenericFakePromise.Resolve(res))
+                        .Catch(res => nonGenericFakePromise.Reject(res));
 
-            Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
-                DataType.Function,
-                typeof(Action<AddVitalExperienceResult>),
-                val => {
-                    return (Action<AddVitalExperienceResult>)delegate (AddVitalExperienceResult e) {
-                        val.Function.Call(e);
-                    };
-                }
-            );
-
-            Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
-                DataType.Function,
-                typeof(Action<AddAttributeExperienceResult>),
-                val => {
-                    return (Action<AddAttributeExperienceResult>)delegate (AddAttributeExperienceResult e) {
-                        val.Function.Call(e);
-                    };
+                    return UserData.Create(nonGenericFakePromise);
                 }
             );
         }
@@ -313,6 +327,9 @@ namespace UBScript {
 
             // system stuff
             UserData.RegisterType(typeof(System.EventArgs));
+
+            // 3rd party stuff
+            //UserData.RegisterType(Promise);
 
             // register common types
             var commonAssembly = typeof(MessageHandler).Assembly;

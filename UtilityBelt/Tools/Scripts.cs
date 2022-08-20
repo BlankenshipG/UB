@@ -12,8 +12,10 @@ using Decal.Filters;
 using UBCommon.Enums;
 using VirindiViewService.Controls;
 using System.Collections.ObjectModel;
+using RSG;
 
 namespace UtilityBelt.Tools {
+
     [Name("Scripts")]
     [Summary("TODO Scripts")]
     [FullDescription(@"TODO Scripts  ")]
@@ -87,6 +89,38 @@ namespace UtilityBelt.Tools {
             }
         }
         #endregion // /ub script
+
+        private Promise<string> _promise = new Promise<string>();
+
+        #region /ub asdf
+        [Summary("asdf")]
+        [Usage("/ub asdf")]
+        [Example("/ub asdf", "asdf")]
+        [CommandPattern("asdf", @"^ *$")]
+        public void asdf(string command, Match args) {
+            Promise<string>.Resolved("some result").Then((s) => {
+                Logger.WriteToChat($"Got resolved value: {s}");
+            });
+
+            _promise.Resolve("another result");
+        }
+        #endregion // /ub asdf
+
+        #region /ub asdf2
+        [Summary("asdf2")]
+        [Usage("/ub asdf2")]
+        [Example("/ub asdf2", "asdf")]
+        [CommandPattern("asdf2", @"^ *$")]
+        public void asdf2(string command, Match args) {
+            _promise.Then((s) => {
+                Logger.WriteToChat($"_promise resolved: {s}");
+
+                return "s";
+            }).Then((s) => {
+                Logger.WriteToChat($"_promise[2] resolved: {s}");
+            });
+        }
+        #endregion // /ub asdf2
 
         #endregion //Commands
 

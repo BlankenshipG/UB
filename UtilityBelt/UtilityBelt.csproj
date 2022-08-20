@@ -99,6 +99,10 @@
       <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="RSG.Promise, Version=3.0.1.0, Culture=neutral, PublicKeyToken=7019fe0722eef3a4, processorArchitecture=MSIL">
+      <HintPath>..\packages\RSG.Promise.3.0.1\lib\net35\RSG.Promise.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.configuration" />
     <Reference Include="System.Data" />
@@ -192,6 +196,7 @@
     <Compile Include="Lib\Networking\Messages\TrackedItemUpdateMessage.cs" />
     <Compile Include="Lib\Networking\TrackedItemStatus.cs" />
     <Compile Include="Lib\DynamicObjectGeometry.cs" />
+    <Compile Include="Lib\Promises.cs" />
     <Compile Include="Lib\ScriptInterface\IScriptInterface.cs" />
     <Compile Include="Lib\ScriptInterface\SpellData.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />

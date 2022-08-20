@@ -1834,1725 +1834,1355 @@ namespace UBCommon.Enums {
     /// </summary>
     public enum StatusMessage : uint {
         /// <summary>
+        /// No error (success)
+        /// </summary>
+        None = 0x0000,
+
+        NoMem = 0x0001,
+        BadParam = 0x0002,
+        DivZero = 0x0003,
+        SegV = 0x0004,
+        Unimplemented = 0x0005,
+        UnknownMessageType = 0x0006,
+        NoAnimationTable = 0x0007,
+        NoPhysicsObject = 0x0008,
+        NoBookieObject = 0x0009,
+        NoWslObject = 0x000A,
+        NoMotionInterpreter = 0x000B,
+        UnhandledSwitch = 0x000C,
+        DefaultConstructorCalled = 0x000D,
+        InvalidCombatManeuver = 0x000E,
+        BadCast = 0x000F,
+        MissingQuality = 0x0010,
+        // Skip 1
+        MissingDatabaseObject = 0x0012,
+        NoCallbackSet = 0x0013,
+        CorruptQuality = 0x0014,
+        BadContext = 0x0015,
+        NoEphseqManager = 0x0016,
+
+        /// <summary>
         /// You failed to go to non-combat mode.
         /// </summary>
-        u_0x17 = 0x17,
+        BadMovementEvent = 0x0017,
+
+        CannotCreateNewObject = 0x0018,
+        NoControllerObject = 0x0019,
+        CannotSendEvent = 0x001A,
+        PhysicsCantTransition = 0x001B,
+        PhysicsMaxDistanceExceeded = 0x001C,
 
         /// <summary>
-        /// You&#39;re too busy!
+        /// You're too busy!
         /// </summary>
-        u_0x1D = 0x1D,
+        YoureTooBusy = 0x001D,
 
-        /// <summary>
-        ///  is too busy to accept gifts right now.\n
-        /// </summary>
-        u_0x1E = 0x1E,
+        CannotSendMessage = 0x001F,
 
         /// <summary>
         /// You must control both objects!
         /// </summary>
-        u_0x20 = 0x20,
+        IllegalInventoryTransaction = 0x0020,
+
+        ExternalWeenieObject = 0x0021,
+        InternalWeenieObject = 0x0022,
 
         /// <summary>
         /// Unable to move to object!
         /// </summary>
-        u_0x23 = 0x23,
+        MotionFailure = 0x0023,
 
         /// <summary>
-        /// You can&#39;t jump while in the air
+        /// You can't jump while in the air
         /// </summary>
-        u_0x24 = 0x24,
+        YouCantJumpWhileInTheAir = 0x0024,
+
+        InqCylSphereFailure = 0x0025,
 
         /// <summary>
         /// That is not a valid command.
         /// </summary>
-        u_0x26 = 0x26,
+        ThatIsNotAValidCommand = 0x0026,
+
+        CarryingItem = 0x0027,
 
         /// <summary>
-        /// The item is under someone else&#39;s control!
+        /// The item is under someone else's control!
         /// </summary>
-        u_0x28 = 0x28,
+        Frozen = 0x0028,
 
         /// <summary>
         /// You cannot pick that up!
         /// </summary>
-        u_0x29 = 0x29,
+        Stuck = 0x0029,
 
         /// <summary>
         /// You are too encumbered to carry that!
         /// </summary>
-        u_0x2A = 0x2A,
+        YouAreTooEncumbered = 0x002A,
 
-        /// <summary>
-        ///  cannot carry anymore.\n
-        /// </summary>
-        u_0x2B = 0x2B,
+        BadContain = 0x002C,
+        BadParent = 0x002D,
+        BadDrop = 0x002E,
+        BadRelease = 0x002F,
+        MsgBadMsg = 0x0030,
+        MsgUnpackFailed = 0x0031,
+        MsgNoMsg = 0x0032,
+        MsgUnderflow = 0x0033,
+        MsgOverflow = 0x0034,
+        MsgCallbackFailed = 0x0035,
 
         /// <summary>
         /// Action cancelled!
         /// </summary>
-        u_0x36 = 0x36,
+        ActionCancelled = 0x0036,
 
         /// <summary>
         /// Unable to move to object!
         /// </summary>
-        Unable_to_move_to_object_1 = 0x37,
+        ObjectGone = 0x0037,
 
         /// <summary>
         /// Unable to move to object!
         /// </summary>
-        Unable_to_move_to_object_2 = 0x38,
+        NoObject = 0x0038,
 
         /// <summary>
         /// Unable to move to object!
         /// </summary>
-        Unable_to_move_to_object_3 = 0x39,
+        CantGetThere = 0x0039,
 
         /// <summary>
-        /// You can&#39;t do that... you&#39;re dead!
+        /// You can't do that... you're dead! or You can't do that... its dead!
         /// </summary>
-        u_0x3A = 0x3A,
+        Dead = 0x003A,
+
+        ILeftTheWorld = 0x003B,
+        ITeleported = 0x003C,
 
         /// <summary>
         /// You charged too far!
         /// </summary>
-        u_0x3D = 0x3D,
+        YouChargedTooFar = 0x003D,
 
         /// <summary>
         /// You are too tired to do that!
         /// </summary>
-        u_0x3E = 0x3E,
+        YouAreTooTiredToDoThat = 0x003E,
+
+        // Client side only
+        CantCrouchInCombat = 0x003F,
+        // Client side only
+        CantSitInCombat = 0x0040,
+        // Client side only
+        CantLieDownInCombat = 0x0041,
+        // Client side only
+        CantChatEmoteInCombat = 0x0042,
+
+        NoMtableData = 0x0043,
+
+        // Client side only
+        CantChatEmoteNotStanding = 0x0044,
+
+        TooManyActions = 0x0045,
+        Hidden = 0x0046,
+        GeneralMovementFailure = 0x0047,
+
+        /// <summary>
+        /// You can't jump from this position
+        /// </summary>
+        YouCantJumpFromThisPosition = 0x0048,
+
+        // Client side only
+        CantJumpLoadedDown = 0x0049,
+
+        /// <summary>
+        /// Ack! You killed yourself!
+        /// </summary>
+        YouKilledYourself = 0x004A,
+
+        MsgResponseFailure = 0x004B,
+        ObjectIsStatic = 0x004C,
+
+        /// <summary>
+        /// Invalid PK Status!
+        /// </summary>
+        InvalidPkStatus = 0x004D,
+
+        InvalidXpAmount = 0x03E9,
+        InvalidPpCalculation = 0x03EA,
+        InvalidCpCalculation = 0x03EB,
+        UnhandledStatAnswer = 0x03EC,
+        HeartAttack = 0x03ED,
 
         /// <summary>
         /// The container is closed!
         /// </summary>
-        u_0x3EE = 0x3EE,
+        TheContainerIsClosed = 0x03EE,
 
-        /// <summary>
-        ///  is not accepting gifts right now.\n
-        /// </summary>
-        u_0x3EF = 0x3EF,
+        InvalidInventoryLocation = 0x03F0,
 
         /// <summary>
         /// You failed to go to non-combat mode.
         /// </summary>
-        You_failed_to_go_to_noncombat_mode_2 = 0x3F1,
+        ChangeCombatModeFailure = 0x03F1,
+
+
+        FullInventoryLocation = 0x03F2,
+        ConflictingInventoryLocation = 0x03F3,
+        ItemNotPending = 0x03F4,
+        BeWieldedFailure = 0x03F5,
+        BeDroppedFailure = 0x03F6,
 
         /// <summary>
         /// You are too fatigued to attack!
         /// </summary>
-        u_0x3F7 = 0x3F7,
+        YouAreTooFatiguedToAttack = 0x03F7,
 
         /// <summary>
         /// You are out of ammunition!
         /// </summary>
-        u_0x3F8 = 0x3F8,
+        YouAreOutOfAmmunition = 0x03F8,
 
         /// <summary>
         /// Your missile attack misfired!
         /// </summary>
-        u_0x3F9 = 0x3F9,
+        YourAttackMisfired = 0x03F9,
 
         /// <summary>
-        /// You&#39;ve attempted an impossible spell path!
+        /// You've attempted an impossible spell path!
         /// </summary>
-        u_0x3FA = 0x3FA,
+        YouveAttemptedAnImpossibleSpellPath = 0x03FA,
+
+        MagicIncompleteAnimList = 0x03FB,
+        MagicInvalidSpellType = 0x03FC,
+        MagicInqPositionAndVelocityFailure = 0x03FD,
 
         /// <summary>
-        /// You don&#39;t know that spell!
+        /// You don't know that spell!
         /// </summary>
-        u_0x3FE = 0x3FE,
+        YouDontKnowThatSpell = 0x03FE,
 
         /// <summary>
         /// Incorrect target type
         /// </summary>
-        u_0x3FF = 0x3FF,
+        IncorrectTargetType = 0x03FF,
 
         /// <summary>
-        /// You don&#39;t have all the components for this spell.
+        /// You don't have all the components for this spell.
         /// </summary>
-        u_0x400 = 0x400,
+        YouDontHaveAllTheComponents = 0x0400,
 
         /// <summary>
-        /// You don&#39;t have enough Mana to cast this spell.
+        /// You don't have enough Mana to cast this spell.
         /// </summary>
-        u_0x401 = 0x401,
+        YouDontHaveEnoughManaToCast = 0x0401,
 
         /// <summary>
-        /// Your spell fizzled.\n
+        /// Your spell fizzled.
         /// </summary>
-        u_0x402 = 0x402,
+        YourSpellFizzled = 0x0402,
 
         /// <summary>
-        /// Your spell&#39;s target is missing!
+        /// Your spell's target is missing!
         /// </summary>
-        u_0x403 = 0x403,
+        YourSpellTargetIsMissing = 0x0403,
 
         /// <summary>
         /// Your projectile spell mislaunched!
         /// </summary>
-        u_0x404 = 0x404,
+        YourProjectileSpellMislaunched = 0x0404,
+
+        MagicSpellbookAddSpellFailure = 0x0405,
+        MagicTargetOutOfRange = 0x0406,
 
         /// <summary>
         /// Your spell cannot be cast outside
         /// </summary>
-        u_0x407 = 0x407,
+        YourSpellCannotBeCastOutside = 0x0407,
 
         /// <summary>
         /// Your spell cannot be cast inside
         /// </summary>
-        u_0x408 = 0x408,
+        YourSpellCannotBeCastInside = 0x0408,
+
+        MagicGeneralFailure = 0x0409,
 
         /// <summary>
         /// You are unprepared to cast a spell
         /// </summary>
-        u_0x40A = 0x40A,
+        YouAreUnpreparedToCastASpell = 0x040A,
 
         /// <summary>
-        /// You&#39;ve already sworn your Allegiance
+        /// You've already sworn your Allegiance
         /// </summary>
-        u_0x40B = 0x40B,
+        YouveAlreadySwornAllegiance = 0x040B,
 
         /// <summary>
-        /// You don&#39;t have enough experience available to swear Allegiance
+        /// You don't have enough experience available to swear Allegiance
         /// </summary>
-        u_0x40C = 0x40C,
+        CantSwearAllegianceInsufficientXp = 0x040C,
 
-        /// <summary>
-        /// %s is already one of your followers
-        /// </summary>
-        u_0x413 = 0x413,
+        AllegianceIgnoringRequests = 0x040D,
+        AllegianceSquelched = 0x040E,
+        AllegianceMaxDistanceExceeded = 0x040F,
+        AllegianceIllegalLevel = 0x0410,
+        AllegianceBadCreation = 0x0411,
+        AllegiancePatronBusy = 0x0412,
 
         /// <summary>
         /// You are not in an allegiance!
         /// </summary>
-        u_0x414 = 0x414,
+        YouAreNotInAllegiance = 0x0414,
 
-        /// <summary>
-        /// %s cannot have any more Vassals
-        /// </summary>
-        u_0x416 = 0x416,
+        AllegianceRemoveHierarchyFailure = 0x0415,
+
+        FellowshipIgnoringRequests = 0x0417,
+        FellowshipSquelched = 0x0418,
+        FellowshipMaxDistanceExceeded = 0x0419,
+        FellowshipMember = 0x041A,
+        FellowshipIllegalLevel = 0x041B,
+        FellowshipRecruitBusy = 0x041C,
 
         /// <summary>
         /// You must be the leader of a Fellowship
         /// </summary>
-        u_0x41D = 0x41D,
+        YouMustBeLeaderOfFellowship = 0x041D,
 
         /// <summary>
         /// Your Fellowship is full
         /// </summary>
-        u_0x41E = 0x41E,
+        YourFellowshipIsFull = 0x041E,
 
         /// <summary>
         /// That Fellowship name is not permitted
         /// </summary>
-        u_0x41F = 0x41F,
+        FellowshipNameIsNotPermitted = 0x041F,
+
+        LevelTooLow = 0x0420,
+        LevelTooHigh = 0x0421,
 
         /// <summary>
-        /// That channel doesn&#39;t exist.
+        /// That channel doesn't exist.
         /// </summary>
-        u_0x422 = 0x422,
+        ThatChannelDoesntExist = 0x0422,
 
         /// <summary>
-        /// You can&#39;t use that channel.
+        /// You can't use that channel.
         /// </summary>
-        u_0x423 = 0x423,
+        YouCantUseThatChannel = 0x0423,
 
         /// <summary>
-        /// You&#39;re already on that channel.
+        /// You're already on that channel.
         /// </summary>
-        u_0x424 = 0x424,
+        YouAreAlreadyOnThatChannel = 0x0424,
 
         /// <summary>
-        /// You&#39;re not currently on that channel.
+        /// You're not currently on that channel.
         /// </summary>
-        u_0x425 = 0x425,
+        YouAreNotOnThatChannel = 0x0425,
+
+        /// <summary>
+        /// _ can't be dropped
+        /// </summary>
+        AttunedItem = 0x0426,
 
         /// <summary>
         /// You cannot merge different stacks!
         /// </summary>
-        u_0x427 = 0x427,
+        YouCannotMergeDifferentStacks = 0x0427,
 
         /// <summary>
         /// You cannot merge enchanted items!
         /// </summary>
-        u_0x428 = 0x428,
+        YouCannotMergeEnchantedItems = 0x0428,
 
         /// <summary>
         /// You must control at least one stack!
         /// </summary>
-        u_0x429 = 0x429,
+        YouMustControlAtLeastOneStack = 0x0429,
+
+        CurrentlyAttacking = 0x042A,
+        MissileAttackNotOk = 0x042B,
+        TargetNotAcquired = 0x042C,
+        ImpossibleShot = 0x042D,
+        BadWeaponSkill = 0x042E,
+        UnwieldFailure = 0x042F,
+        LaunchFailure = 0x0430,
+        ReloadFailure = 0x0431,
 
         /// <summary>
         /// Your craft attempt fails.
         /// </summary>
-        u_0x432 = 0x432,
+        UnableToMakeCraftReq = 0x0432,
 
         /// <summary>
         /// Your craft attempt fails.
         /// </summary>
-        Your_craft_attempt_fails_2 = 0x433,
+        CraftAnimationFailed = 0x0433,
 
         /// <summary>
         /// Given that number of items, you cannot craft anything.
         /// </summary>
-        u_0x434 = 0x434,
+        YouCantCraftWithThatNumberOfItems = 0x0434,
 
         /// <summary>
         /// Your craft attempt fails.
         /// </summary>
-        Your_craft_attempt_fails_3 = 0x435,
+        CraftGeneralErrorUiMsg = 0x0435,
+
+        CraftGeneralErrorNoUiMsg = 0x0436,
 
         /// <summary>
         /// Either you or one of the items involved does not pass the requirements for this craft interaction.
         /// </summary>
-        u_0x437 = 0x437,
+        YouDoNotPassCraftingRequirements = 0x0437,
 
         /// <summary>
         /// You do not have all the neccessary items.
         /// </summary>
-        u_0x438 = 0x438,
+        YouDoNotHaveAllTheNecessaryItems = 0x0438,
 
         /// <summary>
         /// Not all the items are avaliable.
         /// </summary>
-        u_0x439 = 0x439,
+        NotAllTheItemsAreAvailable = 0x0439,
 
         /// <summary>
         /// You must be at rest in peace mode to do trade skills.
         /// </summary>
-        u_0x43A = 0x43A,
+        YouMustBeInPeaceModeToTrade = 0x043A,
 
         /// <summary>
         /// You are not trained in that trade skill.
         /// </summary>
-        u_0x43B = 0x43B,
+        YouAreNotTrainedInThatTradeSkill = 0x043B,
 
         /// <summary>
         /// Your hands must be free.
         /// </summary>
-        u_0x43C = 0x43C,
+        YourHandsMustBeFree = 0x043C,
 
         /// <summary>
-        /// You cannot link to that portal!\n
+        /// You cannot link to that portal!
         /// </summary>
-        u_0x43D = 0x43D,
+        YouCannotLinkToThatPortal = 0x043D,
 
         /// <summary>
-        /// You have solved this quest too recently!\n
+        /// You have solved this quest too recently!
         /// </summary>
-        u_0x43E = 0x43E,
+        YouHaveSolvedThisQuestTooRecently = 0x043E,
 
         /// <summary>
-        /// You have solved this quest too many times!\n
+        /// You have solved this quest too many times!
         /// </summary>
-        u_0x43F = 0x43F,
+        YouHaveSolvedThisQuestTooManyTimes = 0x043F,
+
+        QuestUnknown = 0x0440,
+        QuestTableCorrupt = 0x0441,
+        QuestBad = 0x0442,
+        QuestDuplicate = 0x0443,
+        QuestUnsolved = 0x0444,
 
         /// <summary>
-        /// This item requires you to complete a specific quest before you can pick it up!\n
+        /// This item requires you to complete a specific quest before you can pick it up!
         /// </summary>
-        u_0x445 = 0x445,
+        ItemRequiresQuestToBePickedUp = 0x0445,
+
+        QuestSolvedTooLongAgo = 0x0446,
+
+        TradeIgnoringRequests = 0x044C,
+        TradeSquelched = 0x044D,
+        TradeMaxDistanceExceeded = 0x044E,
+        TradeAlreadyTrading = 0x044F,
+        TradeBusy = 0x0450,
+        TradeClosed = 0x0451,
+        TradeExpired = 0x0452,
+        TradeItemBeingTraded = 0x0453,
+        TradeNonEmptyContainer = 0x0454,
+        TradeNonCombatMode = 0x0455,
+        TradeIncomplete = 0x0456,
+        TradeStampMismatch = 0x0457,
+        TradeUnopened = 0x0458,
+        TradeEmpty = 0x0459,
+        TradeAlreadyAccepted = 0x045A,
+        TradeOutOfSync = 0x045B,
 
         /// <summary>
-        /// Player killers may not interact with that portal!\n
+        /// Player killers may not interact with that portal!
         /// </summary>
-        u_0x45C = 0x45C,
+        PKsMayNotUsePortal = 0x045C,
 
         /// <summary>
-        /// Non-player killers may not interact with that portal!\n
+        /// Non-player killers may not interact with that portal!
         /// </summary>
-        u_0x45D = 0x45D,
+        NonPKsMayNotUsePortal = 0x045D,
 
         /// <summary>
-        /// You do not own a house!
+        ///  You do not own a house!
         /// </summary>
-        u_0x45E = 0x45E,
+        HouseAbandoned = 0x045E,
 
         /// <summary>
-        /// You do not own a house!
+        ///  You do not own a house!
         /// </summary>
-        You_do_not_own_a_house_2 = 0x45F,
+        HouseEvicted = 0x045F,
+
+        HouseAlreadyOwned = 0x0460,
+        HouseBuyFailed = 0x0461,
+        HouseRentFailed = 0x0462,
+        Hooked = 0x0463,
+
+        MagicInvalidPosition = 0x0465,
 
         /// <summary>
-        /// You must purchase Asheron&#39;s Call: Dark Majesty to interact with that portal.\n
+        /// You must purchase Asheron's Call: Dark Majesty to interact with that portal.
         /// </summary>
-        u_0x466 = 0x466,
+        YouMustHaveDarkMajestyToUsePortal = 0x0466,
+
+        InvalidAmmoType = 0x0467,
+        SkillTooLow = 0x0468,
 
         /// <summary>
-        /// You have used all the hooks you are allowed to use for this house.\n
+        /// You have used all the hooks you are allowed to use for this house.
         /// </summary>
-        u_0x469 = 0x469,
+        YouHaveUsedAllTheHooks = 0x0469,
 
         /// <summary>
-        ///  doesn&#39;t know what to do with that.\n
+        /// _ doesn't know what to do with that.
         /// </summary>
-        u_0x46A = 0x46A,
+        TradeAiDoesntWant = 0x046A,
+
+        HookHouseNotOwned = 0x046B,
 
         /// <summary>
-        /// You must complete a quest to interact with that portal.\n
+        /// You must complete a quest to interact with that portal.
         /// </summary>
-        u_0x474 = 0x474,
+        YouMustCompleteQuestToUsePortal = 0x0474,
+
+        HouseNoAllegiance = 0x047E,
 
         /// <summary>
         /// You must own a house to use this command.
         /// </summary>
-        u_0x47F = 0x47F,
-
-        /// <summary>
-        /// You can&#39;t jump from this position
-        /// </summary>
-        u_0x48 = 0x48,
+        YouMustOwnHouseToUseCommand = 0x047F,
 
         /// <summary>
         /// Your monarch does not own a mansion or a villa!
         /// </summary>
-        u_0x480 = 0x480,
+        YourMonarchDoesNotOwnAMansionOrVilla = 0x0480,
 
         /// <summary>
         /// Your monarch does not own a mansion or a villa!
         /// </summary>
-        Your_monarch_does_not_own_a_mansion_or_a_villa_2 = 0x481,
+        YourMonarchsHouseIsNotAMansionOrVilla = 0x0481,
 
         /// <summary>
         /// Your monarch has closed the mansion to the Allegiance.
         /// </summary>
-        u_0x482 = 0x482,
+        YourMonarchHasClosedTheMansion = 0x0482,
 
         /// <summary>
-        /// You must be above level %s to purchase this dwelling.\n
+        /// You must be a monarch to purchase this dwelling.
         /// </summary>
-        u_0x488 = 0x488,
+        YouMustBeMonarchToPurchaseDwelling = 0x048A,
 
-        /// <summary>
-        /// You must be at or below level %s to purchase this dwelling.\n
-        /// </summary>
-        u_0x489 = 0x489,
-
-        /// <summary>
-        /// You must be a monarch to purchase this dwelling.\n
-        /// </summary>
-        u_0x48A = 0x48A,
-
-        /// <summary>
-        /// You must be above allegiance rank %s to purchase this dwelling.\n
-        /// </summary>
-        u_0x48B = 0x48B,
-
-        /// <summary>
-        /// You must be at or below allegiance rank %s to purchase this dwelling.\n
-        /// </summary>
-        u_0x48C = 0x48C,
+        // Perhaps 30 seconds like fellowship timeout?
+        AllegianceTimeout = 0x048D,
 
         /// <summary>
         /// Your offer of Allegiance has been ignored.
         /// </summary>
-        u_0x48E = 0x48E,
+        YourOfferOfAllegianceWasIgnored = 0x048E,
 
         /// <summary>
         /// You are already involved in something!
         /// </summary>
-        u_0x48F = 0x48F,
-
-        /// <summary>
-        /// You&#39;re too loaded down to jump
-        /// </summary>
-        u_0x49 = 0x49,
+        ConfirmationInProgress = 0x048F,
 
         /// <summary>
         /// You must be a monarch to use this command.
         /// </summary>
-        u_0x490 = 0x490,
+        YouMustBeAMonarchToUseCommand = 0x0490,
 
         /// <summary>
-        /// You must specify a character to boot.
+        /// You must specify a character to boot. (From allegiance)
         /// </summary>
-        u_0x491 = 0x491,
+        YouMustSpecifyCharacterToBoot = 0x0491,
 
         /// <summary>
-        /// You can&#39;t boot yourself!
+        /// You can't boot yourself! (From allegiance)
         /// </summary>
-        u_0x492 = 0x492,
+        YouCantBootYourself = 0x0492,
 
         /// <summary>
         /// That character does not exist.
         /// </summary>
-        u_0x493 = 0x493,
+        ThatCharacterDoesNotExist = 0x0493,
 
         /// <summary>
         /// That person is not a member of your Allegiance!
         /// </summary>
-        u_0x494 = 0x494,
+        ThatPersonIsNotInYourAllegiance = 0x0494,
 
         /// <summary>
         /// No patron from which to break!
         /// </summary>
-        u_0x495 = 0x495,
+        CantBreakFromPatronNotInAllegiance = 0x0495,
 
         /// <summary>
-        /// Your Allegiance has been dissolved!\n
+        /// Your Allegiance has been dissolved!
         /// </summary>
-        u_0x496 = 0x496,
+        YourAllegianceHasBeenDissolved = 0x0496,
 
         /// <summary>
-        /// Your patron&#39;s Allegiance to you has been broken!\n
+        /// Your patron's Allegiance to you has been broken!
         /// </summary>
-        u_0x497 = 0x497,
+        YourPatronsAllegianceHasBeenBroken = 0x0497,
 
         /// <summary>
         /// You have moved too far!
         /// </summary>
-        u_0x498 = 0x498,
+        YouHaveMovedTooFar = 0x0498,
 
         /// <summary>
         /// That is not a valid destination!
         /// </summary>
-        u_0x499 = 0x499,
+        TeleToInvalidPosition = 0x0499,
 
         /// <summary>
-        /// You must purchase Asheron&#39;s Call -- Dark Majesty to use this function.
+        /// You must purchase Asheron's Call -- Dark Majesty to use this function.
         /// </summary>
-        u_0x49A = 0x49A,
+        MustHaveDarkMajestyToUse = 0x049A,
 
         /// <summary>
-        /// You fail to link with the lifestone!\n
+        /// You fail to link with the lifestone!
         /// </summary>
-        u_0x49B = 0x49B,
+        YouFailToLinkWithLifestone = 0x049B,
 
         /// <summary>
-        /// You wandered too far to link with the lifestone!\n
+        /// You wandered too far to link with the lifestone!
         /// </summary>
-        u_0x49C = 0x49C,
+        YouWanderedTooFarToLinkWithLifestone = 0x049C,
 
         /// <summary>
-        /// You successfully link with the lifestone!\n
+        /// You successfully link with the lifestone!
         /// </summary>
-        u_0x49D = 0x49D,
+        YouSuccessfullyLinkWithLifestone = 0x049D,
 
         /// <summary>
-        /// You must have linked with a lifestone in order to recall to it!\n
+        /// You must have linked with a lifestone in order to recall to it!
         /// </summary>
-        u_0x49E = 0x49E,
+        YouMustLinkToLifestoneToRecall = 0x049E,
 
         /// <summary>
-        /// You fail to recall to the lifestone!\n
+        /// You fail to recall to the lifestone!
         /// </summary>
-        u_0x49F = 0x49F,
+        YouFailToRecallToLifestone = 0x049F,
 
         /// <summary>
-        /// Ack! You killed yourself!\n
+        /// You fail to link with the portal!
         /// </summary>
-        u_0x4A = 0x4A,
+        YouFailToLinkWithPortal = 0x04A0,
 
         /// <summary>
-        /// You fail to link with the portal!\n
+        /// You successfully link with the portal!
         /// </summary>
-        u_0x4A0 = 0x4A0,
+        YouSuccessfullyLinkWithPortal = 0x04A1,
 
         /// <summary>
-        /// You successfully link with the portal!\n
+        /// You fail to recall to the portal!
         /// </summary>
-        u_0x4A1 = 0x4A1,
+        YouFailToRecallToPortal = 0x04A2,
 
         /// <summary>
-        /// You fail to recall to the portal!\n
+        /// You must have linked with a portal in order to recall to it!
         /// </summary>
-        u_0x4A2 = 0x4A2,
+        YouMustLinkToPortalToRecall = 0x04A3,
 
         /// <summary>
-        /// You must have linked with a portal in order to recall to it!\n
+        /// You fail to summon the portal!
         /// </summary>
-        u_0x4A3 = 0x4A3,
+        YouFailToSummonPortal = 0x04A4,
 
         /// <summary>
-        /// You fail to summon the portal!\n
+        /// You must have linked with a portal in order to summon it!
         /// </summary>
-        u_0x4A4 = 0x4A4,
+        YouMustLinkToPortalToSummonIt = 0x04A5,
 
         /// <summary>
-        /// You must have linked with a portal in order to summon it!\n
+        /// You fail to teleport!
         /// </summary>
-        u_0x4A5 = 0x4A5,
+        YouFailToTeleport = 0x04A6,
 
         /// <summary>
-        /// You fail to teleport!\n
+        /// You have been teleported too recently!
         /// </summary>
-        u_0x4A6 = 0x4A6,
+        YouHaveBeenTeleportedTooRecently = 0x04A7,
 
         /// <summary>
-        /// You have been teleported too recently!\n
+        /// You must be an Advocate to interact with that portal.
         /// </summary>
-        u_0x4A7 = 0x4A7,
+        YouMustBeAnAdvocateToUsePortal = 0x04A8,
+
+        PortalAisNotAllowed = 0x04A9,
 
         /// <summary>
-        /// You must be an Advocate to interact with that portal.\n
+        /// Players may not interact with that portal.
         /// </summary>
-        u_0x4A8 = 0x4A8,
+        PlayersMayNotUsePortal = 0x04AA,
 
         /// <summary>
-        /// Players may not interact with that portal.\n
+        /// You are not powerful enough to interact with that portal!
         /// </summary>
-        u_0x4AA = 0x4AA,
+        YouAreNotPowerfulEnoughToUsePortal = 0x04AB,
 
         /// <summary>
-        /// You are not powerful enough to interact with that portal!\n
+        /// You are too powerful to interact with that portal!
         /// </summary>
-        u_0x4AB = 0x4AB,
+        YouAreTooPowerfulToUsePortal = 0x04AC,
 
         /// <summary>
-        /// You are too powerful to interact with that portal!\n
+        /// You cannot recall to that portal!
         /// </summary>
-        u_0x4AC = 0x4AC,
+        YouCannotRecallPortal = 0x04AD,
 
         /// <summary>
-        /// You cannot recall to that portal!\n
+        /// You cannot summon that portal!
         /// </summary>
-        u_0x4AD = 0x4AD,
-
-        /// <summary>
-        /// You cannot summon that portal!\n
-        /// </summary>
-        u_0x4AE = 0x4AE,
+        YouCannotSummonPortal = 0x04AE,
 
         /// <summary>
         /// The lock is already unlocked.
         /// </summary>
-        u_0x4AF = 0x4AF,
+        LockAlreadyUnlocked = 0x04AF,
 
         /// <summary>
-        /// You can&#39;t lock or unlock that!
+        /// You can't lock or unlock that!
         /// </summary>
-        u_0x4B0 = 0x4B0,
+        YouCannotLockOrUnlockThat = 0x04B0,
 
         /// <summary>
-        /// You can&#39;t lock or unlock what is open!
+        /// You can't lock or unlock what is open!
         /// </summary>
-        u_0x4B1 = 0x4B1,
+        YouCannotLockWhatIsOpen = 0x04B1,
 
         /// <summary>
-        /// The key doesn&#39;t fit this lock.\n
+        /// The key doesn't fit this lock.
         /// </summary>
-        u_0x4B2 = 0x4B2,
+        KeyDoesntFitThisLock = 0x04B2,
 
         /// <summary>
         /// The lock has been used too recently.
         /// </summary>
-        u_0x4B3 = 0x4B3,
+        LockUsedTooRecently = 0x04B3,
 
         /// <summary>
-        /// You aren&#39;t trained in lockpicking!
+        /// You aren't trained in lockpicking!
         /// </summary>
-        u_0x4B4 = 0x4B4,
+        YouArentTrainedInLockpicking = 0x04B4,
 
         /// <summary>
         /// You must specify a character to query.
         /// </summary>
-        u_0x4B5 = 0x4B5,
+        AllegianceInfoEmptyName = 0x04B5,
 
         /// <summary>
         /// Please use the allegiance panel to view your own information.
         /// </summary>
-        u_0x4B6 = 0x4B6,
+        AllegianceInfoSelf = 0x04B6,
 
         /// <summary>
         /// You have used that command too recently.
         /// </summary>
-        u_0x4B7 = 0x4B7,
+        AllegianceInfoTooRecent = 0x04B7,
 
-        /// <summary>
-        /// SendNotice_AbuseReportResponse
-        /// </summary>
-        u_0x4B8 = 0x4B8,
-
-        /// <summary>
-        /// SendNotice_AbuseReportResponse
-        /// </summary>
-        SendNotice_AbuseReportResponse_2 = 0x4B9,
-
-        /// <summary>
-        /// SendNotice_AbuseReportResponse
-        /// </summary>
-        SendNotice_AbuseReportResponse_3 = 0x4BA,
-
-        /// <summary>
-        /// You do not own that salvage tool!\n
-        /// </summary>
-        u_0x4BD = 0x4BD,
-
-        /// <summary>
-        /// You do not own that item!\n
-        /// </summary>
-        u_0x4BE = 0x4BE,
-
-        /// <summary>
-        /// The %s was not suitable for salvaging.
-        /// </summary>
-        u_0x4BF = 0x4BF,
-
-        /// <summary>
-        /// The %s contains the wrong material.
-        /// </summary>
-        u_0x4C0 = 0x4C0,
-
-        /// <summary>
-        /// The material cannot be created.\n
-        /// </summary>
-        u_0x4C1 = 0x4C1,
-
-        /// <summary>
-        /// The list of items you are attempting to salvage is invalid.\n
-        /// </summary>
-        u_0x4C2 = 0x4C2,
-
-        /// <summary>
-        /// You cannot salvage items that you are trading!\n
-        /// </summary>
-        u_0x4C3 = 0x4C3,
-
-        /// <summary>
-        /// You must be a guest in this house to interact with that portal.\n
-        /// </summary>
-        u_0x4C4 = 0x4C4,
-
-        /// <summary>
-        /// Your Allegiance Rank is too low to use that item&#39;s magic.
-        /// </summary>
-        u_0x4C5 = 0x4C5,
-
-        /// <summary>
-        /// You must be %s to use that item&#39;s magic.
-        /// </summary>
-        u_0x4C6 = 0x4C6,
-
-        /// <summary>
-        /// Your Arcane Lore skill is too low to use that item&#39;s magic.
-        /// </summary>
-        u_0x4C7 = 0x4C7,
-
-        /// <summary>
-        /// That item doesn&#39;t have enough Mana.
-        /// </summary>
-        u_0x4C8 = 0x4C8,
-
-        /// <summary>
-        /// Your %s is too low to use that item&#39;s magic.
-        /// </summary>
-        u_0x4C9 = 0x4C9,
-
-        /// <summary>
-        /// Only %s may use that item&#39;s magic.
-        /// </summary>
-        u_0x4CA = 0x4CA,
-
-        /// <summary>
-        /// You must have %s specialized to use that item&#39;s magic.
-        /// </summary>
-        u_0x4CB = 0x4CB,
-
-        /// <summary>
-        /// You have been involved in a player killer battle too recently to do that!\n
-        /// </summary>
-        u_0x4CC = 0x4CC,
-
-        /// <summary>
-        /// %s is too busy to accept gifts right now.\n
-        /// </summary>
-        s_is_too_busy_to_accept_gifts_right_nown = 0x4CE,
-
-        /// <summary>
-        ///  cannot accept stacked objects. Try giving one at a time.\n
-        /// </summary>
-        u_0x4CF = 0x4CF,
-
-        /// <summary>
-        /// Invalid PK status!
-        /// </summary>
-        u_0x4D = 0x4D,
-
-        /// <summary>
-        /// You have failed to alter your skill.\n
-        /// </summary>
-        u_0x4D0 = 0x4D0,
-
-        /// <summary>
-        /// Your %s skill must be trained, not untrained or specialized, in order to be altered in this way!\n
-        /// </summary>
-        u_0x4D1 = 0x4D1,
-
-        /// <summary>
-        /// You do not have enough skill credits to specialize your %s skill.\n
-        /// </summary>
-        u_0x4D2 = 0x4D2,
-
-        /// <summary>
-        /// You have too many available experience points to be able to absorb the experience points from your %s skill. Please spend some of your experience points and try again.\n
-        /// </summary>
-        u_0x4D3 = 0x4D3,
-
-        /// <summary>
-        /// Your %s skill is already untrained!\n
-        /// </summary>
-        u_0x4D4 = 0x4D4,
-
-        /// <summary>
-        /// You are currently wielding items which require a certain level of %s.  Your %s skill cannot be lowered while you are wielding these items.  Please remove these items and try again.\n
-        /// </summary>
-        u_0x4D5 = 0x4D5,
+        AbuseNoSuchCharacter = 0x04B8,
+        AbuseReportedSelf = 0x04B9,
+        AbuseComplaintHandled = 0x04BA,
 
         /// <summary>
-        /// You have succeeded in specializing your %s skill!\n
+        /// You do not own that salvage tool!
         /// </summary>
-        u_0x4D6 = 0x4D6,
+        YouDoNotOwnThatSalvageTool = 0x04BD,
 
         /// <summary>
-        /// You have succeeded in lowering your %s skill from specialized to trained!\n
+        /// You do not own that item!
         /// </summary>
-        u_0x4D7 = 0x4D7,
+        YouDoNotOwnThatItem = 0x04BE,
 
         /// <summary>
-        /// You have succeeded in untraining your %s skill!\n
+        /// The material cannot be created.
         /// </summary>
-        u_0x4D8 = 0x4D8,
+        MaterialCannotBeCreated = 0x04C1,
 
         /// <summary>
-        /// Although you cannot untrain your %s skill, you have succeeded in recovering all the experience you had invested in it.\n
+        /// The list of items you are attempting to salvage is invalid.
         /// </summary>
-        u_0x4D9 = 0x4D9,
+        ItemsAttemptingToSalvageIsInvalid = 0x04C2,
 
         /// <summary>
-        /// You have too many credits invested in specialized skills already! Before you can specialize your %s skill, you will need to unspecialize some other skill.\n
+        /// You cannot salvage items that you are trading!
         /// </summary>
-        u_0x4DA = 0x4DA,
+        YouCannotSalvageItemsInTrading = 0x04C3,
 
         /// <summary>
-        /// You have failed to alter your attributes.\n
+        /// You must be a guest in this house to interact with that portal.
         /// </summary>
-        u_0x4DD = 0x4DD,
+        YouMustBeHouseGuestToUsePortal = 0x04C4,
 
         /// <summary>
-        /// \n
+        /// Your Allegiance Rank is too low to use that item's magic.
         /// </summary>
-        blank_1 = 0x4DE,
+        YourAllegianceRankIsTooLowToUseMagic = 0x04C5,
 
         /// <summary>
-        /// \n
+        /// Your Arcane Lore skill is too low to use that item's magic.
         /// </summary>
-        blank_2 = 0x4DF,
+        YourArcaneLoreIsTooLowToUseMagic = 0x04C7,
 
         /// <summary>
-        /// You fail to affect %s because you cannot affect anyone!\n
+        /// That item doesn't have enough Mana.
         /// </summary>
-        u_0x4E = 0x4E,
+        ItemDoesntHaveEnoughMana = 0x04C8,
 
         /// <summary>
-        /// You are currently wielding items which require a certain level of skill. Your attributes cannot be transferred while you are wielding these items. Please remove these items and try again.\n
+        /// You have been involved in a player killer battle too recently to do that!
         /// </summary>
-        u_0x4E0 = 0x4E0,
+        YouHaveBeenInPKBattleTooRecently = 0x04CC,
 
-        /// <summary>
-        /// You have succeeded in transferring your attributes!\n
-        /// </summary>
-        u_0x4E1 = 0x4E1,
-
-        /// <summary>
-        /// This hook is a duplicated housing object. You may not add items to a duplicated housing object. Please empty the hook and allow it to reset.\n
-        /// </summary>
-        u_0x4E2 = 0x4E2,
-
-        /// <summary>
-        /// That item is of the wrong type to be placed on this hook.\n
-        /// </summary>
-        u_0x4E3 = 0x4E3,
-
-        /// <summary>
-        /// This chest is a duplicated housing object. You may not add items to a duplicated housing object. Please empty everything -- including backpacks -- out of the chest and allow the chest to reset.\n
-        /// </summary>
-        u_0x4E4 = 0x4E4,
-
-        /// <summary>
-        /// This hook was a duplicated housing object. Since it is now empty, it will be deleted momentarily. Once it is gone, it is safe to use the other, non-duplicated hook that is here.\n
-        /// </summary>
-        u_0x4E5 = 0x4E5,
+        TradeAiRefuseEmote = 0x04CD,
 
         /// <summary>
-        /// This chest was a duplicated housing object. Since it is now empty, it will be deleted momentarily. Once it is gone, it is safe to use the other, non-duplicated chest that is here.\n
+        /// You have failed to alter your skill.
         /// </summary>
-        u_0x4E6 = 0x4E6,
+        YouFailToAlterSkill = 0x04D0,
 
-        /// <summary>
-        /// You cannot swear allegiance to anyone because you own a monarch-only house. Please abandon your house and try again.\n
-        /// </summary>
-        u_0x4E7 = 0x4E7,
-
-        /// <summary>
-        /// The %s cannot be used while on a hook and only the owner may open the hook.\n
-        /// </summary>
-        u_0x4E8 = 0x4E8,
-
-        /// <summary>
-        /// The %s cannot be used while on a hook, use the &#39;@house hooks on&#39; command to make the hook openable.\n
-        /// </summary>
-        u_0x4E9 = 0x4E9,
-
-        /// <summary>
-        /// The %s can only be used while on a hook.\n
-        /// </summary>
-        u_0x4EA = 0x4EA,
-
-        /// <summary>
-        /// You can&#39;t do that while in the air!
-        /// </summary>
-        u_0x4EB = 0x4EB,
+        FellowshipDeclined = 0x04DB,
 
         /// <summary>
-        /// You cannot modify your player killer status while you are recovering from a PK death.\n
+        /// Appears to be sent to a recruiter 30 seconds after the initial recruit message when the recruitee doesn't respond.
         /// </summary>
-        u_0x4EC = 0x4EC,
+        FellowshipTimeout = 0x04DC,
 
         /// <summary>
-        /// Advocates may not change their player killer status!\n
+        /// You have failed to alter your attributes.
         /// </summary>
-        u_0x4ED = 0x4ED,
+        YouHaveFailedToAlterAttributes = 0x04DD,
 
         /// <summary>
-        /// Your level is too low to change your player killer status with this object.\n
+        /// You are currently wielding items which require a certain level of skill. Your attributes cannot be transferred while you are wielding these items. Please remove these items and try again.
         /// </summary>
-        u_0x4EE = 0x4EE,
+        CannotTransferAttributesWhileWieldingItem = 0x04E0,
 
         /// <summary>
-        /// Your level is too high to change your player killer status with this object.\n
+        /// You have succeeded in transferring your attributes!
         /// </summary>
-        u_0x4EF = 0x4EF,
+        YouHaveSucceededTransferringAttributes = 0x04E1,
 
         /// <summary>
-        /// You fail to affect %s because $s cannot be harmed!\n
+        /// This hook is a duplicated housing object. You may not add items to a duplicated housing object. Please empty the hook and allow it to reset.
         /// </summary>
-        u_0x4F = 0x4F,
+        HookIsDuplicated = 0x04E2,
 
         /// <summary>
-        /// You feel a harsh dissonance, and you sense that an act of killing you have committed recently is interfering with the conversion.\n
+        /// That item is of the wrong type to be placed on this hook.
         /// </summary>
-        u_0x4F0 = 0x4F0,
+        ItemIsWrongTypeForHook = 0x04E3,
 
         /// <summary>
-        /// Bael&#39;Zharon&#39;s power flows through you again. You are once more a player killer.\n
+        /// This chest is a duplicated housing object. You may not add items to a duplicated housing object. Please empty everything -- including backpacks -- out of the chest and allow the chest to reset.
         /// </summary>
-        u_0x4F1 = 0x4F1,
+        HousingChestIsDuplicated = 0x04E4,
 
         /// <summary>
-        /// Bael&#39;Zharon has granted you respite after your moment of weakness. You are temporarily no longer a player killer.\n
+        /// This hook was a duplicated housing object. Since it is now empty, it will be deleted momentarily. Once it is gone, it is safe to use the other, non-duplicated hook that is here.
         /// </summary>
-        u_0x4F2 = 0x4F2,
+        HookWillBeDeleted = 0x04E5,
 
         /// <summary>
-        /// Lite Player Killers may not interact with that portal!\n
+        /// This chest was a duplicated housing object. Since it is now empty, it will be deleted momentarily. Once it is gone, it is safe to use the other, non-duplicated chest that is here.
         /// </summary>
-        u_0x4F3 = 0x4F3,
+        HousingChestWillBeDeleted = 0x04E6,
 
         /// <summary>
-        /// %s fails to affect you because $s cannot affect anyone!\n
+        /// You cannot swear allegiance to anyone because you own a monarch-only house. Please abandon your house and try again.
         /// </summary>
-        u_0x4F4 = 0x4F4,
+        CannotSwearAllegianceWhileOwningMansion = 0x04E7,
 
         /// <summary>
-        /// %s fails to affect you because you cannot be harmed!\n
+        /// You can't do that while in the air!
         /// </summary>
-        u_0x4F5 = 0x4F5,
+        YouCantDoThatWhileInTheAir = 0x04EB,
 
         /// <summary>
-        /// %s fails to affect you because %s is not a player killer!\n
+        /// You cannot modify your player killer status while you are recovering from a PK death.
         /// </summary>
-        u_0x4F6 = 0x4F6,
+        CannotChangePKStatusWhileRecovering = 0x04EC,
 
         /// <summary>
-        ///  fails to affect you because you are not a player killer!\n
+        /// Advocates may not change their player killer status!
         /// </summary>
-        u_0x4F7 = 0x4F7,
+        AdvocatesCannotChangePKStatus = 0x04ED,
 
         /// <summary>
-        ///  fails to affect you because you are not the same sort of player killer as 
+        /// Your level is too low to change your player killer status with this object.
         /// </summary>
-        u_0x4F8 = 0x4F8,
+        LevelTooLowToChangePKStatusWithObject = 0x04EE,
 
         /// <summary>
-        ///  fails to affect you across a house boundary!\n
+        /// Your level is too high to change your player killer status with this object.
         /// </summary>
-        u_0x4F9 = 0x4F9,
+        LevelTooHighToChangePKStatusWithObject = 0x04EF,
 
         /// <summary>
-        ///  is an invalid target.\n
+        /// You feel a harsh dissonance, and you sense that an act of killing you have committed recently is interfering with the conversion.
         /// </summary>
-        u_0x4FA = 0x4FA,
+        YouFeelAHarshDissonance = 0x04F0,
 
         /// <summary>
-        /// You are an invalid target for the spell of %s.\n
+        /// Bael'Zharon's power flows through you again. You are once more a player killer.
         /// </summary>
-        u_0x4FB = 0x4FB,
+        YouArePKAgain = 0x04F1,
 
         /// <summary>
-        /// You aren&#39;t trained in healing!
+        /// Bael'Zharon has granted you respite after your moment of weakness. You are temporarily no longer a player killer.
         /// </summary>
-        u_0x4FC = 0x4FC,
+        YouAreTemporarilyNoLongerPK = 0x04F2,
 
         /// <summary>
-        /// You don&#39;t own that healing kit!
+        /// Lite Player Killers may not interact with that portal!
         /// </summary>
-        u_0x4FD = 0x4FD,
+        PKLiteMayNotUsePortal = 0x04F3,
 
         /// <summary>
-        /// You can&#39;t heal that!
+        /// You aren't trained in healing!
         /// </summary>
-        u_0x4FE = 0x4FE,
+        YouArentTrainedInHealing = 0x04FC,
 
         /// <summary>
-        ///  is already at full health!
+        /// You don't own that healing kit!
         /// </summary>
-        u_0x4FF = 0x4FF,
+        YouDontOwnThatHealingKit = 0x04FD,
 
         /// <summary>
-        /// You fail to affect %s because beneficial spells do not affect %s!\n
+        /// You can't heal that!
         /// </summary>
-        u_0x50 = 0x50,
+        YouCantHealThat = 0x04FE,
 
         /// <summary>
-        /// You aren&#39;t ready to heal!
+        /// You aren't ready to heal!
         /// </summary>
-        u_0x500 = 0x500,
+        YouArentReadyToHeal = 0x0500,
 
         /// <summary>
         /// You can only use Healing Kits on player characters.
         /// </summary>
-        u_0x501 = 0x501,
+        YouCanOnlyHealPlayers = 0x0501,
 
         /// <summary>
-        /// The Lifestone&#39;s magic protects you from the attack!\n
+        /// The Lifestone's magic protects you from the attack!
         /// </summary>
-        u_0x502 = 0x502,
+        LifestoneMagicProtectsYou = 0x0502,
 
         /// <summary>
-        /// The portal&#39;s residual energy protects you from the attack!\n
+        /// The portal's residual energy protects you from the attack!
         /// </summary>
-        u_0x503 = 0x503,
+        PortalEnergyProtectsYou = 0x0503,
 
         /// <summary>
-        /// You are enveloped in a feeling of warmth as you are brought back into the protection of the Light. You are once again a Non-Player Killer.\n
+        /// You are enveloped in a feeling of warmth as you are brought back into the protection of the Light. You are once again a Non-Player Killer.
         /// </summary>
-        u_0x504 = 0x504,
+        YouAreNonPKAgain = 0x0504,
 
         /// <summary>
-        /// You&#39;re too close to your sanctuary!
+        /// You're too close to your sanctuary!
         /// </summary>
-        u_0x505 = 0x505,
+        YoureTooCloseToYourSanctuary = 0x0505,
 
         /// <summary>
-        /// You can&#39;t do that -- you&#39;re trading!
+        /// You can't do that -- you're trading!
         /// </summary>
-        u_0x506 = 0x506,
+        CantDoThatTradeInProgress = 0x0506,
 
         /// <summary>
-        /// Only Non-Player Killers may enter PK Lite. Please see @help pklite for more details about this command.\n
+        /// Only Non-Player Killers may enter PK Lite. Please see @help pklite for more details about this command.
         /// </summary>
-        u_0x507 = 0x507,
+        OnlyNonPKsMayEnterPKLite = 0x0507,
 
         /// <summary>
-        /// A cold wind touches your heart. You are now a Player Killer Lite.\n
+        /// A cold wind touches your heart. You are now a Player Killer Lite.
         /// </summary>
-        u_0x508 = 0x508,
-
-        /// <summary>
-        ///  has no appropriate targets equipped for this spell.\n
-        /// </summary>
-        u_0x509 = 0x509,
-
-        /// <summary>
-        /// You have no appropriate targets equipped for %s&#39;s spell.\n
-        /// </summary>
-        u_0x50A = 0x50A,
-
-        /// <summary>
-        ///  is now an open fellowship; anyone may recruit new members.\n
-        /// </summary>
-        u_0x50B = 0x50B,
-
-        /// <summary>
-        ///  is now a closed fellowship.\n
-        /// </summary>
-        u_0x50C = 0x50C,
-
-        /// <summary>
-        ///  is now the leader of this fellowship.\n
-        /// </summary>
-        u_0x50D = 0x50D,
-
-        /// <summary>
-        /// You have passed leadership of the fellowship to %s\n
-        /// </summary>
-        u_0x50E = 0x50E,
+        YouAreNowPKLite = 0x0508,
 
         /// <summary>
         /// You do not belong to a Fellowship.
         /// </summary>
-        u_0x50F = 0x50F,
+        YouDoNotBelongToAFellowship = 0x050F,
+
+        UsingMaxHooksSilent = 0x0511,
 
         /// <summary>
-        /// You fail to affect %s because you are not a player killer!\n
+        /// You are now using the maximum number of hooks.  You cannot use another hook until you take an item off one of your hooks.
         /// </summary>
-        u_0x51 = 0x51,
+        YouAreNowUsingMaxHooks = 0x0512,
 
         /// <summary>
-        /// You may not hook any more %s on your house.  You already have the maximum number of %s hooked or you are not permitted to hook any on your type of house.\n
+        /// You are no longer using the maximum number of hooks.  You may again add items to your hooks.
         /// </summary>
-        u_0x510 = 0x510,
+        YouAreNoLongerUsingMaxHooks = 0x0513,
 
         /// <summary>
-        /// You are now using the maximum number of hooks.  You cannot use another hook until you take an item off one of your hooks.\n
+        /// You are not permitted to use that hook.
         /// </summary>
-        u_0x512 = 0x512,
+        YouAreNotPermittedToUseThatHook = 0x0516,
 
         /// <summary>
-        /// You are no longer using the maximum number of hooks.  You may again add items to your hooks.\n
+        /// The fellowship is locked, you were not added to the fellowship.
         /// </summary>
-        u_0x513 = 0x513,
+        LockedFellowshipCannotRecruitYou = 0x0519,
 
         /// <summary>
-        /// You now have the maximum number of %s hooked.  You cannot hook any additional %s until you remove one or more from your house.\n
+        /// Only the original owner may use that item's magic.
         /// </summary>
-        u_0x514 = 0x514,
+        ActivationNotAllowedNotOwner = 0x051A,
 
         /// <summary>
-        /// You no longer have the maximum number of %s hooked.  You may hook additional %s.\n
+        /// Turbine Chat is enabled.
         /// </summary>
-        u_0x515 = 0x515,
+        TurbineChatIsEnabled = 0x051D,
 
         /// <summary>
-        /// You are not permitted to use that hook.\n
+        /// You cannot add anymore people to the list of players that you can hear.
         /// </summary>
-        u_0x516 = 0x516,
+        YouCannotAddPeopleToHearList = 0x0520,
 
         /// <summary>
-        ///  is not close enough to your level.\n
+        /// You are now deaf to player's screams.
         /// </summary>
-        u_0x517 = 0x517,
+        YouAreNowDeafTo_Screams = 0x0523,
 
         /// <summary>
-        /// This fellowship is locked; %s cannot be recruited into the fellowship.\n
+        /// You can hear all players once again.
         /// </summary>
-        u_0x518 = 0x518,
-
-        /// <summary>
-        /// The fellowship is locked, you were not added to the fellowship.\n
-        /// </summary>
-        u_0x519 = 0x519,
-
-        /// <summary>
-        /// Only the original owner may use that item&#39;s magic.
-        /// </summary>
-        u_0x51A = 0x51A,
-
-        /// <summary>
-        /// You have entered the %s channel.\n
-        /// </summary>
-        u_0x51B = 0x51B,
-
-        /// <summary>
-        /// You have left the %s channel.\n
-        /// </summary>
-        u_0x51C = 0x51C,
-
-        /// <summary>
-        ///  will not receive your message, please use urgent assistance to speak with an in-game representative\n
-        /// </summary>
-        u_0x51E = 0x51E,
-
-        /// <summary>
-        /// Message Blocked: %s
-        /// </summary>
-        u_0x51F = 0x51F,
-
-        /// <summary>
-        /// You fail to affect %s because %s is not a player killer!\n
-        /// </summary>
-        u_0x52 = 0x52,
-
-        /// <summary>
-        /// You cannot add anymore people to the list of players that you can hear.\n
-        /// </summary>
-        u_0x520 = 0x520,
-
-        /// <summary>
-        ///  has been added to the list of people you can hear.\n
-        /// </summary>
-        u_0x521 = 0x521,
-
-        /// <summary>
-        ///  has been removed from the list of people you can hear.\n
-        /// </summary>
-        u_0x522 = 0x522,
-
-        /// <summary>
-        /// You are now deaf to player&#39;s screams.\n
-        /// </summary>
-        u_0x523 = 0x523,
-
-        /// <summary>
-        /// You can hear all players once again.\n
-        /// </summary>
-        u_0x524 = 0x524,
-
-        /// <summary>
-        /// You fail to remove %s from your loud list.\n
-        /// </summary>
-        u_0x525 = 0x525,
+        YouCanHearAllPlayersOnceAgain = 0x0524,
 
         /// <summary>
         /// You chicken out.
         /// </summary>
-        u_0x526 = 0x526,
+        YouChickenOut = 0x0526,
 
         /// <summary>
         /// You cannot posssibly succeed.
         /// </summary>
-        u_0x527 = 0x527,
+        YouCanPossiblySucceed = 0x0527,
 
         /// <summary>
-        /// The fellowship is locked; you cannot open locked fellowships.\n
+        /// The fellowship is locked; you cannot open locked fellowships.
         /// </summary>
-        u_0x528 = 0x528,
+        FellowshipIsLocked = 0x0528,
 
         /// <summary>
         /// Trade Complete!
         /// </summary>
-        u_0x529 = 0x529,
+        TradeComplete = 0x0529,
 
         /// <summary>
         /// That is not a salvaging tool.
         /// </summary>
-        u_0x52A = 0x52A,
+        NotASalvageTool = 0x052A,
 
         /// <summary>
         /// That person is not available now.
         /// </summary>
-        u_0x52B = 0x52B,
+        CharacterNotAvailable = 0x052B,
 
         /// <summary>
-        /// You are now snooping on %s.\n
+        /// You must wait 30 days after purchasing a house before you may purchase another with any character on the same account. This applies to all housing except apartments.
         /// </summary>
-        u_0x52C = 0x52C,
+        YouMustWaitToPurchaseHouse = 0x0532,
 
         /// <summary>
-        /// You are no longer snooping on %s.\n
+        /// You do not have the authority within your allegiance to do that.
         /// </summary>
-        u_0x52D = 0x52D,
+        YouDoNotHaveAuthorityInAllegiance = 0x0535,
 
         /// <summary>
-        /// You fail to snoop on %s.\n
+        /// You have the maximum number of accounts banned.!
         /// </summary>
-        u_0x52E = 0x52E,
+        YouHaveMaxAccountsBanned = 0x0540,
 
         /// <summary>
-        /// %s attempted to snoop on you.\n
+        /// You already have the maximum number of allegiance officers. You must remove some before you add any more.
         /// </summary>
-        u_0x52F = 0x52F,
+        YouHaveMaxAllegianceOfficers = 0x0545,
 
         /// <summary>
-        /// You fail to affect %s because you are not the same sort of player killer as %s!\n
+        /// Your allegiance officers have been cleared.
         /// </summary>
-        u_0x53 = 0x53,
+        YourAllegianceOfficersHaveBeenCleared = 0x0546,
 
         /// <summary>
-        /// %s is already being snooped on, only one person may snoop on another at a time.\n
+        /// You cannot join any chat channels while gagged.
         /// </summary>
-        u_0x530 = 0x530,
+        YouCannotJoinChannelsWhileGagged = 0x0548,
 
         /// <summary>
-        /// %s is in limbo and cannot receive your message.\n
+        /// You are no longer an allegiance officer.
         /// </summary>
-        u_0x531 = 0x531,
+        YouAreNoLongerAllegianceOfficer = 0x054A,
 
         /// <summary>
-        /// You must wait 30 days after purchasing a house before you may purchase another with any character on the same account. This applies to all housing except apartments.\n
+        /// Your allegiance does not have a hometown.
         /// </summary>
-        u_0x532 = 0x532,
+        YourAllegianceDoesNotHaveHometown = 0x054C,
 
         /// <summary>
-        /// You have been booted from your allegiance chat room. Use &quot;@allegiance chat on&quot; to rejoin. (%s).\n
+        /// The hook does not contain a usable item. You cannot open the hook because you do not own the house to which it belongs.
         /// </summary>
-        u_0x533 = 0x533,
+        HookItemNotUsable_CannotOpen = 0x054E,
 
         /// <summary>
-        /// %s has been booted from the allegiance chat room.\n
+        /// The hook does not contain a usable item. Use the '@house hooks on'command to make the hook openable.
         /// </summary>
-        u_0x534 = 0x534,
-
-        /// <summary>
-        /// You do not have the authority within your allegiance to do that.\n
-        /// </summary>
-        u_0x535 = 0x535,
-
-        /// <summary>
-        /// The account of %s is already banned from the allegiance.\n
-        /// </summary>
-        u_0x536 = 0x536,
-
-        /// <summary>
-        /// The account of %s is not banned from the allegiance.\n
-        /// </summary>
-        u_0x537 = 0x537,
-
-        /// <summary>
-        /// The account of %s was not unbanned from the allegiance.\n
-        /// </summary>
-        u_0x538 = 0x538,
-
-        /// <summary>
-        /// The account of %s has been banned from the allegiance.\n
-        /// </summary>
-        u_0x539 = 0x539,
-
-        /// <summary>
-        /// The account of %s is no longer banned from the allegiance.\n
-        /// </summary>
-        u_0x53A = 0x53A,
-
-        /// <summary>
-        /// Banned Characters: 
-        /// </summary>
-        u_0x53B = 0x53B,
-
-        /// <summary>
-        /// %s is banned from the allegiance!\n
-        /// </summary>
-        u_0x53E = 0x53E,
-
-        /// <summary>
-        /// You are banned from %s&#39;s allegiance!\n
-        /// </summary>
-        u_0x53F = 0x53F,
-
-        /// <summary>
-        /// You fail to affect %s because you are acting across a house boundary!\n
-        /// </summary>
-        u_0x54 = 0x54,
-
-        /// <summary>
-        /// You have the maximum number of accounts banned.!\n
-        /// </summary>
-        u_0x540 = 0x540,
-
-        /// <summary>
-        /// %s is now an allegiance officer.\n
-        /// </summary>
-        u_0x541 = 0x541,
-
-        /// <summary>
-        /// An unspecified error occurred while attempting to set %s as an allegiance officer.\n
-        /// </summary>
-        u_0x542 = 0x542,
-
-        /// <summary>
-        /// %s is no longer an allegiance officer.\n
-        /// </summary>
-        u_0x543 = 0x543,
-
-        /// <summary>
-        /// An unspecified error occurred while attempting to remove %s as an allegiance officer.\n
-        /// </summary>
-        u_0x544 = 0x544,
-
-        /// <summary>
-        /// You already have the maximum number of allegiance officers. You must remove some before you add any more.\n
-        /// </summary>
-        u_0x545 = 0x545,
-
-        /// <summary>
-        /// Your allegiance officers have been cleared.\n
-        /// </summary>
-        u_0x546 = 0x546,
-
-        /// <summary>
-        /// You must wait %s before communicating again!\n
-        /// </summary>
-        u_0x547 = 0x547,
-
-        /// <summary>
-        /// You cannot join any chat channels while gagged.\n
-        /// </summary>
-        u_0x548 = 0x548,
-
-        /// <summary>
-        /// Your allegiance officer status has been modified. You now hold the position of: %s.\n
-        /// </summary>
-        u_0x549 = 0x549,
-
-        /// <summary>
-        /// You are no longer an allegiance officer.\n
-        /// </summary>
-        u_0x54A = 0x54A,
-
-        /// <summary>
-        /// %s is already an allegiance officer of that level.\n
-        /// </summary>
-        u_0x54B = 0x54B,
-
-        /// <summary>
-        /// Your allegiance does not have a hometown.\n
-        /// </summary>
-        u_0x54C = 0x54C,
-
-        /// <summary>
-        /// The %s is currently in use.\n
-        /// </summary>
-        u_0x54D = 0x54D,
-
-        /// <summary>
-        /// The hook does not contain a usable item. You cannot open the hook because you do not own the house to which it belongs.\n
-        /// </summary>
-        u_0x54E = 0x54E,
-
-        /// <summary>
-        /// The hook does not contain a usable item. Use the &#39;@house hooks on&#39;command to make the hook openable.\n
-        /// </summary>
-        u_0x54F = 0x54F,
+        HookItemNotUsable_CanOpen = 0x054F,
 
         /// <summary>
         /// Out of Range!
         /// </summary>
-        u_0x550 = 0x550,
+        MissileOutOfRange = 0x0550,
 
         /// <summary>
-        /// You are not listening to the %s channel!\n
+        /// You must purchase Asheron's Call -- Throne of Destiny to use this function.
         /// </summary>
-        u_0x551 = 0x551,
+        MustPurchaseThroneOfDestinyToUseFunction = 0x0552,
 
         /// <summary>
-        /// You must purchase Asheron&#39;s Call -- Throne of Destiny to use this function.
+        /// You must purchase Asheron's Call -- Throne of Destiny to use this item.
         /// </summary>
-        u_0x552 = 0x552,
+        MustPurchaseThroneOfDestinyToUseItem = 0x0553,
 
         /// <summary>
-        /// You must purchase Asheron&#39;s Call -- Throne of Destiny to use this item.
+        /// You must purchase Asheron's Call -- Throne of Destiny to use this portal.
         /// </summary>
-        u_0x553 = 0x553,
+        MustPurchaseThroneOfDestinyToUsePortal = 0x0554,
 
         /// <summary>
-        /// You must purchase Asheron&#39;s Call -- Throne of Destiny to use this portal.
+        /// You must purchase Asheron's Call -- Throne of Destiny to access this quest.
         /// </summary>
-        u_0x554 = 0x554,
+        MustPurchaseThroneOfDestinyToAccessQuest = 0x0555,
 
         /// <summary>
-        /// You must purchase Asheron&#39;s Call -- Throne of Destiny to access this quest.
+        /// You have failed to complete the augmentation.
         /// </summary>
-        u_0x555 = 0x555,
+        YouFailedToCompleteAugmentation = 0x0556,
 
         /// <summary>
-        /// You have failed to complete the augmentation.\n
+        /// You have used this augmentation too many times already.
         /// </summary>
-        u_0x556 = 0x556,
+        AugmentationUsedTooManyTimes = 0x0557,
 
         /// <summary>
-        /// You have used this augmentation too many times already.\n
+        /// You have used augmentations of this type too many times already.
         /// </summary>
-        u_0x557 = 0x557,
+        AugmentationTypeUsedTooManyTimes = 0x0558,
 
         /// <summary>
-        /// You have used augmentations of this type too many times already.\n
+        /// You do not have enough unspent experience available to purchase this augmentation.
         /// </summary>
-        u_0x558 = 0x558,
+        AugmentationNotEnoughExperience = 0x0559,
 
         /// <summary>
-        /// You do not have enough unspent experience available to purchase this augmentation.\n
+        /// You must exit the Training Academy before that command will be available to you.
         /// </summary>
-        u_0x559 = 0x559,
+        ExitTrainingAcademyToUseCommand = 0x055D,
 
         /// <summary>
-        /// %s\n
+        /// Only Player Killer characters may use this command!
         /// </summary>
-        u_0x55A = 0x55A,
+        OnlyPKsMayUseCommand = 0x055F,
 
         /// <summary>
-        /// Congratulations! You have succeeded in acquiring the %s augmentation.\n
+        /// Only Player Killer Lite characters may use this command!
         /// </summary>
-        u_0x55B = 0x55B,
-
-        /// <summary>
-        /// Although your augmentation will not allow you to untrain your %s skill, you have succeeded in recovering all the experience you had invested in it.\n
-        /// </summary>
-        u_0x55C = 0x55C,
-
-        /// <summary>
-        /// You must exit the Training Academy before that command will be available to you.\n
-        /// </summary>
-        u_0x55D = 0x55D,
-
-        /// <summary>
-        /// {arbitrary string sent by server}
-        /// </summary>
-        u_0x55E = 0x55E,
-
-        /// <summary>
-        /// Only Player Killer characters may use this command!\n
-        /// </summary>
-        u_0x55F = 0x55F,
-
-        /// <summary>
-        /// Only Player Killer Lite characters may use this command!\n
-        /// </summary>
-        u_0x560 = 0x560,
+        OnlyPKLiteMayUseCommand = 0x0560,
 
         /// <summary>
         /// You may only have a maximum of 50 friends at once. If you wish to add more friends, you must first remove some.
         /// </summary>
-        u_0x561 = 0x561,
+        MaxFriendsExceeded = 0x0561,
 
         /// <summary>
-        /// %s is already on your friends list!\n
+        /// That character is not on your friends list!
         /// </summary>
-        u_0x562 = 0x562,
-
-        /// <summary>
-        /// That character is not on your friends list!\n
-        /// </summary>
-        u_0x563 = 0x563,
+        ThatCharacterNotOnYourFriendsList = 0x0563,
 
         /// <summary>
         /// Only the character who owns the house may use this command.
         /// </summary>
-        u_0x564 = 0x564,
+        OnlyHouseOwnerCanUseCommand = 0x0564,
 
         /// <summary>
-        /// That allegiance name is invalid because it is empty. Please use the @allegiance name clear command to clear your allegiance name.\n
+        /// That allegiance name is invalid because it is empty. Please use the @allegiance name clear command to clear your allegiance name.
         /// </summary>
-        u_0x565 = 0x565,
+        InvalidAllegianceNameCantBeEmpty = 0x0565,
 
         /// <summary>
-        /// That allegiance name is too long. Please choose another name.\n
+        /// That allegiance name is too long. Please choose another name.
         /// </summary>
-        u_0x566 = 0x566,
+        InvalidAllegianceNameTooLong = 0x0566,
 
         /// <summary>
-        /// That allegiance name contains illegal characters. Please choose another name using only letters, spaces, - and &#39;.\n
+        /// That allegiance name contains illegal characters. Please choose another name using only letters, spaces, - and '.
         /// </summary>
-        u_0x567 = 0x567,
+        InvalidAllegianceNameBadCharacters = 0x0567,
 
         /// <summary>
-        /// That allegiance name is not appropriate. Please choose another name.\n
+        /// That allegiance name is not appropriate. Please choose another name.
         /// </summary>
-        u_0x568 = 0x568,
+        InvalidAllegianceNameInappropriate = 0x0568,
 
         /// <summary>
-        /// That allegiance name is already in use. Please choose another name.\n
+        /// That allegiance name is already in use. Please choose another name.
         /// </summary>
-        u_0x569 = 0x569,
+        InvalidAllegianceNameAlreadyInUse = 0x0569,
 
         /// <summary>
-        /// You may only change your allegiance name once every 24 hours. You may change your allegiance name again in %s.\n
+        /// Your allegiance name has been cleared.
         /// </summary>
-        u_0x56A = 0x56A,
+        AllegianceNameCleared = 0x056B,
 
         /// <summary>
-        /// Your allegiance name has been cleared.\n
+        /// That is already the name of your allegiance!
         /// </summary>
-        u_0x56B = 0x56B,
+        InvalidAllegianceNameSameName = 0x056C,
 
         /// <summary>
-        /// That is already the name of your allegiance!\n
+        /// That is an invalid officer level.
         /// </summary>
-        u_0x56C = 0x56C,
+        InvalidOfficerLevel = 0x056F,
 
         /// <summary>
-        /// %s is the monarch and cannot be promoted or demoted.\n
+        /// That allegiance officer title is not appropriate.
         /// </summary>
-        u_0x56D = 0x56D,
+        AllegianceOfficerTitleIsNotAppropriate = 0x0570,
 
         /// <summary>
-        /// That level of allegiance officer is now known as: %s.\n
+        /// That allegiance name is too long. Please choose another name.
         /// </summary>
-        u_0x56E = 0x56E,
+        AllegianceNameIsTooLong = 0x0571,
 
         /// <summary>
-        /// That is an invalid officer level.\n
+        /// All of your allegiance officer titles have been cleared.
         /// </summary>
-        u_0x56F = 0x56F,
+        AllegianceOfficerTitlesCleared = 0x0572,
 
         /// <summary>
-        /// That allegiance officer title is not appropriate.\n
+        /// That allegiance title contains illegal characters. Please choose another name using only letters, spaces, - and '.
         /// </summary>
-        u_0x570 = 0x570,
+        AllegianceTitleHasIllegalChars = 0x0573,
 
         /// <summary>
-        /// That allegiance name is too long. Please choose another name.\n
+        /// You have not pre-approved any vassals to join your allegiance.
         /// </summary>
-        That_allegiance_name_is_too_long_Please_choose_another_namen_2 = 0x571,
+        YouHaveNotPreApprovedVassals = 0x0579,
 
         /// <summary>
-        /// All of your allegiance officer titles have been cleared.\n
+        /// You have cleared the pre-approved vassal for your allegiance.
         /// </summary>
-        u_0x572 = 0x572,
+        YouHaveClearedPreApprovedVassal = 0x057C,
 
         /// <summary>
-        /// That allegiance title contains illegal characters. Please choose another name using only letters, spaces, - and &#39;.\n
+        /// That character is already gagged!
         /// </summary>
-        u_0x573 = 0x573,
+        CharIsAlreadyGagged = 0x057D,
 
         /// <summary>
-        /// Your allegiance is currently: %s.\n
+        /// That character is not currently gagged!
         /// </summary>
-        u_0x574 = 0x574,
+        CharIsNotCurrentlyGagged = 0x057E,
 
         /// <summary>
-        /// Your allegiance is now: %s.\n
+        /// Your allegiance chat privileges have been restored.
         /// </summary>
-        u_0x575 = 0x575,
-
-        /// <summary>
-        /// You may not accept the offer of allegiance from %s because your allegiance is locked.\n
-        /// </summary>
-        u_0x576 = 0x576,
-
-        /// <summary>
-        /// You may not swear allegiance at this time because the allegiance of %s is locked.\n
-        /// </summary>
-        u_0x577 = 0x577,
-
-        /// <summary>
-        /// You have pre-approved %s to join your allegiance.\n
-        /// </summary>
-        u_0x578 = 0x578,
-
-        /// <summary>
-        /// You have not pre-approved any vassals to join your allegiance.\n
-        /// </summary>
-        u_0x579 = 0x579,
-
-        /// <summary>
-        /// %s is already a member of your allegiance!\n
-        /// </summary>
-        u_0x57A = 0x57A,
-
-        /// <summary>
-        /// %s has been pre-approved to join your allegiance.\n
-        /// </summary>
-        u_0x57B = 0x57B,
-
-        /// <summary>
-        /// You have cleared the pre-approved vassal for your allegiance.\n
-        /// </summary>
-        u_0x57C = 0x57C,
-
-        /// <summary>
-        /// That character is already gagged!\n
-        /// </summary>
-        u_0x57D = 0x57D,
-
-        /// <summary>
-        /// That character is not currently gagged!\n
-        /// </summary>
-        u_0x57E = 0x57E,
-
-        /// <summary>
-        /// Your allegiance chat privileges have been temporarily removed by %s. Until they are restored, you may not view or speak in the allegiance chat channel.
-        /// </summary>
-        u_0x57F = 0x57F,
-
-        /// <summary>
-        /// %s is now temporarily unable to view or speak in allegiance chat. The gag will run out in 5 minutes, or %s may be explicitly ungagged before then.
-        /// </summary>
-        u_0x580 = 0x580,
-
-        /// <summary>
-        /// Your allegiance chat privileges have been restored.\n
-        /// </summary>
-        u_0x581 = 0x581,
-
-        /// <summary>
-        /// Your allegiance chat privileges have been restored by %s.
-        /// </summary>
-        u_0x582 = 0x582,
-
-        /// <summary>
-        /// You have restored allegiance chat privileges to %s.
-        /// </summary>
-        u_0x583 = 0x583,
+        YourAllegianceChatPrivilegesRestored = 0x0581,
 
         /// <summary>
         /// You cannot pick up more of that item!
         /// </summary>
-        u_0x584 = 0x584,
+        TooManyUniqueItems = 0x0584,
 
         /// <summary>
         /// You are restricted to clothes and armor created for your race.
         /// </summary>
-        u_0x585 = 0x585,
+        HeritageRequiresSpecificArmor = 0x0585,
 
         /// <summary>
         /// That item was specifically created for another race.
         /// </summary>
-        u_0x586 = 0x586,
+        ArmorRequiresSpecificHeritage = 0x0586,
 
         /// <summary>
-        /// Olthoi cannot interact with that!\n
+        /// Olthoi cannot interact with that!
         /// </summary>
-        u_0x587 = 0x587,
+        OlthoiCannotInteractWithThat = 0x0587,
 
         /// <summary>
-        /// Olthoi cannot use regular lifestones! Asheron would not allow it!\n
+        /// Olthoi cannot use regular lifestones! Asheron would not allow it!
         /// </summary>
-        u_0x588 = 0x588,
+        OlthoiCannotUseLifestones = 0x0588,
 
         /// <summary>
-        /// The vendor looks at you in horror!\n
+        /// The vendor looks at you in horror!
         /// </summary>
-        u_0x589 = 0x589,
+        OlthoiVendorLooksInHorror = 0x0589,
 
         /// <summary>
-        /// %s cowers from you!\n
+        /// As a mindless engine of destruction an Olthoi cannot join a fellowship!
         /// </summary>
-        u_0x58A = 0x58A,
+        OlthoiCannotJoinFellowship = 0x058B,
 
         /// <summary>
-        /// As a mindless engine of destruction an Olthoi cannot join a fellowship!\n
+        /// The Olthoi only have an allegiance to the Olthoi Queen!
         /// </summary>
-        u_0x58B = 0x58B,
+        OlthoiCannotJoinAllegiance = 0x058C,
 
         /// <summary>
-        /// The Olthoi only have an allegiance to the Olthoi Queen!\n
+        /// You cannot use that item!
         /// </summary>
-        u_0x58C = 0x58C,
+        YouCannotUseThatItem = 0x058D,
 
         /// <summary>
-        /// You cannot use that item!\n
+        /// This person will not interact with you!
         /// </summary>
-        u_0x58D = 0x58D,
+        ThisPersonWillNotInteractWithYou = 0x058E,
 
         /// <summary>
-        /// This person will not interact with you!\n
+        /// Only Olthoi may pass through this portal!
         /// </summary>
-        u_0x58E = 0x58E,
+        OnlyOlthoiMayUsePortal = 0x058F,
 
         /// <summary>
-        /// Only Olthoi may pass through this portal!\n
+        /// Olthoi may not pass through this portal!
         /// </summary>
-        u_0x58F = 0x58F,
+        OlthoiMayNotUsePortal = 0x0590,
 
         /// <summary>
-        /// Olthoi may not pass through this portal!\n
+        /// You may not pass through this portal while Vitae weakens you!
         /// </summary>
-        u_0x590 = 0x590,
+        YouMayNotUsePortalWithVitae = 0x0591,
 
         /// <summary>
-        /// You may not pass through this portal while Vitae weakens you!\n
+        /// This character must be two weeks old or have been created on an account at least two weeks old to use this portal!
         /// </summary>
-        u_0x591 = 0x591,
+        YouMustBeTwoWeeksOldToUsePortal = 0x0592,
 
         /// <summary>
-        /// This character must be two weeks old or have been created on an account at least two weeks old to use this portal!\n
+        /// Olthoi characters can only use Lifestone and PK Arena recalls!
         /// </summary>
-        u_0x592 = 0x592,
+        OlthoiCanOnlyRecallToLifestone = 0x0593,
 
-        /// <summary>
-        /// Olthoi characters can only use Lifestone and PK Arena recalls!\n
-        /// </summary>
-        u_0x593 = 0x593,
-
+        ContractError = 0x0594
     }
 
     /// <summary>
