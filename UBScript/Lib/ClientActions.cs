@@ -1,5 +1,4 @@
-﻿using RSG;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -42,6 +41,22 @@ namespace UBScript.Lib {
         }
 
         public bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public bool CastSpell(uint spellId, Action<CastSpellResult> callback) {
+            throw new NotImplementedException();
+        }
+
+        public FakePromise<CastSpellResult> CastSpell(uint spellId) {
+            throw new NotImplementedException();
+        }
+
+        public FakePromise<SetCombatModeResult> SetCombatMode(CombatMode mode) {
+            throw new NotImplementedException();
+        }
+
+        public bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback) {
             throw new NotImplementedException();
         }
     }

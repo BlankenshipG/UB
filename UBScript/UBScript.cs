@@ -29,7 +29,7 @@ namespace UBScript {
 
             _MoonScript = new Script(CoreModules.Preset_SoftSandbox | CoreModules.Debug);
 
-            _MoonScript.Options.DebugPrint = (s) => _log.Log($"[Script:{Name}] {s}", Enums.LogLevel.Info);
+            _MoonScript.Options.DebugPrint = (s) => _log.Log($"[Script:{Name}] {s.Replace("\t"," ")}", Enums.LogLevel.Info);
             _MoonScript.Options.UseLuaErrorLocations = true;
 
             foreach (var kv in Context.Globals) {
@@ -75,6 +75,9 @@ namespace UBScript {
             catch (ScriptRuntimeException ex) {
                 _log.Log($"An error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
             }
+            catch (SyntaxErrorException ex) {
+                _log.Log($"A syntax error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
+            }
             catch (Exception ex) {
                 _log.Log($"Error running script: ", Enums.LogLevel.Error);
                 _log.Log(ex);
@@ -91,6 +94,9 @@ namespace UBScript {
             }
             catch (ScriptRuntimeException ex) {
                 _log.Log($"An error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
+            }
+            catch (SyntaxErrorException ex) {
+                _log.Log($"A syntax error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
             }
             catch (Exception ex) {
                 _log.Log($"Error running script: ", Enums.LogLevel.Error);

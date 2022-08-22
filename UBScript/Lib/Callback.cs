@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
+using UBScript.EventArgs;
 using UBScript.Interfaces;
 
 namespace UBScript.Lib {
@@ -21,26 +23,52 @@ namespace UBScript.Lib {
 
         public bool WasCalled { get; private set; } = false;
 
+        private bool needsCleanup = true;
+        public DateTime InvokeAt { get; private set; } = DateTime.MaxValue;
+        public object InvokeWith { get; private set; } = null;
+        public bool IsScheduled { get; private set; } = false;
+
         public Callback(ILogger logger, ScriptManager manager) {
             _log = logger;
             StartedAt = DateTime.UtcNow;
         }
 
         public void Invoke(object arg) {
-            if (WasCalled)
+            try {
+                if (WasCalled)
+                    return;
+
+                var cbFunc = CallbackFunc;
+                if (cbFunc != null) {
+                    try {
+                        //_log.Log($"Invoking cb with: {arg}");
+                        cbFunc.Invoke(arg);
+                    }
+                    catch (Exception ex) { _log.Log(ex); }
+                }
+                Cleanup();
+                WasCalled = true;
+            }
+            catch (Exception ex) { _log.Log(ex); }
+        }
+
+        public void InvokeAfter(TimeSpan delay, object arg) {
+            if (IsScheduled)
                 return;
 
-            var argObj = new object[] { arg };
-
-            foreach (var del in CallbackFunc.GetInvocationList()) {
-                try {
-                    del?.DynamicInvoke(argObj);
-                }
-                catch (Exception ex) { _log.Log(ex); }
-            }
+            InvokeWith = arg;
+            InvokeAt = DateTime.UtcNow + delay;
 
             CleanupAction?.Invoke();
-            WasCalled = true;
+            IsScheduled = true;
+        }
+
+        private void Cleanup() {
+            if (!needsCleanup)
+                return;
+
+            CleanupAction?.Invoke();
+            needsCleanup = false;
         }
     }
 }

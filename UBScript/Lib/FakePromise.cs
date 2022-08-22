@@ -1,12 +1,14 @@
-﻿using System;
+﻿using MoonSharp.Interpreter;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using UBScript.EventArgs;
 using UBScript.Interfaces;
 
 namespace UBScript.Lib {
-
     public class FakePromise<T> : FakePromise {
 
         public FakePromise(ILogger logger, ScriptManager manager) : base(logger, manager) {
@@ -15,6 +17,7 @@ namespace UBScript.Lib {
     }
 
     public  class FakePromise {
+        // /ub lexec game.actions.castSpell(6).next(function(res) print("next:",res) end).catch(function(res) print("catch:",res) end).finally(function(res) print("finally:",res) end)
         public struct ResolveRejectHandler {
             public Func<object, object> Func;
             public FakePromise Promise;
@@ -32,11 +35,14 @@ namespace UBScript.Lib {
         private object resolvedValue;
         private object rejectedValue;
 
+        public string Name { get; set; } = "UnknownPromise";
+
         public Action CleanupAction { get; set; }
         public Action HandleTimeout { get; set; }
 
         public List<ResolveRejectHandler> ResolveHandlers = new List<ResolveRejectHandler>();
         public List<ResolveRejectHandler> RejectHandlers = new List<ResolveRejectHandler>();
+        public List<ResolveRejectHandler> FinallyHandlers = new List<ResolveRejectHandler>();
 
         public DateTime StartedAt { get; set; }
 
@@ -46,84 +52,168 @@ namespace UBScript.Lib {
         public bool WasRejected { get; private set; } = false;
         public bool WasResolved { get; private set; } = false;
 
+        public List<FakePromise> children = new List<FakePromise>();
+
+        private static uint _i = 0;
+
         public FakePromise(ILogger logger, ScriptManager manager, FakePromise parent=null) {
             _log = logger;
             _manager = manager;
             Parent = parent;
             StartedAt = DateTime.UtcNow;
+            //Catch((res) => { _log.Log($"Catch: {Name}"); return null; });
         }
 
         public FakePromise Next(Func<object, object> resolveAction) {
+            //_log.Log($"Add Next to: {Name} //  {WasResolved} || {WasRejected}");
             if (WasResolved) {
+                resolveAction?.Invoke(resolvedValue);
                 return Resolved(resolvedValue);
             }
 
             var resolvePromise = new FakePromise(_log, _manager, this);
-            resolvePromise.Catch((res) => Reject(res));
+            resolvePromise.Name = $"{++_i}{Name}.Child";
+            //resolvePromise.Catch((res) => { _log.Log($"Catch: {resolvePromise.Name}"); return null; });
+
+            children.Add(resolvePromise);
 
             ResolveHandlers.Add(new ResolveRejectHandler(resolveAction, resolvePromise));
+
+            if (WasRejected) {
+                resolvePromise.Reject(rejectedValue);
+            }
 
             return resolvePromise;
         }
 
         public FakePromise Catch(Func<object, object> rejectAction) {
+            //_log.Log($"Add Catch to: {Name}");
             if (WasRejected) {
-                return Rejected(rejectedValue);
+                rejectAction?.Invoke(rejectedValue);
+                return this;
             }
 
-            var rejectPromise = new FakePromise(_log, _manager, this);
-            rejectPromise.Catch((res) => Reject(res));
+            //var rejectPromise = new FakePromise(_log, _manager, this);
+            //rejectPromise.Catch((res) => Reject(res));
 
-            RejectHandlers.Add(new ResolveRejectHandler(rejectAction, rejectPromise));
+            //children.Add(rejectPromise);
+
+            RejectHandlers.Add(new ResolveRejectHandler(rejectAction, null));
 
             return this;
         }
 
-        public object Resolve(object arg) {
-            if (WasResolved || WasRejected)
-                return arg;
-
-            resolvedValue = arg;
-
-            var argObj = new object[] { arg };
-
-            foreach (var handler in ResolveHandlers) {
-                try {
-                    var ret = handler.Func?.DynamicInvoke(argObj);
-                    handler.Promise?.Resolve(ret);
-                }
-                catch (Exception ex) { _log.Log(ex); }
+        public FakePromise Finally(Func<object, object> finallyAction) {
+            if (WasRejected) {
+                finallyAction?.Invoke(rejectedValue);
+                return this;
+            }
+            if (WasResolved) {
+                finallyAction?.Invoke(resolvedValue);
+                return this;
             }
 
-            CleanupAction?.Invoke();
-            WasResolved = true;
+            FinallyHandlers.Add(new ResolveRejectHandler(finallyAction, null));
+
+            return this;
+        }
+
+        public object DoFinally(object arg) {
+            try {
+                if (WasResolved || WasRejected) {
+                    return arg;
+                }
+
+                foreach (var handler in FinallyHandlers) {
+                    try {
+                        handler.Func?.Invoke(arg);
+                    }
+                    catch (Exception ex) { _log.Log(ex); }
+                }
+            }
+            catch (Exception ex) { _log.Log(ex); }
+            return arg;
+        }
+
+        public object Resolve(object arg) {
+            try {
+                //_log.Log($"Resolve: {Name} // {WasResolved} || {WasRejected}");
+                if (WasResolved || WasRejected) {
+                    _log.Log($"Tried to resolve promise twice!");
+                    return arg;
+                }
+
+                resolvedValue = arg;
+
+                foreach (var handler in ResolveHandlers) {
+                    object innerRet = null;
+                    try {
+                        innerRet = handler.Func?.Invoke(arg);
+                    }
+                    catch (Exception ex) {
+                        Reject(new ActionResult(-1, false) {
+                            ErrorString = ex.ToString(),
+                            ActionType = "Exception"
+                        });
+                        _log.Log(ex);
+                    }
+
+                    if (innerRet != null && innerRet is DynValue dyn && dyn.ToObject() is FakePromise innerPromise) {
+                        var resolvePromise = handler.Promise;
+                        innerPromise.Next((res) => {
+                            return resolvePromise.Resolve(res);
+                        }).Catch((res) => {
+                            return resolvePromise.Reject(res);
+                        });
+                    }
+                }
+
+                foreach (var child in children) {
+                    try {
+                        child?.Resolve(arg);
+                    }
+                    catch (Exception ex) { _log.Log(ex); }
+                }
+
+                DoFinally(arg);
+
+                CleanupAction?.Invoke();
+                WasResolved = true;
+            }
+            catch (Exception ex) { _log.Log(ex); }
 
             return arg;
         }
 
         public object Reject(object arg) {
-            if (WasResolved || WasRejected)
-                return arg;
+            //_log.Log($"Reject: {Name} ({arg})");
+            try {
+                if (WasResolved || WasRejected)
+                    return arg;
 
-            rejectedValue = arg;
+                rejectedValue = arg;
 
-            var argObj = new object[] { arg };
-
-
-            foreach (var handler in ResolveHandlers) {
-                try {
-                    if (Parent != null) {
-                        Parent.Reject(arg);
+                foreach (var handler in RejectHandlers) {
+                    try {
+                        handler.Func?.Invoke(arg);
+                        handler.Promise?.Reject(arg);
                     }
-                    var ret = handler.Func?.DynamicInvoke(argObj);
-                    handler.Promise?.Reject(ret);
+                    catch (Exception ex) { _log.Log(ex); }
                 }
-                catch (Exception ex) { _log.Log(ex); }
+
+                foreach (var child in children) {
+                    try {
+                        child?.Reject(arg);
+                    }
+                    catch (Exception ex) { _log.Log(ex); }
+                }
+
+                DoFinally(arg);
+
+                CleanupAction?.Invoke();
+                WasRejected = true;
             }
-
-            CleanupAction?.Invoke();
-            WasRejected = true;
-
+            catch (Exception ex) { _log.Log(ex); }
             return arg;
         }
 

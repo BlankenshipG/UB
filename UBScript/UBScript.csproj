@@ -31,9 +31,6 @@
     <Reference Include="MoonSharp.VsCodeDebugger, Version=1.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.Debugger.VsCode.2.0.0.0\lib\net35-client\MoonSharp.VsCodeDebugger.dll</HintPath>
     </Reference>
-    <Reference Include="RSG.Promise, Version=3.0.1.0, Culture=neutral, PublicKeyToken=7019fe0722eef3a4, processorArchitecture=MSIL">
-      <HintPath>..\packages\RSG.Promise.3.0.1\lib\net35\RSG.Promise.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -42,11 +39,15 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ExtensionMethods.cs" />
+    <Compile Include="LuaEventFacade.cs" />
     <Compile Include="Enums\AddAttributeExperienceError.cs" />
     <Compile Include="Enums\AddSkillExperienceError.cs" />
     <Compile Include="Enums\AddVitalExperienceError.cs" />
     <Compile Include="Enums\ApplyItemResult.cs" />
     <Compile Include="Enums\AutoWieldItemError.cs" />
+    <Compile Include="Enums\CastSpellError.cs" />
+    <Compile Include="Enums\SetCombatModeError.cs" />
     <Compile Include="Enums\LogLevel.cs" />
     <Compile Include="EventArgs\ActionResult.cs" />
     <Compile Include="EventArgs\AddAttributeExperienceResult.cs" />
@@ -54,7 +55,9 @@
     <Compile Include="EventArgs\AddVitalExperienceResult.cs" />
     <Compile Include="EventArgs\ApplyItemResult.cs" />
     <Compile Include="EventArgs\AutoWieldItemResult.cs" />
+    <Compile Include="EventArgs\CastSpellResult.cs" />
     <Compile Include="EventArgs\MessageBytesEventArgs.cs" />
+    <Compile Include="EventArgs\SetCombatModeResult.cs" />
     <Compile Include="Interfaces\IClientActions.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
     <Compile Include="Interfaces\IAttribute.cs" />
@@ -104,6 +107,10 @@
     <Compile Include="Lib\Weenie.cs" />
     <Compile Include="Lib\WeenieDescription.cs" />
     <Compile Include="Lib\WorldState.cs" />
+    <Compile Include="LuaDescriptor.cs" />
+    <Compile Include="LuaEventDescriptor.cs" />
+    <Compile Include="MultiDictionary.cs" />
+    <Compile Include="ReferenceEqualityComparer.cs" />
     <Compile Include="ScriptComponent.cs" />
     <Compile Include="ScriptContext.cs" />
     <Compile Include="EventArgs\ScriptEventArgs.cs" />

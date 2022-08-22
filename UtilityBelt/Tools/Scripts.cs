@@ -100,6 +100,11 @@ namespace UtilityBelt.Tools {
         public void asdf(string command, Match args) {
             Promise<string>.Resolved("some result").Then((s) => {
                 Logger.WriteToChat($"Got resolved value: {s}");
+                return Promise<string>.Resolved("another result");
+            }).Then((s) => {
+                Logger.WriteToChat($"Got another resolved value: {s}");
+            }).Catch((e) => {
+                Logger.WriteToChat($"Got Error: {e}");
             });
 
             _promise.Resolve("another result");

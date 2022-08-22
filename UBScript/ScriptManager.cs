@@ -65,13 +65,21 @@ namespace UBScript {
             RegisterActionResultConversion<AddSkillExperienceResult>();
             RegisterActionResultConversion<ApplyItemResult>();
             RegisterActionResultConversion<AutoWieldItemResult>();
+            RegisterActionResultConversion<CastSpellResult>();
 
             Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
                 DataType.Function,
                 typeof(Func<object, object>),
                 val => {
                     return (Func<object, object>)delegate (object e) {
-                        return val.Function.Call(e);
+                        try {
+                            return val.Function.Call(e);
+                        }
+                        catch (ScriptRuntimeException ex) {
+                            Logger.Log($"An error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
+                        }
+                        catch (Exception ex) { Logger.Log(ex); }
+                        return null;
                     };
                 }
             );
@@ -83,21 +91,60 @@ namespace UBScript {
                 typeof(Action<T>),
                 val => {
                     return (Action<T>)delegate (T e) {
-                        val.Function.Call(e);
+                        try {
+                            val.Function.Call(e);
+                        }
+                        catch (ScriptRuntimeException ex) {
+                            Logger.Log($"An error occured! {ex.DecoratedMessage}", Enums.LogLevel.Error);
+                        }
+                        catch (Exception ex) { Logger.Log(ex); }
                     };
                 }
             );
+            /*
             Script.GlobalOptions.CustomConverters.SetClrToScriptCustomConversion(
                 typeof(FakePromise<T>),
                 (script, val) => {
-                    var nonGenericFakePromise = new FakePromise(Logger, this);
-                    (val as FakePromise<T>)
-                        .Next(res => nonGenericFakePromise.Resolve(res))
-                        .Catch(res => nonGenericFakePromise.Reject(res));
+                    try {
+                        if (val == null) {
+                            return null;
+                        }
 
-                    return UserData.Create(nonGenericFakePromise);
+                        var nonGenericFakePromise = new FakePromise(Logger, this);
+                        if (!(val is FakePromise<T>)) {
+                            return null;
+                        }
+
+                        var fakePromiseT = ((FakePromise<T>)val);
+
+                        nonGenericFakePromise.Name = $"Converted{fakePromiseT.Name}";
+
+                        fakePromiseT
+                            .Next(res => {
+                                try {
+                                    var r = nonGenericFakePromise.Resolve(res);
+                                    return r;
+                                }
+                                catch (Exception ex) { Logger.Log(ex);  }
+                                return null;
+                            })
+                            .Catch(res => {
+                                try {
+                                    var r = nonGenericFakePromise.Reject(res);
+                                    return r;
+                                }
+                                catch (Exception ex) { Logger.Log(ex); }
+                                return null;
+                            })
+
+                        var data = UserData.Create(nonGenericFakePromise);
+                        return data;
+                    }
+                    catch (Exception ex) { Logger.Log(ex); }
+                    return null;
                 }
             );
+            */
         }
 
         /// <summary>
@@ -161,6 +208,194 @@ namespace UBScript {
             return cb;
         }
 
+        private void SetupScriptData() {
+            UserData.RegistrationPolicy = MoonSharp.Interpreter.Interop.InteropRegistrationPolicy.Default;
+
+            // this only gets called once so no need to cache
+            var types = UserData.GetRegisteredTypes();
+            foreach (var type in types) {
+                if (type.ToString() == "MoonSharp.Interpreter.Interop.StandardDescriptors.EventFacade") {
+                    UserData.UnregisterType(type);
+                }
+            }
+
+            UserData.RegisterType<LuaEventFacade>();
+            UserData.RegisterType<LuaEventDescriptor>();
+            UserData.RegisterType<LuaDescriptor>();
+
+
+            // system stuff
+            UserData.RegisterType(typeof(System.EventArgs));
+            UserData.RegisterType(typeof(System.Exception));
+
+            // 3rd party stuff
+            //UserData.RegisterType(Promise);
+
+            // register common types
+            var commonAssembly = typeof(MessageHandler).Assembly;
+            foreach (var type in commonAssembly.GetTypes()) {
+                if (type.FullName.StartsWith("UBCommon.Enums.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.StartsWith("UBCommon.DataTypes.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.StartsWith("UBCommon.MessageTypes.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.Equals("UBCommon.MessageHandler")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+            }
+
+            // register script types
+            var scriptAssembly = GetType().Assembly;
+            foreach (var type in scriptAssembly.GetTypes()) {
+                if (type.FullName.StartsWith("UBScript.Enums.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.StartsWith("UBScript.Interfaces.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.StartsWith("UBScript.Lib.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+                else if (type.FullName.StartsWith("UBScript.EventArgs.")) {
+                    UserData.RegisterType(new LuaDescriptor(type));
+                }
+            }
+        }
+
+        private void StartGlobalScriptContext() {
+            GlobalScriptContext = Resolve<UBScript>(new Dictionary<object, object> {
+                { "name", "Global" },
+                { "directory", "" },
+                { typeof(ScriptContext), new ScriptContext(this) }
+            });
+            vsCodeDebugServer?.AttachToScript(GlobalScriptContext._MoonScript, "Global");
+            OnScriptStarted?.Invoke(this, new ScriptEventArgs(GlobalScriptContext));
+        }
+
+        private void StartVSCodeDebugServer() {
+            //vsCodeDebugServer = new MoonSharpVsCodeDebugServer();
+            //vsCodeDebugServer.Logger = Options.LogAction;
+            
+            //vsCodeDebugServer.Start();
+        }
+
+        #region Public API
+        public void Tick() {
+            var outstandingCallbacks = _callbacks.ToArray();
+            foreach (var callback in outstandingCallbacks) {
+                if (callback.IsScheduled && DateTime.UtcNow >= callback.InvokeAt) {
+                    callback.Invoke(callback.InvokeWith);
+                }
+                else if (!callback.IsScheduled && DateTime.UtcNow - callback.StartedAt > callback.Timeout) {
+                    callback.HandleTimeout?.Invoke();
+                }
+
+                if (callback.WasCalled) {
+                    _callbacks.Remove(callback);
+                    continue;
+                }
+            }
+        }
+
+        public IEnumerable<UBScript> GetAll() {
+            return _activeScripts.Values.ToList();
+        }
+
+        public IEnumerable<string> GetAvailable() {
+            var scripts = Directory.GetDirectories(Options.ScriptDirectory, "*", SearchOption.TopDirectoryOnly)
+                .Select(d => Path.Combine(d, "index.lua"))
+                .Where(d => File.Exists(d))
+                .Select(d => Directory.GetParent(d).Name)
+                .Where(d => !d.Contains(" "))
+                .ToList();
+
+            scripts.Sort();
+
+            return scripts;
+        }
+
+        public UBScript GetScript(string name) {
+            if (_activeScripts.TryGetValue(name, out UBScript script)) {
+                return script;
+            }
+            return null;
+        }
+
+        public UBScript StartScript(string name) {
+            if (name.ToLower().Equals("global")) {
+                throw new Exception("Can't create a UB script named 'global', that name is reserved for internal use.");
+            }
+
+            var existingScript = GetScript(name);
+            if (existingScript != null)
+                StopScript(name);
+
+            Logger.Log($"Created script: {name}", LogLevel.Verbose);
+            var script = Resolve<UBScript>(new Dictionary<object, object> {
+                { "name", name },
+                { "directory", Path.Combine(Options.ScriptDirectory, name) },
+                { typeof(ScriptContext), new ScriptContext(this) }
+            });
+
+            _activeScripts.Add(name, script);
+            vsCodeDebugServer?.AttachToScript(script._MoonScript, name);
+
+            OnScriptStarted?.Invoke(this, new ScriptEventArgs(script));
+
+            return script;
+        }
+
+        public UBScript RestartScript(string name) {
+            Logger.Log($"Restarting script: {name}", LogLevel.Verbose);
+            return StartScript(name);
+        }
+
+        public void PauseScript(string name) {
+            Logger.Log($"Pausing script: {name}", LogLevel.Verbose);
+            var script = GetScript(name);
+            if (script != null) {
+                script.Pause();
+                OnScriptPaused?.Invoke(this, new ScriptEventArgs(script));
+            }
+            else {
+                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
+            }
+        }
+
+        public void UnPauseScript(string name) {
+            Logger.Log($"Unpausing script: {name}", LogLevel.Verbose);
+            var script = GetScript(name);
+            if (script != null) {
+                script.Unpause();
+                OnScriptUnpaused?.Invoke(this, new ScriptEventArgs(script));
+            }
+            else {
+                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
+            }
+        }
+
+        public void StopScript(string name) {
+            Logger.Log($"Stopping script: {name}", LogLevel.Verbose);
+            var script = GetScript(name);
+            if (script != null) {
+                _activeScripts.Remove(name);
+                vsCodeDebugServer?.Detach(script._MoonScript);
+                OnScriptStopped?.Invoke(this, new ScriptEventArgs(script));
+                script.Dispose();
+            }
+            else {
+                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
+            }
+        }
+        #endregion // Public API
+
         #region Dependency Injection
         /// <summary>
         /// Registering a registerType that already exists will overwrite the old implementation. This allows for selectively
@@ -171,7 +406,7 @@ namespace UBScript {
         /// <param name="isSingleton"></param>
         /// <param name="instance"></param>
         public void RegisterComponent(Type registerType, Type implementedType, bool isSingleton = false, object instance = null) {
-            Logger?.Log($"Register {implementedType} as {registerType} isSingleton:{isSingleton} instance:{instance}", LogLevel.Verbose);
+            //Logger?.Log($"Register {implementedType} as {registerType} isSingleton:{isSingleton} instance:{instance}", LogLevel.Verbose);
             // remove any existing implementations of registerType
             UnregisterComponent(registerType);
 
@@ -208,7 +443,7 @@ namespace UBScript {
 
                 if (!(typeof(ILogger).IsAssignableFrom(typeof(T)))) {
                     Logger?.Log((new Exception()).StackTrace);
-                    throw new Exception($"Resolve {typeof(T)} WAS NULL") ;
+                    throw new Exception($"Resolve {typeof(T)} WAS NULL");
                 }
             }
             catch (Exception ex) {
@@ -244,8 +479,8 @@ namespace UBScript {
         }
 
         private object CreateInstance(ScriptComponent component, IDictionary<object, object> parameterOverloads = null) {
-            if (component.RegisteredType != typeof(ILogger))
-                Logger?.Log($"CreateInstance: {component.ImplementedType}//{component.RegisteredType}: {component.IsSingleton} // {component.Instance}", LogLevel.Verbose);
+            //if (component.RegisteredType != typeof(ILogger))
+            //    Logger?.Log($"CreateInstance: {component.ImplementedType}//{component.RegisteredType}: {component.IsSingleton} // {component.Instance}", LogLevel.Verbose);
 
             if (component.IsSingleton && component.Instance != null)
                 return component.Instance;
@@ -319,178 +554,6 @@ namespace UBScript {
             return foundAllParams;
         }
         #endregion // Dependency Injection
-
-        private void SetupScriptData() {
-            UserData.RegistrationPolicy = MoonSharp.Interpreter.Interop.InteropRegistrationPolicy.Default;
-
-            // this only gets called once so no need to cache
-
-            // system stuff
-            UserData.RegisterType(typeof(System.EventArgs));
-
-            // 3rd party stuff
-            //UserData.RegisterType(Promise);
-
-            // register common types
-            var commonAssembly = typeof(MessageHandler).Assembly;
-            foreach (var type in commonAssembly.GetTypes()) {
-                if (type.FullName.StartsWith("UBCommon.Enums.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.StartsWith("UBCommon.DataTypes.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.StartsWith("UBCommon.MessageTypes.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.StartsWith("UBCommon.HandlerEventArgs.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.Equals("UBCommon.MessageHandler")) {
-                    UserData.RegisterType(type);
-                }
-            }
-
-            // register script types
-            var scriptAssembly = GetType().Assembly;
-            foreach (var type in scriptAssembly.GetTypes()) {
-                if (type.FullName.StartsWith("UBScript.Enums.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.StartsWith("UBScript.Interfaces.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.StartsWith("UBScript.Lib.")) {
-                    UserData.RegisterType(type);
-                }
-                else if (type.FullName.StartsWith("UBScript.EventArgs.")) {
-                    UserData.RegisterType(type);
-                }
-            }
-        }
-
-        private void StartGlobalScriptContext() {
-            GlobalScriptContext = Resolve<UBScript>(new Dictionary<object, object> {
-                { "name", "Global" },
-                { "directory", "" },
-                { typeof(ScriptContext), new ScriptContext(this) }
-            });
-            vsCodeDebugServer?.AttachToScript(GlobalScriptContext._MoonScript, "Global");
-            OnScriptStarted?.Invoke(this, new ScriptEventArgs(GlobalScriptContext));
-        }
-
-        private void StartVSCodeDebugServer() {
-            //vsCodeDebugServer = new MoonSharpVsCodeDebugServer();
-            //vsCodeDebugServer.Logger = Options.LogAction;
-            
-            //vsCodeDebugServer.Start();
-        }
-
-        #region Public API
-        public void Tick() {
-            var outstandingCallbacks = _callbacks.ToArray();
-            foreach (var callback in outstandingCallbacks) {
-                if (DateTime.UtcNow - callback.StartedAt > callback.Timeout) {
-                    callback.HandleTimeout?.Invoke();
-                }
-                if (callback.WasCalled) {
-                    _callbacks.Remove(callback);
-                    continue;
-                }
-            }
-        }
-
-        public IEnumerable<UBScript> GetAll() {
-            return _activeScripts.Values.ToList();
-        }
-
-        public IEnumerable<string> GetAvailable() {
-            var scripts = Directory.GetDirectories(Options.ScriptDirectory, "*", SearchOption.TopDirectoryOnly)
-                .Select(d => Path.Combine(d, "index.lua"))
-                .Where(d => File.Exists(d))
-                .Select(d => Directory.GetParent(d).Name)
-                .Where(d => !d.Contains(" "))
-                .ToList();
-
-            scripts.Sort();
-
-            return scripts;
-        }
-
-        public UBScript GetScript(string name) {
-            if (_activeScripts.TryGetValue(name, out UBScript script)) {
-                return script;
-            }
-            return null;
-        }
-
-        public UBScript StartScript(string name) {
-            if (name.ToLower().Equals("global")) {
-                throw new Exception("Can't create a UB script named 'global', that name is reserved for internal use.");
-            }
-
-            var existingScript = GetScript(name);
-            if (existingScript != null)
-                StopScript(name);
-
-            var script = Resolve<UBScript>(new Dictionary<object, object> {
-                { "name", name },
-                { "directory", Path.Combine(Options.ScriptDirectory, name) },
-                { typeof(ScriptContext), new ScriptContext(this) }
-            });
-
-            _activeScripts.Add(name, script);
-            vsCodeDebugServer?.AttachToScript(script._MoonScript, name);
-
-            Logger.Log($"Created script: {name}", LogLevel.Verbose);
-            OnScriptStarted?.Invoke(this, new ScriptEventArgs(script));
-
-            return script;
-        }
-
-        public UBScript RestartScript(string name) {
-            Logger.Log($"Restarting script: {name}", LogLevel.Verbose);
-            return StartScript(name);
-        }
-
-        public void PauseScript(string name) {
-            Logger.Log($"Pausing script: {name}", LogLevel.Verbose);
-            var script = GetScript(name);
-            if (script != null) {
-                script.Pause();
-                OnScriptPaused?.Invoke(this, new ScriptEventArgs(script));
-            }
-            else {
-                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
-            }
-        }
-
-        public void UnPauseScript(string name) {
-            Logger.Log($"Unpausing script: {name}", LogLevel.Verbose);
-            var script = GetScript(name);
-            if (script != null) {
-                script.Unpause();
-                OnScriptUnpaused?.Invoke(this, new ScriptEventArgs(script));
-            }
-            else {
-                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
-            }
-        }
-
-        public void StopScript(string name) {
-            Logger.Log($"Stopping script: {name}", LogLevel.Verbose);
-            var script = GetScript(name);
-            if (script != null) {
-                _activeScripts.Remove(name);
-                vsCodeDebugServer?.Detach(script._MoonScript);
-                OnScriptStopped?.Invoke(this, new ScriptEventArgs(script));
-                script.Dispose();
-            }
-            else {
-                Logger.Log($"Unable to find script with name: {name}.", LogLevel.Error);
-            }
-        }
-        #endregion // Public API
 
         public void Dispose() {
             OnScriptStopped?.Invoke(this, new ScriptEventArgs(GlobalScriptContext));

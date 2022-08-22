@@ -12997,6 +12997,11 @@ namespace UBCommon.Enums {
         /// <summary>
         /// TODO
         /// </summary>
+        MagicCombat = 0x49,
+
+        /// <summary>
+        /// TODO
+        /// </summary>
         BowNoAmmo = 0xE8,
 
         /// <summary>

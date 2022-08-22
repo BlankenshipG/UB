@@ -1,5 +1,4 @@
-﻿using RSG;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -63,10 +62,16 @@ namespace UBScript.Interfaces {
         /// <returns></returns>
         bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null);
 
+        bool CastSpell(uint spellId, Action<CastSpellResult> callback);
+
+        FakePromise<CastSpellResult> CastSpell(uint spellId);
+        bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback);
+        FakePromise<SetCombatModeResult> SetCombatMode(CombatMode combatMode);
+
         bool IsBusy();
         bool OpenTrade(uint playerId);
-    }
 
+    }
 
     /*
 public interface IClientActions {
@@ -74,16 +79,6 @@ public interface IClientActions {
     public void AddSkillExperience(SkillType skill, int experience);
     public void AddVitalExperience(VitalType vital, int experience);
     public void ApplyItem(int useThis, int onThis);
-    //
-    // Summary:
-    //     Attempts to wield an item
-    //     This command will fail if the player is busy using an item, casting a spell,
-    //     etc. If you are using multiple items, you must wait until the previous action
-    //     is complete before attempting to use the next item.
-    //
-    // Parameters:
-    //   item:
-    //     The GUID of the item to use.
     public void AutoWield(int item);
     //
     // Summary:

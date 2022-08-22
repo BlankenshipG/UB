@@ -29,5 +29,9 @@ namespace UBScript.EventArgs {
             Error = errorCode;
             ErrorString = Regex.Replace(errorCode.ToString(), "(\\B[A-Z])", " $1");
         }
+
+        public override string ToString() {
+            return $"(ActionType:{ActionType}) {{ ItemId: 0x{ItemId:X8}, TargetItemId: 0x{TargetItemId:X8}, Success: {Success}, ErrorCode: {ErrorCode}, ErrorString: {ErrorString} }}";
+        }
     }
 }

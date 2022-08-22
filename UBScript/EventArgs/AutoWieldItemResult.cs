@@ -25,7 +25,7 @@ namespace UBScript.EventArgs {
         }
 
         public override string ToString() {
-            return $"(AutoWieldItemResult) {{ ItemId: 0x{ItemId:X8}, Success: {Success}, ErrorCode: {ErrorCode}, Error: {Error}, ErrorString: {ErrorString} }}";
+            return $"(ActionType:{ActionType}) {{ ItemId: 0x{ItemId:X8}, Success: {Success}, ErrorCode: {ErrorCode}, Error: {Error}, ErrorString: {ErrorString} }}";
         }
     }
 }

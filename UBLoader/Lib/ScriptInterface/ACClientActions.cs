@@ -1,4 +1,6 @@
-﻿using ACE.Entity.Enum;
+﻿using ACE.Entity;
+using ACE.Entity.Enum;
+using Decal.Filters;
 using MoonSharp.Interpreter;
 using MoonSharp.VsCodeDebugger.SDK;
 using RSG;
@@ -102,6 +104,8 @@ namespace UBLoader.Lib.ScriptInterface {
         }
 
         private Callback CreateCallback<T>(Action<T> callback) where T : ActionResult {
+            if (callback == null)
+                return null;
             return _manager.RegisterCallback(callback);
         }
 
@@ -527,6 +531,197 @@ namespace UBLoader.Lib.ScriptInterface {
                     promise.Resolve(res);
                 else
                     promise.Reject(res);
+            });
+
+            return promise;
+        }
+
+        public bool CastSpell(uint spellId, Action<CastSpellResult> callback) {
+            try {
+                // /ub lexec game.actions.castSpell(6)
+                // /ub lexec game.actions.castSpell(6, function(res) print("CastResult: "..tostring(res)) end)
+
+                var sCallback = CreateCallback(callback);
+
+                // check busy
+                if (IsBusy()) {
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, 0));
+                    return false;
+                }
+
+                // check combat mode
+                if (Core.Actions.CombatMode != Decal.Adapter.Wrappers.CombatState.Magic) {
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.NotInMagicCombatState, false, spellId, 0));
+                    return false;
+                }
+
+                // todo: check if jumping
+
+                // make sure we know this spell
+                if (!Core.CharacterFilter.IsSpellKnown((int)spellId)) {
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.UnknownSpellId, false, spellId, 0));
+                    return false;
+                }
+
+                EventHandler<Item_UseDone_S2C_EventArgs> handleUseDone = null;
+
+                sCallback.CleanupAction = new Action(() => {
+                    FilterCore.Scripts.MessageHandler.Item_UseDone_S2C -= handleUseDone;
+                });
+                sCallback.HandleTimeout = new Action(() => {
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.TimedOut, false, spellId, 0) {
+                        ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                    });
+                });
+
+                handleUseDone = (s, e) => {
+                    switch (e.Data.failureType) {
+                        case StatusMessage.YoureTooBusy:
+                            sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, 0));
+                            break;
+
+                        case StatusMessage.YourSpellFizzled:
+                            sCallback?.Invoke(new CastSpellResult(CastSpellError.Fizzled, false, spellId, 0));
+                            break;
+
+                        case StatusMessage.None:
+                            // todo: need to check animation length
+                            sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new CastSpellResult(CastSpellError.None, true, spellId, 0));
+                            break;
+
+                        default:
+                            sCallback?.Invoke(new CastSpellResult(CastSpellError.ServerError, false, spellId, 0) {
+                                ErrorString = $"Server Said: {e.Data.failureType}"
+                            });
+                            break;
+                    }
+                };
+
+                FilterCore.Scripts.MessageHandler.Item_UseDone_S2C += handleUseDone;
+
+                Core.Actions.CastSpell((int)spellId, 0);
+
+                return true;
+            }
+            catch (Exception ex) { _log.Log(ex); }
+
+            return false;
+        }
+
+        public FakePromise<CastSpellResult> CastSpell(uint spellId) {
+            try {
+                // /ub lexec return game.messages.Item_UseDone_S2C.once(function(args) print("args:", args) end)
+                // /ub lexec game.actions.castSpell(12345)
+                // /ub lexec local actions=game.actions; actions.castSpell(6).next(function(res) actions.castSpell(6) end).next(function(res) actions.castSpell(6) end).catch(function(res) print("Error Casting: "..tostring(res)) end)
+
+                // /ub lexec local actions=game.actions; actions.castSpell(6).next(function(res) print("#1"..tostring(res));actions.castSpell(6) end).next(function(res) print("#2"..tostring(res));actions.castSpell(6) end).catch(function(r)print("Err"..tostring(e))end)
+
+                // /ub lexec game.actions.castSpell(6).next(function(res) print("Res: "..tostring(res)) end).catch(function(err) print("Err: "..tostring(err)) end)
+
+                var promise = new FakePromise<CastSpellResult>(_log, _manager);
+                promise.Name = "CastSpell";
+                
+                CastSpell(spellId, (res) => {
+                    try {
+                        if (res.Success)
+                            promise.Resolve(res);
+                        else
+                            promise.Reject(res);
+                    }
+                    catch (Exception ex) { _log.Log(ex); }
+                });
+                
+                return promise;
+            }
+            catch (Exception ex) { _log.Log(ex); }
+
+            return null;
+        }
+
+        public bool SetCombatMode(UBCommon.Enums.CombatMode combatMode, Action<SetCombatModeResult> callback) {
+            var sCallback = CreateCallback(callback);
+
+            // check if we are already in the requested combat mode
+            if ((Decal.Adapter.Wrappers.CombatState)combatMode == Core.Actions.CombatMode) {
+                sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(10), new SetCombatModeResult(SetCombatModeError.None, true, combatMode));
+                return true;
+            }
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new SetCombatModeResult(SetCombatModeError.TooBusy, false, combatMode));
+                return false;
+            }
+
+            EventHandler<Movement_SetObjectMovement_S2C_EventArgs> handleSetObjectMovement = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Movement_SetObjectMovement_S2C -= handleSetObjectMovement;
+            });
+
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new SetCombatModeResult(SetCombatModeError.TimedOut, false, combatMode) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleSetObjectMovement = (s, e) => {
+                if (e.Data.objectID == (int)Core.CharacterFilter.Id) {
+                    bool confirmed = false;
+                    switch (e.Data.movementData.stance) {
+                        case UBCommon.Enums.StanceMode.NonCombat:
+                            confirmed = combatMode == UBCommon.Enums.CombatMode.NonCombat;
+                            break;
+                        case UBCommon.Enums.StanceMode.HandCombat:
+                        case UBCommon.Enums.StanceMode.SwordCombat:
+                        case UBCommon.Enums.StanceMode.SwordShieldCombat:
+                        case UBCommon.Enums.StanceMode.TwoHandedSwordCombat:
+                        case UBCommon.Enums.StanceMode.TwoHandedStaffCombat:
+                        case UBCommon.Enums.StanceMode.DualWieldCombat:
+                            confirmed = combatMode == UBCommon.Enums.CombatMode.Melee;
+                            break;
+                        case UBCommon.Enums.StanceMode.BowNoAmmo:
+                        case UBCommon.Enums.StanceMode.BowCombat:
+                        case UBCommon.Enums.StanceMode.CrossbowCombat:
+                        case UBCommon.Enums.StanceMode.SlingCombat:
+                        case UBCommon.Enums.StanceMode.ThrownShieldCombat:
+                        case UBCommon.Enums.StanceMode.ThrownWeaponCombat:
+                        case UBCommon.Enums.StanceMode.CrossBowNoAmmo:
+                            confirmed = combatMode == UBCommon.Enums.CombatMode.Missle;
+                            break;
+                        case UBCommon.Enums.StanceMode.MagicCombat:
+                            confirmed = combatMode == UBCommon.Enums.CombatMode.Magic;
+                            break;
+                        default:
+                            _log.Log($"While confirming SetCombatState action, got Stance of unknown type: {e.Data.movementData.stance}");
+                            break;
+                    }
+
+                    if (confirmed) {
+                        sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(300), new SetCombatModeResult(SetCombatModeError.None, true, combatMode));
+                    }
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Movement_SetObjectMovement_S2C += handleSetObjectMovement;
+
+            Core.Actions.SetCombatMode((Decal.Adapter.Wrappers.CombatState)combatMode);
+
+            return true;
+        }
+
+        public FakePromise<SetCombatModeResult> SetCombatMode(UBCommon.Enums.CombatMode combatMode) {
+            var promise = new FakePromise<SetCombatModeResult>(_log, _manager);
+            promise.Name = "SetCombatMode";
+
+            SetCombatMode(combatMode, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
             });
 
             return promise;
