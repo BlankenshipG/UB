@@ -98,7 +98,7 @@
     <Compile Include="Lib\CharacterState.cs" />
     <Compile Include="Lib\DefaultLogger.cs" />
     <Compile Include="Lib\ClientActions.cs" />
-    <Compile Include="Lib\FakePromise.cs" />
+    <Compile Include="Lib\Promise.cs" />
     <Compile Include="Lib\GameState.cs" />
     <Compile Include="Lib\ObjectDesc.cs" />
     <Compile Include="Lib\PhysicsDescription.cs" />

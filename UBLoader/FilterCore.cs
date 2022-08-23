@@ -130,7 +130,6 @@ namespace UBLoader {
             System.Reflection.Assembly.Load((byte[])rm.GetObject("Antlr4_Runtime"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("UBHelper"));
             System.Reflection.Assembly.Load((byte[])rm.GetObject("ACE_DatLoader"));
-            System.Reflection.Assembly.Load((byte[])rm.GetObject("RSG_Promise"));
         }
 
         /// <summary>
@@ -189,6 +188,10 @@ namespace UBLoader {
                 ServerDispatch += EchoFilter_ServerDispatch;
             }
             catch (Exception ex) { LogException(ex); }
+        }
+
+        public static PortalDatDatabase GetPortalDat() {
+            return PortalDat;
         }
 
         private void LoadDats() {

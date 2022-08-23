@@ -3,7 +3,6 @@ using ACE.Entity.Enum;
 using Decal.Filters;
 using MoonSharp.Interpreter;
 using MoonSharp.VsCodeDebugger.SDK;
-using RSG;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -523,8 +522,8 @@ namespace UBLoader.Lib.ScriptInterface {
 
         // /ub lexec game.actions.autoWield(objectId).next(function(res) return game.actions.autoWield(objectId2) end).next(function(res) return game.actions.autoWield(objectId) end).next(function(res) print("Finished") end)
         // /ub lexec return tostring(game.actions.autoWield(0x80000733).next(function(res) print("resolved: " .. tostring(res)) end).catch(function(res) print("rejected: " .. tostring(res)) end))
-        public FakePromise<AutoWieldItemResult> AutoWield(uint objectId) {
-            var promise = new FakePromise<AutoWieldItemResult>(_log, _manager);
+        public Promise<AutoWieldItemResult> AutoWield(uint objectId) {
+            var promise = new Promise<AutoWieldItemResult>(_log, _manager);
 
             AutoWield(objectId, (res) => {
                 if (res.Success)
@@ -536,7 +535,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return promise;
         }
 
-        public bool CastSpell(uint spellId, Action<CastSpellResult> callback) {
+        public bool CastSpell(uint spellId, uint targetId, Action<CastSpellResult> callback = null) {
             try {
                 // /ub lexec game.actions.castSpell(6)
                 // /ub lexec game.actions.castSpell(6, function(res) print("CastResult: "..tostring(res)) end)
@@ -545,13 +544,13 @@ namespace UBLoader.Lib.ScriptInterface {
 
                 // check busy
                 if (IsBusy()) {
-                    sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, 0));
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, targetId));
                     return false;
                 }
 
                 // check combat mode
                 if (Core.Actions.CombatMode != Decal.Adapter.Wrappers.CombatState.Magic) {
-                    sCallback?.Invoke(new CastSpellResult(CastSpellError.NotInMagicCombatState, false, spellId, 0));
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.NotInMagicCombatState, false, spellId, targetId));
                     return false;
                 }
 
@@ -559,9 +558,11 @@ namespace UBLoader.Lib.ScriptInterface {
 
                 // make sure we know this spell
                 if (!Core.CharacterFilter.IsSpellKnown((int)spellId)) {
-                    sCallback?.Invoke(new CastSpellResult(CastSpellError.UnknownSpellId, false, spellId, 0));
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.UnknownSpellId, false, spellId, targetId));
                     return false;
                 }
+
+
 
                 EventHandler<Item_UseDone_S2C_EventArgs> handleUseDone = null;
 
@@ -569,7 +570,7 @@ namespace UBLoader.Lib.ScriptInterface {
                     FilterCore.Scripts.MessageHandler.Item_UseDone_S2C -= handleUseDone;
                 });
                 sCallback.HandleTimeout = new Action(() => {
-                    sCallback?.Invoke(new CastSpellResult(CastSpellError.TimedOut, false, spellId, 0) {
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.TimedOut, false, spellId, targetId) {
                         ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                     });
                 });
@@ -577,20 +578,20 @@ namespace UBLoader.Lib.ScriptInterface {
                 handleUseDone = (s, e) => {
                     switch (e.Data.failureType) {
                         case StatusMessage.YoureTooBusy:
-                            sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, 0));
+                            sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, targetId));
                             break;
 
                         case StatusMessage.YourSpellFizzled:
-                            sCallback?.Invoke(new CastSpellResult(CastSpellError.Fizzled, false, spellId, 0));
+                            sCallback?.Invoke(new CastSpellResult(CastSpellError.Fizzled, false, spellId, targetId));
                             break;
 
                         case StatusMessage.None:
                             // todo: need to check animation length
-                            sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new CastSpellResult(CastSpellError.None, true, spellId, 0));
+                            sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new CastSpellResult(CastSpellError.None, true, spellId, targetId));
                             break;
 
                         default:
-                            sCallback?.Invoke(new CastSpellResult(CastSpellError.ServerError, false, spellId, 0) {
+                            sCallback?.Invoke(new CastSpellResult(CastSpellError.ServerError, false, spellId, targetId) {
                                 ErrorString = $"Server Said: {e.Data.failureType}"
                             });
                             break;
@@ -599,7 +600,7 @@ namespace UBLoader.Lib.ScriptInterface {
 
                 FilterCore.Scripts.MessageHandler.Item_UseDone_S2C += handleUseDone;
 
-                Core.Actions.CastSpell((int)spellId, 0);
+                Core.Actions.CastSpell((int)spellId, (int)targetId);
 
                 return true;
             }
@@ -608,7 +609,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return false;
         }
 
-        public FakePromise<CastSpellResult> CastSpell(uint spellId) {
+        public Promise<CastSpellResult> CastSpell(uint spellId, uint targetId = 0) {
             try {
                 // /ub lexec return game.messages.Item_UseDone_S2C.once(function(args) print("args:", args) end)
                 // /ub lexec game.actions.castSpell(12345)
@@ -618,10 +619,10 @@ namespace UBLoader.Lib.ScriptInterface {
 
                 // /ub lexec game.actions.castSpell(6).next(function(res) print("Res: "..tostring(res)) end).catch(function(err) print("Err: "..tostring(err)) end)
 
-                var promise = new FakePromise<CastSpellResult>(_log, _manager);
+                var promise = new Promise<CastSpellResult>(_log, _manager);
                 promise.Name = "CastSpell";
                 
-                CastSpell(spellId, (res) => {
+                CastSpell(spellId, targetId, (res) => {
                     try {
                         if (res.Success)
                             promise.Resolve(res);
@@ -638,7 +639,7 @@ namespace UBLoader.Lib.ScriptInterface {
             return null;
         }
 
-        public bool SetCombatMode(UBCommon.Enums.CombatMode combatMode, Action<SetCombatModeResult> callback) {
+        public bool SetCombatMode(UBCommon.Enums.CombatMode combatMode, Action<SetCombatModeResult> callback = null) {
             var sCallback = CreateCallback(callback);
 
             // check if we are already in the requested combat mode
@@ -710,8 +711,8 @@ namespace UBLoader.Lib.ScriptInterface {
             return true;
         }
 
-        public FakePromise<SetCombatModeResult> SetCombatMode(UBCommon.Enums.CombatMode combatMode) {
-            var promise = new FakePromise<SetCombatModeResult>(_log, _manager);
+        public Promise<SetCombatModeResult> SetCombatMode(UBCommon.Enums.CombatMode combatMode) {
+            var promise = new Promise<SetCombatModeResult>(_log, _manager);
             promise.Name = "SetCombatMode";
 
             SetCombatMode(combatMode, (res) => {

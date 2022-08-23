@@ -52,7 +52,7 @@ namespace UBScript.Interfaces {
         /// </summary>
         /// <param name="objectId">the item id to wield</param>
         /// <returns>A Promise</returns>
-        FakePromise<AutoWieldItemResult> AutoWield(uint objectId);
+        Promise<AutoWieldItemResult> AutoWield(uint objectId);
 
         /// <summary>
         /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
@@ -62,11 +62,11 @@ namespace UBScript.Interfaces {
         /// <returns></returns>
         bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null);
 
-        bool CastSpell(uint spellId, Action<CastSpellResult> callback);
+        bool CastSpell(uint spellId, uint targetId, Action<CastSpellResult> callback = null);
 
-        FakePromise<CastSpellResult> CastSpell(uint spellId);
-        bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback);
-        FakePromise<SetCombatModeResult> SetCombatMode(CombatMode combatMode);
+        Promise<CastSpellResult> CastSpell(uint spellId, uint targetId=0);
+        bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback = null);
+        Promise<SetCombatModeResult> SetCombatMode(CombatMode combatMode);
 
         bool IsBusy();
         bool OpenTrade(uint playerId);

@@ -36,7 +36,7 @@ namespace UBScript.Lib {
             throw new NotImplementedException();
         }
 
-        public FakePromise<AutoWieldItemResult> AutoWield(uint objectId) {
+        public Promise<AutoWieldItemResult> AutoWield(uint objectId) {
             throw new NotImplementedException();
         }
 
@@ -44,19 +44,19 @@ namespace UBScript.Lib {
             throw new NotImplementedException();
         }
 
-        public bool CastSpell(uint spellId, Action<CastSpellResult> callback) {
+        public bool CastSpell(uint spellId, uint targetId, Action<CastSpellResult> callback = null) {
             throw new NotImplementedException();
         }
 
-        public FakePromise<CastSpellResult> CastSpell(uint spellId) {
+        public Promise<CastSpellResult> CastSpell(uint spellId, uint targetId = 0) {
             throw new NotImplementedException();
         }
 
-        public FakePromise<SetCombatModeResult> SetCombatMode(CombatMode mode) {
+        public bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback = null) {
             throw new NotImplementedException();
         }
 
-        public bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback) {
+        public Promise<SetCombatModeResult> SetCombatMode(CombatMode mode) {
             throw new NotImplementedException();
         }
     }
