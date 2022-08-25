@@ -86,7 +86,7 @@ namespace UtilityBelt.Tools {
                     return;
                 }
             }
-
+            
             switch (cmd) {
                 case HudHostCommand.Add:
                     if (noArgs) {
@@ -123,10 +123,23 @@ namespace UtilityBelt.Tools {
                         HudComponents.Value[comp.index].Visible = true;
                     }
                     break;
+                case HudHostCommand.Enable:
+                    Logger.WriteToChat($"Enabling {filter.Count()} HUD components.");
+                    foreach (var comp in filter) {
+                        HudComponents.Value[comp.index].Enabled= true;
+                    }
+                    break;
+                case HudHostCommand.Disable:
+                    Logger.WriteToChat($"Disabling {filter.Count()} HUD components.");
+                    foreach (var comp in filter) {
+                        HudComponents.Value[comp.index].Enabled = false;
+                    }
+                    break;
                 case HudHostCommand.Toggle:
-                    Logger.WriteToChat($"Toggling visibility of {filter.Count()} HUD components.");
+                    Logger.WriteToChat($"Toggling {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
                         HudComponents.Value[comp.index].Visible = !HudComponents.Value[comp.index].Visible;
+                        HudComponents.Value[comp.index].Enabled = !HudComponents.Value[comp.index].Enabled;
                     }
                     break;
             }
@@ -159,8 +172,8 @@ namespace UtilityBelt.Tools {
             Toggle,
             Hide,
             Show,
-            //Enable,
-            //Disable,
+            Enable,
+            Disable,
         }
         #endregion
 

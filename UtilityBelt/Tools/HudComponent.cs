@@ -11,7 +11,7 @@ namespace UtilityBelt.Tools {
     #region HudHost Component Classes
     public class IHudComponent : ISetting {
         const string HeaderDelimeter = "::";
-        const string HeaderPattern = $@"^\s*(?<header>(?<visible>[Vv]){HeaderDelimeter}(?<type>\w+){HeaderDelimeter}(?<name>.*)?{HeaderDelimeter})(?<body>.*)?$";
+        const string HeaderPattern = $@"^\s*(?<header>(?<visible>[Vv])(?<enabled>[Ee]){HeaderDelimeter}(?<type>\w+){HeaderDelimeter}(?<name>.*)?{HeaderDelimeter})(?<body>.*)?$";
         public static readonly Regex ComponentRegex = new Regex(HeaderPattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
         [JsonIgnore]
         public string Header => ComponentRegex.Match(ToString()).Groups["header"].Value;
@@ -21,7 +21,10 @@ namespace UtilityBelt.Tools {
         [JsonIgnore]
         public HudComponentType Type { get; set; }
         [JsonIgnore]
-        public bool Visible { get; set; }
+        public bool Visible { get; set; }                           //HudHost renders with Display if Visible
+        [JsonIgnore]
+        public bool Enabled { get; set; }                           //Used to run in background without requiring visibility
+        [JsonIgnore]
         public virtual string FriendlyName { get; set; }            //Used for querying components.  Setting uses Name/FullName?
 
         public IHudComponent() { }
@@ -39,6 +42,12 @@ namespace UtilityBelt.Tools {
             Visible = matches.Groups["visible"].Value switch {
                 "V" => true,
                 "v" => false,
+                _ => false,
+            };
+
+            Enabled = matches.Groups["enabled"].Value switch {
+                "E" => true,
+                "e" => false,
                 _ => false,
             };
 
@@ -62,10 +71,10 @@ namespace UtilityBelt.Tools {
         public virtual bool Init(string argsBody) { return true; }  // Overridden to try to parse the body of the component string
         public virtual void Dispose() { }
         public override string ToString() {
-            return CreateHeader(Type, Visible, FriendlyName);
+            return CreateHeader(Type, Visible, Enabled, FriendlyName);
         }
-        public static string CreateHeader(HudComponentType type, bool visible = true, string name = "") {
-            return $"{(visible ? "V" : "v")}{HeaderDelimeter}" +
+        public static string CreateHeader(HudComponentType type, bool visible = true, bool enabled = true, string name = "") {
+            return $"{(visible ? "V" : "v")}{(enabled ? "E" : "e")}{HeaderDelimeter}" +
                 $"{type}{HeaderDelimeter}" +
                 $"{name}{HeaderDelimeter}";
         }

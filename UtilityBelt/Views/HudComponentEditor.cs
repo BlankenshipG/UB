@@ -142,6 +142,11 @@ namespace UtilityBelt.Views {
                         Collection[row].Visible = !Collection[row].Visible;
                         ResetForm();
                         break;
+
+                    case 6: // enabled
+                        Collection[row].Enabled = !Collection[row].Enabled;
+                        ResetForm();
+                        break;
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -238,6 +243,7 @@ namespace UtilityBelt.Views {
                 ((HudPictureBox)row[3]).Image = 100673788;  // up arrow
                 ((HudPictureBox)row[4]).Image = 100673789;  // down arrow
                 ((HudPictureBox)row[5]).Image = child.Visible ? 0x060011F9 : 0x060011FA; // green empty circle vs green plus
+                ((HudPictureBox)row[6]).Image = child.Enabled ? 0x060011F9 : 0x06001122; // green empty circle vs green arm flexing
 
                 i++;
             }
