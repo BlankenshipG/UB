@@ -41,7 +41,103 @@ namespace UBScript.Lib {
         public DateTime LastAccessTime { get; set; }
         public DateTime CreatedAt { get; set; }
 
-        private readonly InstancePropertyID[] _parentInstanceIds = {
+        /// <summary>
+        /// child items, excluding containers (assuming this item is a container)
+        /// </summary>
+        public List<uint> ItemIds { get; } = new List<uint>();
+
+        /// <summary>
+        /// child containers (assuming this item is a container)
+        /// </summary>
+        public List<uint> ContainerIds { get; } = new List<uint>();
+
+        /// <summary>
+        /// items equipped to this. (only valid for players?)
+        /// </summary>
+        public List<uint> EquipmentIds { get; } = new List<uint>();
+
+        /// <summary>
+        /// the container this inside, 0 if none.
+        /// </summary>
+        public uint ContainerId { get; internal set; }
+
+        /// <summary>
+        /// the id of the object wielding this item, 0 if none
+        /// </summary>
+        public uint WielderId { get; internal set; }
+
+        /// <summary>
+        /// Equipment coverage priority
+        /// </summary>
+        public CoverageMask ClothingPriority => (CoverageMask)Value(IntPropertyID.ClothingPriority);
+
+        /// <summary>
+        /// Radar blip color
+        /// </summary>
+        public RadarColor RadarColor => (RadarColor)Value(IntPropertyID.RadarBlipColor);
+
+        /// <summary>
+        /// Radar Behavior
+        /// </summary>
+        public RadarBehavior RadarBehavior => (RadarBehavior)Value(IntPropertyID.ShowableOnRadar);
+
+        /// <summary>
+        /// Material
+        /// </summary>
+        public MaterialType Material => (MaterialType)Value(IntPropertyID.MaterialType);
+
+        /// <summary>
+        /// If this item is wielded, the slots it currently covers
+        /// </summary>
+        public EquipMask CurrentWieldedLocation => (EquipMask)Value(IntPropertyID.CurrentWieldedLocation);
+
+        /// <summary>
+        /// The valid locations this item can be wielded to
+        /// </summary>
+        public EquipMask ValidWieldedLocations => (EquipMask)Value(IntPropertyID.ValidLocations);
+
+        /// <summary>
+        /// The type of ammo this is, only applicable if its projectile ammo
+        /// todo: what defines something being projectile ammo?
+        /// </summary>
+        public AmmoType AmmoType => (AmmoType)Value(IntPropertyID.AmmoType);
+
+        /// <summary>
+        /// Type of object this is
+        /// </summary>
+        public ObjectType ObjectType => (ObjectType)Value(IntPropertyID.ItemType);
+
+        /// <summary>
+        /// Type of items that this can be used on?
+        /// </summary>
+        public ObjectType TargetType => (ObjectType)Value(IntPropertyID.TargetType);
+
+        /// <summary>
+        /// Icon effects, like border highlights
+        /// </summary>
+        public IconHighlight IconEffects => (IconHighlight)Value(DataPropertyID.IconOverlaySecondary);
+
+        /// <summary>
+        /// The type of wieldable item this is
+        /// </summary>
+        public WieldType CombatUse => (WieldType)Value(IntPropertyID.CombatUse);
+
+        /// <summary>
+        /// Object description
+        /// </summary>
+        public ObjectDescriptionFlag ObjectDescription { get; internal set; }
+
+        /// <summary>
+        /// Burden
+        /// </summary>
+        public ushort Burden { get; internal set; }
+
+        /// <summary>
+        /// Weenie ClassId
+        /// </summary>
+        public uint ClassId { get; internal set; }
+
+        private static readonly InstancePropertyID[] _parentInstanceIds = {
             InstancePropertyID.Container,
             InstancePropertyID.Owner,
             InstancePropertyID.Wielder
@@ -216,6 +312,49 @@ namespace UBScript.Lib {
         }
 
         public void AddOrUpdateValue(InstancePropertyID key, uint value) {
+            if (InstanceValues.TryGetValue(key, out uint oldValue) && oldValue == value) {
+                return;
+            }
+
+            _log.Log($"Setting 0x{Id:X8} {key} to 0x{value:X8} (was: 0x{Value(key):X8})");
+
+            // not sure we should be doing this here...
+            switch (key) {
+                case InstancePropertyID.Container:
+                    // check for old container
+                    if (InstanceValues.TryGetValue(key, out uint oldContainerId)) {
+                        // try and remove this from old container
+                        if(_gameState.WorldState.Weenies.TryGetValue(oldContainerId, out Weenie oldContainer)) {
+                            oldContainer.ItemIds.Remove(Id);
+                        }
+                    }
+                    // check for new container
+                    if (value != 0 && _gameState.WorldState.Weenies.TryGetValue(value, out Weenie newContainer)) {
+                        // set new container
+                        ContainerId = value;
+                        // add to parent container items
+                        newContainer.ItemIds.Add(Id);
+                    }
+                    break;
+                case InstancePropertyID.Wielder:
+                    // check for old wielder
+                    if (InstanceValues.TryGetValue(key, out uint oldWielderId)) {
+                        // try and remove this from old wielder equipment
+                        if(_gameState.WorldState.Weenies.TryGetValue(oldWielderId, out Weenie oldWielder)) {
+                            oldWielder.EquipmentIds.Remove(Id);
+                        }
+                    }
+                    // check for new wielder
+                    if (value != 0 && _gameState.WorldState.Weenies.TryGetValue(value, out Weenie newWielder)) {
+                        // set new wielder
+                        WielderId = value;
+                        // add to parent equipment
+                        newWielder.EquipmentIds.Add(Id);
+                    }
+                    break;
+            }
+
+
             if (InstanceValues.ContainsKey(key)) {
                 InstanceValues[key] = value;
             }
@@ -575,8 +714,6 @@ namespace UBScript.Lib {
             if ((flag1 & WeenieHeaderFlag.TargetType) != 0)
                 AddOrUpdateValue(IntPropertyID.TargetType, (int)wdesc.targetType);
 
-            AddOrUpdateValue(IntPropertyID.ItemType, (int)wdesc.type);
-
             if ((flag1 & WeenieHeaderFlag.Usable) != 0)
                 AddOrUpdateValue(IntPropertyID.ItemUseable, (int)wdesc.useability);
 
@@ -595,12 +732,15 @@ namespace UBScript.Lib {
             if ((flag1 & WeenieHeaderFlag.Workmanship) != 0)
                 AddOrUpdateValue(IntPropertyID.ItemWorkmanship, (int)wdesc.workmanship);
 
+            if ((flag1 & WeenieHeaderFlag.Burden) != 0)
+                Burden = wdesc.burden;
 
-            _WeenieDesc.Bitfield = wdesc.bitfield;
-            _WeenieDesc.Burden = wdesc.burden;
-            _WeenieDesc.Effects = wdesc.effects;
-            _WeenieDesc.WeenieClassID = wdesc.weenieClassID;
-            _WeenieDesc.Type = wdesc.type;
+            if ((flag1 & WeenieHeaderFlag.UiEffects) != 0)
+                AddOrUpdateValue(DataPropertyID.IconOverlaySecondary, (uint)wdesc.effects);
+
+            AddOrUpdateValue(IntPropertyID.ItemType, (int)wdesc.type);
+            ObjectDescription = wdesc.bitfield;
+            ClassId = wdesc.weenieClassID;
 
             /*
             if (wdesc.restrictions != null) {

@@ -21,6 +21,8 @@ using UBHelper;
 using Skill = UBScript.Interfaces.Skill;
 using UBLoader.Lib.ScriptInterface;
 using Decal.Interop.Filters;
+using Harmony;
+using EquipMask = UBCommon.Enums.EquipMask;
 
 namespace UtilityBelt.Tools {
 
@@ -114,6 +116,28 @@ namespace UtilityBelt.Tools {
             //Logger.WriteToChat($"GameState Hash: {gameState.GetHashCode()}");
             //Logger.WriteToChat($"Vitae is: {gameState.CharacterState.Vitae}%");
 
+            Logger.WriteToChat($"Equipment Ids: {string.Join(", ", gameState.CharacterState.Weenie.EquipmentIds.Select(id => $"0x{id:X8}").ToArray())}");
+
+            foreach (var equipmentId in gameState.CharacterState.Weenie.EquipmentIds) {
+                if (gameState.WorldState.Weenies.TryGetValue(equipmentId, out UBScript.Lib.Weenie equipmentWeenie)) {
+                    Logger.WriteToChat($"  Found Equipment: 0x{equipmentId:X8} {equipmentWeenie.Name} // {(EquipMask)equipmentWeenie.Value(IntPropertyID.CurrentWieldedLocation)}");
+                }
+                else {
+                    Logger.WriteToChat($"  Couldn't Find Equipment Weenie: 0x{equipmentId:X8}");
+                }
+            }
+
+            Logger.WriteToChat($"Inventory Ids: {string.Join(", ", gameState.CharacterState.Weenie.ItemIds.Select(id => $"0x{id:X8}").ToArray())}");
+
+            foreach (var itemId in gameState.CharacterState.Weenie.ItemIds) {
+                if (gameState.WorldState.Weenies.TryGetValue(itemId, out UBScript.Lib.Weenie itemWeenie)) {
+                    Logger.WriteToChat($"  Found Item: 0x{itemWeenie.Id:X8} {itemWeenie.Name} // {itemWeenie._WeenieDesc.Location}");
+                }
+                else {
+                    Logger.WriteToChat($"  Couldn't Find Item Weenie: 0x{itemId:X8}");
+                }
+            }
+
             foreach (var enchantment in gameState.CharacterState.AllEnchantments) {
                 var spell = gameState.CharacterState.SpellBook[enchantment.SpellId];
                 var statName = "";
@@ -145,16 +169,16 @@ namespace UtilityBelt.Tools {
                 var enchantmentBonus = attributeEnchantments.Sum(enchantment => enchantment.StatValue);
 
                 if (gameState.CharacterState.Weenie.Attributes.TryGetValue(attributeId, out UBScript.Interfaces.Attribute ubAttr)) {
-                    Logger.WriteToChat($"   UB: {attributeId} Base: {ubAttr.Base} // Current: {ubAttr.Current}");
+                    //Logger.WriteToChat($"   UB: {attributeId} Base: {ubAttr.Base} // Current: {ubAttr.Current}");
                     var multEnchants = gameState.CharacterState.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
                     var addEnchants = gameState.CharacterState.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
                     foreach (var enchantment in multEnchants) {
                         var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
-                        Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                        //Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
                     }
                     foreach (var enchantment in addEnchants) {
                         var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
-                        Logger.WriteToChat($"     - Add {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                        //Logger.WriteToChat($"     - Add {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
                     }
                 }
                 else {
@@ -167,7 +191,8 @@ namespace UtilityBelt.Tools {
                 //Logger.WriteToChat($"   DE: Base: {deAttr.Base} // Effective: {deEffective}");
             }
 
-            var xpPercentageBonus = UB.Core.CharacterFilter.Enchantments.Where(e => e.Family == 615).OrderByDescending(e => e.Layer).Select(e => e.Adjustment).First();
+            var xpPercentageBonus = UB.Core.CharacterFilter.Enchantments.Where(e => e.Family == 615).OrderByDescending(e => e.Layer).Select(e => e.Adjustment).FirstOrDefault();
+            xpPercentageBonus = Math.Max(xpPercentageBonus, 1f);
             xpPercentageBonus += UB.Core.WorldFilter[UB.Core.CharacterFilter.Id].Values((Decal.Adapter.Wrappers.LongValueKey)234) * 0.05f; // AugmentationBonusXP
 
             var vitalIds = Enum.GetValues(typeof(VitalID)).OfType<VitalID>().ToList();
@@ -176,16 +201,16 @@ namespace UtilityBelt.Tools {
 
             foreach (VitalID vitalId in vitalIds) {
                 if (gameState.CharacterState.Weenie.Vitals.TryGetValue(vitalId, out UBScript.Lib.Vital ubAttr)) {
-                    Logger.WriteToChat($"   UB: {ubAttr.Type} Base: {ubAttr.Base} // Current: {ubAttr.Current} // Max: {ubAttr.Max}");
+                    //Logger.WriteToChat($"   UB: {ubAttr.Type} Base: {ubAttr.Base} // Current: {ubAttr.Current} // Max: {ubAttr.Max}");
                     var multEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
                     var addEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
                     foreach (var enchantment in multEnchants) {
                         var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
-                        Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                        //Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
                     }
                     foreach (var enchantment in addEnchants) {
                         var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
-                        Logger.WriteToChat($"     - Add {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                        //Logger.WriteToChat($"     - Add {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
                     }
                 }
 

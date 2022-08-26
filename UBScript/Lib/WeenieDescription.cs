@@ -2,7 +2,7 @@
 using UBScript.Interfaces;
 using UBCommon.Enums;
 
-namespace UBLoader.Lib.ScriptInterface {
+namespace UBScript.Lib {
     public class WeenieDescription {
         public uint Header { get; internal set; }
 

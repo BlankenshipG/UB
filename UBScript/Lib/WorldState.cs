@@ -7,6 +7,7 @@ using UBCommon;
 using UBCommon.Enums;
 using UBCommon.HandlerEventArgs;
 using UBScript.Interfaces;
+using UBCommon.DataTypes;
 
 namespace UBScript.Lib {
     public class WorldState : IDisposable {
@@ -164,14 +165,20 @@ namespace UBScript.Lib {
         }
 
         private void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
+            // make sure parent exists
+            GetOrCreateWeenie(_gameState.CharacterId);
+
             foreach (var contentProfile in e.Data.contentProfile.items) {
                 var weenie = GetOrCreateWeenie(contentProfile.iid);
                 weenie.AddOrUpdateValue(InstancePropertyID.Container, _gameState.CharacterId);
+                _log.Log($"Found Container thing: {contentProfile.iid:X8} {contentProfile.containerProperties} // {_gameState.CharacterId:X8}");
             }
 
             foreach (var invPlacement in e.Data.inventoryPlacement.items) {
                 var weenie = GetOrCreateWeenie(invPlacement.iid);
-                weenie.AddOrUpdateValue(InstancePropertyID.Container, _gameState.CharacterId);
+                weenie.AddOrUpdateValue(InstancePropertyID.Wielder, _gameState.CharacterId);
+                weenie.AddOrUpdateValue(IntPropertyID.CurrentWieldedLocation, (int)invPlacement.loc);
+                _log.Log($"Found Placement thing: {invPlacement.iid:X8} {invPlacement.loc} // {_gameState.CharacterId:X8}");
             }
         }
 

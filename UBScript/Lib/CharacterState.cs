@@ -277,7 +277,6 @@ namespace UBScript.Lib {
             // has enchantment registry
             if ((e.Data.qualities.flags & 0x00000200) != 0) {
                 var enchantmentRegistry = e.Data.qualities.enchantmentRegistry;
-
                 // has life enchantments
                 if ((enchantmentRegistry.enchantmentMask & 0x0001) != 0) {
                     foreach (var enchantment in enchantmentRegistry.lifeSpells.items) {
