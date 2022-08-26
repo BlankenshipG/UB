@@ -83,7 +83,7 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// A list of spell ids known by this character
         /// </summary>
-        public virtual IEnumerable<int> KnownSpells => throw new NotImplementedException();
+        public virtual IEnumerable<uint> KnownSpells => _gameState.CharacterState.SpellBook.KnownSpellsIds;
 
         /// <summary>
         /// The allegiance rank of this character. This is essentially the same as calling `characterWeenie.Value(IntPropertyID.AllegianceRank)`
@@ -107,12 +107,14 @@ namespace UBScript.Interfaces {
         /// </summary>
         public virtual int Level => _gameState.WorldState.CharacterWeenie.Value(IntPropertyID.Level);
 
+        public virtual SpellBook SpellBook => _gameState.CharacterState.SpellBook;
+
+        public virtual IDictionary<SkillID, Skill> Skills => _gameState.WorldState.CharacterWeenie.Skills;
+
         public CharacterInterface(uint characterId, GameState gameState, ILogger logger) {
             _gameState = gameState;
             _log = logger;
             Id = characterId;
-
-            
         }
 
         public virtual void Dispose() {

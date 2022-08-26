@@ -82,7 +82,7 @@ namespace UtilityBelt.Tools {
         private void CheckForClassic() {
             if (!EnableAutoClassicPatch)
                 return;
-            if (!UBLoader.FilterCore.PlayerDescSkillState.ContainsKey(54)) {
+            if (!UBLoader.FilterCore.PlayerDescSkillState.ContainsKey((int)UBCommon.Enums.SkillID.Summoning)) {
                 PatchVTankClassic();
             }
         }

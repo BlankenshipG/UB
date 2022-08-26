@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using UBCommon;
+using UBCommon.Lib;
 using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
@@ -49,6 +50,8 @@ namespace UBScript {
         private ILogger Logger => Resolve<ILogger>();
 
         private List<Callback> _callbacks = new List<Callback>();
+
+        public GameState GameState { get; private set; }
 
         public ScriptManager(ScriptManagerOptions options) {
             Options = options;
@@ -101,50 +104,6 @@ namespace UBScript {
                     };
                 }
             );
-            /*
-            Script.GlobalOptions.CustomConverters.SetClrToScriptCustomConversion(
-                typeof(FakePromise<T>),
-                (script, val) => {
-                    try {
-                        if (val == null) {
-                            return null;
-                        }
-
-                        var nonGenericFakePromise = new FakePromise(Logger, this);
-                        if (!(val is FakePromise<T>)) {
-                            return null;
-                        }
-
-                        var fakePromiseT = ((FakePromise<T>)val);
-
-                        nonGenericFakePromise.Name = $"Converted{fakePromiseT.Name}";
-
-                        fakePromiseT
-                            .Next(res => {
-                                try {
-                                    var r = nonGenericFakePromise.Resolve(res);
-                                    return r;
-                                }
-                                catch (Exception ex) { Logger.Log(ex);  }
-                                return null;
-                            })
-                            .Catch(res => {
-                                try {
-                                    var r = nonGenericFakePromise.Reject(res);
-                                    return r;
-                                }
-                                catch (Exception ex) { Logger.Log(ex); }
-                                return null;
-                            })
-
-                        var data = UserData.Create(nonGenericFakePromise);
-                        return data;
-                    }
-                    catch (Exception ex) { Logger.Log(ex); }
-                    return null;
-                }
-            );
-            */
         }
 
         /// <summary>
@@ -152,17 +111,17 @@ namespace UBScript {
         /// </summary>
         public void Initialize() {
             MessageHandler = new MessageHandler();
-            var logger = new DefaultLogger();
+            if (!_registeredComponents.ContainsKey(typeof(ILogger)))
+                RegisterComponent(typeof(ILogger), typeof(DefaultLogger), true, new DefaultLogger());
 
             // ScriptManagers should register themselves. This allows other components to have access
             // to the IoC container.
             RegisterComponent(typeof(ScriptManager), typeof(ScriptManager), true, this);
             RegisterComponent(typeof(MessageHandler), typeof(MessageHandler));
-            RegisterComponent(typeof(GameState), typeof(GameState), true, new GameState(MessageHandler, this, logger));
+            GameState = new GameState(MessageHandler, this, Resolve<ILogger>());
+            RegisterComponent(typeof(GameState), typeof(GameState), true, GameState);
 
             // default interface implementations
-            if (!_registeredComponents.ContainsKey(typeof(ILogger)))
-                RegisterComponent(typeof(ILogger), typeof(DefaultLogger), true, logger);
             if (!_registeredComponents.ContainsKey(typeof(GameInterface)))
                 RegisterComponent(typeof(GameInterface), typeof(GameInterface));
             if (!_registeredComponents.ContainsKey(typeof(CharacterInterface)))
@@ -175,6 +134,18 @@ namespace UBScript {
                 RegisterComponent(typeof(WorldState), typeof(WorldState));
             if (!_registeredComponents.ContainsKey(typeof(CharacterState)))
                 RegisterComponent(typeof(CharacterState), typeof(CharacterState));
+            if (!_registeredComponents.ContainsKey(typeof(Weenie)))
+                RegisterComponent(typeof(Weenie), typeof(Weenie));
+            if (!_registeredComponents.ContainsKey(typeof(SpellBook)))
+                RegisterComponent(typeof(SpellBook), typeof(SpellBook));
+            if (!_registeredComponents.ContainsKey(typeof(Skill)))
+                RegisterComponent(typeof(Skill), typeof(Skill));
+            if (!_registeredComponents.ContainsKey(typeof(Vital)))
+                RegisterComponent(typeof(Vital), typeof(Vital));
+            if (!_registeredComponents.ContainsKey(typeof(SkillFormula)))
+                RegisterComponent(typeof(SkillFormula), typeof(SkillFormula));
+            if (!_registeredComponents.ContainsKey(typeof(Interfaces.Attribute)))
+                RegisterComponent(typeof(Interfaces.Attribute), typeof(Interfaces.Attribute));
             if (!_registeredComponents.ContainsKey(typeof(IClientActions)))
                 RegisterComponent(typeof(IClientActions), typeof(ClientActions), true, new ClientActions());
 
@@ -288,6 +259,8 @@ namespace UBScript {
 
         #region Public API
         public void Tick() {
+            GameState?.Tick();
+
             var outstandingCallbacks = _callbacks.ToArray();
             foreach (var callback in outstandingCallbacks) {
                 if (callback.IsScheduled && DateTime.UtcNow >= callback.InvokeAt) {

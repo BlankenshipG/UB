@@ -6,9 +6,14 @@ using UBScript.Interfaces;
 using UBCommon.Enums;
 using UBCommon.DataTypes;
 using UBLoader.Lib.ScriptInterface;
+using Skill = UBScript.Interfaces.Skill;
+using Attribute = UBScript.Interfaces.Attribute;
 
 namespace UBScript.Lib {
     public class Weenie {
+        private static uint __i = 0;
+        public uint IntId { get; } = ++__i;
+
         public uint Id { get; set; }
 
         public string Name => Value(StringPropertyID.Name);
@@ -20,21 +25,36 @@ namespace UBScript.Lib {
 
         public WeenieDescription _WeenieDesc { get; } = new WeenieDescription();
 
-        public IDictionary<IntPropertyID, int> IntValues { get; } = new Dictionary<IntPropertyID, int>();
-        public IDictionary<Int64PropertyID, long> Int64Values { get; } = new Dictionary<Int64PropertyID, long>();
-        public IDictionary<StringPropertyID, string> StringValues { get; } = new Dictionary<StringPropertyID, string>();
-        public IDictionary<BoolPropertyID, bool> BoolValues { get; } = new Dictionary<BoolPropertyID, bool>();
-        public IDictionary<FloatPropertyID, float> FloatValues { get; } = new Dictionary<FloatPropertyID, float>();
-        public IDictionary<InstancePropertyID, uint> InstanceValues { get; } = new Dictionary<InstancePropertyID, uint>();
-        public IDictionary<DataPropertyID, uint> DataValues { get; } = new Dictionary<DataPropertyID, uint>();
+        public Dictionary<IntPropertyID, int> IntValues { get; } = new Dictionary<IntPropertyID, int>();
+        public Dictionary<Int64PropertyID, long> Int64Values { get; } = new Dictionary<Int64PropertyID, long>();
+        public Dictionary<StringPropertyID, string> StringValues { get; } = new Dictionary<StringPropertyID, string>();
+        public Dictionary<BoolPropertyID, bool> BoolValues { get; } = new Dictionary<BoolPropertyID, bool>();
+        public Dictionary<FloatPropertyID, float> FloatValues { get; } = new Dictionary<FloatPropertyID, float>();
+        public Dictionary<InstancePropertyID, uint> InstanceValues { get; } = new Dictionary<InstancePropertyID, uint>();
+        public Dictionary<DataPropertyID, uint> DataValues { get; } = new Dictionary<DataPropertyID, uint>();
 
-        public IDictionary<SkillID, ISkill> Skills { get; } = new Dictionary<SkillID, ISkill>();
+        public Dictionary<SkillID, Skill> Skills { get; } = new Dictionary<SkillID, Skill>();
 
-        public IDictionary<AttributeID, IAttribute> Attributes { get; } = new Dictionary<AttributeID, IAttribute>();
+        public Dictionary<AttributeID, Interfaces.Attribute> Attributes { get; } = new Dictionary<AttributeID, Interfaces.Attribute>();
 
-        public IDictionary<VitalID, IVital> Vitals { get; } = new Dictionary<VitalID, IVital>();
+        public Dictionary<VitalID, Vital> Vitals { get; } = new Dictionary<VitalID, Vital>();
         public DateTime LastAccessTime { get; set; }
         public DateTime CreatedAt { get; set; }
+
+        private readonly InstancePropertyID[] _parentInstanceIds = {
+            InstancePropertyID.Container,
+            InstancePropertyID.Owner,
+            InstancePropertyID.Wielder
+        };
+        private ILogger _log;
+        private ScriptManager _manager;
+        private GameState _gameState;
+
+        public Weenie(ILogger logger, ScriptManager manager, GameState gameState) {
+            _log = logger;
+            _manager = manager;
+            _gameState = gameState;
+        }
 
         public float DistanceToParent() {
             Weenie finalParent = GetFinalParent();
@@ -42,11 +62,6 @@ namespace UBScript.Lib {
             //return finalParent._PhysicsDesc._Position.DistanceTo(FilterCore.GameState.WorldState.CharacterWeenie._PhysicsDesc.Position);
         }
 
-        private readonly InstancePropertyID[] _parentInstanceIds = {
-            InstancePropertyID.Container,
-            InstancePropertyID.Owner,
-            InstancePropertyID.Wielder
-        };
         private Weenie GetFinalParent() {
             var finalParent = this;
 
@@ -248,13 +263,20 @@ namespace UBScript.Lib {
         #endregion Property Methods
 
         #region MessageDef converters
-        private object AddOrCreateVital(VitalID key) {
+        private Vital AddOrCreateVital(VitalID key) {
             Vital vital = null;
-            if (Vitals.TryGetValue(key, out IVital iVital)) {
+            if (((int)key % 2) == 0)
+                key -= 1;
+
+            if (Vitals.TryGetValue(key, out Vital iVital)) {
                 vital = (Vital)iVital;
             }
             else {
-                vital = new Vital();
+                vital = _manager.Resolve<Vital>(new Dictionary<object, object>() {
+                    { typeof(VitalID), key },
+                    { typeof(Weenie), this },
+                    { typeof(CharacterState), _gameState.CharacterState }
+                });
                 Vitals.Add(key, vital);
             }
 
@@ -264,25 +286,34 @@ namespace UBScript.Lib {
         public void UpdateVital(VitalID key, SecondaryAttribute value) {
             if (value == null)
                 return;
-            //Vital vital = AddOrCreateVital(key);
-            //vital.InitLevel = value.attribute.initLevel;
-            //vital.PointsRaised = value.attribute.levelFromCp;
-            //vital.XP = value.attribute.cpSpent;
+            Vital vital = AddOrCreateVital(key);
+            vital.InitLevel = value.attribute.initLevel;
+            vital.PointsRaised = value.attribute.levelFromCp;
+            vital.XP = value.attribute.cpSpent;
+            vital.Current = (int)value.currentLevel;
         }
 
         public void UpdateVitalPointsRaised(VitalID key, uint value) {
-            //Vital vital = AddOrCreateVital(key);
+            Vital vital = AddOrCreateVital(key);
+            vital.PointsRaised = value;
+        }
 
-            //vital.PointsRaised = value;
+        public void UpdateVitalCurrent(VitalID vitalID, uint value) {
+            Vital vital = AddOrCreateVital(vitalID);
+            vital.Current = (int)value;
         }
 
         private Attribute AddOrCreateAttribute(AttributeID key) {
             Attribute attribute = null;
-            if (Attributes.TryGetValue(key, out IAttribute iAttribute)) {
+            if (Attributes.TryGetValue(key, out Interfaces.Attribute iAttribute)) {
                 attribute = (Attribute)iAttribute;
             }
             else {
-                attribute = new Attribute();
+                attribute = _manager.Resolve<Attribute>(new Dictionary<object, object>() {
+                    { typeof(AttributeID), key },
+                    { typeof(Weenie), this },
+                    { typeof(CharacterState), _gameState.CharacterState }
+                });
                 Attributes.Add(key, attribute);
             }
 
@@ -306,11 +337,15 @@ namespace UBScript.Lib {
 
         private Skill AddOrCreateSkill(SkillID key) {
             Skill skill = null;
-            if (Skills.TryGetValue(key, out ISkill iSkill)) {
+            if (Skills.TryGetValue(key, out Skill iSkill)) {
                 skill = (Skill)iSkill;
             }
             else {
-                skill = new Skill();
+                skill = _manager.Resolve<Skill>(new Dictionary<object, object>() {
+                    { typeof(SkillID), key },
+                    { typeof(Weenie), this },
+                    { typeof(CharacterState), _gameState.CharacterState }
+                });
                 Skills.Add(key, skill);
             }
 
@@ -578,6 +613,23 @@ namespace UBScript.Lib {
                 _WeenieDesc._Restrictions.Version = wdesc.restrictions.version;
             }
             */
+        }
+
+        public void UpdateStatsTable(PackableHashTable<InstancePropertyID, uint> didStatsTable) {
+            if (didStatsTable == null || didStatsTable.table == null)
+                return;
+            foreach (var kv in didStatsTable.table) {
+                AddOrUpdateValue(kv.Key, kv.Value);
+            }
+        }
+
+        public void UpdateStatsTable(PackableHashTable<PositionPropertyID, Position> didStatsTable) {
+            if (didStatsTable == null || didStatsTable.table == null)
+                return;
+            foreach (var kv in didStatsTable.table) {
+                // TODO: position properties
+                //AddOrUpdateValue(kv.Key, kv.Value);
+            }
         }
 
         public void UpdateStatsTable(PackableHashTable<BoolPropertyID, bool> didStatsTable) {

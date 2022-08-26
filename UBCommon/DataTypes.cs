@@ -30,6 +30,8 @@ namespace UBCommon.DataTypes {
         /// </summary>
         public ushort layer;
 
+        public uint fullId => ((uint)layer << 16) + id;
+
         /// <summary>
         /// Reads instance data from a binary reader
         /// </summary>
@@ -38,6 +40,13 @@ namespace UBCommon.DataTypes {
             layer = BinaryHelpers.ReadUInt16(buffer);
         }
 
+        public override bool Equals(object obj) {
+            return (obj is LayeredSpellID layered && layered.fullId == fullId);
+        }
+
+        public override int GetHashCode() {
+            return (fullId).GetHashCode();
+        }
     }
 
     /// <summary>
@@ -967,14 +976,14 @@ namespace UBCommon.DataTypes {
         public LayeredSpellID id;
 
         /// <summary>
-        /// Value greater or equal to 1 means we read spellSetID
-        /// </summary>
-        public ushort hasSpellSetID;
-
-        /// <summary>
         /// the family of related spells this enchantment belongs to
         /// </summary>
         public ushort spellCategory;
+
+        /// <summary>
+        /// Value greater or equal to 1 means we read spellSetID
+        /// </summary>
+        public ushort hasSpellSetID;
 
         /// <summary>
         /// the difficulty of the spell
@@ -1027,8 +1036,8 @@ namespace UBCommon.DataTypes {
         public void ReadFromBuffer(BinaryReader buffer) {
             id = new LayeredSpellID();
             id.ReadFromBuffer(buffer);
-            hasSpellSetID = BinaryHelpers.ReadUInt16(buffer);
             spellCategory = BinaryHelpers.ReadUInt16(buffer);
+            hasSpellSetID = BinaryHelpers.ReadUInt16(buffer);
             powerLevel = BinaryHelpers.ReadUInt32(buffer);
             startTime = BinaryHelpers.ReadDouble(buffer);
             duration = BinaryHelpers.ReadDouble(buffer);
@@ -1052,7 +1061,7 @@ namespace UBCommon.DataTypes {
         /// <summary>
         /// flags that indicate the type of effect the spell has
         /// </summary>
-        public uint type;
+        public EnchantmentFlags type;
 
         /// <summary>
         /// along with flags, indicates which attribute is affected by the spell
@@ -1068,7 +1077,7 @@ namespace UBCommon.DataTypes {
         /// Reads instance data from a binary reader
         /// </summary>
         public void ReadFromBuffer(BinaryReader buffer) {
-            type = BinaryHelpers.ReadUInt32(buffer);
+            type = (EnchantmentFlags)BinaryHelpers.ReadUInt32(buffer);
             key = BinaryHelpers.ReadUInt32(buffer);
             value = BinaryHelpers.ReadSingle(buffer);
         }

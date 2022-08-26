@@ -5,15 +5,19 @@ using System.Text;
 using UBCommon;
 using UBCommon.DataTypes;
 using UBCommon.HandlerEventArgs;
+using UBCommon.Lib;
 using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
 
 namespace UBScript.Lib {
     public class GameState : IDisposable {
-        private ScriptManager _scriptManager;
+        private WeakReference _scriptManagerRef;
+        private ScriptManager _scriptManager => (ScriptManager)_scriptManagerRef.Target;
 
         protected MessageHandler _messageHandler { get; }
+
+        private ILogger _log;
 
         /// <summary>
         /// A list of [CharacterIdentity](xref:uid_of_the_topic)'s from the character select screen.
@@ -55,19 +59,23 @@ namespace UBScript.Lib {
         public virtual event EventHandler<ClientStateChangedEventArgs> OnClientStateChanged;
 
         public GameState(MessageHandler messageHandler, ScriptManager scriptManager, ILogger logger) {
-            _scriptManager = scriptManager;
+            _scriptManagerRef = new WeakReference(scriptManager);
             _messageHandler = messageHandler;
+            _log = logger;
             _messageHandler.Login_LoginCharacterSet_S2C += MessageHandler_Login_LoginCharacterSet_S2C;
             _messageHandler.Login_WorldInfo_S2C += MessageHandler_Login_WorldInfo_S2C;
             _messageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
             _messageHandler.Login_SendEnterWorld_C2S += MessageHandler_Login_SendEnterWorld_C2S;
-            _messageHandler.Login_EnterGame_ServerReady_S2C += MessageHandler_Login_EnterGame_ServerReady_S2C;
+            _messageHandler.Login_CreatePlayer_S2C += _messageHandler_Login_CreatePlayer_S2C;
             _messageHandler.Login_LogOffCharacter_S2C += MessageHandler_Login_LogOffCharacter_S2C;
             _messageHandler.Character_LoginCompleteNotification_C2S += MessageHandler_Character_LoginCompleteNotification_C2S;
 
             ClientState = ClientState.Game_Started;
+        }
 
-            logger.Log("!!!! Started GameState");
+        public void Tick() {
+            WorldState?.Tick();
+            CharacterState?.Tick();
         }
 
         #region Message Handlers
@@ -80,21 +88,30 @@ namespace UBScript.Lib {
             CharacterState?.Dispose();
             WorldState?.Dispose();
             CharacterId = 0;
+            CharacterState = null;
+            WorldState = null;
         }
 
         public virtual void MessageHandler_Login_SendEnterWorld_C2S(object sender, Login_SendEnterWorld_C2S_EventArgs e) {
-            CharacterId = e.Data.gid;
-            ClientState = ClientState.Entering_Game;
+            try {
+                CharacterState?.Dispose();
+                WorldState?.Dispose();
+
+                CharacterId = e.Data.gid;
+                ClientState = ClientState.Entering_Game;
+
+                WorldState = _scriptManager.Resolve<WorldState>(new Dictionary<object, object> {
+                    { typeof(MessageHandler), _messageHandler }
+                });
+                CharacterState = _scriptManager.Resolve<CharacterState>(new Dictionary<object, object> {
+                    { "characterId", CharacterId }
+                });
+            }
+            catch (Exception ex) { _log.Log(ex); }
         }
 
-        public virtual void MessageHandler_Login_EnterGame_ServerReady_S2C(object sender, Login_EnterGame_ServerReady_S2C_EventArgs e) {
-            WorldState = _scriptManager.Resolve<WorldState>(new Dictionary<object, object> {
-                { typeof(MessageHandler), _messageHandler }
-            });
-            CharacterState = _scriptManager.Resolve<CharacterState>(new Dictionary<object, object> {
-                { "characterId", CharacterId },
-                { typeof(MessageHandler), _messageHandler }
-            });
+        private void _messageHandler_Login_CreatePlayer_S2C(object sender, Login_CreatePlayer_S2C_EventArgs e) {
+
         }
 
         public virtual void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
@@ -117,10 +134,16 @@ namespace UBScript.Lib {
             _messageHandler.Login_LoginCharacterSet_S2C -= MessageHandler_Login_LoginCharacterSet_S2C;
             _messageHandler.Login_WorldInfo_S2C -= MessageHandler_Login_WorldInfo_S2C;
             _messageHandler.Login_PlayerDescription_S2C -= MessageHandler_Login_PlayerDescription_S2C;
-            _messageHandler.Login_EnterGame_ServerReady_S2C -= MessageHandler_Login_EnterGame_ServerReady_S2C;
+            _messageHandler.Login_CreatePlayer_S2C -= _messageHandler_Login_CreatePlayer_S2C;
             _messageHandler.Login_SendEnterWorld_C2S -= MessageHandler_Login_SendEnterWorld_C2S;
             _messageHandler.Login_LogOffCharacter_S2C -= MessageHandler_Login_LogOffCharacter_S2C;
             _messageHandler.Character_LoginCompleteNotification_C2S -= MessageHandler_Character_LoginCompleteNotification_C2S;
+
+            CharacterState?.Dispose();
+            WorldState?.Dispose();
+            CharacterId = 0;
+            CharacterState = null;
+            WorldState = null;
         }
     }
 }

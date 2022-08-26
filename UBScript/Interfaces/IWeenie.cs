@@ -67,17 +67,17 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Dictionary containing all skill data
         /// </summary>
-        IDictionary<SkillID, ISkill> Skills { get; }
+        IDictionary<SkillID, Skill> Skills { get; }
 
         /// <summary>
         /// Dictionary containing all attribute data
         /// </summary>
-        IDictionary<AttributeID, IAttribute> Attributes { get; }
+        IDictionary<AttributeID, Attribute> Attributes { get; }
 
         /// <summary>
         /// Dictionary containing all attribute data
         /// </summary>
-        IDictionary<VitalID, IVital> Vitals { get; }
+        IDictionary<VitalID, Lib.Vital> Vitals { get; }
 
         bool HasValue(IntPropertyID key);
 

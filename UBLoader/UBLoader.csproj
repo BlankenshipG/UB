@@ -139,8 +139,6 @@
     <Compile Include="Lib\ScriptInterface\ACCharacterInterface.cs" />
     <Compile Include="Lib\ScriptInterface\ACClientActions.cs" />
     <Compile Include="Lib\ScriptInterface\AnimPartChange.cs" />
-    <Compile Include="Lib\ScriptInterface\Attribute.cs" />
-    <Compile Include="Lib\ScriptInterface\Skill.cs" />
     <Compile Include="Lib\File.cs" />
     <Compile Include="FilterCore.cs" />
     <Compile Include="Lib\ScriptInterface\Frame.cs" />
@@ -154,7 +152,6 @@
     <Compile Include="Lib\ScriptInterface\Subpalette.cs" />
     <Compile Include="Lib\ScriptInterface\TextureMapChange.cs" />
     <Compile Include="Lib\ScriptInterface\Vector3.cs" />
-    <Compile Include="Lib\ScriptInterface\Vital.cs" />
     <Compile Include="Lib\ScriptInterface\WeenieDescription.cs" />
     <Compile Include="Lib\Settings\Account.cs" />
     <Compile Include="Lib\Settings\Alias.cs" />

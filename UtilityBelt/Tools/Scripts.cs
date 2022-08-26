@@ -13,6 +13,14 @@ using UBCommon.Enums;
 using VirindiViewService.Controls;
 using System.Collections.ObjectModel;
 using Decal.Interop.Inject;
+using UBScript.Lib;
+using UBScript.Interfaces;
+using UtilityBelt.Lib.Expressions;
+using ACE.Entity.Enum;
+using UBHelper;
+using Skill = UBScript.Interfaces.Skill;
+using UBLoader.Lib.ScriptInterface;
+using Decal.Interop.Filters;
 
 namespace UtilityBelt.Tools {
 
@@ -96,7 +104,133 @@ namespace UtilityBelt.Tools {
         [Example("/ub asdf", "asdf")]
         [CommandPattern("asdf", @"^ *$")]
         public void asdf(string command, Match args) {
+
+
+            var watch = new System.Diagnostics.Stopwatch();
+            //Logger.WriteToChat($"Evaluating expression: \"{expression}\"", Logger.LogMessageType.Expression, true, false);
+            watch.Start();
+
+            var gameState = UBLoader.FilterCore.Scripts.GameState;
+            //Logger.WriteToChat($"GameState Hash: {gameState.GetHashCode()}");
+            //Logger.WriteToChat($"Vitae is: {gameState.CharacterState.Vitae}%");
+
+            foreach (var enchantment in gameState.CharacterState.AllEnchantments) {
+                var spell = gameState.CharacterState.SpellBook[enchantment.SpellId];
+                var statName = "";
+                if ((enchantment.Flags & EnchantmentFlags.Skill) != 0) {
+                    statName = ((SkillID)enchantment.StatKey).ToString();
+                }
+                else if ((enchantment.Flags & EnchantmentFlags.Attribute) != 0) {
+                    statName = ((AttributeID)enchantment.StatKey).ToString();
+                }
+                else if ((enchantment.Flags & EnchantmentFlags.Attribute2nd) != 0) {
+                    statName = ((VitalID)enchantment.StatKey).ToString();
+                }
+
+
+                //Logger.WriteToChat($"Found enchantment: {(spell == null ? "nullspell" : spell.Name)} // id {enchantment.SpellId} // Layer: {enchantment.SpellLayer} // Category: {enchantment.Category} // Power: {enchantment.Power} // Stat: {statName} // Value: {enchantment.StatValue} // Expires: {enchantment.ExpiresAt}");
+            }
+
+            //Logger.WriteToChat($"GameState weenie count: {gameState.WorldState.Weenies.Count}");
+
+            //Logger.WriteToChat($"Character {gameState.CharacterState.Weenie.IntId} {gameState.CharacterState.Weenie.Id:X8} {gameState.CharacterState.Weenie.Name}: {gameState.CharacterState.Weenie.Skills.Count} {gameState.CharacterState.Weenie.Attributes.Count} {gameState.CharacterState.Weenie.Vitals.Count}");
+
+            var attributeIds = Enum.GetValues(typeof(AttributeID)).OfType<AttributeID>().ToList();
+
+            //attributeIds.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+
+            foreach (AttributeID attributeId in attributeIds) {
+                //Logger.WriteToChat($"Attribute: {attributeId}");
+                var attributeEnchantments = gameState.CharacterState.GetActiveEnchantments(attributeId);
+                var enchantmentBonus = attributeEnchantments.Sum(enchantment => enchantment.StatValue);
+
+                if (gameState.CharacterState.Weenie.Attributes.TryGetValue(attributeId, out UBScript.Interfaces.Attribute ubAttr)) {
+                    Logger.WriteToChat($"   UB: {attributeId} Base: {ubAttr.Base} // Current: {ubAttr.Current}");
+                    var multEnchants = gameState.CharacterState.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
+                    var addEnchants = gameState.CharacterState.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
+                    foreach (var enchantment in multEnchants) {
+                        var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
+                        Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                    }
+                    foreach (var enchantment in addEnchants) {
+                        var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
+                        Logger.WriteToChat($"     - Add {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                    }
+                }
+                else {
+                    //Logger.WriteToChat($"   UB: NA"); 
+                }
+
+                //var deAttr = UB.Core.CharacterFilter.Attributes[(Decal.Adapter.Wrappers.CharFilterAttributeType)attributeId];
+                //var deEffective = UB.Core.CharacterFilter.EffectiveAttribute[(Decal.Adapter.Wrappers.CharFilterAttributeType)attributeId];
+
+                //Logger.WriteToChat($"   DE: Base: {deAttr.Base} // Effective: {deEffective}");
+            }
+
+            var xpPercentageBonus = UB.Core.CharacterFilter.Enchantments.Where(e => e.Family == 615).OrderByDescending(e => e.Layer).Select(e => e.Adjustment).First();
+            xpPercentageBonus += UB.Core.WorldFilter[UB.Core.CharacterFilter.Id].Values((Decal.Adapter.Wrappers.LongValueKey)234) * 0.05f; // AugmentationBonusXP
+
+            var vitalIds = Enum.GetValues(typeof(VitalID)).OfType<VitalID>().ToList();
+
+            //attributeIds.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+
+            foreach (VitalID vitalId in vitalIds) {
+                if (gameState.CharacterState.Weenie.Vitals.TryGetValue(vitalId, out UBScript.Lib.Vital ubAttr)) {
+                    Logger.WriteToChat($"   UB: {ubAttr.Type} Base: {ubAttr.Base} // Current: {ubAttr.Current} // Max: {ubAttr.Max}");
+                    var multEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
+                    var addEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
+                    foreach (var enchantment in multEnchants) {
+                        var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
+                        Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                    }
+                    foreach (var enchantment in addEnchants) {
+                        var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
+                        Logger.WriteToChat($"     - Add {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
+                    }
+                }
+
+                //var deAttr = UB.Core.CharacterFilter.Attributes[(Decal.Adapter.Wrappers.CharFilterAttributeType)attributeId];
+                //var deEffective = UB.Core.CharacterFilter.EffectiveAttribute[(Decal.Adapter.Wrappers.CharFilterAttributeType)attributeId];
+
+                //Logger.WriteToChat($"   DE: Base: {deAttr.Base} // Effective: {deEffective}");
+            }
+
+            //*
+            var skillIds = Enum.GetValues(typeof(SkillID)).OfType<SkillID>().ToList();
+
+            //skillIds.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
+            foreach (SkillID skillId in skillIds) {
+                Skill ubSkill = null;
+
+                string ubSkillText = "";
+                string deSkillText = "";
+                bool hasUBSkill = false;
+                bool hasDESkill = false;
+
+                if (!gameState.CharacterState.Weenie.Skills.TryGetValue(skillId, out ubSkill)) {
+                    //ubSkillText = $"   UB: No skill ({skillId})";
+                }
+                else {
+                    hasUBSkill = true;
+
+                    //ubSkillText = $"   UB: {skillId} Base: {ubSkill.Base} Effective: {ubSkill.Effective} Points:{ubSkill.InitLevel + ubSkill.PointsRaised} Training: {ubSkill.Training}";
+                }
+
+                if (hasUBSkill || hasDESkill) {
+                    //Logger.WriteToChat($"Check Skill {skillId}:");
+                    //Logger.WriteToChat(ubSkillText);
+                    //Logger.WriteToChat(deSkillText);
+                }
+            }
+
+            //Logger.WriteToChat($"Vitae: {gameState.CharacterState.Vitae}");
+            //*/
+
+            watch.Stop();
+            Logger.WriteToChat($"Result: ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Expression);
+
             //try {  
+            /*
                 Logger.WriteToChat($"Found spell id asdf: {0x00000006}");
                 
                 var components = ACE.DatLoader.FileTypes.SpellTable.GetSpellFormula(UB.PortalDat.SpellTable, 4311, UB.Core.CharacterFilter.AccountName);
@@ -107,7 +241,7 @@ namespace UtilityBelt.Tools {
                     var component = UB.PortalDat.SpellComponentsTable.SpellComponents[componentId];
                     Logger.WriteToChat($"Needs component: 9x{componentId:X8} // {component.Name} // {component.Type} // {component.Time}");
                 }
-                
+              */
             //}
             //catch (Exception ex) { Logger.LogException(ex); }
         }

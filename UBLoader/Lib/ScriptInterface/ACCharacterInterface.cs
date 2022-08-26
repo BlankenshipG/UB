@@ -67,7 +67,6 @@ namespace UBLoader.Lib.ScriptInterface {
 
         public event EventHandler<ExperienceChangedEventArgs> OnExperienceChanged;
         public event EventHandler<VitalsChangedEventArgs> OnVitalsChanged;
-        public event EventHandler<EnchantmentsChangedEventArgs> OnEnchantmentsChanged;
         public event EventHandler<FellowshipChangedEventArgs> OnFellowshipChanged;
         public event EventHandler<PortalModeChangedEventArgs> OnPortalModeChanged;
         public event EventHandler<DeathEventArgs> OnDeath;

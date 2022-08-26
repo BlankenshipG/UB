@@ -171,10 +171,11 @@ namespace UBLoader {
                     Scripts = new ScriptManager(options);
                     Scripts.RegisterComponent(typeof(ILogger), typeof(GameLogger), true, gameLogger);
                     Scripts.RegisterComponent(typeof(IClientActions), typeof(ACClientActions), true, new ACClientActions(gameLogger, Scripts));
+                    Scripts.RegisterComponent(typeof(PortalDatDatabase), typeof(PortalDatDatabase), true, PortalDat);
+                    Scripts.RegisterComponent(typeof(CellDatDatabase), typeof(CellDatDatabase), true, CellDat);
                     Scripts.Initialize();
 
                     ClientDispatch += FilterCore_ClientDispatch;
-                    ServerDispatch += FilterCore_ServerDispatch;
                     Core.RenderFrame += (s, e) => {
                         try {
                             Scripts.Tick();
@@ -183,15 +184,10 @@ namespace UBLoader {
                     };
                 }
 
-
                 isEchoFilterServerDispatchListening = true;
                 ServerDispatch += EchoFilter_ServerDispatch;
             }
             catch (Exception ex) { LogException(ex); }
-        }
-
-        public static PortalDatDatabase GetPortalDat() {
-            return PortalDat;
         }
 
         private void LoadDats() {
@@ -210,16 +206,6 @@ namespace UBLoader {
 
             CellDat = new CellDatDatabase(cellDatPath, true);
             PortalDat = new PortalDatDatabase(portalDatPath, true);
-        }
-
-        private void FilterCore_ServerDispatch(object sender, NetworkMessageEventArgs e) {
-            try {
-                Scripts.HandleIncoming(e.Message.RawData);
-                _ServerDispatch?.Invoke(sender, e);
-            }
-            catch (Exception ex) {
-                FilterCore.LogException(ex);
-            }
         }
 
         private void FilterCore_ClientDispatch(object sender, NetworkMessageEventArgs e) {
@@ -242,11 +228,6 @@ namespace UBLoader {
                     case UBHelper.GameState.Character_Select_Screen:
                         VersionWatermark.Display(Host, $"{PluginName} v{FileVersionInfo.GetVersionInfo(PluginAssemblyPath).ProductVersion}");
                         UnloadPluginAssembly();
-                        if (!isEchoFilterServerDispatchListening) {
-                            isEchoFilterServerDispatchListening = true;
-                            ServerDispatch += EchoFilter_ServerDispatch;
-                        }
-
                         if (previous == UBHelper.GameState.Logging_Out) 
                             LoaderLogin.Login();
                         break;
@@ -265,10 +246,6 @@ namespace UBLoader {
                         PluginsReady = false;
                         UnloadPluginAssembly();
                         PlayerDescSkillState.Clear();
-                        if (isEchoFilterServerDispatchListening) {
-                            isEchoFilterServerDispatchListening = false;
-                            ServerDispatch -= EchoFilter_ServerDispatch;
-                        }
                         break;
                 }
             }
@@ -320,10 +297,21 @@ namespace UBLoader {
 
         private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
             try {
+                if (Global.EnableScripts) {
+                    try {
+                        Scripts.HandleIncoming(e.Message.RawData);
+                        _ServerDispatch?.Invoke(sender, e);
+                    }
+                    catch (Exception ex) {
+                        FilterCore.LogException(ex);
+                    }
+                }
+
                 //Find number of character slots.  Todo: remove this if Yonneh implements a direct approach
                 if(e.Message.Type == 0xF658) {
                     LoaderLogin.SetSlots(Convert.ToInt32(e.Message["slotCount"]));
                 }
+
                 if (e.Message.Type == 0x02DD) {
                     var key = e.Message.Value<int>("key");
                     var skill = e.Message.Struct("value");
@@ -333,7 +321,7 @@ namespace UBLoader {
                     else
                         PlayerDescSkillState.Add(key, state);
                 }
-                else if (e.Message.Type == 0xF658 && e.Message.Value<int>("event") == 0x0013) {
+                else if (e.Message.Type == 0xF7B0 && e.Message.Value<int>("event") == 0x0013) {
                     var vectors = e.Message.Struct("vectors");
                     var flags = vectors.Value<int>("flags");
                     if ((flags & 0x00000002) != 0) {

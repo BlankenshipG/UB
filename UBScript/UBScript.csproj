@@ -25,6 +25,10 @@
     <DocumentationFile>..\bin\UBScript.xml</DocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="ACE.DatLoader">
+      <HintPath>..\UBLoader\Deps\ACE.DatLoader.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="MoonSharp.Interpreter, Version=2.0.0.0, Culture=neutral, PublicKeyToken=921e73ce94aa17f8, processorArchitecture=MSIL">
       <HintPath>..\packages\MoonSharp.2.0.0.0\lib\net35-client\MoonSharp.Interpreter.dll</HintPath>
     </Reference>
@@ -40,6 +44,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ExtensionMethods.cs" />
+    <Compile Include="Interfaces\Enchantment.cs" />
+    <Compile Include="Interfaces\SkillFormula.cs" />
+    <Compile Include="Lib\Spell.cs" />
+    <Compile Include="Lib\SpellBook.cs" />
     <Compile Include="LuaEventFacade.cs" />
     <Compile Include="Enums\AddAttributeExperienceError.cs" />
     <Compile Include="Enums\AddSkillExperienceError.cs" />
@@ -60,8 +68,7 @@
     <Compile Include="EventArgs\SetCombatModeResult.cs" />
     <Compile Include="Interfaces\IClientActions.cs" />
     <Compile Include="Interfaces\IAnimPartChange.cs" />
-    <Compile Include="Interfaces\IAttribute.cs" />
-    <Compile Include="Interfaces\ISkill.cs" />
+    <Compile Include="Interfaces\Attribute.cs" />
     <Compile Include="Enums\AddRemoveEventType.cs" />
     <Compile Include="Enums\CastEventType.cs" />
     <Compile Include="Enums\ClientState.cs" />
@@ -89,11 +96,9 @@
     <Compile Include="Interfaces\IQuaternion.cs" />
     <Compile Include="Interfaces\IRestrictionDB.cs" />
     <Compile Include="Interfaces\IVector3.cs" />
-    <Compile Include="Interfaces\IVital.cs" />
     <Compile Include="Interfaces\IWeenieDescription.cs" />
     <Compile Include="Interfaces\WorldInterface.cs" />
     <Compile Include="Interfaces\ILogger.cs" />
-    <Compile Include="Lib\Attribute.cs" />
     <Compile Include="Lib\Callback.cs" />
     <Compile Include="Lib\CharacterState.cs" />
     <Compile Include="Lib\DefaultLogger.cs" />
@@ -102,7 +107,7 @@
     <Compile Include="Lib\GameState.cs" />
     <Compile Include="Lib\ObjectDesc.cs" />
     <Compile Include="Lib\PhysicsDescription.cs" />
-    <Compile Include="Lib\Skill.cs" />
+    <Compile Include="Interfaces\Skill.cs" />
     <Compile Include="Lib\Vital.cs" />
     <Compile Include="Lib\Weenie.cs" />
     <Compile Include="Lib\WeenieDescription.cs" />
