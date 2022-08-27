@@ -23,6 +23,7 @@ using UBLoader.Lib.ScriptInterface;
 using Decal.Interop.Filters;
 using Harmony;
 using EquipMask = UBCommon.Enums.EquipMask;
+using System.Collections;
 
 namespace UtilityBelt.Tools {
 
@@ -49,9 +50,23 @@ namespace UtilityBelt.Tools {
                 watch.Start();
                 var res = UBLoader.FilterCore.Scripts.GlobalScriptContext.RunText(args.Groups["script"].Value);
                 watch.Stop();
-                Logger.WriteToChat($"Result: [{(res == null ? "null" : res.GetType().ToString())}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)");
+                Logger.WriteToChat($"Result: {PrettyPrint(res)} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)");
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private string PrettyPrint(object res) {
+            if (res is string)
+                return res.ToString();
+            if (res is IEnumerable enumer) {
+                var results = new List<string>();
+                foreach (var r in enumer) {
+                    results.Add(PrettyPrint(r));
+                }
+                return $"[ {string.Join(", ", results.ToArray())} ]";
+            }
+
+            return res.ToString();
         }
         #endregion // /ub lexec
 

@@ -131,7 +131,7 @@ namespace UBScript {
                 case DataType.Thread:
                     return result.Coroutine;
                 case DataType.Tuple:
-                    return result.Tuple;
+                    return result.Tuple.Select(r => FixResult(r)).ToList();
                 case DataType.UserData:
                     return result.UserData;
                 case DataType.Void:
