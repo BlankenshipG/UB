@@ -454,6 +454,7 @@ namespace UBScript.Lib {
         }
 
         private void MessageHandler_Qualities_PrivateUpdatePosition_S2C(object sender, Qualities_PrivateUpdatePosition_S2C_EventArgs e) {
+            _log.Log($"Qualities_PrivateUpdatePosition_S2C: 0x{(ushort)e.Data.key:X4} {e.Data.key} // landcell: 0x{e.Data.value.landcell:X8}");
             /*
             CharacterWeenie._PhysicsDesc._Position.Landcell = e.Data.value.landcell;
             CharacterWeenie._PhysicsDesc._Position._Frame._Origin.X = e.Data.value.frame.origin.x;

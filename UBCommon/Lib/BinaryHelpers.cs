@@ -188,10 +188,10 @@ namespace UBCommon.Lib {
             int tmp = buffer.ReadInt16();
             int otmp = tmp;
             if ((tmp & 0x8000) != 0) {
-                tmp = ((tmp & 0x7fff) << 16) + buffer.ReadInt16();
+                tmp <<= 16;
+                tmp &= 0x7FFFFFFF;
+                tmp |= (ushort)buffer.ReadInt16();
             }
-
-            if (Debug) Logger.Log($"ReadPackedDWORD {otmp:X4} | {(otmp & 0x8000):X4}");
             return (uint)tmp;
         }
 

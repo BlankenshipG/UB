@@ -8,10 +8,17 @@ using UBCommon.DataTypes;
 using UBLoader.Lib.ScriptInterface;
 using Skill = UBScript.Interfaces.Skill;
 using Attribute = UBScript.Interfaces.Attribute;
+using UBScript.EventArgs;
 
 namespace UBScript.Lib {
     public class Weenie {
         private static uint __i = 0;
+
+        /// <summary>
+        /// Fired when this weenie's position is updated by the server
+        /// </summary>
+        public event EventHandler<PositionChangedEventArgs> OnPositionChanged;
+
         public uint IntId { get; } = ++__i;
 
         public uint Id { get; set; }
@@ -38,33 +45,95 @@ namespace UBScript.Lib {
         public Dictionary<AttributeID, Interfaces.Attribute> Attributes { get; } = new Dictionary<AttributeID, Interfaces.Attribute>();
 
         public Dictionary<VitalID, Vital> Vitals { get; } = new Dictionary<VitalID, Vital>();
-        public DateTime LastAccessTime { get; set; }
+
+        private DateTime _lastAccessTime = DateTime.UtcNow;
+        public DateTime LastAccessTime {
+            get => _lastAccessTime;
+            set {
+                _lastAccessTime = value;
+
+                foreach (var child in Equipment) {
+                    child.LastAccessTime = value;
+                }
+                foreach (var child in Containers) {
+                    child.LastAccessTime = value;
+                }
+            }
+        }
         public DateTime CreatedAt { get; set; }
 
         /// <summary>
-        /// child items, excluding containers (assuming this item is a container)
+        /// child item ids, excluding containers // equipped (assuming this item is a container) (not recursive,
+        /// meaning it doesn't include child container items, just non-container items contained directly in this container)
         /// </summary>
         public List<uint> ItemIds { get; } = new List<uint>();
 
         /// <summary>
-        /// child containers (assuming this item is a container)
+        /// child item weenies, excluding containers // equipped (assuming this item is a container) (not recursive,
+        /// meaning it doesn't include child container items, just non-container items contained directly in this container)
+        /// </summary>
+        public IEnumerable<Weenie> Items => ItemIds.Select(id => _gameState.WorldState.GetWeenie(id));
+
+        /// <summary>
+        /// List of weenie ids contained with this item. It also returns item ids contained within containers within this container.
+        /// </summary>
+        public IEnumerable<uint> AllItemIds {
+            get {
+                var itemIds = new List<uint>();
+
+                itemIds.AddRange(ItemIds);
+                foreach (var container in Containers) {
+                    itemIds.AddRange(container.ItemIds);
+                }
+
+                return itemIds;
+            }
+        }
+
+        /// <summary>
+        /// List of weenies contained with this item. It also returns items contained within containers within this container.
+        /// </summary>
+        public IEnumerable<Weenie> AllItems => AllItemIds.Select(id => _gameState.WorldState.GetWeenie(id));
+
+        /// <summary>
+        /// child container ids, including foci (assuming this item is a container)
         /// </summary>
         public List<uint> ContainerIds { get; } = new List<uint>();
 
         /// <summary>
-        /// items equipped to this. (only valid for players?)
+        /// List of child container weenies, including foci
+        /// </summary>
+        public IEnumerable<Weenie> Containers => ContainerIds.Select(id => _gameState.WorldState.GetWeenie(id));
+
+        /// <summary>
+        /// item ids equipped to this weenie
         /// </summary>
         public List<uint> EquipmentIds { get; } = new List<uint>();
 
         /// <summary>
-        /// the container this inside, 0 if none.
+        /// List of weenies equipped to this weenie.
+        /// </summary>
+        public IEnumerable<Weenie> Equipment => EquipmentIds.Select(id => _gameState.WorldState.GetWeenie(id));
+
+        /// <summary>
+        /// the container id this is inside, 0 if none.
         /// </summary>
         public uint ContainerId { get; internal set; }
+
+        /// <summary>
+        /// The container weenie this weenie is inside. null if none
+        /// </summary>
+        public Weenie Container => _gameState.WorldState.GetWeenie(ContainerId);
 
         /// <summary>
         /// the id of the object wielding this item, 0 if none
         /// </summary>
         public uint WielderId { get; internal set; }
+
+        /// <summary>
+        /// The weenie wielding this weenie, null if none
+        /// </summary>
+        public Weenie Wielder => _gameState.WorldState.GetWeenie(WielderId);
 
         /// <summary>
         /// Equipment coverage priority
@@ -137,14 +206,25 @@ namespace UBScript.Lib {
         /// </summary>
         public uint ClassId { get; internal set; }
 
+        /// <summary>
+        /// Type of container
+        /// </summary>
+        public ContainerProperties ContainerProperties { get; internal set; }
+
+        /// <summary>
+        /// Physics State
+        /// </summary>
+        public PhysicsState PhysicsState => (PhysicsState)Value(IntPropertyID.PhysicsState);
+
         private static readonly InstancePropertyID[] _parentInstanceIds = {
             InstancePropertyID.Container,
-            InstancePropertyID.Owner,
             InstancePropertyID.Wielder
         };
         private ILogger _log;
         private ScriptManager _manager;
         private GameState _gameState;
+
+        public Position Position { get; } = new Position();
 
         public Weenie(ILogger logger, ScriptManager manager, GameState gameState) {
             _log = logger;
@@ -152,13 +232,7 @@ namespace UBScript.Lib {
             _gameState = gameState;
         }
 
-        public float DistanceToParent() {
-            Weenie finalParent = GetFinalParent();
-            return 0;
-            //return finalParent._PhysicsDesc._Position.DistanceTo(FilterCore.GameState.WorldState.CharacterWeenie._PhysicsDesc.Position);
-        }
-
-        private Weenie GetFinalParent() {
+        public Weenie GetFinalParent() {
             var finalParent = this;
 
             while (true) {
@@ -166,11 +240,11 @@ namespace UBScript.Lib {
                 foreach (var instancePropertyID in _parentInstanceIds) {
                     var instanceId = finalParent.Value(InstancePropertyID.Container);
                     if (instanceId != 0) {
-                        //if (FilterCore.GameState.WorldState.Weenies.TryGetValue(instanceId, out Weenie instance)) {
-                            //finalParent = instance;
+                        if (_gameState.WorldState.Weenies.TryGetValue(instanceId, out Weenie instance)) {
+                            finalParent = instance;
                             foundInstance = true;
                             continue;
-                        //}
+                        }
                     }
                 }
 
@@ -316,16 +390,24 @@ namespace UBScript.Lib {
                 return;
             }
 
-            _log.Log($"Setting 0x{Id:X8} {key} to 0x{value:X8} (was: 0x{Value(key):X8})");
+            //_log.Log($"Setting 0x{Id:X8} {Name} {key} to 0x{value:X8} (was: 0x{Value(key):X8})");
 
-            // not sure we should be doing this here...
+            // not sure we should be doing this here... this should probably be in WorldState?
             switch (key) {
                 case InstancePropertyID.Container:
                     // check for old container
                     if (InstanceValues.TryGetValue(key, out uint oldContainerId)) {
                         // try and remove this from old container
                         if(_gameState.WorldState.Weenies.TryGetValue(oldContainerId, out Weenie oldContainer)) {
-                            oldContainer.ItemIds.Remove(Id);
+                            switch (ContainerProperties) {
+                                case ContainerProperties.None:
+                                    oldContainer.ItemIds.Remove(Id);
+                                    break;
+                                case ContainerProperties.Foci:
+                                case ContainerProperties.Container:
+                                    oldContainer.ContainerIds.Remove(Id);
+                                    break;
+                            }
                         }
                     }
                     // check for new container
@@ -333,7 +415,15 @@ namespace UBScript.Lib {
                         // set new container
                         ContainerId = value;
                         // add to parent container items
-                        newContainer.ItemIds.Add(Id);
+                        switch (ContainerProperties) {
+                            case ContainerProperties.None:
+                                newContainer.ItemIds.Add(Id);
+                                break;
+                            case ContainerProperties.Foci:
+                            case ContainerProperties.Container:
+                                newContainer.ContainerIds.Add(Id);
+                                break;
+                        }
                     }
                     break;
                 case InstancePropertyID.Wielder:
@@ -570,16 +660,7 @@ namespace UBScript.Lib {
             }
             */
             if (physicsDesc.position != null) {
-                /*
-                _PhysicsDesc._Position.Landcell = physicsDesc.position.landcell;
-                _PhysicsDesc._Position._Frame._Origin.X = physicsDesc.position.frame.origin.x;
-                _PhysicsDesc._Position._Frame._Origin.Y = physicsDesc.position.frame.origin.y;
-                _PhysicsDesc._Position._Frame._Origin.Z = physicsDesc.position.frame.origin.z;
-                _PhysicsDesc._Position._Frame._Orientation.X = physicsDesc.position.frame.orientation.x;
-                _PhysicsDesc._Position._Frame._Orientation.Y = physicsDesc.position.frame.orientation.y;
-                _PhysicsDesc._Position._Frame._Orientation.Z = physicsDesc.position.frame.orientation.z;
-                _PhysicsDesc._Position._Frame._Orientation.W = physicsDesc.position.frame.orientation.w;
-                */
+                UpdatePosition(PositionPropertyID.Location, physicsDesc.position);
             }
             _PhysicsDesc.DefaultScript = physicsDesc.defaultScript;
             _PhysicsDesc.DefaultScriptIntensity = physicsDesc.defaultScriptIntensity;
@@ -622,6 +703,12 @@ namespace UBScript.Lib {
             if (wdesc == null)
                 return;
 
+            AddOrUpdateValue(StringPropertyID.Name, wdesc.name);
+            AddOrUpdateValue(DataPropertyID.Icon, wdesc.icon);
+            AddOrUpdateValue(IntPropertyID.ItemType, (int)wdesc.type);
+            ObjectDescription = wdesc.bitfield;
+            ClassId = wdesc.weenieClassID;
+
             // todo: i think we should be checking these to make sure the data is there...
             _WeenieDesc.Header = wdesc.header;
             _WeenieDesc.Header2 = wdesc.header2;
@@ -656,8 +743,6 @@ namespace UBScript.Lib {
             if ((flag1 & WeenieHeaderFlag.HookableOn) != 0)
                 AddOrUpdateValue(IntPropertyID.HookItemType, (int)wdesc.hookItemTypes);
 
-            AddOrUpdateValue(DataPropertyID.Icon, wdesc.icon);
-
             if ((flag1 & WeenieHeaderFlag.IconOverlay) != 0)
                 AddOrUpdateValue(DataPropertyID.IconOverlay, wdesc.iconOverlay);
 
@@ -681,8 +766,6 @@ namespace UBScript.Lib {
 
             if ((flag1 & WeenieHeaderFlag.Monarch) != 0)
                 AddOrUpdateValue(InstancePropertyID.Monarch, wdesc.monarch);
-
-            AddOrUpdateValue(StringPropertyID.Name, wdesc.name);
 
             if ((flag1 & WeenieHeaderFlag.PluralName) != 0)
                 AddOrUpdateValue(StringPropertyID.PluralName, wdesc.pluralName);
@@ -738,9 +821,6 @@ namespace UBScript.Lib {
             if ((flag1 & WeenieHeaderFlag.UiEffects) != 0)
                 AddOrUpdateValue(DataPropertyID.IconOverlaySecondary, (uint)wdesc.effects);
 
-            AddOrUpdateValue(IntPropertyID.ItemType, (int)wdesc.type);
-            ObjectDescription = wdesc.bitfield;
-            ClassId = wdesc.weenieClassID;
 
             /*
             if (wdesc.restrictions != null) {
@@ -763,12 +843,11 @@ namespace UBScript.Lib {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<PositionPropertyID, Position> didStatsTable) {
+        public void UpdateStatsTable(PackableHashTable<PositionPropertyID, UBCommon.DataTypes.Position> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
-                // TODO: position properties
-                //AddOrUpdateValue(kv.Key, kv.Value);
+                UpdatePosition(kv.Key, kv.Value);
             }
         }
 
@@ -817,6 +896,67 @@ namespace UBScript.Lib {
                 return;
             foreach (var kv in didStatsTable.table) {
                 AddOrUpdateValue(kv.Key, kv.Value);
+            }
+        }
+
+        internal void UpdatePosition(PositionPropertyID key, MovementData movementData) {
+            switch (key) {
+                case PositionPropertyID.Location:
+                    Position.Landcell = movementData.origin.landcell;
+                    Position.Frame.Origin.X = movementData.origin.origin.x;
+                    Position.Frame.Origin.Y = movementData.origin.origin.y;
+                    Position.Frame.Origin.Z = movementData.origin.origin.z;
+
+                    //_log.Log($"0x{Id:X8} {Name}: Update position 1: {key} to {Position}");
+
+                    OnPositionChanged?.Invoke(this, new PositionChangedEventArgs(this, Position));
+                    break;
+                default:
+                    _log.Log($"Attempted to update unknown location: {key}");
+                    break;
+            }
+        }
+
+        internal void UpdatePosition(PositionPropertyID key, PositionPack position) {
+            switch (key) {
+                case PositionPropertyID.Location:
+                    Position.Landcell = position.origin.landcell;
+                    Position.Frame.Origin.X = position.origin.origin.x;
+                    Position.Frame.Origin.Y = position.origin.origin.y;
+                    Position.Frame.Origin.Z = position.origin.origin.z;
+                    Position.Frame.Orientation.X = position.xQuat;
+                    Position.Frame.Orientation.Y = position.yQuat;
+                    Position.Frame.Orientation.Z = position.zQuat;
+                    Position.Frame.Orientation.W = position.wQuat;
+
+                    //_log.Log($"0x{Id:X8} {Name}: Update position 2: {key} to {Position}");
+
+                    OnPositionChanged?.Invoke(this, new PositionChangedEventArgs(this, Position));
+                    break;
+                default:
+                    _log.Log($"Attempted to update unknown location: {key}");
+                    break;
+            }
+        }
+
+        internal void UpdatePosition(PositionPropertyID key, UBCommon.DataTypes.Position position) {
+            switch (key) {
+                case PositionPropertyID.Location:
+                    Position.Landcell = position.landcell;
+                    Position.Frame.Origin.X = position.frame.origin.x;
+                    Position.Frame.Origin.Y = position.frame.origin.y;
+                    Position.Frame.Origin.Z = position.frame.origin.z;
+                    Position.Frame.Orientation.X = position.frame.orientation.x;
+                    Position.Frame.Orientation.Y = position.frame.orientation.y;
+                    Position.Frame.Orientation.Z = position.frame.orientation.z;
+                    Position.Frame.Orientation.W = position.frame.orientation.w;
+                    //_log.Log($"0x{Id:X8} {Name}: Update position 3: {key} to {Position}");
+
+                    OnPositionChanged?.Invoke(this, new PositionChangedEventArgs(this, Position));
+                    break;
+                default:
+                    _log.Log($"Attempted to update unknown location: {key}");
+                    break;
             }
         }
         #endregion // MessageDef converters

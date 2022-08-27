@@ -19,6 +19,9 @@ namespace UBScript.Lib {
 
         private ILogger _log;
 
+        private ClientState _clientState = ClientState.Initial;
+        private DateTime _lastTick = DateTime.UtcNow;
+
         /// <summary>
         /// A list of [CharacterIdentity](xref:uid_of_the_topic)'s from the character select screen.
         /// 
@@ -44,8 +47,6 @@ namespace UBScript.Lib {
         public virtual WorldState WorldState { get; private set; }
         public virtual string AccountName { get; private set; }
         public virtual uint NumberAllowedCharacters { get; private set; }
-
-        private ClientState _clientState = ClientState.Initial;
         public virtual ClientState ClientState {
             get => _clientState;
             set {
@@ -74,8 +75,11 @@ namespace UBScript.Lib {
         }
 
         public void Tick() {
-            WorldState?.Tick();
-            CharacterState?.Tick();
+            if (DateTime.UtcNow - _lastTick > TimeSpan.FromSeconds(1)) {
+                _lastTick = DateTime.UtcNow;
+                WorldState?.Tick();
+                CharacterState?.Tick();
+            }
         }
 
         #region Message Handlers

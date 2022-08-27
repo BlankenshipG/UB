@@ -556,13 +556,23 @@ namespace UBLoader.Lib.ScriptInterface {
 
                 // todo: check if jumping
 
-                // make sure we know this spell
-                if (!Core.CharacterFilter.IsSpellKnown((int)spellId)) {
+                // make sure this spell is valid // known // we have components
+                if (!_manager.GameState.CharacterState.SpellBook.TryGetSpell(spellId, out UBScript.Lib.Spell spell)) {
+                    if (!spell.IsKnown()) {
+                        sCallback?.Invoke(new CastSpellResult(CastSpellError.YouDontKnowThatSpell, false, spellId, targetId));
+                        return false;
+                    }
+                    if (!spell.HasComponents(out IEnumerable<SpellComponent> missingComponents)) {
+                        sCallback?.Invoke(new CastSpellResult(CastSpellError.MissingComponents, false, spellId, targetId) {
+                            ErrorString = $"Missing Components: {string.Join(", ", missingComponents.Select(c => c.Name).ToArray())}"
+                        });
+                        return false;
+                    }
+                }
+                else {
                     sCallback?.Invoke(new CastSpellResult(CastSpellError.UnknownSpellId, false, spellId, targetId));
                     return false;
                 }
-
-
 
                 EventHandler<Item_UseDone_S2C_EventArgs> handleUseDone = null;
 

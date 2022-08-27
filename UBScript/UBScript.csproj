@@ -43,11 +43,18 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="EventArgs\PositionChangedEventArgs.cs" />
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\Enchantment.cs" />
     <Compile Include="Interfaces\SkillFormula.cs" />
+    <Compile Include="Lib\Frame.cs" />
+    <Compile Include="Lib\PhysicsEnvironment.cs" />
+    <Compile Include="Lib\Position.cs" />
+    <Compile Include="Lib\Quaternion.cs" />
     <Compile Include="Lib\Spell.cs" />
     <Compile Include="Lib\SpellBook.cs" />
+    <Compile Include="Lib\SpellComponent.cs" />
+    <Compile Include="Lib\Vector3.cs" />
     <Compile Include="LuaEventFacade.cs" />
     <Compile Include="Enums\AddAttributeExperienceError.cs" />
     <Compile Include="Enums\AddSkillExperienceError.cs" />

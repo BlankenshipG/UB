@@ -8,11 +8,14 @@ using UBCommon.Enums;
 using UBCommon.HandlerEventArgs;
 using UBScript.Interfaces;
 using UBCommon.DataTypes;
+using System.ComponentModel;
 
 namespace UBScript.Lib {
     public class WorldState : IDisposable {
         private const int FORGET_OBJECT_TIME_SECONDS = 25;
+        private const int FORGET_OBJECT_MAX_DISTANCE = 190;
 
+        public virtual PhysicsEnvironment PhysicsEnvironment { get; }
         public virtual Dictionary<uint, Weenie> Weenies { get; } = new Dictionary<uint, Weenie>();
         internal Weenie CharacterWeenie => GetOrCreateWeenie(_gameState.CharacterId);
 
@@ -30,6 +33,10 @@ namespace UBScript.Lib {
             _messageHandler = messageHandler;
             _managerRef = new WeakReference(manager);
 
+            PhysicsEnvironment = new PhysicsEnvironment(manager);
+
+            CharacterWeenie.OnPositionChanged += CharacterWeenie_OnPositionChanged;
+
             _messageHandler.Item_CreateObject_S2C += MessageHandler_Item_CreateObject_S2C;
             _messageHandler.Item_DeleteObject_S2C += MessageHandler_Item_DeleteObject_S2C;
             _messageHandler.Item_ObjDescEvent_S2C += MessageHandler_Item_ObjDescEvent_S2C;
@@ -44,6 +51,8 @@ namespace UBScript.Lib {
             _messageHandler.Item_UpdateObject_S2C += MessageHandler_Item_UpdateObject_S2C;
             _messageHandler.Item_UpdateStackSize_S2C += MessageHandler_Item_UpdateStackSize_S2C;
             _messageHandler.Item_WearItem_S2C += MessageHandler_Item_WearItem_S2C;
+
+            _messageHandler.Inventory_PickupEvent_S2C += _messageHandler_Inventory_PickupEvent_S2C;
 
             _messageHandler.Qualities_RemoveBoolEvent_S2C += MessageHandler_Qualities_RemoveBoolEvent_S2C;
             _messageHandler.Qualities_RemoveDataIDEvent_S2C += MessageHandler_Qualities_RemoveDataIDEvent_S2C;
@@ -80,7 +89,23 @@ namespace UBScript.Lib {
         }
 
         public void Tick() {
+            // todo: make a proper queue
+            var allWeenies = Weenies.Values.ToList();
+            foreach (var weenie in allWeenies) {
+                if (weenie.WielderId == _gameState.CharacterId || weenie.ContainerId == _gameState.CharacterId)
+                    continue;
 
+                // todo: need to use visible cells while inside, and currentlandblock or adjacent while outside...
+                var isInRange = weenie.GetFinalParent().Position.DistanceTo(_gameState.CharacterState.Weenie.Position) < FORGET_OBJECT_MAX_DISTANCE;
+                if (isInRange)
+                    weenie.LastAccessTime = DateTime.UtcNow;
+
+                if (DateTime.UtcNow - weenie.LastAccessTime > TimeSpan.FromSeconds(FORGET_OBJECT_TIME_SECONDS)) {
+                    if (!isInRange) {
+                        RemoveWeenie(weenie.Id);
+                    }
+                }
+            }
         }
 
         public Weenie GetWeenie(uint id) {
@@ -110,10 +135,40 @@ namespace UBScript.Lib {
         public void RemoveWeenie(uint itemGuid) {
             if (itemGuid == CharacterWeenie.Id)
                 return;
+            
+            if (Weenies.TryGetValue(itemGuid, out Weenie weenieToRemove)) {
+                _log.Log($"Remove weenie: {weenieToRemove.Name} // wielder: {weenieToRemove.Wielder?.Name} // container: {weenieToRemove.Container?.Name}");
+
+                // try update containers / equipment lists of parent
+                if (weenieToRemove.ContainerId != 0 && Weenies.TryGetValue(weenieToRemove.ContainerId, out Weenie container)) {
+                    switch (weenieToRemove.ContainerProperties) {
+                        case ContainerProperties.None:
+                            container.ItemIds.Remove(weenieToRemove.Id);
+                        break;
+                        case ContainerProperties.Container:
+                        case ContainerProperties.Foci:
+                            container.ContainerIds.Remove(weenieToRemove.Id);
+                            break;
+                    }
+                }
+                if (weenieToRemove.WielderId != 0 && Weenies.TryGetValue(weenieToRemove.WielderId, out Weenie wielder)) {
+                    wielder.EquipmentIds.Remove(weenieToRemove.Id);
+                }
+            }
+
             Weenies.Remove(itemGuid);
         }
 
+        private void CharacterWeenie_OnPositionChanged(object sender, EventArgs.PositionChangedEventArgs e) {
+            PhysicsEnvironment.SetLocation(e.Position);
+        }
+
         #region Message Handlers
+
+        private void _messageHandler_Inventory_PickupEvent_S2C(object sender, Inventory_PickupEvent_S2C_EventArgs e) {
+            // todo: do we need this?
+            //_log.Log($"Got : _messageHandler_Inventory_PickupEvent_S2C on 0x{e.Data.objectID:X8}");
+        }
 
         private void MessageHandler_Item_QueryItemManaResponse_S2C(object sender, Item_QueryItemManaResponse_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.targetID);
@@ -130,12 +185,8 @@ namespace UBScript.Lib {
             var weenie = GetOrCreateWeenie(e.Data.objectID);
             if (e.Data.movementData == null || e.Data.movementData.origin == null)
                 return;
-            /*
-            weenie._PhysicsDesc._Position.Landcell = e.Data.movementData.origin.landcell;
-            weenie._PhysicsDesc._Position._Frame._Origin.X = e.Data.movementData.origin.origin.x;
-            weenie._PhysicsDesc._Position._Frame._Origin.Y = e.Data.movementData.origin.origin.y;
-            weenie._PhysicsDesc._Position._Frame._Origin.Z = e.Data.movementData.origin.origin.z;
-            */
+
+            weenie.UpdatePosition(PositionPropertyID.Location, e.Data.movementData);
         }
 
         private void MessageHandler_Movement_PositionEvent_S2C(object sender, Movement_PositionEvent_S2C_EventArgs e) {
@@ -143,12 +194,7 @@ namespace UBScript.Lib {
             var weenie = GetOrCreateWeenie(e.Data.objectID);
             if (e.Data.position == null || e.Data.position.origin == null)
                 return;
-            /*
-            weenie._PhysicsDesc._Position.Landcell = e.Data.position.origin.landcell;
-            weenie._PhysicsDesc._Position._Frame._Origin.X = e.Data.position.origin.origin.x;
-            weenie._PhysicsDesc._Position._Frame._Origin.Y = e.Data.position.origin.origin.y;
-            weenie._PhysicsDesc._Position._Frame._Origin.Z = e.Data.position.origin.origin.z;
-            */
+            weenie.UpdatePosition(PositionPropertyID.Location, e.Data.position);
         }
 
         private void MessageHandler_Movement_PositionAndMovementEvent_S2C(object sender, Movement_PositionAndMovementEvent_S2C_EventArgs e) {
@@ -156,12 +202,7 @@ namespace UBScript.Lib {
             var weenie = GetOrCreateWeenie(e.Data.objectID);
             if (e.Data.position == null || e.Data.position.origin == null)
                 return;
-            /*
-            weenie._PhysicsDesc._Position.Landcell = e.Data.position.origin.landcell;
-            weenie._PhysicsDesc._Position._Frame._Origin.X = e.Data.position.origin.origin.x;
-            weenie._PhysicsDesc._Position._Frame._Origin.Y = e.Data.position.origin.origin.y;
-            weenie._PhysicsDesc._Position._Frame._Origin.Z = e.Data.position.origin.origin.z;
-            */
+            weenie.UpdatePosition(PositionPropertyID.Location, e.Data.position);
         }
 
         private void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
@@ -170,15 +211,14 @@ namespace UBScript.Lib {
 
             foreach (var contentProfile in e.Data.contentProfile.items) {
                 var weenie = GetOrCreateWeenie(contentProfile.iid);
+                weenie.ContainerProperties = contentProfile.containerProperties;
                 weenie.AddOrUpdateValue(InstancePropertyID.Container, _gameState.CharacterId);
-                _log.Log($"Found Container thing: {contentProfile.iid:X8} {contentProfile.containerProperties} // {_gameState.CharacterId:X8}");
             }
 
             foreach (var invPlacement in e.Data.inventoryPlacement.items) {
                 var weenie = GetOrCreateWeenie(invPlacement.iid);
                 weenie.AddOrUpdateValue(InstancePropertyID.Wielder, _gameState.CharacterId);
                 weenie.AddOrUpdateValue(IntPropertyID.CurrentWieldedLocation, (int)invPlacement.loc);
-                _log.Log($"Found Placement thing: {invPlacement.iid:X8} {invPlacement.loc} // {_gameState.CharacterId:X8}");
             }
         }
 
@@ -205,16 +245,11 @@ namespace UBScript.Lib {
 
         private void MessageHandler_Qualities_UpdatePosition_S2C(object sender, Qualities_UpdatePosition_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            /*
-            weenie._PhysicsDesc._Position.Landcell = e.Data.value.landcell;
-            weenie._PhysicsDesc._Position._Frame._Origin.X = e.Data.value.frame.origin.x;
-            weenie._PhysicsDesc._Position._Frame._Origin.Y = e.Data.value.frame.origin.y;
-            weenie._PhysicsDesc._Position._Frame._Origin.Z = e.Data.value.frame.origin.z;
-            weenie._PhysicsDesc._Position._Frame._Orientation.X = e.Data.value.frame.orientation.x;
-            weenie._PhysicsDesc._Position._Frame._Orientation.Y = e.Data.value.frame.orientation.y;
-            weenie._PhysicsDesc._Position._Frame._Orientation.Z = e.Data.value.frame.orientation.z;
-            weenie._PhysicsDesc._Position._Frame._Orientation.W = e.Data.value.frame.orientation.w;
-            */
+
+            if (e.Data.value == null || e.Data.value.frame == null)
+                return;
+
+            weenie.UpdatePosition(e.Data.key, e.Data.value);
         }
 
         private void MessageHandler_Qualities_UpdateInt64_S2C(object sender, Qualities_UpdateInt64_S2C_EventArgs e) {
@@ -309,34 +344,27 @@ namespace UBScript.Lib {
 
         private void MessageHandler_Item_WearItem_S2C(object sender, Item_WearItem_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.itemID);
-            weenie._WeenieDesc.Location = e.Data.slot;
+            weenie.AddOrUpdateValue(InstancePropertyID.Container, 0);
+            weenie.AddOrUpdateValue(InstancePropertyID.Wielder, _gameState.CharacterId);
             weenie.AddOrUpdateValue(IntPropertyID.CurrentWieldedLocation, (int)e.Data.slot);
         }
 
         private void MessageHandler_Item_UpdateStackSize_S2C(object sender, Item_UpdateStackSize_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.itemID);
-            weenie._WeenieDesc.StackSize = (ushort)e.Data.amount;
             weenie.AddOrUpdateValue(IntPropertyID.StackSize, (int)e.Data.amount);
-            weenie._WeenieDesc.Value = e.Data.newValue;
             weenie.AddOrUpdateValue(IntPropertyID.Value, (int)e.Data.newValue);
         }
 
         private void MessageHandler_Item_UpdateObject_S2C(object sender, Item_UpdateObject_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
+            weenie.UpdateWeenieDesc(e.Data.wdesc);
             weenie.UpdateObjDesc(e.Data.objDesc);
             weenie.UpdatePhysicsDesc(e.Data.physicsDesc);
-            weenie.UpdateWeenieDesc(e.Data.wdesc);
-        }
-
-        private void MessageHandler_Item_StopViewingObjectContents_S2C(object sender, Item_StopViewingObjectContents_S2C_EventArgs e) {
-            // todo: handle open container
         }
 
         private void MessageHandler_Item_SetState_S2C(object sender, Item_SetState_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.objectId);
-            weenie._PhysicsDesc.State = e.Data.newState;
-            weenie._PhysicsDesc.ObjectInstanceSequence = e.Data.objectInstanceSequence;
-            weenie._PhysicsDesc.ObjectStateSequence = e.Data.objectStateSequence;
+            weenie.AddOrUpdateValue(IntPropertyID.PhysicsState, (int)e.Data.newState);
         }
 
         private void MessageHandler_Item_SetAppraiseInfo_S2C(object sender, Item_SetAppraiseInfo_S2C_EventArgs e) {
@@ -364,21 +392,51 @@ namespace UBScript.Lib {
 
         private void MessageHandler_Item_ServerSaysContainID_S2C(object sender, Item_ServerSaysContainID_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.itemID);
-            weenie._WeenieDesc.ContainerID = e.Data.containerID;
+            weenie.ContainerProperties = e.Data.containerProperties;
             weenie.AddOrUpdateValue(InstancePropertyID.Container, e.Data.containerID);
-            // todo: better containers
+
+            if (_gameState.WorldState.Weenies.TryGetValue(e.Data.containerID, out Weenie newContainer)) {
+                switch (e.Data.containerProperties) {
+                    case ContainerProperties.None:
+                        newContainer.ItemIds.Remove(weenie.Id);
+                        newContainer.ItemIds.Insert((int)e.Data.slot, weenie.Id);
+                        break;
+                    case ContainerProperties.Foci:
+                    case ContainerProperties.Container:
+                        newContainer.ItemIds.Remove(weenie.Id);
+                        newContainer.ContainerIds.Insert((int)e.Data.slot, weenie.Id);
+                        break;
+                }
+            }
         }
 
         private void MessageHandler_Item_ParentEvent_S2C(object sender, Item_ParentEvent_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.childID);
-            weenie._WeenieDesc.Owner = e.Data.parentID;
-            weenie.AddOrUpdateValue(InstancePropertyID.Owner, e.Data.parentID);
+            weenie.AddOrUpdateValue(InstancePropertyID.Wielder, e.Data.parentID);
         }
 
         private void MessageHandler_Item_OnViewContents_S2C(object sender, Item_OnViewContents_S2C_EventArgs e) {
-            var weenie = GetOrCreateWeenie(e.Data.containerID);
-            // todo: update container contents
+            var container = GetOrCreateWeenie(e.Data.containerID);
+
+            container.ItemIds.Clear();
+            container.ContainerIds.Clear();
+
+            foreach (var contentProfile in e.Data.items.items) {
+                var weenie = GetOrCreateWeenie(contentProfile.iid);
+                weenie.ContainerProperties = contentProfile.containerProperties;
+                weenie.AddOrUpdateValue(InstancePropertyID.Container, e.Data.containerID);
+            }
             // todo: handle open container
+
+            if (container.Container?.Id != _gameState.CharacterId) {
+                _log.Log($"Handle open container: {container.Name}");
+            }
+        }
+
+        private void MessageHandler_Item_StopViewingObjectContents_S2C(object sender, Item_StopViewingObjectContents_S2C_EventArgs e) {
+            var container = GetOrCreateWeenie(e.Data.objectID);
+            // todo: handle open container
+            _log.Log($"Handle close container: {container.Name}");
         }
 
         private void MessageHandler_Item_ObjDescEvent_S2C(object sender, Item_ObjDescEvent_S2C_EventArgs e) {
@@ -399,6 +457,8 @@ namespace UBScript.Lib {
         #endregion // Message Handlers
 
         public virtual void Dispose() {
+            CharacterWeenie.OnPositionChanged -= CharacterWeenie_OnPositionChanged;
+
             _messageHandler.Item_CreateObject_S2C -= MessageHandler_Item_CreateObject_S2C;
             _messageHandler.Item_DeleteObject_S2C -= MessageHandler_Item_DeleteObject_S2C;
             _messageHandler.Item_ObjDescEvent_S2C -= MessageHandler_Item_ObjDescEvent_S2C;
@@ -413,6 +473,8 @@ namespace UBScript.Lib {
             _messageHandler.Item_UpdateObject_S2C -= MessageHandler_Item_UpdateObject_S2C;
             _messageHandler.Item_UpdateStackSize_S2C -= MessageHandler_Item_UpdateStackSize_S2C;
             _messageHandler.Item_WearItem_S2C -= MessageHandler_Item_WearItem_S2C;
+
+            _messageHandler.Inventory_PickupEvent_S2C -= _messageHandler_Inventory_PickupEvent_S2C;
 
             _messageHandler.Qualities_RemoveBoolEvent_S2C -= MessageHandler_Qualities_RemoveBoolEvent_S2C;
             _messageHandler.Qualities_RemoveDataIDEvent_S2C -= MessageHandler_Qualities_RemoveDataIDEvent_S2C;

@@ -41,7 +41,7 @@ namespace UBScript.Lib {
                     return spell;
                 }
                 
-                var newSpell = Spell.FromSpellBase(_portalDat.SpellTable.Spells[spellId]);
+                var newSpell = Spell.FromSpellBase(spellId, _portalDat.SpellTable.Spells[spellId], _manager);
                 _spellCache.Add(spellId, newSpell);
 
                 return newSpell;
@@ -61,24 +61,6 @@ namespace UBScript.Lib {
 
         public virtual bool IsValid(uint spellId) {
             return this[spellId] != null;
-        }
-
-        public virtual bool HasSkill(uint spellId) {
-            if (TryGetSpell(spellId, out Spell spell)) {
-                _gameState.CharacterState.GetMagicSkill(spell.School);
-
-                return true;
-            }
-
-            return false;
-        }
-
-        public virtual bool HasComponents(uint spellId) {
-            throw new NotImplementedException();
-        }
-
-        public virtual bool CanCast(uint spellId) {
-            return IsKnown(spellId) && HasSkill(spellId) && HasComponents(spellId);
         }
         #endregion // public api
 

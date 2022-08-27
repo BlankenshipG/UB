@@ -131,30 +131,72 @@ namespace UtilityBelt.Tools {
             //Logger.WriteToChat($"GameState Hash: {gameState.GetHashCode()}");
             //Logger.WriteToChat($"Vitae is: {gameState.CharacterState.Vitae}%");
 
-            Logger.WriteToChat($"Equipment Ids: {string.Join(", ", gameState.CharacterState.Weenie.EquipmentIds.Select(id => $"0x{id:X8}").ToArray())}");
-
+            //Logger.WriteToChat($"Equipment Ids: {string.Join(", ", gameState.CharacterState.Weenie.EquipmentIds.Select(id => $"0x{id:X8}").ToArray())}");
+            /*
             foreach (var equipmentId in gameState.CharacterState.Weenie.EquipmentIds) {
                 if (gameState.WorldState.Weenies.TryGetValue(equipmentId, out UBScript.Lib.Weenie equipmentWeenie)) {
-                    Logger.WriteToChat($"  Found Equipment: 0x{equipmentId:X8} {equipmentWeenie.Name} // {(EquipMask)equipmentWeenie.Value(IntPropertyID.CurrentWieldedLocation)}");
+                    //Logger.WriteToChat($"  Found Equipment: 0x{equipmentId:X8} {equipmentWeenie.Name} // {(EquipMask)equipmentWeenie.Value(IntPropertyID.CurrentWieldedLocation)}");
                 }
                 else {
-                    Logger.WriteToChat($"  Couldn't Find Equipment Weenie: 0x{equipmentId:X8}");
+                    //Logger.WriteToChat($"  Couldn't Find Equipment Weenie: 0x{equipmentId:X8}");
                 }
             }
 
-            Logger.WriteToChat($"Inventory Ids: {string.Join(", ", gameState.CharacterState.Weenie.ItemIds.Select(id => $"0x{id:X8}").ToArray())}");
+            //Logger.WriteToChat($"Inventory Ids: {string.Join(", ", gameState.CharacterState.Weenie.ItemIds.Select(id => $"0x{id:X8}").ToArray())}");
 
             foreach (var itemId in gameState.CharacterState.Weenie.ItemIds) {
                 if (gameState.WorldState.Weenies.TryGetValue(itemId, out UBScript.Lib.Weenie itemWeenie)) {
-                    Logger.WriteToChat($"  Found Item: 0x{itemWeenie.Id:X8} {itemWeenie.Name} // {itemWeenie._WeenieDesc.Location}");
+                    //Logger.WriteToChat($"  Found Item: 0x{itemWeenie.Id:X8} {itemWeenie.Name} // {itemWeenie.ObjectType}");
                 }
                 else {
-                    Logger.WriteToChat($"  Couldn't Find Item Weenie: 0x{itemId:X8}");
+                    //Logger.WriteToChat($"  Couldn't Find Item Weenie: 0x{itemId:X8}");
                 }
             }
 
+            //Logger.WriteToChat($"Inventory Container Ids: {string.Join(", ", gameState.CharacterState.Weenie.ContainerIds.Select(id => $"0x{id:X8}").ToArray())}");
+
+            foreach (var itemId in gameState.CharacterState.Weenie.ContainerIds) {
+                if (gameState.WorldState.Weenies.TryGetValue(itemId, out UBScript.Lib.Weenie containerWeenie)) {
+                    //Logger.WriteToChat($"  Found Container: 0x{containerWeenie.Id:X8}  {containerWeenie.Name} // {containerWeenie.ContainerProperties}");
+                    foreach (var childId in containerWeenie.ItemIds) {
+                        if (gameState.WorldState.Weenies.TryGetValue(childId, out UBScript.Lib.Weenie childWeenie)) {
+                            //Logger.WriteToChat($"    Found Item: 0x{childWeenie.Id:X8} {childWeenie.Name} // {childWeenie.ObjectType}");
+                        }
+                        else {
+                            //Logger.WriteToChat($"    Couldn't Find Item Weenie: 0x{childId:X8}");
+                        }
+                    }
+                }
+                else {
+                    //Logger.WriteToChat($"  Couldn't Find Item Weenie: 0x{itemId:X8}");
+                }
+            }
+            */
+            var testSpell = gameState.CharacterState.SpellBook[1161];
+
+            if (testSpell != null) {
+                //Logger.WriteToChat($"Old Spell components: {string.Join(", ", testSpell.OldSchoolComponents.Select(c => c.Name).ToArray())}");
+               // Logger.WriteToChat($"Foci Spell components: {string.Join(", ", testSpell.FociComponents.Select(c => c.Name).ToArray())}");
+                //Logger.WriteToChat($"Using Spell components: {string.Join(", ", testSpell.Components.Select(c => c.Name).ToArray())}");
+
+                //Logger.WriteToChat($"IsKnown: {testSpell.IsKnown()}");
+                //Logger.WriteToChat($"Level: {testSpell.Level}");
+
+                var missingComponentsList = new List<SpellComponent>();
+                var allCharacterComponents = gameState.CharacterState.Weenie.AllItems.Where(w => w.ObjectType == ObjectType.SpellComponents);
+
+               // Logger.WriteToChat($"My Components: {string.Join(", ", allCharacterComponents.Select(w => $"{w.Name}({w.ClassId}): {w.Value(IntPropertyID.StackSize)}").ToArray())}");
+                var hasComponents = testSpell.HasComponents(out IEnumerable<SpellComponent> missingComponents);
+                //Logger.WriteToChat($"HasComponents: {hasComponents} // missing: {string.Join(", ", missingComponents.Select(c => c.Name).ToArray())}");
+
+            }
+            else {
+                //Logger.WriteToChat($"spell was null");
+            }
+
+
             foreach (var enchantment in gameState.CharacterState.AllEnchantments) {
-                var spell = gameState.CharacterState.SpellBook[enchantment.SpellId];
+                var enchantmentSpell = gameState.CharacterState.SpellBook[enchantment.SpellId];
                 var statName = "";
                 if ((enchantment.Flags & EnchantmentFlags.Skill) != 0) {
                     statName = ((SkillID)enchantment.StatKey).ToString();
@@ -167,7 +209,7 @@ namespace UtilityBelt.Tools {
                 }
 
 
-                //Logger.WriteToChat($"Found enchantment: {(spell == null ? "nullspell" : spell.Name)} // id {enchantment.SpellId} // Layer: {enchantment.SpellLayer} // Category: {enchantment.Category} // Power: {enchantment.Power} // Stat: {statName} // Value: {enchantment.StatValue} // Expires: {enchantment.ExpiresAt}");
+                //Logger.WriteToChat($"Found enchantment: {(enchantmentSpell == null ? "nullspell" : enchantmentSpell.Name)} // id {enchantment.SpellId} // Layer: {enchantment.SpellLayer} // Category: {enchantment.Category} // Power: {enchantment.Power} // Stat: {statName} // Value: {enchantment.StatValue} // Expires: {enchantment.ExpiresAt}");
             }
 
             //Logger.WriteToChat($"GameState weenie count: {gameState.WorldState.Weenies.Count}");
@@ -285,251 +327,6 @@ namespace UtilityBelt.Tools {
             //}
             //catch (Exception ex) { Logger.LogException(ex); }
         }
-        /*
-        public enum Scarab {
-            Lead = 1,
-            Iron = 2,
-            Copper = 3,
-            Silver = 4,
-            Gold = 5,
-            Pyreal = 6,
-            Diamond = 110,
-            Platinum = 112,
-            Dark = 192,
-            Mana = 193
-        }
-
-        /// <summary>
-        /// A mapping of scarabs => their spell levels
-        /// If the first component in a spell is a scarab,
-        /// the client uses this to determine the spell level,
-        /// for things like the spellbook filters.
-        /// </summary>
-        public static Dictionary<Scarab, uint> ScarabLevel = new Dictionary<Scarab, uint>()
-        {
-            { Scarab.Lead,     1 },
-            { Scarab.Iron,     2 },
-            { Scarab.Copper,   3 },
-            { Scarab.Silver,   4 },
-            { Scarab.Gold,     5 },
-            { Scarab.Pyreal,   6 },
-            { Scarab.Diamond,  6 },
-            { Scarab.Platinum, 7 },
-            { Scarab.Dark,     7 },
-            { Scarab.Mana,     8 }
-        };
-
-        /// <summary>
-        /// A mapping of scarabs => their power levels
-        /// </summary>
-        public static Dictionary<Scarab, uint> ScarabPower = new Dictionary<Scarab, uint>()
-        {
-            { Scarab.Lead,     1 },
-            { Scarab.Iron,     2 },
-            { Scarab.Copper,   3 },
-            { Scarab.Silver,   4 },
-            { Scarab.Gold,     5 },
-            { Scarab.Pyreal,   6 },
-            { Scarab.Diamond,  7 },
-            { Scarab.Platinum, 8 },
-            { Scarab.Dark,     9 },
-            { Scarab.Mana,    10 }
-        };
-
-        /// <summary>
-        /// Returns TRUE if this spell component is a scarab
-        /// </summary>
-        /// <param name="componentID">The ID from the spell components table</param>
-        public static bool IsScarab(uint componentID) {
-            return Enum.IsDefined(typeof(Scarab), (int)componentID);
-        }
-
-        public List<uint> GetFociFormula(List<uint> Components) {
-            var FociFormula = new List<uint>();
-
-            // Add all the scarabs (remember, some spells have multiple scarabs, like Ring spells)
-            for (var i = 0; i < Components.Count; i++) {
-                var component = Components[i];
-                if (IsScarab(component) || component == 111)    // added: chorizite, as per client
-                    FociFormula.Add(component);
-            }
-
-            uint Power = 0;
-
-            if (Components == null || Components.Count == 0) {
-                Power = 0;
-            }
-            else if (!IsScarab(Components[0])) {
-                Power = 0;
-            }
-            else {
-                Power = ScarabPower[(Scarab)Components[0]];
-            }
-
-            // Number of Prismatic Tapers is based on the spell "power"
-            // See client CSpellBase::InqScarabOnlyFormula
-            var numTapers = 0;
-            switch (Power) {
-                case 1:
-                    numTapers = 1;
-                    break;
-                case 2:
-                    numTapers = 2;
-                    break;
-                case 3:
-                case 4:
-                case 7:
-                    numTapers = 3;
-                    break;
-                case 5:
-                case 6:
-                case 8:
-                case 9:
-                case 10:
-                    numTapers = 4;
-                    break;
-            }
-
-            for (var i = 0; i < numTapers; i++)
-                FociFormula.Add(188);   // prismatic taper
-
-            return FociFormula;
-        }
-
-        /// <summary>
-        /// Returns the correct spell formula, which is hashed from a player's account name
-        /// </summary>
-        public static List<uint> GetSpellFormula(uint spellId, string accountName) {
-            SpellBase spell = UBLoader.FilterCore.PortalDat.SpellTable.Spells[spellId];
-
-            switch (spell.FormulaVersion) {
-                case 1:
-                    return RandomizeVersion1(spell, accountName);
-                case 2:
-                    return RandomizeVersion2(spell, accountName);
-                case 3:
-                    return RandomizeVersion3(spell, accountName);
-                default:
-                    return spell.Formula;
-            }
-        }
-
-        /// <summary>
-        /// Generates a hash based on the string. Used to decrypt spell formulas and calculate taper rotation for players.
-        /// </summary>
-        public static uint ComputeHash(string strToHash) {
-            long result = 0;
-
-            if (strToHash.Length > 0) {
-                //Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-                byte[] str = Encoding.GetEncoding(1252).GetBytes(strToHash);
-
-                foreach (sbyte c in str) {
-                    result = c + (result << 4);
-
-                    if ((result & 0xF0000000) != 0)
-                        result = (result ^ ((result & 0xF0000000) >> 24)) & 0x0FFFFFFF;
-                }
-            }
-
-            return (uint)result;
-        }
-
-        private const uint LOWEST_TAPER_ID = 63; // This is the lowest id in the SpellComponentTable of a taper (Red Taper)
-
-        private static List<uint> RandomizeVersion1(SpellBase spell, string accountName) {
-            List<uint> comps = new List<uint>(spell.Formula);
-            bool hasTaper1 = false;
-            bool hasTaper2 = false;
-            bool hasTaper3 = false;
-
-            uint key = ComputeHash(accountName);
-            uint seed = key % 0x13D573;
-
-            uint scarab = comps[0];
-            int herb_index = 1;
-            if (comps.Count > 5) {
-                herb_index = 2;
-                hasTaper1 = true;
-            }
-            uint herb = comps[herb_index];
-
-            int powder_index = herb_index + 1;
-            if (comps.Count > 6) {
-                powder_index++;
-                hasTaper2 = true;
-            }
-            uint powder = comps[powder_index];
-
-            int potion_index = powder_index + 1;
-            uint potion = comps[potion_index];
-
-            int talisman_index = potion_index + 1;
-            if (comps.Count > 7) {
-                talisman_index++;
-                hasTaper3 = true;
-            }
-            uint talisman = comps[talisman_index];
-
-            if (hasTaper1)
-                comps[1] = (powder + 2 * herb + potion + talisman + scarab) % 0xC + LOWEST_TAPER_ID;
-
-            if (hasTaper2)
-                comps[3] = (scarab + herb + talisman + 2 * (powder + potion)) * (seed / (scarab + (powder + potion))) % 0xC + LOWEST_TAPER_ID;
-
-            if (hasTaper3)
-                comps[6] = (powder + 2 * talisman + potion + herb + scarab) * (seed / (talisman + scarab)) % 0xC + LOWEST_TAPER_ID;
-
-            return comps;
-        }
-
-        private static List<uint> RandomizeVersion2(SpellBase spell, string accountName) {
-            List<uint> comps = new List<uint>(spell.Formula);
-
-            uint key = ComputeHash(accountName);
-            uint seed = key % 0x13D573;
-
-            uint p1 = comps[0];
-            uint c = comps[4];
-            uint x = comps[5];
-            uint a = comps[7];
-
-            comps[3] = (a + 2 * comps[0] + 2 * c * x + comps[0] + comps[2] + comps[1]) % 0xC + LOWEST_TAPER_ID;
-            comps[6] = (a + 2 * p1 * comps[2] + 2 * x + p1 * comps[2] + c) * (seed / (comps[1] * a + 2 * c)) % 0xC + LOWEST_TAPER_ID;
-
-            return comps;
-        }
-
-        private static List<uint> RandomizeVersion3(SpellBase spell, string accountName) {
-            List<uint> comps = new List<uint>(spell.Formula);
-
-            uint key = ComputeHash(accountName);
-            uint seed1 = key % 0x13D573;
-            uint seed2 = key % 0x4AEFD;
-            uint seed3 = key % 0x96A7F;
-            uint seed4 = key % 0x100A03;
-            uint seed5 = key % 0xEB2EF;
-            uint seed6 = key % 0x121E7D;
-
-            uint compHash0 = (seed1 + comps[0]) % 0xC;
-            uint compHash1 = (seed2 + comps[1]) % 0xC;
-            uint compHash2 = (seed3 + comps[2]) % 0xC;
-            uint compHash4 = (seed4 + comps[4]) % 0xC;
-            uint compHash5 = (seed5 + comps[5]) % 0xC;
-
-            // Some spells don't have the full number of comps. 2697 ("Aerfalle's Touch"), is one example.
-            uint compHash7;
-            if (comps.Count < 8)
-                compHash7 = (seed6 + 0) % 0xC;
-            else
-                compHash7 = (seed6 + comps[7]) % 0xC;
-
-            comps[3] = (compHash0 + compHash1 + compHash2 + compHash4 + compHash5 + compHash2 * compHash5 + compHash0 * compHash1 + compHash7 * (compHash4 + 1)) % 0xC + LOWEST_TAPER_ID;
-            comps[6] = (compHash0 + compHash1 + compHash2 + compHash4 + key % 0x65039 % 0xC + compHash7 * (compHash4 * (compHash0 * compHash1 * compHash2 * compHash5 + 7) + 1) + compHash5 + 4 * compHash0 * compHash1 + compHash0 * compHash1 + 11 * compHash2 * compHash5) % 0xC + LOWEST_TAPER_ID;
-
-            return comps;
-        }
-        */
         #endregion // /ub asdf
 
         #region /ub asdf2
@@ -571,7 +368,16 @@ namespace UtilityBelt.Tools {
             UIAvailableScriptsCombo.GotFocus += UIAvailableScriptsCombo_GotFocus;
             UILoadSelectedScriptButton.Hit += UILoadSelectedScriptButton_Hit;
 
+            UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
+
             LoadScripts();
+        }
+
+        private void WorldFilter_ReleaseObject(object sender, Decal.Adapter.Wrappers.ReleaseObjectEventArgs e) {
+            try {
+                Logger.WriteToChat($"WorldFilter_ReleaseObject: 0x{e.Released.Id:X8} {e.Released.Name}");
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void UILoadSelectedScriptButton_Hit(object sender, EventArgs e) {
@@ -700,6 +506,8 @@ namespace UtilityBelt.Tools {
             base.Dispose(disposing);
             UB.MainView.view.VisibleChanged -= View_VisibleChanged;
             UIScriptList.Click -= UIScriptList_Click;
+
+            UB.Core.WorldFilter.ReleaseObject -= WorldFilter_ReleaseObject;
 
             UBLoader.FilterCore.Scripts.OnScriptStarted -= Scripts_OnScriptStarted;
             UBLoader.FilterCore.Scripts.OnScriptStopped -= Scripts_OnScriptStopped;
