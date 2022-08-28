@@ -6,18 +6,22 @@ using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib;
 using Newtonsoft.Json;
 using Decal.Adapter;
+using Antlr4.Runtime.Misc;
+using UtilityBelt.Lib.Models;
 
 namespace UtilityBelt.Tools {
     #region HudHost Component Classes
     public class IHudComponent : ISetting {
-        const string HeaderDelimeter = "::";
-        const string HeaderPattern = $@"^\s*(?<header>(?<visible>[Vv])(?<enabled>[Ee]){HeaderDelimeter}(?<type>\w+){HeaderDelimeter}(?<name>.*)?{HeaderDelimeter})(?<body>.*)?$";
-        public static readonly Regex ComponentRegex = new Regex(HeaderPattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        const string Delimeter = ":";
+        const string Pattern = $@"^\s*(?<header>(?<visible>[Vv])(?<enabled>[Ee]){Delimeter}(?<type>\w+){Delimeter}(?<name>.*)?{Delimeter})(?<body>.*)?$";
+        public static readonly Regex ComponentRegex = new Regex(Pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
         [JsonIgnore]
         public string Header => ComponentRegex.Match(ToString()).Groups["header"].Value;
         [JsonIgnore]
         public string Body => ComponentRegex.Match(ToString()).Groups["body"].Value;
-        public string ComponentString { get; set; }                 //Hack for serialization
+        [JsonIgnore]
+        public bool Verbose => UtilityBeltPlugin.Instance.HudHost.Verbose;
+
         [JsonIgnore]
         public HudComponentType Type { get; set; }
         [JsonIgnore]
@@ -25,15 +29,15 @@ namespace UtilityBelt.Tools {
         [JsonIgnore]
         public bool Enabled { get; set; }                           //Used to run in background without requiring visibility
         [JsonIgnore]
-        public virtual string FriendlyName { get; set; }            //Used for querying components.  Setting uses Name/FullName?
+        public virtual string FriendlyName { get; set; }            //Used for querying components.  ISetting uses Name/FullName?
+        public string ComponentString { get; set; }                 //Hack for serialization
 
         public IHudComponent() { }
-        public virtual string Display() => "";                      // What's shown by the hud
-        //public void Update();
-
-        //Really don't love this, but not sure of a less clumsy way of checking if a string works to make a component without an instance?
         public virtual bool TryInitFromString(string args) {
             var matches = ComponentRegex.Match(args);
+
+            if (Verbose)
+                Logger.WriteToChat($"Creating HudComponent from:\n  {args}");
 
             if (!matches.Success)
                 return false;
@@ -53,7 +57,7 @@ namespace UtilityBelt.Tools {
 
             //Check for valid component
             if (!matches.Groups["type"].Value.EnumTryParse<HudComponentType>(out var componentType)) {
-                Logger.WriteToChat($"Invalid type of HUD component:\n/ub hud add <{ComponentTypes}> [args]");
+                Logger.WriteToChat($"Invalid type of HUD component:\n  /ub hud add <{ComponentTypes}> [args]");
                 return false;
             }
 
@@ -64,19 +68,29 @@ namespace UtilityBelt.Tools {
 
             if (Init(matches.Groups["body"].Value)) {
                 ComponentString = ToString();
+
+                //Re-enable  todo: rethink 
+                if (Enabled) {
+                    Enabled = false;
+                    Enable();
+                }
+
                 return true;
             }
             return false;
         }
-        public virtual bool Init(string argsBody) { return true; }  // Overridden to try to parse the body of the component string
+        public virtual bool Init(string argsBody) => true;          // Overridden to try to parse the body of the component string
         public virtual void Dispose() { }
+        public virtual void Enable() => Enabled = true;
+        public virtual void Disable() => Enabled = false;
+        public virtual string Display() => "";                      // What's shown by the hud
         public override string ToString() {
             return CreateHeader(Type, Visible, Enabled, FriendlyName);
         }
         public static string CreateHeader(HudComponentType type, bool visible = true, bool enabled = true, string name = "") {
-            return $"{(visible ? "V" : "v")}{(enabled ? "E" : "e")}{HeaderDelimeter}" +
-                $"{type}{HeaderDelimeter}" +
-                $"{name}{HeaderDelimeter}";
+            return $"{(visible ? "V" : "v")}{(enabled ? "E" : "e")}{Delimeter}" +
+                $"{type}{Delimeter}" +
+                $"{name}{Delimeter}";
         }
 
         #region ISetting?
@@ -91,41 +105,29 @@ namespace UtilityBelt.Tools {
             return base.GetDefaultValue();
         }
         #endregion
+
+        public static string GetUsage(HudComponentType type) => type switch {
+            HudComponentType.Expression => "Usage: [interval in ms = 5000] <meta expression>",
+            _ => "Usage: n/a",
+        };
     }
 
     public class ExpressionHudComponent : IHudComponent {
         const string ArgsPattern = @"^\s*((?<interval>\d+)\s+)?(?<expression>.+)$";
+        CompiledExpression compiledExpression;      //Expressions are compiled once
         string expression;
-        string expressionResult;        //Cached expression result
-        protected float updateInterval = 5000;    //Min time between updates in ms
-        DateTime lastUpdate = DateTime.MinValue;
+        string expressionResult;                    //Cached expression result
+        double updateInterval = 5000;               //Min time between updates in ms
+        DateTime lastRun = DateTime.MinValue;
 
         public ExpressionHudComponent() { }
 
-        public override string Display() {
-            //Gate update
-            if ((DateTime.Now - lastUpdate).TotalMilliseconds > updateInterval) {
-                lastUpdate = DateTime.Now;
-
-                try {
-                    var watch = new System.Diagnostics.Stopwatch();
-                    watch.Start();
-                    var res = UtilityBeltPlugin.Instance.VTank.EvaluateExpression(expression, false);
-                    watch.Stop();
-                    expressionResult = $"Result: [{ExpressionVisitor.GetFriendlyType(res.GetType())}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)";
-                }
-                catch (Exception ex) {
-                    //Logger.LogException(ex, false);
-                    expressionResult = $"Error: {ex.Message}";
-                }
-            }
-
-            return expressionResult;
-        }
+        public override string Display() => expressionResult;
 
         public override bool Init(string args) {
             if (args is null) {
-                //Logger.WriteToChat("Missing expression for ExpressionHudComponent");
+                if (Verbose)
+                    Logger.WriteToChat("Missing expression for Expression HudComponent");
                 return false;
             }
             //Parse args
@@ -133,27 +135,87 @@ namespace UtilityBelt.Tools {
 
             //Check failure
             if (!match.Success) {
-                //Logger.WriteToChat($"Malformed string to create {this.GetType().Name}{(String.IsNullOrEmpty(args) ? $" from:\n  " + args : ".")}");
+                if (Verbose)
+                    Logger.WriteToChat($"Malformed string to create {this.GetType().Name}{(String.IsNullOrEmpty(args) ? $" from:\n  " + args : ".")}");
                 return false;
             }
 
             //Initialize
             if (match.Groups["interval"].Success)
-                this.updateInterval = float.Parse(match.Groups["interval"].Value);
+                this.updateInterval = double.Parse(match.Groups["interval"].Value);
             this.expression = match.Groups["expression"].Value;
 
             if (String.IsNullOrEmpty(FriendlyName))
-                FriendlyName = $"Ex: {expression}";
+                FriendlyName = $"Ex:{expression}";
 
             //Silently run expression to test.
             //Todo: decide if this results in a failure to initialize vs just being a potentially temp invalid expression?
-            try { UtilityBeltPlugin.Instance.VTank.EvaluateExpression(expression); }
+            try {
+                compiledExpression = UtilityBeltPlugin.Instance.VTank.CompileExpression(expression);
+                expressionResult = compiledExpression.Run(false).ToString();
+                
+                if (Verbose)
+                    Logger.WriteToChat($"Expression HudComponent added:\n  Name: {FriendlyName}\n  Expression: {expression}\n  Interval: {updateInterval}");
+            }
             catch (Exception ex) {
-                //Logger.WriteToChat($"Component not added due to failure to run expression:\n{expression}");
+                if (Verbose)
+                    Logger.WriteToChat($"Component not added due to failure to run expression:\n  {expression}");
                 return false;
             }
 
             return true;
+        }
+
+        private void Core_RadarUpdate(double uptime) {
+            //Gate update
+            var lapsed = DateTime.Now - lastRun;
+            if (lapsed.TotalMilliseconds < updateInterval)
+                return;
+            lastRun = DateTime.Now; //Todo: could add more precision with exact time remaining / renderframe if it matters
+
+            if (Verbose)
+                Logger.WriteToChat($"Evaluating {FriendlyName}:\n  Expression: {expression}\n  Interval: {lapsed.TotalMilliseconds}/{updateInterval}ms");
+
+            try {
+                //var watch = new System.Diagnostics.Stopwatch();
+                //watch.Start();
+                expressionResult = $"{FriendlyName}: {compiledExpression.Run(false).ToString()}";
+                //watch.Stop();
+                //expressionResult = $"Result: [{ExpressionVisitor.GetFriendlyType(res.GetType())}] {res} ({Math.Round(watch.ElapsedTicks / 10000.0, 3)}ms)";
+                //Todo decide about requesting rerender
+                UtilityBeltPlugin.Instance.HudHost.RequestRender();
+            }
+            catch (Exception ex) {
+                //Todo: this 
+                if (Verbose)
+                    Logger.WriteToChat($"Disabling expression after failure: {expression}");
+                Disable();
+                expressionResult = $"Error";
+            }
+        }
+
+        public override void Enable() {
+            if (Verbose)
+                Logger.WriteToChat($"{(Enabled ? "Already enabled" : "Enabling")} {FriendlyName}...");
+
+            if (!Enabled)
+                UBHelper.Core.RadarUpdate += Core_RadarUpdate;
+            Enabled = true;
+
+        }
+
+        public override void Disable() {
+            if (Verbose)
+                Logger.WriteToChat($"{(!Enabled ? "Already disabled" : "Disabling")} {FriendlyName}...");
+
+            if (Enabled)
+                UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
+            Enabled = false;
+        }
+
+        public override void Dispose() {
+            if (Enabled)
+                UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
         }
 
         public override string ToString() {
@@ -349,79 +411,41 @@ namespace UtilityBelt.Tools {
     //    }
     //}
     #endregion
-
-    #region Untested expression that would request its own rendering
-    /// <summary>
-    /// Possible example of an expression that requests its own refreshes
-    /// </summary>
-    //public class RefreshingExpressionHudComponent : ExpressionHudComponent {
-    //    DateTime lastRender = DateTime.MinValue;
-    //    public override bool Init(string args) {
-    //        CoreManager.Current.RenderFrame += Current_RenderFrame;
-    //        return base.Init(args);
-    //    }
-
-    //    private void Current_RenderFrame(object sender, EventArgs e) {
-    //        if ((DateTime.Now - lastRender).TotalMilliseconds < this.updateInterval)
-    //            return;
-
-    //        UtilityBeltPlugin.Instance.HudHost.RequestRender();
-    //        lastRender = DateTime.Now;
-    //    }
-
-    //    public override void Dispose() {
-    //        CoreManager.Current.RenderFrame -= Current_RenderFrame;
-    //        base.Dispose();
-    //    }
-    //}
-
     #endregion
-    #endregion
-
-    public enum HudComponentType {
-        Expression, Ex = Expression,
-        ExperienceTracker, Xp = ExperienceTracker,
-        //EventCounter, Ec = EventCounter,
-        //RefreshingExpression, REx = Expression,
-    }
 
     #region Factory
-    public class HudComponentFactory {
-        public static bool TryParseFromString(string argsWithType, out IHudComponent component, string name = "", bool silent = false) {
-            component = null;
-            var match = IHudComponent.ComponentRegex.Match(argsWithType);
+    public enum HudComponentType {
+        Expression, Ex = Expression,
+        //ExperienceTracker, Xp = ExperienceTracker,
+        //EventCounter, Ec = EventCounter,
+    }
 
+    public class HudComponentFactory {
+        public static bool TryParseFromString(string args, out IHudComponent component) {
+            component = null;
+
+            //Parse
+            var match = IHudComponent.ComponentRegex.Match(args);
+            if (!match.Success) {
+                if (UtilityBeltPlugin.Instance.HudHost.Verbose)
+                    Logger.WriteToChat($"Failed to parse HudComponent from:\n  {args}");
+            }
+
+            //Create component
             if (!match.Groups["type"].Value.EnumTryParse<HudComponentType>(out var componentType)) {
-                if (!silent)
+                if (UtilityBeltPlugin.Instance.HudHost.Verbose)
                     Logger.WriteToChat($"Invalid type of HUD component:\n/ub hud add <{ComponentTypes}> [args]");
                 return false;
             }
-
-            var header = IHudComponent.CreateHeader(componentType, name: name);
-
-            return TryParseFromString(componentType, header + match.Groups["body"].Value, out component);
-        }
-
-        public static bool TryParseFromString(HudComponentType componentType, string args, out IHudComponent component, string name = "", bool silent = false) {
-            component = null;
-
-            switch (componentType) {
-                case HudComponentType.Expression or HudComponentType.Ex:
-                    component = new ExpressionHudComponent();
-                    break;
-                case HudComponentType.ExperienceTracker or HudComponentType.Xp:
-                    component = new ExperienceStatistics();
-                    break;
-                //case HudComponentType.EventCounter or HudComponentType.Ec:
-                //    component = new EventCounter();
-                    break;
-                //case HudComponentType or HudComponentType.REx:
-                //    component = new RefreshingExpressionHudComponent();
-                //    break;
-            }
+            component = componentType switch {
+                HudComponentType.Expression or HudComponentType.Ex => new ExpressionHudComponent(),
+            };
 
             return component.TryInitFromString(args);
         }
+
+        public static string CreateComponentString(HudComponentType componentType, bool visible = true, bool enabled = true, string args = "", string name = "") =>
+            IHudComponent.CreateHeader(componentType, visible, enabled, name) + args;
     }
     #endregion
 }

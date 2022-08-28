@@ -1,17 +1,11 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Drawing;
 using System.Linq;
-using System.Reflection;
-using System.Text;
 using UtilityBelt.Lib.Settings;
-using VirindiViewService;
 using VirindiViewService.Controls;
 using UBLoader.Lib.Settings;
 using UtilityBelt.Tools;
-using Decal.Filters;
 
 namespace UtilityBelt.Views {
 
@@ -24,13 +18,13 @@ namespace UtilityBelt.Views {
         private HudList ChildList;
         private HudFixedLayout SettingsFormLayout;
         private HudCombo ComponentType;
-        private HudStaticText BodyLabel;
         private HudTextBox BodyValue;
         private HudTextBox FriendlyName;
         private HudButton Cancel;
         private HudButton AddOrUpdate;
         private HudButton Duplicate;
         private HudButton ClearAll;
+        private HudStaticText UsageLabel;
 
         private MainView mainView;
         private int selectedIndex = -1;
@@ -65,7 +59,6 @@ namespace UtilityBelt.Views {
             SettingsFormLayout = (HudFixedLayout)view["SettingsForm"];
 
             ComponentType = (HudCombo)view["ComponentType"];
-            BodyLabel = (HudStaticText)view["BodyLabel"];
             BodyValue = (HudTextBox)view["BodyValue"];
             FriendlyName = (HudTextBox)view["FriendlyName"];
 
@@ -74,6 +67,7 @@ namespace UtilityBelt.Views {
             Duplicate = (HudButton)view["Duplicate"];
             ClearAll = (HudButton)view["ClearAll"];
 
+            UsageLabel = (HudStaticText)view["UsageLabel"];
 
             for (var i = 0; i < uniqueTypes.Length; i++)
                 ComponentType.AddItem(uniqueTypes[i].ToString(), uniqueTypes[i]);
@@ -103,6 +97,7 @@ namespace UtilityBelt.Views {
                             ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).TextColor = view.Theme.GetColor("ListText");
                         }
 
+                        //Todo: figure out why second column text not set to red
                         selectedIndex = row;
                         ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[0]).TextColor = Color.Red;
                         ((HudStaticText)((HudList.HudListRowAccessor)ChildList[selectedIndex])[1]).TextColor = Color.Red;
@@ -144,7 +139,10 @@ namespace UtilityBelt.Views {
                         break;
 
                     case 6: // enabled
-                        Collection[row].Enabled = !Collection[row].Enabled;
+                        if (Collection[row].Enabled)
+                            Collection[row].Disable();
+                        else
+                            Collection[row].Enable();
                         ResetForm();
                         break;
                 }
@@ -157,10 +155,13 @@ namespace UtilityBelt.Views {
                 var type = uniqueTypes[ComponentType.Current];
                 var name = FriendlyName.Text;
                 var body = BodyValue.Text;
-                var header = IHudComponent.CreateHeader(type, name: name);
+                var visible = (selectedIndex >= 0 && selectedIndex < Collection.Count) ? Collection[selectedIndex].Visible : true;
+                var enabled = (selectedIndex >= 0 && selectedIndex < Collection.Count) ? Collection[selectedIndex].Enabled : true;
+                
+                var componentString = HudComponentFactory.CreateComponentString(type, visible, enabled, body, name);
 
-                if (!HudComponentFactory.TryParseFromString(type, header + body, out var component, silent: true)) {
-                    Logger.WriteToChat($"Unable to create component:\n  Header: {header}\n    Body: {body}");
+                if (!HudComponentFactory.TryParseFromString(componentString, out var component)) {
+                    Logger.WriteToChat($"Unable to create component:\n  {componentString}");
                     return;
                 }
 
@@ -199,7 +200,7 @@ namespace UtilityBelt.Views {
         private void Duplicate_Hit(object sender, EventArgs e) {
             try {
                 if (selectedIndex != -1) {  //Check shouldn't be needed
-                    if (HudComponentFactory.TryParseFromString(Collection[selectedIndex]?.ToString(), out var dupe, silent: true))
+                    if (HudComponentFactory.TryParseFromString(Collection[selectedIndex]?.ToString(), out var dupe))
                         Collection.Insert(selectedIndex, dupe);
                 }
                 ResetForm();
@@ -219,6 +220,8 @@ namespace UtilityBelt.Views {
             //Re-render?
             UtilityBeltPlugin.Instance.HudHost.RequestRender();
 
+            UsageLabel.Text = IHudComponent.GetUsage(uniqueTypes[ComponentType.Current]);
+
             var i = 0;
             var scrollPosition = ChildList.ScrollPosition;
             ChildList.ClearRows();
@@ -236,7 +239,6 @@ namespace UtilityBelt.Views {
                     form = new SettingsForm(Setting, SettingsFormLayout, typeof(IHudComponent), Collection[selectedIndex]);
                 }
 
-                //((HudStaticText)row[0]).Text = child.ToString();
                 ((HudStaticText)row[0]).Text = $"{child.FriendlyName}";
                 ((HudStaticText)row[1]).Text = $"{child.Body}";
                 ((HudPictureBox)row[2]).Image = 0x060011F8; // delete

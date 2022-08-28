@@ -12,7 +12,7 @@ namespace UtilityBelt.Lib.Models {
             Context = context;
         }
 
-        public object Run() {
+        public object Run(bool safe = true) {
             try {
                 var Visitor = new ExpressionVisitor();
                 var result = Visitor.Visit(Context);
@@ -34,7 +34,33 @@ namespace UtilityBelt.Lib.Models {
             catch (Exception ex) {
                 Logger.Error($"Error running string expression: {Context.GetText()}");
                 Logger.Error(UtilityBeltPlugin.Instance.Plugin.Debug ? ex.ToString() : ex.Message.ToString());
-                return 0;
+                if (safe)
+                    return 0;
+                else throw ex;
+            }
+        }
+
+        public bool Test() {
+            try {
+                var Visitor = new ExpressionVisitor();
+                var result = Visitor.Visit(Context);
+
+                // check for any modifications to global/persistent variables that were accessed,
+                // and save them to the database
+                foreach (var kv in Visitor.State.GlobalVariables) {
+                    if (kv.Value is ExpressionObjectBase obj && obj.HasChanges)
+                        UtilityBeltPlugin.Instance.VTank.Setgvar(kv.Key, kv.Value);
+                }
+
+                foreach (var kv in Visitor.State.PersistentVariables) {
+                    if (kv.Value is ExpressionObjectBase obj && obj.HasChanges)
+                        UtilityBeltPlugin.Instance.VTank.Setpvar(kv.Key, kv.Value);
+                }
+
+                return true;
+            }
+            catch (Exception ex) {
+                return false;
             }
         }
     }

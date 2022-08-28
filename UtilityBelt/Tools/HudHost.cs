@@ -8,23 +8,33 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.Linq;
 using ObservableChange = System.Collections.Specialized.NotifyCollectionChangedAction;
+using System.Collections.Generic;
+using Microsoft.DirectX.Direct3D;
 
 namespace UtilityBelt.Tools {
     [Name("HudHost")]
     [Summary("HudHost creates and manages HUDs")]
-    [FullDescription(@"todo")]
+    [FullDescription(@"
+HudHost lets you create and manage HUD components.  
+
+Currently the only type of component is an expression that runs at a specified rate.
+
+If an expression component is enabled it will run whether it is visible or not.  
+
+If it is visible it will display the last result of its expression.
+")]
     public class HudHost : ToolBase {
         #region Locals / Constants
         private const int MIN_HUD_WIDTH = 50;               //Min dimensions to keep Hud.Resize in expected range and allow moving a HUD without components on it
         private const int MIN_HUD_HEIGHT = 50;
         private const int HUD_REFRESH_RATE = 1000 * 5;      //Rate HUD calls Render
         private static int MIN_REFRESH_RATE = 100;          //Used to gate re-rendering requested from components.  Min of .2 fps?
-        private DateTime lastRender = DateTime.MinValue;    
+        private DateTime lastRender = DateTime.MinValue;
         private bool loggingOff = false;
         private string fontFace;
         private int fontWeight;
         private Font font;
-        private int LabelFontSize = 10;
+
 
         private UBHud hud;
         private TimerClass drawTimer;
@@ -33,6 +43,12 @@ namespace UtilityBelt.Tools {
         #region Config
         [Summary("Enabled")]
         public readonly Setting<bool> Enabled = new Setting<bool>(true);
+
+        [Summary("Verbose")]
+        public readonly Setting<bool> Verbose = new Setting<bool>(false);
+
+        [Summary("HudHost HUD Position X")]
+        public readonly Setting<int> LabelFontSize = new(10);
 
         //Conversion to px with * 16 and a constant ratio I fudged.  No luck measuring text properly (with large space formatting
         [Summary("HudHost Scale")]
@@ -49,19 +65,20 @@ namespace UtilityBelt.Tools {
         #endregion // Config
 
         #region Commands
-        const string CommandPattern = $@"^(?<command>add|clear|list|hide|show|toggle)(?<args>.+)?$";  //Should match HudHostCommand enum
+        const string CommandPattern = $@"^(?<command>add|clear|list|hide|show|toggle|enable|disable)(?<args>.+)?$";  //Should match HudHostCommand enum
         static string HostCommands = String.Join("|", Enum.GetNames(typeof(HudHostCommand)).OrderBy(x => x).ToArray()).ToLower();
-        public static string ComponentTypes = String.Join("|", Enum.GetNames(typeof(HudComponentType)).OrderBy(x => x).ToArray()).ToLower();
-        static string AddComponentPattern = $@"(?<type>{ComponentTypes})(\.(?<name>\w+))?(\s+(?<args>.+))?";
+        public static string ComponentTypes = String.Join("|", Enum.GetNames(typeof(HudComponentType)).OrderBy(x => x).ThenByDescending(x => x.Length).ToArray()).ToLower();
+        static string AddComponentPattern = $@"^(?<type>{ComponentTypes})(\.(?<name>\w+))?(\s+(?<args>.+))?$";
 
         [Summary("Manages HUD components.")]
         [Example("/ub hud add", "Lists the types of HUDs that may be added")]
         [Example("/ub hud ex getplayercoordinates[]", "Creates a HUD that displays the result of the getplayercoordinates[] expression")]
-        [Example("/ub hud ex 60000 ustopen[]", "Opens your ust the first time the HUD renders every 60 seconds")]
-        [Example("/ub hud ex.ust ustopen[]", "Opens your ust the first time the HUD renders every 60 seconds")]
+        [Example("/ub hud ex.Ust 60000 ustopen[]", "Creates an expression named `Ust` that ppens your ust every 60 seconds")]
         [Example("/ub hud list", "Lists all HUDs")]
-        [Example("/ub hud hide", "Makes all HUDs hidden")]
+        [Example("/ub hud hide Comps", "Makes all HUDs with Comps in their name hidden")]
         [Example("/ub hud show", "Makes all HUDs visible")]
+        [Example("/ub hud enable", "Enables all HUDs updating")]
+        [Example("/ub hud disable", "Disables all HUDs updating")]
         [Example("/ub hud toggle", "Toggles visibility of all HUDs")]
         [Example("/ub hud clear", "Clears all HUDs")]
         [Usage($"/ub hud <{CommandPattern}> [args]")]
@@ -79,23 +96,23 @@ namespace UtilityBelt.Tools {
             //Create filtered (IHudComp,index) based on args used by most commands
             var filter = HudComponents.Value.Select((c, index) => new { c, index })
                 .Where(x => x.c.FriendlyName is null || x.c.FriendlyName.Contains(argsText, StringComparison.InvariantCultureIgnoreCase));
-            if (cmd != HudHostCommand.Add) { 
+            if (cmd != HudHostCommand.Add) {
                 //Early quit if there aren't any HudComponents and one isn't being added
                 if (filter.Count() == 0) {
                     Logger.WriteToChat($"There are currently no HUD components to {cmd}.");
                     return;
                 }
             }
-            
+
             switch (cmd) {
                 case HudHostCommand.Add:
                     if (noArgs) {
-                        Logger.WriteToChat($"Specify type of HUD component to add:\n/ub hud add {ComponentTypes} [args]");
+                        Logger.WriteToChat($"Specify type of HUD component to add:\n/ub hud add {ComponentTypes}[.Name] [args]");
                         return;
                     }
 
                     if (TryCreateHudComponentFromCommand(argsText, out var component)) {
-                        HudComponents.Value.Add(component);  
+                        HudComponents.Value.Add(component);
                     }
                     break;
                 case HudHostCommand.List:
@@ -126,20 +143,23 @@ namespace UtilityBelt.Tools {
                 case HudHostCommand.Enable:
                     Logger.WriteToChat($"Enabling {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
-                        HudComponents.Value[comp.index].Enabled= true;
+                        HudComponents.Value[comp.index].Enable();
                     }
                     break;
                 case HudHostCommand.Disable:
                     Logger.WriteToChat($"Disabling {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
-                        HudComponents.Value[comp.index].Enabled = false;
+                        HudComponents.Value[comp.index].Disable();
                     }
                     break;
                 case HudHostCommand.Toggle:
                     Logger.WriteToChat($"Toggling {filter.Count()} HUD components.");
                     foreach (var comp in filter) {
                         HudComponents.Value[comp.index].Visible = !HudComponents.Value[comp.index].Visible;
-                        HudComponents.Value[comp.index].Enabled = !HudComponents.Value[comp.index].Enabled;
+                        if (HudComponents.Value[comp.index].Enabled)
+                            HudComponents.Value[comp.index].Disable();
+                        else
+                            HudComponents.Value[comp.index].Enable();
                     }
                     break;
             }
@@ -188,21 +208,10 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat("Malformed HudComponentType in command: " + commandString);
                 return false;
             }
-            Logger.WriteToChat("Name found? " + match.Groups["name"].Value);
-            Logger.WriteToChat($"Header:\n{IHudComponent.CreateHeader(componentType, name: match.Groups["name"].Value)}");
-            var componentString = IHudComponent.CreateHeader(componentType, name: match.Groups["name"].Value) + match.Groups["args"].Value;
-            //Logger.WriteToChat($"Trying to create {componentType} with body {match.Groups["args"].Value} from command:\n{commandString} -->\n{componentString}");
-            
+
+            var componentString = HudComponentFactory.CreateComponentString(componentType, name: match.Groups["name"].Value, args: match.Groups["args"].Value);
+
             return HudComponentFactory.TryParseFromString(componentString, out component);
-        }
-
-        public bool TryCreateHudComponent(string componentString, out IHudComponent component) {
-            //Logger.WriteToChat("Trying to create component from: " + componentString);
-            component = null;
-            if (!HudComponentFactory.TryParseFromString(componentString, out component))
-                return false;
-
-            return true;
         }
 
         //Find the first Component that matches the body of the HudComponent
@@ -231,7 +240,6 @@ namespace UtilityBelt.Tools {
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
-
         private void TryEnable() {
             if (Enabled && HudComponents.Value is not null) {
                 CreateHud();
@@ -246,6 +254,12 @@ namespace UtilityBelt.Tools {
                 Render();
                 return;
             }
+            else {
+                if (Verbose)
+                    Logger.WriteToChat($"Removing {HudComponents.Value.Count} HUD components...");
+                foreach (var component in HudComponents.Value)
+                    component.Dispose();
+            }
 
             if (drawTimer != null)
                 drawTimer.Stop();
@@ -255,9 +269,12 @@ namespace UtilityBelt.Tools {
 
         //Recreate components from a stored component string?  Hack for serialization issues
         private void RecreateComponents() {
+            if (Verbose)
+                Logger.WriteToChat($"Creating {HudComponents.Value.Count} HUD components...");
             for (var i = 0; i < HudComponents.Value.Count; i++) {
                 var comp = HudComponents.Value[i];
-                if (TryCreateHudComponent(comp.ComponentString, out var newComp)) {
+
+                if (HudComponentFactory.TryParseFromString(comp.ComponentString, out var newComp)) {
                     HudComponents.Value[i] = newComp;
                     comp.Dispose();
                 }
@@ -284,7 +301,12 @@ namespace UtilityBelt.Tools {
             if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
                 return;
 
-            TryEnable();
+            //Leaving the switch in case anything else gets added
+            switch (e.PropertyName) {
+                case "Enabled":
+                    TryEnable();
+                    break;
+            }
         }
 
         private void DrawTimer_Timeout(Decal.Interop.Input.Timer Source) {
@@ -330,30 +352,20 @@ namespace UtilityBelt.Tools {
         }
         private void HudComponents_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) {
             try {
-                //string componentString = e.Action switch {
-                //    ObservableChange.Add => e.NewItems[0].ToString(),
-                //    ObservableChange.Remove => e.OldItems[0].ToString(),
-                //    ObservableChange.Replace => e.OldItems[0].ToString() + "\n-->" +
-                //                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
-                //    ObservableChange.Reset => e.OldItems is null ? "<null>" : e.OldItems[0].ToString() + "\n-->" +
-                //                   e.NewItems is null ? "<null>" : e.NewItems[0].ToString(),
-                //    _ => null
-                //};
-                //int index = e.Action switch {
-                //    ObservableChange.Add => e.NewStartingIndex,
-                //    ObservableChange.Remove => e.OldStartingIndex,
-                //    ObservableChange.Replace => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,  //Just used for debug.
-                //    ObservableChange.Reset => e.OldStartingIndex,// * 1000000 + e.NewStartingIndex,
-                //    _ => -1
-                //};
-                //Logger.WriteToChat($"Observable Change {e.Action}:\n  {index} - {componentString}");
-                return;
                 switch (e.Action) {
                     case ObservableChange.Replace:
                     case ObservableChange.Remove:
                         ((IHudComponent)e.OldItems[0])?.Dispose();
                         break;
                     case ObservableChange.Reset:
+                        foreach (var item in e.OldItems)
+                            ((IHudComponent)item)?.Dispose();
+                        break;
+                    case ObservableChange.Add:
+                        if (Enabled)
+                            ((IHudComponent)e.NewItems[0])?.Enable();
+                        else
+                            ((IHudComponent)e.NewItems[0])?.Disable();
                         break;
                 }
                 Render();
@@ -416,7 +428,7 @@ namespace UtilityBelt.Tools {
             HudComponents.Value.CollectionChanged -= HudComponents_CollectionChanged;
 
             foreach (var component in HudComponents.Value) {
-                component.Dispose();
+                component?.Dispose();
             }
 
             if (drawTimer != null) drawTimer.Stop();

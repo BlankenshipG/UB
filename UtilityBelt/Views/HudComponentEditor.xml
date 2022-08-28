@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0"?>
 <view icon="8123" title="HudComponent Editor" width="676" height="300">
 	<control progid="DecalControls.FixedLayout" clipped="">
-		<control progid="DecalControls.List" name="ChildList" left="0" top="0" width="676" height="152">
+		<control progid="DecalControls.List" name="ChildList" left="0" top="0" width="676" height="150">
 			<column progid="DecalControls.TextColumn" fixedwidth="150" name="Name" />
 			<column progid="DecalControls.TextColumn" fixedwidth="380" name="Value" />
 			<column progid="DecalControls.IconColumn" fixedwidth="16" name="Delete" />
@@ -9,9 +9,8 @@
 			<column progid="DecalControls.IconColumn" fixedwidth="16" name="Down" />
 			<column progid="DecalControls.IconColumn" fixedwidth="16" name="Visible" />
 			<column progid="DecalControls.IconColumn" fixedwidth="16" name="Enabled" />
-			<!--Other bool stuff here?  If I can find proper icons.  RBY Hearts maybe-->
 		</control>
-		<control name="SettingsForm" progid="DecalControls.FixedLayout" clipped="" left="0" top="156" width="676" height="100">
+		<control name="SettingsForm" progid="DecalControls.FixedLayout" clipped="" left="0" top="156" width="676" height="150">
 			<control progid="DecalControls.StaticText" name="TypeLabel" left="8" top="5" width="30" height="24" justify="Left" text="Type: "/>
 			<control progid="DecalControls.Choice" name="ComponentType" left="42" top="5" width="120" height="24"/>
 			<control progid="DecalControls.StaticText" name="TypeLabel" left="170" top="5" width="30" height="24" justify="Left" text="Name: "/>
@@ -22,6 +21,7 @@
 			<control progid="DecalControls.PushButton" name="AddOrUpdate" left="120" top="60" width="110" height="20" text="Add"/>
 			<control progid="DecalControls.PushButton" name="Duplicate" left="240" top="60" width="110" height="20" text="Duplicate"/>
 			<control progid="DecalControls.PushButton" name="ClearAll" left="360" top="60" width="110" height="20" text="Clear All"/>
+			<control progid="DecalControls.StaticText" name="UsageLabel" left="8" top="84" width="660" height="40" justify="Left" text="Usage: "/>
 		</control>
 	</control>
 </view>
