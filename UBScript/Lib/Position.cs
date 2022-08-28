@@ -76,7 +76,7 @@ namespace UBScript.Lib {
         }
 
         public override string ToString() {
-            return $"0x{Landcell} [{Frame.Origin.X} {Frame.Origin.Y} {Frame.Origin.Z}] {Frame.Orientation.W} {Frame.Orientation.X} {Frame.Orientation.Y} {Frame.Orientation.Z}";
+            return $"0x{Landcell:X8} [{Frame.Origin.X} {Frame.Origin.Y} {Frame.Origin.Z}] {Frame.Orientation.W} {Frame.Orientation.X} {Frame.Orientation.Y} {Frame.Orientation.Z}";
         }
     }
 }

@@ -118,7 +118,7 @@ namespace UBScript.Lib {
         /// <summary>
         /// the container id this is inside, 0 if none.
         /// </summary>
-        public uint ContainerId { get; internal set; }
+        public uint ContainerId => Value(InstancePropertyID.Container);
 
         /// <summary>
         /// The container weenie this weenie is inside. null if none
@@ -128,7 +128,7 @@ namespace UBScript.Lib {
         /// <summary>
         /// the id of the object wielding this item, 0 if none
         /// </summary>
-        public uint WielderId { get; internal set; }
+        public uint WielderId => Value(InstancePropertyID.Wielder);
 
         /// <summary>
         /// The weenie wielding this weenie, null if none
@@ -238,7 +238,7 @@ namespace UBScript.Lib {
             while (true) {
                 var foundInstance = false;
                 foreach (var instancePropertyID in _parentInstanceIds) {
-                    var instanceId = finalParent.Value(InstancePropertyID.Container);
+                    var instanceId = finalParent.Value(instancePropertyID);
                     if (instanceId != 0) {
                         if (_gameState.WorldState.Weenies.TryGetValue(instanceId, out Weenie instance)) {
                             finalParent = instance;
@@ -412,8 +412,6 @@ namespace UBScript.Lib {
                     }
                     // check for new container
                     if (value != 0 && _gameState.WorldState.Weenies.TryGetValue(value, out Weenie newContainer)) {
-                        // set new container
-                        ContainerId = value;
                         // add to parent container items
                         switch (ContainerProperties) {
                             case ContainerProperties.None:
@@ -427,6 +425,8 @@ namespace UBScript.Lib {
                     }
                     break;
                 case InstancePropertyID.Wielder:
+                    //_log.Log($"Setting {Name} 0x{Id:X8} wielder to 0x{value:X8}");
+
                     // check for old wielder
                     if (InstanceValues.TryGetValue(key, out uint oldWielderId)) {
                         // try and remove this from old wielder equipment
@@ -436,8 +436,6 @@ namespace UBScript.Lib {
                     }
                     // check for new wielder
                     if (value != 0 && _gameState.WorldState.Weenies.TryGetValue(value, out Weenie newWielder)) {
-                        // set new wielder
-                        WielderId = value;
                         // add to parent equipment
                         newWielder.EquipmentIds.Add(Id);
                     }

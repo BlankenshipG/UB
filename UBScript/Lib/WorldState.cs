@@ -95,15 +95,17 @@ namespace UBScript.Lib {
                 if (weenie.WielderId == _gameState.CharacterId || weenie.ContainerId == _gameState.CharacterId)
                     continue;
 
-                // todo: need to use visible cells while inside, and currentlandblock or adjacent while outside...
-                var isInRange = weenie.GetFinalParent().Position.DistanceTo(_gameState.CharacterState.Weenie.Position) < FORGET_OBJECT_MAX_DISTANCE;
-                if (isInRange)
-                    weenie.LastAccessTime = DateTime.UtcNow;
+                var parent = weenie.GetFinalParent();
+                bool isVisible = false;
 
-                if (DateTime.UtcNow - weenie.LastAccessTime > TimeSpan.FromSeconds(FORGET_OBJECT_TIME_SECONDS)) {
-                    if (!isInRange) {
-                        RemoveWeenie(weenie.Id);
-                    }
+                if (PhysicsEnvironment.IsLandcellVisible(parent.Position.Landcell)) {
+                    weenie.LastAccessTime = DateTime.UtcNow;
+                    isVisible = true;
+                }
+
+                if (!isVisible && DateTime.UtcNow - weenie.LastAccessTime > TimeSpan.FromSeconds(FORGET_OBJECT_TIME_SECONDS)) {
+                    //_log.Log($"Removing 0x{weenie.Id:X8} {weenie.Name} because LastSeenTime > 25s and parent: 0x{parent.Id:X8} {parent.Name}");
+                    RemoveWeenie(weenie.Id);
                 }
             }
         }
@@ -137,7 +139,16 @@ namespace UBScript.Lib {
                 return;
             
             if (Weenies.TryGetValue(itemGuid, out Weenie weenieToRemove)) {
-                _log.Log($"Remove weenie: {weenieToRemove.Name} // wielder: {weenieToRemove.Wielder?.Name} // container: {weenieToRemove.Container?.Name}");
+                var visibility = "";
+
+                if (PhysicsEnvironment.IsDungeon) {
+                    visibility = $"(landcell: {weenieToRemove.Position.Landcell:X8}, visible cells: {string.Join(", ", PhysicsEnvironment.VisibleLandcells.Select(lb => $"{lb:X8}").ToArray())})";
+                }
+                else {
+                    visibility = $"(landblock: {weenieToRemove.Position.Landcell:X8}, adjacent: {string.Join(", ", PhysicsEnvironment.VisibleLandblocks.Select(lb => $"{lb:X8}").ToArray())})";
+                }
+
+                _log.Log($"Scripts_RemoveWeenie: 0x{weenieToRemove.Id:X8} {weenieToRemove.Name} // {visibility}");
 
                 // try update containers / equipment lists of parent
                 if (weenieToRemove.ContainerId != 0 && Weenies.TryGetValue(weenieToRemove.ContainerId, out Weenie container)) {
@@ -151,6 +162,7 @@ namespace UBScript.Lib {
                             break;
                     }
                 }
+
                 if (weenieToRemove.WielderId != 0 && Weenies.TryGetValue(weenieToRemove.WielderId, out Weenie wielder)) {
                     wielder.EquipmentIds.Remove(weenieToRemove.Id);
                 }
@@ -449,6 +461,8 @@ namespace UBScript.Lib {
             weenie.UpdateObjDesc(e.Data.objDesc);
             weenie.UpdatePhysicsDesc(e.Data.physicsdesc);
             weenie.UpdateWeenieDesc(e.Data.wdesc);
+
+            //_log.Log($"Updated 0x{weenie.Id:X8} {weenie.Name} // flags: {(PhysicsDescriptionFlag)e.Data.physicsdesc.flags} // wielder: {weenie.Wielder?.Name}");
         }
 
         private void MessageHandler_Item_DeleteObject_S2C(object sender, Item_DeleteObject_S2C_EventArgs e) {

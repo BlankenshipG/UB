@@ -24,6 +24,11 @@ using Decal.Interop.Filters;
 using Harmony;
 using EquipMask = UBCommon.Enums.EquipMask;
 using System.Collections;
+using ACE.DatLoader.FileTypes;
+using ACE.DatLoader;
+using UBScript;
+using Position = UBScript.Lib.Position;
+using Frame = UBScript.Lib.Frame;
 
 namespace UtilityBelt.Tools {
 
@@ -128,6 +133,9 @@ namespace UtilityBelt.Tools {
             watch.Start();
 
             var gameState = UBLoader.FilterCore.Scripts.GameState;
+            var physEnv = gameState.WorldState.PhysicsEnvironment;
+            Logger.WriteToChat($"Current Cell: {physEnv.CurrentLandcell:X8} Visible Cells: {string.Join(", ", physEnv.VisibleLandcells.Select(c => $"{c:X8}").ToArray())}");
+
             //Logger.WriteToChat($"GameState Hash: {gameState.GetHashCode()}");
             //Logger.WriteToChat($"Vitae is: {gameState.CharacterState.Vitae}%");
 
@@ -343,6 +351,7 @@ namespace UtilityBelt.Tools {
         HudList UIScriptList;
         HudCombo UIAvailableScriptsCombo;
         HudButton UILoadSelectedScriptButton;
+        private PhysicsEnvironment _physEnv;
 
         public Scripts(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -370,7 +379,17 @@ namespace UtilityBelt.Tools {
 
             UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
 
+            UBLoader.FilterCore.Scripts.GameState.CharacterState.Weenie.OnPositionChanged += Weenie_OnPositionChanged;
+
+            //_physEnv = new PhysicsEnvironment(UBLoader.FilterCore.Scripts);
+
             LoadScripts();
+        }
+
+        private void Weenie_OnPositionChanged(object sender, UBScript.EventArgs.PositionChangedEventArgs e) {
+            try {
+                //_physEnv.SetLocation(e.Position);
+            } catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void WorldFilter_ReleaseObject(object sender, Decal.Adapter.Wrappers.ReleaseObjectEventArgs e) {
@@ -513,6 +532,8 @@ namespace UtilityBelt.Tools {
             UBLoader.FilterCore.Scripts.OnScriptStopped -= Scripts_OnScriptStopped;
             UBLoader.FilterCore.Scripts.OnScriptPaused -= Scripts_OnScriptPaused;
             UBLoader.FilterCore.Scripts.OnScriptUnpaused -= Scripts_OnScriptUnpaused;
+
+            UBLoader.FilterCore.Scripts.GameState.CharacterState.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
         }
     }
 }
