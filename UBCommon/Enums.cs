@@ -2816,6 +2816,16 @@ namespace UBCommon.Enums {
         YouAreNowPKLite = 0x0508,
 
         /// <summary>
+        ///  is now an open fellowship; anyone may recruit new members.
+        /// </summary>
+        IsNowOpenFellowship = 0x050B,
+
+        /// <summary>
+        ///  is now a closed fellowship.
+        /// </summary>
+        IsNowClosedFellowship = 0x050C,
+
+        /// <summary>
         /// You do not belong to a Fellowship.
         /// </summary>
         YouDoNotBelongToAFellowship = 0x050F,
@@ -2836,6 +2846,11 @@ namespace UBCommon.Enums {
         /// You are not permitted to use that hook.
         /// </summary>
         YouAreNotPermittedToUseThatHook = 0x0516,
+
+        /// <summary>
+        /// This fellowship is locked;  cannot be recruited into the fellowship.
+        /// </summary>
+        LockedFellowshipCannotRecruit = 0x0518,
 
         /// <summary>
         /// The fellowship is locked, you were not added to the fellowship.

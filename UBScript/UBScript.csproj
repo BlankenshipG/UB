@@ -43,10 +43,28 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Enums\DropItemError.cs" />
+    <Compile Include="Enums\FellowshipCreateError.cs" />
+    <Compile Include="Enums\FellowshipDisbandError.cs" />
+    <Compile Include="Enums\FellowshipDismissError.cs" />
+    <Compile Include="Enums\FellowshipGrantLeaderError.cs" />
+    <Compile Include="Enums\FellowshipQuitError.cs" />
+    <Compile Include="Enums\FellowshipRecruitError.cs" />
+    <Compile Include="Enums\FellowshipSetOpenError.cs" />
+    <Compile Include="EventArgs\DropItemResult.cs" />
+    <Compile Include="EventArgs\FellowshipCreateResult.cs" />
+    <Compile Include="EventArgs\FellowshipDisbandResult.cs" />
+    <Compile Include="EventArgs\FellowshipDismissResult.cs" />
+    <Compile Include="EventArgs\FellowshipGrantLeaderResult.cs" />
+    <Compile Include="EventArgs\FellowshipQuitResult.cs" />
+    <Compile Include="EventArgs\FellowshipRecruitResult.cs" />
+    <Compile Include="EventArgs\FellowshipSetOpenResult.cs" />
     <Compile Include="EventArgs\PositionChangedEventArgs.cs" />
     <Compile Include="ExtensionMethods.cs" />
     <Compile Include="Interfaces\Enchantment.cs" />
     <Compile Include="Interfaces\SkillFormula.cs" />
+    <Compile Include="Lib\Fellowship.cs" />
+    <Compile Include="Lib\FellowshipMember.cs" />
     <Compile Include="Lib\Frame.cs" />
     <Compile Include="Lib\PhysicsEnvironment.cs" />
     <Compile Include="Lib\Position.cs" />
@@ -59,7 +77,7 @@
     <Compile Include="Enums\AddAttributeExperienceError.cs" />
     <Compile Include="Enums\AddSkillExperienceError.cs" />
     <Compile Include="Enums\AddVitalExperienceError.cs" />
-    <Compile Include="Enums\ApplyItemResult.cs" />
+    <Compile Include="Enums\ApplyItemError.cs" />
     <Compile Include="Enums\AutoWieldItemError.cs" />
     <Compile Include="Enums\CastSpellError.cs" />
     <Compile Include="Enums\SetCombatModeError.cs" />

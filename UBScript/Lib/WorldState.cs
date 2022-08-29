@@ -140,7 +140,7 @@ namespace UBScript.Lib {
             
             if (Weenies.TryGetValue(itemGuid, out Weenie weenieToRemove)) {
                 var visibility = "";
-
+                /*
                 if (PhysicsEnvironment.IsDungeon) {
                     visibility = $"(landcell: {weenieToRemove.Position.Landcell:X8}, visible cells: {string.Join(", ", PhysicsEnvironment.VisibleLandcells.Select(lb => $"{lb:X8}").ToArray())})";
                 }
@@ -149,6 +149,7 @@ namespace UBScript.Lib {
                 }
 
                 _log.Log($"Scripts_RemoveWeenie: 0x{weenieToRemove.Id:X8} {weenieToRemove.Name} // {visibility}");
+                */
 
                 // try update containers / equipment lists of parent
                 if (weenieToRemove.ContainerId != 0 && Weenies.TryGetValue(weenieToRemove.ContainerId, out Weenie container)) {
@@ -387,8 +388,7 @@ namespace UBScript.Lib {
             weenie.UpdateStatsTable(e.Data.intStatsTable);
             weenie.UpdateStatsTable(e.Data.strStatsTable);
             weenie.UpdateStatsTable(e.Data.didStatsTable);
-
-            // todo: spells
+            weenie.UpdateSpells(e.Data.spellBook);
         }
 
         private void MessageHandler_Item_ServerSaysRemove_S2C(object sender, Item_ServerSaysRemove_S2C_EventArgs e) {

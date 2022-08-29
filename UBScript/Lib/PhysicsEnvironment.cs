@@ -65,6 +65,18 @@ namespace UBScript.Lib {
             }
         }
 
+        public bool CanSeeOutside {
+            get {
+                if (IsDungeon) {
+                    return false;
+                }
+                else if (Cells.TryGetValue(CurrentLandcell, out EnvCell currentEnvCell)) {
+                    return currentEnvCell.SeenOutside;
+                }
+                return true;
+             }
+        }
+
         private Dictionary<uint, EnvCell> Cells = new Dictionary<uint, EnvCell>();
         private Dictionary<ushort, EnvCell> cellCache = new Dictionary<ushort, EnvCell>();
         private LandblockInfo _landblockInfo;
@@ -97,9 +109,7 @@ namespace UBScript.Lib {
 
             _landblockInfo = _cellDat.ReadFromDat<LandblockInfo>(lbInfoId);
             _landblockData = _cellDat.ReadFromDat<CellLandblock>(lbDataId);
-            var frames = new List<Frame>();
 
-            _log.Log($"  - Found {_landblockInfo.NumCells} cells");
             for (var i = 0; i < _landblockInfo.NumCells; i++) {
                 EnvCell cell = _cellDat.ReadFromDat<EnvCell>((uint)((_landblockInfo.Id >> 16 << 16) + 0x00000100 + i));
 
@@ -144,10 +154,10 @@ namespace UBScript.Lib {
             if (landcell == CurrentLandcell)
                 return true;
 
-            if (IsDungeon) {
+            if (IsDungeon || !CanSeeOutside) {
                 return VisibleLandcells.Contains(landcell);
             }
-            else {
+            else  {
                 return VisibleLandblocks.Contains(landcell & 0xFFFF0000);
             }
         }
@@ -167,21 +177,21 @@ namespace UBScript.Lib {
             var southwest = GetAdjacentID(landblock, Adjacency.SouthWest);
             var southeast = GetAdjacentID(landblock, Adjacency.SouthEast);
 
-            if (north != null)
+            if (north != 0)
                 adjacents.Add(north);
-            if (south != null)
+            if (south != 0)
                 adjacents.Add(south);
-            if (west != null)
+            if (west != 0)
                 adjacents.Add(west);
-            if (east != null)
+            if (east != 0)
                 adjacents.Add(east);
-            if (northwest != null)
+            if (northwest != 0)
                 adjacents.Add(northwest);
-            if (northeast != null)
+            if (northeast != 0)
                 adjacents.Add(northeast);
-            if (southwest != null)
+            if (southwest != 0)
                 adjacents.Add(southwest);
-            if (southeast != null)
+            if (southeast != 0)
                 adjacents.Add(southeast);
 
             return adjacents;

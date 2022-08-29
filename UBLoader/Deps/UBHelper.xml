@@ -223,13 +223,13 @@
             Returns true if the current fellowship is Locked.
             </summary>
         </member>
-        <member name="M:UBHelper.Fellow.Create(System.String)">
+        <member name="M:UBHelper.Fellow.Create(System.String,System.Nullable{System.Boolean})">
             <summary>
             Create an ac fellowship
             </summary>
             <param name="name">name of the fellowship to create</param>
         </member>
-        <member name="M:UBHelper.Fellow.Quit">
+        <member name="M:UBHelper.Fellow.Quit(System.Boolean)">
             <summary>
             Quit the current ac fellowship
             </summary>

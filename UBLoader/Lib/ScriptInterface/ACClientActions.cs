@@ -1,6 +1,8 @@
-﻿using ACE.Entity;
+﻿using ACE.DatLoader.Entity;
+using ACE.Entity;
 using ACE.Entity.Enum;
 using Decal.Filters;
+using Decal.Interop.Core;
 using MoonSharp.Interpreter;
 using MoonSharp.VsCodeDebugger.SDK;
 using System;
@@ -33,15 +35,18 @@ namespace UBLoader.Lib.ScriptInterface {
         }
 
         public bool IsBusy() {
+            // todo: add casting and animation queue stuff here
             return Core.Actions.BusyState != 0;
         }
 
-        public bool OpenTrade(uint playerId) {
-            if (!IsBusy()) {
-                Core.Actions.UseItem((int)playerId, 0);
-                return true;
-            }
-            return false;
+        private Callback CreateCallback<T>(Action<T> callback) where T : ActionResult {
+            if (callback == null)
+                return null;
+            return _manager.RegisterCallback(callback);
+        }
+
+        public void Dispose() {
+
         }
 
         public bool AddAttributeExperience(AttributeID attribute, uint experienceToSpend, Action<AddAttributeExperienceResult> callback = null) {
@@ -101,15 +106,19 @@ namespace UBLoader.Lib.ScriptInterface {
 
             return true;
         }
+        
+        public Promise<AddAttributeExperienceResult> AddAttributeExperience(AttributeID attribute, uint experienceToSpend) {
+            var promise = new Promise<AddAttributeExperienceResult>(_log, _manager);
+            promise.Name = $"AddAttributeExperience:{attribute}:{experienceToSpend}";
 
-        private Callback CreateCallback<T>(Action<T> callback) where T : ActionResult {
-            if (callback == null)
-                return null;
-            return _manager.RegisterCallback(callback);
-        }
+            AddAttributeExperience(attribute, experienceToSpend, (res) => {
+                if (res.Success)
+                    promise.Resolve(res);
+                else
+                    promise.Reject(res);
+            });
 
-        public void Dispose() {
-
+            return promise;
         }
 
         public bool AddSkillExperience(SkillID skill, uint experienceToSpend, Action<AddSkillExperienceResult> callback = null) {
@@ -177,6 +186,20 @@ namespace UBLoader.Lib.ScriptInterface {
             return true;
         }
 
+        public Promise<AddSkillExperienceResult> AddSkillExperience(SkillID skill, uint experienceToSpend) {
+            var promise = new Promise<AddSkillExperienceResult>(_log, _manager);
+            promise.Name = $"AddSkillExperience:{skill}:{experienceToSpend}";
+
+            AddSkillExperience(skill, experienceToSpend, (res) => {
+                if (res.Success)
+                    promise.Resolve(res);
+                else
+                    promise.Reject(res);
+            });
+
+            return promise;
+        }
+
         public bool AddVitalExperience(VitalID vital, uint experienceToSpend, Action<AddVitalExperienceResult> callback = null) {
             // /ub lexec return game.actions.addVitalExperience(VitalID.MaximumHealth, 1, function(res) print("raise "..tostring(res.vital).." was: ", (res.success and "Success" or "Error: (" .. tostring(res.error) .. ") " .. res.errorString)) end);
 
@@ -233,6 +256,20 @@ namespace UBLoader.Lib.ScriptInterface {
             Core.Actions.AddVitalExperience((Decal.Adapter.Wrappers.VitalType)vital, (int)experienceToSpend);
 
             return true;
+        }
+
+        public Promise<AddVitalExperienceResult> AddVitalExperience(VitalID vital, uint experienceToSpend) {
+            var promise = new Promise<AddVitalExperienceResult>(_log, _manager);
+            promise.Name = $"AddVitalExperience:{vital}:{experienceToSpend}";
+
+            AddVitalExperience(vital, experienceToSpend, (res) => {
+                if (res.Success)
+                    promise.Resolve(res);
+                else
+                    promise.Reject(res);
+            });
+
+            return promise;
         }
 
         public bool ApplyItem(uint sourceObjectId, uint targetObjectId, Action<ApplyItemResult> callback = null) {
@@ -380,7 +417,21 @@ namespace UBLoader.Lib.ScriptInterface {
             return true;
         }
 
-        public bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null) {
+        public Promise<ApplyItemResult> ApplyItem(uint sourceObjectId, uint targetObjectId) {
+            var promise = new Promise<ApplyItemResult>(_log, _manager);
+            promise.Name = $"ApplyItem:{sourceObjectId:X8}:{targetObjectId:X8}";
+
+            ApplyItem(sourceObjectId, targetObjectId, (res) => {
+                if (res.Success)
+                    promise.Resolve(res);
+                else
+                    promise.Reject(res);
+            });
+
+            return promise;
+        }
+
+        public bool AutoWield(uint objectId, int slot = -1, Action<AutoWieldItemResult> callback = null) {
             // /ub mexec chatbox[`/ub lexec objectId=`+hexstr[wobjectgetid[wobjectgetselection[]]]]
             // /ub mexec chatbox[`/ub lexec objectId2=`+hexstr[wobjectgetid[wobjectgetselection[]]]]
             // /ub lexec return game.actions.autoWield(objectId, function(res) print("AutoWieldItem: "..res.itemId.." was "..(res.success and "Success!" or "Error: "..res.errorString)) end);
@@ -509,7 +560,10 @@ namespace UBLoader.Lib.ScriptInterface {
             FilterCore.Scripts.MessageHandler.Communication_TransientString_S2C += handleTransientString;
             FilterCore.Scripts.MessageHandler.Item_WearItem_S2C += handleWearItem;
 
-            Core.Actions.UseItem((int)objectId, 0);
+            if (slot > -1)
+                Core.Actions.AutoWield((int)objectId, slot, 1, 0);
+            else
+                Core.Actions.AutoWield((int)objectId);
 
             return true;
         }
@@ -522,10 +576,11 @@ namespace UBLoader.Lib.ScriptInterface {
 
         // /ub lexec game.actions.autoWield(objectId).next(function(res) return game.actions.autoWield(objectId2) end).next(function(res) return game.actions.autoWield(objectId) end).next(function(res) print("Finished") end)
         // /ub lexec return tostring(game.actions.autoWield(0x80000733).next(function(res) print("resolved: " .. tostring(res)) end).catch(function(res) print("rejected: " .. tostring(res)) end))
-        public Promise<AutoWieldItemResult> AutoWield(uint objectId) {
+        public Promise<AutoWieldItemResult> AutoWield(uint objectId, int slot = -1) {
             var promise = new Promise<AutoWieldItemResult>(_log, _manager);
+            promise.Name = $"AutoWield:{objectId:X8}:{slot}";
 
-            AutoWield(objectId, (res) => {
+            AutoWield(objectId, slot, (res) => {
                 if (res.Success)
                     promise.Resolve(res);
                 else
@@ -596,7 +651,7 @@ namespace UBLoader.Lib.ScriptInterface {
                             break;
 
                         case StatusMessage.None:
-                            // todo: need to check animation length
+                            // todo: need animation queue to make sure we have finished the casting animation
                             sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new CastSpellResult(CastSpellError.None, true, spellId, targetId));
                             break;
 
@@ -630,7 +685,7 @@ namespace UBLoader.Lib.ScriptInterface {
                 // /ub lexec game.actions.castSpell(6).next(function(res) print("Res: "..tostring(res)) end).catch(function(err) print("Err: "..tostring(err)) end)
 
                 var promise = new Promise<CastSpellResult>(_log, _manager);
-                promise.Name = "CastSpell";
+                promise.Name = $"CastSpell:{spellId:X8}:{targetId:X8}";
                 
                 CastSpell(spellId, targetId, (res) => {
                     try {
@@ -723,9 +778,553 @@ namespace UBLoader.Lib.ScriptInterface {
 
         public Promise<SetCombatModeResult> SetCombatMode(UBCommon.Enums.CombatMode combatMode) {
             var promise = new Promise<SetCombatModeResult>(_log, _manager);
-            promise.Name = "SetCombatMode";
+            promise.Name = $"SetCombatMode:{combatMode}";
 
             SetCombatMode(combatMode, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool DropItem(uint objectId, Action<DropItemResult> callback = null) {
+            // /ub lexec game.actions.dropItem(0x8000040D).finally(function(res) print("Drop Result: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new DropItemResult(DropItemError.TooBusy, false, objectId));
+                return false;
+            }
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new DropItemResult(DropItemError.InvalidItem, false, objectId));
+                return false;
+            }
+
+            // item must be in inventory / equipped
+            if (!(_manager.GameState.CharacterState.Weenie.AllItemIds.Contains(objectId) ||
+                _manager.GameState.CharacterState.Weenie.EquipmentIds.Contains(objectId) ||
+                _manager.GameState.CharacterState.Weenie.ContainerIds.Contains(objectId))) {
+                sCallback?.Invoke(new DropItemResult(DropItemError.ItemMustBeInInventory, false, objectId));
+            }
+
+            EventHandler<Item_ServerSaysMoveItem_S2C_EventArgs> handleServerSaysMoveItem = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_ServerSaysMoveItem_S2C -= handleServerSaysMoveItem;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new DropItemResult(DropItemError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleServerSaysMoveItem = (s, e) => {
+                if (e.Data.item == objectId) {
+                    // todo: animation queue, need to wait for character to finish standing
+                    sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new DropItemResult(DropItemError.None, true, objectId));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_ServerSaysMoveItem_S2C += handleServerSaysMoveItem;
+
+            Core.Actions.DropItem((int)objectId);
+
+            return true;
+        }
+
+        public Promise<DropItemResult> DropItem(uint objectId) {
+            var promise = new Promise<DropItemResult>(_log, _manager);
+            promise.Name = $"DropItem:{objectId:X8}";
+
+            DropItem(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipCreate(string name, bool shareExperience, Action<FellowshipCreateResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check if we are already in a fellowship
+            if (_manager.GameState.CharacterState.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipCreateResult(FellowshipCreateError.AlreadyInFellow, false, name, shareExperience));
+                return false;
+            }
+
+            EventHandler<Fellowship_FullUpdate_S2C_EventArgs> handleFellowshipFullUpdate = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Fellowship_FullUpdate_S2C -= handleFellowshipFullUpdate;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipCreateResult(FellowshipCreateError.TimedOut, false, name, shareExperience) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleFellowshipFullUpdate = (s, e) => {
+                if (e.Data.fellowship.name.Equals(name)) {
+                    sCallback?.Invoke(new FellowshipCreateResult(FellowshipCreateError.None, true, name, shareExperience));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Fellowship_FullUpdate_S2C += handleFellowshipFullUpdate;
+
+            UBHelper.Fellow.Create(name, shareExperience);
+            return true;
+        }
+
+        public Promise<FellowshipCreateResult> FellowshipCreate(string name, bool shareExperience) {
+            var promise = new Promise<FellowshipCreateResult>(_log, _manager);
+            promise.Name = $"FellowshipCreate:{name}:{shareExperience}";
+
+            FellowshipCreate(name, shareExperience, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipDisband(Action<FellowshipDisbandResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+            // /ub lexec return game.actions.fellowshipDisband().finally(function(res) print("FellowshipDisband: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check if we are in a fellowship
+            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.NotInFellow, false));
+                return false;
+            }
+
+            // check if we are the fellowship leader
+            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.NotTheLeader, false));
+                return false;
+            }
+
+            EventHandler<Fellowship_Disband_S2C_EventArgs> handleFellowshipDisband = null;
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Fellowship_Disband_S2C -= handleFellowshipDisband;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.TimedOut, false) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleFellowshipDisband = (s, e) => {
+                sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.None, true));
+            };
+
+            FilterCore.Scripts.MessageHandler.Fellowship_Disband_S2C += handleFellowshipDisband;
+
+            UBHelper.Fellow.Disband();
+            return true;
+        }
+
+        public Promise<FellowshipDisbandResult> FellowshipDisband() {
+            var promise = new Promise<FellowshipDisbandResult>(_log, _manager);
+            promise.Name = $"FellowshipDisband";
+
+            FellowshipDisband((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipDismiss(uint objectId, Action<FellowshipDismissResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+            // /ub lexec return game.actions.fellowshipDismiss(0x50000125).finally(function(res) print("FellowshipDismiss: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check if we are in a fellowship
+            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotInFellow, false, objectId));
+                return false;
+            }
+
+            // check if we are the fellowship leader
+            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotTheLeader, false, objectId));
+                return false;
+            }
+
+            // check if the fellow member exists
+            if (!_manager.GameState.CharacterState.Fellowship.Members.TryGetValue(objectId, out FellowshipMember member)) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.MemberDoesntExist, false, objectId));
+                return false;
+            }
+
+            EventHandler<Fellowship_Dismiss_S2C_EventArgs> handleFellowshipDismiss = null;
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Fellowship_Dismiss_S2C -= handleFellowshipDismiss;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleFellowshipDismiss = (s, e) => {
+                if (e.Data.target == objectId) {
+                    sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.None, true, objectId));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Fellowship_Dismiss_S2C += handleFellowshipDismiss;
+
+            UBHelper.Fellow.Dismiss((int)objectId);
+            return true;
+        }
+
+        public Promise<FellowshipDismissResult> FellowshipDismiss(uint objectId) {
+            var promise = new Promise<FellowshipDismissResult>(_log, _manager);
+            promise.Name = $"FellowshipDismiss:{objectId:X8}";
+
+            FellowshipDismiss(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipGrantLeader(uint objectId, Action<FellowshipGrantLeaderResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+            // /ub lexec return game.actions.fellowshipGrantLeader(0x50000125).finally(function(res) print("FellowshipGrantLeader: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check if we are in a fellowship
+            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotInFellow, false, objectId));
+                return false;
+            }
+
+            // check if we are the fellowship leader
+            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotTheLeader, false, objectId));
+                return false;
+            }
+
+            // check if the fellow member exists
+            if (!_manager.GameState.CharacterState.Fellowship.Members.TryGetValue(objectId, out FellowshipMember member)) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.MemberDoesntExist, false, objectId));
+                return false;
+            }
+
+            EventHandler<Fellowship_Dismiss_S2C_EventArgs> handleFellowshipDismiss = null;
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Fellowship_Dismiss_S2C -= handleFellowshipDismiss;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleFellowshipDismiss = (s, e) => {
+                if (e.Data.target == objectId) {
+                    sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.None, true, objectId));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Fellowship_Dismiss_S2C += handleFellowshipDismiss;
+
+            UBHelper.Fellow.Leader = (int)objectId;
+            return true;
+        }
+
+        public Promise<FellowshipGrantLeaderResult> FellowshipGrantLeader(uint objectId) {
+            var promise = new Promise<FellowshipGrantLeaderResult>(_log, _manager);
+            promise.Name = $"FellowshipGrantLeader:{objectId:X8}";
+
+            FellowshipGrantLeader(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipQuit(bool disband, Action<FellowshipQuitResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+            // /ub lexec return game.actions.fellowshipQuit(false).finally(function(res) print("FellowshipQuit: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check if we are in a fellowship
+            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.NotInFellow, false, disband));
+                return false;
+            }
+
+            // if disbanding, check if we are the fellowship leader
+            if (disband && _manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.NotTheLeader, false, disband));
+                return false;
+            }
+
+            EventHandler<Fellowship_Quit_S2C_EventArgs> handleFellowshipQuit = null;
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Fellowship_Quit_S2C -= handleFellowshipQuit;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.TimedOut, false, disband) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleFellowshipQuit = (s, e) => {
+                sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.None, true, disband));
+            };
+
+            FilterCore.Scripts.MessageHandler.Fellowship_Quit_S2C += handleFellowshipQuit;
+
+            UBHelper.Fellow.Quit(disband);
+            return true;
+        }
+
+        public Promise<FellowshipQuitResult> FellowshipQuit(bool disband) {
+            var promise = new Promise<FellowshipQuitResult>(_log, _manager);
+            promise.Name = $"FellowshipQuit:{disband}";
+
+            FellowshipQuit(disband, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipRecruit(uint objectId, Action<FellowshipRecruitResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+            // /ub lexec return game.actions.fellowshipRecruit(0x50000125).finally(function(res) print("FellowshipRecruit: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+            var fellowship = _manager.GameState.CharacterState.Fellowship;
+
+            var memberName = "";
+            if (!_manager.GameState.WorldState.Weenies.TryGetValue(objectId, out Weenie foundWeenie)) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.InvalidObjectId, false, objectId));
+                return false;
+            }
+            else {
+                memberName = foundWeenie.Name;
+                // todo: check if object is within range.
+            }
+
+            // check if we are in a fellowship
+            if (!fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotInFellow, false, objectId));
+                return false;
+            }
+
+            // check if fellowship is full
+            if (fellowship.Members.Count >= UBScript.Lib.Fellowship.MAX_FELLOW_COUNT) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.FellowshipIsFull, false, objectId));
+                return false;
+            }
+
+            // check if the fellow is open (or we are the leader)
+            if (!(fellowship.IsOpen || fellowship.LeaderId == _manager.GameState.CharacterId)) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotTheLeaderOrFellowshipClosed, false, objectId));
+                return false;
+            }
+
+            // check that they aren't already a member of the fellowship
+            if (fellowship.Members.TryGetValue(objectId, out FellowshipMember value)) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.AlreadyRecruited, false, objectId));
+                return false;
+            }
+
+            // todo: this is a really long timeout... since users have up to 30s to manually respond to the recruit request...
+            // not sure how we should handle this
+            sCallback.Timeout = TimeSpan.FromSeconds(30);
+
+            EventHandler<Fellowship_UpdateFellow_S2C_EventArgs> handleFellowshipUpdate = null;
+            EventHandler<Communication_TextboxString_S2C_EventArgs> handleTextboxString = null;
+            EventHandler<Communication_WeenieErrorWithString_S2C_EventArgs> handleWeenieErrorWithString = null;
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Fellowship_UpdateFellow_S2C -= handleFellowshipUpdate;
+                FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C -= handleTextboxString;
+                FilterCore.Scripts.MessageHandler.Communication_WeenieErrorWithString_S2C -= handleWeenieErrorWithString;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleFellowshipUpdate = (s, e) => {
+                if (e.Data.objectId == objectId) {
+                    sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.None, true, objectId));
+                }
+            };
+            handleTextboxString = (s, e) => {
+                if (e.Data.type == ChatMessageType.Default && (
+                    e.Data.text.EndsWith($"{memberName} is already a member of a Fellowship.") ||
+                    e.Data.text.EndsWith($"{memberName} is busy.") ||
+                    e.Data.text.EndsWith($"{memberName} is not accepting fellowship requests.")
+                )) {
+                    sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.ServerError, false, objectId) {
+                        ErrorString = $"Server said: {e.Data.text}"
+                    });
+                }
+            };
+            handleWeenieErrorWithString = (s, e) => {
+                switch (e.Data.type) {
+                    case StatusMessage.FellowshipRecruitBusy:
+                    case StatusMessage.FellowshipIllegalLevel:
+                    case StatusMessage.YourFellowshipIsFull:
+                    case StatusMessage.YouDoNotBelongToAFellowship:
+                    case StatusMessage.FellowshipDeclined:
+                    case StatusMessage.FellowshipIgnoringRequests:
+                    case StatusMessage.FellowshipIsLocked:
+                    case StatusMessage.FellowshipMaxDistanceExceeded:
+                    case StatusMessage.OlthoiCannotJoinFellowship:
+                    case StatusMessage.LockedFellowshipCannotRecruit:
+                        sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.ServerError, false, objectId) {
+                            ErrorString = $"Server said: {e.Data.text}"
+                        });
+                        break;
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Fellowship_UpdateFellow_S2C += handleFellowshipUpdate;
+            FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C += handleTextboxString;
+            FilterCore.Scripts.MessageHandler.Communication_WeenieErrorWithString_S2C += handleWeenieErrorWithString;
+
+            UBHelper.Fellow.Recruit((int)objectId);
+            return true;
+        }
+
+        public Promise<FellowshipRecruitResult> FellowshipRecruit(uint objectId) {
+            var promise = new Promise<FellowshipRecruitResult>(_log, _manager);
+            promise.Name = $"FellowshipRecruit:{objectId:X8}";
+
+            FellowshipRecruit(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool FellowshipSetOpen(bool open, Action<FellowshipSetOpenResult> callback = null) {
+            // /ub lexec return game.actions.fellowshipCreate("New fellowship", true).finally(function(res) print("FellowshipCreate: " .. tostring(res)) end)
+            // /ub lexec return game.actions.fellowshipSetOpen(false).finally(function(res) print("FellowshipOpen: " .. tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check if we are in a fellowship
+            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.NotInFellow, false, open));
+                return false;
+            }
+
+            // check if we are the fellowship leader
+            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.NotTheLeader, false, open));
+                return false;
+            }
+
+            // check if fellowship is locked
+            if (_manager.GameState.CharacterState.Fellowship.Locked) {
+                sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.FellowshipLocked, false, open));
+                return false;
+            }
+
+            EventHandler<Communication_WeenieErrorWithString_S2C_EventArgs> handleWeenieErrorWithString = null;
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Communication_WeenieErrorWithString_S2C -= handleWeenieErrorWithString;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.TimedOut, false, open) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleWeenieErrorWithString = (s, e) => {
+                switch (e.Data.type) {
+                    case StatusMessage.IsNowOpenFellowship:
+                        if (open) {
+                            sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.None, true, open));
+                        }
+                        break;
+                    case StatusMessage.IsNowClosedFellowship:
+                        if (!open) {
+                            sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.None, true, open));
+                        }
+                        break;
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Communication_WeenieErrorWithString_S2C += handleWeenieErrorWithString;
+
+            UBHelper.Fellow.Open = open;
+            return true;
+        }
+
+        public Promise<FellowshipSetOpenResult> FellowshipSetOpen(bool open) {
+            var promise = new Promise<FellowshipSetOpenResult>(_log, _manager);
+            promise.Name = $"FellowshipSetOpen:{open}";
+
+            FellowshipSetOpen(open, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);

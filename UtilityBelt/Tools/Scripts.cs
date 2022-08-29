@@ -394,7 +394,7 @@ namespace UtilityBelt.Tools {
 
         private void WorldFilter_ReleaseObject(object sender, Decal.Adapter.Wrappers.ReleaseObjectEventArgs e) {
             try {
-                Logger.WriteToChat($"WorldFilter_ReleaseObject: 0x{e.Released.Id:X8} {e.Released.Name}");
+                //Logger.WriteToChat($"WorldFilter_ReleaseObject: 0x{e.Released.Id:X8} {e.Released.Name}");
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

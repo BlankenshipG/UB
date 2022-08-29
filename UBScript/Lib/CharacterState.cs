@@ -43,6 +43,7 @@ namespace UBScript.Lib {
         public CharacterOptions1 CharacterOptions1 { get; private set; }
 
         public SpellBook SpellBook { get; }
+        public Fellowship Fellowship { get; }
 
         public IEnumerable<Enchantment> AllEnchantments => _enchantments.Values;
         public IEnumerable<Enchantment> ActiveEnchantments {
@@ -138,6 +139,7 @@ namespace UBScript.Lib {
             _portalDat = portalDat;
             _log = logger;
             SpellBook = _manager.Resolve<SpellBook>();
+            Fellowship = _manager.Resolve<Fellowship>();
 
             _manager.MessageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
 
@@ -539,6 +541,9 @@ namespace UBScript.Lib {
         }
 
         public void Dispose() {
+            SpellBook?.Dispose();
+            Fellowship?.Dispose();
+
             _manager.MessageHandler.Login_PlayerDescription_S2C -= MessageHandler_Login_PlayerDescription_S2C;
 
             _manager.MessageHandler.Qualities_PrivateRemoveBoolEvent_S2C -= MessageHandler_Qualities_PrivateRemoveBoolEvent_S2C;
@@ -573,7 +578,6 @@ namespace UBScript.Lib {
             _manager.MessageHandler.Magic_RemoveMultipleEnchantments_S2C -= MessageHandler_Magic_RemoveMultipleEnchantments_S2C;
             _manager.MessageHandler.Magic_UpdateEnchantment_S2C -= MessageHandler_Magic_UpdateEnchantment_S2C;
             _manager.MessageHandler.Magic_UpdateMultipleEnchantments_S2C -= MessageHandler_Magic_UpdateMultipleEnchantments_S2C;
-            SpellBook?.Dispose();
         }
     }
 }

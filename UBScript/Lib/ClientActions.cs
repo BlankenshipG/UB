@@ -59,5 +59,93 @@ namespace UBScript.Lib {
         public Promise<SetCombatModeResult> SetCombatMode(CombatMode mode) {
             throw new NotImplementedException();
         }
+
+        public Promise<AddAttributeExperienceResult> AddAttributeExperience(AttributeID attribute, uint experienceToSpend) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<AddSkillExperienceResult> AddSkillExperience(SkillID skill, uint experienceToSpend) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<AddVitalExperienceResult> AddVitalExperience(VitalID vital, uint experienceToSpend) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<ApplyItemResult> ApplyItem(uint sourceObjectId, uint targetObjectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool AutoWield(uint objectId, int slot = -1, Action<AutoWieldItemResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<AutoWieldItemResult> AutoWield(uint objectId, int slot = -1) {
+            throw new NotImplementedException();
+        }
+
+        public bool DropItem(uint objectId, Action<DropItemResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<DropItemResult> DropItem(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipCreate(string name, bool shareExperience, Action<FellowshipCreateResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipCreateResult> FellowshipCreate(string name, bool shareExperience) {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipDisband(Action<FellowshipDisbandResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipDisbandResult> FellowshipDisband() {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipDismiss(uint objectId, Action<FellowshipDismissResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipDismissResult> FellowshipDismiss(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipGrantLeader(uint objectId, Action<FellowshipGrantLeaderResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipGrantLeaderResult> FellowshipGrantLeader(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipQuit(bool disband, Action<FellowshipQuitResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipQuitResult> FellowshipQuit(bool disband) {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipRecruit(uint objectId, Action<FellowshipRecruitResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipRecruitResult> FellowshipRecruit(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool FellowshipSetOpen(bool open, Action<FellowshipSetOpenResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<FellowshipSetOpenResult> FellowshipSetOpen(bool open) {
+            throw new NotImplementedException();
+        }
     }
 }

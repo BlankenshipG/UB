@@ -12,6 +12,12 @@ namespace UBScript.Interfaces {
     /// </summary>
     public interface IClientActions : IDisposable {
         /// <summary>
+        /// Check if your character is busy performing another action (like casting a spell, moving an item, switching combat states, etc).
+        /// </summary>
+        /// <returns>True if your character is busy, false otherwise</returns>
+        bool IsBusy();
+
+        /// <summary>
         /// Adds experience towards raising an attribute.
         /// </summary>
         /// <param name="attribute">The attribute to spend experience towards</param>
@@ -19,6 +25,14 @@ namespace UBScript.Interfaces {
         /// <param name="callback">Called when the action completes.</param>
         /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         bool AddAttributeExperience(AttributeID attribute, uint experienceToSpend, Action<AddAttributeExperienceResult> callback = null);
+
+        /// <summary>
+        /// Adds experience towards raising an attribute.
+        /// </summary>
+        /// <param name="attribute">The attribute to spend experience towards</param>
+        /// <param name="experienceToSpend">The amount of experience to spend</param>
+        /// <returns>A promise</returns>
+        Promise<AddAttributeExperienceResult> AddAttributeExperience(AttributeID attribute, uint experienceToSpend);
 
         /// <summary>
         /// Adds experience towards raising a skill.
@@ -30,6 +44,14 @@ namespace UBScript.Interfaces {
         bool AddSkillExperience(SkillID skill, uint experienceToSpend, Action<AddSkillExperienceResult> callback = null);
 
         /// <summary>
+        /// Adds experience towards raising a skill.
+        /// </summary>
+        /// <param name="skill">The skill to spend experience towards</param>
+        /// <param name="experienceToSpend">The amount of experience to spend</param>
+        /// <returns>A promise</returns>
+        Promise<AddSkillExperienceResult> AddSkillExperience(SkillID skill, uint experienceToSpend);
+
+        /// <summary>
         /// Adds experience towards raising a vital.
         /// </summary>
         /// <param name="vital">The vital to spend experience towards</param>
@@ -37,6 +59,14 @@ namespace UBScript.Interfaces {
         /// <param name="callback">Called when the action completes.</param>
         /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         bool AddVitalExperience(VitalID vital, uint experienceToSpend, Action<AddVitalExperienceResult> callback = null);
+
+        /// <summary>
+        /// Adds experience towards raising a vital.
+        /// </summary>
+        /// <param name="vital">The vital to spend experience towards</param>
+        /// <param name="experienceToSpend">The amount of experience to spend</param>
+        /// <returns>A promise</returns>
+        Promise<AddVitalExperienceResult> AddVitalExperience(VitalID vital, uint experienceToSpend);
 
         /// <summary>
         /// Attempt to use one item on another.
@@ -48,29 +78,180 @@ namespace UBScript.Interfaces {
         bool ApplyItem(uint sourceObjectId, uint targetObjectId, Action<ApplyItemResult> callback = null);
 
         /// <summary>
-        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// Attempt to use one item on another.
         /// </summary>
-        /// <param name="objectId">the item id to wield</param>
-        /// <returns>A Promise</returns>
-        Promise<AutoWieldItemResult> AutoWield(uint objectId);
+        /// <param name="sourceObjectId">source item id</param>
+        /// <param name="targetObjectId">target item id</param>
+        /// <returns>A promise</returns>
+        Promise<ApplyItemResult> ApplyItem(uint sourceObjectId, uint targetObjectId);
 
         /// <summary>
         /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
         /// </summary>
         /// <param name="objectId">the item id to wield</param>
+        /// <param name="slot">The slot to place this item in. -1 for auto</param>
         /// <param name="callback">Called when the action completes.</param>
-        /// <returns></returns>
-        bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null);
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool AutoWield(uint objectId, int slot = -1, Action<AutoWieldItemResult> callback = null);
 
+        /// <summary>
+        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// </summary>
+        /// <param name="objectId">the item id to wield</param>
+        /// <param name="slot">The slot to place this item in. -1 for auto</param>
+        /// <returns>A Promise</returns>
+        Promise<AutoWieldItemResult> AutoWield(uint objectId, int slot=-1);
+
+        /// <summary>
+        /// Attempt to cast a spell by id. If this is an untargeted spell, set targetId to 0.
+        /// </summary>
+        /// <param name="spellId">SpellId to cast</param>
+        /// <param name="targetId">TargetId to cast on (if none use 0)</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         bool CastSpell(uint spellId, uint targetId, Action<CastSpellResult> callback = null);
 
+        /// <summary>
+        /// Attempt to cast a spell by id. If this is an untargeted spell, set targetId to 0.
+        /// </summary>
+        /// <param name="spellId">SpellId to cast</param>
+        /// <param name="targetId">TargetId to cast on (if none use 0)</param>
+        /// <returns>A Promise</returns>
         Promise<CastSpellResult> CastSpell(uint spellId, uint targetId=0);
+
+        /// <summary>
+        /// Try to switch to the specified combat mode. You must have the appropriate weapon type equipped first.
+        /// </summary>
+        /// <param name="combatMode">CombatMode to switch to</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         bool SetCombatMode(CombatMode combatMode, Action<SetCombatModeResult> callback = null);
+
+        /// <summary>
+        /// Try to switch to the specified combat mode. You must have the appropriate weapon type equipped first.
+        /// </summary>
+        /// <param name="combatMode">CombatMode to switch to</param>
+        /// <returns>A Promise</returns>
         Promise<SetCombatModeResult> SetCombatMode(CombatMode combatMode);
 
-        bool IsBusy();
-        bool OpenTrade(uint playerId);
+        /// <summary>
+        /// Try and drop the specified objectId. It must be in your inventory.
+        /// </summary>
+        /// <param name="objectId">The objectId to attempt to drop</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool DropItem(uint objectId, Action<DropItemResult> callback = null);
 
+        /// <summary>
+        /// Try and drop the specified objectId. It must be in your inventory.
+        /// </summary>
+        /// <param name="objectId">The objectId to attempt to drop</param>
+        /// <returns>A promise</returns>
+        Promise<DropItemResult> DropItem(uint objectId);
+
+        /// <summary>
+        /// Attempt to create a fellowship.
+        /// </summary>
+        /// <param name="name">Name of the fellowship</param>
+        /// <param name="shareExperience">Wether or not to share experience</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipCreate(string name, bool shareExperience, Action<FellowshipCreateResult> callback = null);
+
+        /// <summary>
+        /// Attempt to create a fellowship.
+        /// </summary>
+        /// <param name="name">Name of the fellowship</param>
+        /// <param name="shareExperience">Wether or not to share experience</param>
+        /// <returns>A promise</returns>
+        Promise<FellowshipCreateResult> FellowshipCreate(string name, bool shareExperience);
+
+        /// <summary>
+        /// Attempt to disband your current fellowship. You must be the leader.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipDisband(Action<FellowshipDisbandResult> callback = null);
+
+        /// <summary>
+        /// Attempt to disband your current fellowship. You must be the leader.
+        /// </summary>
+        /// <returns>A promise</returns>
+        Promise<FellowshipDisbandResult> FellowshipDisband();
+
+        /// <summary>
+        /// Attempt to dismiss a member from the fellowship. You must be the leader
+        /// </summary>
+        /// <param name="objectId">The objectId of the member you want to dismiss</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipDismiss(uint objectId, Action<FellowshipDismissResult> callback = null);
+
+        /// <summary>
+        /// Attempt to dismiss a member from the fellowship. You must be the leader
+        /// </summary>
+        /// <param name="objectId">The objectId of the member you want to dismiss</param>
+        /// <returns>A promise</returns>
+        Promise<FellowshipDismissResult> FellowshipDismiss(uint objectId);
+
+        /// <summary>
+        /// Attempt to give leadership to another membership of the fellow. You must be the leader.
+        /// </summary>
+        /// <param name="objectId">The objectId of the member you want to give leadership to.</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipGrantLeader(uint objectId, Action<FellowshipGrantLeaderResult> callback = null);
+
+        /// <summary>
+        /// Attempt to give leadership to another membership of the fellow. You must be the leader.
+        /// </summary>
+        /// <param name="objectId">The objectId of the member you want to give leadership to.</param>
+        /// <returns>A promise</returns>
+        Promise<FellowshipGrantLeaderResult> FellowshipGrantLeader(uint objectId);
+
+        /// <summary>
+        /// Attempt to quit your current fellowship.
+        /// </summary>
+        /// <param name="disband">Wether or not to disband the fellowship while quitting. If you specify true you must be the leader</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipQuit(bool disband, Action<FellowshipQuitResult> callback = null);
+
+        /// <summary>
+        /// Attempt to quit your current fellowship.
+        /// </summary>
+        /// <returns>A promise</returns>
+        Promise<FellowshipQuitResult> FellowshipQuit(bool disband);
+
+        /// <summary>
+        /// Attempt to recruit a member to the fellowship. The fellowship must be open (or you must be the leader).
+        /// </summary>
+        /// <param name="objectId">The objectId of the player to recruit</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipRecruit(uint objectId, Action<FellowshipRecruitResult> callback = null);
+
+        /// <summary>
+        /// Attempt to recruit a member to the fellowship. The fellowship must be open (or you must be the leader).
+        /// </summary>
+        /// <param name="objectId">The objectId of the player to recruit</param>
+        /// <returns>A promise</returns>
+        Promise<FellowshipRecruitResult> FellowshipRecruit(uint objectId);
+
+        /// <summary>
+        /// Attempt to set the openness of the fellowship. Must be the leader.
+        /// </summary>
+        /// <param name="open">The openness to set the fellowship to</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool FellowshipSetOpen(bool open, Action<FellowshipSetOpenResult> callback = null);
+
+        /// <summary>
+        /// Attempt to set the openness of the fellowship. Must be the leader.
+        /// </summary>
+        /// <param name="open">The openness to set the fellowship to</param>
+        /// <returns>A promise</returns>
+        Promise<FellowshipSetOpenResult> FellowshipSetOpen(bool open);
     }
 
     /*
@@ -80,132 +261,18 @@ public interface IClientActions {
     public void AddVitalExperience(VitalType vital, int experience);
     public void ApplyItem(int useThis, int onThis);
     public void AutoWield(int item);
-    //
-    // Summary:
-    //     Attempts to wield an item
-    //     This command will fail if the player is busy using an item, casting a spell,
-    //     etc. If you are using multiple items, you must wait until the previous action
-    //     is complete before attempting to use the next item.
-    //
-    // Parameters:
-    //   item:
-    //     The GUID of the item to use.
-    //
-    //   slot:
-    //     The slot to use
-    //
-    //   explic:
-    //     1 if explicit placement, 0 if automatic placement
-    //
-    //   notexplic:
-    //     0 if explic is 1, 1 if explic is 0
-    public void AutoWield(int item, int slot, int explic, int notexplic);
-    //
-    // Summary:
-    //     Attempts to wield an item
-    //     This command will fail if the player is busy using an item, casting a spell,
-    //     etc. If you are using multiple items, you must wait until the previous action
-    //     is complete before attempting to use the next item.
-    //
-    // Parameters:
-    //   item:
-    //     The GUID of the item to use.
-    //
-    //   slot:
-    //     The slot to use
-    //
-    //   explic:
-    //     1 if explicit placement, 0 if automatic placement
-    //
-    //   notexplic:
-    //     0 if explic is 1, 1 if explic is 0
-    //
-    //   zero1:
-    //     Zero
-    //
-    //   zero2:
-    //     Zero
     public void AutoWield(int item, int slot, int explic, int notexplic, int zero1, int zero2);
-    //
-    // Summary:
-    //     Causes the player to attempt to cast a spell. The player must be in spellcasting
-    //     mode and the spell must be in his spellbook.
-    //
-    // Parameters:
-    //   spellId:
-    //     The ID of the spell to cast.
-    //
-    //   objectId:
-    //     The GUID of the target. This is ignored for non-targeted spells, such as self
-    //     spells and ring spells.
     public void CastSpell(int spellId, int objectId);
-    //
-    // Summary:
-    //     Releases the resources used by this HooksWrapper. No plugin or filter should
-    //     use this function!
-    public void Dispose();
-    //
-    // Summary:
-    //     Drop an item from the player's inventory onto the ground.
-    //
-    // Parameters:
-    //   objectId:
-    //     The GUID of the item to drop.
     public void DropItem(int objectId);
-    //
-    // Summary:
-    //     Causes the player to turn to the specified heading.
-    //
-    // Parameters:
-    //   heading:
-    //     The desired heading (in degrees).
-    //
-    //   bUnknown:
-    //     Unknown.
-    //
-    // Returns:
-    //     Always returns true.
     public bool FaceHeading(double heading, bool bUnknown);
-    //
-    // Summary:
-    //     Disbands the current fellowship.
     public void FellowshipDisband();
-    //
-    // Summary:
-    //     Dismisses another player from the fellowship.
-    //
-    // Parameters:
-    //   lObjectID:
-    //     The GUID of the character to remove from the fellowship.
     public void FellowshipDismiss(int lObjectID);
-    //
-    // Summary:
-    //     Give fellowship leadership to a player.
-    //
-    // Parameters:
-    //   lObjectID:
-    //     The GUID of the character to become the leader.
     public void FellowshipGrantLeader(int lObjectID);
-    //
-    // Summary:
-    //     Quits the current fellowship.
     public void FellowshipQuit();
-    //
-    // Summary:
-    //     Recruit someone to your fellowship.
-    //
-    // Parameters:
-    //   lObjectID:
-    //     The GUID of the character to recruit.
     public void FellowshipRecruit(int lObjectID);
-    //
-    // Summary:
-    //     Opens or closes the fellowship.
-    //
-    // Parameters:
-    //   IsOpen:
-    //     True if the fellowship should be made open, false if it should be made closed.
     public void FellowshipSetOpen(bool IsOpen);
+    public void SetCombatMode(CombatState newMode);
+
     //
     // Summary:
     //     Gives an object from the player's inventory to another player or NPC.
@@ -360,18 +427,6 @@ public interface IClientActions {
     //   on:
     //     true to turn on autorun; false to turn it off.
     public void SetAutorun(bool on);
-    //
-    // Summary:
-    //     Attempts to put the player in the specified combat stance. The player must be
-    //     wielding the proper weapon type (melee, bow, magic caster) for the given combat
-    //     stance.
-    //
-    // Parameters:
-    //   newMode:
-    //     The desired combat stance.
-    //     1 is out of combat mode; 2 is melee attack mode; 4 is missile attack mode; 8
-    //     is magic casting mode.
-    public void SetCombatMode(CombatState newMode);
     //
     // Summary:
     //     Moves the mouse cursor to the given coordinates, relative to the AC window.

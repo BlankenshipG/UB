@@ -5786,19 +5786,28 @@ namespace UBCommon.MessageTypes {
     /// </summary>
     public class Fellowship_UpdateFellow_S2C : IACMessageType {
         /// <summary>
-        /// TODO
+        /// The objectId of the fellowship member being updated.
+        /// </summary>
+        public uint objectId;
+
+        /// <summary>
+        /// Information about a fellow member
         /// </summary>
         public Fellow fellow;
 
         /// <summary>
-        /// TODO
+        /// The type of fellowship update
         /// </summary>
         public FellowUpdateType updateType;
+
+        public Fellowship_UpdateFellow_S2C() {
+        }
 
         /// <summary>
         /// Reads instance data from a binary reader
         /// </summary>
         public void ReadFromBuffer(BinaryReader buffer) {
+            objectId = BinaryHelpers.ReadUInt32(buffer);
             fellow = new Fellow();
             fellow.ReadFromBuffer(buffer);
             updateType = (FellowUpdateType)BinaryHelpers.ReadUInt32(buffer);

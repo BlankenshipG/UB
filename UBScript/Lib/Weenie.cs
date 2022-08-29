@@ -46,6 +46,21 @@ namespace UBScript.Lib {
 
         public Dictionary<VitalID, Vital> Vitals { get; } = new Dictionary<VitalID, Vital>();
 
+        /// <summary>
+        /// List of layered spell ids this item has. (this is not active spells, these are spells that the item contains)
+        /// </summary>
+        public List<LayeredSpellID> SpellIds { get; } = new List<LayeredSpellID>();
+
+        /// <summary>
+        /// List of layered spell ids of active enchantments this item has.
+        /// </summary>
+        public List<LayeredSpellID> EnchantmentIds { get; } = new List<LayeredSpellID>();
+
+        /// <summary>
+        /// The spell id of this item, like for built-in wand spells
+        /// </summary>
+        public uint SpellId { get; private set; }
+
         private DateTime _lastAccessTime = DateTime.UtcNow;
         public DateTime LastAccessTime {
             get => _lastAccessTime;
@@ -706,8 +721,8 @@ namespace UBScript.Lib {
             AddOrUpdateValue(IntPropertyID.ItemType, (int)wdesc.type);
             ObjectDescription = wdesc.bitfield;
             ClassId = wdesc.weenieClassID;
+            SpellId = wdesc.spell;
 
-            // todo: i think we should be checking these to make sure the data is there...
             _WeenieDesc.Header = wdesc.header;
             _WeenieDesc.Header2 = wdesc.header2;
 
@@ -955,6 +970,23 @@ namespace UBScript.Lib {
                 default:
                     _log.Log($"Attempted to update unknown location: {key}");
                     break;
+            }
+        }
+
+        internal void UpdateSpells(PSmartArray<LayeredSpellID> spellBook) {
+            if (spellBook == null || spellBook.items == null)
+                return;
+
+            SpellIds.Clear();
+            EnchantmentIds.Clear();
+
+            foreach (var spellId in spellBook.items) {
+                if (spellId.layer == 0x8000) {
+                    EnchantmentIds.Add(spellId);
+                }
+                else {
+                    SpellIds.Add(spellId);
+                }
             }
         }
         #endregion // MessageDef converters
