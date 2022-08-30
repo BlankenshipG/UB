@@ -13,7 +13,17 @@ namespace UBScript.Lib {
 
         internal Frame Frame { get; } = new Frame();
 
-        internal float DistanceTo(Position position) {
+        public float DistanceTo2D(Position position) {
+            var ax = LandblockToEW(Landcell >> 16 << 16, Frame.Origin.X);
+            var bx = LandblockToEW(position.Landcell >> 16 << 16, position.Frame.Origin.X);
+            var ay = LandblockToNS(Landcell >> 16 << 16, Frame.Origin.Y);
+            var by = LandblockToNS(position.Landcell >> 16 << 16, position.Frame.Origin.Y);
+            var dist = (float)Math.Sqrt(Math.Pow(Math.Abs(ax - bx), 2) + Math.Pow(Math.Abs(ay - by), 2));
+
+            return (float)(dist * C);
+        }
+
+        public float DistanceTo3D(Position position) {
             var ax = LandblockToEW(Landcell >> 16 << 16, Frame.Origin.X);
             var bx = LandblockToEW(position.Landcell >> 16 << 16, position.Frame.Origin.X);
             var ay = LandblockToNS(Landcell >> 16 << 16, Frame.Origin.Y);
@@ -69,10 +79,6 @@ namespace UBScript.Lib {
         public static float LandblockToEW(uint landcell, float xOffset) {
             var x = (landcell >> 24) * 192f + xOffset;
             return (float)((x / C) - MaxCoord);
-        }
-
-        public static float Distance2d(float x1, float y1, float x2, float y2) {
-            return (float)Math.Sqrt(Math.Pow(x2 - x1, 2) + Math.Pow(y2 - y1, 2));
         }
 
         public override string ToString() {

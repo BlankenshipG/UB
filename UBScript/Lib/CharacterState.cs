@@ -44,6 +44,7 @@ namespace UBScript.Lib {
 
         public SpellBook SpellBook { get; }
         public Fellowship Fellowship { get; }
+        public Trade Trade { get; }
 
         public IEnumerable<Enchantment> AllEnchantments => _enchantments.Values;
         public IEnumerable<Enchantment> ActiveEnchantments {
@@ -140,6 +141,7 @@ namespace UBScript.Lib {
             _log = logger;
             SpellBook = _manager.Resolve<SpellBook>();
             Fellowship = _manager.Resolve<Fellowship>();
+            Trade = _manager.Resolve<Trade>();
 
             _manager.MessageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
 
@@ -543,6 +545,7 @@ namespace UBScript.Lib {
         public void Dispose() {
             SpellBook?.Dispose();
             Fellowship?.Dispose();
+            Trade?.Dispose();
 
             _manager.MessageHandler.Login_PlayerDescription_S2C -= MessageHandler_Login_PlayerDescription_S2C;
 

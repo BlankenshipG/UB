@@ -251,6 +251,8 @@ namespace UBScript.Lib {
             _gameState = gameState;
         }
 
+        #region Public API
+
         public Weenie GetFinalParent() {
             var finalParent = this;
 
@@ -273,6 +275,31 @@ namespace UBScript.Lib {
 
             return finalParent;
         }
+
+        /// <summary>
+        /// Get the 3d distance from one weenie to another weenie Id
+        /// </summary>
+        /// <param name="otherId">The id of the other weenie to get the distance to from this one</param>
+        /// <returns>The distance</returns>
+        public float DistanceTo(uint otherId) {
+            var other = _manager.GameState.WorldState.GetWeenie(otherId);
+
+            if (other == null)
+                return -1f;
+
+            return DistanceTo(other);
+        }
+
+        /// <summary>
+        /// Get the 3d distance from one weenie to another weenie
+        /// </summary>
+        /// <param name="other">The weenie to get the distance to from this one</param>
+        /// <returns>The distance</returns>
+        public float DistanceTo(Weenie other) {
+            return Position.DistanceTo2D(other.Position);
+        }
+
+        #endregion // Public API
 
         #region Property Methods
         public bool HasValue(IntPropertyID key) {

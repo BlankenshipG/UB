@@ -1890,5 +1890,282 @@ namespace UBLoader.Lib.ScriptInterface {
 
             return promise;
         }
+
+        public bool TradeAccept(Action<TradeAcceptResult> callback = null) {
+            var sCallback = CreateCallback(callback);
+
+            // todo: we need to check if we are initiating movement towards the object, and increase the timeout accordingly
+            sCallback.Timeout = TimeSpan.FromSeconds(10);
+
+            // must be trading
+            if (!_manager.GameState.CharacterState.Trade.Exists) {
+                sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.NoTradePartner, false));
+                return false;
+            }
+
+            EventHandler<Trade_AcceptTrade_S2C_EventArgs> handleAcceptTrade = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Trade_AcceptTrade_S2C -= handleAcceptTrade;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.TimedOut, false) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleAcceptTrade = (s, e) => {
+                if (e.Data.sourceID == _manager.GameState.CharacterId) {
+                    sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.None, true));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Trade_AcceptTrade_S2C += handleAcceptTrade;
+
+            Core.Actions.TradeAccept();
+
+            return true;
+        }
+
+        public Promise<TradeAcceptResult> TradeAccept() {
+            var promise = new Promise<TradeAcceptResult>(_log, _manager);
+            promise.Name = $"TradeAccept";
+
+            TradeAccept((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool TradeAdd(uint objectId, Action<TradeAddResult> callback = null) {
+            var sCallback = CreateCallback(callback);
+
+            // todo: we need to check if we are initiating movement towards the object, and increase the timeout accordingly
+            sCallback.Timeout = TimeSpan.FromSeconds(10);
+
+            // must be trading
+            if (!_manager.GameState.CharacterState.Trade.Exists) {
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.NoTradePartner, false, objectId));
+                return false;
+            }
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.InvalidObject, false, objectId));
+                return false;
+            }
+
+            EventHandler<Trade_AddToTrade_S2C_EventArgs> handleAddToTrade = null;
+            EventHandler<Trade_TradeFailure_S2C_EventArgs> handleTradeAddFailure = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Trade_AddToTrade_S2C -= handleAddToTrade;
+                FilterCore.Scripts.MessageHandler.Trade_TradeFailure_S2C -= handleTradeAddFailure;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleAddToTrade = (s, e) => {
+                if (e.Data.side == UBCommon.Enums.TradeSide.Self && e.Data.itemID == objectId) {
+                    sCallback?.Invoke(new TradeAddResult(TradeAddError.None, true, objectId));
+                }
+            };
+            handleTradeAddFailure = (s, e) => {
+                if (e.Data.itemID == objectId) {
+                    sCallback?.Invoke(new TradeAddResult(TradeAddError.ServerError, false, objectId) {
+                        ErrorString = $"Server said: {e.Data.reason}"
+                    });
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Trade_AddToTrade_S2C += handleAddToTrade;
+            FilterCore.Scripts.MessageHandler.Trade_TradeFailure_S2C += handleTradeAddFailure;
+
+            Core.Actions.TradeAdd((int)objectId);
+
+            return true;
+        }
+
+        public Promise<TradeAddResult> TradeAdd(uint objectId) {
+            var promise = new Promise<TradeAddResult>(_log, _manager);
+            promise.Name = $"TradeAdd:{objectId:X8}";
+
+            TradeAdd(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool TradeDecline(Action<TradeDeclineResult> callback = null) {
+            var sCallback = CreateCallback(callback);
+
+            // todo: we need to check if we are initiating movement towards the object, and increase the timeout accordingly
+            sCallback.Timeout = TimeSpan.FromSeconds(10);
+
+            // must be trading
+            if (!_manager.GameState.CharacterState.Trade.Exists) {
+                sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.NoTradePartner, false));
+                return false;
+            }
+
+            EventHandler<Trade_DeclineTrade_S2C_EventArgs> handleDeclineTrade = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Trade_DeclineTrade_S2C += handleDeclineTrade;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.TimedOut, false) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleDeclineTrade = (s, e) => {
+                if (e.Data.sourceID == _manager.GameState.CharacterId) {
+                    sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.None, true));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Trade_DeclineTrade_S2C += handleDeclineTrade;
+
+            Core.Actions.TradeDecline();
+
+            return true;
+        }
+
+        public Promise<TradeDeclineResult> TradeDecline() {
+            var promise = new Promise<TradeDeclineResult>(_log, _manager);
+            promise.Name = $"TradeDecline";
+
+            TradeDecline((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool TradeEnd(Action<TradeEndResult> callback = null) {
+            var sCallback = CreateCallback(callback);
+
+            // todo: we need to check if we are initiating movement towards the object, and increase the timeout accordingly
+            sCallback.Timeout = TimeSpan.FromSeconds(10);
+
+            // must be trading
+            if (!_manager.GameState.CharacterState.Trade.Exists) {
+                sCallback?.Invoke(new TradeEndResult(TradeEndError.NoTradePartner, false));
+                return false;
+            }
+
+            EventHandler<Trade_CloseTrade_S2C_EventArgs> handleCloseTrade = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Trade_CloseTrade_S2C -= handleCloseTrade;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new TradeEndResult(TradeEndError.TimedOut, false) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleCloseTrade = (s, e) => {
+                sCallback?.Invoke(new TradeEndResult(TradeEndError.None, true));
+            };
+
+            FilterCore.Scripts.MessageHandler.Trade_CloseTrade_S2C += handleCloseTrade;
+
+            Core.Actions.TradeEnd();
+
+            return true;
+        }
+
+        public Promise<TradeEndResult> TradeEnd() {
+            var promise = new Promise<TradeEndResult>(_log, _manager);
+            promise.Name = $"TradeEnd";
+
+            TradeEnd((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool TradeReset(Action<TradeResetResult> callback = null) {
+            var sCallback = CreateCallback(callback);
+            sCallback.Timeout = TimeSpan.FromSeconds(2);
+
+            // must be trading
+            if (!_manager.GameState.CharacterState.Trade.Exists) {
+                sCallback?.Invoke(new TradeResetResult(TradeResetError.NoTradePartner, false));
+                return false;
+            }
+
+            EventHandler<Trade_ResetTrade_S2C_EventArgs> handleResetTrade = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Trade_ResetTrade_S2C -= handleResetTrade;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new TradeResetResult(TradeResetError.TimedOut, false) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleResetTrade = (s, e) => {
+                if (e.Data.sourceID == _manager.GameState.CharacterId) {
+                    sCallback?.Invoke(new TradeResetResult(TradeResetError.None, true));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Trade_ResetTrade_S2C += handleResetTrade;
+
+            Core.Actions.TradeReset();
+
+            return true;
+        }
+
+        public Promise<TradeResetResult> TradeReset() {
+            var promise = new Promise<TradeResetResult>(_log, _manager);
+            promise.Name = $"TradeReset";
+
+            TradeReset((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
     }
 }

@@ -136,6 +136,8 @@ namespace UBScript {
                 RegisterComponent(typeof(CharacterState), typeof(CharacterState));
             if (!_registeredComponents.ContainsKey(typeof(Fellowship)))
                 RegisterComponent(typeof(Fellowship), typeof(Fellowship));
+            if (!_registeredComponents.ContainsKey(typeof(Trade)))
+                RegisterComponent(typeof(Trade), typeof(Trade));
             if (!_registeredComponents.ContainsKey(typeof(Weenie)))
                 RegisterComponent(typeof(Weenie), typeof(Weenie));
             if (!_registeredComponents.ContainsKey(typeof(Spell)))

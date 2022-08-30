@@ -219,5 +219,45 @@ namespace UBScript.Lib {
         public Promise<SetAutorunResult> SetAutorun(bool enabled) {
             throw new NotImplementedException();
         }
+
+        public bool TradeAccept(Action<TradeAcceptResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<TradeAcceptResult> TradeAccept() {
+            throw new NotImplementedException();
+        }
+
+        public bool TradeAdd(uint objectId, Action<TradeAddResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<TradeAddResult> TradeAdd(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool TradeDecline(Action<TradeDeclineResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<TradeDeclineResult> TradeDecline() {
+            throw new NotImplementedException();
+        }
+
+        public bool TradeEnd(Action<TradeEndResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<TradeEndResult> TradeEnd() {
+            throw new NotImplementedException();
+        }
+
+        public bool TradeReset(Action<TradeResetResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<TradeResetResult> TradeReset() {
+            throw new NotImplementedException();
+        }
     }
 }

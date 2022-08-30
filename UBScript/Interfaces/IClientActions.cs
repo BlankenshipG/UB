@@ -412,65 +412,77 @@ namespace UBScript.Interfaces {
         /// <param name="enabled">Wether to enable or not</param>
         /// <returns>A promise</returns>
         Promise<SetAutorunResult> SetAutorun(bool enabled);
+
+        /// <summary>
+        /// Mark the current trade as accepted.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool TradeAccept(Action<TradeAcceptResult> callback = null);
+
+        /// <summary>
+        /// Mark the current trade as accepted.
+        /// </summary>
+        /// <returns>A promise</returns>
+        Promise<TradeAcceptResult> TradeAccept();
+
+        /// <summary>
+        /// Adds the specified objectId to your side of the trade window
+        /// </summary>
+        /// <param name="objectId">The id of the object to add</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool TradeAdd(uint objectId, Action<TradeAddResult> callback = null);
+
+        /// <summary>
+        /// Adds the specified objectId to your side of the trade window
+        /// </summary>
+        /// <param name="objectId">The id of the object to add</param>
+        /// <returns>A promise</returns>
+        Promise<TradeAddResult> TradeAdd(uint objectId);
+
+        /// <summary>
+        /// Decline the current trade. This does not end the trade, just removes acceptance.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool TradeDecline(Action<TradeDeclineResult> callback = null);
+
+        /// <summary>
+        /// Decline the current trade. This does not end the trade, just removes acceptance.
+        /// </summary>
+        /// <returns>A promise</returns>
+        Promise<TradeDeclineResult> TradeDecline();
+
+        /// <summary>
+        /// Ends the current trade.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool TradeEnd(Action<TradeEndResult> callback = null);
+
+        /// <summary>
+        /// Ends the current trade.
+        /// </summary>
+        /// <returns>A promise</returns>
+        Promise<TradeEndResult> TradeEnd();
+
+        /// <summary>
+        /// Reset the current trade window. Clears all trade items and acceptance on both sides.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
+        bool TradeReset(Action<TradeResetResult> callback = null);
+
+        /// <summary>
+        /// Reset the current trade window. Clears all trade items and acceptance on both sides.
+        /// </summary>
+        /// <returns>A promise</returns>
+        Promise<TradeResetResult> TradeReset();
     }
 
     /*
 public interface IClientActions {
-    public void AddAttributeExperience(AttributeType attrib, int experience);
-    public void AddSkillExperience(SkillType skill, int experience);
-    public void AddVitalExperience(VitalType vital, int experience);
-    public void ApplyItem(int useThis, int onThis);
-    public void AutoWield(int item);
-    public void AutoWield(int item, int slot, int explic, int notexplic, int zero1, int zero2);
-    public void CastSpell(int spellId, int objectId);
-    public void DropItem(int objectId);
-    public bool FaceHeading(double heading, bool bUnknown);
-    public void FellowshipDisband();
-    public void FellowshipDismiss(int lObjectID);
-    public void FellowshipGrantLeader(int lObjectID);
-    public void FellowshipQuit();
-    public void FellowshipRecruit(int lObjectID);
-    public void FellowshipSetOpen(bool IsOpen);
-    public void SetCombatMode(CombatState newMode);
-    public void GiveItem(int lObject, int lDestination);
-    public void InvokeChatParser(string text);
-    public bool IsValidObject(int objectId);
-    public void Logout();
-    public void MoveItem(int objectId, int packId, int slot, bool stack);
-    public void MoveItem(int objectId, int destinationId);
-    public void MoveItem(int objectId, int destinationId, int moveFlags);
-    public void RequestId(int objectId);
-    public void SalvagePanelAdd(int objectId);
-    public void SalvagePanelSalvage();
-    public void SelectItem(int objectId);
-    public void UseItem(int objectId, int useState);
-    public void UseItem(int objectId, int useState, int useMethod);
-    public void SetAutorun(bool on);
-    //
-    // Summary:
-    //     Accepts a trade with another player.
-    public void TradeAccept();
-    //
-    // Summary:
-    //     Adds an object to the trade window with another player. The object must be in
-    //     the player's inventory.
-    //
-    // Parameters:
-    //   objectId:
-    //     The GUID of the object to add.
-    public void TradeAdd(int objectId);
-    //
-    // Summary:
-    //     Declines (un-accepts) a trade with another player.
-    public void TradeDecline();
-    //
-    // Summary:
-    //     Ends the current trade, leaving the trade window open.
-    public void TradeEnd();
-    //
-    // Summary:
-    //     Clears the contents of the trade window.
-    public void TradeReset();
     //
     // Summary:
     //     Adds an item to the list of things to buy from a vendor. A vendor window must
