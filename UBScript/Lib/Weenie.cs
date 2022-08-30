@@ -231,6 +231,10 @@ namespace UBScript.Lib {
         /// </summary>
         public PhysicsState PhysicsState => (PhysicsState)Value(IntPropertyID.PhysicsState);
 
+        public bool HasAppraisalData { get; internal set; }
+
+        public DateTime LastAppraisalResponse { get; internal set; } = DateTime.MinValue;
+
         private static readonly InstancePropertyID[] _parentInstanceIds = {
             InstancePropertyID.Container,
             InstancePropertyID.Wielder

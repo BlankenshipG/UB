@@ -389,6 +389,8 @@ namespace UBScript.Lib {
             weenie.UpdateStatsTable(e.Data.strStatsTable);
             weenie.UpdateStatsTable(e.Data.didStatsTable);
             weenie.UpdateSpells(e.Data.spellBook);
+            weenie.LastAppraisalResponse = DateTime.UtcNow;
+            weenie.HasAppraisalData = true;
         }
 
         private void MessageHandler_Item_ServerSaysRemove_S2C(object sender, Item_ServerSaysRemove_S2C_EventArgs e) {

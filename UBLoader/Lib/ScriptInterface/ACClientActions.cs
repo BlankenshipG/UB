@@ -1,13 +1,18 @@
 ﻿using ACE.DatLoader.Entity;
 using ACE.Entity;
 using ACE.Entity.Enum;
+using Decal.Adapter.Wrappers;
 using Decal.Filters;
 using Decal.Interop.Core;
 using MoonSharp.Interpreter;
 using MoonSharp.VsCodeDebugger.SDK;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using UBCommon.DataTypes;
@@ -18,6 +23,7 @@ using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
 using UBScript.Lib;
+using static System.Net.Mime.MediaTypeNames;
 using static UBHelper.Core;
 using ChatMessageType = UBCommon.Enums.ChatMessageType;
 
@@ -1325,6 +1331,554 @@ namespace UBLoader.Lib.ScriptInterface {
             promise.Name = $"FellowshipSetOpen:{open}";
 
             FellowshipSetOpen(open, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool GiveItem(uint objectId, uint targetId, Action<GiveItemResult> callback = null) {
+            // /ub lexec game.actions.giveItem(0x8000040D).finally(function(res) print("Give Result: " .. tostring(res)) end)
+            // /ub lexec game.actions.giveItem(0x800A7CDA,  0x800028D1).finally(function(res) print("Give Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new GiveItemResult(GiveItemError.TooBusy, false, objectId, targetId));
+                return false;
+            }
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new GiveItemResult(GiveItemError.InvalidObject, false, objectId, targetId));
+                return false;
+            }
+
+            // target must exist
+            if (!Core.Actions.IsValidObject((int)targetId)) {
+                sCallback?.Invoke(new GiveItemResult(GiveItemError.InvalidTargetObject, false, objectId, targetId));
+                return false;
+            }
+
+            // item must be in inventory / equipped
+            if (!(_manager.GameState.CharacterState.Weenie.AllItemIds.Contains(objectId) ||
+                _manager.GameState.CharacterState.Weenie.EquipmentIds.Contains(objectId) ||
+                _manager.GameState.CharacterState.Weenie.ContainerIds.Contains(objectId))) {
+                sCallback?.Invoke(new GiveItemResult(GiveItemError.ObjectMustBeInInventory, false, objectId, targetId));
+            }
+
+            EventHandler<Item_ServerSaysContainID_S2C_EventArgs> handleServerSaysContainId = null;
+            EventHandler<Character_ServerSaysAttemptFailed_S2C_EventArgs> handleServerSaysAttemptFailed = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_ServerSaysContainID_S2C -= handleServerSaysContainId;
+                FilterCore.Scripts.MessageHandler.Character_ServerSaysAttemptFailed_S2C -= handleServerSaysAttemptFailed;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new GiveItemResult(GiveItemError.TimedOut, false, objectId, targetId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleServerSaysContainId = (s, e) => {
+                if (e.Data.itemID == objectId && e.Data.containerID == targetId) {
+                    sCallback?.Invoke(new GiveItemResult(GiveItemError.None, true, objectId, targetId));
+                }
+            };
+            handleServerSaysAttemptFailed = (s, e) => {
+                if (e.Data.itemID == objectId) {
+                    sCallback?.Invoke(new GiveItemResult(GiveItemError.ServerError, false, objectId, targetId) {
+                        ErrorString = $"Server Said: {e.Data.reason}"
+                    });
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_ServerSaysContainID_S2C += handleServerSaysContainId;
+            FilterCore.Scripts.MessageHandler.Character_ServerSaysAttemptFailed_S2C += handleServerSaysAttemptFailed;
+
+            Core.Actions.GiveItem((int)objectId, (int)targetId);
+
+            return true;
+        }
+
+        public Promise<GiveItemResult> GiveItem(uint objectId, uint targetId) {
+            var promise = new Promise<GiveItemResult>(_log, _manager);
+            promise.Name = $"GiveItem:{objectId:X8}:{targetId:X8}";
+
+            GiveItem(objectId, targetId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool InvokeChatParser(string text, Action<InvokeChatParserResult> callback = null) {
+            // todo: probably split this up into multiple chatbox actions like Lifestone() // Say()
+
+            // /ub lexec game.actions.invokeChatParser("/say test").finally(function(res) print("Give Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+            sCallback.Timeout = TimeSpan.FromMilliseconds(500);
+
+            EventHandler<Communication_TextboxString_S2C_EventArgs> handleTextboxString = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C -= handleTextboxString;
+            });
+
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new InvokeChatParserResult(InvokeChatParserError.None, true, text));
+            });
+
+            handleTextboxString = (s, e) => {
+                if (e.Data.text.StartsWith("Unknown command: ")) {
+                    sCallback?.Invoke(new InvokeChatParserResult(InvokeChatParserError.UnknownCommand, false, text));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Communication_TextboxString_S2C += handleTextboxString;
+
+            Core.Actions.InvokeChatParser(text);
+
+            return true;
+        }
+
+        public Promise<InvokeChatParserResult> InvokeChatParser(string text) {
+            var promise = new Promise<InvokeChatParserResult>(_log, _manager);
+            promise.Name = $"InvokeChatParser:{text}";
+
+            InvokeChatParser(text, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool Logout(Action<LogoutResult> callback = null) {
+            // /ub lexec game.actions.logout().finally(function(res) print("Logout Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+            sCallback.Timeout = TimeSpan.FromSeconds(15);
+
+            EventHandler<Login_LogOffCharacter_S2C_EventArgs> handleLogOffCharacter = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Login_LogOffCharacter_S2C -= handleLogOffCharacter;
+            });
+
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new LogoutResult(LogoutError.TimedOut, false));
+            });
+
+            handleLogOffCharacter = (s, e) => {
+                sCallback?.Invoke(new LogoutResult(LogoutError.None, true));
+            };
+
+            FilterCore.Scripts.MessageHandler.Login_LogOffCharacter_S2C += handleLogOffCharacter;
+
+            Core.Actions.Logout();
+
+            return true;
+        }
+
+        public Promise<LogoutResult> Logout() {
+            var promise = new Promise<LogoutResult>(_log, _manager);
+            promise.Name = $"Logout";
+
+            Logout((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool MoveItem(uint objectId, uint containerId, uint slot, bool stack, Action<MoveItemResult> callback = null) {
+            // /ub lexec game.actions.moveItem(0x800A7CDA,  0x800028D1, 0, false).finally(function(res) print("Move Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new MoveItemResult(MoveItemError.TooBusy, false, objectId, containerId, slot, stack));
+                return false;
+            }
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new MoveItemResult(MoveItemError.InvalidObject, false, objectId, containerId, slot, stack));
+                return false;
+            }
+
+            // target must exist
+            if (!Core.Actions.IsValidObject((int)containerId)) {
+                sCallback?.Invoke(new MoveItemResult(MoveItemError.InvalidTargetContainer, false, objectId, containerId, slot, stack));
+                return false;
+            }
+
+            EventHandler<Item_ServerSaysContainID_S2C_EventArgs> handleServerSaysContainId = null;
+            EventHandler<Character_ServerSaysAttemptFailed_S2C_EventArgs> handleServerSaysAttemptFailed = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_ServerSaysContainID_S2C -= handleServerSaysContainId;
+                FilterCore.Scripts.MessageHandler.Character_ServerSaysAttemptFailed_S2C -= handleServerSaysAttemptFailed;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new MoveItemResult(MoveItemError.TimedOut, false, objectId, containerId, slot, stack) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleServerSaysContainId = (s, e) => {
+                if (e.Data.itemID == objectId && e.Data.containerID == containerId) {
+                    sCallback?.Invoke(new MoveItemResult(MoveItemError.None, true, objectId, containerId, slot, stack));
+                }
+            };
+            handleServerSaysAttemptFailed = (s, e) => {
+                if (e.Data.itemID == objectId) {
+                    sCallback?.Invoke(new MoveItemResult(MoveItemError.ServerError, false, objectId, containerId, slot, stack) {
+                        ErrorString = $"Server Said: {e.Data.reason}"
+                    });
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_ServerSaysContainID_S2C += handleServerSaysContainId;
+            FilterCore.Scripts.MessageHandler.Character_ServerSaysAttemptFailed_S2C += handleServerSaysAttemptFailed;
+
+            Core.Actions.MoveItem((int)objectId, (int)containerId, (int)slot, stack);
+
+            return true;
+        }
+
+        public Promise<MoveItemResult> MoveItem(uint objectId, uint containerId, uint slot, bool stack) {
+            var promise = new Promise<MoveItemResult>(_log, _manager);
+            promise.Name = $"MoveItem:{objectId:X8}:{containerId:X8}:{slot}:{stack}";
+
+            MoveItem(objectId, containerId, slot, stack, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate bool RequestIdDelegate(int objectId);
+
+        public bool RequestId(uint objectId, Action<RequestIdResult> callback = null) {
+            // /ub lexec game.actions.requestId(0x800A7CDA).finally(function(res) print("RequestId Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new RequestIdResult(RequestIdError.InvalidObject, false, objectId));
+                return false;
+            }
+
+            EventHandler<Item_SetAppraiseInfo_S2C_EventArgs> handleSetAppraiseInfo = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_SetAppraiseInfo_S2C -= handleSetAppraiseInfo;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new RequestIdResult(RequestIdError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleSetAppraiseInfo = (s, e) => {
+                if (e.Data.objectID == objectId) {
+                    if (e.Data.success) {
+                        sCallback?.Invoke(new RequestIdResult(RequestIdError.None, true, objectId));
+                    }
+                    else {
+                        sCallback?.Invoke(new RequestIdResult(RequestIdError.ServerError, false, objectId));
+                    }
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_SetAppraiseInfo_S2C += handleSetAppraiseInfo;
+
+            var _requestIdInternal = (RequestIdDelegate)Marshal.GetDelegateForFunctionPointer((IntPtr)(436554 << 4), typeof(RequestIdDelegate));
+            _requestIdInternal((int)objectId);
+
+            return true;
+        }
+
+        public Promise<RequestIdResult> RequestId(uint objectId) {
+            var promise = new Promise<RequestIdResult>(_log, _manager);
+            promise.Name = $"RequestId:{objectId:X8}";
+
+            RequestId(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool SalvagePanelAdd(uint objectId, Action<SalvagePanelAddResult> callback = null) {
+            // /ub lexec game.actions.salvagePanelAdd(0x800A7CDA).finally(function(res) print("SalvagePanelAdd Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // todo: check for ust
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.InvalidObject, false, objectId));
+                return false;
+            }
+            
+            // item must be salvageable
+            var wo = Core.WorldFilter[(int)objectId];
+            if (wo.Values(LongValueKey.Material) == 0) {
+                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.UnsalvageableItem, false, objectId));
+                return false;
+            }
+
+            Core.Actions.SalvagePanelAdd((int)objectId);
+            sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.None, true, objectId));
+
+            return true;
+        }
+
+        public Promise<SalvagePanelAddResult> SalvagePanelAdd(uint objectId) {
+            var promise = new Promise<SalvagePanelAddResult>(_log, _manager);
+            promise.Name = $"SalvagePanelAdd:{objectId:X8}";
+
+            SalvagePanelAdd(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool SalvagePanelSalvage(Action<SalvagePanelSalvageResult> callback = null) {
+            // /ub lexec game.actions.salvagePanelSalvage().finally(function(res) print("SalvagePanelSalvage Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+            var salvagedIds = new List<uint>();
+            var awaitingItemDestroy = new List<uint>();
+
+            EventHandler<Inventory_CreateTinkeringTool_C2S_EventArgs> handleCreateTinkeringTool = null;
+            EventHandler<Item_ServerSaysRemove_S2C_EventArgs> handleServerSaysRemove = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Inventory_CreateTinkeringTool_C2S -= handleCreateTinkeringTool;
+                FilterCore.Scripts.MessageHandler.Item_ServerSaysRemove_S2C -= handleServerSaysRemove;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new SalvagePanelSalvageResult(SalvagePanelSalvageError.TimedOut, false, salvagedIds) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleCreateTinkeringTool = (s, e) => {
+                // if (e.Data.toolID == ust.Id) {
+                salvagedIds.AddRange(e.Data.items.items);
+                awaitingItemDestroy.AddRange(e.Data.items.items);
+                // }
+            };
+
+            handleServerSaysRemove = (s, e) => {
+                awaitingItemDestroy.Remove(e.Data.objectID);
+
+                if (awaitingItemDestroy.Count == 0) {
+                    sCallback?.Invoke(new SalvagePanelSalvageResult(SalvagePanelSalvageError.None, true, salvagedIds));
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Inventory_CreateTinkeringTool_C2S += handleCreateTinkeringTool;
+            FilterCore.Scripts.MessageHandler.Item_ServerSaysRemove_S2C += handleServerSaysRemove;
+
+            Core.Actions.SalvagePanelSalvage();
+
+            return true;
+        }
+
+        public Promise<SalvagePanelSalvageResult> SalvagePanelSalvage() {
+            var promise = new Promise<SalvagePanelSalvageResult>(_log, _manager);
+            promise.Name = $"SalvagePanelSalvage";
+
+            SalvagePanelSalvage((res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool SelectObject(uint objectId, Action<SelectObjectResult> callback = null) {
+            // /ub lexec game.actions.selectObject(0x800A7CDA).finally(function(res) print("SelectObject Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new SelectObjectResult(SelectObjectError.InvalidObject, false, objectId));
+                return false;
+            }
+
+            Core.Actions.SelectItem((int)objectId);
+            sCallback?.Invoke(new SelectObjectResult(SelectObjectError.None, true, objectId));
+
+            return true;
+        }
+
+        public Promise<SelectObjectResult> SelectObject(uint objectId) {
+            var promise = new Promise<SelectObjectResult>(_log, _manager);
+            promise.Name = $"SelectObject:{objectId:X8}";
+
+            SelectObject(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool UseObject(uint objectId, Action<UseObjectResult> callback = null) {
+            // /ub mexec chatbox[`/ub lexec objectId =`+hexstr[wobjectgetid[wobjectgetselection[]]]]
+            // /ub lexec return game.actions.useObject(objectId).finally(function(res) print("SelectObject Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            // todo: we need to check if we are initiating movement towards the object, and increase the timeout accordingly
+            sCallback.Timeout = TimeSpan.FromSeconds(10);
+
+            // check busy
+            if (IsBusy()) {
+                sCallback?.Invoke(new UseObjectResult(UseObjectError.TooBusy, false, objectId));
+                return false;
+            }
+
+            // item must exist
+            if (!Core.Actions.IsValidObject((int)objectId)) {
+                sCallback?.Invoke(new UseObjectResult(UseObjectError.InvalidObject, false, objectId));
+                return false;
+            }
+
+            EventHandler<Item_UseDone_S2C_EventArgs> handleUseDone = null;
+
+            sCallback.CleanupAction = new Action(() => {
+                FilterCore.Scripts.MessageHandler.Item_UseDone_S2C -= handleUseDone;
+            });
+            sCallback.HandleTimeout = new Action(() => {
+                sCallback?.Invoke(new UseObjectResult(UseObjectError.TimedOut, false, objectId) {
+                    ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
+                });
+            });
+
+            handleUseDone = (s, e) => {
+                switch (e.Data.failureType) {
+                    case StatusMessage.None:
+                        sCallback?.Invoke(new UseObjectResult(UseObjectError.None, true, objectId));
+                        break;
+
+                    case StatusMessage.YoureTooBusy:
+                        sCallback?.Invoke(new UseObjectResult(UseObjectError.TooBusy, false, objectId));
+                        break;
+
+                    default:
+                        sCallback?.Invoke(new UseObjectResult(UseObjectError.ServerError, false, objectId) {
+                            ErrorString = $"Server Said: {e.Data.failureType}"
+                        });
+                        break;
+                }
+            };
+
+            FilterCore.Scripts.MessageHandler.Item_UseDone_S2C += handleUseDone;
+
+            Core.Actions.UseItem((int)objectId, 0);
+
+            return true;
+        }
+
+        public Promise<UseObjectResult> UseObject(uint objectId) {
+            var promise = new Promise<UseObjectResult>(_log, _manager);
+            promise.Name = $"UseObject:{objectId:X8}";
+
+            UseObject(objectId, (res) => {
+                try {
+                    if (res.Success)
+                        promise.Resolve(res);
+                    else
+                        promise.Reject(res);
+                }
+                catch (Exception ex) { _log.Log(ex); }
+            });
+
+            return promise;
+        }
+
+        public bool SetAutorun(bool enabled, Action<SetAutorunResult> callback = null) {
+            // /ub lexec return game.actions.setAutorun(true).finally(function(res) print("SetAutorun Result: "..tostring(res)) end)
+
+            var sCallback = CreateCallback(callback);
+
+            Core.Actions.SetAutorun(enabled);
+            sCallback?.Invoke(new SetAutorunResult(SetAutorunError.None, true, enabled));
+
+            return true;
+        }
+
+        public Promise<SetAutorunResult> SetAutorun(bool enabled) {
+            var promise = new Promise<SetAutorunResult>(_log, _manager);
+            promise.Name = $"SetAutorun:{enabled}";
+
+            SetAutorun(enabled, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);

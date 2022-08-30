@@ -36,14 +36,6 @@ namespace UBScript.Lib {
             throw new NotImplementedException();
         }
 
-        public Promise<AutoWieldItemResult> AutoWield(uint objectId) {
-            throw new NotImplementedException();
-        }
-
-        public bool AutoWield(uint objectId, Action<AutoWieldItemResult> callback = null) {
-            throw new NotImplementedException();
-        }
-
         public bool CastSpell(uint spellId, uint targetId, Action<CastSpellResult> callback = null) {
             throw new NotImplementedException();
         }
@@ -145,6 +137,86 @@ namespace UBScript.Lib {
         }
 
         public Promise<FellowshipSetOpenResult> FellowshipSetOpen(bool open) {
+            throw new NotImplementedException();
+        }
+
+        public bool GiveItem(uint objectId, uint targetId, Action<GiveItemResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<GiveItemResult> GiveItem(uint objectId, uint targetId) {
+            throw new NotImplementedException();
+        }
+
+        public bool InvokeChatParser(string text, Action<InvokeChatParserResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<InvokeChatParserResult> InvokeChatParser(string text) {
+            throw new NotImplementedException();
+        }
+
+        public bool Logout(Action<LogoutResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<LogoutResult> Logout() {
+            throw new NotImplementedException();
+        }
+
+        public bool MoveItem(uint objectId, uint containerId, uint slot, bool stack, Action<MoveItemResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<MoveItemResult> MoveItem(uint objectId, uint containerId, uint slot, bool stack) {
+            throw new NotImplementedException();
+        }
+
+        public bool RequestId(uint objectId, Action<RequestIdResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<RequestIdResult> RequestId(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool SalvagePanelAdd(uint objectId, Action<SalvagePanelAddResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<SalvagePanelAddResult> SalvagePanelAdd(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool SalvagePanelSalvage(Action<SalvagePanelSalvageResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<SalvagePanelSalvageResult> SalvagePanelSalvage() {
+            throw new NotImplementedException();
+        }
+
+        public bool SelectObject(uint objectId, Action<SelectObjectResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<SelectObjectResult> SelectObject(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool UseObject(uint objectId, Action<UseObjectResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<UseObjectResult> UseObject(uint objectId) {
+            throw new NotImplementedException();
+        }
+
+        public bool SetAutorun(bool enabled, Action<SetAutorunResult> callback = null) {
+            throw new NotImplementedException();
+        }
+
+        public Promise<SetAutorunResult> SetAutorun(bool enabled) {
             throw new NotImplementedException();
         }
     }
