@@ -56,6 +56,7 @@
     <Compile Include="Enums\InvokeChatParserError.cs" />
     <Compile Include="Enums\LogoutError.cs" />
     <Compile Include="Enums\MoveItemError.cs" />
+    <Compile Include="Enums\ObjectClass.cs" />
     <Compile Include="Enums\RequestIdError.cs" />
     <Compile Include="Enums\SalvagePanelAddError.cs" />
     <Compile Include="Enums\SalvagePanelSalvageError.cs" />
@@ -170,7 +171,6 @@
     <Compile Include="Interfaces\Skill.cs" />
     <Compile Include="Interfaces\Vital.cs" />
     <Compile Include="Interfaces\Weenie.cs" />
-    <Compile Include="Interfaces\WeenieDescription.cs" />
     <Compile Include="Interfaces\WorldState.cs" />
     <Compile Include="ScriptEnvs\Lua\LuaDescriptor.cs" />
     <Compile Include="ScriptEnvs\Lua\LuaEventDescriptor.cs" />

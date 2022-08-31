@@ -49,16 +49,32 @@ namespace UBScript.Interfaces {
         }
 
         #region public api
+        /// <summary>
+        /// Try and get a spell by id
+        /// </summary>
+        /// <param name="spellId">The spell id to get</param>
+        /// <param name="spell">The spell, if found</param>
+        /// <returns>true if found, false otherwise</returns>
         public virtual bool TryGetSpell(uint spellId, out Spell spell) {
             spell = this[spellId];
 
             return spell != null;
         }
 
+        /// <summary>
+        /// Check if the specified spell id is known by your character
+        /// </summary>
+        /// <param name="spellId">The spell id to check</param>
+        /// <returns>true if your character knows this spell, false otherwise</returns>
         public virtual bool IsKnown(uint spellId) {
             return _knownSpells.Contains(spellId);
         }
 
+        /// <summary>
+        /// Check if a spell id is valid
+        /// </summary>
+        /// <param name="spellId">The spell id to check</param>
+        /// <returns>true if this is a valid spell, false otherwise</returns>
         public virtual bool IsValid(uint spellId) {
             return this[spellId] != null;
         }

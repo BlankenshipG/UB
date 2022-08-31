@@ -21,16 +21,34 @@ namespace UBScript.Interfaces {
         private Weenie _weenie => (Weenie)_weenieRef.Target;
         private CharacterState _characterState => (CharacterState)_characterStateRef.Target;
 
+        /// <summary>
+        /// The type of vital this represents
+        /// </summary>
         public VitalID Type { get; set; }
 
+        /// <summary>
+        /// The amount of points this vital has been raised by
+        /// </summary>
         public uint PointsRaised { get; set; }
 
+        /// <summary>
+        /// The initial level of this vital
+        /// </summary>
         public uint InitLevel { get; set; }
 
+        /// <summary>
+        /// Total experience spent in this vital
+        /// </summary>
         public uint Experience { get; set; }
 
+        /// <summary>
+        /// The formula to use when calculating this vital
+        /// </summary>
         public virtual SkillFormula Formula { get; }
 
+        /// <summary>
+        /// The base value of this vital
+        /// </summary>
         public virtual int Base {
             get {
                 var _base = (int)(InitLevel + PointsRaised);
@@ -55,6 +73,9 @@ namespace UBScript.Interfaces {
             }
         }
 
+        /// <summary>
+        /// The max value for this vital. This includes enchantments/vitae
+        /// </summary>
         public virtual int Max {
             get {
                 // logic from ACE
@@ -92,6 +113,9 @@ namespace UBScript.Interfaces {
             }
         }
 
+        /// <summary>
+        /// The current value of this vital
+        /// </summary>
         public virtual int Current { get; set; }
 
         public Vital(VitalID vitalId, Weenie weenie, PortalDatDatabase portalDat, CharacterState characterState, ILogger logger) {

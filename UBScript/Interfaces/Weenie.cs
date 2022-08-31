@@ -4,6 +4,7 @@ using System.Linq;
 using UBCommon.Enums;
 using UBCommon.DataTypes;
 using UBScript.EventArgs;
+using UBScript.Lib;
 
 namespace UBScript.Interfaces {
     /// <summary>
@@ -17,6 +18,7 @@ namespace UBScript.Interfaces {
         private ILogger _log;
         private ScriptManager _manager;
         private GameState _gameState;
+        private ClientActions _actions => _gameState.Actions;
 
         /// <summary>
         /// Fired when this weenie's position is updated by the server
@@ -36,8 +38,6 @@ namespace UBScript.Interfaces {
         public ObjectDescription ObjectDescription { get; } = new ObjectDescription();
 
         public PhysicsDescription PhysicsDesc { get; } = new PhysicsDescription();
-
-        public WeenieDescription WeenieDesc { get; } = new WeenieDescription();
 
         public Dictionary<IntPropertyID, int> IntValues { get; } = new Dictionary<IntPropertyID, int>();
         public Dictionary<Int64PropertyID, long> Int64Values { get; } = new Dictionary<Int64PropertyID, long>();
@@ -334,13 +334,13 @@ namespace UBScript.Interfaces {
         /// </summary>
         /// <param name="otherId">The id of the other weenie to get the distance to from this one</param>
         /// <returns>The distance</returns>
-        public float DistanceTo(uint otherId) {
+        public float DistanceTo3D(uint otherId) {
             var other = _manager.GameState.WorldState.GetWeenie(otherId);
 
             if (other == null)
                 return -1f;
 
-            return DistanceTo(other);
+            return DistanceTo3D(other);
         }
 
         /// <summary>
@@ -348,7 +348,7 @@ namespace UBScript.Interfaces {
         /// </summary>
         /// <param name="other">The weenie to get the distance to from this one</param>
         /// <returns>The distance</returns>
-        public float DistanceTo(Weenie other) {
+        public float DistanceTo3D(Weenie other) {
             return ServerPosition.DistanceTo3D(other.ServerPosition);
         }
 
@@ -375,37 +375,257 @@ namespace UBScript.Interfaces {
             return ServerPosition.DistanceTo2D(other.ServerPosition);
         }
 
-        #endregion // Public API
+        /// <summary>
+        /// Attempt to give this weenie to another player/npc
+        /// </summary>
+        /// <param name="targetWeenie">The weenie of the target</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool GiveTo(Weenie targetWeenie, Action<GiveWeenieResult> callback) {
+            return _actions.GiveWeenie(Id, targetWeenie.Id, callback);
+        }
 
-        #region Property Methods
+        /// <summary>
+        /// Attempt to give this weenie to another player/npc
+        /// </summary>
+        /// <param name="targetWeenie">The weenie of the target</param>
+        /// <returns>A promise</returns>
+        public Promise<GiveWeenieResult> GiveTo(Weenie targetWeenie) {
+            return _actions.GiveWeenie(Id, targetWeenie.Id);
+        }
+
+        /// <summary>
+        /// Attempt to use this weenie on another.
+        /// </summary>
+        /// <param name="targetWeenie">target weenie<param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool ApplyTo(Weenie targetWeenie, Action<ApplyWeenieResult> callback) {
+            return _actions.ApplyWeenie(Id, targetWeenie.Id, callback);
+        }
+
+        /// <summary>
+        /// Attempt to use this weenie on another.
+        /// </summary>
+        /// <param name="targetWeenie">target weenie</param>
+        /// <returns>A promise</returns>
+        public Promise<ApplyWeenieResult> ApplyTo(Weenie targetWeenie) {
+            return _actions.ApplyWeenie(Id, targetWeenie.Id);
+        }
+
+        /// <summary>
+        /// Attempt to wield this weenie (weapons / armor). The weenie must be in your inventory or the landscape.
+        /// </summary>
+        /// <param name="slot">The slot to place this item in. -1 for auto</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool AutoWield(int slot, Action<AutoWieldResult> callback) {
+            return _actions.AutoWield(Id, slot, callback);
+        }
+
+        /// <summary>
+        /// Attempt to wield this weenie (weapons / armor). The weenie must be in your inventory or the landscape.
+        /// </summary>
+        /// <param name="slot">The slot to place this weenie in. -1 for auto</param>
+        /// <returns>A promise</returns>
+        public Promise<AutoWieldResult> AutoWield(int slot) {
+            return _actions.AutoWield(Id, slot);
+        }
+
+        /// <summary>
+        /// Try and drop this weenie. It must be in your inventory.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool Drop(Action<DropWeenieResult> callback) {
+            return _actions.DropWeenie(Id, callback);
+        }
+
+        /// <summary>
+        /// Try and drop this weenie. It must be in your inventory.
+        /// </summary>
+        /// <returns>A promise</returns>
+        public Promise<DropWeenieResult> Drop() {
+            return _actions.DropWeenie(Id);
+        }
+
+        /// <summary>
+        /// Attempt to move this weenie to a weenie container.
+        /// </summary>
+        /// <param name="containerWeenie">The weenie of the container to move this weenie to</param>
+        /// <param name="slot">The slot in the container to place the item. Slot 0 is the first slot.</param>
+        /// <param name="stack">Wether or not to attempt to merge a stacked item with an existing stack in the container</param>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool MoveTo(Weenie containerWeenie, uint slot, bool stack, Action<MoveWeenieResult> callback) {
+            return _actions.MoveWeenie(Id, containerWeenie.Id, slot, stack, callback);
+        }
+
+        /// <summary>
+        /// Attempt to move this weenie to a weenie container.
+        /// </summary>
+        /// <param name="containerWeenie">The weenie of the container to move this weenie to</param>
+        /// <param name="slot">The slot in the container to place the item. Slot 0 is the first slot.</param>
+        /// <param name="stack">Wether or not to attempt to merge a stacked item with an existing stack in the container</param>
+        /// <returns>A promise</returns>
+        public Promise<MoveWeenieResult> MoveTo(Weenie containerWeenie, uint slot, bool stack) {
+            return _actions.MoveWeenie(Id, containerWeenie.Id, slot, stack);
+        }
+
+        /// <summary>
+        /// Request assessment data for this weenie
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool Appraise(Action<AppraiseResult> callback) {
+            return _actions.Appraise(Id, callback);
+        }
+
+        /// <summary>
+        /// Request assessment data for this weenie
+        /// </summary>
+        /// <returns>A promise</returns>
+        public Promise<AppraiseResult> Appraise() {
+            return _actions.Appraise(Id);
+        }
+
+        /// <summary>
+        /// Adds this weenie to the salvage panel.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool AddToSalvagePanel(Action<SalvagePanelAddResult> callback) {
+            return _actions.SalvagePanelAdd(Id, callback);
+        }
+
+        /// <summary>
+        /// Adds this weenie to the salvage panel.
+        /// </summary>
+        /// <returns>A promise</returns>
+        public Promise<SalvagePanelAddResult> AddToSalvagePanel() {
+            return _actions.SalvagePanelAdd(Id);
+        }
+
+        /// <summary>
+        /// Select this weenie. This call is client side, nothing gets sent to the server.
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool Select(Action<SelectWeenieResult> callback) {
+            return _actions.SelectWeenie(Id, callback);
+        }
+
+        /// <summary>
+        /// Select this weenie. This call is client side, nothing gets sent to the server.
+        /// </summary>
+        /// <returns>A promise</returns>
+        public Promise<SelectWeenieResult> Select() {
+            return _actions.SelectWeenie(Id);
+        }
+
+        /// <summary>
+        /// Attempt to use this weenie
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool Use(Action<UseWeenietResult> callback) {
+            return _actions.UseWeenie(Id, callback);
+        }
+
+        /// <summary>
+        /// Attempt to use this weenie
+        /// </summary>
+        /// <returns>A promise</returns>
+        public Promise<UseWeenietResult> Use() {
+            return _actions.UseWeenie(Id);
+        }
+
+        /// <summary>
+        /// Adds this weenie to your side of the trade window
+        /// </summary>
+        /// <param name="callback">Called when the action completes</param>
+        /// <returns>true if the action is likely to succeed</returns>
+        public bool AddToTrade(Action<TradeAddResult> callback) {
+            return _actions.TradeAdd(Id, callback);
+        }
+
+        /// <summary>
+        /// Adds this weenie to your side of the trade window
+        /// </summary>
+        /// <returns>A promise</returns>
+        public Promise<TradeAddResult> AddToTrade() {
+            return _actions.TradeAdd(Id);
+        }
+
+        /// <summary>
+        /// Check if this weenie has the specified IntPropertyID defined.
+        /// </summary>
+        /// <param name="key">The IntPropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(IntPropertyID key) {
             return IntValues.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Check if this weenie has the specified Int64PropertyID defined.
+        /// </summary>
+        /// <param name="key">The Int64PropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(Int64PropertyID key) {
             return Int64Values.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Check if this weenie has the specified StringPropertyID defined.
+        /// </summary>
+        /// <param name="key">The StringPropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(StringPropertyID key) {
             return StringValues.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Check if this weenie has the specified BoolPropertyID defined.
+        /// </summary>
+        /// <param name="key">The BoolPropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(BoolPropertyID key) {
             return BoolValues.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Check if this weenie has the specified FloatPropertyID defined.
+        /// </summary>
+        /// <param name="key">The FloatPropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(FloatPropertyID key) {
             return FloatValues.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Check if this weenie has the specified InstancePropertyID defined.
+        /// </summary>
+        /// <param name="key">The InstancePropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(InstancePropertyID key) {
             return InstanceValues.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Check if this weenie has the specified DataPropertyID defined.
+        /// </summary>
+        /// <param name="key">The DataPropertyID to check</param>
+        /// <returns>true if set, false if not set</returns>
         public bool HasValue(DataPropertyID key) {
             return DataValues.ContainsKey(key);
         }
 
+        /// <summary>
+        /// Gets the value of the specified IntPropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The IntPropertyID value to get</param>
+        /// <param name="default">The default value to return if no IntPropertyID is defined</param>
+        /// <returns>The value of the specified IntPropertyID key, otherwise returns the specified default</returns>
         public int Value(IntPropertyID key, int @default = 0) {
             if (IntValues.TryGetValue(key, out int value)) {
                 return value;
@@ -414,6 +634,12 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
+        /// <summary>
+        /// Gets the value of the specified Int64PropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The Int64PropertyID value to get</param>
+        /// <param name="default">The default value to return if no Int64PropertyID is defined</param>
+        /// <returns>The value of the specified Int64PropertyID key, otherwise returns the specified default</returns>
         public long Value(Int64PropertyID key, long @default = 0) {
             if (Int64Values.TryGetValue(key, out long value)) {
                 return value;
@@ -422,6 +648,12 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
+        /// <summary>
+        /// Gets the value of the specified StringPropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The StringPropertyID value to get</param>
+        /// <param name="default">The default value to return if no StringPropertyID is defined</param>
+        /// <returns>The value of the specified StringPropertyID key, otherwise returns the specified default</returns>
         public string Value(StringPropertyID key, string @default = "") {
             if (StringValues.TryGetValue(key, out string value)) {
                 return value;
@@ -430,6 +662,12 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
+        /// <summary>
+        /// Gets the value of the specified BoolPropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The BoolPropertyID value to get</param>
+        /// <param name="default">The default value to return if no BoolPropertyID is defined</param>
+        /// <returns>The value of the specified BoolPropertyID key, otherwise returns the specified default</returns>
         public bool Value(BoolPropertyID key, bool @default = false) {
             if (BoolValues.TryGetValue(key, out bool value)) {
                 return value;
@@ -438,6 +676,12 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
+        /// <summary>
+        /// Gets the value of the specified FloatPropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The FloatPropertyID value to get</param>
+        /// <param name="default">The default value to return if no FloatPropertyID is defined</param>
+        /// <returns>The value of the specified FloatPropertyID key, otherwise returns the specified default</returns>
         public float Value(FloatPropertyID key, float @default = 0f) {
             if (FloatValues.TryGetValue(key, out float value)) {
                 return value;
@@ -446,6 +690,12 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
+        /// <summary>
+        /// Gets the value of the specified InstancePropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The InstancePropertyID value to get</param>
+        /// <param name="default">The default value to return if no InstancePropertyID is defined</param>
+        /// <returns>The value of the specified InstancePropertyID key, otherwise returns the specified default</returns>
         public uint Value(InstancePropertyID key, uint @default = 0) {
             if (InstanceValues.TryGetValue(key, out uint value)) {
                 return value;
@@ -454,6 +704,12 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
+        /// <summary>
+        /// Gets the value of the specified DataPropertyID if it exists, or returns a default value.
+        /// </summary>
+        /// <param name="key">The DataPropertyID value to get</param>
+        /// <param name="default">The default value to return if no DataPropertyID is defined</param>
+        /// <returns>The value of the specified DataPropertyID key, otherwise returns the specified default</returns>
         public uint Value(DataPropertyID key, uint @default = 0) {
             if (DataValues.TryGetValue(key, out uint value)) {
                 return value;
@@ -461,7 +717,9 @@ namespace UBScript.Interfaces {
 
             return @default;
         }
+        #endregion // Public API
 
+        #region Property Methods
         internal void AddOrUpdateValue(IntPropertyID key, int value) {
             if (IntValues.ContainsKey(key)) {
                 IntValues[key] = value;
@@ -515,6 +773,8 @@ namespace UBScript.Interfaces {
             //_log.Log($"Setting 0x{Id:X8} {Name} {key} to 0x{value:X8} (was: 0x{Value(key):X8})");
 
             // not sure we should be doing this here... this should probably be in WorldState?
+            // its just convenient to do it here so we know we will catch when certain properties
+            // are updated...
             switch (key) {
                 case InstancePropertyID.Container:
                     // check for old container
@@ -632,7 +892,7 @@ namespace UBScript.Interfaces {
             return vital;
         }
 
-        public void UpdateVital(VitalID key, SecondaryAttribute value) {
+        internal void UpdateVital(VitalID key, SecondaryAttribute value) {
             if (value == null)
                 return;
             Vital vital = AddOrCreateVital(key);
@@ -642,12 +902,12 @@ namespace UBScript.Interfaces {
             vital.Current = (int)value.currentLevel;
         }
 
-        public void UpdateVitalPointsRaised(VitalID key, uint value) {
+        internal void UpdateVitalPointsRaised(VitalID key, uint value) {
             Vital vital = AddOrCreateVital(key);
             vital.PointsRaised = value;
         }
 
-        public void UpdateVitalCurrent(VitalID vitalID, uint value) {
+        internal void UpdateVitalCurrent(VitalID vitalID, uint value) {
             Vital vital = AddOrCreateVital(vitalID);
             vital.Current = (int)value;
         }
@@ -669,7 +929,7 @@ namespace UBScript.Interfaces {
             return attribute;
         }
 
-        public void UpdateAttribute(AttributeID key, UBCommon.DataTypes.Attribute value) {
+        internal void UpdateAttribute(AttributeID key, UBCommon.DataTypes.Attribute value) {
             if (value == null)
                 return;
             Attribute attribute = AddOrCreateAttribute(key);
@@ -678,7 +938,7 @@ namespace UBScript.Interfaces {
             attribute.Experience = value.cpSpent;
         }
 
-        public void UpdateAttributePointsRaised(AttributeID key, uint value) {
+        internal void UpdateAttributePointsRaised(AttributeID key, uint value) {
             Attribute attribute = AddOrCreateAttribute(key);
 
             attribute.PointsRaised = value;
@@ -701,19 +961,19 @@ namespace UBScript.Interfaces {
             return skill;
         }
 
-        public void UpdateSkillTraining(SkillID key, SkillState value) {
+        internal void UpdateSkillTraining(SkillID key, SkillState value) {
             Skill skill = AddOrCreateSkill(key);
 
             skill.Training = (SkillTrainingType)value;
         }
 
-        public void UpdateSkillPointsRaised(SkillID key, uint value) {
+        internal void UpdateSkillPointsRaised(SkillID key, uint value) {
             Skill skill = AddOrCreateSkill(key);
 
             skill.PointsRaised = value;
         }
 
-        public void UpdateSkill(SkillID key, UBCommon.DataTypes.Skill value) {
+        internal void UpdateSkill(SkillID key, UBCommon.DataTypes.Skill value) {
             if (value == null)
                 return;
             Skill skill = AddOrCreateSkill(key);
@@ -728,7 +988,7 @@ namespace UBScript.Interfaces {
             skill.Experience = value.pp;
         }
 
-        public void UpdateObjDesc(ObjDesc objDesc) {
+        internal void UpdateObjDesc(ObjDesc objDesc) {
             if (objDesc == null)
                 return;
 
@@ -756,7 +1016,7 @@ namespace UBScript.Interfaces {
             }));
         }
 
-        public void UpdatePhysicsDesc(PhysicsDesc physicsDesc) {
+        internal void UpdatePhysicsDesc(PhysicsDesc physicsDesc) {
             if (physicsDesc == null)
                 return;
 
@@ -820,7 +1080,7 @@ namespace UBScript.Interfaces {
                 AddOrUpdateValue(InstancePropertyID.Wielder, physicsDesc.parent);
         }
 
-        public void UpdateWeenieDesc(PublicWeenieDesc wdesc) {
+        internal void UpdateWeenieDesc(PublicWeenieDesc wdesc) {
             if (wdesc == null)
                 return;
 
@@ -830,9 +1090,6 @@ namespace UBScript.Interfaces {
             ObjectDescriptionFlag = wdesc.bitfield;
             ClassId = wdesc.weenieClassID;
             SpellId = wdesc.spell;
-
-            WeenieDesc.Header = wdesc.header;
-            WeenieDesc.Header2 = wdesc.header2;
 
             var flag1 = (WeenieHeaderFlag)wdesc.header;
             var flag2 = (WeenieHeaderFlag2)wdesc.header2;
@@ -956,7 +1213,7 @@ namespace UBScript.Interfaces {
             */
         }
 
-        public void UpdateStatsTable(PackableHashTable<InstancePropertyID, uint> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<InstancePropertyID, uint> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -964,7 +1221,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<PositionPropertyID, UBCommon.DataTypes.Position> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<PositionPropertyID, UBCommon.DataTypes.Position> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -972,7 +1229,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<BoolPropertyID, bool> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<BoolPropertyID, bool> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -980,7 +1237,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<FloatPropertyID, double> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<FloatPropertyID, double> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -988,7 +1245,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<IntPropertyID, int> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<IntPropertyID, int> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -996,7 +1253,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<Int64PropertyID, long> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<Int64PropertyID, long> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -1004,7 +1261,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<StringPropertyID, string> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<StringPropertyID, string> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {
@@ -1012,7 +1269,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void UpdateStatsTable(PackableHashTable<DataPropertyID, uint> didStatsTable) {
+        internal void UpdateStatsTable(PackableHashTable<DataPropertyID, uint> didStatsTable) {
             if (didStatsTable == null || didStatsTable.table == null)
                 return;
             foreach (var kv in didStatsTable.table) {

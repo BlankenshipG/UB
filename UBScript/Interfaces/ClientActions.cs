@@ -510,10 +510,10 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Attempt to wield a weenie (weapons / armor). The item must be in your inventory or the landscape.
+        /// Attempt to wield a weenie (weapons / armor). The weenie must be in your inventory or the landscape.
         /// </summary>
         /// <param name="weenieId">the weenie id to wield</param>
-        /// <param name="slot">The slot to place this item in. -1 for auto</param>
+        /// <param name="slot">The slot to place this weenie in. -1 for auto</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
         public bool AutoWield(uint weenieId, int slot, Action<AutoWieldResult> callback) {

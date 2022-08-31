@@ -9,10 +9,21 @@ namespace UBScript.Interfaces {
         public static float MaxCoord = 102.15f;
         public static double C = (255.0 * 192.0) / (MaxCoord * 2.0);
 
+        /// <summary>
+        /// The landcell
+        /// </summary>
         public uint Landcell { get; set; }
 
-        internal Frame Frame { get; } = new Frame();
-
+        /// <summary>
+        /// The frame position
+        /// </summary>
+        public Frame Frame { get; } = new Frame();
+        
+        /// <summary>
+        /// Get the 2D distance between two positions
+        /// </summary>
+        /// <param name="position">The position to get the distance to from this one</param>
+        /// <returns>The distance</returns>
         public float DistanceTo2D(Position position) {
             var ax = LandblockToEW(Landcell >> 16 << 16, Frame.Origin.X);
             var bx = LandblockToEW(position.Landcell >> 16 << 16, position.Frame.Origin.X);
@@ -23,6 +34,12 @@ namespace UBScript.Interfaces {
             return (float)(dist * C);
         }
 
+
+        /// <summary>
+        /// Get the 3D distance between two positions
+        /// </summary>
+        /// <param name="position">The position to get the distance to from this one</param>
+        /// <returns>The distance</returns>
         public float DistanceTo3D(Position position) {
             var ax = LandblockToEW(Landcell >> 16 << 16, Frame.Origin.X);
             var bx = LandblockToEW(position.Landcell >> 16 << 16, position.Frame.Origin.X);

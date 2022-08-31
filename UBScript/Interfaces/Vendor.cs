@@ -115,7 +115,7 @@ namespace UBScript.Interfaces {
         private void Weenie_OnPositionChanged(object sender, EventArgs.ServerPositionChangedEventArgs e) {
             var vendor = _manager.GameState.WorldState.GetWeenie(VendorId);
 
-            if (vendor == null || _manager.GameState.Character.Weenie.DistanceTo(VendorId) > vendor.Value(FloatPropertyID.UseRadius)) {
+            if (vendor == null || _manager.GameState.Character.Weenie.DistanceTo3D(VendorId) > vendor.Value(FloatPropertyID.UseRadius)) {
                 _manager.GameState.Character.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
 
                 IsOpen = false;

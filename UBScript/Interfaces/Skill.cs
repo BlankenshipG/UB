@@ -38,6 +38,9 @@ namespace UBScript.Interfaces {
         /// </summary>
         public virtual uint Experience { get; set; }
 
+        /// <summary>
+        /// The level this skill intialized at.
+        /// </summary>
         public virtual uint InitLevel { get; set; }
 
         public virtual uint ResistanceOfLastCheck { get; set; }
