@@ -170,7 +170,7 @@ namespace UBLoader {
 
                     Scripts = new ScriptManager(options);
                     Scripts.RegisterComponent(typeof(ILogger), typeof(GameLogger), true, gameLogger);
-                    Scripts.RegisterComponent(typeof(IClientActions), typeof(ACClientActions), true, new ACClientActions(gameLogger, Scripts));
+                    Scripts.RegisterComponent(typeof(IClientActionsRaw), typeof(ACClientActions), true, new ACClientActions(gameLogger));
                     Scripts.RegisterComponent(typeof(PortalDatDatabase), typeof(PortalDatDatabase), true, PortalDat);
                     Scripts.RegisterComponent(typeof(CellDatDatabase), typeof(CellDatDatabase), true, CellDat);
                     Scripts.Initialize();

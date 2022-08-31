@@ -8,8 +8,19 @@ using UBScript.Interfaces;
 namespace UBScript.EventArgs {
     public class EnchantmentsChangedEventArgs : System.EventArgs {
 
+        /// <summary>
+        /// Wether the enchantment was added or removed
+        /// </summary>
         public AddRemoveEventType Type { get; }
+
+        /// <summary>
+        /// The id of the spell for this enchantment
+        /// </summary>
         public uint SpellId { get; }
+
+        /// <summary>
+        /// Enchantment information
+        /// </summary>
         public Enchantment Enchantment { get; }
 
         public EnchantmentsChangedEventArgs(AddRemoveEventType type, Enchantment enchantment) {

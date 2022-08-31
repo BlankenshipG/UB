@@ -19,6 +19,15 @@ namespace UBScript.Enums {
         /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
         /// </summary>
         ServerError,
-        TooBusy
+
+        /// <summary>
+        /// Must be logged in
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
+        /// You're too busy performing another action
+        /// </summary>
+        TooBusy,
     }
 }

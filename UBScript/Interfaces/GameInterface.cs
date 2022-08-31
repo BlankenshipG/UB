@@ -11,7 +11,7 @@ using UBScript.Lib;
 namespace UBScript.Interfaces {
     /// <summary>
     /// Interface for interacting with game clients. AC game clients can implement this interface to 
-    /// allow for ubscripts support.
+    /// allow for ubscript support.
     /// </summary>
     public class GameInterface : IDisposable {
         private WorldInterface _world = null;
@@ -20,7 +20,6 @@ namespace UBScript.Interfaces {
         private readonly ILogger _log;
         private readonly MessageHandler _messageHandler;
         private readonly ScriptManager _manager;
-        private readonly IClientActions _actions;
 
         /// <summary>
         /// Called when the script interface is shutting down. Do cleanup and unsubscribe from events here.
@@ -72,7 +71,7 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Client actions
         /// </summary>
-        public virtual IClientActions Actions => _actions;
+        public virtual ClientActions Actions => _gameState.Actions;
 
         /// <summary>
         /// The name of the server this client is connected to
@@ -89,13 +88,12 @@ namespace UBScript.Interfaces {
         /// </summary>
         public virtual ClientState CurrentClientState { get; protected set; }
 
-        public GameInterface(ScriptManager manager, GameState gameState, ILogger logger, MessageHandler messageHandler, ScriptContext context, IClientActions actions) {
+        public GameInterface(ScriptManager manager, GameState gameState, ILogger logger, MessageHandler messageHandler, ScriptContext context, ClientActions actions) {
             _context = context;
             _log = logger;
             _messageHandler = messageHandler;
             _manager = manager;
             _gameState = gameState;
-            _actions = actions;
 
             _gameState.OnClientStateChanged += _gameState_OnClientStateChanged;
         }

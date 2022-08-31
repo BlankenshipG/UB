@@ -54,11 +54,6 @@ namespace UBScript.Interfaces {
         EquipMask Location { get; }
 
         /// <summary>
-        /// the access control list for this dwelling object
-        /// </summary>
-        IRestrictionDB Restrictions { get; }
-
-        /// <summary>
         /// this player's monarch
         /// </summary>
         uint Monarch { get; }

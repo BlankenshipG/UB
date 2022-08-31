@@ -21,9 +21,23 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be in game
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// Invalid object
         /// </summary>
         InvalidObject,
+
+        /// <summary>
+        /// Tried to add an unsalvageable item
+        /// </summary>
         UnsalvageableItem,
+
+        /// <summary>
+        /// Must have an ust
+        /// </summary>
+        NoUst,
     }
 }

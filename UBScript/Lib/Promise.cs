@@ -12,8 +12,28 @@ namespace UBScript.Lib {
     // /ub lexec game.actions.setCombatMode(CombatMode.Magic).next(function(res) print("res: "..tostring(res)) end).catch(function(err) print("catch: "..tostring(err)) end).finally(function(err) print("finally: "..tostring(err)) end)
 
     public class Promise<T> : Promise {
-        public Promise(ILogger logger, ScriptManager manager) : base(logger, manager) {
+        private static ScriptManager _manager;
+        private static ILogger _log;
 
+        public Promise(ILogger logger, ScriptManager manager) : base(logger, manager) {
+            _manager = manager;
+            _log = logger;
+        }
+
+        public static Promise<T> Rejected(T value) {
+            var promise = new Promise<T>(_log, _manager);
+
+            promise.Reject(value);
+
+            return promise;
+        }
+
+        public static Promise<T> Resolved(T value) {
+            var promise = new Promise<T>(_log, _manager);
+
+            promise.Resolve(value);
+
+            return promise;
         }
     }
 

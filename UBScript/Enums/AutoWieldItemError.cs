@@ -21,6 +21,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be logged in
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// item is invalid
         /// </summary>
         InvalidItem,
@@ -63,6 +68,6 @@ namespace UBScript.Enums {
         /// <summary>
         /// Item is already wielded
         /// </summary>
-        ItemAlreadyWielded
+        ItemAlreadyWielded,
     }
 }

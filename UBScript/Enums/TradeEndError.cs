@@ -21,8 +21,13 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be logged in
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// You aren't trading with anyone
         /// </summary>
-        NoTradePartner
+        NoTradePartner,
     }
 }

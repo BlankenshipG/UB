@@ -21,6 +21,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be logged in
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// Your character has been in a pk battle too recently
         /// </summary>
         YouHaveBeenInPKBattleTooRecently,
@@ -63,6 +68,6 @@ namespace UBScript.Enums {
         /// <summary>
         /// You dont meet the crafting requirements to use those items on eachother
         /// </summary>
-        YouDoNotPassCraftingRequirements
+        YouDoNotPassCraftingRequirements,
     }
 }

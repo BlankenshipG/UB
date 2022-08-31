@@ -19,5 +19,7 @@ namespace UBScript.Enums {
         /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
         /// </summary>
         ServerError,
+        NoUst,
+        NotLoggedIn,
     }
 }

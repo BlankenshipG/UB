@@ -15,6 +15,16 @@ namespace UBScript.Enums {
         /// </summary>
         TimedOut,
 
+        /// <summary> 
+        /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
+        /// </summary>
+        ServerError,
+
+        /// <summary>
+        /// Must be logged in to spend experience in a skill
+        /// </summary>
+        NotLoggedIn,
+
         /// <summary>
         /// Tried to spend more experience than you have available.
         /// </summary>
@@ -35,10 +45,5 @@ namespace UBScript.Enums {
         /// The skill isn't trained or specialized.
         /// </summary>
         NotTrained,
-
-        /// <summary> 
-        /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
-        /// </summary>
-        ServerError
     }
 }

@@ -13,9 +13,9 @@ using System.ComponentModel;
 namespace UBScript.Lib {
     public class WorldState : IDisposable {
         private const int FORGET_OBJECT_TIME_SECONDS = 25;
-        private const int FORGET_OBJECT_MAX_DISTANCE = 190;
 
         public virtual PhysicsEnvironment PhysicsEnvironment { get; }
+        public virtual Vendor Vendor { get; }
         public virtual Dictionary<uint, Weenie> Weenies { get; } = new Dictionary<uint, Weenie>();
         internal Weenie CharacterWeenie => GetOrCreateWeenie(_gameState.CharacterId);
 
@@ -27,6 +27,7 @@ namespace UBScript.Lib {
         private GameState _gameState => (GameState)_gameStateRef.Target;
         private ScriptManager _manager => (ScriptManager)_managerRef.Target;
 
+
         public WorldState(MessageHandler messageHandler, GameState gameState, ScriptManager manager, ILogger logger) {
             _log = logger;
             _gameStateRef = new WeakReference(gameState);
@@ -34,6 +35,7 @@ namespace UBScript.Lib {
             _managerRef = new WeakReference(manager);
 
             PhysicsEnvironment = new PhysicsEnvironment(manager);
+            Vendor = new Vendor(manager, logger);
 
             CharacterWeenie.OnPositionChanged += CharacterWeenie_OnPositionChanged;
 
@@ -98,7 +100,7 @@ namespace UBScript.Lib {
                 var parent = weenie.GetFinalParent();
                 bool isVisible = false;
 
-                if (PhysicsEnvironment.IsLandcellVisible(parent.Position.Landcell)) {
+                if (PhysicsEnvironment.IsLandcellVisible(parent.ServerPosition.Landcell)) {
                     weenie.LastAccessTime = DateTime.UtcNow;
                     isVisible = true;
                 }
@@ -172,7 +174,7 @@ namespace UBScript.Lib {
             Weenies.Remove(itemGuid);
         }
 
-        private void CharacterWeenie_OnPositionChanged(object sender, EventArgs.PositionChangedEventArgs e) {
+        private void CharacterWeenie_OnPositionChanged(object sender, EventArgs.ServerPositionChangedEventArgs e) {
             PhysicsEnvironment.SetLocation(e.Position);
         }
 
@@ -399,7 +401,7 @@ namespace UBScript.Lib {
 
         private void MessageHandler_Item_ServerSaysMoveItem_S2C(object sender, Item_ServerSaysMoveItem_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.item);
-            weenie._WeenieDesc.ContainerID = 0;
+            weenie.WeenieDesc.ContainerID = 0;
             weenie.AddOrUpdateValue(InstancePropertyID.Container, 0);
             // todo: better containers
         }

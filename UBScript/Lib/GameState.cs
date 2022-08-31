@@ -46,7 +46,7 @@ namespace UBScript.Lib {
         public virtual CharacterState CharacterState { get; private set; }
         public virtual WorldState WorldState { get; private set; }
         public virtual string AccountName { get; private set; }
-        public virtual uint NumberAllowedCharacters { get; private set; }
+        public virtual uint MaxCharacters { get; private set; }
         public virtual ClientState ClientState {
             get => _clientState;
             set {
@@ -57,12 +57,17 @@ namespace UBScript.Lib {
             }
         }
 
+        public virtual ClientActions Actions { get; }
+
         public virtual event EventHandler<ClientStateChangedEventArgs> OnClientStateChanged;
 
         public GameState(MessageHandler messageHandler, ScriptManager scriptManager, ILogger logger) {
             _scriptManagerRef = new WeakReference(scriptManager);
             _messageHandler = messageHandler;
             _log = logger;
+
+            Actions = _scriptManager.Resolve<ClientActions>();
+
             _messageHandler.Login_LoginCharacterSet_S2C += MessageHandler_Login_LoginCharacterSet_S2C;
             _messageHandler.Login_WorldInfo_S2C += MessageHandler_Login_WorldInfo_S2C;
             _messageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
@@ -128,7 +133,7 @@ namespace UBScript.Lib {
 
         public virtual void MessageHandler_Login_LoginCharacterSet_S2C(object sender, Login_LoginCharacterSet_S2C_EventArgs e) {
             AccountName = e.Data.account;
-            NumberAllowedCharacters = e.Data.numAllowedCharacters;
+            MaxCharacters = e.Data.numAllowedCharacters;
             CharacterSet = e.Data.set;
             ClientState = ClientState.Character_Select_Screen;
         }

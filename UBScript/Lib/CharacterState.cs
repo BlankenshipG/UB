@@ -8,13 +8,13 @@ using UBCommon;
 using UBCommon.DataTypes;
 using UBCommon.Enums;
 using UBCommon.HandlerEventArgs;
-using UBCommon.Lib;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
 using CharacterOptions1 = UBCommon.Enums.CharacterOptions1;
 using Enchantment = UBScript.Interfaces.Enchantment;
 using MagicSchool = UBCommon.Enums.MagicSchool;
 using SpellId = ACE.Entity.Enum.SpellId;
+using CombatMode = UBCommon.Enums.CombatMode;
 
 namespace UBScript.Lib {
     public class CharacterState : IDisposable {
@@ -28,7 +28,12 @@ namespace UBScript.Lib {
         private ScriptManager _manager => (ScriptManager)_managerRef.Target;
         private ILogger _log;
         private Dictionary<LayeredSpellID, Enchantment> _enchantments = new Dictionary<LayeredSpellID, Enchantment>();
+        private ClientActions _clientActions;
 
+
+        /// <summary>
+        /// Fired when active enchantments change
+        /// </summary>
         public EventHandler<EnchantmentsChangedEventArgs> EnchantmentsChanged;
 
         public uint CharacterId { get; }
@@ -42,9 +47,9 @@ namespace UBScript.Lib {
 
         public CharacterOptions1 CharacterOptions1 { get; private set; }
 
-        public SpellBook SpellBook { get; }
-        public Fellowship Fellowship { get; }
-        public Trade Trade { get; }
+        public Interfaces.SpellBook SpellBook { get; }
+        public Interfaces.Fellowship Fellowship { get; }
+        public Interfaces.Trade Trade { get; }
 
         public IEnumerable<Enchantment> AllEnchantments => _enchantments.Values;
         public IEnumerable<Enchantment> ActiveEnchantments {
@@ -133,15 +138,16 @@ namespace UBScript.Lib {
             }
         }
 
-        public CharacterState(uint characterId, GameState gameState, ScriptManager scriptManager, ILogger logger, PortalDatDatabase portalDat) {
+        public CharacterState(uint characterId, GameState gameState, ScriptManager scriptManager, ILogger logger, PortalDatDatabase portalDat, ClientActions clientActions) {
             CharacterId = characterId;
             _gameStateRef = new WeakReference(gameState);
             _managerRef = new WeakReference(scriptManager);
             _portalDat = portalDat;
             _log = logger;
-            SpellBook = _manager.Resolve<SpellBook>();
-            Fellowship = _manager.Resolve<Fellowship>();
-            Trade = _manager.Resolve<Trade>();
+            _clientActions = clientActions;
+            SpellBook = _manager.Resolve<Interfaces.SpellBook>();
+            Fellowship = _manager.Resolve<Interfaces.Fellowship>();
+            Trade = _manager.Resolve<Interfaces.Trade>();
 
             _manager.MessageHandler.Login_PlayerDescription_S2C += MessageHandler_Login_PlayerDescription_S2C;
 

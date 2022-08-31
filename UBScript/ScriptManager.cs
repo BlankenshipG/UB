@@ -12,6 +12,7 @@ using UBScript.Enums;
 using UBScript.EventArgs;
 using UBScript.Interfaces;
 using UBScript.Lib;
+using UBScript.ScriptEnvs.Lua;
 
 // https://marketplace.visualstudio.com/items?itemName=xanathar.moonsharp-debug
 namespace UBScript {
@@ -152,8 +153,8 @@ namespace UBScript {
                 RegisterComponent(typeof(SkillFormula), typeof(SkillFormula));
             if (!_registeredComponents.ContainsKey(typeof(Interfaces.Attribute)))
                 RegisterComponent(typeof(Interfaces.Attribute), typeof(Interfaces.Attribute));
-            if (!_registeredComponents.ContainsKey(typeof(IClientActions)))
-                RegisterComponent(typeof(IClientActions), typeof(ClientActions), true, new ClientActions());
+            if (!_registeredComponents.ContainsKey(typeof(ClientActions)))
+                RegisterComponent(typeof(ClientActions), typeof(ClientActions), true, Resolve<ClientActions>());
 
             if (Options.StartVSCodeDebugServer)
                 StartVSCodeDebugServer();

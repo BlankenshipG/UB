@@ -21,13 +21,22 @@ namespace UBScript.Interfaces {
         private CharacterState _characterState => (CharacterState)_characterStateRef.Target;
         private PortalDatDatabase _portalDat => (PortalDatDatabase)_portalDatRef.Target;
 
+        /// <summary>
+        /// The skill type this is
+        /// </summary>
         public virtual SkillID Type { get; set; }
 
+        /// <summary>
+        /// How many points this skill has been raised.
+        /// </summary>
         public virtual uint PointsRaised { get; set; }
 
         public virtual uint AdjustXP { get; set; }
 
-        public virtual uint XP { get; set; }
+        /// <summary>
+        /// Total experience already spent on this skill
+        /// </summary>
+        public virtual uint Experience { get; set; }
 
         public virtual uint InitLevel { get; set; }
 
@@ -56,6 +65,9 @@ namespace UBScript.Interfaces {
             }
         }
 
+        /// <summary>
+        /// The formula for calculating this skill total
+        /// </summary>
         public virtual SkillFormula Formula { get; }
 
         /// <summary>

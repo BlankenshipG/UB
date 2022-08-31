@@ -27,8 +27,6 @@ using System.Collections;
 using ACE.DatLoader.FileTypes;
 using ACE.DatLoader;
 using UBScript;
-using Position = UBScript.Lib.Position;
-using Frame = UBScript.Lib.Frame;
 
 namespace UtilityBelt.Tools {
 
@@ -265,7 +263,7 @@ namespace UtilityBelt.Tools {
             //attributeIds.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
 
             foreach (VitalID vitalId in vitalIds) {
-                if (gameState.CharacterState.Weenie.Vitals.TryGetValue(vitalId, out UBScript.Lib.Vital ubAttr)) {
+                if (gameState.CharacterState.Weenie.Vitals.TryGetValue(vitalId, out UBScript.Interfaces.Vital ubAttr)) {
                     //Logger.WriteToChat($"   UB: {ubAttr.Type} Base: {ubAttr.Base} // Current: {ubAttr.Current} // Max: {ubAttr.Max}");
                     var multEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
                     var addEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
@@ -386,7 +384,7 @@ namespace UtilityBelt.Tools {
             LoadScripts();
         }
 
-        private void Weenie_OnPositionChanged(object sender, UBScript.EventArgs.PositionChangedEventArgs e) {
+        private void Weenie_OnPositionChanged(object sender, UBScript.EventArgs.ServerPositionChangedEventArgs e) {
             try {
                 //_physEnv.SetLocation(e.Position);
             } catch (Exception ex) { Logger.LogException(ex); }

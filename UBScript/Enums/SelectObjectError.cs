@@ -11,8 +11,13 @@ namespace UBScript.Enums {
         None,
 
         /// <summary>
+        /// Must be logged in
+        /// </summary>
+        NotLoggedIn = 3,
+
+        /// <summary>
         /// Invalid object
         /// </summary>
-        InvalidObject = 3
+        InvalidObject,
     }
 }

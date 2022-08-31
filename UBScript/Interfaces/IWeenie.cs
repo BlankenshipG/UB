@@ -17,17 +17,17 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// ObjectDescription for this weenie instance
         /// </summary>
-        IObjectDesc ObjectDesc { get; }
+        ObjectDesc ObjectDesc { get; }
         
         /// <summary>
         /// PhysicsDescription for this weenie instance
         /// </summary>
-        IPhysicsDescription PhysicsDesc { get; }
+        PhysicsDescription PhysicsDesc { get; }
 
         /// <summary>
         /// WeenieDescription for this weenie instance
         /// </summary>
-        IWeenieDescription WeenieDesc { get; }
+        WeenieDescription WeenieDesc { get; }
 
         /// <summary>
         /// Dictionary containing all Int Property values for this weenie instance
@@ -77,7 +77,7 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Dictionary containing all attribute data
         /// </summary>
-        IDictionary<VitalID, Lib.Vital> Vitals { get; }
+        IDictionary<VitalID, Vital> Vitals { get; }
 
         bool HasValue(IntPropertyID key);
 

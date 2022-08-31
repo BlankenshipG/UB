@@ -21,6 +21,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be in game
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// Your character is already in a fellowship
         /// </summary>
         AlreadyInFellow,

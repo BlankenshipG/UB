@@ -21,6 +21,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be in game
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// You aren't trading with anyone
         /// </summary>
         NoTradePartner,
@@ -28,6 +33,6 @@ namespace UBScript.Enums {
         /// <summary>
         /// Attempted to add invalid object to the trade window
         /// </summary>
-        InvalidObject
+        InvalidObject,
     }
 }

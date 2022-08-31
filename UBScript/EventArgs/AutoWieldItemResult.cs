@@ -11,21 +11,21 @@ namespace UBScript.EventArgs {
         /// <summary>
         /// The id of the item that was to be wielded
         /// </summary>
-        public uint ItemId { get; }
+        public uint ObjectId { get; }
 
         /// <summary>
         /// The error, if any
         /// </summary>
         public AutoWieldItemError Error { get; }
 
-        public AutoWieldItemResult(AutoWieldItemError errorCode, bool success, uint itemId) : base((int)errorCode, success) {
-            ItemId = itemId;
+        public AutoWieldItemResult(AutoWieldItemError errorCode, bool success, uint objectId) : base((int)errorCode, success) {
+            ObjectId = objectId;
             Error = errorCode;
             ErrorString = Regex.Replace(errorCode.ToString(), "(\\B[A-Z])", " $1");
         }
 
         public override string ToString() {
-            return $"(ActionType:{ActionType}) {{ ItemId: 0x{ItemId:X8}, Success: {Success}, ErrorCode: {ErrorCode}, Error: {Error}, ErrorString: {ErrorString} }}";
+            return $"(ActionType:{ActionType}) {{ ObjectId: 0x{ObjectId:X8}, Success: {Success}, ErrorCode: {ErrorCode}, Error: {Error}, ErrorString: {ErrorString} }}";
         }
     }
 }

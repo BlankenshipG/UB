@@ -2920,6 +2920,10 @@ namespace UBCommon.DataTypes {
             nameLastSetTime = BinaryHelpers.ReadUInt32(buffer);
             isLocked = BinaryHelpers.ReadBool(buffer);
             approvedVassal = BinaryHelpers.ReadInt32(buffer);
+
+            if (recordCount == 0)
+                return;
+
             monarchData = new AllegianceData();
             monarchData.ReadFromBuffer(buffer);
             for (var i = 0; i < recordCount - 1; i++) {

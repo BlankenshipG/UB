@@ -15,6 +15,16 @@ namespace UBScript.Enums {
         /// </summary>
         TimedOut,
 
+        /// <summary> 
+        /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
+        /// </summary>
+        ServerError,
+
+        /// <summary>
+        /// Need to be logged in to spend experience
+        /// </summary>
+        NotLoggedIn,
+
         /// <summary>
         /// Tried to spend more experience than you have available.
         /// </summary>
@@ -30,10 +40,5 @@ namespace UBScript.Enums {
         /// spendExperience at the total amount left to max the vital.
         /// </summary>
         TooMuchSpendExperience,
-
-        /// <summary> 
-        /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
-        /// </summary>
-        ServerError
     }
 }

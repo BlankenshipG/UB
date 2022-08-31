@@ -21,6 +21,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be logged in
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// Your character is not in a fellowship
         /// </summary>
         NotInFellow,
@@ -28,6 +33,6 @@ namespace UBScript.Enums {
         /// <summary>
         /// You are not the leader of the fellowship, and you attempted to disband it while quitting
         /// </summary>
-        NotTheLeader
+        NotTheLeader,
     }
 }

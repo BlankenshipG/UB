@@ -34,5 +34,6 @@ namespace UBScript.Enums {
         /// Item must be in inventory to be dropped
         /// </summary>
         ItemMustBeInInventory,
+        NotLoggedIn,
     }
 }

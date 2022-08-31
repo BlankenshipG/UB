@@ -24,6 +24,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be in game
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// You're too busy
         /// </summary>
         TooBusy,
@@ -52,6 +57,10 @@ namespace UBScript.Enums {
         /// Your current character doesn't know this spell
         /// </summary>
         YouDontKnowThatSpell,
-        MissingComponents
+
+        /// <summary>
+        /// You are missing spell components
+        /// </summary>
+        MissingComponents,
     }
 }

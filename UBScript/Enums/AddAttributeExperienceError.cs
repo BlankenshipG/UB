@@ -15,6 +15,16 @@ namespace UBScript.Enums {
         /// </summary>
         TimedOut,
 
+        /// <summary> 
+        /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
+        /// </summary>
+        ServerError,
+
+        /// <summary>
+        /// Must be logged in to spend attribute experience
+        /// </summary>
+        NotLoggedIn,
+
         /// <summary>
         /// Tried to spend more experience than you have available.
         /// </summary>
@@ -31,9 +41,9 @@ namespace UBScript.Enums {
         /// </summary>
         TooMuchSpendExperience,
 
-        /// <summary> 
-        /// Server complained. See [ActionResult.ErrorString](xref:UBScript.EventArgs.ActionResult#UBScript_EventArgs_ActionResult_ErrorString) for the reason.
+        /// <summary>
+        /// Tried to spend experience into an attribute that isn't your characters
         /// </summary>
-        ServerError
+        NotYourCharacter,
     }
 }

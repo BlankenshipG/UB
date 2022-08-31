@@ -136,23 +136,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Lib\GameLogger.cs" />
-    <Compile Include="Lib\ScriptInterface\ACCharacterInterface.cs" />
     <Compile Include="Lib\ScriptInterface\ACClientActions.cs" />
-    <Compile Include="Lib\ScriptInterface\AnimPartChange.cs" />
     <Compile Include="Lib\File.cs" />
     <Compile Include="FilterCore.cs" />
-    <Compile Include="Lib\ScriptInterface\Frame.cs" />
     <Compile Include="Lib\ObservableDictionary.cs" />
-    <Compile Include="Lib\ScriptInterface\ObjectDesc.cs" />
-    <Compile Include="Lib\ScriptInterface\PhysicsChild.cs" />
-    <Compile Include="Lib\ScriptInterface\PhysicsDescription.cs" />
-    <Compile Include="Lib\ScriptInterface\Position.cs" />
-    <Compile Include="Lib\ScriptInterface\Quaternion.cs" />
-    <Compile Include="Lib\ScriptInterface\RestrictionDB.cs" />
-    <Compile Include="Lib\ScriptInterface\Subpalette.cs" />
-    <Compile Include="Lib\ScriptInterface\TextureMapChange.cs" />
-    <Compile Include="Lib\ScriptInterface\Vector3.cs" />
-    <Compile Include="Lib\ScriptInterface\WeenieDescription.cs" />
     <Compile Include="Lib\Settings\Account.cs" />
     <Compile Include="Lib\Settings\Alias.cs" />
     <Compile Include="Lib\Settings\CharacterState.cs" />

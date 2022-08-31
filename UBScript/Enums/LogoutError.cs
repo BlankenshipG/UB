@@ -21,6 +21,11 @@ namespace UBScript.Enums {
         ServerError,
 
         /// <summary>
+        /// Must be in game
+        /// </summary>
+        NotLoggedIn,
+
+        /// <summary>
         /// You are too busy. (moving items, casting spells, etc)
         /// </summary>
         TooBusy,
