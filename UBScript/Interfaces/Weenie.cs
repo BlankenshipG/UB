@@ -294,6 +294,8 @@ namespace UBScript.Interfaces {
             }
         }
 
+        public int ContainerID { get; internal set; }
+
         public Weenie(ILogger logger, ScriptManager manager, GameState gameState) {
             _log = logger;
             _manager = manager;

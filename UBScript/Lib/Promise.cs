@@ -9,8 +9,6 @@ using UBScript.EventArgs;
 using UBScript.Interfaces;
 
 namespace UBScript.Lib {
-    // /ub lexec game.actions.setCombatMode(CombatMode.Magic).next(function(res) print("res: "..tostring(res)) end).catch(function(err) print("catch: "..tostring(err)) end).finally(function(err) print("finally: "..tostring(err)) end)
-
     public class Promise<T> : Promise {
         private static ScriptManager _manager;
         private static ILogger _log;

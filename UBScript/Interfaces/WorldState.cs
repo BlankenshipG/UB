@@ -485,9 +485,7 @@ namespace UBScript.Interfaces {
 
         private void MessageHandler_Item_ServerSaysMoveItem_S2C(object sender, Item_ServerSaysMoveItem_S2C_EventArgs e) {
             var weenie = GetOrCreateWeenie(e.Data.item);
-            weenie.WeenieDesc.ContainerID = 0;
             weenie.AddOrUpdateValue(InstancePropertyID.Container, 0);
-            // todo: better containers
         }
 
         private void MessageHandler_Item_ServerSaysContainID_S2C(object sender, Item_ServerSaysContainID_S2C_EventArgs e) {
