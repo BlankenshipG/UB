@@ -20,6 +20,12 @@ namespace UBScript.Interfaces {
         bool IsBusy();
 
         /// <summary>
+        /// Get's the currently selected weenie in the client. Can be 0
+        /// </summary>
+        /// <returns>The id of the currently selected weenie</returns>
+        uint SelectedWeenie();
+
+        /// <summary>
         /// Adds experience towards raising an attribute.
         /// </summary>
         /// <param name="attribute">The attribute to spend experience towards</param>
@@ -43,16 +49,16 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to use one item on another.
         /// </summary>
-        /// <param name="sourceObjectId">source item id</param>
-        /// <param name="targetObjectId">target item id</param>
-        void ApplyObject(uint sourceObjectId, uint targetObjectId);
+        /// <param name="sourceWeenieId">source weenie id</param>
+        /// <param name="targetWeenieId">target weenie id</param>
+        void ApplyWeenie(uint sourceWeenieId, uint targetWeenieId);
 
         /// <summary>
-        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// Attempt to wield a weenie (weapons / armor). The weenie must be in your inventory or the landscape.
         /// </summary>
-        /// <param name="objectId">the item id to wield</param>
-        /// <param name="slot">The slot to place this item in. -1 for auto</param>
-        void AutoWield(uint objectId, int slot);
+        /// <param name="weenieId">the weenie id to wield</param>
+        /// <param name="slot">The slot to place this weenie in. -1 for auto</param>
+        void AutoWield(uint weenieId, int slot);
 
         /// <summary>
         /// Attempt to cast a spell by id. If this is an untargeted spell, set targetId to 0.
@@ -68,10 +74,10 @@ namespace UBScript.Interfaces {
         void SetCombatMode(CombatMode combatMode);
 
         /// <summary>
-        /// Try and drop the specified objectId. It must be in your inventory.
+        /// Try and drop the specified weenie id. It must be in your inventory.
         /// </summary>
-        /// <param name="objectId">The objectId to attempt to drop</param>
-        void DropObject(uint objectId);
+        /// <param name="weenieId">The weenie id to attempt to drop</param>
+        void DropWeenie(uint weenieId);
 
         /// <summary>
         /// Attempt to create a fellowship.
@@ -116,11 +122,11 @@ namespace UBScript.Interfaces {
         void FellowshipSetOpen(bool open);
 
         /// <summary>
-        /// Attempt to give an item to another player/npc
+        /// Attempt to give a weenie to another player/npc
         /// </summary>
-        /// <param name="objectId">The id of the item to give</param>
-        /// <param name="targetId">The id of the target</param>
-        void GiveObject(uint objectId, uint targetId);
+        /// <param name="weenieId">The weenie id of the item to give</param>
+        /// <param name="targetWeenieId">The weenie id of the target</param>
+        void GiveWeenie(uint weenieId, uint targetWeenieId);
 
         /// <summary>
         /// Attempt to send a command to the chat window parser. Other plugins / scripts do not see
@@ -137,19 +143,19 @@ namespace UBScript.Interfaces {
         void Logout();
 
         /// <summary>
-        /// Attempt to move an item to another container.
+        /// Attempt to move a weenie to another container.
         /// </summary>
-        /// <param name="objectId">The id of the item to move</param>
-        /// <param name="containerId">The id of the container to move the item to</param>
+        /// <param name="weenieId">The weenie id of the item to move</param>
+        /// <param name="containerWeenieId">The weenie id of the container to move the item to</param>
         /// <param name="slot">The slot in the container to place the item. Slot 0 is the first slot.</param>
         /// <param name="stack">Wether or not to attempt to merge a stacked item with an existing stack in the container</param>
-        void MoveObject(uint objectId, uint containerId, uint slot, bool stack);
+        void MoveWeenie(uint weenieId, uint containerWeenieId, uint slot, bool stack);
 
         /// <summary>
         /// Request assessment data for an object
         /// </summary>
-        /// <param name="objectId">The id of the object to request assessment data for</param>
-        void Appraise(uint objectId);
+        /// <param name="weenieId">The id of the weenie to request assessment data for</param>
+        void Appraise(uint weenieId);
 
         /// <summary>
         /// Adds a salvageable item to the salvage panel.
@@ -163,16 +169,16 @@ namespace UBScript.Interfaces {
         void SalvagePanelSalvage();
 
         /// <summary>
-        /// Select an item. This call is client side, nothing gets sent to the server.
+        /// Select a weenie. This call is client side, nothing gets sent to the server.
         /// </summary>
-        /// <param name="objectId">The id of the object to select</param>
-        void SelectObject(uint objectId);
+        /// <param name="weenieId">The id of the weenie to select</param>
+        void SelectWeenie(uint weenieId);
 
         /// <summary>
-        /// Attempt to use the specified object
+        /// Attempt to use the specified weenie
         /// </summary>
-        /// <param name="objectId">The id of the object to use</param>
-        void UseObject(uint objectId);
+        /// <param name="weenieId">The id of the weenie to use</param>
+        void UseWeenie(uint weenieId);
 
         /// <summary>
         /// Enable / disable autorunning

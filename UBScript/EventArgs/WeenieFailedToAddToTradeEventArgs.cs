@@ -6,7 +6,7 @@ using System.Text;
 using UBScript.Lib;
 
 namespace UBScript.EventArgs {
-    public class ObjectFailedToAddToTradeEventArgs : System.EventArgs {
+    public class WeenieFailedToAddToTradeEventArgs : System.EventArgs {
         /// <summary>
         /// The id of the object you attempted to add to the trade window
         /// </summary>
@@ -17,7 +17,7 @@ namespace UBScript.EventArgs {
         /// </summary>
         public WeenieError Reason { get; }
 
-        public ObjectFailedToAddToTradeEventArgs(uint objectId, WeenieError reason) {
+        public WeenieFailedToAddToTradeEventArgs(uint objectId, WeenieError reason) {
             ObjectId = objectId;
             Reason = reason;
         }

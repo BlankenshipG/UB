@@ -10,7 +10,7 @@ namespace UBScript {
     public class ScriptContext : IDisposable {
         private readonly ScriptManager _manager;
 
-        public GameInterface GameInterface { get; private set; }
+        public GameState GameState { get; private set; }
         public MessageHandler MessageHandler { get; private set; }
         public Dictionary<string, DynValue> Globals { get; } = new Dictionary<string, DynValue>();
 
@@ -21,7 +21,7 @@ namespace UBScript {
             _manager = manager;
 
             MessageHandler = manager.Resolve<MessageHandler>();
-            GameInterface = manager.Resolve<GameInterface>(new Dictionary<object, object> {
+            GameState = manager.Resolve<GameState>(new Dictionary<object, object> {
                 { typeof(MessageHandler), MessageHandler },
                 { typeof(ScriptContext), this }
             });
@@ -34,7 +34,7 @@ namespace UBScript {
 
         private void PopulateDefaultGlobals() {
             // these globals will be available to all scripts
-            Globals.Add("game", UserData.Create(GameInterface));
+            Globals.Add("game", UserData.Create(GameState));
 
             if (!_hasCache) {
                 PopulateGlobalsCache();
@@ -79,8 +79,8 @@ namespace UBScript {
             _manager.OnIncomingData -= Manager_OnIncomingData;
             _manager.OnOutgoingData -= Manager_OnOutgoingData;
 
-            GameInterface.Dispose();
-            GameInterface = null;
+            GameState.Dispose();
+            GameState = null;
             MessageHandler = null;
         }
     }

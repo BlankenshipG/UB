@@ -1,19 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using UBScript.Enums;
-using UBScript.Interfaces;
 using UBCommon.Enums;
 using UBCommon.DataTypes;
-using Skill = UBScript.Interfaces.Skill;
-using Attribute = UBScript.Interfaces.Attribute;
 using UBScript.EventArgs;
-using UBScript.Lib;
 
 namespace UBScript.Interfaces {
+    /// <summary>
+    /// Represents an ingame weenie object.  All selectable (and some non-selectable) objects are weenies.
+    /// </summary>
     public class Weenie {
-        private static uint __i = 0;
-
         private static readonly InstancePropertyID[] _parentInstanceIds = {
             InstancePropertyID.Container,
             InstancePropertyID.Wielder
@@ -37,9 +33,9 @@ namespace UBScript.Interfaces {
         /// </summary>
         public string Name => Value(StringPropertyID.Name);
 
-        public ObjectDesc ObjectDescription { get; } = new ObjectDesc();
+        public ObjectDescription ObjectDescription { get; } = new ObjectDescription();
 
-        public PhysicsDescription PhysicsDesc { get; internal set; }
+        public PhysicsDescription PhysicsDesc { get; } = new PhysicsDescription();
 
         public WeenieDescription WeenieDesc { get; } = new WeenieDescription();
 
@@ -305,8 +301,12 @@ namespace UBScript.Interfaces {
         }
 
         #region Public API
-
-        public Weenie GetFinalParent() {
+        /// <summary>
+        /// Gets the topmost parent of a weenie. (ie, the wielder / container, recursively).
+        /// This can return the same weenie if there is no parent.
+        /// </summary>
+        /// <returns>The topmost weenie this weenie belongs to</returns>
+        public Weenie GetTopmostParent() {
             var finalParent = this;
 
             while (true) {
@@ -314,7 +314,7 @@ namespace UBScript.Interfaces {
                 foreach (var instancePropertyID in _parentInstanceIds) {
                     var instanceId = finalParent.Value(instancePropertyID);
                     if (instanceId != 0) {
-                        if (_gameState.WorldState.Weenies.TryGetValue(instanceId, out Weenie instance)) {
+                        if (_gameState.WorldState.TryGetWeenie(instanceId, out Weenie instance)) {
                             finalParent = instance;
                             foundInstance = true;
                             continue;
@@ -349,6 +349,29 @@ namespace UBScript.Interfaces {
         /// <param name="other">The weenie to get the distance to from this one</param>
         /// <returns>The distance</returns>
         public float DistanceTo(Weenie other) {
+            return ServerPosition.DistanceTo3D(other.ServerPosition);
+        }
+
+        /// <summary>
+        /// Get the 2d distance from one weenie to another weenie Id
+        /// </summary>
+        /// <param name="otherId">The id of the other weenie to get the distance to from this one</param>
+        /// <returns>The distance</returns>
+        public float DistanceTo2d(uint otherId) {
+            var other = _manager.GameState.WorldState.GetWeenie(otherId);
+
+            if (other == null)
+                return -1f;
+
+            return DistanceTo2D(other);
+        }
+
+        /// <summary>
+        /// Get the 2d distance from one weenie to another weenie
+        /// </summary>
+        /// <param name="other">The weenie to get the distance to from this one</param>
+        /// <returns>The distance</returns>
+        public float DistanceTo2D(Weenie other) {
             return ServerPosition.DistanceTo2D(other.ServerPosition);
         }
 
@@ -439,7 +462,7 @@ namespace UBScript.Interfaces {
             return @default;
         }
 
-        public void AddOrUpdateValue(IntPropertyID key, int value) {
+        internal void AddOrUpdateValue(IntPropertyID key, int value) {
             if (IntValues.ContainsKey(key)) {
                 IntValues[key] = value;
             }
@@ -448,7 +471,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void AddOrUpdateValue(Int64PropertyID key, long value) {
+        internal void AddOrUpdateValue(Int64PropertyID key, long value) {
             if (Int64Values.ContainsKey(key)) {
                 Int64Values[key] = value;
             }
@@ -457,7 +480,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void AddOrUpdateValue(FloatPropertyID key, float value) {
+        internal void AddOrUpdateValue(FloatPropertyID key, float value) {
             if (FloatValues.ContainsKey(key)) {
                 FloatValues[key] = value;
             }
@@ -466,7 +489,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void AddOrUpdateValue(StringPropertyID key, string value) {
+        internal void AddOrUpdateValue(StringPropertyID key, string value) {
             if (StringValues.ContainsKey(key)) {
                 StringValues[key] = value;
             }
@@ -475,7 +498,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void AddOrUpdateValue(BoolPropertyID key, bool value) {
+        internal void AddOrUpdateValue(BoolPropertyID key, bool value) {
             if (BoolValues.ContainsKey(key)) {
                 BoolValues[key] = value;
             }
@@ -484,7 +507,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void AddOrUpdateValue(InstancePropertyID key, uint value) {
+        internal void AddOrUpdateValue(InstancePropertyID key, uint value) {
             if (InstanceValues.TryGetValue(key, out uint oldValue) && oldValue == value) {
                 return;
             }
@@ -497,7 +520,7 @@ namespace UBScript.Interfaces {
                     // check for old container
                     if (InstanceValues.TryGetValue(key, out uint oldContainerId)) {
                         // try and remove this from old container
-                        if(_gameState.WorldState.Weenies.TryGetValue(oldContainerId, out Weenie oldContainer)) {
+                        if(_gameState.WorldState.TryGetWeenie(oldContainerId, out Weenie oldContainer)) {
                             switch (ContainerProperties) {
                                 case ContainerProperties.None:
                                     oldContainer.ItemIds.Remove(Id);
@@ -510,7 +533,7 @@ namespace UBScript.Interfaces {
                         }
                     }
                     // check for new container
-                    if (value != 0 && _gameState.WorldState.Weenies.TryGetValue(value, out Weenie newContainer)) {
+                    if (value != 0 && _gameState.WorldState.TryGetWeenie(value, out Weenie newContainer)) {
                         // add to parent container items
                         switch (ContainerProperties) {
                             case ContainerProperties.None:
@@ -529,12 +552,12 @@ namespace UBScript.Interfaces {
                     // check for old wielder
                     if (InstanceValues.TryGetValue(key, out uint oldWielderId)) {
                         // try and remove this from old wielder equipment
-                        if(_gameState.WorldState.Weenies.TryGetValue(oldWielderId, out Weenie oldWielder)) {
+                        if(_gameState.WorldState.TryGetWeenie(oldWielderId, out Weenie oldWielder)) {
                             oldWielder.EquipmentIds.Remove(Id);
                         }
                     }
                     // check for new wielder
-                    if (value != 0 && _gameState.WorldState.Weenies.TryGetValue(value, out Weenie newWielder)) {
+                    if (value != 0 && _gameState.WorldState.TryGetWeenie(value, out Weenie newWielder)) {
                         // add to parent equipment
                         newWielder.EquipmentIds.Add(Id);
                     }
@@ -550,7 +573,7 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void AddOrUpdateValue(DataPropertyID key, uint value) {
+        internal void AddOrUpdateValue(DataPropertyID key, uint value) {
             if (DataValues.ContainsKey(key)) {
                 DataValues[key] = value;
             }
@@ -559,31 +582,31 @@ namespace UBScript.Interfaces {
             }
         }
 
-        public void RemoveValue(BoolPropertyID key) {
+        internal void RemoveValue(BoolPropertyID key) {
             BoolValues.Remove(key);
         }
 
-        public void RemoveValue(FloatPropertyID key) {
+        internal void RemoveValue(FloatPropertyID key) {
             FloatValues.Remove(key);
         }
 
-        public void RemoveValue(IntPropertyID key) {
+        internal void RemoveValue(IntPropertyID key) {
             IntValues.Remove(key);
         }
 
-        public void RemoveValue(Int64PropertyID key) {
+        internal void RemoveValue(Int64PropertyID key) {
             Int64Values.Remove(key);
         }
 
-        public void RemoveValue(InstancePropertyID key) {
+        internal void RemoveValue(InstancePropertyID key) {
             InstanceValues.Remove(key);
         }
 
-        public void RemoveValue(StringPropertyID key) {
+        internal void RemoveValue(StringPropertyID key) {
             StringValues.Remove(key);
         }
 
-        public void RemoveValue(DataPropertyID key) {
+        internal void RemoveValue(DataPropertyID key) {
             DataValues.Remove(key);
         }
         #endregion Property Methods
@@ -601,7 +624,7 @@ namespace UBScript.Interfaces {
                 vital = _manager.Resolve<Vital>(new Dictionary<object, object>() {
                     { typeof(VitalID), key },
                     { typeof(Weenie), this },
-                    { typeof(CharacterState), _gameState.CharacterState }
+                    { typeof(CharacterState), _gameState.Character }
                 });
                 Vitals.Add(key, vital);
             }
@@ -638,7 +661,7 @@ namespace UBScript.Interfaces {
                 attribute = _manager.Resolve<Attribute>(new Dictionary<object, object>() {
                     { typeof(AttributeID), key },
                     { typeof(Weenie), this },
-                    { typeof(CharacterState), _gameState.CharacterState }
+                    { typeof(CharacterState), _gameState.Character }
                 });
                 Attributes.Add(key, attribute);
             }
@@ -670,7 +693,7 @@ namespace UBScript.Interfaces {
                 skill = _manager.Resolve<Skill>(new Dictionary<object, object>() {
                     { typeof(SkillID), key },
                     { typeof(Weenie), this },
-                    { typeof(CharacterState), _gameState.CharacterState }
+                    { typeof(CharacterState), _gameState.Character }
                 });
                 Skills.Add(key, skill);
             }

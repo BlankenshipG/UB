@@ -3,7 +3,7 @@ using UBCommon.DataTypes;
 using UBScript.Interfaces;
 
 namespace UBScript.Interfaces {
-    public class ObjectDesc {
+    public class ObjectDescription {
         public byte Version { get; internal set; }
 
         public byte PaletteCount { get; internal set; }

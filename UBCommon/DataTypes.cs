@@ -5106,7 +5106,7 @@ namespace UBCommon.DataTypes {
         /// <summary>
         /// The character ID for this entry.
         /// </summary>
-        public uint gid;
+        public uint id;
 
         /// <summary>
         /// The name of this character.
@@ -5122,7 +5122,7 @@ namespace UBCommon.DataTypes {
         /// Reads instance data from a binary reader
         /// </summary>
         public void ReadFromBuffer(BinaryReader buffer) {
-            gid = BinaryHelpers.ReadUInt32(buffer);
+            id = BinaryHelpers.ReadUInt32(buffer);
             name = BinaryHelpers.ReadString(buffer);
             secondsGreyedOut = BinaryHelpers.ReadUInt32(buffer);
             if ((buffer.BaseStream.Position % 4) != 0) {

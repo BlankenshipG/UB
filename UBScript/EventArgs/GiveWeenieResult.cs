@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using UBScript.Enums;
 
 namespace UBScript.EventArgs {
-    public class GiveItemResult : ActionResult {
+    public class GiveWeenieResult : ActionResult {
         /// <summary>
         /// The id of the item attempting to be given
         /// </summary>
@@ -22,7 +22,7 @@ namespace UBScript.EventArgs {
         /// </summary>
         public GiveItemError Error { get; }
 
-        public GiveItemResult(GiveItemError errorCode, bool success, uint objectId, uint targetId) : base((int)errorCode, success) {
+        public GiveWeenieResult(GiveItemError errorCode, bool success, uint objectId, uint targetId) : base((int)errorCode, success) {
             ObjectId = objectId;
             TargetId = targetId;
             Error = errorCode;

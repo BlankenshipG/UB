@@ -1,4 +1,5 @@
-﻿using MoonSharp.Interpreter;
+﻿using ACE.DatLoader;
+using MoonSharp.Interpreter;
 using MoonSharp.VsCodeDebugger;
 using System;
 using System.Collections.Generic;
@@ -67,8 +68,8 @@ namespace UBScript {
             RegisterActionResultConversion<AddAttributeExperienceResult>();
             RegisterActionResultConversion<AddVitalExperienceResult>();
             RegisterActionResultConversion<AddSkillExperienceResult>();
-            RegisterActionResultConversion<ApplyItemResult>();
-            RegisterActionResultConversion<AutoWieldItemResult>();
+            RegisterActionResultConversion<ApplyWeenieResult>();
+            RegisterActionResultConversion<AutoWieldResult>();
             RegisterActionResultConversion<CastSpellResult>();
 
             Script.GlobalOptions.CustomConverters.SetScriptToClrCustomConversion(
@@ -119,22 +120,23 @@ namespace UBScript {
             // to the IoC container.
             RegisterComponent(typeof(ScriptManager), typeof(ScriptManager), true, this);
             RegisterComponent(typeof(MessageHandler), typeof(MessageHandler));
+
+            if (!_registeredComponents.ContainsKey(typeof(ClientActions))) {
+                var clientActions = new ClientActions(Resolve<ILogger>(), this, Resolve<IClientActionsRaw>(), Resolve<PortalDatDatabase>());
+                RegisterComponent(typeof(ClientActions), typeof(ClientActions), true, clientActions);
+            }
+
             GameState = new GameState(MessageHandler, this, Resolve<ILogger>());
             RegisterComponent(typeof(GameState), typeof(GameState), true, GameState);
 
+
             // default interface implementations
-            if (!_registeredComponents.ContainsKey(typeof(GameInterface)))
-                RegisterComponent(typeof(GameInterface), typeof(GameInterface));
-            if (!_registeredComponents.ContainsKey(typeof(CharacterInterface)))
-                RegisterComponent(typeof(CharacterInterface), typeof(CharacterInterface));
-            if (!_registeredComponents.ContainsKey(typeof(WorldInterface)))
-                RegisterComponent(typeof(WorldInterface), typeof(WorldInterface));
-            if (!_registeredComponents.ContainsKey(typeof(UBScript)))
-                RegisterComponent(typeof(UBScript), typeof(UBScript));
             if (!_registeredComponents.ContainsKey(typeof(WorldState)))
                 RegisterComponent(typeof(WorldState), typeof(WorldState));
             if (!_registeredComponents.ContainsKey(typeof(CharacterState)))
                 RegisterComponent(typeof(CharacterState), typeof(CharacterState));
+            if (!_registeredComponents.ContainsKey(typeof(UBScript)))
+                RegisterComponent(typeof(UBScript), typeof(UBScript));
             if (!_registeredComponents.ContainsKey(typeof(Fellowship)))
                 RegisterComponent(typeof(Fellowship), typeof(Fellowship));
             if (!_registeredComponents.ContainsKey(typeof(Trade)))
@@ -429,6 +431,7 @@ namespace UBScript {
             catch (Exception ex) {
                 Logger?.Log($"Error while resolving type {typeof(T)}: ", LogLevel.Error);
                 Logger?.Log(ex);
+                Logger?.Log(ex.InnerException);
             }
 
             return null;
@@ -446,7 +449,7 @@ namespace UBScript {
             }
 
             if (!(typeof(ILogger).IsAssignableFrom(typeof(T))))
-                Logger?.Log($"Resolve {typeof(T)} as {component.ImplementedType} WAS NULL", LogLevel.Warning);
+                Logger?.Log($"Resolve {typeof(T)} WAS NULL", LogLevel.Warning);
 
             return null;
         }
@@ -547,6 +550,7 @@ namespace UBScript {
             _activeScripts.Clear();
 
             vsCodeDebugServer?.Dispose();
+            GameState?.Dispose();
         }
     }
 }

@@ -2,22 +2,23 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using static MoonSharp.Interpreter.Debugging.DebuggerAction;
 using System.Text.RegularExpressions;
 using UBScript.Enums;
 
 namespace UBScript.EventArgs {
-    public class DropObjectResult : ActionResult {
+    public class SelectWeenieResult : ActionResult {
         /// <summary>
-        /// The id of the object that was dropped
+        /// The id of the selected object
         /// </summary>
         public uint ObjectId { get; }
 
         /// <summary>
         /// The error, if any
         /// </summary>
-        public DropItemError Error { get; }
+        public SelectObjectError Error { get; }
 
-        public DropObjectResult(DropItemError errorCode, bool success, uint objectId) : base((int)errorCode, success) {
+        public SelectWeenieResult(SelectObjectError errorCode, bool success, uint objectId) : base((int)errorCode, success) {
             ObjectId = objectId;
             Error = errorCode;
             ErrorString = Regex.Replace(errorCode.ToString(), "(\\B[A-Z])", " $1");

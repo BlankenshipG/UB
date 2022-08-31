@@ -84,16 +84,16 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new AddAttributeExperienceResult(AddAttributeExperienceError.NotLoggedIn, false, attributeId, experienceToSpend));
                 return false;
             }
 
-            var attribute = _manager.GameState.CharacterState.Weenie.Attributes[attributeId];
+            var attribute = _manager.GameState.Character.Weenie.Attributes[attributeId];
             var attributeXPTable = _portalDat.XpTable.AttributeXpList;
 
             // make sure we have enough unassigned experience
-            if (experienceToSpend > _manager.GameState.CharacterState.Weenie.Value(Int64PropertyID.AvailableExperience)) {
+            if (experienceToSpend > _manager.GameState.Character.Weenie.Value(Int64PropertyID.AvailableExperience)) {
                 sCallback?.Invoke(new AddAttributeExperienceResult(AddAttributeExperienceError.NotEnoughUnassignedExperience, false, attributeId, experienceToSpend));
                 return false;
             }
@@ -174,12 +174,12 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new AddSkillExperienceResult(AddSkillExperienceError.NotLoggedIn, false, skillId, experienceToSpend));
                 return false;
             }
 
-            var skill = _manager.GameState.CharacterState.Weenie.Skills[skillId];
+            var skill = _manager.GameState.Character.Weenie.Skills[skillId];
 
             // make sure this skill is at least trained
             if (skill.Training < SkillTrainingType.Trained) {
@@ -188,7 +188,7 @@ namespace UBScript.Interfaces {
             }
 
             // make sure we have enough unassigned experience
-            if (experienceToSpend > _manager.GameState.CharacterState.Weenie.Value(Int64PropertyID.AvailableExperience)) {
+            if (experienceToSpend > _manager.GameState.Character.Weenie.Value(Int64PropertyID.AvailableExperience)) {
                 sCallback?.Invoke(new AddSkillExperienceResult(AddSkillExperienceError.NotEnoughUnassignedExperience, false, skillId, experienceToSpend));
                 return false;
             }
@@ -264,15 +264,15 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new AddVitalExperienceResult(AddVitalExperienceError.NotLoggedIn, false, vitalId, experienceToSpend));
                 return false;
             }
 
-            var vital = _manager.GameState.CharacterState.Weenie.Vitals[vitalId];
+            var vital = _manager.GameState.Character.Weenie.Vitals[vitalId];
 
             // make sure we have enough unassigned experience
-            if (experienceToSpend > _manager.GameState.CharacterState.Weenie.Value(Int64PropertyID.AvailableExperience)) {
+            if (experienceToSpend > _manager.GameState.Character.Weenie.Value(Int64PropertyID.AvailableExperience)) {
                 sCallback?.Invoke(new AddVitalExperienceResult(AddVitalExperienceError.NotEnoughUnassignedExperience, false, vitalId, experienceToSpend));
                 return false;
             }
@@ -345,65 +345,65 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Attempt to use one item on another.
+        /// Attempt to use one weenie on another.
         /// </summary>
-        /// <param name="sourceObjectId">source item id</param>
-        /// <param name="targetObjectId">target item id</param>
+        /// <param name="sourceWeenieId">source weenie id</param>
+        /// <param name="targetWeenieId">target weenie id</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool ApplyObject(uint sourceObjectId, uint targetObjectId, Action<ApplyItemResult> callback) {
+        public bool ApplyWeenie(uint sourceWeenieId, uint targetWeenieId, Action<ApplyWeenieResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.NotLoggedIn, false, sourceObjectId, targetObjectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.NotLoggedIn, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TooBusy, false, sourceObjectId, targetObjectId));
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.TooBusy, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
             // can't use item on itself
-            if (sourceObjectId == targetObjectId) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.CantUseOnItself, false, sourceObjectId, targetObjectId));
+            if (sourceWeenieId == targetWeenieId) {
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.CantUseOnItself, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
 
             // source item must exist
-            var sourceWeenie = _manager.GameState.WorldState.GetWeenie(sourceObjectId);
+            var sourceWeenie = _manager.GameState.WorldState.GetWeenie(sourceWeenieId);
             if (sourceWeenie == null) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.InvalidSourceItem, false, sourceObjectId, targetObjectId));
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.InvalidSourceItem, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
             // target item must exist
-            var targetWeenie = _manager.GameState.WorldState.GetWeenie(targetObjectId);
+            var targetWeenie = _manager.GameState.WorldState.GetWeenie(targetWeenieId);
             if (targetWeenie == null) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.InvalidTargetItem, false, sourceObjectId, targetObjectId));
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.InvalidTargetItem, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
             // todo: check item use types so we can short circuit before we call to server if they are not compatible
 
-            var inventoryIds = _manager.GameState.CharacterState.Weenie.AllItemIds;
+            var inventoryIds = _manager.GameState.Character.Weenie.AllItemIds;
 
             // sourceItem must be in inventory
-            var foundSourceInInventory = inventoryIds.Contains(sourceObjectId);
+            var foundSourceInInventory = inventoryIds.Contains(sourceWeenieId);
 
             if (!foundSourceInInventory) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.SourceItemNotInInventory, false, sourceObjectId, targetObjectId));
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.SourceItemNotInInventory, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
             // target must be in inventory / landscape
-            bool foundTargetInInventoryOrLandscape = inventoryIds.Contains(targetObjectId) || _manager.GameState.WorldState.Weenies.ContainsKey(targetObjectId);
+            bool foundTargetInInventoryOrLandscape = inventoryIds.Contains(targetWeenieId) || _manager.GameState.WorldState.LandscapeWeenies.Any(w => w.Id == targetWeenieId);
 
             if (!foundTargetInInventoryOrLandscape) {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TargetItemNotInInventoryOrLandscape, false, sourceObjectId, targetObjectId));
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.TargetItemNotInInventoryOrLandscape, false, sourceWeenieId, targetWeenieId));
                 return false;
             }
 
@@ -418,7 +418,7 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TimedOut, false, sourceObjectId, targetObjectId) {
+                sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.TimedOut, false, sourceWeenieId, targetWeenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
@@ -426,27 +426,27 @@ namespace UBScript.Interfaces {
             handleUseDone = (s, e) => {
                 switch (e.Data.failureType) {
                     case StatusMessage.None:
-                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.None, true, sourceObjectId, targetObjectId));
+                        sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.None, true, sourceWeenieId, targetWeenieId));
                         break;
 
                     case StatusMessage.YouHaveBeenInPKBattleTooRecently:
-                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.YouHaveBeenInPKBattleTooRecently, false, sourceObjectId, targetObjectId));
+                        sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.YouHaveBeenInPKBattleTooRecently, false, sourceWeenieId, targetWeenieId));
                         break;
 
                     case StatusMessage.TradeItemBeingTraded:
-                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ItemBeingTraded, false, sourceObjectId, targetObjectId));
+                        sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.ItemBeingTraded, false, sourceWeenieId, targetWeenieId));
                         break;
 
                     case StatusMessage.YoureTooBusy:
-                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.TooBusy, false, sourceObjectId, targetObjectId));
+                        sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.TooBusy, false, sourceWeenieId, targetWeenieId));
                         break;
 
                     case StatusMessage.YouDoNotPassCraftingRequirements:
-                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.YouDoNotPassCraftingRequirements, false, sourceObjectId, targetObjectId));
+                        sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.YouDoNotPassCraftingRequirements, false, sourceWeenieId, targetWeenieId));
                         break;
 
                     default:
-                        sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                        sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.ServerError, false, sourceWeenieId, targetWeenieId) {
                             ErrorString = $"Server Said: {e.Data.failureType}"
                         });
                         break;
@@ -455,17 +455,17 @@ namespace UBScript.Interfaces {
 
             handleTextboxString = (s, e) => {
                 if (e.Data.type == ChatMessageType.Default && Regex.IsMatch(e.Data.text, $"You must (wield|contain) the .* to use it\\.")) {
-                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                    sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.ServerError, false, sourceWeenieId, targetWeenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
                 else if (e.Data.type == ChatMessageType.Craft && Regex.IsMatch(e.Data.text, $"The .* cannot be combined with itself\\.")) {
-                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.CantUseOnItself, false, sourceObjectId, targetObjectId) {
+                    sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.CantUseOnItself, false, sourceWeenieId, targetWeenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
                 else if (e.Data.type == ChatMessageType.Craft && Regex.IsMatch(e.Data.text, $"The .* cannot be used on the .*\\.")) {
-                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                    sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.ServerError, false, sourceWeenieId, targetWeenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
@@ -473,7 +473,7 @@ namespace UBScript.Interfaces {
 
             handleTransientString = (s, e) => {
                 if (Regex.IsMatch(e.Data.text, "Cannot use the .* with the .*")) {
-                    sCallback?.Invoke(new ApplyItemResult(ApplyItemError.ServerError, false, sourceObjectId, targetObjectId) {
+                    sCallback?.Invoke(new ApplyWeenieResult(ApplyItemError.ServerError, false, sourceWeenieId, targetWeenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
@@ -483,7 +483,7 @@ namespace UBScript.Interfaces {
             _manager.MessageHandler.Communication_TextboxString_S2C += handleTextboxString;
             _manager.MessageHandler.Communication_TransientString_S2C += handleTransientString;
 
-            _rawClientActions.ApplyObject(sourceObjectId, targetObjectId);
+            _rawClientActions.ApplyWeenie(sourceWeenieId, targetWeenieId);
             SetBusy(BusyAction.Crafting);
 
             return true;
@@ -492,14 +492,14 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to use one item on another.
         /// </summary>
-        /// <param name="sourceObjectId">source item id</param>
-        /// <param name="targetObjectId">target item id</param>
+        /// <param name="sourceWeenieId">source item id</param>
+        /// <param name="targetWeenieId">target item id</param>
         /// <returns>A promise</returns>
-        public Promise<ApplyItemResult> ApplyObject(uint sourceObjectId, uint targetObjectId) {
-            var promise = new Promise<ApplyItemResult>(_log, _manager);
-            promise.Name = $"ApplyItem:{sourceObjectId:X8}:{targetObjectId:X8}";
+        public Promise<ApplyWeenieResult> ApplyWeenie(uint sourceWeenieId, uint targetWeenieId) {
+            var promise = new Promise<ApplyWeenieResult>(_log, _manager);
+            promise.Name = $"ApplyItem:{sourceWeenieId:X8}:{targetWeenieId:X8}";
 
-            ApplyObject(sourceObjectId, targetObjectId, (res) => {
+            ApplyWeenie(sourceWeenieId, targetWeenieId, (res) => {
                 if (res.Success)
                     promise.Resolve(res);
                 else
@@ -510,47 +510,47 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// Attempt to wield a weenie (weapons / armor). The item must be in your inventory or the landscape.
         /// </summary>
-        /// <param name="objectId">the item id to wield</param>
+        /// <param name="weenieId">the weenie id to wield</param>
         /// <param name="slot">The slot to place this item in. -1 for auto</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool AutoWield(uint objectId, int slot, Action<AutoWieldItemResult> callback) {
+        public bool AutoWield(uint weenieId, int slot, Action<AutoWieldResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.TooBusy, false, objectId));
+                sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.TooBusy, false, weenieId));
                 return false;
             }
 
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
 
             // object must exist
             if (weenie == null) {
-                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.InvalidItem, false, objectId));
+                sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.InvalidItem, false, weenieId));
                 return false;
             }
 
             // check if item is already wielded
             if (weenie.Value(IntPropertyID.CurrentWieldedLocation) != 0) {
-                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ItemAlreadyWielded, false, objectId));
+                sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.ItemAlreadyWielded, false, weenieId));
                 return false;
             }
 
             // objectId must be in inventory or landscape
-            bool foundInInventory = _manager.GameState.CharacterState.Weenie.AllItemIds.Contains(objectId);
-            bool foundInLandscape = _manager.GameState.WorldState.Weenies.ContainsKey(objectId);
+            bool foundInInventory = _manager.GameState.Character.Weenie.AllItemIds.Contains(weenieId);
+            bool foundInLandscape = _manager.GameState.WorldState.LandscapeWeenies.Any(w => w.Id == weenieId);
 
             if (!foundInInventory && !foundInLandscape) {
-                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ItemNotInInventoryOrLandscape, false, objectId));
+                sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.ItemNotInInventoryOrLandscape, false, weenieId));
                 return false;
             }
 
@@ -558,8 +558,8 @@ namespace UBScript.Interfaces {
             if (foundInLandscape) {
                 // update timeout so we have time to run over there
                 sCallback.Timeout = TimeSpan.FromSeconds(10);
-                if (_manager.GameState.CharacterState.Weenie.CombatMode != UBCommon.Enums.CombatMode.NonCombat) {
-                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.CannotPickThatUpWhileNotAtPeace, false, objectId));
+                if (_manager.GameState.Character.Weenie.CombatMode != UBCommon.Enums.CombatMode.NonCombat) {
+                    sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.CannotPickThatUpWhileNotAtPeace, false, weenieId));
                     return false;
                 }
             }
@@ -575,33 +575,33 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleWearItem = (s, e) => {
-                if (e.Data.itemID == objectId) {
-                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.None, true, objectId));
+                if (e.Data.itemID == weenieId) {
+                    sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.None, true, weenieId));
                 }
             };
 
             handleUseDone = (s, e) => {
                 switch (e.Data.failureType) {
                     case StatusMessage.None:
-                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ServerError, false, objectId));
+                        sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.ServerError, false, weenieId));
                         break;
 
                     case StatusMessage.Stuck:
-                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.YouCantPickThatUp, false, objectId));
+                        sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.YouCantPickThatUp, false, weenieId));
                         break;
 
                     case StatusMessage.InvalidInventoryLocation:
-                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.InvalidInventoryLocation, false, objectId));
+                        sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.InvalidInventoryLocation, false, weenieId));
                         break;
 
                     default:
-                        sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.ServerError, false, objectId) {
+                        sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.ServerError, false, weenieId) {
                             ErrorString = $"Server Said: {e.Data.failureType}"
                         });
                         break;
@@ -610,17 +610,17 @@ namespace UBScript.Interfaces {
 
             handleTransientString = (s, e) => {
                 if (e.Data.text.Equals("Item not found!")) {
-                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.InvalidItem, false, objectId) {
+                    sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.InvalidItem, false, weenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
                 else if (e.Data.text.Equals("You are too encumbered to carry that!")) {
-                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.TooEncumbered, false, objectId) {
+                    sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.TooEncumbered, false, weenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
                 else if (e.Data.text.Equals("Cannot pick that up and wield it while not at peace!")) {
-                    sCallback?.Invoke(new AutoWieldItemResult(AutoWieldItemError.CannotPickThatUpWhileNotAtPeace, false, objectId) {
+                    sCallback?.Invoke(new AutoWieldResult(AutoWieldItemError.CannotPickThatUpWhileNotAtPeace, false, weenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
@@ -630,23 +630,23 @@ namespace UBScript.Interfaces {
             _manager.MessageHandler.Communication_TransientString_S2C += handleTransientString;
             _manager.MessageHandler.Item_WearItem_S2C += handleWearItem;
 
-            _rawClientActions.AutoWield(objectId, slot);
+            _rawClientActions.AutoWield(weenieId, slot);
             SetBusy(BusyAction.Wielding);
 
             return true;
         }
 
         /// <summary>
-        /// Attempt to wield an item (weapons / armor). The item must be in your inventory or the landscape.
+        /// Attempt to wield a weenie (weapons / armor). The item must be in your inventory or the landscape.
         /// </summary>
-        /// <param name="objectId">the item id to wield</param>
+        /// <param name="weenieId">the item id to wield</param>
         /// <param name="slot">The slot to place this item in. -1 for auto</param>
         /// <returns>A promise.</returns>
-        public Promise<AutoWieldItemResult> AutoWield(uint objectId, int slot = -1) {
-            var promise = new Promise<AutoWieldItemResult>(_log, _manager);
-            promise.Name = $"AutoWield:{objectId:X8}:{slot}";
+        public Promise<AutoWieldResult> AutoWield(uint weenieId, int slot = -1) {
+            var promise = new Promise<AutoWieldResult>(_log, _manager);
+            promise.Name = $"AutoWield:{weenieId:X8}:{slot}";
 
-            AutoWield(objectId, slot, (res) => {
+            AutoWield(weenieId, slot, (res) => {
                 if (res.Success)
                     promise.Resolve(res);
                 else
@@ -660,47 +660,47 @@ namespace UBScript.Interfaces {
         /// Attempt to cast a spell by id. If this is an untargeted spell, set targetId to 0.
         /// </summary>
         /// <param name="spellId">SpellId to cast</param>
-        /// <param name="targetId">TargetId to cast on (if none use 0)</param>
+        /// <param name="targetWeenieId">Target weenie id to cast on (if none use 0)</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool CastSpell(uint spellId, uint targetId, Action<CastSpellResult> callback) {
+        public bool CastSpell(uint spellId, uint targetWeenieId, Action<CastSpellResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new CastSpellResult(CastSpellError.NotLoggedIn, false, spellId, targetId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new CastSpellResult(CastSpellError.NotLoggedIn, false, spellId, targetWeenieId));
                 return false;
             }
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, targetId));
+                sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, targetWeenieId));
                 return false;
             }
 
             // check combat mode
-            if (_manager.GameState.CharacterState.Weenie.CombatMode != UBCommon.Enums.CombatMode.Magic) {
-                sCallback?.Invoke(new CastSpellResult(CastSpellError.NotInMagicCombatState, false, spellId, targetId));
+            if (_manager.GameState.Character.Weenie.CombatMode != UBCommon.Enums.CombatMode.Magic) {
+                sCallback?.Invoke(new CastSpellResult(CastSpellError.NotInMagicCombatState, false, spellId, targetWeenieId));
                 return false;
             }
 
             // todo: check if jumping
 
             // make sure this spell is valid // known // we have components
-            if (!_manager.GameState.CharacterState.SpellBook.TryGetSpell(spellId, out Spell spell)) {
+            if (!_manager.GameState.Character.SpellBook.TryGetSpell(spellId, out Spell spell)) {
                 if (!spell.IsKnown()) {
-                    sCallback?.Invoke(new CastSpellResult(CastSpellError.YouDontKnowThatSpell, false, spellId, targetId));
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.YouDontKnowThatSpell, false, spellId, targetWeenieId));
                     return false;
                 }
                 if (!spell.HasComponents(out IEnumerable<SpellComponent> missingComponents)) {
-                    sCallback?.Invoke(new CastSpellResult(CastSpellError.MissingComponents, false, spellId, targetId) {
+                    sCallback?.Invoke(new CastSpellResult(CastSpellError.MissingComponents, false, spellId, targetWeenieId) {
                         ErrorString = $"Missing Components: {string.Join(", ", missingComponents.Select(c => c.Name).ToArray())}"
                     });
                     return false;
                 }
             }
             else {
-                sCallback?.Invoke(new CastSpellResult(CastSpellError.UnknownSpellId, false, spellId, targetId));
+                sCallback?.Invoke(new CastSpellResult(CastSpellError.UnknownSpellId, false, spellId, targetWeenieId));
                 return false;
             }
 
@@ -711,7 +711,7 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new CastSpellResult(CastSpellError.TimedOut, false, spellId, targetId) {
+                sCallback?.Invoke(new CastSpellResult(CastSpellError.TimedOut, false, spellId, targetWeenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
@@ -719,20 +719,20 @@ namespace UBScript.Interfaces {
             handleUseDone = (s, e) => {
                 switch (e.Data.failureType) {
                     case StatusMessage.YoureTooBusy:
-                        sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, targetId));
+                        sCallback?.Invoke(new CastSpellResult(CastSpellError.TooBusy, false, spellId, targetWeenieId));
                         break;
 
                     case StatusMessage.YourSpellFizzled:
-                        sCallback?.Invoke(new CastSpellResult(CastSpellError.Fizzled, false, spellId, targetId));
+                        sCallback?.Invoke(new CastSpellResult(CastSpellError.Fizzled, false, spellId, targetWeenieId));
                         break;
 
                     case StatusMessage.None:
                         // todo: need animation queue to make sure we have finished the casting animation
-                        sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new CastSpellResult(CastSpellError.None, true, spellId, targetId));
+                        sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new CastSpellResult(CastSpellError.None, true, spellId, targetWeenieId));
                         break;
 
                     default:
-                        sCallback?.Invoke(new CastSpellResult(CastSpellError.ServerError, false, spellId, targetId) {
+                        sCallback?.Invoke(new CastSpellResult(CastSpellError.ServerError, false, spellId, targetWeenieId) {
                             ErrorString = $"Server Said: {e.Data.failureType}"
                         });
                         break;
@@ -741,7 +741,7 @@ namespace UBScript.Interfaces {
 
             _manager.MessageHandler.Item_UseDone_S2C += handleUseDone;
 
-            _rawClientActions.CastSpell(spellId, targetId);
+            _rawClientActions.CastSpell(spellId, targetWeenieId);
             SetBusy(BusyAction.SpellCasting);
 
             return true;
@@ -751,13 +751,13 @@ namespace UBScript.Interfaces {
         /// Attempt to cast a spell by id. If this is an untargeted spell, set targetId to 0.
         /// </summary>
         /// <param name="spellId">SpellId to cast</param>
-        /// <param name="targetId">TargetId to cast on (if none use 0)</param>
-        public Promise<CastSpellResult> CastSpell(uint spellId, uint targetId = 0) {
+        /// <param name="targetWeenieId">TargetId to cast on (if none use 0)</param>
+        public Promise<CastSpellResult> CastSpell(uint spellId, uint targetWeenieId) {
             try {
                 var promise = new Promise<CastSpellResult>(_log, _manager);
-                promise.Name = $"CastSpell:{spellId:X8}:{targetId:X8}";
+                promise.Name = $"CastSpell:{spellId:X8}:{targetWeenieId:X8}";
 
-                CastSpell(spellId, targetId, (res) => {
+                CastSpell(spellId, targetWeenieId, (res) => {
                     try {
                         if (res.Success)
                             promise.Resolve(res);
@@ -784,13 +784,13 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new SetCombatModeResult(SetCombatModeError.NotLoggedIn, false, combatMode));
                 return false;
             }
 
             // check if we are already in the requested combat mode
-            if (_manager.GameState.CharacterState.Weenie.CombatMode == combatMode) {
+            if (_manager.GameState.Character.Weenie.CombatMode == combatMode) {
                 sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(10), new SetCombatModeResult(SetCombatModeError.None, true, combatMode));
                 return true;
             }
@@ -883,39 +883,39 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Try and drop the specified objectId. It must be in your inventory.
+        /// Try and drop the specified weenie id. It must be in your inventory.
         /// </summary>
-        /// <param name="objectId">The objectId to attempt to drop</param>
+        /// <param name="weenieId">The weenie id to attempt to drop</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool DropObject(uint objectId, Action<DropObjectResult> callback) {
+        public bool DropWeenie(uint weenieId, Action<DropWeenieResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new DropObjectResult(DropItemError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new DropWeenieResult(DropItemError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new DropObjectResult(DropItemError.TooBusy, false, objectId));
+                sCallback?.Invoke(new DropWeenieResult(DropItemError.TooBusy, false, weenieId));
                 return false;
             }
 
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
 
             // item must exist
             if (weenie == null) {
-                sCallback?.Invoke(new DropObjectResult(DropItemError.InvalidItem, false, objectId));
+                sCallback?.Invoke(new DropWeenieResult(DropItemError.InvalidItem, false, weenieId));
                 return false;
             }
 
             // item must be in inventory / equipped
-            if (!(_manager.GameState.CharacterState.Weenie.AllItemIds.Contains(objectId) ||
-                _manager.GameState.CharacterState.Weenie.EquipmentIds.Contains(objectId) ||
-                _manager.GameState.CharacterState.Weenie.ContainerIds.Contains(objectId))) {
-                sCallback?.Invoke(new DropObjectResult(DropItemError.ItemMustBeInInventory, false, objectId));
+            if (!(_manager.GameState.Character.Weenie.AllItemIds.Contains(weenieId) ||
+                _manager.GameState.Character.Weenie.EquipmentIds.Contains(weenieId) ||
+                _manager.GameState.Character.Weenie.ContainerIds.Contains(weenieId))) {
+                sCallback?.Invoke(new DropWeenieResult(DropItemError.ItemMustBeInInventory, false, weenieId));
                 return false;
             }
 
@@ -926,36 +926,36 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new DropObjectResult(DropItemError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new DropWeenieResult(DropItemError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleServerSaysMoveItem = (s, e) => {
-                if (e.Data.item == objectId) {
+                if (e.Data.item == weenieId) {
                     // todo: animation queue, need to wait for character to finish standing
-                    sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new DropObjectResult(DropItemError.None, true, objectId));
+                    sCallback?.InvokeAfter(TimeSpan.FromMilliseconds(350), new DropWeenieResult(DropItemError.None, true, weenieId));
                 }
             };
 
             _manager.MessageHandler.Item_ServerSaysMoveItem_S2C += handleServerSaysMoveItem;
 
-            _rawClientActions.DropObject(objectId);
+            _rawClientActions.DropWeenie(weenieId);
             SetBusy(BusyAction.DroppingObject);
 
             return true;
         }
 
         /// <summary>
-        /// Try and drop the specified objectId. It must be in your inventory.
+        /// Try and drop the specified weenie id. It must be in your inventory.
         /// </summary>
-        /// <param name="objectId">The objectId to attempt to drop</param>
+        /// <param name="weenieId">The weenie id to attempt to drop</param>
         /// <returns>A promise</returns>
-        public Promise<DropObjectResult> DropObject(uint objectId) {
-            var promise = new Promise<DropObjectResult>(_log, _manager);
-            promise.Name = $"DropItem:{objectId:X8}";
+        public Promise<DropWeenieResult> DropWeenie(uint weenieId) {
+            var promise = new Promise<DropWeenieResult>(_log, _manager);
+            promise.Name = $"DropItem:{weenieId:X8}";
 
-            DropObject(objectId, (res) => {
+            DropWeenie(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -979,13 +979,13 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new FellowshipCreateResult(FellowshipCreateError.NotLoggedIn, false, name, shareExperience));
                 return false;
             }
 
             // check if we are already in a fellowship
-            if (_manager.GameState.CharacterState.Fellowship.Exists) {
+            if (_manager.GameState.Character.Fellowship.Exists) {
                 sCallback?.Invoke(new FellowshipCreateResult(FellowshipCreateError.AlreadyInFellow, false, name, shareExperience));
                 return false;
             }
@@ -1046,19 +1046,19 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.NotLoggedIn, false));
                 return false;
             }
 
             // check if we are in a fellowship
-            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+            if (!_manager.GameState.Character.Fellowship.Exists) {
                 sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.NotInFellow, false));
                 return false;
             }
 
             // check if we are the fellowship leader
-            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+            if (_manager.GameState.Character.Fellowship.LeaderId != _manager.GameState.CharacterId) {
                 sCallback?.Invoke(new FellowshipDisbandResult(FellowshipDisbandError.NotTheLeader, false));
                 return false;
             }
@@ -1107,33 +1107,33 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to dismiss a member from the fellowship. You must be the leader
         /// </summary>
-        /// <param name="objectId">The objectId of the member you want to dismiss</param>
+        /// <param name="weenieId">The weenie id of the member you want to dismiss</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool FellowshipDismiss(uint objectId, Action<FellowshipDismissResult> callback) {
+        public bool FellowshipDismiss(uint weenieId, Action<FellowshipDismissResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // check if we are in a fellowship
-            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
-                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotInFellow, false, objectId));
+            if (!_manager.GameState.Character.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotInFellow, false, weenieId));
                 return false;
             }
 
             // check if we are the fellowship leader
-            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
-                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotTheLeader, false, objectId));
+            if (_manager.GameState.Character.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.NotTheLeader, false, weenieId));
                 return false;
             }
 
             // check if the fellow member exists
-            if (!_manager.GameState.CharacterState.Fellowship.Members.TryGetValue(objectId, out FellowshipMember member)) {
-                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.MemberDoesntExist, false, objectId));
+            if (!_manager.GameState.Character.Fellowship.Members.TryGetValue(weenieId, out FellowshipMember member)) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.MemberDoesntExist, false, weenieId));
                 return false;
             }
 
@@ -1142,20 +1142,20 @@ namespace UBScript.Interfaces {
                 _manager.MessageHandler.Fellowship_Dismiss_S2C -= handleFellowshipDismiss;
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleFellowshipDismiss = (s, e) => {
-                if (e.Data.target == objectId) {
-                    sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.None, true, objectId));
+                if (e.Data.target == weenieId) {
+                    sCallback?.Invoke(new FellowshipDismissResult(FellowshipDismissError.None, true, weenieId));
                 }
             };
 
             _manager.MessageHandler.Fellowship_Dismiss_S2C += handleFellowshipDismiss;
 
-            _rawClientActions.FellowshipDismiss(objectId);
+            _rawClientActions.FellowshipDismiss(weenieId);
 
             return true;
         }
@@ -1185,33 +1185,33 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to give leadership to another membership of the fellow. You must be the leader.
         /// </summary>
-        /// <param name="objectId">The objectId of the member you want to give leadership to.</param>
+        /// <param name="weenieId">The weenid id of the member you want to give leadership to.</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool FellowshipGrantLeader(uint objectId, Action<FellowshipGrantLeaderResult> callback) {
+        public bool FellowshipGrantLeader(uint weenieId, Action<FellowshipGrantLeaderResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // check if we are in a fellowship
-            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
-                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotInFellow, false, objectId));
+            if (!_manager.GameState.Character.Fellowship.Exists) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotInFellow, false, weenieId));
                 return false;
             }
 
             // check if we are the fellowship leader
-            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
-                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotTheLeader, false, objectId));
+            if (_manager.GameState.Character.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.NotTheLeader, false, weenieId));
                 return false;
             }
 
             // check if the fellow member exists
-            if (!_manager.GameState.CharacterState.Fellowship.Members.TryGetValue(objectId, out FellowshipMember member)) {
-                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.MemberDoesntExist, false, objectId));
+            if (!_manager.GameState.Character.Fellowship.Members.TryGetValue(weenieId, out FellowshipMember member)) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.MemberDoesntExist, false, weenieId));
                 return false;
             }
 
@@ -1220,20 +1220,20 @@ namespace UBScript.Interfaces {
                 _manager.MessageHandler.Fellowship_FullUpdate_S2C -= handleFellowFullUpdate;
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleFellowFullUpdate = (s, e) => {
-                if (e.Data.fellowship.leader == objectId) {
-                    sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.None, true, objectId));
+                if (e.Data.fellowship.leader == weenieId) {
+                    sCallback?.Invoke(new FellowshipGrantLeaderResult(FellowshipGrantLeaderError.None, true, weenieId));
                 }
             };
 
             _manager.MessageHandler.Fellowship_FullUpdate_S2C += handleFellowFullUpdate;
 
-            _rawClientActions.FellowshipGrantLeader(objectId);
+            _rawClientActions.FellowshipGrantLeader(weenieId);
 
             return true;
         }
@@ -1241,13 +1241,13 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to give leadership to another membership of the fellow. You must be the leader.
         /// </summary>
-        /// <param name="objectId">The objectId of the member you want to give leadership to.</param>
+        /// <param name="weenieId">The weenie id of the member you want to give leadership to.</param>
         /// <returns>A promise</returns>
-        public Promise<FellowshipGrantLeaderResult> FellowshipGrantLeader(uint objectId) {
+        public Promise<FellowshipGrantLeaderResult> FellowshipGrantLeader(uint weenieId) {
             var promise = new Promise<FellowshipGrantLeaderResult>(_log, _manager);
-            promise.Name = $"FellowshipGrantLeader:{objectId:X8}";
+            promise.Name = $"FellowshipGrantLeader:{weenieId:X8}";
 
-            FellowshipGrantLeader(objectId, (res) => {
+            FellowshipGrantLeader(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -1270,19 +1270,19 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.NotLoggedIn, false, disband));
                 return false;
             }
 
             // check if we are in a fellowship
-            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+            if (!_manager.GameState.Character.Fellowship.Exists) {
                 sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.NotInFellow, false, disband));
                 return false;
             }
 
             // if disbanding, check if we are the fellowship leader
-            if (disband && _manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+            if (disband && _manager.GameState.Character.Fellowship.LeaderId != _manager.GameState.CharacterId) {
                 sCallback?.Invoke(new FellowshipQuitResult(FellowshipQuitError.NotTheLeader, false, disband));
                 return false;
             }
@@ -1333,23 +1333,23 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to recruit a member to the fellowship. The fellowship must be open (or you must be the leader).
         /// </summary>
-        /// <param name="objectId">The objectId of the player to recruit</param>
+        /// <param name="weenieId">The weenie id of the player to recruit</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool FellowshipRecruit(uint objectId, Action<FellowshipRecruitResult> callback) {
+        public bool FellowshipRecruit(uint weenieId, Action<FellowshipRecruitResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
-            var fellowship = _manager.GameState.CharacterState.Fellowship;
+            var fellowship = _manager.GameState.Character.Fellowship;
 
             var memberName = "";
-            if (!_manager.GameState.WorldState.Weenies.TryGetValue(objectId, out Weenie foundWeenie)) {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.InvalidObjectId, false, objectId));
+            if (!_manager.GameState.WorldState.TryGetWeenie(weenieId, out Weenie foundWeenie)) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.InvalidObjectId, false, weenieId));
                 return false;
             }
             else {
@@ -1359,25 +1359,25 @@ namespace UBScript.Interfaces {
 
             // check if we are in a fellowship
             if (!fellowship.Exists) {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotInFellow, false, objectId));
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotInFellow, false, weenieId));
                 return false;
             }
 
             // check if fellowship is full
             if (fellowship.Members.Count >= Fellowship.MAX_FELLOW_COUNT) {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.FellowshipIsFull, false, objectId));
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.FellowshipIsFull, false, weenieId));
                 return false;
             }
 
             // check if the fellow is open (or we are the leader)
             if (!(fellowship.IsOpen || fellowship.LeaderId == _manager.GameState.CharacterId)) {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotTheLeaderOrFellowshipClosed, false, objectId));
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.NotTheLeaderOrFellowshipClosed, false, weenieId));
                 return false;
             }
 
             // check that they aren't already a member of the fellowship
-            if (fellowship.Members.TryGetValue(objectId, out FellowshipMember value)) {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.AlreadyRecruited, false, objectId));
+            if (fellowship.Members.TryGetValue(weenieId, out FellowshipMember value)) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.AlreadyRecruited, false, weenieId));
                 return false;
             }
 
@@ -1394,14 +1394,14 @@ namespace UBScript.Interfaces {
                 _manager.MessageHandler.Communication_WeenieErrorWithString_S2C -= handleWeenieErrorWithString;
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleFellowshipUpdate = (s, e) => {
-                if (e.Data.objectId == objectId) {
-                    sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.None, true, objectId));
+                if (e.Data.objectId == weenieId) {
+                    sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.None, true, weenieId));
                 }
             };
             handleTextboxString = (s, e) => {
@@ -1410,7 +1410,7 @@ namespace UBScript.Interfaces {
                     e.Data.text.EndsWith($"{memberName} is busy.") ||
                     e.Data.text.EndsWith($"{memberName} is not accepting fellowship requests.")
                 )) {
-                    sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.ServerError, false, objectId) {
+                    sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.ServerError, false, weenieId) {
                         ErrorString = $"Server said: {e.Data.text}"
                     });
                 }
@@ -1427,7 +1427,7 @@ namespace UBScript.Interfaces {
                     case StatusMessage.FellowshipMaxDistanceExceeded:
                     case StatusMessage.OlthoiCannotJoinFellowship:
                     case StatusMessage.LockedFellowshipCannotRecruit:
-                        sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.ServerError, false, objectId) {
+                        sCallback?.Invoke(new FellowshipRecruitResult(FellowshipRecruitError.ServerError, false, weenieId) {
                             ErrorString = $"Server said: {e.Data.text}"
                         });
                         break;
@@ -1438,7 +1438,7 @@ namespace UBScript.Interfaces {
             _manager.MessageHandler.Communication_TextboxString_S2C += handleTextboxString;
             _manager.MessageHandler.Communication_WeenieErrorWithString_S2C += handleWeenieErrorWithString;
 
-            _rawClientActions.FellowshipRecruit(objectId);
+            _rawClientActions.FellowshipRecruit(weenieId);
 
             return true;
         }
@@ -1446,13 +1446,13 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to recruit a member to the fellowship. The fellowship must be open (or you must be the leader).
         /// </summary>
-        /// <param name="objectId">The objectId of the player to recruit</param>
+        /// <param name="weenieId">The weenie id of the player to recruit</param>
         /// <returns>A promise</returns>
-        public Promise<FellowshipRecruitResult> FellowshipRecruit(uint objectId) {
+        public Promise<FellowshipRecruitResult> FellowshipRecruit(uint weenieId) {
             var promise = new Promise<FellowshipRecruitResult>(_log, _manager);
-            promise.Name = $"FellowshipRecruit:{objectId:X8}";
+            promise.Name = $"FellowshipRecruit:{weenieId:X8}";
 
-            FellowshipRecruit(objectId, (res) => {
+            FellowshipRecruit(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -1475,25 +1475,25 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.NotLoggedIn, false, open));
                 return false;
             }
 
             // check if we are in a fellowship
-            if (!_manager.GameState.CharacterState.Fellowship.Exists) {
+            if (!_manager.GameState.Character.Fellowship.Exists) {
                 sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.NotInFellow, false, open));
                 return false;
             }
 
             // check if we are the fellowship leader
-            if (_manager.GameState.CharacterState.Fellowship.LeaderId != _manager.GameState.CharacterId) {
+            if (_manager.GameState.Character.Fellowship.LeaderId != _manager.GameState.CharacterId) {
                 sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.NotTheLeader, false, open));
                 return false;
             }
 
             // check if fellowship is locked
-            if (_manager.GameState.CharacterState.Fellowship.Locked) {
+            if (_manager.GameState.Character.Fellowship.Locked) {
                 sCallback?.Invoke(new FellowshipSetOpenResult(FellowshipSetOpenError.FellowshipLocked, false, open));
                 return false;
             }
@@ -1553,46 +1553,46 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Attempt to give an item to another player/npc
+        /// Attempt to give a weenie to another player/npc
         /// </summary>
-        /// <param name="objectId">The id of the item to give</param>
-        /// <param name="targetId">The id of the target</param>
+        /// <param name="weenieId">The weenie id of the item to give</param>
+        /// <param name="targetWeenieId">The weenie id of the target</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool GiveObject(uint objectId, uint targetId, Action<GiveItemResult> callback) {
+        public bool GiveWeenie(uint weenieId, uint targetWeenieId, Action<GiveWeenieResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new GiveItemResult(GiveItemError.NotLoggedIn, false, objectId, targetId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new GiveWeenieResult(GiveItemError.NotLoggedIn, false, weenieId, targetWeenieId));
                 return false;
             }
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new GiveItemResult(GiveItemError.TooBusy, false, objectId, targetId));
+                sCallback?.Invoke(new GiveWeenieResult(GiveItemError.TooBusy, false, weenieId, targetWeenieId));
                 return false;
             }
 
             // item must exist
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
             if (weenie == null) {
-                sCallback?.Invoke(new GiveItemResult(GiveItemError.InvalidObject, false, objectId, targetId));
+                sCallback?.Invoke(new GiveWeenieResult(GiveItemError.InvalidObject, false, weenieId, targetWeenieId));
                 return false;
             }
 
             // target must exist
-            var target = _manager.GameState.WorldState.GetWeenie(targetId);
+            var target = _manager.GameState.WorldState.GetWeenie(targetWeenieId);
             if (target == null) {
-                sCallback?.Invoke(new GiveItemResult(GiveItemError.InvalidTargetObject, false, objectId, targetId));
+                sCallback?.Invoke(new GiveWeenieResult(GiveItemError.InvalidTargetObject, false, weenieId, targetWeenieId));
                 return false;
             }
 
             // item must be in inventory / equipped
-            if (!(_manager.GameState.CharacterState.Weenie.AllItemIds.Contains(objectId) ||
-                _manager.GameState.CharacterState.Weenie.EquipmentIds.Contains(objectId) ||
-                _manager.GameState.CharacterState.Weenie.ContainerIds.Contains(objectId))) {
-                sCallback?.Invoke(new GiveItemResult(GiveItemError.ObjectMustBeInInventory, false, objectId, targetId));
+            if (!(_manager.GameState.Character.Weenie.AllItemIds.Contains(weenieId) ||
+                _manager.GameState.Character.Weenie.EquipmentIds.Contains(weenieId) ||
+                _manager.GameState.Character.Weenie.ContainerIds.Contains(weenieId))) {
+                sCallback?.Invoke(new GiveWeenieResult(GiveItemError.ObjectMustBeInInventory, false, weenieId, targetWeenieId));
                 return false;
             }
 
@@ -1605,19 +1605,19 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new GiveItemResult(GiveItemError.TimedOut, false, objectId, targetId) {
+                sCallback?.Invoke(new GiveWeenieResult(GiveItemError.TimedOut, false, weenieId, targetWeenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleServerSaysContainId = (s, e) => {
-                if (e.Data.itemID == objectId && e.Data.containerID == targetId) {
-                    sCallback?.Invoke(new GiveItemResult(GiveItemError.None, true, objectId, targetId));
+                if (e.Data.itemID == weenieId && e.Data.containerID == targetWeenieId) {
+                    sCallback?.Invoke(new GiveWeenieResult(GiveItemError.None, true, weenieId, targetWeenieId));
                 }
             };
             handleServerSaysAttemptFailed = (s, e) => {
-                if (e.Data.itemID == objectId) {
-                    sCallback?.Invoke(new GiveItemResult(GiveItemError.ServerError, false, objectId, targetId) {
+                if (e.Data.itemID == weenieId) {
+                    sCallback?.Invoke(new GiveWeenieResult(GiveItemError.ServerError, false, weenieId, targetWeenieId) {
                         ErrorString = $"Server Said: {e.Data.reason}"
                     });
                 }
@@ -1626,23 +1626,23 @@ namespace UBScript.Interfaces {
             _manager.MessageHandler.Item_ServerSaysContainID_S2C += handleServerSaysContainId;
             _manager.MessageHandler.Character_ServerSaysAttemptFailed_S2C += handleServerSaysAttemptFailed;
 
-            _rawClientActions.GiveObject(objectId, targetId);
+            _rawClientActions.GiveWeenie(weenieId, targetWeenieId);
             SetBusy(BusyAction.GivingObject);
 
             return true;
         }
 
         /// <summary>
-        /// Attempt to give an item to another player/npc
+        /// Attempt to give a weenie to another player/npc
         /// </summary>
-        /// <param name="objectId">The id of the item to give</param>
-        /// <param name="targetId">The id of the target</param>
+        /// <param name="weenieId">The weenie id of the item to give</param>
+        /// <param name="targetWeenieId">The weenie id of the target</param>
         /// <returns>A promise</returns>
-        public Promise<GiveItemResult> GiveObject(uint objectId, uint targetId) {
-            var promise = new Promise<GiveItemResult>(_log, _manager);
-            promise.Name = $"GiveObject:{objectId:X8}:{targetId:X8}";
+        public Promise<GiveWeenieResult> GiveWeenie(uint weenieId, uint targetWeenieId) {
+            var promise = new Promise<GiveWeenieResult>(_log, _manager);
+            promise.Name = $"GiveObject:{weenieId:X8}:{targetWeenieId:X8}";
 
-            GiveObject(objectId, targetId, (res) => {
+            GiveWeenie(weenieId, targetWeenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -1670,7 +1670,7 @@ namespace UBScript.Interfaces {
             sCallback.Timeout = TimeSpan.FromMilliseconds(500);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new InvokeChatParserResult(InvokeChatParserError.NotLoggedIn, false, text));
                 return false;
             }
@@ -1733,7 +1733,7 @@ namespace UBScript.Interfaces {
             sCallback.Timeout = TimeSpan.FromSeconds(15);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new LogoutResult(LogoutError.NotLoggedIn, false));
                 return false;
             }
@@ -1783,40 +1783,40 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Attempt to move an item to another container.
+        /// Attempt to move a weenie to a weenie container.
         /// </summary>
-        /// <param name="objectId">The id of the item to move</param>
-        /// <param name="containerId">The id of the container to move the item to</param>
+        /// <param name="weenieId">The id of the item to move</param>
+        /// <param name="containerWeenieId">The id of the container to move the item to</param>
         /// <param name="slot">The slot in the container to place the item. Slot 0 is the first slot.</param>
         /// <param name="stack">Wether or not to attempt to merge a stacked item with an existing stack in the container</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool MoveObject(uint objectId, uint containerId, uint slot, bool stack, Action<MoveItemResult> callback) {
+        public bool MoveWeenie(uint weenieId, uint containerWeenieId, uint slot, bool stack, Action<MoveWeenieResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new MoveItemResult(MoveItemError.NotLoggedIn, false, objectId, containerId, slot, stack));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new MoveWeenieResult(MoveItemError.NotLoggedIn, false, weenieId, containerWeenieId, slot, stack));
                 return false;
             }
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new MoveItemResult(MoveItemError.TooBusy, false, objectId, containerId, slot, stack));
+                sCallback?.Invoke(new MoveWeenieResult(MoveItemError.TooBusy, false, weenieId, containerWeenieId, slot, stack));
                 return false;
             }
 
             // item must exist
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
             if (weenie == null) {
-                sCallback?.Invoke(new MoveItemResult(MoveItemError.InvalidObject, false, objectId, containerId, slot, stack));
+                sCallback?.Invoke(new MoveWeenieResult(MoveItemError.InvalidObject, false, weenieId, containerWeenieId, slot, stack));
                 return false;
             }
 
             // target must exist
-            var target = _manager.GameState.WorldState.GetWeenie(containerId);
+            var target = _manager.GameState.WorldState.GetWeenie(containerWeenieId);
             if (target == null) {
-                sCallback?.Invoke(new MoveItemResult(MoveItemError.InvalidTargetContainer, false, objectId, containerId, slot, stack));
+                sCallback?.Invoke(new MoveWeenieResult(MoveItemError.InvalidTargetContainer, false, weenieId, containerWeenieId, slot, stack));
                 return false;
             }
 
@@ -1829,19 +1829,19 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new MoveItemResult(MoveItemError.TimedOut, false, objectId, containerId, slot, stack) {
+                sCallback?.Invoke(new MoveWeenieResult(MoveItemError.TimedOut, false, weenieId, containerWeenieId, slot, stack) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleServerSaysContainId = (s, e) => {
-                if (e.Data.itemID == objectId && e.Data.containerID == containerId) {
-                    sCallback?.Invoke(new MoveItemResult(MoveItemError.None, true, objectId, containerId, slot, stack));
+                if (e.Data.itemID == weenieId && e.Data.containerID == containerWeenieId) {
+                    sCallback?.Invoke(new MoveWeenieResult(MoveItemError.None, true, weenieId, containerWeenieId, slot, stack));
                 }
             };
             handleServerSaysAttemptFailed = (s, e) => {
-                if (e.Data.itemID == objectId) {
-                    sCallback?.Invoke(new MoveItemResult(MoveItemError.ServerError, false, objectId, containerId, slot, stack) {
+                if (e.Data.itemID == weenieId) {
+                    sCallback?.Invoke(new MoveWeenieResult(MoveItemError.ServerError, false, weenieId, containerWeenieId, slot, stack) {
                         ErrorString = $"Server Said: {e.Data.reason}"
                     });
                 }
@@ -1850,7 +1850,7 @@ namespace UBScript.Interfaces {
             _manager.MessageHandler.Item_ServerSaysContainID_S2C += handleServerSaysContainId;
             _manager.MessageHandler.Character_ServerSaysAttemptFailed_S2C += handleServerSaysAttemptFailed;
 
-            _rawClientActions.MoveObject(objectId, containerId, slot, stack);
+            _rawClientActions.MoveWeenie(weenieId, containerWeenieId, slot, stack);
             SetBusy(BusyAction.MovingObject);
 
             return true;
@@ -1859,16 +1859,16 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to move an item to another container.
         /// </summary>
-        /// <param name="objectId">The id of the item to move</param>
-        /// <param name="containerId">The id of the container to move the item to</param>
+        /// <param name="weenieId">The id of the item to move</param>
+        /// <param name="containerWeenieId">The id of the container to move the item to</param>
         /// <param name="slot">The slot in the container to place the item. Slot 0 is the first slot.</param>
         /// <param name="stack">Wether or not to attempt to merge a stacked item with an existing stack in the container</param>
         /// <returns>A promise</returns>
-        public Promise<MoveItemResult> MoveObject(uint objectId, uint containerId, uint slot, bool stack) {
-            var promise = new Promise<MoveItemResult>(_log, _manager);
-            promise.Name = $"MoveObject:{objectId:X8}:{containerId:X8}:{slot}:{stack}";
+        public Promise<MoveWeenieResult> MoveWeenie(uint weenieId, uint containerWeenieId, uint slot, bool stack) {
+            var promise = new Promise<MoveWeenieResult>(_log, _manager);
+            promise.Name = $"MoveObject:{weenieId:X8}:{containerWeenieId:X8}:{slot}:{stack}";
 
-            MoveObject(objectId, containerId, slot, stack, (res) => {
+            MoveWeenie(weenieId, containerWeenieId, slot, stack, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -1882,25 +1882,25 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Request assessment data for an object
+        /// Request assessment data for a weenie
         /// </summary>
-        /// <param name="objectId">The id of the object to request assessment data for</param>
+        /// <param name="weenieId">The id of the weenie to request assessment data for</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool Appraise(uint objectId, Action<RequestIdResult> callback) {
+        public bool Appraise(uint weenieId, Action<AppraiseResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new RequestIdResult(RequestIdError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new AppraiseResult(RequestIdError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
 
             // item must exist
             if (weenie == null) {
-                sCallback?.Invoke(new RequestIdResult(RequestIdError.InvalidObject, false, objectId));
+                sCallback?.Invoke(new AppraiseResult(RequestIdError.InvalidObject, false, weenieId));
                 return false;
             }
 
@@ -1910,18 +1910,18 @@ namespace UBScript.Interfaces {
                 _manager.MessageHandler.Item_SetAppraiseInfo_S2C -= handleSetAppraiseInfo;
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new RequestIdResult(RequestIdError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new AppraiseResult(RequestIdError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleSetAppraiseInfo = (s, e) => {
-                if (e.Data.objectID == objectId) {
+                if (e.Data.objectID == weenieId) {
                     if (e.Data.success) {
-                        sCallback?.Invoke(new RequestIdResult(RequestIdError.None, true, objectId));
+                        sCallback?.Invoke(new AppraiseResult(RequestIdError.None, true, weenieId));
                     }
                     else {
-                        sCallback?.Invoke(new RequestIdResult(RequestIdError.ServerError, false, objectId));
+                        sCallback?.Invoke(new AppraiseResult(RequestIdError.ServerError, false, weenieId));
                     }
                 }
             };
@@ -1932,15 +1932,15 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Request assessment data for an object
+        /// Request assessment data for a weenie
         /// </summary>
-        /// <param name="objectId">The id of the object to request assessment data for</param>
+        /// <param name="weenieId">The id of the weenie to request assessment data for</param>
         /// <returns>A promise</returns>
-        public Promise<RequestIdResult> Appraise(uint objectId) {
-            var promise = new Promise<RequestIdResult>(_log, _manager);
-            promise.Name = $"RequestId:{objectId:X8}";
+        public Promise<AppraiseResult> Appraise(uint weenieId) {
+            var promise = new Promise<AppraiseResult>(_log, _manager);
+            promise.Name = $"RequestId:{weenieId:X8}";
 
-            Appraise(objectId, (res) => {
+            Appraise(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -1954,57 +1954,57 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Adds a salvageable item to the salvage panel.
+        /// Adds a salvageable weenie to the salvage panel.
         /// </summary>
-        /// <param name="objectId">The id of the item to add to the salvage panel</param>
+        /// <param name="weenieId">The id of the item to add to the salvage panel</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool SalvagePanelAdd(uint objectId, Action<SalvagePanelAddResult> callback) {
+        public bool SalvagePanelAdd(uint weenieId, Action<SalvagePanelAddResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // must have ust
-            var ust = _manager.GameState.WorldState.Weenies.Values.Where(w => w.ClassId == 20646).FirstOrDefault();
+            var ust = _manager.GameState.Character.Weenie.AllItems.Where(w => w.ClassId == 20646).FirstOrDefault();
             if (ust == null) {
-                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.NoUst, false, objectId));
+                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.NoUst, false, weenieId));
                 return false;
             }
 
             // item must exist
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
             if (weenie == null) {
-                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.InvalidObject, false, objectId));
+                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.InvalidObject, false, weenieId));
                 return false;
             }
 
             // item must be salvageable
             if (weenie.Material == 0) {
-                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.UnsalvageableItem, false, objectId));
+                sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.UnsalvageableItem, false, weenieId));
                 return false;
             }
 
             // we dont really verify this, since its client side only...
-            _rawClientActions.SalvagePanelAdd(objectId);
-            sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.None, true, objectId));
+            _rawClientActions.SalvagePanelAdd(weenieId);
+            sCallback?.Invoke(new SalvagePanelAddResult(SalvagePanelAddError.None, true, weenieId));
 
             return true;
         }
 
         /// <summary>
-        /// Adds a salvageable item to the salvage panel.
+        /// Adds a salvageable weenie to the salvage panel.
         /// </summary>
-        /// <param name="objectId">The id of the item to add to the salvage panel</param>
+        /// <param name="weenieId">The id of the item to add to the salvage panel</param>
         /// <returns>A promise</returns>
-        public Promise<SalvagePanelAddResult> SalvagePanelAdd(uint objectId) {
+        public Promise<SalvagePanelAddResult> SalvagePanelAdd(uint weenieId) {
             var promise = new Promise<SalvagePanelAddResult>(_log, _manager);
-            promise.Name = $"SalvagePanelAdd:{objectId:X8}";
+            promise.Name = $"SalvagePanelAdd:{weenieId:X8}";
 
-            SalvagePanelAdd(objectId, (res) => {
+            SalvagePanelAdd(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -2018,7 +2018,7 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Salvages the items in the salvage panel
+        /// Salvages the weenie in the salvage panel
         /// </summary>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
@@ -2028,13 +2028,13 @@ namespace UBScript.Interfaces {
             var awaitingItemDestroy = new List<uint>();
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new SalvagePanelSalvageResult(SalvagePanelSalvageError.NotLoggedIn, false, salvagedIds));
                 return false;
             }
 
             // must have ust
-            var usts = _manager.GameState.WorldState.Weenies.Values.Where(w => w.ClassId == 20646);
+            var usts = _manager.GameState.Character.Weenie.AllItems.Where(w => w.ClassId == 20646);
             if (usts.Count() == 0) {
                 sCallback?.Invoke(new SalvagePanelSalvageResult(SalvagePanelSalvageError.NoUst, false, salvagedIds));
                 return false;
@@ -2077,7 +2077,7 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Salvages the items in the salvage panel
+        /// Salvages the weenie in the salvage panel
         /// </summary>
         /// <returns>A promise</returns>
         public Promise<SalvagePanelSalvageResult> SalvagePanelSalvage() {
@@ -2098,43 +2098,43 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Select an item. This call is client side, nothing gets sent to the server.
+        /// Select a weenie. This call is client side, nothing gets sent to the server.
         /// </summary>
-        /// <param name="objectId">The id of the object to select</param>
+        /// <param name="weenieId">The id of the object to select</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool SelectObject(uint objectId, Action<SelectObjectResult> callback) {
+        public bool SelectWeenie(uint weenieId, Action<SelectWeenieResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new SelectObjectResult(SelectObjectError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new SelectWeenieResult(SelectObjectError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // item must exist
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
             if (weenie == null) {
-                sCallback?.Invoke(new SelectObjectResult(SelectObjectError.InvalidObject, false, objectId));
+                sCallback?.Invoke(new SelectWeenieResult(SelectObjectError.InvalidObject, false, weenieId));
                 return false;
             }
 
-            _rawClientActions.SelectObject(objectId);
-            sCallback?.Invoke(new SelectObjectResult(SelectObjectError.None, true, objectId));
+            _rawClientActions.SelectWeenie(weenieId);
+            sCallback?.Invoke(new SelectWeenieResult(SelectObjectError.None, true, weenieId));
 
             return true;
         }
 
         /// <summary>
-        /// Select an item. This call is client side, nothing gets sent to the server.
+        /// Select a weenie. This call is client side, nothing gets sent to the server.
         /// </summary>
-        /// <param name="objectId">The id of the object to select</param>
+        /// <param name="weenieId">The id of the object to select</param>
         /// <returns>A promise</returns>
-        public Promise<SelectObjectResult> SelectObject(uint objectId) {
-            var promise = new Promise<SelectObjectResult>(_log, _manager);
-            promise.Name = $"SelectObject:{objectId:X8}";
+        public Promise<SelectWeenieResult> SelectWeenie(uint weenieId) {
+            var promise = new Promise<SelectWeenieResult>(_log, _manager);
+            promise.Name = $"SelectObject:{weenieId:X8}";
 
-            SelectObject(objectId, (res) => {
+            SelectWeenie(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -2148,17 +2148,17 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Attempt to use the specified object
+        /// Attempt to use the specified weenie
         /// </summary>
-        /// <param name="objectId">The id of the object to use</param>
+        /// <param name="weenieId">The id of the object to use</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool UseObject(uint objectId, Action<UseObjectResult> callback) {
+        public bool UseWeenie(uint weenieId, Action<UseWeenietResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new UseObjectResult(UseObjectError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new UseWeenietResult(UseObjectError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
@@ -2167,14 +2167,14 @@ namespace UBScript.Interfaces {
 
             // check busy
             if (IsBusy()) {
-                sCallback?.Invoke(new UseObjectResult(UseObjectError.TooBusy, false, objectId));
+                sCallback?.Invoke(new UseWeenietResult(UseObjectError.TooBusy, false, weenieId));
                 return false;
             }
 
             // item must exist
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
             if (weenie == null) {
-                sCallback?.Invoke(new UseObjectResult(UseObjectError.InvalidObject, false, objectId));
+                sCallback?.Invoke(new UseWeenietResult(UseObjectError.InvalidObject, false, weenieId));
                 return false;
             }
 
@@ -2185,7 +2185,7 @@ namespace UBScript.Interfaces {
                 ClearBusy();
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new UseObjectResult(UseObjectError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new UseWeenietResult(UseObjectError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
@@ -2193,15 +2193,15 @@ namespace UBScript.Interfaces {
             handleUseDone = (s, e) => {
                 switch (e.Data.failureType) {
                     case StatusMessage.None:
-                        sCallback?.Invoke(new UseObjectResult(UseObjectError.None, true, objectId));
+                        sCallback?.Invoke(new UseWeenietResult(UseObjectError.None, true, weenieId));
                         break;
 
                     case StatusMessage.YoureTooBusy:
-                        sCallback?.Invoke(new UseObjectResult(UseObjectError.TooBusy, false, objectId));
+                        sCallback?.Invoke(new UseWeenietResult(UseObjectError.TooBusy, false, weenieId));
                         break;
 
                     default:
-                        sCallback?.Invoke(new UseObjectResult(UseObjectError.ServerError, false, objectId) {
+                        sCallback?.Invoke(new UseWeenietResult(UseObjectError.ServerError, false, weenieId) {
                             ErrorString = $"Server Said: {e.Data.failureType}"
                         });
                         break;
@@ -2210,7 +2210,7 @@ namespace UBScript.Interfaces {
 
             _manager.MessageHandler.Item_UseDone_S2C += handleUseDone;
 
-            _rawClientActions.UseObject(objectId);
+            _rawClientActions.UseWeenie(weenieId);
             SetBusy(BusyAction.UsingItem);
 
             return true;
@@ -2219,13 +2219,13 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// Attempt to use the specified object
         /// </summary>
-        /// <param name="objectId">The id of the object to use</param>
+        /// <param name="weenieId">The id of the weenie to use</param>
         /// <returns>A promise</returns>
-        public Promise<UseObjectResult> UseObject(uint objectId) {
-            var promise = new Promise<UseObjectResult>(_log, _manager);
-            promise.Name = $"UseObject:{objectId:X8}";
+        public Promise<UseWeenietResult> UseWeenie(uint weenieId) {
+            var promise = new Promise<UseWeenietResult>(_log, _manager);
+            promise.Name = $"UseObject:{weenieId:X8}";
 
-            UseObject(objectId, (res) => {
+            UseWeenie(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -2248,7 +2248,7 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new SetAutorunResult(SetAutorunError.NotLoggedIn, false, enabled));
                 return false;
             }
@@ -2316,13 +2316,13 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.NotLoggedIn, false));
                 return false;
             }
 
             // must be trading
-            if (!_manager.GameState.CharacterState.Trade.IsOpen) {
+            if (!_manager.GameState.Character.Trade.IsOpen) {
                 sCallback?.Invoke(new TradeAcceptResult(TradeAcceptError.NoTradePartner, false));
                 return false;
             }
@@ -2373,30 +2373,30 @@ namespace UBScript.Interfaces {
         }
 
         /// <summary>
-        /// Adds the specified objectId to your side of the trade window
+        /// Adds the specified weenie id to your side of the trade window
         /// </summary>
-        /// <param name="objectId">The id of the object to add</param>
+        /// <param name="weenieId">The id of the weenie to add</param>
         /// <param name="callback">Called when the action completes</param>
         /// <returns>true if the action is likely to succeed</returns>
-        public bool TradeAdd(uint objectId, Action<TradeAddResult> callback) {
+        public bool TradeAdd(uint weenieId, Action<TradeAddResult> callback) {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
-                sCallback?.Invoke(new TradeAddResult(TradeAddError.NotLoggedIn, false, objectId));
+            if (_manager.GameState.State == ClientState.In_Game) {
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.NotLoggedIn, false, weenieId));
                 return false;
             }
 
             // must be trading
-            if (!_manager.GameState.CharacterState.Trade.IsOpen) {
-                sCallback?.Invoke(new TradeAddResult(TradeAddError.NoTradePartner, false, objectId));
+            if (!_manager.GameState.Character.Trade.IsOpen) {
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.NoTradePartner, false, weenieId));
                 return false;
             }
 
             // item must exist
-            var weenie = _manager.GameState.WorldState.GetWeenie(objectId);
+            var weenie = _manager.GameState.WorldState.GetWeenie(weenieId);
             if (weenie == null) {
-                sCallback?.Invoke(new TradeAddResult(TradeAddError.InvalidObject, false, objectId));
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.InvalidObject, false, weenieId));
                 return false;
             }
 
@@ -2410,19 +2410,19 @@ namespace UBScript.Interfaces {
                 _manager.MessageHandler.Trade_TradeFailure_S2C -= handleTradeAddFailure;
             });
             sCallback.HandleTimeout = new Action(() => {
-                sCallback?.Invoke(new TradeAddResult(TradeAddError.TimedOut, false, objectId) {
+                sCallback?.Invoke(new TradeAddResult(TradeAddError.TimedOut, false, weenieId) {
                     ErrorString = $"Timed out ({sCallback.Timeout.TotalSeconds} seconds)"
                 });
             });
 
             handleAddToTrade = (s, e) => {
-                if (e.Data.side == UBCommon.Enums.TradeSide.Self && e.Data.itemID == objectId) {
-                    sCallback?.Invoke(new TradeAddResult(TradeAddError.None, true, objectId));
+                if (e.Data.side == UBCommon.Enums.TradeSide.Self && e.Data.itemID == weenieId) {
+                    sCallback?.Invoke(new TradeAddResult(TradeAddError.None, true, weenieId));
                 }
             };
             handleTradeAddFailure = (s, e) => {
-                if (e.Data.itemID == objectId) {
-                    sCallback?.Invoke(new TradeAddResult(TradeAddError.ServerError, false, objectId) {
+                if (e.Data.itemID == weenieId) {
+                    sCallback?.Invoke(new TradeAddResult(TradeAddError.ServerError, false, weenieId) {
                         ErrorString = $"Server said: {e.Data.reason}"
                     });
                 }
@@ -2431,21 +2431,21 @@ namespace UBScript.Interfaces {
             _manager.MessageHandler.Trade_AddToTrade_S2C += handleAddToTrade;
             _manager.MessageHandler.Trade_TradeFailure_S2C += handleTradeAddFailure;
 
-            _rawClientActions.TradeAdd(objectId);
+            _rawClientActions.TradeAdd(weenieId);
 
             return true;
         }
 
         /// <summary>
-        /// Adds the specified objectId to your side of the trade window
+        /// Adds the specified weenie id to your side of the trade window
         /// </summary>
-        /// <param name="objectId">The id of the object to add</param>
+        /// <param name="weenieId">The id of the weenie to add</param>
         /// <returns>A promise</returns>
-        public Promise<TradeAddResult> TradeAdd(uint objectId) {
+        public Promise<TradeAddResult> TradeAdd(uint weenieId) {
             var promise = new Promise<TradeAddResult>(_log, _manager);
-            promise.Name = $"TradeAdd:{objectId:X8}";
+            promise.Name = $"TradeAdd:{weenieId:X8}";
 
-            TradeAdd(objectId, (res) => {
+            TradeAdd(weenieId, (res) => {
                 try {
                     if (res.Success)
                         promise.Resolve(res);
@@ -2467,13 +2467,13 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new TradeDeclineResult(TradeDeclineError.NotLoggedIn, false));
                 return false;
             }
 
             // must be trading
-            if (!_manager.GameState.CharacterState.Trade.IsOpen) {
+            if (!_manager.GameState.Character.Trade.IsOpen) {
                 sCallback?.Invoke(new TradeDeclineResult(TradeDeclineError.NoTradePartner, false));
                 return false;
             }
@@ -2532,13 +2532,13 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new TradeEndResult(TradeEndError.NotLoggedIn, false));
                 return false;
             }
 
             // must be trading
-            if (!_manager.GameState.CharacterState.Trade.IsOpen) {
+            if (!_manager.GameState.Character.Trade.IsOpen) {
                 sCallback?.Invoke(new TradeEndResult(TradeEndError.NoTradePartner, false));
                 return false;
             }
@@ -2595,13 +2595,13 @@ namespace UBScript.Interfaces {
             var sCallback = CreateCallback(callback);
 
             // make sure we are in game
-            if (_manager.GameState.ClientState == ClientState.In_Game) {
+            if (_manager.GameState.State == ClientState.In_Game) {
                 sCallback?.Invoke(new TradeEndResult(TradeEndError.NotLoggedIn, false));
                 return false;
             }
 
             // must be trading
-            if (!_manager.GameState.CharacterState.Trade.IsOpen) {
+            if (!_manager.GameState.Character.Trade.IsOpen) {
                 sCallback?.Invoke(new TradeResetResult(TradeResetError.NoTradePartner, false));
                 return false;
             }

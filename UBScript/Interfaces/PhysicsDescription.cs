@@ -10,9 +10,9 @@ namespace UBScript.Interfaces {
 
         public PhysicsDescriptionFlag Flags { get; internal set; }
 
-        public Vector3 Acceleration { get; internal set; }
-        public Vector3 Omega { get; internal set; }
-        public Vector3 Velocity { get; internal set; }
+        public Vector3 Acceleration { get; } = new Vector3();
+        public Vector3 Omega { get; } = new Vector3();
+        public Vector3 Velocity { get; } = new Vector3();
 
         public uint DefaultScript { get; internal set; }
 
@@ -38,7 +38,7 @@ namespace UBScript.Interfaces {
 
         public uint PhysicsScriptTableID { get; internal set; }
 
-        public IEnumerable<byte> Bytes { get; internal set; }
+        public IEnumerable<byte> Bytes { get; internal set; } = new List<byte>();
 
         public bool Autonomous { get; internal set; }
 

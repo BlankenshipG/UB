@@ -18,11 +18,6 @@ namespace UBScript.Interfaces {
         public static readonly int MAX_FELLOW_COUNT = 9;
 
         /// <summary>
-        /// Maximum distance you can recruit a new fellow member from
-        /// </summary>
-        public static readonly int MAX_RECRUIT_DISTANCE = 9;
-
-        /// <summary>
         /// Fired when a fellowship is joined by this character (including when you create it)
         /// </summary>
         public event EventHandler<System.EventArgs> OnFellowshipCreated;

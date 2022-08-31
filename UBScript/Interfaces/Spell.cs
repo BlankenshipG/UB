@@ -183,7 +183,7 @@ namespace UBScript.Interfaces {
         /// </summary>
         /// <returns>true if current character knows this spell</returns>
         public bool IsKnown() {
-            var isKnown = _gameState.CharacterState?.SpellBook?.IsKnown(Id);
+            var isKnown = _gameState.Character?.SpellBook?.IsKnown(Id);
             return !isKnown.HasValue ? false : isKnown.Value;
         }
 
@@ -314,23 +314,23 @@ namespace UBScript.Interfaces {
             switch (School) {
                 case MagicSchool.WarMagic:
                     fociWcid = 15271;
-                    hasInfusedAugmentation = _gameState.CharacterState.Weenie.Value(IntPropertyID.AugmentationInfusedWarMagic) > 0;
+                    hasInfusedAugmentation = _gameState.Character.Weenie.Value(IntPropertyID.AugmentationInfusedWarMagic) > 0;
                     break;
                 case MagicSchool.LifeMagic:
                     fociWcid = 15270;
-                    hasInfusedAugmentation = _gameState.CharacterState.Weenie.Value(IntPropertyID.AugmentationInfusedLifeMagic) > 0;
+                    hasInfusedAugmentation = _gameState.Character.Weenie.Value(IntPropertyID.AugmentationInfusedLifeMagic) > 0;
                     break;
                 case MagicSchool.CreatureEnchantment:
                     fociWcid = 15270;
-                    hasInfusedAugmentation = _gameState.CharacterState.Weenie.Value(IntPropertyID.AugmentationInfusedCreatureMagic) > 0;
+                    hasInfusedAugmentation = _gameState.Character.Weenie.Value(IntPropertyID.AugmentationInfusedCreatureMagic) > 0;
                     break;
                 case MagicSchool.ItemEnchantment:
                     fociWcid = 15269;
-                    hasInfusedAugmentation = _gameState.CharacterState.Weenie.Value(IntPropertyID.AugmentationInfusedItemMagic) > 0;
+                    hasInfusedAugmentation = _gameState.Character.Weenie.Value(IntPropertyID.AugmentationInfusedItemMagic) > 0;
                     break;
                 case MagicSchool.VoidMagic:
                     fociWcid = 43173;
-                    hasInfusedAugmentation = _gameState.CharacterState.Weenie.Value(IntPropertyID.AugmentationInfusedVoidMagic) > 0;
+                    hasInfusedAugmentation = _gameState.Character.Weenie.Value(IntPropertyID.AugmentationInfusedVoidMagic) > 0;
                     break;
                 default:
                     fociWcid = 0;
@@ -340,7 +340,7 @@ namespace UBScript.Interfaces {
             if (hasInfusedAugmentation)
                 return true;
 
-            return _gameState.CharacterState.Weenie.Containers.Any(w => w.ContainerProperties == ContainerProperties.Foci && w.ClassId == fociWcid);
+            return _gameState.Character.Weenie.Containers.Any(w => w.ContainerProperties == ContainerProperties.Foci && w.ClassId == fociWcid);
         }
 
         /// <summary>
@@ -353,7 +353,7 @@ namespace UBScript.Interfaces {
         public bool HasComponents(out IEnumerable<SpellComponent> missingComponents) {
             // todo: optimize this...
             var missingComponentsList = new List<SpellComponent>();
-            var allCharacterComponents = _gameState.CharacterState.Weenie.AllItems.Where(w => w.ObjectType == ObjectType.SpellComponents);
+            var allCharacterComponents = _gameState.Character.Weenie.AllItems.Where(w => w.ObjectType == ObjectType.SpellComponents);
 
             Dictionary<SpellComponent, uint> requiredComponents = new Dictionary<SpellComponent, uint>();
             foreach (var component in Components) {

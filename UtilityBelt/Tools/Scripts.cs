@@ -178,7 +178,7 @@ namespace UtilityBelt.Tools {
                 }
             }
             */
-            var testSpell = gameState.CharacterState.SpellBook[1161];
+            var testSpell = gameState.Character.SpellBook[1161];
 
             if (testSpell != null) {
                 //Logger.WriteToChat($"Old Spell components: {string.Join(", ", testSpell.OldSchoolComponents.Select(c => c.Name).ToArray())}");
@@ -189,7 +189,7 @@ namespace UtilityBelt.Tools {
                 //Logger.WriteToChat($"Level: {testSpell.Level}");
 
                 var missingComponentsList = new List<SpellComponent>();
-                var allCharacterComponents = gameState.CharacterState.Weenie.AllItems.Where(w => w.ObjectType == ObjectType.SpellComponents);
+                var allCharacterComponents = gameState.Character.Weenie.AllItems.Where(w => w.ObjectType == ObjectType.SpellComponents);
 
                // Logger.WriteToChat($"My Components: {string.Join(", ", allCharacterComponents.Select(w => $"{w.Name}({w.ClassId}): {w.Value(IntPropertyID.StackSize)}").ToArray())}");
                 var hasComponents = testSpell.HasComponents(out IEnumerable<SpellComponent> missingComponents);
@@ -201,8 +201,8 @@ namespace UtilityBelt.Tools {
             }
 
 
-            foreach (var enchantment in gameState.CharacterState.AllEnchantments) {
-                var enchantmentSpell = gameState.CharacterState.SpellBook[enchantment.SpellId];
+            foreach (var enchantment in gameState.Character.AllEnchantments) {
+                var enchantmentSpell = gameState.Character.SpellBook[enchantment.SpellId];
                 var statName = "";
                 if ((enchantment.Flags & EnchantmentFlags.Skill) != 0) {
                     statName = ((SkillID)enchantment.StatKey).ToString();
@@ -228,13 +228,13 @@ namespace UtilityBelt.Tools {
 
             foreach (AttributeID attributeId in attributeIds) {
                 //Logger.WriteToChat($"Attribute: {attributeId}");
-                var attributeEnchantments = gameState.CharacterState.GetActiveEnchantments(attributeId);
+                var attributeEnchantments = gameState.Character.GetActiveEnchantments(attributeId);
                 var enchantmentBonus = attributeEnchantments.Sum(enchantment => enchantment.StatValue);
 
-                if (gameState.CharacterState.Weenie.Attributes.TryGetValue(attributeId, out UBScript.Interfaces.Attribute ubAttr)) {
+                if (gameState.Character.Weenie.Attributes.TryGetValue(attributeId, out UBScript.Interfaces.Attribute ubAttr)) {
                     //Logger.WriteToChat($"   UB: {attributeId} Base: {ubAttr.Base} // Current: {ubAttr.Current}");
-                    var multEnchants = gameState.CharacterState.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
-                    var addEnchants = gameState.CharacterState.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
+                    var multEnchants = gameState.Character.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
+                    var addEnchants = gameState.Character.GetActiveEnchantments(attributeId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
                     foreach (var enchantment in multEnchants) {
                         var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
                         //Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
@@ -263,10 +263,10 @@ namespace UtilityBelt.Tools {
             //attributeIds.Sort((a, b) => a.ToString().CompareTo(b.ToString()));
 
             foreach (VitalID vitalId in vitalIds) {
-                if (gameState.CharacterState.Weenie.Vitals.TryGetValue(vitalId, out UBScript.Interfaces.Vital ubAttr)) {
+                if (gameState.Character.Weenie.Vitals.TryGetValue(vitalId, out UBScript.Interfaces.Vital ubAttr)) {
                     //Logger.WriteToChat($"   UB: {ubAttr.Type} Base: {ubAttr.Base} // Current: {ubAttr.Current} // Max: {ubAttr.Max}");
-                    var multEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
-                    var addEnchants = gameState.CharacterState.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
+                    var multEnchants = gameState.Character.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0);
+                    var addEnchants = gameState.Character.GetActiveEnchantments(vitalId).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0);
                     foreach (var enchantment in multEnchants) {
                         var spell = UB.PortalDat.SpellTable.Spells[enchantment.SpellId];
                         //Logger.WriteToChat($"     - Mult {spell.Name} // Flags: {enchantment.Flags} // {enchantment.StatValue}");
@@ -295,7 +295,7 @@ namespace UtilityBelt.Tools {
                 bool hasUBSkill = false;
                 bool hasDESkill = false;
 
-                if (!gameState.CharacterState.Weenie.Skills.TryGetValue(skillId, out ubSkill)) {
+                if (!gameState.Character.Weenie.Skills.TryGetValue(skillId, out ubSkill)) {
                     //ubSkillText = $"   UB: No skill ({skillId})";
                 }
                 else {
@@ -377,7 +377,7 @@ namespace UtilityBelt.Tools {
 
             UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
 
-            UBLoader.FilterCore.Scripts.GameState.CharacterState.Weenie.OnPositionChanged += Weenie_OnPositionChanged;
+            UBLoader.FilterCore.Scripts.GameState.Character.Weenie.OnPositionChanged += Weenie_OnPositionChanged;
 
             //_physEnv = new PhysicsEnvironment(UBLoader.FilterCore.Scripts);
 
@@ -531,7 +531,7 @@ namespace UtilityBelt.Tools {
             UBLoader.FilterCore.Scripts.OnScriptPaused -= Scripts_OnScriptPaused;
             UBLoader.FilterCore.Scripts.OnScriptUnpaused -= Scripts_OnScriptUnpaused;
 
-            UBLoader.FilterCore.Scripts.GameState.CharacterState.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
+            UBLoader.FilterCore.Scripts.GameState.Character.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
         }
     }
 }

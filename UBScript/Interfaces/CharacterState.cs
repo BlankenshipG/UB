@@ -16,19 +16,28 @@ using MagicSchool = UBCommon.Enums.MagicSchool;
 using SpellId = ACE.Entity.Enum.SpellId;
 using CombatMode = UBCommon.Enums.CombatMode;
 
-namespace UBScript.Lib {
+namespace UBScript.Interfaces {
     public class CharacterState : IDisposable {
         private const uint VITAE_SPELL_ID = 666;
 
-        private readonly WeakReference _gameStateRef;
         private readonly WeakReference _managerRef;
-        private readonly PortalDatDatabase _portalDat;
-        private readonly MessageHandler _messages;
-        private GameState _gameState => (GameState)_gameStateRef.Target;
+        private PortalDatDatabase _portalDat;
+        private MessageHandler _messages => _manager.MessageHandler;
+        private GameState _gameState => _manager.GameState;
         private ScriptManager _manager => (ScriptManager)_managerRef.Target;
         private ILogger _log;
         private Dictionary<LayeredSpellID, Enchantment> _enchantments = new Dictionary<LayeredSpellID, Enchantment>();
         private ClientActions _clientActions;
+
+        /// <summary>
+        /// Fired when portal space is entered (not on login, so the first event is [OnPortalSpaceExited](xref:UBScript.Interfaces.WorldState#OnPortalSpaceExited))
+        /// </summary>
+        public event EventHandler<System.EventArgs> OnPortalSpaceEntered;
+
+        /// <summary>
+        /// Fired when exiting portal space. (this fires for the first time after logging in, while exiting login portal space)
+        /// </summary>
+        public event EventHandler<System.EventArgs> OnPortalSpaceExited;
 
 
         /// <summary>
@@ -36,8 +45,14 @@ namespace UBScript.Lib {
         /// </summary>
         public EventHandler<EnchantmentsChangedEventArgs> EnchantmentsChanged;
 
-        public uint CharacterId { get; }
+        /// <summary>
+        /// The id of the currently logged in character
+        /// </summary>
+        public uint Id { get; }
 
+        /// <summary>
+        /// The weenie of the currently logged in character
+        /// </summary>
         public Weenie Weenie => _gameState.WorldState.CharacterWeenie;
 
         /// <summary>
@@ -45,13 +60,39 @@ namespace UBScript.Lib {
         /// </summary>
         public float Vitae { get; private set; } = 1.0f;
 
+        /// <summary>
+        /// Character Options
+        /// </summary>
         public CharacterOptions1 CharacterOptions1 { get; private set; }
 
+        /// <summary>
+        /// Information about the currently logged in character's spellbook
+        /// </summary>
         public Interfaces.SpellBook SpellBook { get; }
+
+        /// <summary>
+        /// Information about the currently logged in character's fellowship
+        /// </summary>
         public Interfaces.Fellowship Fellowship { get; }
+
+        /// <summary>
+        /// Information about the currently logged in character's trade state
+        /// </summary>
         public Interfaces.Trade Trade { get; }
 
+        /// <summary>
+        /// Wether or not the currently logged in character is in portal space
+        /// </summary>
+        public virtual bool InPortalSpace { get; private set; } = true; // portal space while logging in
+
+        /// <summary>
+        /// A list of *all* enchantments on this character. This includes enchantments that may be overriden by other enchantments.
+        /// </summary>
         public IEnumerable<Enchantment> AllEnchantments => _enchantments.Values;
+
+        /// <summary>
+        /// A list of active enchantments on this character. Does not include overlapping enchantments
+        /// </summary>
         public IEnumerable<Enchantment> ActiveEnchantments {
             get {
                 // logic from ACE
@@ -67,6 +108,11 @@ namespace UBScript.Lib {
             }
         }
 
+        /// <summary>
+        /// Gets a list of active enchantments on this character that affect the specified skill.
+        /// </summary>
+        /// <param name="skillId"></param>
+        /// <returns></returns>
         public IEnumerable<Enchantment> GetActiveEnchantments(SkillID skillId) {
             return AllEnchantments
                 .Where(enchantment => (enchantment.Flags & EnchantmentFlags.Skill) != 0 && enchantment.StatKey == (uint)skillId)
@@ -80,6 +126,11 @@ namespace UBScript.Lib {
                 });
         }
 
+        /// <summary>
+        /// Gets a list of active enchantments on this character that affect the specified attribute
+        /// </summary>
+        /// <param name="attributeId"></param>
+        /// <returns></returns>
         public IEnumerable<Enchantment> GetActiveEnchantments(AttributeID attributeId) {
             return AllEnchantments
                 .Where(enchantment => (enchantment.Flags & EnchantmentFlags.Attribute) != 0 && enchantment.StatKey == (uint)attributeId)
@@ -93,6 +144,11 @@ namespace UBScript.Lib {
                 });
         }
 
+        /// <summary>
+        /// Gets a list of active enchantments on this character that affect the specified vital
+        /// </summary>
+        /// <param name="vitalId"></param>
+        /// <returns></returns>
         public IEnumerable<Enchantment> GetActiveEnchantments(VitalID vitalId) {
             return AllEnchantments
                 .Where(enchantment => (enchantment.Flags & EnchantmentFlags.Attribute2nd) != 0 && enchantment.StatKey == (uint)vitalId)
@@ -138,9 +194,8 @@ namespace UBScript.Lib {
             }
         }
 
-        public CharacterState(uint characterId, GameState gameState, ScriptManager scriptManager, ILogger logger, PortalDatDatabase portalDat, ClientActions clientActions) {
-            CharacterId = characterId;
-            _gameStateRef = new WeakReference(gameState);
+        public CharacterState(uint characterId, ScriptManager scriptManager, ILogger logger, PortalDatDatabase portalDat, ClientActions clientActions) {
+            Id = characterId;
             _managerRef = new WeakReference(scriptManager);
             _portalDat = portalDat;
             _log = logger;
@@ -183,9 +238,119 @@ namespace UBScript.Lib {
             _manager.MessageHandler.Magic_RemoveMultipleEnchantments_S2C += MessageHandler_Magic_RemoveMultipleEnchantments_S2C;
             _manager.MessageHandler.Magic_UpdateEnchantment_S2C += MessageHandler_Magic_UpdateEnchantment_S2C;
             _manager.MessageHandler.Magic_UpdateMultipleEnchantments_S2C += MessageHandler_Magic_UpdateMultipleEnchantments_S2C;
+
+            _manager.MessageHandler.Effects_PlayerTeleport_S2C += _messageHandler_Effects_PlayerTeleport_S2C;
+            _manager.MessageHandler.Item_SetState_S2C += MessageHandler_Item_SetState_S2C;
         }
 
-        public void Tick() {
+        #region Public API
+        /// <summary>
+        /// Get the character's current skill level in the specified magic school based on the characters active enchantments
+        /// </summary>
+        /// <param name="school"></param>
+        /// <returns></returns>
+        public int GetMagicSkill(MagicSchool school) {
+            Interfaces.Skill value = null;
+
+            switch (school) {
+                case MagicSchool.WarMagic:
+                    if (Weenie.Skills.TryGetValue(SkillID.WarMagic, out value)) {
+                        return value.Current;
+                    }
+                    return 0;
+                case MagicSchool.LifeMagic:
+                    if (Weenie.Skills.TryGetValue(SkillID.LifeMagic, out value)) {
+                        return value.Current;
+                    }
+                    return 0;
+                case MagicSchool.VoidMagic:
+                    if (Weenie.Skills.TryGetValue(SkillID.VoidMagic, out value)) {
+                        return value.Current;
+                    }
+                    return 0;
+                case MagicSchool.CreatureEnchantment:
+                    if (Weenie.Skills.TryGetValue(SkillID.CreatureEnchantment, out value)) {
+                        return value.Current;
+                    }
+                    return 0;
+                case MagicSchool.ItemEnchantment:
+                    if (Weenie.Skills.TryGetValue(SkillID.ItemEnchantment, out value)) {
+                        return value.Current;
+                    }
+                    return 0;
+                default:
+                    return 0;
+            }
+        }
+
+        /// <summary>
+        /// Get the enchantments additive modifier for the specified attribute based on the characters active enchantments
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public int GetEnchantmentsAdditiveModifier(AttributeID type) {
+            return GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0).Sum(e => (int)e.StatValue);
+        }
+
+        /// <summary>
+        /// Get the enchantments additive modifier for the specified skill based on the characters active enchantments
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public int GetEnchantmentsAdditiveModifier(SkillID type) {
+            return GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0).Sum(e => (int)e.StatValue);
+        }
+
+        /// <summary>
+        /// Get the enchantments additive modifier for the specified vital based on the characters active enchantments
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public int GetEnchantmentsAdditiveModifier(VitalID type) {
+            return GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0).Sum(e => (int)e.StatValue);
+        }
+
+        /// <summary>
+        /// Get the enchantments multiplier modifier for the specified attribute based on the characters active enchantments
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public float GetEnchantmentsMultiplierModifier(AttributeID type) {
+            var multiplier = 1.0f;
+            foreach (var enchantment in GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0))
+                multiplier *= enchantment.StatValue;
+
+            return multiplier;
+        }
+
+        /// <summary>
+        /// Get the enchantments multiplier modifier for the specified skill based on the characters active enchantments
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public float GetEnchantmentsMultiplierModifier(SkillID type) {
+            var multiplier = 1.0f;
+            foreach (var enchantment in GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0))
+                multiplier *= enchantment.StatValue;
+
+            return multiplier;
+        }
+
+        /// <summary>
+        /// Get the enchantments multiplier modifier for the specified vital based on the characters active enchantments
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
+        public float GetEnchantmentsMultiplierModifier(VitalID type) {
+            var multiplier = 1.0f;
+            foreach (var enchantment in GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0))
+                multiplier *= enchantment.StatValue;
+
+            return multiplier;
+        }
+        #endregion // Public API
+
+        internal void Tick() {
             ExpireEnchantments();
         }
 
@@ -231,6 +396,18 @@ namespace UBScript.Lib {
                 _enchantments.Remove(enchantment.LayeredId);
                 EnchantmentsChanged?.Invoke(this, new EnchantmentsChangedEventArgs(Enums.AddRemoveEventType.Removed, enchantment));
             }
+        }
+
+        private void MessageHandler_Item_SetState_S2C(object sender, Item_SetState_S2C_EventArgs e) {
+            if (e.Data.objectId == Id && (e.Data.newState & UBCommon.Enums.PhysicsState.Hidden) == 0) {
+                InPortalSpace = false;
+                OnPortalSpaceExited?.Invoke(this, System.EventArgs.Empty);
+            }
+        }
+
+        private void _messageHandler_Effects_PlayerTeleport_S2C(object sender, Effects_PlayerTeleport_S2C_EventArgs e) {
+            InPortalSpace = true;
+            OnPortalSpaceEntered?.Invoke(this, System.EventArgs.Empty);
         }
 
         private void MessageHandler_Login_PlayerDescription_S2C(object sender, Login_PlayerDescription_S2C_EventArgs e) {
@@ -478,76 +655,6 @@ namespace UBScript.Lib {
         }
         #endregion // Private Update Handlers
 
-        internal int GetMagicSkill(MagicSchool school) {
-            Interfaces.Skill value = null;
-
-            switch (school) {
-                case MagicSchool.WarMagic:
-                    if (Weenie.Skills.TryGetValue(SkillID.WarMagic, out value)) {
-                        return value.Current;
-                    }
-                    return 0;
-                case MagicSchool.LifeMagic:
-                    if (Weenie.Skills.TryGetValue(SkillID.LifeMagic, out value)) {
-                        return value.Current;
-                    }
-                    return 0;
-                case MagicSchool.VoidMagic:
-                    if (Weenie.Skills.TryGetValue(SkillID.VoidMagic, out value)) {
-                        return value.Current;
-                    }
-                    return 0;
-                case MagicSchool.CreatureEnchantment:
-                    if (Weenie.Skills.TryGetValue(SkillID.CreatureEnchantment, out value)) {
-                        return value.Current;
-                    }
-                    return 0;
-                case MagicSchool.ItemEnchantment:
-                    if (Weenie.Skills.TryGetValue(SkillID.ItemEnchantment, out value)) {
-                        return value.Current;
-                    }
-                    return 0;
-                default:
-                    return 0;
-            }
-        }
-
-        public int GetEnchantmentsAdditiveModifier(AttributeID type) {
-            return GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0).Sum(e => (int)e.StatValue);
-        }
-
-        public int GetEnchantmentsAdditiveModifier(SkillID type) {
-            return GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0).Sum(e => (int)e.StatValue);
-        }
-
-        public int GetEnchantmentsAdditiveModifier(VitalID type) {
-            return GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Additive) != 0).Sum(e => (int)e.StatValue);
-        }
-
-        public float GetEnchantmentsMultiplierModifier(AttributeID type) {
-            var multiplier = 1.0f;
-            foreach (var enchantment in GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0))
-                multiplier *= enchantment.StatValue;
-
-            return multiplier;
-        }
-
-        public float GetEnchantmentsMultiplierModifier(SkillID type) {
-            var multiplier = 1.0f;
-            foreach (var enchantment in GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0))
-                multiplier *= enchantment.StatValue;
-
-            return multiplier;
-        }
-
-        public float GetEnchantmentsMultiplierModifier(VitalID type) {
-            var multiplier = 1.0f;
-            foreach (var enchantment in GetActiveEnchantments(type).Where(e => (e.Flags & EnchantmentFlags.Multiplicative) != 0))
-                multiplier *= enchantment.StatValue;
-
-            return multiplier;
-        }
-
         public void Dispose() {
             SpellBook?.Dispose();
             Fellowship?.Dispose();
@@ -587,6 +694,9 @@ namespace UBScript.Lib {
             _manager.MessageHandler.Magic_RemoveMultipleEnchantments_S2C -= MessageHandler_Magic_RemoveMultipleEnchantments_S2C;
             _manager.MessageHandler.Magic_UpdateEnchantment_S2C -= MessageHandler_Magic_UpdateEnchantment_S2C;
             _manager.MessageHandler.Magic_UpdateMultipleEnchantments_S2C -= MessageHandler_Magic_UpdateMultipleEnchantments_S2C;
+
+            _manager.MessageHandler.Effects_PlayerTeleport_S2C -= _messageHandler_Effects_PlayerTeleport_S2C;
+            _manager.MessageHandler.Item_SetState_S2C -= MessageHandler_Item_SetState_S2C;
         }
     }
 }

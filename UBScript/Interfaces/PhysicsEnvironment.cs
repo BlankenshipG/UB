@@ -21,10 +21,28 @@ namespace UBScript.Interfaces {
         private readonly CellDatDatabase _cellDat;
         private readonly ILogger _log;
 
+        private Dictionary<uint, EnvCell> Cells = new Dictionary<uint, EnvCell>();
+        private Dictionary<ushort, EnvCell> cellCache = new Dictionary<ushort, EnvCell>();
+        private LandblockInfo _landblockInfo;
+        private CellLandblock _landblockData;
+
+        private uint _lastLandcell = 0;
+        private List<uint> _visibleCells = new List<uint>();
+
         /// <summary>
-        /// True if your character is inside a dungeon
+        /// True if your character is inside a dungeon. This does not count buildings.
         /// </summary>
         public bool IsDungeon { get; private set; }
+
+        /// <summary>
+        /// Wether your character is inside or not. Inside is buildings / dungeons.
+        /// </summary>
+        public bool IsInside => Cells.ContainsKey(CurrentLandcell);
+
+        /// <summary>
+        /// Wether or not your character is outside. Outside meaning on the landscape, not in a building or dungeon.
+        /// </summary>
+        public bool IsOutside => !IsInside;
 
         /// <summary>
         /// Current landcell your character is in
@@ -36,18 +54,23 @@ namespace UBScript.Interfaces {
         /// </summary>
         public uint CurrentLandblock => CurrentLandcell & 0xFFFF0000;
 
+        /// <summary>
+        /// A list of landblocks visible from your character's location. This does not mean you have a direct line of sight,
+        /// but rather that it is close enough to not be despawned by the client.
+        /// </summary>
         public List<uint> VisibleLandblocks { get; } = new List<uint>();
 
-        private uint _lastLandcell = 0;
-        private List<uint> _visibleCells = new List<uint>();
-
+        /// <summary>
+        /// A list of landcells that are visible from your characters location. This does not mean you have a direct line of sight,
+        /// but rather that it is close enough to not be despawned by the client.
+        /// </summary>
         public List<uint> VisibleLandcells {
             get {
                 if (_lastLandcell != CurrentLandcell) {
                     _lastLandcell = CurrentLandcell;
                     _visibleCells.Clear();
 
-                    if (IsDungeon) {
+                    if (IsInside) {
                         if (Cells.TryGetValue(CurrentLandcell, out EnvCell currentEnvCell)) {
                             //_log.Log($"Current: {string.Join(", ", currentEnvCell.VisibleCells.Select(c => $"{c}").ToArray())}");
                             foreach (var cellId in currentEnvCell.VisibleCells) {
@@ -65,6 +88,9 @@ namespace UBScript.Interfaces {
             }
         }
 
+        /// <summary>
+        /// True if you can see outside from your character's location
+        /// </summary>
         public bool CanSeeOutside {
             get {
                 if (IsDungeon) {
@@ -77,17 +103,32 @@ namespace UBScript.Interfaces {
              }
         }
 
-        private Dictionary<uint, EnvCell> Cells = new Dictionary<uint, EnvCell>();
-        private Dictionary<ushort, EnvCell> cellCache = new Dictionary<ushort, EnvCell>();
-        private LandblockInfo _landblockInfo;
-        private CellLandblock _landblockData;
-
         public PhysicsEnvironment(ScriptManager manager) {
             _manager = manager;
             _portalDat = manager.Resolve<PortalDatDatabase>();
             _cellDat = manager.Resolve<CellDatDatabase>();
             _log = manager.Resolve<ILogger>();
         }
+
+        #region Public API
+        /// <summary>
+        /// Check if the given landcell id is visible. This does not mean you have a direct line of sight,
+        /// but rather that it is close enough to not be despawned by the client.
+        /// </summary>
+        /// <param name="landcell">The landcell to check</param>
+        /// <returns>true if visible, false if not</returns>
+        public bool IsLandcellVisible(uint landcell) {
+            if (landcell == CurrentLandcell)
+                return true;
+
+            if (IsDungeon || !CanSeeOutside) {
+                return VisibleLandcells.Contains(landcell);
+            }
+            else {
+                return VisibleLandblocks.Contains(landcell & 0xFFFF0000);
+            }
+        }
+        #endregion // Public API
 
         internal void SetLocation(Position position) {
             var oldLandblock = CurrentLandblock;
@@ -150,18 +191,6 @@ namespace UBScript.Interfaces {
             return _landblockInfo != null && _landblockInfo.NumCells > 0 && _landblockInfo.Buildings != null && _landblockInfo.Buildings.Count == 0;
         }
 
-        internal bool IsLandcellVisible(uint landcell) {
-            if (landcell == CurrentLandcell)
-                return true;
-
-            if (IsDungeon || !CanSeeOutside) {
-                return VisibleLandcells.Contains(landcell);
-            }
-            else  {
-                return VisibleLandblocks.Contains(landcell & 0xFFFF0000);
-            }
-        }
-
         /// <summary>
         /// Returns the list of adjacent landblock IDs for a landblock
         /// </summary>
@@ -197,7 +226,7 @@ namespace UBScript.Interfaces {
             return adjacents;
         }
 
-        public enum Adjacency {
+        private enum Adjacency {
             NorthWest = 0,
             North = 1,
             NorthEast = 2,

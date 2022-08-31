@@ -5,7 +5,7 @@ using System.Text;
 using UBCommon.Enums;
 
 namespace UBScript.EventArgs {
-    public class ObjectAddedToTradeEventArgs : System.EventArgs {
+    public class WeenieAddedToTradeEventArgs : System.EventArgs {
         /// <summary>
         /// The id of the object added to the trade window
         /// </summary>
@@ -16,7 +16,7 @@ namespace UBScript.EventArgs {
         /// </summary>
         public TradeSide Side { get; }
 
-        public ObjectAddedToTradeEventArgs(uint objectId, TradeSide side) {
+        public WeenieAddedToTradeEventArgs(uint objectId, TradeSide side) {
             ObjectId = objectId;
             Side = side;
         }

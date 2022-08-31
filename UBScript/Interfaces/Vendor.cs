@@ -107,7 +107,7 @@ namespace UBScript.Interfaces {
 
             if (!IsOpen) {
                 IsOpen = true;
-                _manager.GameState.CharacterState.Weenie.OnPositionChanged += Weenie_OnPositionChanged;
+                _manager.GameState.Character.Weenie.OnPositionChanged += Weenie_OnPositionChanged;
                 OnOpened?.Invoke(this, System.EventArgs.Empty);
             }
         }
@@ -115,8 +115,8 @@ namespace UBScript.Interfaces {
         private void Weenie_OnPositionChanged(object sender, EventArgs.ServerPositionChangedEventArgs e) {
             var vendor = _manager.GameState.WorldState.GetWeenie(VendorId);
 
-            if (vendor == null || _manager.GameState.CharacterState.Weenie.DistanceTo(VendorId) > vendor.Value(FloatPropertyID.UseRadius)) {
-                _manager.GameState.CharacterState.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
+            if (vendor == null || _manager.GameState.Character.Weenie.DistanceTo(VendorId) > vendor.Value(FloatPropertyID.UseRadius)) {
+                _manager.GameState.Character.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
 
                 IsOpen = false;
                 VendorId = 0;
@@ -127,7 +127,7 @@ namespace UBScript.Interfaces {
 
         public void Dispose() {
             _manager.MessageHandler.Vendor_VendorInfo_S2C -= MessageHandler_Vendor_VendorInfo_S2C;
-            _manager.GameState.CharacterState.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
+            _manager.GameState.Character.Weenie.OnPositionChanged -= Weenie_OnPositionChanged;
         }
     }
 }

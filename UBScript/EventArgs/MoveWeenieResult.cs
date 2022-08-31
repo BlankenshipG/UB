@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using UBScript.Enums;
 
 namespace UBScript.EventArgs {
-    public class MoveItemResult : ActionResult {
+    public class MoveWeenieResult : ActionResult {
         /// <summary>
         /// The objectId to move
         /// </summary>
@@ -33,7 +33,7 @@ namespace UBScript.EventArgs {
         /// </summary>
         public MoveItemError Error { get; }
 
-        public MoveItemResult(MoveItemError errorCode, bool success, uint objectId, uint containerId, uint slot, bool stack) : base((int)errorCode, success) {
+        public MoveWeenieResult(MoveItemError errorCode, bool success, uint objectId, uint containerId, uint slot, bool stack) : base((int)errorCode, success) {
             ObjectId = objectId;
             ContainerId = containerId;
             Slot = slot;

@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 using UBScript.Enums;
 
 namespace UBScript.EventArgs {
-    public class RequestIdResult : ActionResult {
+    public class AppraiseResult : ActionResult {
         /// <summary>
         /// The objectId being assessed
         /// </summary>
@@ -18,7 +18,7 @@ namespace UBScript.EventArgs {
         /// </summary>
         public RequestIdError Error { get; }
 
-        public RequestIdResult(RequestIdError errorCode, bool success, uint objectId) : base((int)errorCode, success) {
+        public AppraiseResult(RequestIdError errorCode, bool success, uint objectId) : base((int)errorCode, success) {
             ObjectId = objectId;
             Error = errorCode;
             ErrorString = Regex.Replace(errorCode.ToString(), "(\\B[A-Z])", " $1");

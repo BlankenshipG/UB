@@ -35,7 +35,7 @@ namespace UBLoader.Lib.ScriptInterface {
             catch (Exception ex) { _log.Log(ex); }
         }
 
-        public void ApplyObject(uint sourceObjectId, uint targetObjectId) {
+        public void ApplyWeenie(uint sourceObjectId, uint targetObjectId) {
             try {
                 CoreManager.Current.Actions.ApplyItem((int)sourceObjectId, (int)targetObjectId);
             }
@@ -65,7 +65,7 @@ namespace UBLoader.Lib.ScriptInterface {
 
         }
 
-        public void DropObject(uint objectId) {
+        public void DropWeenie(uint objectId) {
             try {
                 CoreManager.Current.Actions.DropItem((int)objectId);
             }
@@ -121,7 +121,7 @@ namespace UBLoader.Lib.ScriptInterface {
             catch (Exception ex) { _log.Log(ex); }
         }
 
-        public void GiveObject(uint objectId, uint targetId) {
+        public void GiveWeenie(uint objectId, uint targetId) {
             try {
                 CoreManager.Current.Actions.GiveItem((int)objectId, (int)targetId);
             }
@@ -150,7 +150,7 @@ namespace UBLoader.Lib.ScriptInterface {
             catch (Exception ex) { _log.Log(ex); }
         }
 
-        public void MoveObject(uint objectId, uint containerId, uint slot, bool stack) {
+        public void MoveWeenie(uint objectId, uint containerId, uint slot, bool stack) {
             try {
                 CoreManager.Current.Actions.MoveItem((int)objectId, (int)containerId, (int)slot, stack);
             }
@@ -187,7 +187,7 @@ namespace UBLoader.Lib.ScriptInterface {
             catch (Exception ex) { _log.Log(ex); }
         }
 
-        public void SelectObject(uint objectId) {
+        public void SelectWeenie(uint objectId) {
             try {
                 CoreManager.Current.Actions.SelectItem((int)objectId);
             }
@@ -249,11 +249,19 @@ namespace UBLoader.Lib.ScriptInterface {
             }
         }
 
-        public void UseObject(uint objectId) {
+        public void UseWeenie(uint objectId) {
             try {
                 CoreManager.Current.Actions.UseItem((int)objectId, 0);
             }
             catch (Exception ex) { _log.Log(ex); }
+        }
+
+        public uint SelectedWeenie() {
+            try {
+                return (uint)CoreManager.Current.Actions.CurrentSelection;
+            }
+            catch (Exception ex) { _log.Log(ex); }
+            return 0;
         }
     }
 }

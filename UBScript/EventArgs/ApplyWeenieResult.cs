@@ -7,7 +7,7 @@ using UBCommon.Enums;
 using UBScript.Enums;
 
 namespace UBScript.EventArgs {
-    public class ApplyItemResult : ActionResult {
+    public class ApplyWeenieResult : ActionResult {
         /// <summary>
         /// The id of the item that was used.
         /// </summary>
@@ -23,7 +23,7 @@ namespace UBScript.EventArgs {
         /// </summary>
         public ApplyItemError Error { get; }
 
-        public ApplyItemResult(ApplyItemError errorCode, bool success, uint itemId, uint targetItemId) : base((int)errorCode, success) {
+        public ApplyWeenieResult(ApplyItemError errorCode, bool success, uint itemId, uint targetItemId) : base((int)errorCode, success) {
             ItemId = itemId;
             TargetItemId = targetItemId;
             Error = errorCode;

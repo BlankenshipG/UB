@@ -8,7 +8,7 @@ namespace UBScript.EventArgs {
     /// <summary>
     /// Client state changed
     /// </summary>
-    public class ClientStateChangedEventArgs : System.EventArgs {
+    public class StateChangedEventArgs : System.EventArgs {
         /// <summary>
         /// The new state the client is in
         /// </summary>
@@ -18,7 +18,7 @@ namespace UBScript.EventArgs {
         /// Constructor
         /// </summary>
         /// <param name="newState"></param>
-        public ClientStateChangedEventArgs(ClientState newState) {
+        public StateChangedEventArgs(ClientState newState) {
             NewState = newState;
         }
     }

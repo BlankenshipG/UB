@@ -30,7 +30,7 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// An object has been added to the trade window.
         /// </summary>
-        public event EventHandler<ObjectAddedToTradeEventArgs> OnObjectAdded;
+        public event EventHandler<WeenieAddedToTradeEventArgs> OnObjectAdded;
 
         /// <summary>
         /// The current trade has ended. (You no longer have a trade partner)
@@ -51,7 +51,7 @@ namespace UBScript.Interfaces {
         /// <summary>
         /// An object you tried to add to the trade window failed to be added.
         /// </summary>
-        public event EventHandler<ObjectFailedToAddToTradeEventArgs> OnFailedToAddObject;
+        public event EventHandler<WeenieFailedToAddToTradeEventArgs> OnFailedToAddObject;
 
         /// <summary>
         /// The trade failed for some unknown reason. This clears the trade items from both sides, and declines the trade on both sides.
@@ -117,7 +117,7 @@ namespace UBScript.Interfaces {
         }
 
         private void MessageHandler_Trade_TradeFailure_S2C(object sender, UBCommon.HandlerEventArgs.Trade_TradeFailure_S2C_EventArgs e) {
-            OnFailedToAddObject?.Invoke(this, new ObjectFailedToAddToTradeEventArgs(e.Data.itemID, (WeenieError)e.Data.reason));
+            OnFailedToAddObject?.Invoke(this, new WeenieFailedToAddToTradeEventArgs(e.Data.itemID, (WeenieError)e.Data.reason));
         }
 
         private void MessageHandler_Trade_ResetTrade_S2C(object sender, UBCommon.HandlerEventArgs.Trade_ResetTrade_S2C_EventArgs e) {
@@ -197,7 +197,7 @@ namespace UBScript.Interfaces {
             YouAccepted = false;
             PartnerAccepted = false;
 
-            OnObjectAdded?.Invoke(this, new ObjectAddedToTradeEventArgs(e.Data.itemID, e.Data.side));
+            OnObjectAdded?.Invoke(this, new WeenieAddedToTradeEventArgs(e.Data.itemID, e.Data.side));
         }
 
         private void MessageHandler_Trade_AcceptTrade_S2C(object sender, UBCommon.HandlerEventArgs.Trade_AcceptTrade_S2C_EventArgs e) {

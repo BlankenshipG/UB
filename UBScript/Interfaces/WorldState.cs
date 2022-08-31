@@ -6,36 +6,88 @@ using UBScript.Enums;
 using UBCommon;
 using UBCommon.Enums;
 using UBCommon.HandlerEventArgs;
-using UBScript.Interfaces;
 using UBCommon.DataTypes;
 using System.ComponentModel;
+using UBScript.EventArgs;
 
-namespace UBScript.Lib {
+namespace UBScript.Interfaces {
+    /// <summary>
+    /// Information about the world around your character
+    /// </summary>
     public class WorldState : IDisposable {
         private const int FORGET_OBJECT_TIME_SECONDS = 25;
-
-        public virtual PhysicsEnvironment PhysicsEnvironment { get; }
-        public virtual Vendor Vendor { get; }
-        public virtual Dictionary<uint, Weenie> Weenies { get; } = new Dictionary<uint, Weenie>();
-        internal Weenie CharacterWeenie => GetOrCreateWeenie(_gameState.CharacterId);
-
         private ILogger _log;
-        private MessageHandler _messageHandler;
+        private ScriptManager _manager;
+        private MessageHandler _messageHandler => _manager.MessageHandler;
+        private GameState _gameState => _manager.GameState;
 
-        private readonly WeakReference _gameStateRef;
-        private readonly WeakReference _managerRef;
-        private GameState _gameState => (GameState)_gameStateRef.Target;
-        private ScriptManager _manager => (ScriptManager)_managerRef.Target;
+        private List<uint> _createdWeenies = new List<uint>();
+        private Dictionary<uint, Weenie> _weenies = new Dictionary<uint, Weenie>();
+        internal Weenie CharacterWeenie { get; }
 
+        /// <summary>
+        /// Fired when the client learns about a new object.
+        /// </summary>
+        public event EventHandler<WeenieCreatedEventArgs> OnWeenieCreated;
 
-        public WorldState(MessageHandler messageHandler, GameState gameState, ScriptManager manager, ILogger logger) {
+        /// <summary>
+        /// Fired when the client forgets about an object.
+        /// </summary>
+        public event EventHandler<WeenieReleasedEventArgs> OnWeenieReleased;
+
+        /// <summary>
+        /// Fired when your character opens a landscape container.
+        /// </summary>
+        public event EventHandler<ContainerOpenedEventArgs> OnContainerOpened;
+
+        /// <summary>
+        /// Fired when your character closes a landscape container.
+        /// </summary>
+        public event EventHandler<ContainerClosedEventArgs> OnContainerClosed;
+
+        /// <summary>
+        /// Fired once every second (ish).
+        /// </summary>
+        public event EventHandler<System.EventArgs> OnTick;
+
+        /// <summary>
+        /// Information about the physics environment around you
+        /// </summary>
+        public virtual PhysicsEnvironment PhysicsEnvironment { get; }
+
+        /// <summary>
+        /// Information about the current vendor
+        /// </summary>
+        public virtual Vendor Vendor { get; }
+
+        /// <summary>
+        /// The currently opened container, if any
+        /// </summary>
+        public virtual Weenie OpenContainer { get; private set; } = null;
+
+        /// <summary>
+        /// A list of all weenies that the client knows about.
+        /// </summary>
+        public virtual IEnumerable<Weenie> AllWeenies => _gameState.WorldState._weenies.Values.Select(w => (Weenie)w);
+
+        /// <summary>
+        /// A list of all landscape objects. (weenies that have no container)
+        /// </summary>
+        public virtual IEnumerable<Weenie> LandscapeWeenies => _weenies.Values.Where(w => w.ContainerId == 0);
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="manager"></param>
+        /// <param name="logger"></param>
+        public WorldState(ScriptManager manager, ILogger logger) {
             _log = logger;
-            _gameStateRef = new WeakReference(gameState);
-            _messageHandler = messageHandler;
-            _managerRef = new WeakReference(manager);
+            _manager = manager;
 
             PhysicsEnvironment = new PhysicsEnvironment(manager);
             Vendor = new Vendor(manager, logger);
+
+            CharacterWeenie = GetOrCreateWeenie(_manager.GameState.CharacterId);
 
             CharacterWeenie.OnPositionChanged += CharacterWeenie_OnPositionChanged;
 
@@ -90,14 +142,50 @@ namespace UBScript.Lib {
             _messageHandler.Item_QueryItemManaResponse_S2C += MessageHandler_Item_QueryItemManaResponse_S2C;
         }
 
-        public void Tick() {
+        #region Public API
+        /// <summary>
+        /// Get a weenie by id
+        /// </summary>
+        /// <param name="weenieId">The weenie id to get</param>
+        /// <returns>the weenie, or null if it doesnt exist</returns>
+        public Weenie GetWeenie(uint weenieId) {
+            if (_weenies.TryGetValue(weenieId, out Weenie result)) {
+                return result;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Try to get a weenie
+        /// </summary>
+        /// <param name="weenieId">The weenie id to get</param>
+        /// <param name="weenie">The found weenie (or null if not found)</param>
+        /// <returns>true if the weenie was found, false otherwise</returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public bool TryGetWeenie(uint weenieId, out Weenie weenie) {
+            weenie = GetWeenie(weenieId);
+            return weenie != null;
+        }
+
+        /// <summary>
+        /// Check if a weenie exists
+        /// </summary>
+        /// <param name="weenieId"></param>
+        /// <returns></returns>
+        public bool WeenieExists(uint weenieId) {
+            return _weenies.ContainsKey(weenieId);
+        }
+        #endregion // Public API
+
+        internal void Tick() {
             // todo: make a proper queue
-            var allWeenies = Weenies.Values.ToList();
+            var allWeenies = _weenies.Values.ToList();
             foreach (var weenie in allWeenies) {
                 if (weenie.WielderId == _gameState.CharacterId || weenie.ContainerId == _gameState.CharacterId)
                     continue;
 
-                var parent = weenie.GetFinalParent();
+                var parent = weenie.GetTopmostParent();
                 bool isVisible = false;
 
                 if (PhysicsEnvironment.IsLandcellVisible(parent.ServerPosition.Landcell)) {
@@ -110,37 +198,32 @@ namespace UBScript.Lib {
                     RemoveWeenie(weenie.Id);
                 }
             }
+
+            OnTick?.Invoke(this, System.EventArgs.Empty);
         }
 
-        public Weenie GetWeenie(uint id) {
-            if (Weenies.TryGetValue(id, out Weenie result)) {
-                return result;
-            }
-
-            return null;
-        }
-
-        public Weenie GetOrCreateWeenie(uint id) {
-            if (Weenies.TryGetValue(id, out Weenie result)) {
+        internal Weenie GetOrCreateWeenie(uint weenieId) {
+            if (_weenies.TryGetValue(weenieId, out Weenie result)) {
                 result.LastAccessTime = DateTime.UtcNow;
                 return result;
             }
 
             var weenie = new Weenie(_log, _manager, _gameState);
-            weenie.Id = id;
+            weenie.Id = weenieId;
             weenie.LastAccessTime = DateTime.UtcNow;
             weenie.CreatedAt = DateTime.UtcNow;
             
-            Weenies.Add(id, weenie);
+            _weenies.Add(weenieId, weenie);
+            OnWeenieCreated?.Invoke(this, new WeenieCreatedEventArgs(weenieId));
 
             return weenie;
         }
 
-        public void RemoveWeenie(uint itemGuid) {
-            if (itemGuid == CharacterWeenie.Id)
+        protected void RemoveWeenie(uint weenieId) {
+            if (weenieId == _gameState.Character.Weenie.Id)
                 return;
             
-            if (Weenies.TryGetValue(itemGuid, out Weenie weenieToRemove)) {
+            if (_weenies.TryGetValue(weenieId, out Weenie weenieToRemove)) {
                 var visibility = "";
                 /*
                 if (PhysicsEnvironment.IsDungeon) {
@@ -154,7 +237,7 @@ namespace UBScript.Lib {
                 */
 
                 // try update containers / equipment lists of parent
-                if (weenieToRemove.ContainerId != 0 && Weenies.TryGetValue(weenieToRemove.ContainerId, out Weenie container)) {
+                if (weenieToRemove.ContainerId != 0 && _weenies.TryGetValue(weenieToRemove.ContainerId, out Weenie container)) {
                     switch (weenieToRemove.ContainerProperties) {
                         case ContainerProperties.None:
                             container.ItemIds.Remove(weenieToRemove.Id);
@@ -166,12 +249,13 @@ namespace UBScript.Lib {
                     }
                 }
 
-                if (weenieToRemove.WielderId != 0 && Weenies.TryGetValue(weenieToRemove.WielderId, out Weenie wielder)) {
+                if (weenieToRemove.WielderId != 0 && _weenies.TryGetValue(weenieToRemove.WielderId, out Weenie wielder)) {
                     wielder.EquipmentIds.Remove(weenieToRemove.Id);
                 }
             }
 
-            Weenies.Remove(itemGuid);
+            _weenies.Remove(weenieId);
+            OnWeenieReleased?.Invoke(this, new WeenieReleasedEventArgs(weenieId));
         }
 
         private void CharacterWeenie_OnPositionChanged(object sender, EventArgs.ServerPositionChangedEventArgs e) {
@@ -411,7 +495,7 @@ namespace UBScript.Lib {
             weenie.ContainerProperties = e.Data.containerProperties;
             weenie.AddOrUpdateValue(InstancePropertyID.Container, e.Data.containerID);
 
-            if (_gameState.WorldState.Weenies.TryGetValue(e.Data.containerID, out Weenie newContainer)) {
+            if (_gameState.WorldState._weenies.TryGetValue(e.Data.containerID, out Weenie newContainer)) {
                 switch (e.Data.containerProperties) {
                     case ContainerProperties.None:
                         newContainer.ItemIds.Remove(weenie.Id);
@@ -442,17 +526,21 @@ namespace UBScript.Lib {
                 weenie.ContainerProperties = contentProfile.containerProperties;
                 weenie.AddOrUpdateValue(InstancePropertyID.Container, e.Data.containerID);
             }
-            // todo: handle open container
 
             if (container.Container?.Id != _gameState.CharacterId) {
-                _log.Log($"Handle open container: {container.Name}");
+                OpenContainer = container;
+
+                // todo: i think we should delay this until we recieve all createobject messages for the contents?
+                OnContainerOpened?.Invoke(this, new ContainerOpenedEventArgs(container));
             }
         }
 
         private void MessageHandler_Item_StopViewingObjectContents_S2C(object sender, Item_StopViewingObjectContents_S2C_EventArgs e) {
             var container = GetOrCreateWeenie(e.Data.objectID);
-            // todo: handle open container
-            _log.Log($"Handle close container: {container.Name}");
+
+            OpenContainer = null;
+
+            OnContainerClosed?.Invoke(this, new ContainerClosedEventArgs(container));
         }
 
         private void MessageHandler_Item_ObjDescEvent_S2C(object sender, Item_ObjDescEvent_S2C_EventArgs e) {

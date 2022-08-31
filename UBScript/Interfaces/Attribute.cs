@@ -72,7 +72,7 @@ namespace UBScript.Interfaces {
         /// <param name="callback">Called when the action completes.</param>
         /// <returns>Returns true if the attempt will probably succeed, false if not.</returns>
         public bool AddExperience(uint experienceToSpend, Action<EventArgs.AddAttributeExperienceResult> callback) {
-            if (_weenie.Id != _characterState.CharacterId) {
+            if (_weenie.Id != _characterState.Id) {
                 var sCallback = _manager.Resolve<Callback>();
                 sCallback.Invoke(new EventArgs.AddAttributeExperienceResult(AddAttributeExperienceError.NotYourCharacter, false, Type, experienceToSpend));
                 return false;
@@ -87,7 +87,7 @@ namespace UBScript.Interfaces {
         /// <param name="experienceToSpend">The amount of experience to spend</param>
         /// <returns>A promise</returns>
         public Promise<EventArgs.AddAttributeExperienceResult> AddExperience(uint experienceToSpend) {
-            if (_weenie.Id != _characterState.CharacterId) {
+            if (_weenie.Id != _characterState.Id) {
                 return Promise<EventArgs.AddAttributeExperienceResult>.Rejected(new EventArgs.AddAttributeExperienceResult(AddAttributeExperienceError.NotYourCharacter, false, Type, experienceToSpend));
             }
 
