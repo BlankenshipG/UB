@@ -24,6 +24,9 @@
     <DebugSymbols>true</DebugSymbols>
     <DocumentationFile>..\bin\UBScript.xml</DocumentationFile>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x86'">
+    <OutputPath>bin\x86\Debug\</OutputPath>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="ACE.DatLoader">
       <HintPath>..\UBLoader\Deps\ACE.DatLoader.dll</HintPath>
