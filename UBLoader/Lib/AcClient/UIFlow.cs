@@ -514,7 +514,7 @@ namespace AcClient {
         public static int SendBlob(NetBlob* pBlob) => ((delegate* unmanaged[Cdecl]<NetBlob*, int>)0x00547300)(pBlob); // .text:00546740 ; int __cdecl Proto_UI::SendBlob(NetBlob *pBlob) .text:00546740 ?SendBlob@Proto_UI@@YAHPAVNetBlob@@@Z
 
         // Proto_UI.SendCharGenResult:
-        public static int SendCharGenResult(CharGenResult* _charGenResult, accountID account, int _secure) => ((delegate* unmanaged[Cdecl]<CharGenResult*, accountID, int, int>)0x00547630)(_charGenResult, account, _secure); // .text:00546A70 ; int __cdecl Proto_UI::SendCharGenResult(CharGenResult *_charGenResult, accountID account, int _secure) .text:00546A70 ?SendCharGenResult@Proto_UI@@YAHPAVCharGenResult@@VaccountID@@H@Z
+        public static int SendCharGenResult(ACCharGenResult* _charGenResult, accountID account, int _secure) => ((delegate* unmanaged[Cdecl]<ACCharGenResult*, accountID, int, int>)0x00547630)(_charGenResult, account, _secure); // .text:00546A70 ; int __cdecl Proto_UI::SendCharGenResult(CharGenResult *_charGenResult, accountID account, int _secure) .text:00546A70 ?SendCharGenResult@Proto_UI@@YAHPAVCharGenResult@@VaccountID@@H@Z
 
         // Proto_UI.SendDeleteCharacter:
         public static int SendDeleteCharacter(accountID account, int slot) => ((delegate* unmanaged[Cdecl]<accountID, int, int>)0x005476F0)(account, slot); // .text:00546B30 ; int __cdecl Proto_UI::SendDeleteCharacter(accountID account, int slot) .text:00546B30 ?SendDeleteCharacter@Proto_UI@@YAHVaccountID@@H@Z

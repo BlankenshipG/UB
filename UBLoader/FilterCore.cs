@@ -154,9 +154,53 @@ namespace UBLoader {
             }
         }
 
-        private void CharacterCreationUI_OnFinished(object sender, CharacterCreation.FinishedEventArgs e) {
-            LogError($"Character Creation Result: {e.CharGenState}");
+        private unsafe void CharacterCreationUI_OnFinished(object sender, CharacterCreation.FinishedEventArgs e) {
+            LogError($"Character Creation Result: {e.ACCharGenResult}");
+            ACCharGenResult res = e.ACCharGenResult;
+            accountID account = (*CPlayerSystem.s_pPlayerSystem).account_;
+            if (!CPlayerSystem__Handle_CharGenVerificationResponse_hook.Setup(new CPlayerSystem__Handle_CharGenVerificationResponse_def(CPlayerSystem__Handle_CharGenVerificationResponse))) {
+                LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse install falure");
+                return;
+            }
+            Proto_UI.SendCharGenResult(&res, account, 0);
         }
+
+
+
+
+
+
+
+        internal AcClient.Hook CPlayerSystem__Handle_CharGenVerificationResponse_hook = new AcClient.Hook(0x0055F620, 0x0055D61F);
+        // .text:0055F620 ; public: void __thiscall CPlayerSystem::Handle_CharGenVerificationResponse(void*, unsigned int)
+        // .text:0055D61F                 call? Handle_CharGenVerificationResponse@CPlayerSystem @@QAEXPAXI@Z ; CPlayerSystem::Handle_CharGenVerificationResponse(void*, uint)
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate void CPlayerSystem__Handle_CharGenVerificationResponse_def(CPlayerSystem* This, void* buff, uint size);
+
+        /// <summary>
+        /// Detour function- the client thinks this is CPlayerSystem::Handle_CharGenVerificationResponse, so make sure you call the real thing
+        /// </summary>
+        private unsafe void CPlayerSystem__Handle_CharGenVerificationResponse(CPlayerSystem* This, void* buff, uint size) {
+            if (size >= 18) {
+                int buf = (int)buff;
+                CG_VERIFICATION_RESPONSE verificationResponse = *(CG_VERIFICATION_RESPONSE*)buf;
+                // if (verificationResponse == CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_OK) {
+                UInt32 gid = *(UInt32*)(buf + 4);
+                ushort nameLen = *(ushort*)(buf + 8);
+                string name = new((sbyte*)buf + 10);
+                int secondsGreyedOut = *(int*)(buf + ((10 + 3 + nameLen) & ~3));
+                LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse({(int)This:X8}, {(int)buff:X8}, {size}): {verificationResponse}, gid:{gid:X8}, nameLen:{nameLen} name:{name} secondsGreyedOut:{secondsGreyedOut}");
+            }
+            else
+                LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse({(int)This:X8}, {(int)buff:X8}, {size})");
+
+            if (!CPlayerSystem__Handle_CharGenVerificationResponse_hook.Remove())
+                LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse removal failure");
+            else
+                LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse removal success");
+
+            This->Handle_CharGenVerificationResponse(buff, size);
+        }
+
 
         private void FrameRate_Changed(object sender, SettingChangedEventArgs e) {
             UBHelper.SimpleFrameLimiter.globalMax = Global.FrameRate;
