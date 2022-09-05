@@ -572,56 +572,60 @@ namespace UBLoader.Lib {
         }
 
         public unsafe AcClient.ACCharGenResult ToACCharGenResult() {
-            int numSkills = (int)Skill.Summoning + 1;
-            SKILL_ADVANCEMENT_CLASS* sacs = (SKILL_ADVANCEMENT_CLASS*)Marshal.AllocHGlobal(numSkills * 4);
-            for (int i = 0; i < numSkills; i++) {
-                sacs[i] = charData.Skills.ContainsKey((Skill)i) ? charData.Skills[(Skill)i].Training:SKILL_ADVANCEMENT_CLASS.UNDEF;
-            }
-            AC1Legacy.PStringBase<char> name = charData.Name;
-            // todo- call this after return... because... yeah. that's possible...
-            // temporary memory leak here.
-            // Marshal.FreeHGlobal((IntPtr)sacs);
+            ACCharGenResult result = new ACCharGenResult();
+            try {
+                int numSkills = (int)Skill.Summoning + 1;
+                SKILL_ADVANCEMENT_CLASS* sacs = (SKILL_ADVANCEMENT_CLASS*)Marshal.AllocHGlobal(numSkills * 4);
+                for (int i = 0; i < numSkills; i++) {
+                    sacs[i] = charData.Skills.ContainsKey((Skill)i) ? charData.Skills[(Skill)i].Training : SKILL_ADVANCEMENT_CLASS.UNDEF;
+                }
+                AC1Legacy.PStringBase<char> name = charData.Name;
+                // todo- call this after return... because... yeah. that's possible...
+                // temporary memory leak here.
+                // Marshal.FreeHGlobal((IntPtr)sacs);
 
-            return new AcClient.ACCharGenResult() {
-                CharGenResult = new AcClient.CharGenResult() { PackObj = new AcClient.PackObj() { vfptr = (AcClient.PackObj.Vtbl*)0x007E8940 } },
-                heritageGroup = (uint)charData.Heritage.Group,
-                gender = (uint)charData.Heritage.SelectedGenderIndex + 1,
-                eyesStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeStrip,
-                noseStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedNoseStrip,
-                mouthStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedMouthStrip,
-                hairColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairColor,
-                eyeColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeColor,
-                hairStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairStyle,
-                headgearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHeadgear,
-                shirtStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedShirt,
-                trousersStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedPants,
-                footwearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedFootwear,
-                headgearColor = 0, // TODO
-                shirtColor = 0,
-                trousersColor = 0,
-                footwearColor = 0,
-                skinShade = 0.71,
-                hairShade = 0.74,
-                headgearShade = 0.6,
-                shirtShade = 0.48,
-                trousersShade = 0.43,
-                footwearShade = 0.69,
-                templateNum = _currentTemplateIndex,
-                strength = charData.Attributes[PropertyAttribute.Strength].Value, // this is total value, like 10 is 10 (minumum)
-                endurance = charData.Attributes[PropertyAttribute.Endurance].Value, // this is total value, like 10 is 10 (minumum)
-                coordination = charData.Attributes[PropertyAttribute.Coordination].Value, // this is total value, like 10 is 10 (minumum)
-                quickness = charData.Attributes[PropertyAttribute.Quickness].Value, // this is total value, like 10 is 10 (minumum)
-                focus = charData.Attributes[PropertyAttribute.Focus].Value, // this is total value, like 10 is 10 (minumum)
-                self = charData.Attributes[PropertyAttribute.Self].Value, // this is total value, like 10 is 10 (minumum)
-                numSkills = numSkills,
-                skillAdvancementClasses = sacs,
-                name = name,
-                slot = 0,
-                classID = 1,
-                startArea = (uint)charData.Heritage.SelectedStarterArea,
-                isAdmin = 0,
-                isEnvoy = 0,
-            };
+                result.CharGenResult = new AcClient.CharGenResult() { PackObj = new AcClient.PackObj() { vfptr = (AcClient.PackObj.Vtbl*)0x007E8940 } };
+                result.heritageGroup = (uint)charData.Heritage.Group;
+                result.gender = (uint)charData.Heritage.SelectedGenderIndex + 1;
+                result.eyesStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeStrip;
+                result.noseStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedNoseStrip;
+                result.mouthStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedMouthStrip;
+                result.hairColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairColor;
+                result.eyeColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeColor;
+                result.hairStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairStyle;
+                result.headgearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHeadgear;
+                result.shirtStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedShirt;
+                result.trousersStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedPants;
+                result.footwearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedFootwear;
+                result.headgearColor = 0; // TODO
+                result.shirtColor = 0;
+                result.trousersColor = 0;
+                result.footwearColor = 0;
+                result.skinShade = 0.71;
+                result.hairShade = 0.74;
+                result.headgearShade = 0.6;
+                result.shirtShade = 0.48;
+                result.trousersShade = 0.43;
+                result.footwearShade = 0.69;
+                result.templateNum = _currentTemplateIndex;
+                result.strength = charData.Attributes[PropertyAttribute.Strength].Value; // this is total value, like 10 is 10 (minumum)
+                result.endurance = charData.Attributes[PropertyAttribute.Endurance].Value; // this is total value, like 10 is 10 (minumum)
+                result.coordination = charData.Attributes[PropertyAttribute.Coordination].Value; // this is total value, like 10 is 10 (minumum)
+                result.quickness = charData.Attributes[PropertyAttribute.Quickness].Value; // this is total value, like 10 is 10 (minumum)
+                result.focus = charData.Attributes[PropertyAttribute.Focus].Value; // this is total value, like 10 is 10 (minumum)
+                result.self = charData.Attributes[PropertyAttribute.Self].Value; // this is total value, like 10 is 10 (minumum)
+                result.numSkills = numSkills;
+                result.skillAdvancementClasses = sacs;
+                result.name = name;
+                result.slot = 0;
+                result.classID = 1;
+                result.startArea = (uint)charData.Heritage.SelectedStarterArea;
+                result.isAdmin = 0;
+                result.isEnvoy = 0;
+
+            }
+            catch (Exception ex) { FilterCore.LogException(ex); }
+            return result;
         }
 
         // ui state
