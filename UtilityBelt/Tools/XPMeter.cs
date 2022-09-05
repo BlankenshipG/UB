@@ -50,8 +50,6 @@ namespace UtilityBelt.Tools {
         public unsafe Double RunTime() => *Timer.cur_time - start_time;
 
         private UBService.Hud hud;
-        private UBHud.Button ResetBtn;
-        private UBHud.Label XPLabel;
 
         private const short WM_MOUSEMOVE = 0x0200;
         private const short WM_LBUTTONDOWN = 0x0201;
@@ -61,27 +59,15 @@ namespace UtilityBelt.Tools {
         [Summary("Enabled")]
         public Setting<bool> Enabled = new Setting<bool>(true);
 
+        //todo- detach Enabled from hud visibility
         //[Summary("Wether the hud is visible or not.")]
         //public readonly CharacterState<bool> Visible = new CharacterState<bool>(true);
 
-        [Summary("HUD Position X")]
-        public readonly CharacterState<int> HudX = new CharacterState<int>(5);
-
-        [Summary("HUD Position Y")]
-        public readonly CharacterState<int> HudY = new CharacterState<int>(45);
-
-        [Summary("HUD Font")]
-        public readonly CharacterState<string> HudFont = new CharacterState<string>("Arial");
-
-        [Summary("HUD Font Size")]
-        public readonly CharacterState<int> HudFontSize = new CharacterState<int>(10);
-
-        [Summary("text face color")]
-        public readonly CharacterState<UInt32> TextColor = new CharacterState<UInt32>(0xB0FFFFFF);
-
-        [Summary("background color")]
-        public readonly CharacterState<UInt32> BackgroundColor = new CharacterState<UInt32>(0x7F000000);
-
+        private void XPMeter_Enabled_Changed(object sender, SettingChangedEventArgs e) {
+            if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
+                return;
+            TryEnable();
+        }
         #endregion // Config
 
         #region Expressions
@@ -92,7 +78,7 @@ namespace UtilityBelt.Tools {
         [Summary("Resets the XP Meter")]
         [Example("xpreset[]", "1")]
         public object resetxp() {
-            Reset();
+            ResetMeter();
             return (double)1;
         }
         #endregion //resetxp[]
@@ -139,97 +125,66 @@ namespace UtilityBelt.Tools {
 
         #endregion //Expressions
 
+        public XPMeter(UtilityBeltPlugin ub, string name) : base(ub, name) { }
 
-        public XPMeter(UtilityBeltPlugin ub, string name) : base(ub, name) {
-
+        #region Common Interface
+        private unsafe void ResetMeter() {
+            Logger.WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
+            accum_XP = 0;
+            accum_LUM = 0;
+            start_time = *Timer.cur_time;
         }
+        #endregion
 
+        #region Initialization
         public override void Init() {
             base.Init();
-            try {
-                Changed += XPMeter_Changed;
-                if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
-                    UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
-                else
-                    TryEnable();
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
+            Enabled.Changed += XPMeter_Enabled_Changed;
+            if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
+                UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
+            else
+                TryEnable();
         }
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
             UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
             TryEnable();
         }
         private void TryEnable() {
-            if (Enabled) SetupMeter();
+            if (Enabled) EnableMeter();
             else ClearHud();
         }
+        #endregion
 
-
-        private Decal.Interop.Input.TimerClass drawTimer;
-        /// <summary>
-        /// safely reset counters, setup hook, start counter, and start hud
-        /// </summary>
-        public unsafe void SetupMeter() {
-            ClearHud();
+        #region overall enable/disable
+        public unsafe void EnableMeter() {
             CreateHud();
-            _hook.Setup(new def(hook));
-            try {
+            ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Setup(new ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64));
+            if ((*CPhysicsObj.player_object)! != null && (*CPhysicsObj.player_object)->weenie_obj != null && (*CPhysicsObj.player_object)->weenie_obj->m_pQualities != null) {
                 CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
                 lastXP = playerQualities->Get(STypeInt64.AVAILABLE_EXPERIENCE);
                 lastLUM = playerQualities->Get(STypeInt64.AVAILABLE_LUMINANCE);
                 hasLuminance = playerQualities->Get(STypeInt64.MAXIMUM_LUMINANCE) != 0 && playerQualities->Get(STypeInt.LEVEL) >= 200;
             }
-            catch { }
+            else {
+                LogError($"Error accessing player qualities");
+            }
             accum_XP = 0;
             accum_LUM = 0;
             start_time = *Timer.cur_time;
 
         }
-
-
-
-        private void XPMeter_Changed(object sender, SettingChangedEventArgs e) {
-            if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
-                return;
-            switch (e.PropertyName) {
-                case "Enabled":
-                    TryEnable();
-                    break;
-                case "HudX":
-                case "HudY":
-                case "TextColor":
-                case "BackgroundColor":
-                case "HudFont":
-                case "HudFontSize":
-                    ClearHud();
-                    CreateHud();
-                    break;
-            }
-        }
-
-
-        /// <summary>
-        /// safely remove hook, stop counter, and remove hud
-        /// </summary>
-        public void Stop() {
-            _hook.Remove();
+        public void DisableMeter() {
+            ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Remove();
             ClearHud();
         }
+        #endregion
 
-        /// <summary>
-        /// super secret squirel numbers. ohh wait- these are the entrypoint, and call location for `ClientObjMaintSystem.Handle_Qualities__PrivateUpdateInt64`
-        /// </summary>
-        internal Hook _hook = new AcClient.Hook(0x00559C40, 0x006AF9DB);
-
-        /// <summary>
-        /// boilerplate delegate stuff
-        /// </summary>
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate UInt32 def(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
-
-        /// <summary>
-        /// Detour function- the client thinks this is ClientObjMaintSystem.Handle_Qualities__PrivateUpdateInt64, so make sure you call the real thing
-        /// </summary>
-        private unsafe UInt32 hook(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val) {
+        #region HOOK ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
+        internal Hook ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook = new AcClient.Hook(0x00559C40, 0x006AF9DB);
+        // .text:00559C40 ; public: unsigned long __thiscall ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(unsigned char,unsigned long,__int64)
+        // .text:006AF9DB                 call    ?Handle_Qualities__PrivateUpdateInt64@ClientObjMaintSystem@@QAEKEK_J@Z ; ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(uchar,ulong,__int64)
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate UInt32 ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
+        private unsafe UInt32 ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val) {
             switch (stype) {
                 case 2:
                     if (val - lastXP > 0) accum_XP += val - lastXP;
@@ -242,15 +197,10 @@ namespace UtilityBelt.Tools {
             }
             return This->Handle_Qualities__PrivateUpdateInt64(wts, stype, val);
         }
-
-        private unsafe void Reset() {
-            Logger.WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
-            accum_XP = 0;
-            accum_LUM = 0;
-            start_time = *Timer.cur_time;
-        }
+        #endregion
 
         internal void CreateHud() {
+            ClearHud();
             hud = UBService.HudManager.CreateHud("XP Meter");
             hud.ShowInBar = false;
             hud.ShouldHide += Hud_ShouldHide;
@@ -261,10 +211,18 @@ namespace UtilityBelt.Tools {
             hud.WindowSettings |= ImGuiWindowFlags.NoResize;
             hud.WindowSettings |= ImGuiWindowFlags.NoScrollbar;
         }
+        public void ClearHud() {
+            if (hud != null) {
+                hud.ShouldHide -= Hud_ShouldHide;
+                hud.Render -= Hud_Render;
+                hud.PreRender -= Hud_PreRender;
+                hud.Dispose();
+                hud = null;
+            }
+        }
 
         private string hudText = "";
         private bool showButtons = false;
-        private float targetHeight = 0;
         private float currentHeight = 0;
         private void Hud_PreRender(object sender, EventArgs e) {
             try {
@@ -276,10 +234,10 @@ namespace UtilityBelt.Tools {
                 showButtons = ImGui.GetIO().KeyShift > 0;
 
                 if (showButtons && currentHeight < 32) {
-                        currentHeight += 0.3f;
+                    currentHeight += 0.3f;
                 }
                 else if (currentHeight > 0) {
-                        currentHeight -= 0.3f;
+                    currentHeight -= 0.3f;
                 }
 
                 hud.Title = hudText;
@@ -297,7 +255,7 @@ namespace UtilityBelt.Tools {
                 var paddedText = $"{hudText} +++";
                 var size = new Vector2(100, 20);
                 if (ImGui.Button("Reset", size)) {
-                    Reset();
+                    ResetMeter();
                 }
                 ImGui.Text(paddedText);
             }
@@ -309,38 +267,15 @@ namespace UtilityBelt.Tools {
             Enabled.Value = false;
         }
 
-        public void ClearHud() {
-            if (hud != null) {
-                ResetBtn = null;
-                XPLabel = null;
-                hud.Dispose();
-                hud = null;
-            }
-        }
-
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
-                    Stop();
-                    Changed -= XPMeter_Changed;
+                    DisableMeter();
+                    Enabled.Changed -= XPMeter_Enabled_Changed;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
                 }
                 disposedValue = true;
             }
         }
-
-
-        //private struct StatisticsData<T> {
-        //    internal T accum;
-        //    internal Double accumTime;
-        //    internal T startValue;
-        //    internal Queue<T> sinceLastN;
-        //    internal T[] Nth;
-        //    internal double NextNthPeriod;
-        //    internal int period = 10;
-        //}
-
     }
-
-
 }
