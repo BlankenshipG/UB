@@ -80,7 +80,4 @@ namespace AcClient {
                 hookers[i].Remove();
         }
     }
-
-
-
 }
