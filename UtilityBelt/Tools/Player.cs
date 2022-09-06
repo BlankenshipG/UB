@@ -3,340 +3,125 @@ using System.Drawing;
 using UtilityBelt.Lib;
 using UBLoader.Lib.Settings;
 using AcClient;
-using Decal.Adapter.Wrappers;
-using Antlr4.Runtime.Misc;
+using System.Runtime.InteropServices;
+using ImGuiNET;
+
 
 namespace UtilityBelt.Tools {
     [Name("Player")]
     [Summary("Player")]
     [FullDescription(@"TODO: Write this. This is still under development.")]
     public class Player : ToolBase {
+        private UBService.Hud hud;
+        #region Config
 
-        private UBHud hud;
-        private UBHud.Titlebar titlebar;
-        private System.Collections.Generic.List<UBHud.Block> Blocks = new System.Collections.Generic.List<UBHud.Block>();
-        private int HudX = 200;
-        private int HudY = 200;
-        public int StartIDX;
-
-        public Player(UtilityBeltPlugin ub, string name) : base(ub, name) {
-
-        }
-        public override void Init() {
-            base.Init();
-        }
+        #endregion
         #region Commands
         #region /ub player augs
         [Summary("Open Player Data")]
         [Usage("/ub player (aug|int|int64|bool|float|did|iid|str|pos|skill)s?")]
         [CommandPattern("player", @"^(?<cmd>aug|int|int64|bool|float|did|iid|str|pos|skill)s?$", false)]
         public unsafe void DoPlayer(string _, System.Text.RegularExpressions.Match args) {
-            StartIDX = 0;
             switch (args.Groups["cmd"].Value) {
-                case "aug":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_Augs_LoadPage;
-                    Panel_Title = "Player Augmentations";
-                    break;
                 case "int":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_Ints_LoadPage;
+                    //Panel_LoadPage = Player_Ints_LoadPage;
                     Panel_Title = "Player Ints";
                     break;
-                case "int64":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_Int64s_LoadPage;
-                    Panel_Title = "Player Int64s";
-                    break;
-                case "bool":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_Bools_LoadPage;
-                    Panel_Title = "Player Bools";
-                    break;
-                case "float":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_Floats_LoadPage;
-                    Panel_Title = "Player Floats";
-                    break;
-                case "did":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_DIDs_LoadPage;
-                    Panel_Title = "Player DIDs";
-                    break;
-                case "iid":
-                    Panel_ChangeWidth(340);
-                    Panel_LoadPage = Player_IIDs_LoadPage;
-                    Panel_Title = "Player IIDs";
-                    break;
-                case "str":
-                    Panel_ChangeWidth(600);
-                    Panel_LoadPage = Player_Strings_LoadPage;
-                    Panel_Title = "Player Strings";
-                    break;
-                case "pos":
-                    Panel_ChangeWidth(900);
-                    Panel_LoadPage = Player_Positions_LoadPage;
-                    Panel_Title = "Player Positions";
-                    break;
-                case "skill":
-                    Panel_ChangeWidth(900);
-                    Panel_LoadPage = Player_Skills_LoadPage;
-                    Panel_Title = "Player Skills";
-                    break;
-
-
-
-
             }
-            Panel_Display();
+            EnablePanel();
         }
         #endregion
         #endregion
-        public unsafe void Panel_Display() {
-            Panel_Clear();
-            Panel_Create();
-            hud.Render();
-        }
-        public UBHud.Event Panel_LoadPage = null;
-        public string Panel_Title = "";
+        #region Expressions
 
-        private int panelWidth = 340;
-        internal void Panel_ChangeWidth(int _width) {
-            panelWidth = _width;
+        #endregion
+        #region Common Interface
+
+        #endregion
+        #region Initialization
+        public Player(UtilityBeltPlugin ub, string name) : base(ub, name) { }
+        public override void Init() {
+            base.Init();
+        }
+        #endregion
+        #region Overall Enable/Disable
+        public unsafe void EnablePanel() {
+            Hud_Show();
+        }
+        public void DisablePanel() {
+            Hud_Hide();
+        }
+        #endregion
+        #region Hud Show/Hide
+        internal void Hud_Show() {
+            Hud_Hide();
+            hud = UBService.HudManager.CreateHud("Player ...");
+            hud.ShowInBar = false;
+            hud.ShouldHide += Hud_ShouldHide;
+            hud.Render += Hud_Render;
+            hud.PreRender += Hud_PreRender;
+
+            hud.WindowSettings |= ImGuiWindowFlags.AlwaysAutoResize;
+            hud.WindowSettings |= ImGuiWindowFlags.NoResize;
+        }
+        public void Hud_Hide() {
             if (hud != null) {
-                titlebar.BBox = new Rectangle(0, 0, panelWidth, 20);
-                hud.Resize(panelWidth, 340);
-            }
-        }
-        internal void Panel_Create() {
-            if (hud == null) {
-                hud = UB.Huds.CreateHud(HudX, HudY, panelWidth, 340);
-                hud.Transparent = false;
-                titlebar = new UBHud.Titlebar(hud, new Rectangle(0, 0, panelWidth, 20), Panel_Title, null, true);
-                titlebar.OnNextClick += Panel_NextBtn_OnClick;
-                titlebar.OnPrevClick += Panel_PrevBtn_OnClick;
-
-                Panel_LoadPage();
-                //CoreManager.Current.WindowMessage += Current_WindowMessage;
-                hud.OnClose += Panel_Clear;
-                hud.OnMove += Panel_OnMove;
-            }
-            else {
-                Logger.WriteToChat("Fatal error- CreateHud while hud was not null");
-            }
-        }
-        public unsafe void Player_Augs_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_intStatsTable;
-            int iter = 0;
-            for (int rowNum = StartIDX; rowNum < augTypes.Length; rowNum++) {
-                if (iter == 16) break;
-                uint _data = 0;
-                var entry = table->lookup((uint)augTypes[rowNum].stype);
-                if (entry != null) _data = entry->_data;
-                string left = $"{(uint)augTypes[rowNum].stype}";
-                string text = $"{augTypes[rowNum].name}";
-                string right = $"{_data}/{augTypes[rowNum].repeat_count}";
-                int barWidth = (int)(_data * (339 / (float)augTypes[rowNum].repeat_count)) % 340;
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, augTypes[rowNum], barWidth));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > augTypes.Length ? augTypes.Length : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Ints_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_intStatsTable;
-            AcClient.PackableHashData<uint, uint>*[] mytable = new AcClient.PackableHashData<uint, uint>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeInt)j->_key}";
-                string right = $"{j->_data}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Int64s_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_int64StatsTable;
-            AcClient.PackableHashData<uint, Int64>*[] mytable = new AcClient.PackableHashData<uint, Int64>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeInt64)j->_key}";
-                string right = $"{j->_data}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Bools_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_boolStatsTable;
-            AcClient.PackableHashData<uint, bool>*[] mytable = new AcClient.PackableHashData<uint, bool>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeBool)j->_key}";
-                string right = $"{j->_data}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Floats_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_floatStatsTable;
-            AcClient.PackableHashData<uint, double>*[] mytable = new AcClient.PackableHashData<uint, double>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeFloat)j->_key}";
-                string right = $"{j->_data}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Strings_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_strStatsTable;
-            AcClient.PackableHashData<uint, AC1Legacy.PStringBase<char>>*[] mytable = new AcClient.PackableHashData<uint, AC1Legacy.PStringBase<char>>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeString)j->_key}";
-                string right = $"{j->_data}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_DIDs_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_didStatsTable;
-            AcClient.PackableHashData<uint, UInt32>*[] mytable = new AcClient.PackableHashData<uint, UInt32>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeDID)j->_key}";
-                string right = $"{j->_data:X8}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_IIDs_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_iidStatsTable;
-            AcClient.PackableHashData<uint, UInt32>*[] mytable = new AcClient.PackableHashData<uint, UInt32>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypeIID)j->_key}";
-                string right = $"{j->_data:X8}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Positions_LoadPage() {
-            CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-            var table = playerQualities->_posStatsTable;
-            AcClient.PackableHashData<uint, Position>*[] mytable = new AcClient.PackableHashData<uint, Position>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                string left = $"{j->_key}";
-                string text = $"{(STypePosition)j->_key}";
-                string right = $"{j->_data}";
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-        public unsafe void Player_Skills_LoadPage() {
-            PackableHashTable<uint, Skill>* table = (*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0._skillStatsTable;
-            AcClient.PackableHashData<uint, Skill>*[] mytable = new AcClient.PackableHashData<uint, Skill>*[16];
-            if (StartIDX >= table->_currNum) StartIDX = 0;
-            table->CopyTo(mytable, StartIDX);
-            int iter = 0;
-            foreach (var j in mytable) {
-                if (j == null) continue;
-                AC1Legacy.PStringBase<char>* skillName = AC1Legacy.PStringBase<char>.null_string;
-                SkillSystem.InqSkillName(j->_key, skillName);
-                string left = $"{j->_key}";
-                string text = $"({j->_key}){*skillName}";
-                string right = $"{j->_data}";
-
-                Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
-                iter++;
-            }
-            titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
-        }
-
-        public void Panel_Clear() {
-            if (hud != null) {
-                titlebar = null;
-                for (int i = Blocks.Count - 1; i >= 0; i--) {
-                    if (Blocks[i] != null) hud.UnRegisterElement(Blocks[i]);
-                    Blocks[i] = null;
-                }
-                Blocks = new System.Collections.Generic.List<UBHud.Block>();
+                hud.ShouldHide -= Hud_ShouldHide;
+                hud.Render -= Hud_Render;
+                hud.PreRender -= Hud_PreRender;
                 hud.Dispose();
                 hud = null;
             }
         }
-        private void Panel_OnMove() {
-            HudX = hud.BBox.X;
-            HudY = hud.BBox.Y;
+        #endregion
+        #region Hud Events
+        public UBHud.Event Panel_LoadPage = null;
+        public string Panel_Title = "";
+        private void Hud_PreRender(object sender, EventArgs e) {
+
         }
-        private void Panel_NextBtn_OnClick() {
-            StartIDX += 16;
-            if (StartIDX > augTypes.Length) StartIDX -= 16;
-            for (int i = Blocks.Count - 1; i >= 0; i--) {
-                if (Blocks[i] != null) hud.UnRegisterElement(Blocks[i]);
-                Blocks[i] = null;
+        private bool IsOpen_INT;
+        private unsafe void Hud_Render(object sender, EventArgs e) {
+            try {
+                if (ImGui.BeginTabBar("Player", ImGuiTabBarFlags.None)) {
+                    if (ImGui.Button("<< PREV", new Vector2(100, 20))) {
+                        //Page_PREV();
+                    }
+                    ImGui.Text("1-69 of 420");
+                    if (ImGui.Button("NEXT >>", new Vector2(100, 20))) {
+                        //Page_NEXT();
+                    }
+                    if (ImGui.BeginTabItem("Ints", ref IsOpen_INT, ImGuiTabItemFlags.None)) {
+
+                        ImGui.Text(Panel_Title);
+                    }
+                }
             }
-            Blocks = new System.Collections.Generic.List<UBHud.Block>();
-            Panel_LoadPage();
-            hud.Render();
+            catch (Exception ex) { Logger.LogException(ex); }
         }
-        private void Panel_PrevBtn_OnClick() {
-            StartIDX -= 16;
-            if (StartIDX < 0) StartIDX = 0;
-            for (int i = Blocks.Count - 1; i >= 0; i--) {
-                if (Blocks[i] != null) hud.UnRegisterElement(Blocks[i]);
-                Blocks[i] = null;
-            }
-            Blocks = new System.Collections.Generic.List<UBHud.Block>();
-            Panel_LoadPage();
-            hud.Render();
+        private void Hud_ShouldHide(object sender, EventArgs e) {
+            WriteToChat("Window closed, disable me!");
         }
+        #endregion
+
+        //public unsafe void Player_Ints_LoadPage() {
+        //    CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
+        //    var table = playerQualities->_intStatsTable;
+        //    AcClient.PackableHashData<uint, uint>*[] mytable = new AcClient.PackableHashData<uint, uint>*[16];
+        //    if (StartIDX >= table->_currNum) StartIDX = 0;
+        //    table->CopyTo(mytable, StartIDX);
+        //    int iter = 0;
+        //    foreach (var j in mytable) {
+        //        if (j == null) continue;
+        //        string left = $"{j->_key}";
+        //        string text = $"{(STypeInt)j->_key}";
+        //        string right = $"{j->_data}";
+        //        Blocks.Add(new UBHud.Block(hud, new Rectangle(0, (20 * (iter + 1)), panelWidth, 20), left, text, right, left + ':' + right, 0));
+        //        iter++;
+        //    }
+        //    titlebar.IndexLabel.Text = $"{StartIDX + 1}-{((StartIDX + 17) > table->_currNum ? table->_currNum : (StartIDX + 17))}";
+        //}
+
 
 
         //TODO:
@@ -427,15 +212,46 @@ https://github.com/ACEmulator/ACE-World-16PY-Patches/blob/master/Database/Patche
             new AugType(STypeInt.AUGMENTATION_INCREASED_SPELL_DURATION,"Archmage's Endurance",5,"Nawamara Ujio,Mayoi"),
         };
         #endregion
+        #region IDisposable Support
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
-                    Panel_Clear();
+                    DisablePanel();
                 }
                 disposedValue = true;
             }
         }
+        #endregion
     }
 
 
 }
+
+/* I'm just going to leave this here.
+        #region Config
+        #endregion
+        #region Commands
+        #endregion
+        #region Expressions
+        #endregion
+        #region Common Interface
+        #endregion
+        #region Initialization
+        #endregion
+        #region Overall Enable/Disable
+        #endregion
+        #region Hud Show/Hide
+        #endregion
+        #region Hud Events
+        #endregion
+        #region IDisposable Support
+        protected override void Dispose(bool disposing) {
+            if (!disposedValue) {
+                if (disposing) {
+                    Disable();
+                }
+                disposedValue = true;
+            }
+        }
+        #endregion
+*/
