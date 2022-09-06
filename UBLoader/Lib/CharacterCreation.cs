@@ -617,7 +617,7 @@ namespace UBLoader.Lib {
                 result.numSkills = numSkills;
                 result.skillAdvancementClasses = sacs;
                 result.name = name;
-                result.slot = 0;
+                result.slot = 3;
                 result.classID = 1;
                 result.startArea = (uint)charData.Heritage.SelectedStarterArea;
                 result.isAdmin = 0;

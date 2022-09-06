@@ -117,9 +117,7 @@ namespace UtilityBelt.Tools {
         #region Overall Enable/Disable
         private bool hasLuminance = false;
         public unsafe void EnableMeter() {
-            Hud_Show();
-            ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Setup(new ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64));
-            if ((*CPhysicsObj.player_object)! != null && (*CPhysicsObj.player_object)->weenie_obj != null && (*CPhysicsObj.player_object)->weenie_obj->m_pQualities != null) {
+            if ((*CPhysicsObj.player_object) != null && (*CPhysicsObj.player_object)->weenie_obj != null && (*CPhysicsObj.player_object)->weenie_obj->m_pQualities != null) {
                 CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
                 lastXP = playerQualities->Get(STypeInt64.AVAILABLE_EXPERIENCE);
                 lastLUM = playerQualities->Get(STypeInt64.AVAILABLE_LUMINANCE);
@@ -127,13 +125,22 @@ namespace UtilityBelt.Tools {
             }
             else {
                 LogError($"Error accessing player qualities");
+                return;
             }
+            if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Setup(new ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64))) {
+                LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install falure");
+                return;
+            }
+            Hud_Show();
             accum_XP = 0;
             accum_LUM = 0;
             start_time = *Timer.cur_time;
         }
         public void DisableMeter() {
-            ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Remove();
+            if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Remove()) {
+                LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 remove falure");
+                return;
+            }
             Hud_Hide();
         }
         #endregion
