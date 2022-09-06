@@ -122,6 +122,7 @@ namespace UtilityBelt.Tools {
                 lastXP = playerQualities->Get(STypeInt64.AVAILABLE_EXPERIENCE);
                 lastLUM = playerQualities->Get(STypeInt64.AVAILABLE_LUMINANCE);
                 hasLuminance = playerQualities->Get(STypeInt64.MAXIMUM_LUMINANCE) != 0 && playerQualities->Get(STypeInt.LEVEL) >= 200;
+                // LogError($"Success reading qualities. xp:{lastXP:n0}, lum:{lastLUM:n0}, hasLuminance: {hasLuminance}");
             }
             else {
                 LogError($"Error accessing player qualities");
@@ -130,7 +131,7 @@ namespace UtilityBelt.Tools {
             if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Setup(new ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64))) {
                 LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install falure");
                 return;
-            }
+            } // else LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install success");
             Hud_Show();
             accum_XP = 0;
             accum_LUM = 0;
@@ -140,7 +141,7 @@ namespace UtilityBelt.Tools {
             if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Remove()) {
                 LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 remove falure");
                 return;
-            }
+            } // else LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 remove success");
             Hud_Hide();
         }
         #endregion

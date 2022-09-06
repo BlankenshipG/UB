@@ -9,6 +9,7 @@ namespace AcClient {
     /// </summary>
     public class Hook {
         internal IntPtr Entrypoint;
+        internal Delegate Del;
         internal int call;
 
         public Hook(int entrypoint, int call_location) {
@@ -17,11 +18,12 @@ namespace AcClient {
         }
         public bool Setup(Delegate del) {
             if (!hookers.Contains(this)) {
+                Del = del;
                 if (ReadCall(call) != (int)Entrypoint) {
                     // WriteToDebugLog($"Failed to detour 0x{call:X8}. expected 0x{(int)Entrypoint:X8}, received 0x{ReadCall(call):X8}");
                     return false;
                 }
-                if (!PatchCall(call, Marshal.GetFunctionPointerForDelegate(del))) {
+                if (!PatchCall(call, Marshal.GetFunctionPointerForDelegate(Del))) {
                     return false;
                 }
                 else {
