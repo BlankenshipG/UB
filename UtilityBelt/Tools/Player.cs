@@ -80,21 +80,45 @@ namespace UtilityBelt.Tools {
         private void Hud_PreRender(object sender, EventArgs e) {
 
         }
-        private bool IsOpen_INT;
         private unsafe void Hud_Render(object sender, EventArgs e) {
             try {
                 if (ImGui.BeginTabBar("Player", ImGuiTabBarFlags.None)) {
-                    if (ImGui.Button("<< PREV", new Vector2(100, 20))) {
-                        //Page_PREV();
-                    }
-                    ImGui.Text("1-69 of 420");
-                    if (ImGui.Button("NEXT >>", new Vector2(100, 20))) {
-                        //Page_NEXT();
-                    }
-                    if (ImGui.BeginTabItem("Ints", ref IsOpen_INT, ImGuiTabItemFlags.None)) {
-
+                    if (ImGui.BeginTabItem("INT")) {
                         ImGui.Text(Panel_Title);
+                        if (ImGui.Button("<< PREV", new Vector2(100, 20))) {
+                            //Page_PREV();
+                        }
+                        ImGui.Text("1-69 of 420");
+                        if (ImGui.Button("NEXT >>", new Vector2(100, 20))) {
+                            //Page_NEXT();
+                        }
+                        ImGui.EndTabItem();
                     }
+                    if (ImGui.BeginTabItem("INT64")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("BOOL")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("FLOAT")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("STR")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("DID")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("IID")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("POS")) {
+                        ImGui.EndTabItem();
+                    }
+                    if (ImGui.BeginTabItem("SKILL")) {
+                        ImGui.EndTabItem();
+                    }
+                    ImGui.EndTabBar();
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }

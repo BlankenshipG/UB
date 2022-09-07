@@ -14,6 +14,10 @@ namespace UtilityBelt.Tools {
         #region Config
         [Summary("Enabled")]
         public Setting<bool> Enabled = new Setting<bool>(true);
+        [Summary("Show Totals")]
+        public Setting<bool> ShowTotals = new Setting<bool>(true);
+        [Summary("Show Time")]
+        public Setting<bool> ShowTime = new Setting<bool>(true);
 
         //todo- detach Enabled from hud visibility
         //[Summary("Wether the hud is visible or not.")]
@@ -25,8 +29,31 @@ namespace UtilityBelt.Tools {
             TryEnable();
         }
         #endregion // Config
+        #region Commands
+        #region /ub xpmeter (on|off|reset)
+        [Summary("Enable/Disable/Reset XP Meter")]
+        [Usage("/ub xpmeter (on|off|reset)")]
+        [CommandPattern("xpmeter", @"^(?<cmd>true|false|on|off|reset)$", false)]
+        public unsafe void DoXP(string _, System.Text.RegularExpressions.Match args) {
+            switch (args.Groups["cmd"].Value.ToLower()) {
+                case "off":
+                case "false":
+                    Enabled.Value = false;
+                    WriteToChat($"Disabled.");
+                    break;
+                case "on":
+                case "true":
+                    Enabled.Value = true;
+                    WriteToChat($"Enabled.");
+                    break;
+                case "reset":
+                    ResetMeter();
+                    break;
+            }
+        }
+        #endregion
+        #endregion
         #region Expressions
-
         #region xpreset[]
         [ExpressionMethod("xpreset")]
         [ExpressionReturn(typeof(double), "Returns 1.")]
@@ -37,7 +64,13 @@ namespace UtilityBelt.Tools {
             return (double)1;
         }
         #endregion //resetxp[]
-
+        #region xpmeter[]
+        [ExpressionMethod("xpmeter")]
+        [ExpressionReturn(typeof(string), "XP Meter Text")]
+        [Summary("Returns the XP Meter Text")]
+        [Example("xpmeter[]", "500m XP, 51s, 35.39b XP/hr")]
+        public unsafe object xpmeter() => Gloat();
+        #endregion //xptotal[]
         #region xpduration[]
         [ExpressionMethod("xpduration")]
         [ExpressionReturn(typeof(double), "Number of seconds the xp meter has been running.")]
@@ -45,7 +78,6 @@ namespace UtilityBelt.Tools {
         [Example("xpduration[]", "420.69")]
         public unsafe object xpduration() => *Timer.cur_time - start_time;
         #endregion //xpduration[]
-
         #region xptotal[]
         [ExpressionMethod("xptotal")]
         [ExpressionReturn(typeof(double), "Total XP accumulated")]
@@ -53,7 +85,6 @@ namespace UtilityBelt.Tools {
         [Example("xptotal[]", "42")]
         public unsafe object xptotal() => (double)accum_XP;
         #endregion //xptotal[]
-
         #region lumtotal[]
         [ExpressionMethod("lumtotal")]
         [ExpressionReturn(typeof(double), "Total LUM accumulated")]
@@ -61,7 +92,6 @@ namespace UtilityBelt.Tools {
         [Example("lumtotal[]", "212")]
         public unsafe object lumtotal() => (double)accum_LUM;
         #endregion //lumtotal[]
-
         #region xpavg[]
         [ExpressionMethod("xpavg")]
         [ExpressionReturn(typeof(double), "Average XP/hr")]
@@ -69,7 +99,6 @@ namespace UtilityBelt.Tools {
         [Example("xpavg[]", "234567890")]
         public unsafe object xpavg() => XP();
         #endregion //xpavg[]
-
         #region lumavg[]
         [ExpressionMethod("lumavg")]
         [ExpressionReturn(typeof(double), "Average LUM/hr")]
@@ -77,14 +106,17 @@ namespace UtilityBelt.Tools {
         [Example("lumavg[]", "420")]
         public unsafe object lumavg() => LUM();
         #endregion //lumavg[]
-
         #endregion //Expressions
         #region Common Interface
         private unsafe void ResetMeter() {
-            Logger.WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
+            WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
             accum_XP = 0;
             accum_LUM = 0;
             start_time = *Timer.cur_time;
+        }
+        private unsafe string Gloat() {
+            if (hasLuminance) return $"{(ShowTotals ? $"{Util.formatExperience(accum_XP):n0} XP and {Util.formatExperience(accum_LUM):n0} LUM, " : "")}{(ShowTime ? $"{Util.formatDuration(RunTime()):n0}, " : "")}{Util.formatExperience(XP()):n0} XP/hr and {Util.formatExperience(LUM()):n0} LUM/hr";
+            else return $"{(ShowTotals ? $"{Util.formatExperience(accum_XP):n0} XP, " : "")}{(ShowTime ? $"{Util.formatDuration(RunTime()):n0}, " : "")}{Util.formatExperience(XP()):n0} XP/hr";
         }
         public Int64 lastXP = 0; // current total XP
         public Int64 lastLUM = 0; // current total LUM
@@ -176,6 +208,7 @@ namespace UtilityBelt.Tools {
             hud.WindowSettings |= ImGuiWindowFlags.AlwaysAutoResize;
             hud.WindowSettings |= ImGuiWindowFlags.NoResize;
             hud.WindowSettings |= ImGuiWindowFlags.NoScrollbar;
+            hud.WindowSettings |= ImGuiWindowFlags.NoCollapse;
         }
         public void Hud_Hide() {
             if (hud != null) {
@@ -191,30 +224,32 @@ namespace UtilityBelt.Tools {
         private string hudText = "";
         private float additionalHeight = 0;
         private void Hud_PreRender(object sender, EventArgs e) {
-            try {
-                if (hasLuminance) hudText = $"Gained {Util.formatExperience(accum_XP):n0} XP and {Util.formatExperience(accum_LUM):n0} LUM over {Util.formatDuration(RunTime()):n0}, for {Util.formatExperience(XP()):n0} XP/hr and {Util.formatExperience(LUM()):n0} LUM/hr";
-                else hudText = $"Gained {accum_XP:n0} XP over {RunTime():n0} seconds, for {XP():n0} XP/hr";
-                if (ImGui.GetIO().KeyShift > 0 && additionalHeight < 32) additionalHeight += 2f;
-                else if (additionalHeight > 0) additionalHeight -= 2f;
-                hud.Title = hudText;
-                var size = new Vector2(-1, 20 + additionalHeight);
-                ImGui.SetNextWindowCollapsed(additionalHeight == 0, ImGuiCond.Always);
-                ImGui.SetNextWindowSize(size, ImGuiCond.Always);
+            hudText = Gloat();
+            if (ImGui.GetIO().KeyShift > 0) {
+                if (additionalHeight < 32)
+                    additionalHeight += 4f;
             }
-            catch (Exception ex) { Logger.LogException(ex); }
+            else if (additionalHeight > 0)
+                additionalHeight -= 4f;
+            hud.Title = hudText;
+            var size = new Vector2(-1, 20 + additionalHeight);
+            ImGui.SetNextWindowCollapsed(additionalHeight == 0, ImGuiCond.Always);
+            ImGui.SetNextWindowSize(size, ImGuiCond.Always);
         }
         private unsafe void Hud_Render(object sender, EventArgs e) {
-            try {
-                // since we are after the title, we add a little padding to the body to get the window
-                // to auto resize correctly... kinda hacky
-                var paddedText = $"{hudText} +++";
-                var size = new Vector2(100, 20);
-                if (ImGui.Button("Reset", size)) {
+            if (additionalHeight == 0) {
+                ImGui.Text($"{hudText} +++");
+            }
+            else {
+                if (ImGui.Button("Reset", new Vector2(100, 20))) {
                     ResetMeter();
                 }
-                ImGui.Text(paddedText);
+                ImGui.SameLine();
+                if (ImGui.Button("/say", new Vector2(50, 20))) {
+                    AC1Legacy.PStringBase<char> text = Gloat();
+                    CM_Communication.Event_Talk(&text);
+                }
             }
-            catch (Exception ex) { Logger.LogException(ex); }
         }
         private void Hud_ShouldHide(object sender, EventArgs e) {
             WriteToChat("XP Meter closed. It can be re-opened in the UtilityBelt Settings, under XPMeter, or with the command:  /ub opt set XPMeter.Enabled true");
