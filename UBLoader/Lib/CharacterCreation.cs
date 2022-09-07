@@ -508,7 +508,7 @@ namespace UBLoader.Lib {
         private Microsoft.DirectX.Direct3D.Texture ArrowUpTexture;
         private Microsoft.DirectX.Direct3D.Texture ArrowDownTexture;
         private Microsoft.DirectX.Direct3D.Texture ACMapTexture;
-        private Microsoft.DirectX.Direct3D.Texture CharAppearanceTexture;
+        // private Microsoft.DirectX.Direct3D.Texture CharAppearanceTexture;
 
         public class FinishedEventArgs : EventArgs {
             public AcClient.ACCharGenResult ACCharGenResult { get; }
@@ -996,7 +996,7 @@ namespace UBLoader.Lib {
                     if (ImGui.BeginTabItem("Summary")) {
                         ImGui.BeginChild("Summary", new Vector2(240, 300)); // summary
                         {
-                            var indent = 10;
+                            //var indent = 10;
                             var colSize = 140;
                             ImGui.Text("Profession:"); ImGui.SameLine(colSize); ImGui.Text(charData.Template.Name);
                             ImGui.Text("Gender:"); ImGui.SameLine(colSize); ImGui.Text(charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].Dat.Name);
@@ -1230,7 +1230,7 @@ namespace UBLoader.Lib {
             Skill.Salvaging
         };
         private Skill _selectedSkill;
-        private int _selectedGenderIndex;
+        // private int _selectedGenderIndex;
 
         private static void PopulateHeritageData(Heritage heritage) {
             switch (heritage.Dat.Name) {
