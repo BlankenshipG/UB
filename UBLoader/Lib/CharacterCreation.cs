@@ -133,14 +133,14 @@ namespace UBLoader.Lib {
         private class CharSkill {
             public Skill Type { get; set; }
             public SkillBase Dat { get; set; }
-            public SKILL_ADVANCEMENT_CLASS Training { get; set; }
-            public SKILL_ADVANCEMENT_CLASS MinTraining { get; set; }
-            public SKILL_ADVANCEMENT_CLASS MaxTraining => Type == Skill.Salvaging ? SKILL_ADVANCEMENT_CLASS.TRAINED : SKILL_ADVANCEMENT_CLASS.SPECIALIZED;
+            public SkillAdvancementClass Training { get; set; }
+            public SkillAdvancementClass MinTraining { get; set; }
+            public SkillAdvancementClass MaxTraining => Type == Skill.Salvaging ? SkillAdvancementClass.Trained : SkillAdvancementClass.Specialized;
             public int CreditsToLower {
                 get {
                     if (Training == MinTraining)
                         return 0;
-                    else if (Training == SKILL_ADVANCEMENT_CLASS.SPECIALIZED)
+                    else if (Training == SkillAdvancementClass.Specialized)
                         return Dat.UpgradeCostFromTrainedToSpecialized;
                     else
                         return Dat.TrainedCost;
@@ -150,9 +150,9 @@ namespace UBLoader.Lib {
                 get {
                     if (Type == Skill.Salvaging)
                         return 0;
-                    else if (Training == SKILL_ADVANCEMENT_CLASS.SPECIALIZED)
+                    else if (Training == SkillAdvancementClass.Specialized)
                         return 0;
-                    else if (Training == SKILL_ADVANCEMENT_CLASS.TRAINED)
+                    else if (Training == SkillAdvancementClass.Trained)
                         return Dat.UpgradeCostFromTrainedToSpecialized;
                     else
                         return Dat.TrainedCost;
@@ -169,7 +169,7 @@ namespace UBLoader.Lib {
                 get {
                     if (Training == MinTraining)
                         return 0;
-                    else if (Training == SKILL_ADVANCEMENT_CLASS.SPECIALIZED)
+                    else if (Training == SkillAdvancementClass.Specialized)
                         return TrainedCost + SpecializedCost;
                     else
                         return TrainedCost;
@@ -205,7 +205,7 @@ namespace UBLoader.Lib {
 
             internal bool TryRaise() {
                 if (Training < MaxTraining) {
-                    if (Training == SKILL_ADVANCEMENT_CLASS.UNDEF) {
+                    if (Training == SkillAdvancementClass.Inactive) {
                         Training += 2;
                     }
                     else {
@@ -218,7 +218,7 @@ namespace UBLoader.Lib {
 
             internal bool TryLower() {
                 if (Training > MinTraining) {
-                    if (Training == SKILL_ADVANCEMENT_CLASS.TRAINED) {
+                    if (Training == SkillAdvancementClass.Trained) {
                         Training -= 2;
                     }
                     else {
@@ -271,11 +271,11 @@ namespace UBLoader.Lib {
                 }
 
                 foreach (var skillId in Template.Dat.NormalSkillsList) {
-                    Skills[(Skill)skillId].Training = SKILL_ADVANCEMENT_CLASS.TRAINED;
+                    Skills[(Skill)skillId].Training = SkillAdvancementClass.Trained;
                 }
 
                 foreach (var skillId in Template.Dat.PrimarySkillsList) {
-                    Skills[(Skill)skillId].Training = SKILL_ADVANCEMENT_CLASS.SPECIALIZED;
+                    Skills[(Skill)skillId].Training = SkillAdvancementClass.Specialized;
                 }
             }
 
@@ -301,12 +301,12 @@ namespace UBLoader.Lib {
 
             internal void ResetSkills() {
                 foreach (var kv in PortalDat.SkillTable.SkillBaseHash) {
-                    var training = SKILL_ADVANCEMENT_CLASS.UNTRAINED;
+                    var training = SkillAdvancementClass.Untrained;
                     if (AlwaysTrained.Contains((Skill)kv.Key)) {
-                        training = SKILL_ADVANCEMENT_CLASS.TRAINED;
+                        training = SkillAdvancementClass.Trained;
                     }
-                    else if ((SKILL_ADVANCEMENT_CLASS)kv.Value.MinLevel > SKILL_ADVANCEMENT_CLASS.UNTRAINED) {
-                        training = SKILL_ADVANCEMENT_CLASS.UNDEF;
+                    else if ((SkillAdvancementClass)kv.Value.MinLevel > SkillAdvancementClass.Untrained) {
+                        training = SkillAdvancementClass.Inactive;
                     }
 
                     if (!Skills.ContainsKey((Skill)kv.Key)) {
@@ -315,7 +315,7 @@ namespace UBLoader.Lib {
 
                     Skills[(Skill)kv.Key].Training = training;
                     if (AlwaysTrained.Contains((Skill)kv.Key)) {
-                        Skills[(Skill)kv.Key].MinTraining = SKILL_ADVANCEMENT_CLASS.TRAINED;
+                        Skills[(Skill)kv.Key].MinTraining = SkillAdvancementClass.Trained;
                     }
                     else {
                         Skills[(Skill)kv.Key].MinTraining = training;
@@ -330,11 +330,11 @@ namespace UBLoader.Lib {
 
                     if (Template != null) {
                         foreach (var skillId in Template.Dat.NormalSkillsList) {
-                            Skills[(Skill)skillId].Training = SKILL_ADVANCEMENT_CLASS.TRAINED;
+                            Skills[(Skill)skillId].Training = SkillAdvancementClass.Trained;
                         }
 
                         foreach (var skillId in Template.Dat.PrimarySkillsList) {
-                            Skills[(Skill)skillId].Training = SKILL_ADVANCEMENT_CLASS.SPECIALIZED;
+                            Skills[(Skill)skillId].Training = SkillAdvancementClass.Specialized;
                         }
                     }
                 }
@@ -367,7 +367,7 @@ namespace UBLoader.Lib {
 
             internal int SkillLevel(CharSkill skill) {
                 var skillLevel = 0;
-                if (skill.Training > SKILL_ADVANCEMENT_CLASS.UNDEF && skill.Dat.Formula.X > 0) {
+                if (skill.Training > SkillAdvancementClass.Inactive && skill.Dat.Formula.X > 0) {
                     skillLevel += Attributes[(PropertyAttribute)skill.Dat.Formula.Attr1].Value;
                     if (skill.Dat.Formula.Attr2 > 0) {
                         skillLevel += Attributes[(PropertyAttribute)skill.Dat.Formula.Attr2].Value;
@@ -376,9 +376,9 @@ namespace UBLoader.Lib {
                     skillLevel = (int)Math.Floor(((float)skillLevel / (float)skill.Dat.Formula.Z) + 0.5f);
                 }
 
-                if (skill.Training == SKILL_ADVANCEMENT_CLASS.TRAINED)
+                if (skill.Training == SkillAdvancementClass.Trained)
                     skillLevel += 5;
-                if (skill.Training == SKILL_ADVANCEMENT_CLASS.SPECIALIZED)
+                if (skill.Training == SkillAdvancementClass.Specialized)
                     skillLevel += 10;
 
                 return skillLevel;
@@ -573,58 +573,55 @@ namespace UBLoader.Lib {
 
         public unsafe AcClient.ACCharGenResult ToACCharGenResult() {
             ACCharGenResult result = new ACCharGenResult();
-            try {
-                int numSkills = (int)Skill.Summoning + 1;
-                SKILL_ADVANCEMENT_CLASS* sacs = (SKILL_ADVANCEMENT_CLASS*)Marshal.AllocHGlobal(numSkills * 4);
-                for (int i = 0; i < numSkills; i++) {
-                    sacs[i] = charData.Skills.ContainsKey((Skill)i) ? charData.Skills[(Skill)i].Training : SKILL_ADVANCEMENT_CLASS.UNDEF;
-                }
-                AC1Legacy.PStringBase<char> name = charData.Name;
-                // todo- call this after return... because... yeah. that's possible...
-                // temporary memory leak here.
-                // Marshal.FreeHGlobal((IntPtr)sacs);
-
-                result.CharGenResult = new AcClient.CharGenResult() { PackObj = new AcClient.PackObj() { vfptr = (AcClient.PackObj.Vtbl*)0x007E8940 } };
-                result.heritageGroup = (uint)charData.Heritage.Group;
-                result.gender = (uint)charData.Heritage.SelectedGenderIndex + 1;
-                result.eyesStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeStrip;
-                result.noseStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedNoseStrip;
-                result.mouthStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedMouthStrip;
-                result.hairColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairColor;
-                result.eyeColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeColor;
-                result.hairStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairStyle;
-                result.headgearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHeadgear;
-                result.shirtStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedShirt;
-                result.trousersStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedPants;
-                result.footwearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedFootwear;
-                result.headgearColor = 0; // TODO
-                result.shirtColor = 0;
-                result.trousersColor = 0;
-                result.footwearColor = 0;
-                result.skinShade = 0.71;
-                result.hairShade = 0.74;
-                result.headgearShade = 0.6;
-                result.shirtShade = 0.48;
-                result.trousersShade = 0.43;
-                result.footwearShade = 0.69;
-                result.templateNum = _currentTemplateIndex;
-                result.strength = charData.Attributes[PropertyAttribute.Strength].Value; // this is total value, like 10 is 10 (minumum)
-                result.endurance = charData.Attributes[PropertyAttribute.Endurance].Value; // this is total value, like 10 is 10 (minumum)
-                result.coordination = charData.Attributes[PropertyAttribute.Coordination].Value; // this is total value, like 10 is 10 (minumum)
-                result.quickness = charData.Attributes[PropertyAttribute.Quickness].Value; // this is total value, like 10 is 10 (minumum)
-                result.focus = charData.Attributes[PropertyAttribute.Focus].Value; // this is total value, like 10 is 10 (minumum)
-                result.self = charData.Attributes[PropertyAttribute.Self].Value; // this is total value, like 10 is 10 (minumum)
-                result.numSkills = numSkills;
-                result.skillAdvancementClasses = sacs;
-                result.name = name;
-                result.slot = 3;
-                result.classID = 1;
-                result.startArea = (uint)charData.Heritage.SelectedStarterArea;
-                result.isAdmin = 0;
-                result.isEnvoy = 0;
-
+            int numSkills = (int)Skill.Summoning + 1;
+            SKILL_ADVANCEMENT_CLASS* sacs = (SKILL_ADVANCEMENT_CLASS*)Marshal.AllocHGlobal(numSkills * 4);
+            for (int i = 0; i < numSkills; i++) {
+                sacs[i] = charData.Skills.ContainsKey((Skill)i) ? (SKILL_ADVANCEMENT_CLASS)charData.Skills[(Skill)i].Training : SKILL_ADVANCEMENT_CLASS.UNDEF;
             }
-            catch (Exception ex) { FilterCore.LogException(ex); }
+            AC1Legacy.PStringBase<char> name = charData.Name;
+            // todo- call this after return... because... yeah. that's possible...
+            // temporary memory leak here.
+            // Marshal.FreeHGlobal((IntPtr)sacs);
+
+            result.CharGenResult = new AcClient.CharGenResult() { PackObj = new AcClient.PackObj() { vfptr = (AcClient.PackObj.Vtbl*)0x007E8940 } };
+            result.heritageGroup = (uint)charData.Heritage.Group;
+            result.gender = (uint)charData.Heritage.SelectedGenderIndex + 1;
+            result.eyesStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeStrip;
+            result.noseStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedNoseStrip;
+            result.mouthStrip = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedMouthStrip;
+            result.hairColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairColor;
+            result.eyeColor = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedEyeColor;
+            result.hairStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHairStyle;
+            result.headgearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedHeadgear;
+            result.shirtStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedShirt;
+            result.trousersStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedPants;
+            result.footwearStyle = charData.Heritage.Genders[charData.Heritage.SelectedGenderIndex].SelectedFootwear;
+            result.headgearColor = 0; // TODO
+            result.shirtColor = 0;
+            result.trousersColor = 0;
+            result.footwearColor = 0;
+            result.skinShade = 0.71;
+            result.hairShade = 0.74;
+            result.headgearShade = 0.6;
+            result.shirtShade = 0.48;
+            result.trousersShade = 0.43;
+            result.footwearShade = 0.69;
+            result.templateNum = _currentTemplateIndex;
+            result.strength = charData.Attributes[PropertyAttribute.Strength].Value; // this is total value, like 10 is 10 (minumum)
+            result.endurance = charData.Attributes[PropertyAttribute.Endurance].Value; // this is total value, like 10 is 10 (minumum)
+            result.coordination = charData.Attributes[PropertyAttribute.Coordination].Value; // this is total value, like 10 is 10 (minumum)
+            result.quickness = charData.Attributes[PropertyAttribute.Quickness].Value; // this is total value, like 10 is 10 (minumum)
+            result.focus = charData.Attributes[PropertyAttribute.Focus].Value; // this is total value, like 10 is 10 (minumum)
+            result.self = charData.Attributes[PropertyAttribute.Self].Value; // this is total value, like 10 is 10 (minumum)
+            result.numSkills = numSkills;
+            result.skillAdvancementClasses = sacs;
+            result.name = name;
+            result.slot = 3;
+            result.classID = 1;
+            result.startArea = (uint)charData.Heritage.SelectedStarterArea;
+            result.isAdmin = 0;
+            result.isEnvoy = 0;
+
             return result;
         }
 
@@ -806,10 +803,10 @@ namespace UBLoader.Lib {
                         {
                             ImGui.BeginChild(1, new Vector2(340, 240)); // skills table
                             {
-                                RenderSkillTable(SKILL_ADVANCEMENT_CLASS.SPECIALIZED);
-                                RenderSkillTable(SKILL_ADVANCEMENT_CLASS.TRAINED);
-                                RenderSkillTable(SKILL_ADVANCEMENT_CLASS.UNTRAINED);
-                                RenderSkillTable(SKILL_ADVANCEMENT_CLASS.UNDEF);
+                                RenderSkillTable(SkillAdvancementClass.Specialized);
+                                RenderSkillTable(SkillAdvancementClass.Trained);
+                                RenderSkillTable(SkillAdvancementClass.Untrained);
+                                RenderSkillTable(SkillAdvancementClass.Inactive);
                             }
                             ImGui.EndChild(); // skills table
                             ImGui.Spacing();
@@ -1010,10 +1007,10 @@ namespace UBLoader.Lib {
                             ImGui.Text("Mana"); ImGui.SameLine(colSize);
                             ImGui.Text(charData.Attributes[PropertyAttribute.Self].Value.ToString());
 
-                            RenderSkillSummary(SKILL_ADVANCEMENT_CLASS.SPECIALIZED, colSize);
-                            RenderSkillSummary(SKILL_ADVANCEMENT_CLASS.TRAINED, colSize);
-                            RenderSkillSummary(SKILL_ADVANCEMENT_CLASS.UNTRAINED, colSize);
-                            RenderSkillSummary(SKILL_ADVANCEMENT_CLASS.UNDEF, colSize);
+                            RenderSkillSummary(SkillAdvancementClass.Specialized, colSize);
+                            RenderSkillSummary(SkillAdvancementClass.Trained, colSize);
+                            RenderSkillSummary(SkillAdvancementClass.Untrained, colSize);
+                            RenderSkillSummary(SkillAdvancementClass.Inactive, colSize);
                         }
                         ImGui.EndChild(); // summary
                         ImGui.SameLine();
@@ -1042,7 +1039,7 @@ namespace UBLoader.Lib {
             catch (Exception ex) { UBLoader.FilterCore.LogException(ex); }
         }
 
-        private void RenderSkillSummary(SKILL_ADVANCEMENT_CLASS training, int colSize) {
+        private void RenderSkillSummary(SkillAdvancementClass training, int colSize) {
             ImGui.Spacing();
             ImGui.Spacing();
             ImGui.Text($"{training} Skills:");
@@ -1076,15 +1073,15 @@ namespace UBLoader.Lib {
             }
         }
 
-        private void RenderSkillTable(SKILL_ADVANCEMENT_CLASS training) {
+        private void RenderSkillTable(SkillAdvancementClass training) {
             if (ImGui.BeginTable($"{training}SkillsTable", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.NoPadOuterX | ImGuiTableFlags.RowBg)) {
-                RenderSkillTrainingHeader(training == SKILL_ADVANCEMENT_CLASS.UNDEF ? "Unuseable" : training.ToString());
+                RenderSkillTrainingHeader(training == SkillAdvancementClass.Inactive ? "Unuseable" : training.ToString());
                 RenderSkillRows(training);
                 ImGui.EndTable();
             }
         }
 
-        private void RenderSkillRows(SKILL_ADVANCEMENT_CLASS training) {
+        private void RenderSkillRows(SkillAdvancementClass training) {
             var skills = charData.Skills.Values.Where(s => s.Training == training).ToList();
             skills.Sort((a, b) => a.Dat.Name.CompareTo(b.Dat.Name));
             foreach (var skill in skills) {
@@ -1205,7 +1202,7 @@ namespace UBLoader.Lib {
                 DestroyTexture(ref ACMapTexture);
             }
             catch (Exception ex) { UBLoader.FilterCore.LogException(ex); }
-}
+        }
 
         private void DestroyTexture(ref Microsoft.DirectX.Direct3D.Texture texture) {
             texture?.Dispose();
