@@ -16,6 +16,7 @@ using System.Net.Mime;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using UBService;
 using SkillBase = ACE.DatLoader.Entity.SkillBase;
@@ -570,7 +571,17 @@ namespace UBLoader.Lib {
             }
             catch (Exception ex) { UBLoader.FilterCore.LogException(ex); }
         }
-
+        public string SanitizeName(string _name) {
+            // remove non-character/space characters
+            string ret = Regex.Replace(_name, "[^a-zA-Z ]", String.Empty);
+            // remove leading/trailing space
+            ret = ret.Trim();
+            // remove consecutive spaces
+            ret = Regex.Replace(ret, @"[\s]{2,}", " ");
+            // capitalize first character
+            ret = char.ToUpper(ret[0]) + ret.Substring(1);
+            return ret;
+        }
         public unsafe AcClient.ACCharGenResult ToACCharGenResult() {
             ACCharGenResult result = new ACCharGenResult();
             int numSkills = (int)Skill.Summoning + 1;
@@ -578,7 +589,7 @@ namespace UBLoader.Lib {
             for (int i = 0; i < numSkills; i++) {
                 sacs[i] = charData.Skills.ContainsKey((Skill)i) ? (SKILL_ADVANCEMENT_CLASS)charData.Skills[(Skill)i].Training : SKILL_ADVANCEMENT_CLASS.UNDEF;
             }
-            AC1Legacy.PStringBase<char> name = charData.Name;
+            AC1Legacy.PStringBase<char> name = SanitizeName(charData.Name);
             // todo- call this after return... because... yeah. that's possible...
             // temporary memory leak here.
             // Marshal.FreeHGlobal((IntPtr)sacs);
