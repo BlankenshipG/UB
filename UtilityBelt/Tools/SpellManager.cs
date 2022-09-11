@@ -464,7 +464,7 @@ When loading you can use the best version of a spell available, determined by yo
                 }
             }
             // update selected icon
-            //myUI->UpdateEndowmentIcon(); //throws AccessViolation when tab is active
+            myUI->UpdateEndowmentIcon(); //throws AccessViolation when tab is active
             // update selected spell name
             myUI->UpdateCastButtonTooltip();
         }
