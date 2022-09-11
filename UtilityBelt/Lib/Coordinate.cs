@@ -23,7 +23,7 @@ namespace UtilityBelt.Lib {
 
         public uint LandBlock { get => Geometry.GetLandblockFromCoordinates(EW, NS); }
 
-        public static Regex CoordinateRegex = new Regex(@"(?<NS>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<NSChar>(?:[ns]))[,\s]+?(?<EW>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<EWChar>(?:[ew]))?(,?\s*(?<Zval>\-?\d+.?\d+)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        public static Regex CoordinateRegex = new Regex(@"(?<NS>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<NSChar>(?:[ns]))(?:[,\s]+)?(?<EW>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<EWChar>(?:[ew]))?(,?\s*(?<Zval>\-?\d+.?\d+)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public Coordinates() {
 
