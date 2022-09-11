@@ -200,7 +200,6 @@ namespace AcClient {
         // Struct:
         public PSRefBufferCharData<T>* m_charbuffer;
         public override string ToString() {
-            if (m_charbuffer == null || ((char*)m_charbuffer->m_data)[0] == 0) { return "null"; }
             int len = 0;
             if (typeof(T) == typeof(UInt16)) {
                 for (int i = 0; ((char*)m_charbuffer->m_data)[i] != 0; i++) len++;

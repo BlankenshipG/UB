@@ -228,9 +228,10 @@ namespace UtilityBelt {
                 Host = host;
                 DatabaseFile = databaseFile;
                 unsafe {
-                    WorldName = (*AcClient.Client.m_instance)->m_worldName;
+                    WorldName = (*AcClient.Client.m_instance)->m_worldName.ToString();
                     CharacterName = UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID];
                 }
+                // throw new Exception($"{WorldName} {CharacterName}"); // can't log here.
                 object a = CoreManager.Current.Decal.Underlying.GetD3DDevice(ref IID_IDirect3DDevice9);
                 Marshal.QueryInterface(Marshal.GetIUnknownForObject(a), ref IID_IDirect3DDevice9, out unmanagedD3dPtr);
                 D3Ddevice = new Device(unmanagedD3dPtr);

@@ -1400,8 +1400,8 @@ namespace UBLoader.Lib {
                         //ushort nameLen = *(ushort*)(buf + 8);
                         //string name = new((sbyte*)buf + 10);
                         //int secondsGreyedOut = *(int*)(buf + ((10 + 3 + nameLen) & ~3));
+                        //FilterCore.LogError($"Created character \"{name}\". Entering game..."); // to make multiple characters at once, cache the above info, and drop the following LogOnCharacter. This will leave CharacterSet in a bad state though.
                         (*CPlayerSystem.s_pPlayerSystem)->LogOnCharacter(gid);
-                        // LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse({(int)This:X8}, {(int)buff:X8}, {size}): {verificationResponse}, gid:{gid:X8}, nameLen:{nameLen} name:{name} secondsGreyedOut:{secondsGreyedOut}");
                         break;
                     case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_NAME_IN_USE:
                         FilterCore.LogError($"{verificationResponse}: ID_Character_Err_NameReserved");
