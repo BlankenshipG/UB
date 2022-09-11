@@ -159,8 +159,6 @@ namespace UBLoader {
                 account.__Ctor(&(*CPlayerSystem.s_pPlayerSystem)->account_);
                 (*CPlayerSystem.s_pPlayerSystem)->m_pCharGenState->CharGenState.verificationState = CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_PENDING;
                 (*CPlayerSystem.s_pPlayerSystem)->m_pCharGenState->CharGenState.slot = -1;
-
-                CharacterCreation.gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_hook.Setup(new CharacterCreation.gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_def(CharacterCreation.gmCharGenMainUI__RecvNotice_CharGenVerificationResponse));
                 CharacterCreation.CPlayerSystem__Handle_CharGenVerificationResponse_hook.Setup(new CharacterCreation.CPlayerSystem__Handle_CharGenVerificationResponse_def(CharacterCreation.CPlayerSystem__Handle_CharGenVerificationResponse));
                 Proto_UI.SendCharGenResult(&res, account);
             }

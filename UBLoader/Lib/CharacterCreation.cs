@@ -27,7 +27,7 @@ namespace UBLoader.Lib {
     public class CharacterCreation : IDisposable {
         private const uint MAX_CHAR_NAME_LENGTH = 32;
 
-        private static Random _random = new Random();
+        private static readonly Random _random = new Random();
 
         public enum Skill {
             None,
@@ -488,9 +488,9 @@ namespace UBLoader.Lib {
         private static PortalDatDatabase PortalDat => UBLoader.FilterCore.PortalDat;
         private static LanguageDatDatabase LanguageDat => UBLoader.FilterCore.LanguageDat;
         private static StringTable UI_Pregame_Strings;
-        private List<Template> Templates = new List<Template>();
-        private List<Heritage> Heritages = new List<Heritage>();
-        private List<StarterArea> StarterAreas = new List<StarterArea>();
+        private readonly List<Template> Templates = new List<Template>();
+        private readonly List<Heritage> Heritages = new List<Heritage>();
+        private readonly List<StarterArea> StarterAreas = new List<StarterArea>();
         private string skillHelpText;
         private string attributeLockHelpText;
         private string attributeCreditesTooltipText;
@@ -638,7 +638,7 @@ namespace UBLoader.Lib {
 
         // ui state
         private int _currentHeritageIndex = 0;
-        private byte[] _charNameData = new byte[MAX_CHAR_NAME_LENGTH + 1];
+        private readonly byte[] _charNameData = new byte[MAX_CHAR_NAME_LENGTH + 1];
         private int _currentTemplateIndex = 0;
 
         private unsafe void Hud_Render(object sender, EventArgs e) {
@@ -1220,7 +1220,7 @@ namespace UBLoader.Lib {
             texture = null;
         }
 
-        private static List<Skill> AlwaysTrained = new List<Skill>()
+        private static readonly List<Skill> AlwaysTrained = new List<Skill>()
         {
             Skill.ArcaneLore,
             Skill.Jump,
@@ -1379,52 +1379,6 @@ namespace UBLoader.Lib {
             return "";
         }
 
-        internal static AcClient.VHook gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_hook = new AcClient.VHook(0x004E9CC0, 0x007C2D54);
-        //.text:004E9CC0 ; public: virtual void __thiscall gmCharGenMainUI::RecvNotice_CharGenVerificationResponse(enum CG_VERIFICATION_RESPONSE)
-        //.rdata:007C2D54                 dd offset ?RecvNotice_CharGenVerificationResponse@gmCharGenMainUI@@UAEXW4CG_VERIFICATION_RESPONSE@@@Z ; gmCharGenMainUI::RecvNotice_CharGenVerificationResponse(CG_VERIFICATION_RESPONSE)
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate void gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_def(gmCharGenMainUI* This, CG_VERIFICATION_RESPONSE i_rsvp);
-
-        /// <summary>
-        /// Detour function- the client thinks this is gmCharGenMainUI::RecvNotice_CharGenVerificationResponse, so make sure you call the real thing
-        /// </summary>
-        internal unsafe static void gmCharGenMainUI__RecvNotice_CharGenVerificationResponse(gmCharGenMainUI* This, CG_VERIFICATION_RESPONSE i_rsvp) {
-            try {
-
-
-                if (!gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_hook.Remove())
-                    FilterCore.LogError($"HOOK>gmCharGenMainUI__RecvNotice_CharGenVerificationResponse removal failure");
-                switch (i_rsvp) {
-                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_OK:
-                        FilterCore.LogError($"HOOK>gmCharGenMainUI__RecvNotice_CharGenVerificationResponse({(int)This:X8}, {i_rsvp})");
-                        // login .. to the ... character ID that we didn't get... darn. wrong rabbit hole.
-                        break;
-                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_NAME_IN_USE:
-                        FilterCore.LogError($"HOOK>gmCharGenMainUI__RecvNotice_CharGenVerificationResponse({(int)This:X8}, {i_rsvp}): ID_Character_Err_NameReserved");
-                        //TODO: make dialog.
-                        break;
-                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_NAME_BANNED:
-                        FilterCore.LogError($"HOOK>gmCharGenMainUI__RecvNotice_CharGenVerificationResponse({(int)This:X8}, {i_rsvp}): ID_Character_Err_NameBanned");
-                        //TODO: make dialog.
-
-                        break;
-                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_ADMIN_PRIVILEGE_DENIED:
-                        FilterCore.LogError($"HOOK>gmCharGenMainUI__RecvNotice_CharGenVerificationResponse({(int)This:X8}, {i_rsvp}): ID_Character_Err_NameAdminDenied");
-                        //TODO: make dialog.
-
-                        break;
-                    default:
-                        FilterCore.LogError($"HOOK>gmCharGenMainUI__RecvNotice_CharGenVerificationResponse({(int)This:X8}, {i_rsvp}): ID_Character_Err_NameDBDown");
-                        //TODO: make dialog.
-
-                        break;
-                }
-                // nope. I'm eating this whole thing, and giving the client none of it!
-            }
-            catch (Exception ex) { FilterCore.LogException(ex); }
-        }
-
-
-
         internal static AcClient.Hook CPlayerSystem__Handle_CharGenVerificationResponse_hook = new AcClient.Hook(0x0055F620, 0x0055D61F);
         //.text:0055F620 ; public: void __thiscall CPlayerSystem::Handle_CharGenVerificationResponse(void*, unsigned int)
         //.text:0055D61F                 call? Handle_CharGenVerificationResponse@CPlayerSystem @@QAEXPAXI@Z ; CPlayerSystem::Handle_CharGenVerificationResponse(void*, uint)
@@ -1436,26 +1390,41 @@ namespace UBLoader.Lib {
         internal unsafe static void CPlayerSystem__Handle_CharGenVerificationResponse(CPlayerSystem* This, void* buff, uint size) {
             if (!CPlayerSystem__Handle_CharGenVerificationResponse_hook.Remove())
                 FilterCore.LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse removal failure");
-            This->Handle_CharGenVerificationResponse(buff, size);
-            try {
-                if (buff != null) {
-                    int buf = (int)buff;
-                    CG_VERIFICATION_RESPONSE verificationResponse = *(CG_VERIFICATION_RESPONSE*)buf;
-                    if (verificationResponse == CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_OK) {
+            if (buff != null) {
+                int buf = (int)buff;
+                CG_VERIFICATION_RESPONSE verificationResponse = *(CG_VERIFICATION_RESPONSE*)buf;
+                switch (verificationResponse) {
+                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_OK:
+                        This->Handle_CharGenVerificationResponse(buff, size);
                         UInt32 gid = *(UInt32*)(buf + 4);
                         //ushort nameLen = *(ushort*)(buf + 8);
                         //string name = new((sbyte*)buf + 10);
                         //int secondsGreyedOut = *(int*)(buf + ((10 + 3 + nameLen) & ~3));
                         (*CPlayerSystem.s_pPlayerSystem)->LogOnCharacter(gid);
                         // LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse({(int)This:X8}, {(int)buff:X8}, {size}): {verificationResponse}, gid:{gid:X8}, nameLen:{nameLen} name:{name} secondsGreyedOut:{secondsGreyedOut}");
-                    }
-                    // else
-                    // LogError($"HOOK>CPlayerSystem__Handle_CharGenVerificationResponse({(int)This:X8}, {(int)buff:X8}, {size}): {verificationResponse}");
+                        break;
+                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_NAME_IN_USE:
+                        FilterCore.LogError($"{verificationResponse}: ID_Character_Err_NameReserved");
+                        //TODO: make dialog.
+                        double todo1;
+                        break;
+                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_NAME_BANNED:
+                        FilterCore.LogError($"{verificationResponse}: ID_Character_Err_NameBanned");
+                        //TODO: make dialog.
+                        double todo2;
+                        break;
+                    case CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_ADMIN_PRIVILEGE_DENIED:
+                        FilterCore.LogError($"{verificationResponse}: ID_Character_Err_NameAdminDenied");
+                        //TODO: make dialog.
+                        double todo3;
+                        break;
+                    default:
+                        FilterCore.LogError($"{verificationResponse}: ID_Character_Err_NameDBDown");
+                        //TODO: make dialog.
+                        double todo4;
+                        break;
                 }
-                // nope. I'm eating this whole thing, and giving the client none of it!
-
             }
-            catch (Exception ex) { FilterCore.LogException(ex); }
         }
 
 
