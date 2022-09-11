@@ -14,11 +14,10 @@
 - Added new [Overlay Maps](/docs/tools/OverlayMaps/)
 - Added settings `Global.KillDisconnectedClients` to automatically close disconnected client windows
 - Fix actiontryapplyitem[] support for casting wand spells
-- add UBHudDemo as a WIP test ground for UI development
 - add 275+ xp meter, with hud- meta expressions xp*[] and lum*[], no CLI
 - add NameTags.Pet color setting, that defaults to default Player setting, and code to apply.
 - Add UBService decal service, with new view system. Demo with `/ub opt set gui.showdemoui true`
-- Update XP Meter to be mostly functional
+- Add Simple XP Meter HUD (UBService)
 - Add framework for character creation (WIP** need to move business logic out of filtercore)
 - Expand Arrow to capture different coordinate formats.
 
