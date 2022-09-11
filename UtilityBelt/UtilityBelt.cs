@@ -227,9 +227,10 @@ namespace UtilityBelt {
                 Core = core;
                 Host = host;
                 DatabaseFile = databaseFile;
-                WorldName = UBHelper.Core.WorldName;
-                CharacterName = UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID];
-
+                unsafe {
+                    WorldName = (*AcClient.Client.m_instance)->m_worldName;
+                    CharacterName = UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID];
+                }
                 object a = CoreManager.Current.Decal.Underlying.GetD3DDevice(ref IID_IDirect3DDevice9);
                 Marshal.QueryInterface(Marshal.GetIUnknownForObject(a), ref IID_IDirect3DDevice9, out unmanagedD3dPtr);
                 D3Ddevice = new Device(unmanagedD3dPtr);

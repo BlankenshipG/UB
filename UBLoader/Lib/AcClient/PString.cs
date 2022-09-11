@@ -199,8 +199,16 @@ namespace AcClient {
     public unsafe struct PStringBase<T> where T : unmanaged {
         // Struct:
         public PSRefBufferCharData<T>* m_charbuffer;
-        public override string ToString() => $"m_charbuffer:->(PSRefBufferCharData<char>*)0x{(int)m_charbuffer:X8}";
-
+        public override string ToString() {
+            if (m_charbuffer == null || ((char*)m_charbuffer->m_data)[0] == 0) { return "null"; }
+            int len = 0;
+            if (typeof(T) == typeof(UInt16)) {
+                for (int i = 0; ((char*)m_charbuffer->m_data)[i] != 0; i++) len++;
+                return new string((char*)m_charbuffer, 0, len);
+            }
+            for (int i = 0; ((sbyte*)m_charbuffer->m_data)[i] != 0; i++) len++;
+            return new string((sbyte*)m_charbuffer, 0, len);
+        }
 
         // Functions:
 
