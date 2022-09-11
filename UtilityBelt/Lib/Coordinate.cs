@@ -23,7 +23,7 @@ namespace UtilityBelt.Lib {
 
         public uint LandBlock { get => Geometry.GetLandblockFromCoordinates(EW, NS); }
 
-        public static Regex CoordinateRegex = new Regex(@"(?<NS>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<NSChar>(?:[ns]))(?:[,\s]+)?(?<EW>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<EWChar>(?:[ew]))?(,?\s*(?<Zval>\-?\d+.?\d+)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        public static Regex CoordinateRegex = new Regex(@"(?<NSval>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<NSchr>(?:[ns]))(?:[,\s]+)?(?<EWval>[0-9]{1,3}(?:\.[0-9]{1,3})?)(?<EWchr>(?:[ew]))?(,?\s*(?<Zval>\-?\d+.?\d+)z)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         public Coordinates() {
 
@@ -40,6 +40,7 @@ namespace UtilityBelt.Lib {
 
             if (CoordinateRegex.IsMatch(coordsToParse)) {
                 var m = CoordinateRegex.Match(coordsToParse);
+                Logger.Error($"p {m.Groups["NSval"].Value}, {m.Groups["EWval"].Value}, {m.Groups["Zval"].Value}");
                 coords.NS = double.Parse(m.Groups["NSval"].Value, (IFormatProvider)CultureInfo.InvariantCulture.NumberFormat);
                 if (!string.IsNullOrEmpty(m.Groups["NSchr"].Value.ToLower())) {
                     coords.NS *= m.Groups["NSchr"].Value.ToLower().Equals("n") ? 1 : -1;
