@@ -91,9 +91,9 @@ namespace AcClient {
         internal Delegate Del;
         internal int call;
 
-        public VHook(int entrypoint, int call_location) {
+        public VHook(int entrypoint, int vtbl_address) {
             Entrypoint = entrypoint;
-            call = call_location;
+            call = vtbl_address;
         }
         public bool Setup(Delegate del) {
             if (!hookers.Contains(this)) {

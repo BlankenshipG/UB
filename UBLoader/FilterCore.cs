@@ -4,10 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Decal.Adapter;
-using Decal.Adapter.Wrappers;
-using Decal.Interop.Core;
-using Decal.Interop.Render;
-using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 using UBLoader.Lib.Settings;
@@ -160,9 +156,12 @@ namespace UBLoader {
                 LogError($"Creating Character: {e.ACCharGenResult.name}");
                 ACCharGenResult res = e.ACCharGenResult;
                 accountID account = new accountID();
-                account.__Ctor(&(*CPlayerSystem.s_pPlayerSystem).account_);
-                (*CPlayerSystem.s_pPlayerSystem).m_pCharGenState->CharGenState.verificationState = CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_PENDING;
-                (*CPlayerSystem.s_pPlayerSystem).m_pCharGenState->CharGenState.slot = -1;
+                account.__Ctor(&(*CPlayerSystem.s_pPlayerSystem)->account_);
+                (*CPlayerSystem.s_pPlayerSystem)->m_pCharGenState->CharGenState.verificationState = CG_VERIFICATION_RESPONSE.CG_VERIFICATION_RESPONSE_PENDING;
+                (*CPlayerSystem.s_pPlayerSystem)->m_pCharGenState->CharGenState.slot = -1;
+
+                CharacterCreation.gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_hook.Setup(new CharacterCreation.gmCharGenMainUI__RecvNotice_CharGenVerificationResponse_def(CharacterCreation.gmCharGenMainUI__RecvNotice_CharGenVerificationResponse));
+                CharacterCreation.CPlayerSystem__Handle_CharGenVerificationResponse_hook.Setup(new CharacterCreation.CPlayerSystem__Handle_CharGenVerificationResponse_def(CharacterCreation.CPlayerSystem__Handle_CharGenVerificationResponse));
                 Proto_UI.SendCharGenResult(&res, account);
             }
             catch (Exception ex) { LogException(ex); }

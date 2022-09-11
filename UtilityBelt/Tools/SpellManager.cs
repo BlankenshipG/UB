@@ -398,14 +398,14 @@ When loading you can use the best version of a spell available, determined by yo
         /// </summary>
         /// <param name="tab"></param>
         /// <returns></returns>
-        public unsafe string Export(int tab) => $"{tab}:{CPlayerSystem.s_pPlayerSystem->playerModule.PlayerModule.GetFavoriteSpellsList(tab - 1)->GetList()};";
+        public unsafe string Export(int tab) => $"{tab}:{(*CPlayerSystem.s_pPlayerSystem)->playerModule.PlayerModule.GetFavoriteSpellsList(tab - 1)->GetList()};";
 
         /// <summary>
         /// export tab into a string array of ids
         /// </summary>
         /// <param name="tab"></param>
         /// <returns></returns>
-        public unsafe string[] ExportTab(int tab) => CPlayerSystem.s_pPlayerSystem->playerModule.PlayerModule.GetFavoriteSpellsList(tab - 1)->GetList().Split(',');
+        public unsafe string[] ExportTab(int tab) => (*CPlayerSystem.s_pPlayerSystem)->playerModule.PlayerModule.GetFavoriteSpellsList(tab - 1)->GetList().Split(',');
 
         /// <summary>
         /// Import a comma-separated string of spell ids into the given tab
@@ -445,7 +445,7 @@ When loading you can use the best version of a spell available, determined by yo
         public unsafe void Wipe(int tab) {
             tab--;  //Adjust for zero-index
             // I see you looking at this, but.... sigh
-            var favs = CPlayerSystem.s_pPlayerSystem->playerModule.PlayerModule.GetFavoriteSpellsList(tab);
+            var favs = (*CPlayerSystem.s_pPlayerSystem)->playerModule.PlayerModule.GetFavoriteSpellsList(tab);
             var myUI = (gmSpellcastingUI*)GlobalEventHandler.geh->ResolveHandler(5100110);
             SpellCastSubMenu* menu = (SpellCastSubMenu*)((&(myUI->m_subMenus)) + ((tab) * (sizeof(SpellCastSubMenu) / 4)));
             while (menu->m_numSpells > 0) menu->RemoveSpellFromMenu(favs->tail->data);
@@ -471,7 +471,7 @@ When loading you can use the best version of a spell available, determined by yo
         public System.Collections.Generic.List<UInt32> SpellTabElements = new System.Collections.Generic.List<uint> { 0x100000A3, 0x100000A4, 0x100000A5, 0x100000A6, 0x100000A7, 0x100000A8, 0x100000A9, 0x100005C2 };
 
         public unsafe void populate_tabbedSpells() {
-            var pm = CPlayerSystem.s_pPlayerSystem->playerModule.PlayerModule;
+            var pm = (*CPlayerSystem.s_pPlayerSystem)->playerModule.PlayerModule;
             System.Collections.Generic.Dictionary<UInt32, UInt16[]> ret = new System.Collections.Generic.Dictionary<UInt32, UInt16[]>();
             ushort index = 0;
             for (sbyte tab = 0; tab < 8; tab++) {
@@ -522,7 +522,7 @@ When loading you can use the best version of a spell available, determined by yo
             if (tabbedSpells == null || !tabbedSpells.ContainsKey((uint)e.SpellId)) {
                 // re-populate our hash, and to see if the user manually added it
                 populate_tabbedSpells();
-                if (!tabbedSpells.ContainsKey((uint)e.SpellId)) AddFavorite((uint)e.SpellId, tab, (int)CPlayerSystem.s_pPlayerSystem->playerModule.PlayerModule.GetFavoriteSpellsList(tab)->curNum, false, false, Quiet);
+                if (!tabbedSpells.ContainsKey((uint)e.SpellId)) AddFavorite((uint)e.SpellId, tab, (int)(*CPlayerSystem.s_pPlayerSystem)->playerModule.PlayerModule.GetFavoriteSpellsList(tab)->curNum, false, false, Quiet);
             }
         }
 
@@ -566,7 +566,7 @@ When loading you can use the best version of a spell available, determined by yo
         public unsafe void FocusSpellorAdd(UInt32 _spellID, Int32 _index, bool _allowReplace, bool quiet) {
             if (FocusSpell(_spellID)) return;
             var _tab = TabFromSpellID(_spellID);
-            AddFavorite(_spellID, _tab, (int)CPlayerSystem.s_pPlayerSystem->playerModule.PlayerModule.GetFavoriteSpellsList(_tab)->curNum, false, false, Quiet);
+            AddFavorite(_spellID, _tab, (int)(*CPlayerSystem.s_pPlayerSystem)->playerModule.PlayerModule.GetFavoriteSpellsList(_tab)->curNum, false, false, Quiet);
 
         }
 

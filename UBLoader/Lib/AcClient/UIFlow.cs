@@ -81,7 +81,7 @@ namespace AcClient {
         public Byte m_bCanForceHide;
         public Byte m_bIsForcedHidden;
         public Byte m_shown;
-        public SmartArray<PTR<UIChildFramework>> m_children;
+        public SmartArray<int> m_children; // UIChildFramework*
         public override string ToString() => $"a0(UIListener):{a0}, m_bCanForceHide:{m_bCanForceHide:X2}, m_bIsForcedHidden:{m_bIsForcedHidden:X2}, m_shown:{m_shown:X2}, m_children(SmartArray<UIChildFramework*,1>):{m_children}";
 
         // Functions:
