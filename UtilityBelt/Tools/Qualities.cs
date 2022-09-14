@@ -4,6 +4,7 @@ using UtilityBelt.Lib;
 using UBLoader.Lib.Settings;
 using AcClient;
 using ImGuiNET;
+using System.Linq;
 
 namespace UtilityBelt.Tools {
     [Name("Qualities")]
@@ -18,9 +19,23 @@ namespace UtilityBelt.Tools {
         [CommandPattern("qualities", @"^$", false)]
         public unsafe void DoQualities(string _, System.Text.RegularExpressions.Match _2) {
             // EnablePanel();
-            var ItemList = (*CObjectMaint.s_pcInstance)->weenie_object_table.a0.GetIDList();
-            WriteToChat($"first weenie {ItemList.Count} your id {*CPhysicsPart.player_iid:X8}");
-            WriteToChat($"your weenie: {*CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)}");
+            var ItemList = CObjectMaint.Weenie_object_table.GetWeenieList();
+            ItemList.Sort((a, b) => a.pwd._name.ToString().CompareTo(b.pwd._name.ToString()));
+            ItemList.Sort((b, a) => a.pwd._type.CompareTo(b.pwd._type));
+            var typesList = new System.Collections.Generic.Dictionary<ITEM_TYPE, int>();
+            for (int i=0;i<ItemList.Count;i++) {
+                if (!typesList.ContainsKey(ItemList[i].pwd._type)) typesList.Add(ItemList[i].pwd._type,1);
+                else typesList[ItemList[i].pwd._type]++;
+                //WriteToChat($"{i+1}: 0x{ItemList[i].a0.a0.a0.id:X8}: {ItemList[i].pwd._type} {ItemList[i].pwd._name}");
+            }
+            foreach (var item in typesList.OrderBy(i => i.Key)) {
+                WriteToChat($"");
+            }
+
+            WriteToChat($"weenie count {ItemList.Count} your id {*CPhysicsPart.player_iid:X8}");
+
+            WriteToChat($"your pwd: {CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->pwd}");
+            WriteToChat($"your qualities: {*CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->m_pQualities}");
         }
         #endregion
         #endregion

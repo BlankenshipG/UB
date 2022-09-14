@@ -283,6 +283,37 @@ namespace AcClient {
         public override string ToString() => $"LongHash<{typeof(T)}>->HashBase<UInt32>({a0})";
         // Functions:
 
+
+
+        /// <summary>
+        /// returns a System.Collections.Generic.List<T> of ids contained in the hash.
+        /// </summary>
+        /// <returns></returns>
+        public System.Collections.Generic.List<ACCWeenieObject> GetWeenieList() {
+            System.Collections.Generic.List<ACCWeenieObject> ret = new System.Collections.Generic.List<ACCWeenieObject>();
+            Int32 curIndex = 0;
+            Int32 curBucket = 0;
+            HashBaseData<uint>* curPtr = a0.buckets[curBucket];
+            bool notfEnd = true;
+            while (notfEnd) {
+                if (curPtr != null) {
+                    ret.Add(*(ACCWeenieObject*)curPtr);
+                    curPtr = curPtr->hash_next;
+                    curIndex++;
+                }
+                while (curPtr == null) {
+                    curBucket++;
+                    if (curBucket >= a0.table_size) {
+                        notfEnd = false;
+                        break;
+                    }
+                    curPtr = a0.buckets[curBucket];
+                }
+            }
+            return ret;
+        }
+
+
         // LongHash.lookup:
         public T* lookup(UInt32 key) => ((delegate* unmanaged[Thiscall]<ref LongHash<T>, UInt32, T*>)0x00522680)(ref this, key); // .text:00522680 ; MotionData *__thiscall LongHash<MotionData>::lookup(LongHash<MotionData> *this, unsigned int key) .text:00522680 ?lookup@?$LongHash@VMotionData@@@@QBEPAVMotionData@@K@Z
 
