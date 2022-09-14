@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using UtilityBelt.Lib;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 using AcClient;
 using ImGuiNET;
 using System.Linq;
@@ -11,7 +11,7 @@ namespace UtilityBelt.Tools {
     [Summary("Weenie Qualities panel")]
     [FullDescription(@"TODO: Write this.")]
     public class Qualities : ToolBase {
-        private UBService.Hud hud;
+        private UBService.Views.Hud hud;
         #region Commands
         #region /ub qualities
         [Summary("Open Weenie Qualities panel")]
@@ -59,7 +59,7 @@ namespace UtilityBelt.Tools {
 
 
 
-            hud = UBService.HudManager.CreateHud("Weenie Qualities");
+            hud = UBService.Views.HudManager.CreateHud("Weenie Qualities");
             hud.ShowInBar = false;
             hud.Render += Hud_Render;
             hud.WindowSettings |= ImGuiWindowFlags.AlwaysAutoResize;
