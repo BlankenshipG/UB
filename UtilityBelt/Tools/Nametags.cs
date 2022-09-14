@@ -367,7 +367,7 @@ For portals, it will show the destination.
                         } else TryAssess(physics, wo);
                         break;
                     case ObjectClass.Monster:
-                        var weenie = (*CObjectMaint.s_pcInstance)->GetWeenieObject((uint)wo.Id);
+                        var weenie = CObjectMaint.GetWeenieObject((uint)wo.Id);
                         if (weenie != null && weenie->pwd._pet_owner != 0) {
                             tagType = "Pet";
                             // nicity- but `Conjur's Angel of Death - (Conjur's pet)` seems redundant.

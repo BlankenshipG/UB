@@ -1,10 +1,5 @@
-﻿using AcClient;
-using System;
+﻿using System;
 using System.Drawing;
-using System.IO;
-using UtilityBelt.Views;
-using VirindiViewService;
-using static UtilityBelt.Tools.Player;
 
 namespace UtilityBelt.Lib {
     public partial class UBHud : UBHud.Element, IDisposable {

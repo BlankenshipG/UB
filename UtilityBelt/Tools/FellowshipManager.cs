@@ -206,7 +206,7 @@ namespace UtilityBelt.Tools {
         public unsafe bool IsLeader { get => Leader == *CPhysicsPart.player_iid; }
         #endregion
         #region uint MemberCount { get; } // Returns the number of players in the current fellowship (very cheap)
-        public unsafe uint MemberCount { get => (InFellowship ? (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table._currNum : 0); }
+        public unsafe uint MemberCount { get => (InFellowship ? (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table.currNum : 0); }
         #endregion
         #region bool ShareXP { get; } // Returns true if the current fellowship is sharing xp
         public unsafe bool ShareXP { get => !InFellowship || (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._share_xp == 1; }
@@ -272,7 +272,7 @@ namespace UtilityBelt.Tools {
             if ((!IsLeader && !Open)) return;
             if (IsInFellowship(character_id)) return;
 
-            var physics = (*CObjectMaint.s_pcInstance)->GetObjectA(character_id);
+            var physics = CObjectMaint.GetObjectA(character_id);
             if (physics == null) return;
 
 
@@ -351,7 +351,7 @@ namespace UtilityBelt.Tools {
         [Example("getfellowid[0]", "Returns the id of the first Fellowship Member")]
         public unsafe object GetfellowID(double value) {
             if (value < MemberCount)
-                return (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table.GetByIndex((int)value)->_key;
+                return (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table.GetByIndex((int)value)->key;
             return 0;
         }
         #endregion
@@ -363,7 +363,7 @@ namespace UtilityBelt.Tools {
         [Example("getfellowname[0]", "Returns the name of the first Fellowship Member")]
         public unsafe object GetfellowName(double value) {
             if (value < MemberCount)
-                return (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table.GetByIndex((int)value)->_data._name.ToString();
+                return (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table.GetByIndex((int)value)->data._name.ToString();
             return "";
         }
         #endregion
@@ -422,7 +422,7 @@ namespace UtilityBelt.Tools {
             if (MemberCount > 0) {
                 List<string> members = new List<string>();
                 var table = (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table;
-                for (int i = 0; i < MemberCount; i++) members.Add(table[i]->_data._name.ToString());
+                for (int i = 0; i < MemberCount; i++) members.Add(table[i]->data._name.ToString());
                 members.Sort();
                 foreach (var member in members)
                     list.Items.Add(member);
@@ -439,7 +439,7 @@ namespace UtilityBelt.Tools {
             var list = new ExpressionList();
             if (MemberCount > 0) {
                 var table = (*ClientFellowshipSystem.s_pFellowshipSystem)->m_pFellowship->a0._fellowship_table;
-                for (int i = 0; i < MemberCount; i++) list.Items.Add(table[i]->_key);
+                for (int i = 0; i < MemberCount; i++) list.Items.Add(table[i]->key);
             }
             return list;
         }
@@ -508,7 +508,7 @@ namespace UtilityBelt.Tools {
                     uint leaderId = Leader;
                     for (int i = 0; i < MemberCount; i++) {
                         var thisOne = c->_fellowship_table.GetByIndex(i);
-                        Logger.WriteToChat($" {thisOne->_data._name}[{thisOne->_data._level}] H:{thisOne->_data._current_health}/{thisOne->_data._max_health}{(leaderId == thisOne->_key ? " (Leader) " : "")}");
+                        Logger.WriteToChat($" {thisOne->data._name}[{thisOne->data._level}] H:{thisOne->data._current_health}/{thisOne->data._max_health}{(leaderId == thisOne->key ? " (Leader) " : "")}");
                     }
                     break;
 
@@ -580,8 +580,8 @@ namespace UtilityBelt.Tools {
         public void DoDismiss(string Name, bool partial) {
             PackableHashData<uint, Fellow>? fellowChar = FindName(Name, partial);
             if (fellowChar != null) {
-                if (UB.Plugin.Debug) Logger.WriteToChat($"Dismissing {fellowChar.Value._data._name}[0x{fellowChar.Value._key:X8}]");
-                Dismiss(fellowChar.Value._key);
+                if (UB.Plugin.Debug) Logger.WriteToChat($"Dismissing {fellowChar.Value.data._name}[0x{fellowChar.Value.key:X8}]");
+                Dismiss(fellowChar.Value.key);
                 return;
             }
             if (UB.Plugin.Debug) Logger.Error($"Could not find {(Name == null ? "closest player" : $"player {Name}")}");
@@ -589,8 +589,8 @@ namespace UtilityBelt.Tools {
         public void DoLeader(string Name, bool partial) {
             PackableHashData<uint, Fellow>? fellowChar = FindName(Name, partial);
             if (fellowChar != null) {
-                if (UB.Plugin.Debug) Logger.WriteToChat($"Transferring leader to {fellowChar.Value._data._name}[0x{fellowChar.Value._key:X8}]");
-                Leader = fellowChar.Value._key;
+                if (UB.Plugin.Debug) Logger.WriteToChat($"Transferring leader to {fellowChar.Value.data._name}[0x{fellowChar.Value.key:X8}]");
+                Leader = fellowChar.Value.key;
                 return;
             }
             if (UB.Plugin.Debug) Logger.Error($"Could not find {(Name == null ? "closest player" : $"player {Name}")}");
@@ -626,9 +626,9 @@ namespace UtilityBelt.Tools {
             double thisDistance;
             for (int i = 0; i < MemberCount; i++) {
                 var thisOne = table.GetByIndex(i);
-                thisDistance = (*CObjectMaint.s_pcInstance)->GetObjectA(thisOne->_key)->player_distance;
-                if (thisOne->_key != *CPhysicsPart.player_iid && (found == null || lastDistance > thisDistance)) {
-                    string thisLowerName = thisOne->_data._name.ToString().ToLower();
+                thisDistance = CObjectMaint.GetObjectA(thisOne->key)->player_distance;
+                if (thisOne->key != *CPhysicsPart.player_iid && (found == null || lastDistance > thisDistance)) {
+                    string thisLowerName = thisOne->data._name.ToString().ToLower();
                     if (partial && (searchname.Length == 0 || thisLowerName.Contains(searchname))) {
                         found = *thisOne;
                         lastDistance = thisDistance;

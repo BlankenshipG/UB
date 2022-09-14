@@ -228,7 +228,7 @@
     <Compile Include="Lib\VCS_Connector.cs" />
     <Compile Include="Lib\VHS_Connector.cs" />
     <Compile Include="Tools\GUI.cs" />
-    <Compile Include="Tools\Player.cs" />
+    <Compile Include="Tools\Qualities.cs" />
     <Compile Include="Tools\XPMeter.cs" />
     <Compile Include="Tools\OverlayMap.cs" />
     <Compile Include="Tools\AutoXp.cs" />

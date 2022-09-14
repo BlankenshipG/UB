@@ -909,42 +909,42 @@ namespace AcClient {
         public UInt32 Get(STypeInt stype) {
             var ret = _intStatsTable->lookup((UInt32)stype);
             if (ret == null) return 0;
-            return ret->_data;
+            return ret->data;
         }
         public Int64 Get(STypeInt64 stype) {
             var ret = _int64StatsTable->lookup((UInt32)stype);
             if (ret == null) return 0;
-            return ret->_data;
+            return ret->data;
         }
         public bool Get(STypeBool stype) {
             var ret = _boolStatsTable->lookup((UInt32)stype);
             if (ret == null) return false;
-            return ret->_data;
+            return ret->data;
         }
         public Double Get(STypeFloat stype) {
             var ret = _floatStatsTable->lookup((UInt32)stype);
             if (ret == null) return 0;
-            return ret->_data;
+            return ret->data;
         }
         public AC1Legacy.PStringBase<char> Get(STypeString stype) {
             var ret = _strStatsTable->lookup((UInt32)stype);
             if (ret == null) return new AC1Legacy.PStringBase<char>();
-            return ret->_data;
+            return ret->data;
         }
         public UInt32 Get(STypeDID stype) {
             var ret = _didStatsTable->lookup((UInt32)stype);
             if (ret == null) return 0;
-            return ret->_data;
+            return ret->data;
         }
         public UInt32 Get(STypeIID stype) {
             var ret = _iidStatsTable->lookup((UInt32)stype);
             if (ret == null) return 0;
-            return ret->_data;
+            return ret->data;
         }
         public Position Get(STypePosition stype) {
             var ret = _posStatsTable->lookup((UInt32)stype);
             if (ret == null) return new Position();
-            return ret->_data;
+            return ret->data;
         }
 
         // Functions:

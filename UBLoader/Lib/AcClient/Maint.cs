@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ACE.Entity;
+using System;
 using System.Runtime.InteropServices;
 
 //[UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate void* __vecDelDtor(* This, UInt32 a2); // 
@@ -12,105 +13,120 @@ namespace AcClient {
         public IntrusiveHashTable<UInt32, CLostCell> lost_cell_table;
         public LongHash<CPhysicsObj> object_table;
         public LongHash<CPhysicsObj> null_object_table;
-        public LongHash<CWeenieObject> weenie_object_table;
-        public LongHash<CWeenieObject> null_weenie_object_table;
+        public LongHash<ACCWeenieObject> weenie_object_table;
+        public LongHash<ACCWeenieObject> null_weenie_object_table;
         public HashSet<UInt32> visible_object_table;
         public HashTable<UInt32, Double> destruction_object_table;
         public LongHash<CObjectInventory> object_inventory_table;
         public AC1Legacy.PQueueArray<Double> object_destruction_queue;
         public override string ToString() => $"a0(Interface):{a0}, a1(NoticeHandler):{a1}, m_cTurbineRefCount(Turbine_RefCount):{m_cTurbineRefCount}, is_active:{is_active}, lost_cell_table(IntrusiveHashTable<UInt32,CLostCell*,0>):{lost_cell_table}, object_table(LongHash<CPhysicsObj>):{object_table}, null_object_table(LongHash<CPhysicsObj>):{null_object_table}, weenie_object_table(LongHash<CWeenieObject>):{weenie_object_table}, null_weenie_object_table(LongHash<CWeenieObject>):{null_weenie_object_table}, visible_object_table(HashSet<UInt32>):{visible_object_table}, destruction_object_table(HashTable<UInt32,Double,0>):{destruction_object_table}, object_inventory_table(LongHash<CObjectInventory>):{object_inventory_table}, object_destruction_queue(AC1Legacy.PQueueArray<Double>):{object_destruction_queue}";
 
+
+        /// <summary>
+        /// copies weenie_object_table
+        /// </summary>
+        public static LongHash<ACCWeenieObject> Weenie_object_table => (*s_pcInstance)->weenie_object_table;
+
+        /// <summary>
+        /// copies object_table
+        /// </summary>
+        public static LongHash<CPhysicsObj> Object_table => (*s_pcInstance)->object_table;
+
         // Functions:
 
         // CObjectMaint.__Ctor:
-        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, void>)0x005090A0)(ref this); // .text:005085D0 ; void __thiscall CObjectMaint::CObjectMaint(CObjectMaint *this) .text:005085D0 ??0CObjectMaint@@IAE@XZ
+        public static void __Ctor() => ((delegate* unmanaged[Thiscall]<CObjectMaint*, void>)0x005090A0)(*s_pcInstance); // .text:005085D0 ; void __thiscall CObjectMaint::CObjectMaint(CObjectMaint *this) .text:005085D0 ??0CObjectMaint@@IAE@XZ
 
         // CObjectMaint.AddObject:
-        public void AddObject(CPhysicsObj* _object) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CPhysicsObj*, void>)0x00508810)(ref this, _object); // .text:00507CE0 ; void __thiscall CObjectMaint::AddObject(CObjectMaint *this, CPhysicsObj *object) .text:00507CE0 ?AddObject@CObjectMaint@@QAEXPAVCPhysicsObj@@@Z
+        public static void AddObject(CPhysicsObj* _object) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CPhysicsObj*, void>)0x00508810)(*s_pcInstance, _object); // .text:00507CE0 ; void __thiscall CObjectMaint::AddObject(CObjectMaint *this, CPhysicsObj *object) .text:00507CE0 ?AddObject@CObjectMaint@@QAEXPAVCPhysicsObj@@@Z
 
         // CObjectMaint.AddObjectToBeDestroyed:
-        public void AddObjectToBeDestroyed(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, void>)0x00509A40)(ref this, object_id); // .text:00508F70 ; void __thiscall CObjectMaint::AddObjectToBeDestroyed(CObjectMaint *this, unsigned int object_id) .text:00508F70 ?AddObjectToBeDestroyed@CObjectMaint@@QAEXK@Z
+        public static void AddObjectToBeDestroyed(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, void>)0x00509A40)(*s_pcInstance, object_id); // .text:00508F70 ; void __thiscall CObjectMaint::AddObjectToBeDestroyed(CObjectMaint *this, unsigned int object_id) .text:00508F70 ?AddObjectToBeDestroyed@CObjectMaint@@QAEXK@Z
 
         // CObjectMaint.AddWeenieObject:
-        public void AddWeenieObject(CWeenieObject* _object) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CWeenieObject*, void>)0x00508850)(ref this, _object); // .text:00507D20 ; void __thiscall CObjectMaint::AddWeenieObject(CObjectMaint *this, CWeenieObject *object) .text:00507D20 ?AddWeenieObject@CObjectMaint@@QAEXPAVCWeenieObject@@@Z
+        public static void AddWeenieObject(ACCWeenieObject* _object) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, ACCWeenieObject*, void>)0x00508850)(*s_pcInstance, _object); // .text:00507D20 ; void __thiscall CObjectMaint::AddWeenieObject(CObjectMaint *this, CWeenieObject *object) .text:00507D20 ?AddWeenieObject@CObjectMaint@@QAEXPAVCWeenieObject@@@Z
 
         // CObjectMaint.CreateObject:
-        public CPhysicsObj* CreateObject(UInt32 objectID, VisualDesc* vdesc, PhysicsDesc* physicsdesc, WeenieDesc* wdesc) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, VisualDesc*, PhysicsDesc*, WeenieDesc*, CPhysicsObj*>)0x00509410)(ref this, objectID, vdesc, physicsdesc, wdesc); // .text:00508940 ; CPhysicsObj *__thiscall CObjectMaint::CreateObject(CObjectMaint *this, unsigned int objectID, VisualDesc *vdesc, PhysicsDesc *physicsdesc, WeenieDesc *wdesc) .text:00508940 ?CreateObject@CObjectMaint@@UAEPAVCPhysicsObj@@KPAVVisualDesc@@PAVPhysicsDesc@@PAVWeenieDesc@@@Z
+        public static CPhysicsObj* CreateObject(UInt32 objectID, VisualDesc* vdesc, PhysicsDesc* physicsdesc, WeenieDesc* wdesc) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, VisualDesc*, PhysicsDesc*, WeenieDesc*, CPhysicsObj*>)0x00509410)(*s_pcInstance, objectID, vdesc, physicsdesc, wdesc); // .text:00508940 ; CPhysicsObj *__thiscall CObjectMaint::CreateObject(CObjectMaint *this, unsigned int objectID, VisualDesc *vdesc, PhysicsDesc *physicsdesc, WeenieDesc *wdesc) .text:00508940 ?CreateObject@CObjectMaint@@UAEPAVCPhysicsObj@@KPAVVisualDesc@@PAVPhysicsDesc@@PAVWeenieDesc@@@Z
 
         // CObjectMaint.DeleteObject:
-        public void DeleteObject(CPhysicsObj* _object) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CPhysicsObj*, void>)0x00508F30)(ref this, _object); // .text:00508460 ; void __thiscall CObjectMaint::DeleteObject(CObjectMaint *this, CPhysicsObj *object) .text:00508460 ?DeleteObject@CObjectMaint@@IAEXPAVCPhysicsObj@@@Z
+        public static void DeleteObject(CPhysicsObj* _object) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CPhysicsObj*, void>)0x00508F30)(*s_pcInstance, _object); // .text:00508460 ; void __thiscall CObjectMaint::DeleteObject(CObjectMaint *this, CPhysicsObj *object) .text:00508460 ?DeleteObject@CObjectMaint@@IAEXPAVCPhysicsObj@@@Z
 
         // CObjectMaint.DeleteObject:
-        public int DeleteObject(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, int>)0x00508FA0)(ref this, object_id); // .text:005084D0 ; int __thiscall CObjectMaint::DeleteObject(CObjectMaint *this, unsigned int object_id) .text:005084D0 ?DeleteObject@CObjectMaint@@UAEHK@Z
+        public static int DeleteObject(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, int>)0x00508FA0)(*s_pcInstance, object_id); // .text:005084D0 ; int __thiscall CObjectMaint::DeleteObject(CObjectMaint *this, unsigned int object_id) .text:005084D0 ?DeleteObject@CObjectMaint@@UAEHK@Z
 
         // CObjectMaint.DestroyObjects:
-        public void DestroyObjects() => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, void>)0x00509700)(ref this); // .text:00508C30 ; void __thiscall CObjectMaint::DestroyObjects(CObjectMaint *this) .text:00508C30 ?DestroyObjects@CObjectMaint@@QAEXXZ
+        public static void DestroyObjects() => ((delegate* unmanaged[Thiscall]<CObjectMaint*, void>)0x00509700)(*s_pcInstance); // .text:00508C30 ; void __thiscall CObjectMaint::DestroyObjects(CObjectMaint *this) .text:00508C30 ?DestroyObjects@CObjectMaint@@QAEXXZ
 
         // CObjectMaint.GetLostCell:
-        public CLostCell* GetLostCell(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, CLostCell*>)0x00508C70)(ref this, cell_id); // .text:005081A0 ; CLostCell *__thiscall CObjectMaint::GetLostCell(CObjectMaint *this, unsigned int cell_id) .text:005081A0 ?GetLostCell@CObjectMaint@@IAEPAVCLostCell@@K@Z
+        public static CLostCell* GetLostCell(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, CLostCell*>)0x00508C70)(*s_pcInstance, cell_id); // .text:005081A0 ; CLostCell *__thiscall CObjectMaint::GetLostCell(CObjectMaint *this, unsigned int cell_id) .text:005081A0 ?GetLostCell@CObjectMaint@@IAEPAVCLostCell@@K@Z
 
         // CObjectMaint.GetNullObject:
-        public CPhysicsObj* GetNullObject(UInt32 object_id, int create_new_object) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, int, CPhysicsObj*>)0x00509AB0)(ref this, object_id, create_new_object); // .text:00508FE0 ; CPhysicsObj *__thiscall CObjectMaint::GetNullObject(CObjectMaint *this, unsigned int object_id, int create_new_object) .text:00508FE0 ?GetNullObject@CObjectMaint@@IAEPAVCPhysicsObj@@KH@Z
+        public static CPhysicsObj* GetNullObject(UInt32 object_id, int create_new_object) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, int, CPhysicsObj*>)0x00509AB0)(*s_pcInstance, object_id, create_new_object); // .text:00508FE0 ; CPhysicsObj *__thiscall CObjectMaint::GetNullObject(CObjectMaint *this, unsigned int object_id, int create_new_object) .text:00508FE0 ?GetNullObject@CObjectMaint@@IAEPAVCPhysicsObj@@KH@Z
 
         // CObjectMaint.GetNullWeenieObject:
-        public CWeenieObject* GetNullWeenieObject(UInt32 object_id, int create_new_object) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, int, CWeenieObject*>)0x00509B60)(ref this, object_id, create_new_object); // .text:00509090 ; CWeenieObject *__thiscall CObjectMaint::GetNullWeenieObject(CObjectMaint *this, unsigned int object_id, int create_new_object) .text:00509090 ?GetNullWeenieObject@CObjectMaint@@IAEPAVCWeenieObject@@KH@Z
+        public static CWeenieObject* GetNullWeenieObject(UInt32 object_id, int create_new_object) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, int, CWeenieObject*>)0x00509B60)(*s_pcInstance, object_id, create_new_object); // .text:00509090 ; CWeenieObject *__thiscall CObjectMaint::GetNullWeenieObject(CObjectMaint *this, unsigned int object_id, int create_new_object) .text:00509090 ?GetNullWeenieObject@CObjectMaint@@IAEPAVCWeenieObject@@KH@Z
 
         // CObjectMaint.GetObjectA:
-        public int GetObjectA(UInt32 object_id, CPhysicsObj** physobj, CWeenieObject** weenieobj) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, CPhysicsObj**, CWeenieObject**, int>)0x00508A40)(ref this, object_id, physobj, weenieobj); // .text:00507F70 ; int __thiscall CObjectMaint::GetObjectA(CObjectMaint *this, unsigned int object_id, CPhysicsObj **physobj, CWeenieObject **weenieobj) .text:00507F70 ?GetObjectA@CObjectMaint@@QAEHKAAPAVCPhysicsObj@@AAPAVCWeenieObject@@@Z
+        public static int GetObjectA(UInt32 object_id, CPhysicsObj** physobj, ACCWeenieObject** weenieobj) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, CPhysicsObj**, ACCWeenieObject**, int>)0x00508A40)(*s_pcInstance, object_id, physobj, weenieobj); // .text:00507F70 ; int __thiscall CObjectMaint::GetObjectA(CObjectMaint *this, unsigned int object_id, CPhysicsObj **physobj, CWeenieObject **weenieobj) .text:00507F70 ?GetObjectA@CObjectMaint@@QAEHKAAPAVCPhysicsObj@@AAPAVCWeenieObject@@@Z
 
         // CObjectMaint.GetObjectA:
-        public CPhysicsObj* GetObjectA(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, CPhysicsObj*>)0x00508890)(ref this, object_id); // .text:00507D60 ; CPhysicsObj *__thiscall CObjectMaint::GetObjectA(CObjectMaint *this, unsigned int object_id) .text:00507D60 ?GetObjectA@CObjectMaint@@QAEPAVCPhysicsObj@@K@Z
+        public static CPhysicsObj* GetObjectA(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, CPhysicsObj*>)0x00508890)(*s_pcInstance, object_id); // .text:00507D60 ; CPhysicsObj *__thiscall CObjectMaint::GetObjectA(CObjectMaint *this, unsigned int object_id) .text:00507D60 ?GetObjectA@CObjectMaint@@QAEPAVCPhysicsObj@@K@Z
 
         // CObjectMaint.GetObjectInventory:
-        public CObjectInventory* GetObjectInventory(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, CObjectInventory*>)0x00508930)(ref this, object_id); // .text:00507E00 ; CObjectInventory *__thiscall CObjectMaint::GetObjectInventory(CObjectMaint *this, unsigned int object_id) .text:00507E00 ?GetObjectInventory@CObjectMaint@@QAEPAVCObjectInventory@@K@Z
+        public static CObjectInventory* GetObjectInventory(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, CObjectInventory*>)0x00508930)(*s_pcInstance, object_id); // .text:00507E00 ; CObjectInventory *__thiscall CObjectMaint::GetObjectInventory(CObjectMaint *this, unsigned int object_id) .text:00507E00 ?GetObjectInventory@CObjectMaint@@QAEPAVCObjectInventory@@K@Z
 
-        // CObjectMaint.GetWeenieObject:
-        public ACCWeenieObject* GetWeenieObject(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, ACCWeenieObject*>)0x005088E0)(ref this, object_id); // .text:00507DB0 ; CWeenieObject *__thiscall CObjectMaint::GetWeenieObject(CObjectMaint *this, unsigned int object_id) .text:00507DB0 ?GetWeenieObject@CObjectMaint@@QAEPAVCWeenieObject@@K@Z
+        /// <summary>
+        /// CObjectMaint.GetWeenieObject: *** DANGER WILL ROBINSON - not all of these are "AC"CWeenieObjects, but some are.
+        /// </summary>
+        /// <param name="object_id"></param>
+        /// <returns></returns>
+        public static ACCWeenieObject* GetWeenieObject(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, ACCWeenieObject*>)0x005088E0)(*s_pcInstance, object_id); // .text:00507DB0 ; CWeenieObject *__thiscall CObjectMaint::GetWeenieObject(CObjectMaint *this, unsigned int object_id) .text:00507DB0 ?GetWeenieObject@CObjectMaint@@QAEPAVCWeenieObject@@K@Z
 
         // CObjectMaint.GotoLostCell:
-        public void GotoLostCell(CPhysicsObj* _object, UInt32 new_cell_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CPhysicsObj*, UInt32, void>)0x00508CE0)(ref this, _object, new_cell_id); // .text:00508210 ; void __thiscall CObjectMaint::GotoLostCell(CObjectMaint *this, CPhysicsObj *object, unsigned int new_cell_id) .text:00508210 ?GotoLostCell@CObjectMaint@@QAEXPAVCPhysicsObj@@K@Z
+        public static void GotoLostCell(CPhysicsObj* _object, UInt32 new_cell_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CPhysicsObj*, UInt32, void>)0x00508CE0)(*s_pcInstance, _object, new_cell_id); // .text:00508210 ; void __thiscall CObjectMaint::GotoLostCell(CObjectMaint *this, CPhysicsObj *object, unsigned int new_cell_id) .text:00508210 ?GotoLostCell@CObjectMaint@@QAEXPAVCPhysicsObj@@K@Z
 
         // CObjectMaint.InitObjCell:
-        public void InitObjCell(CObjCell* cell) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CObjCell*, void>)0x00508D30)(ref this, cell); // .text:00508260 ; void __thiscall CObjectMaint::InitObjCell(CObjectMaint *this, CObjCell *cell) .text:00508260 ?InitObjCell@CObjectMaint@@QAEXPAVCObjCell@@@Z
+        public static void InitObjCell(CObjCell* cell) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CObjCell*, void>)0x00508D30)(*s_pcInstance, cell); // .text:00508260 ; void __thiscall CObjectMaint::InitObjCell(CObjectMaint *this, CObjCell *cell) .text:00508260 ?InitObjCell@CObjectMaint@@QAEXPAVCObjCell@@@Z
 
         // CObjectMaint.OnShutdown:
-        public void OnShutdown() => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, void>)0x005087C0)(ref this); // .text:00507C90 ; void __thiscall CObjectMaint::OnShutdown(CObjectMaint *this) .text:00507C90 ?OnShutdown@CObjectMaint@@MAEXXZ
+        public static void OnShutdown() => ((delegate* unmanaged[Thiscall]<CObjectMaint*, void>)0x005087C0)(*s_pcInstance); // .text:00507C90 ; void __thiscall CObjectMaint::OnShutdown(CObjectMaint *this) .text:00507C90 ?OnShutdown@CObjectMaint@@MAEXXZ
 
         // CObjectMaint.QueryInterface:
-        public TResult* QueryInterface(TResult* result, Turbine_GUID* i_rcInterface, void** o_ppvInterface) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, TResult*, Turbine_GUID*, void**, TResult*>)0x00508360)(ref this, result, i_rcInterface, o_ppvInterface); // .text:005078B0 ; TResult *__thiscall CObjectMaint::QueryInterface(CObjectMaint *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppvInterface) .text:005078B0 ?QueryInterface@CObjectMaint@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
+        public static TResult* QueryInterface(TResult* result, Turbine_GUID* i_rcInterface, void** o_ppvInterface) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, TResult*, Turbine_GUID*, void**, TResult*>)0x00508360)(*s_pcInstance, result, i_rcInterface, o_ppvInterface); // .text:005078B0 ; TResult *__thiscall CObjectMaint::QueryInterface(CObjectMaint *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppvInterface) .text:005078B0 ?QueryInterface@CObjectMaint@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
 
         // CObjectMaint.QueueBlobForObject:
-        public void QueueBlobForObject(UInt32 object_id, NetBlob* blob) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, NetBlob*, void>)0x00509DA0)(ref this, object_id, blob); // .text:005092D0 ; void __thiscall CObjectMaint::QueueBlobForObject(CObjectMaint *this, unsigned int object_id, NetBlob *blob) .text:005092D0 ?QueueBlobForObject@CObjectMaint@@QAEXKPAVNetBlob@@@Z
+        public static void QueueBlobForObject(UInt32 object_id, NetBlob* blob) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, NetBlob*, void>)0x00509DA0)(*s_pcInstance, object_id, blob); // .text:005092D0 ; void __thiscall CObjectMaint::QueueBlobForObject(CObjectMaint *this, unsigned int object_id, NetBlob *blob) .text:005092D0 ?QueueBlobForObject@CObjectMaint@@QAEXKPAVNetBlob@@@Z
 
         // CObjectMaint.QueueBlobForWeenieObject:
-        public void QueueBlobForWeenieObject(UInt32 object_id, UInt32 stamp, NetBlob* blob) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, UInt32, NetBlob*, void>)0x00509DE0)(ref this, object_id, stamp, blob); // .text:00509310 ; void __thiscall CObjectMaint::QueueBlobForWeenieObject(CObjectMaint *this, unsigned int object_id, unsigned int stamp, NetBlob *blob) .text:00509310 ?QueueBlobForWeenieObject@CObjectMaint@@QAEXKIPAVNetBlob@@@Z
+        public static void QueueBlobForWeenieObject(UInt32 object_id, UInt32 stamp, NetBlob* blob) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, UInt32, NetBlob*, void>)0x00509DE0)(*s_pcInstance, object_id, stamp, blob); // .text:00509310 ; void __thiscall CObjectMaint::QueueBlobForWeenieObject(CObjectMaint *this, unsigned int object_id, unsigned int stamp, NetBlob *blob) .text:00509310 ?QueueBlobForWeenieObject@CObjectMaint@@QAEXKIPAVNetBlob@@@Z
 
         // CObjectMaint.QueueBlobForWeenieObject:
-        public void QueueBlobForWeenieObject(UInt32 object_id, NetBlob* blob) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, NetBlob*, void>)0x00509E10)(ref this, object_id, blob); // .text:00509340 ; void __thiscall CObjectMaint::QueueBlobForWeenieObject(CObjectMaint *this, unsigned int object_id, NetBlob *blob) .text:00509340 ?QueueBlobForWeenieObject@CObjectMaint@@QAEXKPAVNetBlob@@@Z
+        public static void QueueBlobForWeenieObject(UInt32 object_id, NetBlob* blob) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, NetBlob*, void>)0x00509E10)(*s_pcInstance, object_id, blob); // .text:00509340 ; void __thiscall CObjectMaint::QueueBlobForWeenieObject(CObjectMaint *this, unsigned int object_id, NetBlob *blob) .text:00509340 ?QueueBlobForWeenieObject@CObjectMaint@@QAEXKPAVNetBlob@@@Z
 
         // CObjectMaint.Release:
-        public UInt32 Release() => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32>)0x00509450)(ref this); // .text:00508980 ; unsigned int __thiscall CObjectMaint::Release(CObjectMaint *this) .text:00508980 ?Release@CObjectMaint@@UBEKXZ
+        public static UInt32 Release() => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32>)0x00509450)(*s_pcInstance); // .text:00508980 ; unsigned int __thiscall CObjectMaint::Release(CObjectMaint *this) .text:00508980 ?Release@CObjectMaint@@UBEKXZ
 
         // CObjectMaint.ReleaseObjCell:
-        public void ReleaseObjCell(CObjCell* cell) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CObjCell*, void>)0x005086E0)(ref this, cell); // .text:00507BB0 ; void __thiscall CObjectMaint::ReleaseObjCell(CObjectMaint *this, CObjCell *cell) .text:00507BB0 ?ReleaseObjCell@CObjectMaint@@QAEXPAVCObjCell@@@Z
+        public static void ReleaseObjCell(CObjCell* cell) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CObjCell*, void>)0x005086E0)(*s_pcInstance, cell); // .text:00507BB0 ; void __thiscall CObjectMaint::ReleaseObjCell(CObjectMaint *this, CObjCell *cell) .text:00507BB0 ?ReleaseObjCell@CObjectMaint@@QAEXPAVCObjCell@@@Z
 
         // CObjectMaint.RemoveFromLostCell:
-        public void RemoveFromLostCell(CPhysicsObj* _object) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CPhysicsObj*, void>)0x00508A80)(ref this, _object); // .text:00507FB0 ; void __thiscall CObjectMaint::RemoveFromLostCell(CObjectMaint *this, CPhysicsObj *object) .text:00507FB0 ?RemoveFromLostCell@CObjectMaint@@QAEXPAVCPhysicsObj@@@Z
+        public static void RemoveFromLostCell(CPhysicsObj* _object) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CPhysicsObj*, void>)0x00508A80)(*s_pcInstance, _object); // .text:00507FB0 ; void __thiscall CObjectMaint::RemoveFromLostCell(CObjectMaint *this, CPhysicsObj *object) .text:00507FB0 ?RemoveFromLostCell@CObjectMaint@@QAEXPAVCPhysicsObj@@@Z
 
         // CObjectMaint.RemoveObjectToBeDestroyed:
-        public void RemoveObjectToBeDestroyed(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, UInt32, void>)0x00508F10)(ref this, object_id); // .text:00508440 ; void __thiscall CObjectMaint::RemoveObjectToBeDestroyed(CObjectMaint *this, unsigned int object_id) .text:00508440 ?RemoveObjectToBeDestroyed@CObjectMaint@@QAEXK@Z
+        public static void RemoveObjectToBeDestroyed(UInt32 object_id) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, UInt32, void>)0x00508F10)(*s_pcInstance, object_id); // .text:00508440 ; void __thiscall CObjectMaint::RemoveObjectToBeDestroyed(CObjectMaint *this, unsigned int object_id) .text:00508440 ?RemoveObjectToBeDestroyed@CObjectMaint@@QAEXK@Z
 
         // CObjectMaint.SetChildren:
-        public void SetChildren(CPhysicsObj* obj, PhysicsDesc* desc) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, CPhysicsObj*, PhysicsDesc*, void>)0x00509E40)(ref this, obj, desc); // .text:00509370 ; void __thiscall CObjectMaint::SetChildren(CObjectMaint *this, CPhysicsObj *obj, PhysicsDesc *desc) .text:00509370 ?SetChildren@CObjectMaint@@QAEXPAVCPhysicsObj@@PAVPhysicsDesc@@@Z
+        public static void SetChildren(CPhysicsObj* obj, PhysicsDesc* desc) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, CPhysicsObj*, PhysicsDesc*, void>)0x00509E40)(*s_pcInstance, obj, desc); // .text:00509370 ; void __thiscall CObjectMaint::SetChildren(CObjectMaint *this, CPhysicsObj *obj, PhysicsDesc *desc) .text:00509370 ?SetChildren@CObjectMaint@@QAEXPAVCPhysicsObj@@PAVPhysicsDesc@@@Z
 
         // CObjectMaint.UnRegisterAllNoticeHandlers:
-        public void UnRegisterAllNoticeHandlers(NoticeHandler* _handler) => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, NoticeHandler*, void>)0x00508980)(ref this, _handler); // .text:00507E50 ; void __thiscall CObjectMaint::UnRegisterAllNoticeHandlers(CObjectMaint *this, NoticeHandler *_handler) .text:00507E50 ?UnRegisterAllNoticeHandlers@CObjectMaint@@QAEXPAVNoticeHandler@@@Z
+        public static void UnRegisterAllNoticeHandlers(NoticeHandler* _handler) => ((delegate* unmanaged[Thiscall]<CObjectMaint*, NoticeHandler*, void>)0x00508980)(*s_pcInstance, _handler); // .text:00507E50 ; void __thiscall CObjectMaint::UnRegisterAllNoticeHandlers(CObjectMaint *this, NoticeHandler *_handler) .text:00507E50 ?UnRegisterAllNoticeHandlers@CObjectMaint@@QAEXPAVNoticeHandler@@@Z
 
         // CObjectMaint.UpdateVisibleObjectList:
-        public void UpdateVisibleObjectList() => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, void>)0x00508E60)(ref this); // .text:00508390 ; void __thiscall CObjectMaint::UpdateVisibleObjectList(CObjectMaint *this) .text:00508390 ?UpdateVisibleObjectList@CObjectMaint@@IAEXXZ
+        public static void UpdateVisibleObjectList() => ((delegate* unmanaged[Thiscall]<CObjectMaint*, void>)0x00508E60)(*s_pcInstance); // .text:00508390 ; void __thiscall CObjectMaint::UpdateVisibleObjectList(CObjectMaint *this) .text:00508390 ?UpdateVisibleObjectList@CObjectMaint@@IAEXXZ
 
         // CObjectMaint.UseTime:
-        public void UseTime() => ((delegate* unmanaged[Thiscall]<ref CObjectMaint, void>)0x00509480)(ref this); // .text:005089B0 ; void __thiscall CObjectMaint::UseTime(CObjectMaint *this) .text:005089B0 ?UseTime@CObjectMaint@@QAEXXZ
+        public static void UseTime() => ((delegate* unmanaged[Thiscall]<CObjectMaint*, void>)0x00509480)(*s_pcInstance); // .text:005089B0 ; void __thiscall CObjectMaint::UseTime(CObjectMaint *this) .text:005089B0 ?UseTime@CObjectMaint@@QAEXXZ
 
         // Globals:
         public static CObjectMaint** s_pcInstance = (CObjectMaint**)0x00842ADC; // .data:00841ACC ; CObjectMaint *CObjectMaint::s_pcInstance .data:00841ACC ?s_pcInstance@CObjectMaint@@1PAV1@A

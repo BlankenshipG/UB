@@ -9,259 +9,204 @@ namespace AcClient {
         public HashBaseData<T>** buckets;
         public UInt32 table_size;
         public Int32 fPlacementNew_;
+        public override string ToString() => $"type:HashBase<{typeof(T)}> vfptr:->(_Vtbl*)0x{(Int32)vfptr:X8}, table_mask:{table_mask:X8}, key_shift:{key_shift}, buckets:->(HashBaseData<{typeof(T)}>**)0x{(Int32)buckets:X8}, table_size:{table_size}, fPlacementNew_:{fPlacementNew_}";
 
+        /// <summary>
+        /// Returns the total # of items in the Hash.
+        /// WARNING- inefficient, has to walk every linked list in buckets[]
+        /// </summary>
         public int Count {
             get {
                 Int32 curIndex = 0;
-
-                Int32 curBucket_ = 0;
-                HashBaseData<T>* curPtr_ = null;
-                bool fEnd_ = false;
-
-                while (true) {
-                    if (curPtr_ != null) {
-                        curPtr_ = curPtr_->hash_next;
+                Int32 curBucket = 0;
+                HashBaseData<T>* curPtr = buckets[curBucket];
+                bool notfEnd = true;
+                while (notfEnd) {
+                    if (curPtr != null) {
+                        curPtr = curPtr->hash_next;
                         curIndex++;
                     }
-                    if (curPtr_ == null) {
-                        while (true) {
-                            curBucket_++;
-                            if (curBucket_ >= table_size) {
-                                fEnd_ = true;
-                                break;
-                            }
-                            curPtr_ = buckets[curBucket_];
-                            if (curPtr_ != null) break;
+                    while (curPtr == null) {
+                        curBucket++;
+                        if (curBucket >= table_size) {
+                            notfEnd = false;
+                            break;
                         }
+                        curPtr = buckets[curBucket];
                     }
-                    if (fEnd_) break;
                 }
                 return curIndex;
             }
         }
 
-        public HashBaseData<T>* this[int index] { get => GetByIndex(index); }
-        public override string ToString() => $"type:HashBase<{typeof(T)}> vfptr:->(_Vtbl*)0x{(Int32)vfptr:X8}, table_mask:{table_mask:X8}, key_shift:{key_shift}, buckets:->(HashBaseData<{typeof(T)}>**)0x{(Int32)buckets:X8}, table_size:{table_size}, fPlacementNew_:{fPlacementNew_}";
-        public bool Contains(T item) => GetByID(item) != null;
+        // public bool IsReadOnly => true;
 
+        // public T this[int index] { get { var item = GetByIndex(index); if (item == null) return default; return item->id; } set => throw new NotImplementedException(); }
+
+        /// <summary>
+        /// returns the Nth item in the hash
+        /// WARNING- inefficient, has to walk every linked list in buckets[], until it iterates to requested id.
+        /// </summary>
+        /// <param name="index">0-based index. overflow returns null</param>
+        /// <returns></returns>
         public HashBaseData<T>* GetByIndex(int index) {
             Int32 curIndex = 0;
-            Int32 curBucket_ = 0;
-            HashBaseData<T>* curPtr_ = buckets[curBucket_];
-            bool fEnd_ = false;
-            while (true) {
-                if (curPtr_ != null) {
-                    curPtr_ = curPtr_->hash_next;
+            Int32 curBucket = 0;
+            HashBaseData<T>* curPtr = buckets[curBucket];
+            bool notfEnd = true;
+            while (notfEnd) {
+                if (curPtr != null) {
+                    if (curIndex == index) return curPtr;
+                    curPtr = curPtr->hash_next;
                     curIndex++;
                 }
-                if (curPtr_ == null) {
-                    while (true) {
-                        curBucket_++;
-                        if (curBucket_ >= table_size) {
-                            fEnd_ = true;
-                            break;
-                        }
-                        curPtr_ = buckets[curBucket_];
-                        if (curPtr_ != null) break;
+                while (curPtr == null) {
+                    curBucket++;
+                    if (curBucket >= table_size) {
+                        notfEnd = false;
+                        break;
                     }
+                    curPtr = buckets[curBucket];
                 }
-                if (fEnd_) break;
-                if (curIndex == index) return curPtr_;
             }
             return null;
         }
 
-
-        public HashBaseData<T>* GetByID(T id) {
-            if (typeof(T) == typeof(UInt64)) {
-                UInt64 local = *(UInt64*)&id;
-                HashBaseData<UInt64>* iter = (HashBaseData<UInt64>*)buckets[(local ^ (local >> key_shift)) % table_size];
-                while (iter != null && !iter->id.Equals(id)) {
-                    iter = iter->hash_next;
-                }
-                if (iter == null || !iter->id.Equals(id))
-                    return null;
-                return (HashBaseData<T>*)iter;
-            }
-            UInt32 local32 = *(UInt32*)&id;
-            HashBaseData<UInt32>* iter32 = (HashBaseData<UInt32>*)buckets[(local32 ^ (local32 >> key_shift)) % table_size];
-            while (iter32 != null && !iter32->id.Equals(id)) {
-                iter32 = iter32->hash_next;
-            }
-            if (iter32 == null || !iter32->id.Equals(id))
-                return null;
-            return (HashBaseData<T>*)iter32;
+        /// <summary>
+        /// (UInt32) returns the requested item, by id.
+        /// far more efficient than iteration
+        /// </summary>
+        /// <param name="id">requested id</param>
+        /// <returns></returns>
+        public HashBaseData<T>* GetByID(UInt32 id) {
+            HashBaseData<UInt32>* iter = (HashBaseData<UInt32>*)buckets[(id ^ (id >> key_shift)) % table_size];
+            while (iter != null && iter->id != id) iter = iter->hash_next;
+            return (HashBaseData<T>*)iter;
         }
-        //public HashBaseData<UInt64>* GetByID(UInt64 id) {
-        //    HashBaseData<UInt64>* iter = (HashBaseData<UInt64>*)buckets[(id ^ (id >> key_shift)) % table_size];
-        //    while (iter != null && iter->id != id) {
-        //        iter = iter->hash_next;
-        //    }
-        //    if (iter->id != id)
-        //        return null;
-        //    return iter;
-        //}
 
+        /// <summary>
+        /// (UInt64) returns the requested item, by id.
+        /// far more efficient than iteration
+        /// </summary>
+        /// <param name="id">requested id</param>
+        /// <returns></returns>
+        public HashBaseData<T>* GetByID(UInt64 id) {
+            HashBaseData<UInt64>* iter = (HashBaseData<UInt64>*)buckets[(id ^ (id >> key_shift)) % table_size];
+            while (iter != null && iter->id != id) iter = iter->hash_next;
+            return (HashBaseData<T>*)iter;
+        }
 
-        //public List<Int32> GetList() {
-        //    List<Int32> ret = new List<Int32>();
+        /// <summary>
+        /// returns a System.Collections.Generic.List<T> of ids contained in the hash.
+        /// </summary>
+        /// <returns></returns>
+        public System.Collections.Generic.List<T> GetIDList() {
+            System.Collections.Generic.List<T> ret = new System.Collections.Generic.List<T>();
+            Int32 curIndex = 0;
+            Int32 curBucket = 0;
+            HashBaseData<T>* curPtr = buckets[curBucket];
+            bool notfEnd = true;
+            while (notfEnd) {
+                if (curPtr != null) {
+                    ret.Add(curPtr->id);
+                    curPtr = curPtr->hash_next;
+                    curIndex++;
+                }
+                while (curPtr == null) {
+                    curBucket++;
+                    if (curBucket >= table_size) {
+                        notfEnd = false;
+                        break;
+                    }
+                    curPtr = buckets[curBucket];
+                }
+            }
+            return ret;
+        }
 
-        //    Int32 curBucket_ = 0;
-        //    HashBaseData<T>* lastThisChain_ = null;
-        //    HashBaseData<T>* curPtr_ = null;
-        //    bool fEnd_ = false;
+        /// <summary>
+        /// populates array with ID List from hash, beginning at startIndex
+        /// safely truncates at array.Length
+        /// </summary>
+        /// <param name="array">pre-initialized array, to receive ID List</param>
+        /// <param name="startIndex">0-based hash index to begin at</param>
+        public void CopyTo(T[] array, int startIndex) {
+            Int32 hashIndex = 0;
+            Int32 curBucket = 0;
+            Int32 arrayIndex = 0;
+            HashBaseData<T>* curPtr = buckets[curBucket];
+            bool notfEnd = true;
+            while (notfEnd) {
+                if (curPtr != null) {
+                    if (hashIndex >= startIndex) array[arrayIndex++] = curPtr->id;
+                    curPtr = curPtr->hash_next;
+                    hashIndex++;
+                }
+                if (arrayIndex >= array.Length) return; // truncate at provided array length
+                while (curPtr == null) {
+                    curBucket++;
+                    if (curBucket >= table_size) {
+                        notfEnd = false;
+                        break;
+                    }
+                    curPtr = buckets[curBucket];
+                }
+            }
+        }
 
-        //    while (true) {
-        //        if (curPtr_ != null) {
-        //            lastThisChain_ = curPtr_;
-        //            curPtr_ = curPtr_->hash_next;
-        //        }
-        //        if (curPtr_ == null) {
-        //            while (true) {
-        //                var v3 = curBucket_ + 1;
-        //                lastThisChain_ = null;
-        //                curBucket_ = v3;
-        //                if (v3 >= table_size) {
-        //                    fEnd_ = true;
-        //                    break;
-        //                }
-        //                var v4 = buckets[v3];
-        //                curPtr_ = v4;
-        //                if (curPtr_ != null)
-        //                    break;
-        //            }
-        //        }
-        //        if (fEnd_)
-        //            break;
+        /// <summary>
+        /// (UInt32) Deletes id from the hash
+        /// </summary>
+        /// <param name="id">id to delete</param>
+        /// <returns>true if item existed</returns>
+        //public bool Remove(UInt32 id) => remove(id) != null;
 
-        //        ret.Add((Int32)curPtr_);
-        //    }
-        //    return ret;
-        //}
+        /// <summary>
+        /// (UInt64) Deletes id from the hash
+        /// </summary>
+        /// <param name="id">id to delete</param>
+        /// <returns>true if item existed</returns>
+        //public bool Remove(UInt64 id) => remove(id) != null;
 
         // Functions:
 
-        // HashBase<UInt32>.__Dtor:
-        public void __Dtor() => ((delegate* unmanaged[Thiscall]<HashBase<T>*>)0x004F7FC0)(); // .text:004F7380 ; void __thiscall HashBase<UInt32>::~HashBase<UInt32>(HashBase<UInt32> *this) .text:004F7380 ??1?$HashBase@K@@UAE@XZ
-
-        // HashBase<UInt32>.InternalInit:
-        public HashBase<T>* InternalInit(T table_size) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, T, HashBase<T>*>)0x004F7FE0)(ref this, table_size); // .text:004F73A0 ; void __thiscall HashBase<UInt32>::InternalInit(HashBase<UInt32> *this, UInt32 _table_size) .text:004F73A0 ?InternalInit@?$HashBase@K@@QAEXI@Z
-
         //// HashBase<UInt32>.remove:
-        public bool Remove(T item) => remove(item) != null;
-        public HashBaseData<T>* remove(T key) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, T, HashBaseData<T>*>)0x005085F0)(ref this, key); // .text:00507AC0 ; HashBaseData<UInt32> *__thiscall HashBase<UInt32>::remove(HashBase<UInt32> *this, UInt32 key) .text:00507AC0 ?remove@?$HashBase@K@@QAEPAV?$HashBaseData@K@@K@Z
-
-        //// HashBase<UInt32>.lookup:
-        //public HashBaseData<T>* lookup(UInt32 key) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, UInt32, HashBaseData<T>*>)0x005231D0)(ref this, key); // .text:00522680 ; MotionData *__thiscall LongHash<MotionData>::lookup(LongHash<MotionData> *this, unsigned int key) .text:00522680 ?lookup@?$LongHash@VMotionData@@@@QBEPAVMotionData@@K@Z proc near
-
-        //// HashBase<UInt32>.clobber:
-        public HashBaseData<T>* clobber(HashBaseData<T> newData) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, ref HashBaseData<T>, HashBaseData<T>*>)0x00512D10)(ref this, ref newData); // .text:00512240 ; HashBaseData<UInt32> *__thiscall HashBase<UInt32>::clobber(HashBase<UInt32> *this, HashBaseData<UInt32> *newData) .text:00512240 ?clobber@?$HashBase@K@@QAEPAV?$HashBaseData@K@@PAV2@@Z
+        //internal HashBaseData<UInt32>* remove(UInt32 key) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, UInt32, HashBaseData<UInt32>*>)0x005085F0)(ref this, key); // .text:00507AC0 ; HashBaseData<UInt32> *__thiscall HashBase<UInt32>::remove(HashBase<UInt32> *this, UInt32 key) .text:00507AC0 ?remove@?$HashBase@K@@QAEPAV?$HashBaseData@K@@K@Z
 
         //// HashBase<UInt64>.remove:
-        public bool Remove<UInt64>(UInt64 item) => remove(item) != null;
-        public HashBaseData<T>* remove<UInt64>(UInt64 key) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, UInt64, HashBaseData<T>*>)0x0054AC20)(ref this, key); // .text:0054A080 ; HashBaseData<UInt64> *__thiscall HashBase<UInt64>::remove(HashBase<UInt64> *this, UInt64 key) .text:0054A080 ?remove@?$HashBase@_K@@QAEPAV?$HashBaseData@_K@@_K@Z
-
-        //// HashBase<UInt64>.lookup:
-        //public bool Contains<UInt64>(UInt64 item) => (int)lookup(item) != 0;
-        //public HashBaseData<T>* lookup<UInt64>(UInt64 key) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, UInt64, HashBaseData<T>*>)0x0054ACB0)(ref this, key); // .text:0054A110 ; HashBaseData<UInt64> *__thiscall HashBase<UInt64>::lookup(HashBase<UInt64> *this, UInt64 key) .text:0054A110 ?lookup@?$HashBase@_K@@QBEPAV?$HashBaseData@_K@@_K@Z
-
-        // F- in efficiency; poc
-        public void CopyTo(T[] array, int arrayIndex) {
-            Int32 curBucket_ = 0;
-            Int32 curIndex = 0;
-            HashBaseData<T>* lastThisChain_ = null;
-            HashBaseData<T>* curPtr_ = null;
-            bool fEnd_ = false;
-
-            while (true) {
-                if (curPtr_ != null) {
-                    lastThisChain_ = curPtr_;
-                    curPtr_ = curPtr_->hash_next;
-                    curIndex++;
-                }
-                if (curPtr_ == null) {
-                    while (true) {
-                        curBucket_++;
-                        lastThisChain_ = null;
-                        if (curBucket_ >= table_size) {
-                            fEnd_ = true;
-                            break;
-                        }
-                        curPtr_ = buckets[curBucket_];
-                        if (curPtr_ != null)
-                            break;
-                    }
-                }
-                if (fEnd_)
-                    break;
-
-                if (curIndex >= arrayIndex)
-                    array[curIndex - arrayIndex] = curPtr_->id;
-            }
-        }
+        //internal HashBaseData<UInt64>* remove(UInt64 key) => ((delegate* unmanaged[Thiscall]<ref HashBase<T>, UInt64, HashBaseData<UInt64>*>)0x0054AC20)(ref this, key); // .text:0054A080 ; HashBaseData<UInt64> *__thiscall HashBase<UInt64>::remove(HashBase<UInt64> *this, UInt64 key) .text:0054A080 ?remove@?$HashBase@_K@@QAEPAV?$HashBaseData@_K@@_K@Z
     }
-
-
-
-
     public unsafe struct HashBaseData<T> where T : unmanaged {
         // Struct:
         public T vfptr; // don't ask.
         public HashBaseData<T>* hash_next;
         public T id;
         public override string ToString() => $"vfptr:->(HashBaseData<UInt32>Vtbl*)0x{vfptr:X8}, hash_next:->(HashBaseData<UInt32>*)0x{(Int32)hash_next:X8}, id:{id:X8}";
-
-
-        // Functions:
-
-        // HashBaseData<UInt32>.__scaDelDtor:
-        public void* __scaDelDtor(UInt32 a2) => ((delegate* unmanaged[Thiscall]<ref HashBaseData<T>, UInt32, void*>)0x00512DB0)(ref this, a2); // .text:0051FE80 ; void *__thiscall HashBaseData<UInt32>::`scalar deleting destructor'(LongNIValHashData<GlobalVoyeurInfo> *this, UInt32) .text:0051FE80 ??_G?$HashBaseData@K@@UAEPAXI@Z
     }
-
-
-
-
     public unsafe struct HashBaseIter<T> where T : unmanaged {
         // Struct:
         public HashBase<T>* myHash_;
-        public UInt32 curBucket_;
+        public Int32 curBucket_;
         public HashBaseData<T>* curPtr_;
         public HashBaseData<T>* lastThisChain_;
-        public Int32 fEnd_;
+        public Boolean fEnd_;
         public override string ToString() => $"myHash_:->(HashBase<UInt32>*)0x{(Int32)myHash_:X8}, curBucket_:{curBucket_:X8}, curPtr_:->(HashBaseData<UInt32>*)0x{(Int32)curPtr_:X8}, lastThisChain_:->(HashBaseData<UInt32>*)0x{(Int32)lastThisChain_:X8}, fEnd_:{fEnd_}";
-
-
-        // Functions:
-
+        
         // HashBaseIter<UInt32>.Next:
         public void Next() => ((delegate* unmanaged[Thiscall]<ref HashBaseIter<T>, void>)0x004D8D00)(ref this); // .text:004D80A0 ; void __thiscall HashBaseIter<UInt32>::Next(HashBaseIter<UInt32> *this) .text:004D80A0 ?Next@?$HashBaseIter@K@@QAEXXZ
-
-
-        // HashBaseIter<UInt32>.DeleteCurrent:
-        public void DeleteCurrent() => ((delegate* unmanaged[Thiscall]<ref HashBaseIter<T>, void>)0x004F8040)(ref this); // .text:004F7400 ; void __thiscall HashBaseIter<UInt32>::DeleteCurrent(HashBaseIter<UInt32> *this) .text:004F7400 ?DeleteCurrent@?$HashBaseIter@K@@QAEXXZ
-
-
-        // HashBaseIter<UInt64>.DeleteCurrent:
-        public void DeleteCurrent<UInt64>() => ((delegate* unmanaged[Thiscall]<ref HashBaseIter<T>, void>)0x0054AB40)(ref this); // .text:00549FA0 ; void __thiscall HashBaseIter<UInt64>::DeleteCurrent(HashBaseIter<UInt64> *this) .text:00549FA0 ?DeleteCurrent@?$HashBaseIter@_K@@QAEXXZ
 
         // HashBaseIter<UInt64>.Next:
         public void Next<UInt64>() => ((delegate* unmanaged[Thiscall]<ref HashBaseIter<T>, void>)0x0054ABD0)(ref this); // .text:0054A030 ; void __thiscall HashBaseIter<UInt64>::Next(HashBaseIter<UInt64> *this) .text:0054A030 ?Next@?$HashBaseIter@_K@@QAEXXZ
 
+
+        // HashBaseIter<UInt32>.DeleteCurrent:
+        //public void DeleteCurrent() => ((delegate* unmanaged[Thiscall]<ref HashBaseIter<T>, void>)0x004F8040)(ref this); // .text:004F7400 ; void __thiscall HashBaseIter<UInt32>::DeleteCurrent(HashBaseIter<UInt32> *this) .text:004F7400 ?DeleteCurrent@?$HashBaseIter@K@@QAEXXZ
+
+
+        // HashBaseIter<UInt64>.DeleteCurrent:
+        //public void DeleteCurrent<UInt64>() => ((delegate* unmanaged[Thiscall]<ref HashBaseIter<T>, void>)0x0054AB40)(ref this); // .text:00549FA0 ; void __thiscall HashBaseIter<UInt64>::DeleteCurrent(HashBaseIter<UInt64> *this) .text:00549FA0 ?DeleteCurrent@?$HashBaseIter@_K@@QAEXXZ
+
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     public unsafe struct LongNIValHash<T> where T : unmanaged {
         public HashBase<UInt32> hash;
@@ -273,10 +218,6 @@ namespace AcClient {
     public unsafe struct LongNIValHashIter<T> where T : unmanaged {
         public HashBaseIter<UInt32> iter;
     };
-
-
-
-
 
     public unsafe struct LongNIHash<T> where T : unmanaged {
         public LongNIHashData<T>** buckets;
@@ -368,11 +309,11 @@ namespace AcClient {
 
 
     public unsafe struct PackableHashData<KEY, DATA> where KEY : unmanaged where DATA : unmanaged {
-        public KEY _key;
-        public DATA _data;
-        public PackableHashData<KEY, DATA>* _next;
-        public Int32 _hashVal;
-        public override string ToString() => $"_key:{_key}, _data:({_data}), _next:->0x{(int)_next:X8}, _hashVal:{_hashVal}";
+        public KEY key;
+        public DATA data;
+        public PackableHashData<KEY, DATA>* next;
+        public Int32 hashVal;
+        public override string ToString() => $"key:{key}, data:({data}), next:->0x{(int)next:X8}, hashVal:{hashVal}";
 
     };
     //public unsafe struct PackableHashTable<KEY, DATA> : System.Collections.Generic.IList<KEY> where KEY : unmanaged where DATA : unmanaged {
@@ -380,19 +321,22 @@ namespace AcClient {
         // Struct:
         public PackObj a0;
         public Int32 m_fThrowawayDuplicateKeysOnUnPack;
-        public PackableHashData<KEY, DATA>** _buckets;
-        public UInt32 _table_size;
-        public UInt32 _currNum;
+        public PackableHashData<KEY, DATA>** buckets;
+        public UInt32 table_size;
+        public UInt32 currNum;
+
+
+        public override string ToString() => $"a0(PackObj):{a0}, m_fThrowawayDuplicateKeysOnUnPack(int):{m_fThrowawayDuplicateKeysOnUnPack}, _buckets:->(PackableHashData<UInt32,UInt32>**)0x{(int)buckets:X8}, _table_size:{table_size:X8}, _currNum:{currNum:X8}";
 
         public unsafe PackableHashData<KEY, DATA>* lookup(KEY _key) {
             PackableHashData<KEY, DATA>* cur_iter;
-            if (_table_size == 0 || _buckets == null) {
+            if (table_size == 0 || buckets == null) {
                 return null;
             }
-            cur_iter = _buckets[(*(uint*)&_key) % _table_size];
+            cur_iter = buckets[(*(uint*)&_key) % table_size];
             if (cur_iter != null) {
-                while (!_key.Equals(cur_iter->_key)) {
-                    cur_iter = cur_iter->_next;
+                while (!_key.Equals(cur_iter->key)) {
+                    cur_iter = cur_iter->next;
                     if (cur_iter == null)
                         return null;
                 }
@@ -400,7 +344,7 @@ namespace AcClient {
             }
             return null;
         }
-        public int Count { get => (int)_currNum; }
+        public int Count { get => (int)currNum; }
 
         public bool IsReadOnly => false;
 
@@ -412,26 +356,26 @@ namespace AcClient {
         }
 
         public PackableHashData<KEY, DATA>* GetByIndex(int _index) {
-            if (_table_size == 0 || _buckets == null || _index < 0 || _index >= (int)_currNum) return null;
+            if (table_size == 0 || buckets == null || _index < 0 || _index >= (int)currNum) return null;
             Int32 curIndex = 0;
             Int32 curBucket_ = 0;
-            PackableHashData<KEY, DATA>* curPtr_ = _buckets[curBucket_];
+            PackableHashData<KEY, DATA>* curPtr_ = buckets[curBucket_];
             bool fEnd_ = false;
             while (true) {
 
                 if (curPtr_ != null) {
                     if (curIndex == _index) return curPtr_;
-                    curPtr_ = curPtr_->_next;
+                    curPtr_ = curPtr_->next;
                     curIndex++;
                 }
                 if (curPtr_ == null) {
                     while (true) {
                         curBucket_++;
-                        if (curBucket_ >= _table_size) {
+                        if (curBucket_ >= table_size) {
                             fEnd_ = true;
                             break;
                         }
-                        curPtr_ = _buckets[curBucket_];
+                        curPtr_ = buckets[curBucket_];
                         if (curPtr_ != null) break;
                     }
                 }
@@ -439,9 +383,6 @@ namespace AcClient {
             }
             return null;
         }
-
-        public override string ToString() => $"a0(PackObj):{a0}, m_fThrowawayDuplicateKeysOnUnPack(int):{m_fThrowawayDuplicateKeysOnUnPack}, _buckets:->(PackableHashData<UInt32,UInt32>**)0x{(int)_buckets:X8}, _table_size:{_table_size:X8}, _currNum:{_currNum:X8}";
-
         /// <summary>
         /// copy to (pre-initialized) array. ex:
         ///    CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
@@ -454,31 +395,30 @@ namespace AcClient {
         /// <param name="array">pre initialized array to hold items from table</param>
         /// <param name="_index">index to start at (for chunking)</param>
         public void CopyTo(PackableHashData<KEY, DATA>*[] array, int _index) {
-            if (_table_size == 0 || _buckets == null || _index < 0 || _index >= (int)_currNum) return;
+            if (table_size == 0 || buckets == null || _index < 0 || _index >= (int)currNum || (table_size & 0x8000000) != 0) return;
             Int32 curIndex = 0;
             Int32 curBucket_ = 0;
             Int32 lastIdx = 0;
-            PackableHashData<KEY, DATA>* curPtr_ = _buckets[curBucket_];
+            PackableHashData<KEY, DATA>* curPtr_ = buckets[curBucket_];
             bool fEnd_ = false;
             while (true) {
-
                 if (curPtr_ != null) {
                     if (curIndex >= _index) {
                         if (lastIdx == array.Length) return;
                         array[lastIdx] = curPtr_;
                         lastIdx++;
                     }
-                    curPtr_ = curPtr_->_next;
+                    curPtr_ = curPtr_->next;
                     curIndex++;
                 }
                 if (curPtr_ == null) {
                     while (true) {
                         curBucket_++;
-                        if (curBucket_ >= _table_size) {
+                        if (curBucket_ >= table_size) {
                             fEnd_ = true;
                             break;
                         }
-                        curPtr_ = _buckets[curBucket_];
+                        curPtr_ = buckets[curBucket_];
                         if (curPtr_ != null) break;
                     }
                 }
@@ -487,6 +427,34 @@ namespace AcClient {
             return;
         }
 
+
+        /// <summary>
+        /// returns a System.Collections.Generic.List<T> of ids contained in the hash.
+        /// </summary>
+        /// <returns></returns>
+        public System.Collections.Generic.Dictionary<KEY, DATA> GetDict() {
+            System.Collections.Generic.Dictionary<KEY, DATA> ret = new();
+            Int32 curIndex = 0;
+            Int32 curBucket = 0;
+            PackableHashData<KEY, DATA>* curPtr = buckets[curBucket];
+            bool notfEnd = true;
+            while (notfEnd) {
+                if (curPtr != null) {
+                    ret.Add(curPtr->key, curPtr->data);
+                    curPtr = curPtr->next;
+                    curIndex++;
+                }
+                while (curPtr == null) {
+                    curBucket++;
+                    if (curBucket >= table_size) {
+                        notfEnd = false;
+                        break;
+                    }
+                    curPtr = buckets[curBucket];
+                }
+            }
+            return ret;
+        }
         //public bool Remove(KEY item) {
         //    PackableHashData<KEY, DATA>* lastThisChain = null;
         //    uint v6 = (*(uint*)(&item)) % _table_size;
@@ -513,7 +481,7 @@ namespace AcClient {
         //    return false;
         //}
 
-        public static delegate* unmanaged[Cdecl]<void*, void> operator_delete = (delegate* unmanaged[Cdecl]<void*, void>)0x005DF15E; // .text:005DF15E ; void __cdecl operator delete(void *)
+        // public static delegate* unmanaged[Cdecl]<void*, void> operator_delete = (delegate* unmanaged[Cdecl]<void*, void>)0x005DF15E; // .text:005DF15E ; void __cdecl operator delete(void *)
 
     }
     //public unsafe struct PackableHashIterator<KEY, DATA> : IEnumerator<KEY> where KEY : unmanaged where DATA : unmanaged {

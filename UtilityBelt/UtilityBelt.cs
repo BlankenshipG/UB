@@ -184,7 +184,7 @@ namespace UtilityBelt {
         public Networking Networking;
         public NetworkUI NetworkUI;
         public OverlayMap OverlayMap;
-        public Player Player;
+        public Qualities Qualities;
         public PlayerOptions PlayerOptions;
         public Professors Professors;
         public QuestTracker QuestTracker;
