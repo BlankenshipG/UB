@@ -1,6 +1,6 @@
 ﻿using System;
 using UtilityBelt.Lib;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 using AcClient;
 using System.Runtime.InteropServices;
 using ImGuiNET;
@@ -10,7 +10,49 @@ namespace UtilityBelt.Tools {
     [Summary("Provides an XP Meter overlay that works past 275")]
     [FullDescription(@"TODO: Write this. This is still under development.")]
     public class XPMeter : ToolBase {
+        private UBService.Views.Hud hud;
+
+        /// "current" totals
+        /// </summary>
+        public Int64 lastXP = 0;
+        public Int64 lastLUM = 0;
+
+        /// <summary>
+        /// amount accumulated since `start_time`
+        /// </summary>
+        public Int64 accum_XP = 0;
+        public Int64 accum_LUM = 0;
+
+        /// <summary>
+        /// client timestamp of last reset
+        /// </summary>
+        public Double start_time = 0;
+
+        public bool hasLuminance = false;
+
+        /// <summary>
+        ///  XP/hr
+        /// </summary>
+        public Double XP() => (accum_XP / RunTime()) * 3600;
+
+        /// <summary>
+        ///  LUM/hr
+        /// </summary>
+        public Double LUM() => (accum_LUM / RunTime()) * 3600;
+
+        /// <summary>
+        ///  # of seconds since reset
+        /// </summary>
+        public unsafe Double RunTime() => *Timer.cur_time - start_time;
+
         private UBService.Hud hud;
+        private UBHud.Button ResetBtn;
+        private UBHud.Label XPLabel;
+
+        private const short WM_MOUSEMOVE = 0x0200;
+        private const short WM_LBUTTONDOWN = 0x0201;
+        private const short WM_LBUTTONUP = 0x0202;
+
         #region Config
         [Summary("Enabled")]
         public Setting<bool> Enabled = new Setting<bool>(true);
@@ -66,12 +108,28 @@ namespace UtilityBelt.Tools {
         #endregion //resetxp[]
         #region xpmeter[]
         [ExpressionMethod("xpmeter")]
-        [ExpressionReturn(typeof(string), "XP Meter Text")]
-        [Summary("Returns the XP Meter Text")]
-        [Example("xpmeter[]", "500m XP, 51s, 35.39b XP/hr")]
-        public unsafe object xpmeter() => Gloat();
+        #region Common Interface
+        private unsafe void ResetMeter() {
+            WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
+            accum_XP = 0;
+            accum_LUM = 0;
+            start_time = *Timer.cur_time;
+        }
+        private unsafe string Gloat() {
+            if (hasLuminance) return $"{(ShowTotals ? $"{Util.formatExperience(accum_XP):n0} XP and {Util.formatExperience(accum_LUM):n0} LUM, " : "")}{(ShowTime ? $"{Util.formatDuration(RunTime()):n0}, " : "")}{Util.formatExperience(XP()):n0} XP/hr and {Util.formatExperience(LUM()):n0} LUM/hr";
+            else return $"{(ShowTotals ? $"{Util.formatExperience(accum_XP):n0} XP, " : "")}{(ShowTime ? $"{Util.formatDuration(RunTime()):n0}, " : "")}{Util.formatExperience(XP()):n0} XP/hr";
         #endregion //xptotal[]
-        #region xpduration[]
+        public Int64 lastXP = 0; // current total XP
+        public Int64 lastLUM = 0; // current total LUM
+        public Int64 accum_XP = 0; // XP accumulated since `start_time`
+        public Int64 accum_LUM = 0; // LUM accumulated since `start_time`
+        public Double start_time = 0; // client timestamp of last reset
+        public Double XP() => (accum_XP / RunTime()) * 3600; // XP/hr
+        public Double LUM() => (accum_LUM / RunTime()) * 3600; // LUM/hr
+        public unsafe Double RunTime() => *Timer.cur_time - start_time; //  # of seconds since reset
+        #endregion
+        #region Initialization
+        public XPMeter(UtilityBeltPlugin ub, string name) : base(ub, name) { }
         [ExpressionMethod("xpduration")]
         [ExpressionReturn(typeof(double), "Number of seconds the xp meter has been running.")]
         [Summary("Returns the number of seconds the xp meter has been running.")]
@@ -97,8 +155,17 @@ namespace UtilityBelt.Tools {
         [ExpressionReturn(typeof(double), "Average XP/hr")]
         [Summary("Returns the average XP/hr, since the last reset.")]
         [Example("xpavg[]", "234567890")]
+                // LogError($"Success reading qualities. xp:{lastXP:n0}, lum:{lastLUM:n0}, hasLuminance: {hasLuminance}");
+            }
+            else {
+                LogError($"Error accessing player qualities");
+                return;
         public unsafe object xpavg() => XP();
-        #endregion //xpavg[]
+            if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Setup(new ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64))) {
+                LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install falure");
+                return;
+            } // else LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install success");
+            Hud_Show();
         #region lumavg[]
         [ExpressionMethod("lumavg")]
         [ExpressionReturn(typeof(double), "Average LUM/hr")]
@@ -107,32 +174,16 @@ namespace UtilityBelt.Tools {
         public unsafe object lumavg() => LUM();
         #endregion //lumavg[]
         #endregion //Expressions
-        #region Common Interface
-        private unsafe void ResetMeter() {
-            WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
-            accum_XP = 0;
-            accum_LUM = 0;
-            start_time = *Timer.cur_time;
+            } // else LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 remove success");
+            Hud_Hide();
         }
-        private unsafe string Gloat() {
-            if (hasLuminance) return $"{(ShowTotals ? $"{Util.formatExperience(accum_XP):n0} XP and {Util.formatExperience(accum_LUM):n0} LUM, " : "")}{(ShowTime ? $"{Util.formatDuration(RunTime()):n0}, " : "")}{Util.formatExperience(XP()):n0} XP/hr and {Util.formatExperience(LUM()):n0} LUM/hr";
-            else return $"{(ShowTotals ? $"{Util.formatExperience(accum_XP):n0} XP, " : "")}{(ShowTime ? $"{Util.formatDuration(RunTime()):n0}, " : "")}{Util.formatExperience(XP()):n0} XP/hr";
-        }
-        public Int64 lastXP = 0; // current total XP
-        public Int64 lastLUM = 0; // current total LUM
-        public Int64 accum_XP = 0; // XP accumulated since `start_time`
-        public Int64 accum_LUM = 0; // LUM accumulated since `start_time`
-        public Double start_time = 0; // client timestamp of last reset
-        public Double XP() => (accum_XP / RunTime()) * 3600; // XP/hr
-        public Double LUM() => (accum_LUM / RunTime()) * 3600; // LUM/hr
-        public unsafe Double RunTime() => *Timer.cur_time - start_time; //  # of seconds since reset
         #endregion
-        #region Initialization
-        public XPMeter(UtilityBeltPlugin ub, string name) : base(ub, name) { }
-        public override void Init() {
-            base.Init();
-            Enabled.Changed += XPMeter_Enabled_Changed;
-            if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
+        #region HOOK ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
+        internal Hook ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook = new AcClient.Hook(0x00559C40, 0x006AF9DB);
+        // .text:00559C40 ; public: unsigned long __thiscall ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(unsigned char,unsigned long,__int64)
+        // .text:006AF9DB                 call    ?Handle_Qualities__PrivateUpdateInt64@ClientObjMaintSystem@@QAEKEK_J@Z ; ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(uchar,ulong,__int64)
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate UInt32 ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
+        private unsafe UInt32 ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val) {
                 UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
             else
                 TryEnable();
@@ -146,25 +197,16 @@ namespace UtilityBelt.Tools {
             else Hud_Hide();
         }
         #endregion
-        #region Overall Enable/Disable
-        private bool hasLuminance = false;
-        public unsafe void EnableMeter() {
-            if ((*CPhysicsObj.player_object) != null && (*CPhysicsObj.player_object)->weenie_obj != null && (*CPhysicsObj.player_object)->weenie_obj->m_pQualities != null) {
+        #region Hud Show/Hide
+        internal void Hud_Show() {
+            Hud_Hide();
+            hud = UBService.Views.HudManager.CreateHud("XP Meter");
                 CBaseQualities* playerQualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
                 lastXP = playerQualities->Get(STypeInt64.AVAILABLE_EXPERIENCE);
                 lastLUM = playerQualities->Get(STypeInt64.AVAILABLE_LUMINANCE);
                 hasLuminance = playerQualities->Get(STypeInt64.MAXIMUM_LUMINANCE) != 0 && playerQualities->Get(STypeInt.LEVEL) >= 200;
-                // LogError($"Success reading qualities. xp:{lastXP:n0}, lum:{lastLUM:n0}, hasLuminance: {hasLuminance}");
             }
-            else {
-                LogError($"Error accessing player qualities");
-                return;
-            }
-            if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Setup(new ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64))) {
-                LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install falure");
-                return;
-            } // else LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 install success");
-            Hud_Show();
+            catch { }
             accum_XP = 0;
             accum_LUM = 0;
             start_time = *Timer.cur_time;
@@ -173,16 +215,45 @@ namespace UtilityBelt.Tools {
             if (!ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook.Remove()) {
                 LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 remove falure");
                 return;
-            } // else LogError($"HOOK>ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64 remove success");
-            Hud_Hide();
+            switch (e.PropertyName) {
+                case "Enabled":
+                    TryEnable();
+                    break;
+                case "HudX":
+                case "HudY":
+                case "TextColor":
+                case "BackgroundColor":
+                case "HudFont":
+                case "HudFontSize":
+                    ClearHud();
+                    CreateHud();
+                    break;
+            }
         }
-        #endregion
-        #region HOOK ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
-        internal Hook ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_hook = new AcClient.Hook(0x00559C40, 0x006AF9DB);
-        // .text:00559C40 ; public: unsigned long __thiscall ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(unsigned char,unsigned long,__int64)
-        // .text:006AF9DB                 call    ?Handle_Qualities__PrivateUpdateInt64@ClientObjMaintSystem@@QAEKEK_J@Z ; ClientObjMaintSystem::Handle_Qualities__PrivateUpdateInt64(uchar,ulong,__int64)
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate UInt32 ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64_def(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
-        private unsafe UInt32 ClientObjMaintSystem__Handle_Qualities__PrivateUpdateInt64(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val) {
+
+
+        /// <summary>
+        /// safely remove hook, stop counter, and remove hud
+        /// </summary>
+        public void Stop() {
+            _hook.Remove();
+            ClearHud();
+        }
+
+        /// <summary>
+        /// super secret squirel numbers. ohh wait- these are the entrypoint, and call location for `ClientObjMaintSystem.Handle_Qualities__PrivateUpdateInt64`
+        /// </summary>
+        internal Hook _hook = new AcClient.Hook(0x00559C40, 0x006AF9DB);
+
+        /// <summary>
+        /// boilerplate delegate stuff
+        /// </summary>
+        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] internal unsafe delegate UInt32 def(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val);
+
+        /// <summary>
+        /// Detour function- the client thinks this is ClientObjMaintSystem.Handle_Qualities__PrivateUpdateInt64, so make sure you call the real thing
+        /// </summary>
+        private unsafe UInt32 hook(ClientObjMaintSystem* This, char wts, UInt32 stype, Int64 val) {
             switch (stype) {
                 case 2:
                     if (val - lastXP > 0) accum_XP += val - lastXP;
@@ -195,10 +266,15 @@ namespace UtilityBelt.Tools {
             }
             return This->Handle_Qualities__PrivateUpdateInt64(wts, stype, val);
         }
-        #endregion
-        #region Hud Show/Hide
-        internal void Hud_Show() {
-            Hud_Hide();
+
+        private unsafe void Reset() {
+            Logger.WriteToChat($"Resetting XP Meter after {*Timer.cur_time - start_time:n0} seconds, {accum_XP:n0} XP, and {accum_LUM:n0} LUM");
+            accum_XP = 0;
+            accum_LUM = 0;
+            start_time = *Timer.cur_time;
+        }
+
+        internal void CreateHud() {
             hud = UBService.HudManager.CreateHud("XP Meter");
             hud.ShowInBar = false;
             hud.ShouldHide += Hud_ShouldHide;
