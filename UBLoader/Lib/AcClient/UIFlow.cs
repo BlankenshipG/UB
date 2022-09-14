@@ -494,6 +494,31 @@ namespace AcClient {
         // Globals:
         public static ClientUISystem** s_pUISystem = (ClientUISystem**)0x00871354; // .data:00870344 ; ClientUISystem *ClientUISystem::s_pUISystem .data:00870344 ?s_pUISystem@ClientUISystem@@1PAV1@A
     }
+    public unsafe struct ClientSystem {
+        // Struct:
+        public Interface a0;
+        public gmNoticeHandler a1;
+        public override string ToString() => $"a0(Interface):{a0}, a1(gmNoticeHandler):{a1}";
+
+        // Functions:
+
+        // ClientSystem.AddTextToScroll:
+        public static void AddTextToScroll(PStringBase<char>* i_text, UInt32 i_ltt, Byte i_sendToAPI, UInt32 i_nOverrideDestination) => ((delegate* unmanaged[Thiscall]<ClientUISystem*, PStringBase<char>*, UInt32, Byte, UInt32, void>)0x004C3010)(*ClientUISystem.s_pUISystem, i_text, i_ltt, i_sendToAPI, i_nOverrideDestination); // .text:004C2420 ; void __thiscall ClientSystem::AddTextToScroll(ClientSystem *this, PStringBase<char> *i_text, unsigned int i_ltt, bool i_sendToAPI, unsigned int i_nOverrideDestination) .text:004C2420 ?AddTextToScroll@ClientSystem@@QAEXABV?$PStringBase@D@@K_NK@Z
+
+        // ClientSystem.AddTextToScroll:
+        public static void AddTextToScroll(PStringBase<UInt16>* i_text, UInt32 i_logTextType, Byte i_sendToAPI, UInt32 i_nOverrideDestination) => ((delegate* unmanaged[Thiscall]<ClientUISystem*, PStringBase<UInt16>*, UInt32, Byte, UInt32, void>)0x005649F0)(*ClientUISystem.s_pUISystem, i_text, i_logTextType, i_sendToAPI, i_nOverrideDestination); // .text:00563C50 ; void __thiscall ClientSystem::AddTextToScroll(ClientSystem *this, PStringBase<unsigned short> *i_text, unsigned int i_logTextType, bool i_sendToAPI, unsigned int i_nOverrideDestination) .text:00563C50 ?AddTextToScroll@ClientSystem@@QAEXABV?$PStringBase@G@@K_NK@Z
+
+        public static void AddTextToScroll(string i_text, UInt32 i_ltt, Byte i_sendToAPI, UInt32 i_nOverrideDestination) {
+            byte[] bytes = System.Text.Encoding.ASCII.GetBytes(i_text);
+            fixed (byte* p_text = bytes) AddTextToScroll(p_text, i_ltt, i_sendToAPI, i_nOverrideDestination);
+        }
+
+        // ClientSystem.AddTextToScroll:
+        public static void AddTextToScroll(byte* i_text, UInt32 i_ltt, Byte i_sendToAPI, UInt32 i_nOverrideDestination) => ((delegate* unmanaged[Thiscall]<ClientUISystem*, byte*, UInt32, Byte, UInt32, void>)0x004882F0)(*ClientUISystem.s_pUISystem, i_text, i_ltt, i_sendToAPI, i_nOverrideDestination); // .text:00487FC0 ; void __thiscall ClientSystem::AddTextToScroll(ClientSystem *this, const char *i_text, unsigned int i_ltt, bool i_sendToAPI, unsigned int i_nOverrideDestination) .text:00487FC0 ?AddTextToScroll@ClientSystem@@QAEXPBDK_NK@Z
+
+        // Globals:
+        public static _iobuf** s_pLogFile = (_iobuf**)0x008712C4; // .data:008702B4 ; _iobuf *ClientSystem::s_pLogFile .data:008702B4 ?s_pLogFile@ClientSystem@@1PAU_iobuf@@A
+    }
     public unsafe struct Proto_UI {
 
         // Functions:

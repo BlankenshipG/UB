@@ -55,267 +55,255 @@ namespace AcClient {
         // Functions:
 
         // CPlayerSystem.__Ctor:
-        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x005611E0)(ref this); // .text:00560470 ; void __thiscall CPlayerSystem::CPlayerSystem(CPlayerSystem *this) .text:00560470 ??0CPlayerSystem@@QAE@XZ
+        public static void __Ctor() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x005611E0)(*s_pPlayerSystem); // .text:00560470 ; void __thiscall CPlayerSystem::CPlayerSystem(CPlayerSystem *this) .text:00560470 ??0CPlayerSystem@@QAE@XZ
 
         // CPlayerSystem.AccountHasThroneOfDestiny:
-        public Byte AccountHasThroneOfDestiny() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Byte>)0x0055E470)(ref this); // .text:0055D750 ; bool __thiscall CPlayerSystem::AccountHasThroneOfDestiny(CPlayerSystem *this) .text:0055D750 ?AccountHasThroneOfDestiny@CPlayerSystem@@QAE_NXZ
+        public static Byte AccountHasThroneOfDestiny() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Byte>)0x0055E470)(*s_pPlayerSystem); // .text:0055D750 ; bool __thiscall CPlayerSystem::AccountHasThroneOfDestiny(CPlayerSystem *this) .text:0055D750 ?AccountHasThroneOfDestiny@CPlayerSystem@@QAE_NXZ
 
         // CPlayerSystem.AddRef:
-        public UInt32 AddRef() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32>)0x0055F0D0)(ref this); // .text:0055E3B0 ; unsigned int __thiscall CPlayerSystem::AddRef(CPlayerSystem *this) .text:0055E3B0 ?AddRef@CPlayerSystem@@UBEKXZ
+        public static UInt32 AddRef() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32>)0x0055F0D0)(*s_pPlayerSystem); // .text:0055E3B0 ; unsigned int __thiscall CPlayerSystem::AddRef(CPlayerSystem *this) .text:0055E3B0 ?AddRef@CPlayerSystem@@UBEKXZ
 
         // CPlayerSystem.AttemptSendLoginCompleteNotification:
-        public void AttemptSendLoginCompleteNotification() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00563CC0)(ref this); // .text:00562F20 ; void __thiscall CPlayerSystem::AttemptSendLoginCompleteNotification(CPlayerSystem *this) .text:00562F20 ?AttemptSendLoginCompleteNotification@CPlayerSystem@@QAEXXZ
+        public static void AttemptSendLoginCompleteNotification() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00563CC0)(*s_pPlayerSystem); // .text:00562F20 ; void __thiscall CPlayerSystem::AttemptSendLoginCompleteNotification(CPlayerSystem *this) .text:00562F20 ?AttemptSendLoginCompleteNotification@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.AutoSort:
-        public Byte AutoSort(UInt32 _item, int _wield, int _quiet) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, int, int, Byte>)0x00561710)(ref this, _item, _wield, _quiet); // .text:005609A0 ; bool __thiscall CPlayerSystem::AutoSort(CPlayerSystem *this, unsigned int _item, int _wield, int _quiet) .text:005609A0 ?AutoSort@CPlayerSystem@@QAE_NKHH@Z
+        public static Byte AutoSort(UInt32 _item, int _wield, int _quiet) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, int, int, Byte>)0x00561710)(*s_pPlayerSystem, _item, _wield, _quiet); // .text:005609A0 ; bool __thiscall CPlayerSystem::AutoSort(CPlayerSystem *this, unsigned int _item, int _wield, int _quiet) .text:005609A0 ?AutoSort@CPlayerSystem@@QAE_NKHH@Z
 
         // CPlayerSystem.AutoWear:
-        public Byte AutoWear(UInt32 _item, int* _blockedBySelf, int _quiet) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, int*, int, Byte>)0x00560F30)(ref this, _item, _blockedBySelf, _quiet); // .text:005601C0 ; bool __thiscall CPlayerSystem::AutoWear(CPlayerSystem *this, unsigned int _item, int *_blockedBySelf, int _quiet) .text:005601C0 ?AutoWear@CPlayerSystem@@QAE_NKAAHH@Z
+        public static Byte AutoWear(UInt32 _item, int* _blockedBySelf, int _quiet) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, int*, int, Byte>)0x00560F30)(*s_pPlayerSystem, _item, _blockedBySelf, _quiet); // .text:005601C0 ; bool __thiscall CPlayerSystem::AutoWear(CPlayerSystem *this, unsigned int _item, int *_blockedBySelf, int _quiet) .text:005601C0 ?AutoWear@CPlayerSystem@@QAE_NKAAHH@Z
 
         // CPlayerSystem.AutoWearIsLegal:
-        public Byte AutoWearIsLegal(UInt32 _item, int* _blockedBySelf, int _quiet) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, int*, int, Byte>)0x0055FCB0)(ref this, _item, _blockedBySelf, _quiet); // .text:0055EF40 ; bool __thiscall CPlayerSystem::AutoWearIsLegal(CPlayerSystem *this, unsigned int _item, int *_blockedBySelf, int _quiet) .text:0055EF40 ?AutoWearIsLegal@CPlayerSystem@@QAE_NKAAHH@Z
+        public static Byte AutoWearIsLegal(UInt32 _item, int* _blockedBySelf, int _quiet) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, int*, int, Byte>)0x0055FCB0)(*s_pPlayerSystem, _item, _blockedBySelf, _quiet); // .text:0055EF40 ; bool __thiscall CPlayerSystem::AutoWearIsLegal(CPlayerSystem *this, unsigned int _item, int *_blockedBySelf, int _quiet) .text:0055EF40 ?AutoWearIsLegal@CPlayerSystem@@QAE_NKAAHH@Z
 
         // CPlayerSystem.AutoWield:
-        public Byte AutoWield(UInt32 _item, UI_SLOT_SIDE _slotSide, int _quiet, int _unblock, int _autosortOnFail, int _trySecondChoiceSide) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, UI_SLOT_SIDE, int, int, int, int, Byte>)0x005617D0)(ref this, _item, _slotSide, _quiet, _unblock, _autosortOnFail, _trySecondChoiceSide); // .text:00560A60 ; bool __thiscall CPlayerSystem::AutoWield(CPlayerSystem *this, unsigned int _item, UI_SLOT_SIDE _slotSide, int _quiet, int _unblock, int _autosortOnFail, int _trySecondChoiceSide) .text:00560A60 ?AutoWield@CPlayerSystem@@QAE_NKW4UI_SLOT_SIDE@@HHHH@Z
+        public static Byte AutoWield(UInt32 _item, UI_SLOT_SIDE _slotSide, int _quiet, int _unblock, int _autosortOnFail, int _trySecondChoiceSide) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, UI_SLOT_SIDE, int, int, int, int, Byte>)0x005617D0)(*s_pPlayerSystem, _item, _slotSide, _quiet, _unblock, _autosortOnFail, _trySecondChoiceSide); // .text:00560A60 ; bool __thiscall CPlayerSystem::AutoWield(CPlayerSystem *this, unsigned int _item, UI_SLOT_SIDE _slotSide, int _quiet, int _unblock, int _autosortOnFail, int _trySecondChoiceSide) .text:00560A60 ?AutoWield@CPlayerSystem@@QAE_NKW4UI_SLOT_SIDE@@HHHH@Z
 
         // CPlayerSystem.AutoWieldIsLegal:
-        public Byte AutoWieldIsLegal(UInt32 _item, int _quiet) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, int, Byte>)0x0055FAD0)(ref this, _item, _quiet); // .text:0055ED60 ; bool __thiscall CPlayerSystem::AutoWieldIsLegal(CPlayerSystem *this, unsigned int _item, int _quiet) .text:0055ED60 ?AutoWieldIsLegal@CPlayerSystem@@QAE_NKH@Z
+        public static Byte AutoWieldIsLegal(UInt32 _item, int _quiet) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, int, Byte>)0x0055FAD0)(*s_pPlayerSystem, _item, _quiet); // .text:0055ED60 ; bool __thiscall CPlayerSystem::AutoWieldIsLegal(CPlayerSystem *this, unsigned int _item, int _quiet) .text:0055ED60 ?AutoWieldIsLegal@CPlayerSystem@@QAE_NKH@Z
 
         // CPlayerSystem.Begin:
-        public void Begin() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055E130)(ref this); // .text:0055D410 ; void __thiscall CPlayerSystem::Begin(CPlayerSystem *this) .text:0055D410 ?Begin@CPlayerSystem@@IAEXXZ
+        public static void Begin() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055E130)(*s_pPlayerSystem); // .text:0055D410 ; void __thiscall CPlayerSystem::Begin(CPlayerSystem *this) .text:0055D410 ?Begin@CPlayerSystem@@IAEXXZ
 
         // CPlayerSystem.CalculateObjectRangeChecks:
-        public void CalculateObjectRangeChecks() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x005600D0)(ref this); // .text:0055F360 ; void __thiscall CPlayerSystem::CalculateObjectRangeChecks(CPlayerSystem *this) .text:0055F360 ?CalculateObjectRangeChecks@CPlayerSystem@@QAEXXZ
+        public static void CalculateObjectRangeChecks() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x005600D0)(*s_pPlayerSystem); // .text:0055F360 ; void __thiscall CPlayerSystem::CalculateObjectRangeChecks(CPlayerSystem *this) .text:0055F360 ?CalculateObjectRangeChecks@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.DeleteCharacter:
-        public void DeleteCharacter(UInt32 i_iidAvatar) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x005605A0)(ref this, i_iidAvatar); // .text:0055F830 ; void __thiscall CPlayerSystem::DeleteCharacter(CPlayerSystem *this, unsigned int i_iidAvatar) .text:0055F830 ?DeleteCharacter@CPlayerSystem@@QAEXK@Z
+        public static void DeleteCharacter(UInt32 i_iidAvatar) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x005605A0)(*s_pPlayerSystem, i_iidAvatar); // .text:0055F830 ; void __thiscall CPlayerSystem::DeleteCharacter(CPlayerSystem *this, unsigned int i_iidAvatar) .text:0055F830 ?DeleteCharacter@CPlayerSystem@@QAEXK@Z
 
         // CPlayerSystem.End:
-        public void End() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00561430)(ref this); // .text:005606C0 ; void __thiscall CPlayerSystem::End(CPlayerSystem *this) .text:005606C0 ?End@CPlayerSystem@@IAEXXZ
+        public static void End() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00561430)(*s_pPlayerSystem); // .text:005606C0 ; void __thiscall CPlayerSystem::End(CPlayerSystem *this) .text:005606C0 ?End@CPlayerSystem@@IAEXXZ
 
         // CPlayerSystem.ExecuteLogOff:
-        public void ExecuteLogOff() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055E4A0)(ref this); // .text:0055D780 ; void __thiscall CPlayerSystem::ExecuteLogOff(CPlayerSystem *this) .text:0055D780 ?ExecuteLogOff@CPlayerSystem@@QAEXXZ
+        public static void ExecuteLogOff() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055E4A0)(*s_pPlayerSystem); // .text:0055D780 ; void __thiscall CPlayerSystem::ExecuteLogOff(CPlayerSystem *this) .text:0055D780 ?ExecuteLogOff@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.Farther:
-        public Byte Farther(Double dist_a, UInt32 id_a, Double dist_b, UInt32 id_b) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Double, UInt32, Double, UInt32, Byte>)0x0055E550)(ref this, dist_a, id_a, dist_b, id_b); // .text:0055D830 ; bool __thiscall CPlayerSystem::Farther(CPlayerSystem *this, long double dist_a, unsigned int id_a, long double dist_b, unsigned int id_b) .text:0055D830 ?Farther@CPlayerSystem@@QAE_NNKNK@Z
+        public static Byte Farther(Double dist_a, UInt32 id_a, Double dist_b, UInt32 id_b) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Double, UInt32, Double, UInt32, Byte>)0x0055E550)(*s_pPlayerSystem, dist_a, id_a, dist_b, id_b); // .text:0055D830 ; bool __thiscall CPlayerSystem::Farther(CPlayerSystem *this, long double dist_a, unsigned int id_a, long double dist_b, unsigned int id_b) .text:0055D830 ?Farther@CPlayerSystem@@QAE_NNKNK@Z
 
         // CPlayerSystem.GetCharGenState:
-        public ClientCharGenState* GetCharGenState() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, ClientCharGenState*>)0x0055E1E0)(ref this); // .text:0055D4C0 ; ClientCharGenState *__thiscall CPlayerSystem::GetCharGenState(CPlayerSystem *this) .text:0055D4C0 ?GetCharGenState@CPlayerSystem@@QAEAAVClientCharGenState@@XZ
+        public static ClientCharGenState* GetCharGenState() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, ClientCharGenState*>)0x0055E1E0)(*s_pPlayerSystem); // .text:0055D4C0 ; ClientCharGenState *__thiscall CPlayerSystem::GetCharGenState(CPlayerSystem *this) .text:0055D4C0 ?GetCharGenState@CPlayerSystem@@QAEAAVClientCharGenState@@XZ
 
         // CPlayerSystem.GetComponentTracker:
-        public ComponentTracker* GetComponentTracker() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, ComponentTracker*>)0x0055E220)(ref this); // .text:0055D500 ; ComponentTracker *__thiscall CPlayerSystem::GetComponentTracker(CPlayerSystem *this) .text:0055D500 ?GetComponentTracker@CPlayerSystem@@QAEPAVComponentTracker@@XZ
+        public static ComponentTracker* GetComponentTracker() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, ComponentTracker*>)0x0055E220)(*s_pPlayerSystem); // .text:0055D500 ; ComponentTracker *__thiscall CPlayerSystem::GetComponentTracker(CPlayerSystem *this) .text:0055D500 ?GetComponentTracker@CPlayerSystem@@QAEPAVComponentTracker@@XZ
 
         // CPlayerSystem.GetPlayerSystem:
         public static CPlayerSystem* GetPlayerSystem() => ((delegate* unmanaged[Cdecl]<CPlayerSystem*>)0x0055E1D0)(); // .text:0055D4B0 ; CPlayerSystem *__cdecl CPlayerSystem::GetPlayerSystem() .text:0055D4B0 ?GetPlayerSystem@CPlayerSystem@@SAPAV1@XZ
 
         // CPlayerSystem.GetRadarRadius:
-        public Single GetRadarRadius() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Single>)0x0055E5A0)(ref this); // .text:0055D880 ; float __thiscall CPlayerSystem::GetRadarRadius(CPlayerSystem *this) .text:0055D880 ?GetRadarRadius@CPlayerSystem@@QAEMXZ
+        public static Single GetRadarRadius() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Single>)0x0055E5A0)(*s_pPlayerSystem); // .text:0055D880 ; float __thiscall CPlayerSystem::GetRadarRadius(CPlayerSystem *this) .text:0055D880 ?GetRadarRadius@CPlayerSystem@@QAEMXZ
 
         // CPlayerSystem.Handle_AccountBanned:
-        public void Handle_AccountBanned(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void*, UInt32, void>)0x00563970)(ref this, buff, size); // .text:00562BD0 ; void __thiscall CPlayerSystem::Handle_AccountBanned(CPlayerSystem *this, void *buff, unsigned int size) .text:00562BD0 ?Handle_AccountBanned@CPlayerSystem@@QAEXPAXI@Z
+        public static void Handle_AccountBanned(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void*, UInt32, void>)0x00563970)(*s_pPlayerSystem, buff, size); // .text:00562BD0 ; void __thiscall CPlayerSystem::Handle_AccountBanned(CPlayerSystem *this, void *buff, unsigned int size) .text:00562BD0 ?Handle_AccountBanned@CPlayerSystem@@QAEXPAXI@Z
 
         // CPlayerSystem.Handle_AccountBooted:
-        public void Handle_AccountBooted(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void*, UInt32, void>)0x00563810)(ref this, buff, size); // .text:00562A70 ; void __thiscall CPlayerSystem::Handle_AccountBooted(CPlayerSystem *this, void *buff, unsigned int size) .text:00562A70 ?Handle_AccountBooted@CPlayerSystem@@QAEXPAXI@Z
+        public static void Handle_AccountBooted(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void*, UInt32, void>)0x00563810)(*s_pPlayerSystem, buff, size); // .text:00562A70 ; void __thiscall CPlayerSystem::Handle_AccountBooted(CPlayerSystem *this, void *buff, unsigned int size) .text:00562A70 ?Handle_AccountBooted@CPlayerSystem@@QAEXPAXI@Z
 
         // CPlayerSystem.Handle_Admin__Environs:
-        public UInt32 Handle_Admin__Environs(int environs_option) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, int, UInt32>)0x0055EB40)(ref this, environs_option); // .text:0055DE20 ; unsigned int __thiscall CPlayerSystem::Handle_Admin__Environs(CPlayerSystem *this, const int environs_option) .text:0055DE20 ?Handle_Admin__Environs@CPlayerSystem@@QAEKJ@Z
+        public static UInt32 Handle_Admin__Environs(int environs_option) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, int, UInt32>)0x0055EB40)(*s_pPlayerSystem, environs_option); // .text:0055DE20 ; unsigned int __thiscall CPlayerSystem::Handle_Admin__Environs(CPlayerSystem *this, const int environs_option) .text:0055DE20 ?Handle_Admin__Environs@CPlayerSystem@@QAEKJ@Z
 
         // CPlayerSystem.Handle_AwaitingSubscriptionExpiration:
-        public void Handle_AwaitingSubscriptionExpiration(UInt32 secondsRemaining) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x0055E380)(ref this, secondsRemaining); // .text:0055D660 ; void __thiscall CPlayerSystem::Handle_AwaitingSubscriptionExpiration(CPlayerSystem *this, unsigned int secondsRemaining) .text:0055D660 ?Handle_AwaitingSubscriptionExpiration@CPlayerSystem@@QAEXK@Z
+        public static void Handle_AwaitingSubscriptionExpiration(UInt32 secondsRemaining) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x0055E380)(*s_pPlayerSystem, secondsRemaining); // .text:0055D660 ; void __thiscall CPlayerSystem::Handle_AwaitingSubscriptionExpiration(CPlayerSystem *this, unsigned int secondsRemaining) .text:0055D660 ?Handle_AwaitingSubscriptionExpiration@CPlayerSystem@@QAEXK@Z
 
         // CPlayerSystem.Handle_CharGenVerificationResponse:
-        public void Handle_CharGenVerificationResponse(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void*, UInt32, void>)0x0055F620)(ref this, buff, size); // .text:0055E8B0 ; void __thiscall CPlayerSystem::Handle_CharGenVerificationResponse(CPlayerSystem *this, void *buff, unsigned int size) .text:0055E8B0 ?Handle_CharGenVerificationResponse@CPlayerSystem@@QAEXPAXI@Z
+        public static void Handle_CharGenVerificationResponse(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void*, UInt32, void>)0x0055F620)(*s_pPlayerSystem, buff, size); // .text:0055E8B0 ; void __thiscall CPlayerSystem::Handle_CharGenVerificationResponse(CPlayerSystem *this, void *buff, unsigned int size) .text:0055E8B0 ?Handle_CharGenVerificationResponse@CPlayerSystem@@QAEXPAXI@Z
 
         // CPlayerSystem.Handle_CharacterDelete:
-        public void Handle_CharacterDelete() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055E310)(ref this); // .text:0055D5F0 ; void __thiscall CPlayerSystem::Handle_CharacterDelete(CPlayerSystem *this) .text:0055D5F0 ?Handle_CharacterDelete@CPlayerSystem@@QAEXXZ
+        public static void Handle_CharacterDelete() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055E310)(*s_pPlayerSystem); // .text:0055D5F0 ; void __thiscall CPlayerSystem::Handle_CharacterDelete(CPlayerSystem *this) .text:0055D5F0 ?Handle_CharacterDelete@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.Handle_CharacterError:
-        public void Handle_CharacterError(CharError _error) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, CharError, void>)0x0055E2F0)(ref this, _error); // .text:0055D5D0 ; void __thiscall CPlayerSystem::Handle_CharacterError(CPlayerSystem *this, charError _error) .text:0055D5D0 ?Handle_CharacterError@CPlayerSystem@@QAEXW4charError@@@Z
+        public static void Handle_CharacterError(CharError _error) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, CharError, void>)0x0055E2F0)(*s_pPlayerSystem, _error); // .text:0055D5D0 ; void __thiscall CPlayerSystem::Handle_CharacterError(CPlayerSystem *this, charError _error) .text:0055D5D0 ?Handle_CharacterError@CPlayerSystem@@QAEXW4charError@@@Z
 
         // CPlayerSystem.Handle_Character__EnterGame_ServerReady:
-        // public UInt32 Handle_Character__EnterGame_ServerReady() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32>)0xDEADBEEF)(ref this); // .text:0055E4F0 ; unsigned int __thiscall CPlayerSystem::Handle_Character__EnterGame_ServerReady(CPlayerSystem *this) .text:0055E4F0 ?Handle_Character__EnterGame_ServerReady@CPlayerSystem@@QAEKXZ
+        // public static UInt32 Handle_Character__EnterGame_ServerReady() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32>)0xDEADBEEF)(*s_pPlayerSystem); // .text:0055E4F0 ; unsigned int __thiscall CPlayerSystem::Handle_Character__EnterGame_ServerReady(CPlayerSystem *this) .text:0055E4F0 ?Handle_Character__EnterGame_ServerReady@CPlayerSystem@@QAEKXZ
 
         // CPlayerSystem.Handle_Character__EnterGame_ServerReady:
         // (ERR) .text:0055F210 ; public: unsigned long __thiscall CPlayerSystem::Handle_Character__EnterGame_ServerReady(void) .text:0055F210 ?Handle_Character__EnterGame_ServerReady@CPlayerSystem@@QAEKXZ:
 
         // CPlayerSystem.Handle_Login__CharacterSet:
-        public void Handle_Login__CharacterSet(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void*, UInt32, void>)0x00560440)(ref this, buff, size); // .text:0055F6D0 ; void __thiscall CPlayerSystem::Handle_Login__CharacterSet(CPlayerSystem *this, void *buff, unsigned int size) .text:0055F6D0 ?Handle_Login__CharacterSet@CPlayerSystem@@QAEXPAXI@Z
+        public static void Handle_Login__CharacterSet(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void*, UInt32, void>)0x00560440)(*s_pPlayerSystem, buff, size); // .text:0055F6D0 ; void __thiscall CPlayerSystem::Handle_Login__CharacterSet(CPlayerSystem *this, void *buff, unsigned int size) .text:0055F6D0 ?Handle_Login__CharacterSet@CPlayerSystem@@QAEXPAXI@Z
 
         // CPlayerSystem.Handle_PlayerDescription:
-        public void Handle_PlayerDescription(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void*, UInt32, void>)0x00564440)(ref this, buff, size); // .text:005636A0 ; void __thiscall CPlayerSystem::Handle_PlayerDescription(CPlayerSystem *this, void *buff, unsigned int size) .text:005636A0 ?Handle_PlayerDescription@CPlayerSystem@@QAEXPAXI@Z
+        public static void Handle_PlayerDescription(void* buff, UInt32 size) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void*, UInt32, void>)0x00564440)(*s_pPlayerSystem, buff, size); // .text:005636A0 ; void __thiscall CPlayerSystem::Handle_PlayerDescription(CPlayerSystem *this, void *buff, unsigned int size) .text:005636A0 ?Handle_PlayerDescription@CPlayerSystem@@QAEXPAXI@Z
 
         // CPlayerSystem.InitializePlayer:
-        public void InitializePlayer() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00564310)(ref this); // .text:00563570 ; void __thiscall CPlayerSystem::InitializePlayer(CPlayerSystem *this) .text:00563570 ?InitializePlayer@CPlayerSystem@@QAEXXZ
+        public static void InitializePlayer() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00564310)(*s_pPlayerSystem); // .text:00563570 ; void __thiscall CPlayerSystem::InitializePlayer(CPlayerSystem *this) .text:00563570 ?InitializePlayer@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.InqPlayerCoords:
-        public Byte InqPlayerCoords(Double* x, Double* y) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Double*, Double*, Byte>)0x00560E00)(ref this, x, y); // .text:00560090 ; bool __thiscall CPlayerSystem::InqPlayerCoords(CPlayerSystem *this, long double *x, long double *y) .text:00560090 ?InqPlayerCoords@CPlayerSystem@@QAE_NAAN0@Z
+        public static Byte InqPlayerCoords(Double* x, Double* y) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Double*, Double*, Byte>)0x00560E00)(*s_pPlayerSystem, x, y); // .text:00560090 ; bool __thiscall CPlayerSystem::InqPlayerCoords(CPlayerSystem *this, long double *x, long double *y) .text:00560090 ?InqPlayerCoords@CPlayerSystem@@QAE_NAAN0@Z
 
         // CPlayerSystem.IsOlthoi:
         public static int IsOlthoi() => ((delegate* unmanaged[Cdecl]<int>)0x00560F80)(); // .text:00560210 ; int __cdecl CPlayerSystem::IsOlthoi() .text:00560210 ?IsOlthoi@CPlayerSystem@@SAHXZ
 
         // CPlayerSystem.IsOutside:
-        public Byte IsOutside() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Byte>)0x0055E5C0)(ref this); // .text:0055D8A0 ; bool __thiscall CPlayerSystem::IsOutside(CPlayerSystem *this) .text:0055D8A0 ?IsOutside@CPlayerSystem@@QAE_NXZ
+        public static Byte IsOutside() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Byte>)0x0055E5C0)(*s_pPlayerSystem); // .text:0055D8A0 ; bool __thiscall CPlayerSystem::IsOutside(CPlayerSystem *this) .text:0055D8A0 ?IsOutside@CPlayerSystem@@QAE_NXZ
 
         // CPlayerSystem.LogOffCharacter:
-        public void LogOffCharacter(Byte _immediate) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Byte, void>)0x005642C0)(ref this, _immediate); // .text:00563520 ; void __thiscall CPlayerSystem::LogOffCharacter(CPlayerSystem *this, bool _immediate) .text:00563520 ?LogOffCharacter@CPlayerSystem@@QAEX_N@Z
+        public static void LogOffCharacter(Byte _immediate) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Byte, void>)0x005642C0)(*s_pPlayerSystem, _immediate); // .text:00563520 ; void __thiscall CPlayerSystem::LogOffCharacter(CPlayerSystem *this, bool _immediate) .text:00563520 ?LogOffCharacter@CPlayerSystem@@QAEX_N@Z
 
         // CPlayerSystem.LogOnCharacter:
-        public Byte LogOnCharacter(UInt32 i_iidAvatar) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, Byte>)0x00560600)(ref this, i_iidAvatar); // .text:0055F890 ; bool __thiscall CPlayerSystem::LogOnCharacter(CPlayerSystem *this, unsigned int i_iidAvatar) .text:0055F890 ?LogOnCharacter@CPlayerSystem@@QAE_NK@Z
+        public static Byte LogOnCharacter(UInt32 i_iidAvatar) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, Byte>)0x00560600)(*s_pPlayerSystem, i_iidAvatar); // .text:0055F890 ; bool __thiscall CPlayerSystem::LogOnCharacter(CPlayerSystem *this, unsigned int i_iidAvatar) .text:0055F890 ?LogOnCharacter@CPlayerSystem@@QAE_NK@Z
 
         // CPlayerSystem.ObjectIsWithinRadarRange:
-        public Byte ObjectIsWithinRadarRange(UInt32 _objectID) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, Byte>)0x00560CE0)(ref this, _objectID); // .text:0055FF70 ; bool __thiscall CPlayerSystem::ObjectIsWithinRadarRange(CPlayerSystem *this, unsigned int _objectID) .text:0055FF70 ?ObjectIsWithinRadarRange@CPlayerSystem@@QAE_NK@Z
+        public static Byte ObjectIsWithinRadarRange(UInt32 _objectID) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, Byte>)0x00560CE0)(*s_pPlayerSystem, _objectID); // .text:0055FF70 ; bool __thiscall CPlayerSystem::ObjectIsWithinRadarRange(CPlayerSystem *this, unsigned int _objectID) .text:0055FF70 ?ObjectIsWithinRadarRange@CPlayerSystem@@QAE_NK@Z
 
         // CPlayerSystem.OnAction:
-        public Byte OnAction(InputEvent* i_evt) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, InputEvent*, Byte>)0x00562600)(ref this, i_evt); // .text:00561890 ; bool __thiscall CPlayerSystem::OnAction(CPlayerSystem *this, InputEvent *i_evt) .text:00561890 ?OnAction@CPlayerSystem@@MAE_NABVInputEvent@@@Z
+        public static Byte OnAction(InputEvent* i_evt) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, InputEvent*, Byte>)0x00562600)(*s_pPlayerSystem, i_evt); // .text:00561890 ; bool __thiscall CPlayerSystem::OnAction(CPlayerSystem *this, InputEvent *i_evt) .text:00561890 ?OnAction@CPlayerSystem@@MAE_NABVInputEvent@@@Z
 
         // CPlayerSystem.OnBeginCharacterSession:
-        public void OnBeginCharacterSession() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055F410)(ref this); // .text:0055E6F0 ; void __thiscall CPlayerSystem::OnBeginCharacterSession(CPlayerSystem *this) .text:0055E6F0 ?OnBeginCharacterSession@CPlayerSystem@@MAEXXZ
+        public static void OnBeginCharacterSession() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055F410)(*s_pPlayerSystem); // .text:0055E6F0 ; void __thiscall CPlayerSystem::OnBeginCharacterSession(CPlayerSystem *this) .text:0055E6F0 ?OnBeginCharacterSession@CPlayerSystem@@MAEXXZ
 
         // CPlayerSystem.OnEndCharacterSession:
-        public void OnEndCharacterSession() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00563610)(ref this); // .text:00562870 ; void __thiscall CPlayerSystem::OnEndCharacterSession(CPlayerSystem *this) .text:00562870 ?OnEndCharacterSession@CPlayerSystem@@MAEXXZ
+        public static void OnEndCharacterSession() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00563610)(*s_pPlayerSystem); // .text:00562870 ; void __thiscall CPlayerSystem::OnEndCharacterSession(CPlayerSystem *this) .text:00562870 ?OnEndCharacterSession@CPlayerSystem@@MAEXXZ
 
         // CPlayerSystem.OnLoadChanged:
-        public Byte OnLoadChanged() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Byte>)0x00560280)(ref this); // .text:0055F510 ; bool __thiscall CPlayerSystem::OnLoadChanged(CPlayerSystem *this) .text:0055F510 ?OnLoadChanged@CPlayerSystem@@QAE_NXZ
+        public static Byte OnLoadChanged() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Byte>)0x00560280)(*s_pPlayerSystem); // .text:0055F510 ; bool __thiscall CPlayerSystem::OnLoadChanged(CPlayerSystem *this) .text:0055F510 ?OnLoadChanged@CPlayerSystem@@QAE_NXZ
 
         // CPlayerSystem.OnObjectRangeExit:
-        public void OnObjectRangeExit(UInt32 _objectID) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x005615E0)(ref this, _objectID); // .text:00560870 ; void __thiscall CPlayerSystem::OnObjectRangeExit(CPlayerSystem *this, unsigned int _objectID) .text:00560870 ?OnObjectRangeExit@CPlayerSystem@@UAEXK@Z
+        public static void OnObjectRangeExit(UInt32 _objectID) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x005615E0)(*s_pPlayerSystem, _objectID); // .text:00560870 ; void __thiscall CPlayerSystem::OnObjectRangeExit(CPlayerSystem *this, unsigned int _objectID) .text:00560870 ?OnObjectRangeExit@CPlayerSystem@@UAEXK@Z
 
         // CPlayerSystem.OnQualityRemoved:
-        public void OnQualityRemoved(CWeenieObject* cwobj, StatType stype, UInt32 senum) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, CWeenieObject*, StatType, UInt32, void>)0x00561660)(ref this, cwobj, stype, senum); // .text:005608F0 ; void __thiscall CPlayerSystem::OnQualityRemoved(CPlayerSystem *this, CWeenieObject *cwobj, StatType stype, unsigned int senum) .text:005608F0 ?OnQualityRemoved@CPlayerSystem@@MAEXPAVCWeenieObject@@W4StatType@@K@Z
+        public static void OnQualityRemoved(CWeenieObject* cwobj, StatType stype, UInt32 senum) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, CWeenieObject*, StatType, UInt32, void>)0x00561660)(*s_pPlayerSystem, cwobj, stype, senum); // .text:005608F0 ; void __thiscall CPlayerSystem::OnQualityRemoved(CPlayerSystem *this, CWeenieObject *cwobj, StatType stype, unsigned int senum) .text:005608F0 ?OnQualityRemoved@CPlayerSystem@@MAEXPAVCWeenieObject@@W4StatType@@K@Z
 
         // CPlayerSystem.OnShutdown:
-        public void OnShutdown() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055FA60)(ref this); // .text:0055ECF0 ; void __thiscall CPlayerSystem::OnShutdown(CPlayerSystem *this) .text:0055ECF0 ?OnShutdown@CPlayerSystem@@MAEXXZ
+        public static void OnShutdown() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055FA60)(*s_pPlayerSystem); // .text:0055ECF0 ; void __thiscall CPlayerSystem::OnShutdown(CPlayerSystem *this) .text:0055ECF0 ?OnShutdown@CPlayerSystem@@MAEXXZ
 
         // CPlayerSystem.PlaceInBackpack:
-        public Byte PlaceInBackpack(UInt32 i_iidItem, Byte bPlaceInMainPack) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, Byte, Byte>)0x0055E5E0)(ref this, i_iidItem, bPlaceInMainPack); // .text:0055D8C0 ; bool __thiscall CPlayerSystem::PlaceInBackpack(CPlayerSystem *this, unsigned int i_iidItem, bool bPlaceInMainPack) .text:0055D8C0 ?PlaceInBackpack@CPlayerSystem@@QAE_NK_N@Z
+        public static Byte PlaceInBackpack(UInt32 i_iidItem, Byte bPlaceInMainPack) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, Byte, Byte>)0x0055E5E0)(*s_pPlayerSystem, i_iidItem, bPlaceInMainPack); // .text:0055D8C0 ; bool __thiscall CPlayerSystem::PlaceInBackpack(CPlayerSystem *this, unsigned int i_iidItem, bool bPlaceInMainPack) .text:0055D8C0 ?PlaceInBackpack@CPlayerSystem@@QAE_NK_N@Z
 
         // CPlayerSystem.QueryInterface:
-        public TResult* QueryInterface(TResult* result, Turbine_GUID* i_rcInterface, void** o_ppvInterface) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, TResult*, Turbine_GUID*, void**, TResult*>)0x0055F0E0)(ref this, result, i_rcInterface, o_ppvInterface); // .text:0055E3C0 ; TResult *__thiscall CPlayerSystem::QueryInterface(CPlayerSystem *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppvInterface) .text:0055E3C0 ?QueryInterface@CPlayerSystem@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
+        public static TResult* QueryInterface(TResult* result, Turbine_GUID* i_rcInterface, void** o_ppvInterface) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, TResult*, Turbine_GUID*, void**, TResult*>)0x0055F0E0)(*s_pPlayerSystem, result, i_rcInterface, o_ppvInterface); // .text:0055E3C0 ; TResult *__thiscall CPlayerSystem::QueryInterface(CPlayerSystem *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppvInterface) .text:0055E3C0 ?QueryInterface@CPlayerSystem@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
 
         // CPlayerSystem.RecvNotice_EnchantmentsChanged:
-        public void RecvNotice_EnchantmentsChanged() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x005615D0)(ref this); // .text:00560860 ; void __thiscall CPlayerSystem::RecvNotice_EnchantmentsChanged(CPlayerSystem *this) .text:00560860 ?RecvNotice_EnchantmentsChanged@CPlayerSystem@@UAEXXZ
+        public static void RecvNotice_EnchantmentsChanged() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x005615D0)(*s_pPlayerSystem); // .text:00560860 ; void __thiscall CPlayerSystem::RecvNotice_EnchantmentsChanged(CPlayerSystem *this) .text:00560860 ?RecvNotice_EnchantmentsChanged@CPlayerSystem@@UAEXXZ
 
         // CPlayerSystem.RecvNotice_ItemAttributesChanged:
-        public void RecvNotice_ItemAttributesChanged(UInt32 i_target, UInt32 i_attrib) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, UInt32, void>)0x005601D0)(ref this, i_target, i_attrib); // .text:0055F460 ; void __thiscall CPlayerSystem::RecvNotice_ItemAttributesChanged(CPlayerSystem *this, unsigned int i_target, unsigned int i_attrib) .text:0055F460 ?RecvNotice_ItemAttributesChanged@CPlayerSystem@@UAEXKK@Z
+        public static void RecvNotice_ItemAttributesChanged(UInt32 i_target, UInt32 i_attrib) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, UInt32, void>)0x005601D0)(*s_pPlayerSystem, i_target, i_attrib); // .text:0055F460 ; void __thiscall CPlayerSystem::RecvNotice_ItemAttributesChanged(CPlayerSystem *this, unsigned int i_target, unsigned int i_attrib) .text:0055F460 ?RecvNotice_ItemAttributesChanged@CPlayerSystem@@UAEXKK@Z
 
         // CPlayerSystem.RecvNotice_NewParentContainer:
-        public void RecvNotice_NewParentContainer(UInt32 i_newContainerID) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x0055E270)(ref this, i_newContainerID); // .text:0055D550 ; void __thiscall CPlayerSystem::RecvNotice_NewParentContainer(CPlayerSystem *this, unsigned int i_newContainerID) .text:0055D550 ?RecvNotice_NewParentContainer@CPlayerSystem@@UAEXK@Z
+        public static void RecvNotice_NewParentContainer(UInt32 i_newContainerID) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x0055E270)(*s_pPlayerSystem, i_newContainerID); // .text:0055D550 ; void __thiscall CPlayerSystem::RecvNotice_NewParentContainer(CPlayerSystem *this, unsigned int i_newContainerID) .text:0055D550 ?RecvNotice_NewParentContainer@CPlayerSystem@@UAEXK@Z
 
         // CPlayerSystem.RecvNotice_ServerSaysAttemptFailed:
-        public void RecvNotice_ServerSaysAttemptFailed(UInt32 _itemID) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x0055F1B0)(ref this, _itemID); // .text:0055E490 ; void __thiscall CPlayerSystem::RecvNotice_ServerSaysAttemptFailed(CPlayerSystem *this, unsigned int _itemID) .text:0055E490 ?RecvNotice_ServerSaysAttemptFailed@CPlayerSystem@@UAEXK@Z
+        public static void RecvNotice_ServerSaysAttemptFailed(UInt32 _itemID) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x0055F1B0)(*s_pPlayerSystem, _itemID); // .text:0055E490 ; void __thiscall CPlayerSystem::RecvNotice_ServerSaysAttemptFailed(CPlayerSystem *this, unsigned int _itemID) .text:0055E490 ?RecvNotice_ServerSaysAttemptFailed@CPlayerSystem@@UAEXK@Z
 
         // CPlayerSystem.RecvNotice_ServerSaysMoveItem:
-        public void RecvNotice_ServerSaysMoveItem(UInt32 _itemID, UInt32 _oldContainer, UInt32 _oldWielder, UInt32 _oldLocation, UInt32 _newContainer, int _place, UInt32 _newWielder, UInt32 _newLocation) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, UInt32, UInt32, UInt32, UInt32, int, UInt32, UInt32, void>)0x00564000)(ref this, _itemID, _oldContainer, _oldWielder, _oldLocation, _newContainer, _place, _newWielder, _newLocation); // .text:00563260 ; void __thiscall CPlayerSystem::RecvNotice_ServerSaysMoveItem(CPlayerSystem *this, unsigned int _itemID, unsigned int _oldContainer, unsigned int _oldWielder, unsigned int _oldLocation, unsigned int _newContainer, int _place, unsigned int _newWielder, unsigned int _newLocation) .text:00563260 ?RecvNotice_ServerSaysMoveItem@CPlayerSystem@@UAEXKKKKKHKK@Z
+        public static void RecvNotice_ServerSaysMoveItem(UInt32 _itemID, UInt32 _oldContainer, UInt32 _oldWielder, UInt32 _oldLocation, UInt32 _newContainer, int _place, UInt32 _newWielder, UInt32 _newLocation) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, UInt32, UInt32, UInt32, UInt32, int, UInt32, UInt32, void>)0x00564000)(*s_pPlayerSystem, _itemID, _oldContainer, _oldWielder, _oldLocation, _newContainer, _place, _newWielder, _newLocation); // .text:00563260 ; void __thiscall CPlayerSystem::RecvNotice_ServerSaysMoveItem(CPlayerSystem *this, unsigned int _itemID, unsigned int _oldContainer, unsigned int _oldWielder, unsigned int _oldLocation, unsigned int _newContainer, int _place, unsigned int _newWielder, unsigned int _newLocation) .text:00563260 ?RecvNotice_ServerSaysMoveItem@CPlayerSystem@@UAEXKKKKKHKK@Z
 
         // CPlayerSystem.RecvNotice_SetSelectedItem:
-        public void RecvNotice_SetSelectedItem(UInt32 _oldSelectedID, UInt32 _selectedID) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, UInt32, void>)0x00561490)(ref this, _oldSelectedID, _selectedID); // .text:00560720 ; void __thiscall CPlayerSystem::RecvNotice_SetSelectedItem(CPlayerSystem *this, unsigned int _oldSelectedID, unsigned int _selectedID) .text:00560720 ?RecvNotice_SetSelectedItem@CPlayerSystem@@UAEXKK@Z
+        public static void RecvNotice_SetSelectedItem(UInt32 _oldSelectedID, UInt32 _selectedID) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, UInt32, void>)0x00561490)(*s_pPlayerSystem, _oldSelectedID, _selectedID); // .text:00560720 ; void __thiscall CPlayerSystem::RecvNotice_SetSelectedItem(CPlayerSystem *this, unsigned int _oldSelectedID, unsigned int _selectedID) .text:00560720 ?RecvNotice_SetSelectedItem@CPlayerSystem@@UAEXKK@Z
 
         // CPlayerSystem.RegisterInputMaps:
-        public void RegisterInputMaps() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055EAA0)(ref this); // .text:0055DD80 ; void __thiscall CPlayerSystem::RegisterInputMaps(CPlayerSystem *this) .text:0055DD80 ?RegisterInputMaps@CPlayerSystem@@IAEXXZ
+        public static void RegisterInputMaps() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055EAA0)(*s_pPlayerSystem); // .text:0055DD80 ; void __thiscall CPlayerSystem::RegisterInputMaps(CPlayerSystem *this) .text:0055DD80 ?RegisterInputMaps@CPlayerSystem@@IAEXXZ
 
         // CPlayerSystem.RegisterObjectRangeHandler:
-        public void RegisterObjectRangeHandler(ObjectRangeHandler* _handler, UInt32 _objectID, Double _range, Byte _useRadii, Byte _ignoreZDelta, Double _timeInterval, Double _timeOut) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, ObjectRangeHandler*, UInt32, Double, Byte, Byte, Double, Double, void>)0x00561040)(ref this, _handler, _objectID, _range, _useRadii, _ignoreZDelta, _timeInterval, _timeOut); // .text:005602D0 ; void __thiscall CPlayerSystem::RegisterObjectRangeHandler(CPlayerSystem *this, ObjectRangeHandler *_handler, unsigned int _objectID, long double _range, bool _useRadii, bool _ignoreZDelta, long double _timeInterval, long double _timeOut) .text:005602D0 ?RegisterObjectRangeHandler@CPlayerSystem@@QAEXPAVObjectRangeHandler@@KN_N1NN@Z
+        public static void RegisterObjectRangeHandler(ObjectRangeHandler* _handler, UInt32 _objectID, Double _range, Byte _useRadii, Byte _ignoreZDelta, Double _timeInterval, Double _timeOut) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, ObjectRangeHandler*, UInt32, Double, Byte, Byte, Double, Double, void>)0x00561040)(*s_pPlayerSystem, _handler, _objectID, _range, _useRadii, _ignoreZDelta, _timeInterval, _timeOut); // .text:005602D0 ; void __thiscall CPlayerSystem::RegisterObjectRangeHandler(CPlayerSystem *this, ObjectRangeHandler *_handler, unsigned int _objectID, long double _range, bool _useRadii, bool _ignoreZDelta, long double _timeInterval, long double _timeOut) .text:005602D0 ?RegisterObjectRangeHandler@CPlayerSystem@@QAEXPAVObjectRangeHandler@@KN_N1NN@Z
 
         // CPlayerSystem.Release:
-        public UInt32 Release() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32>)0x00561400)(ref this); // .text:00560690 ; unsigned int __thiscall CPlayerSystem::Release(CPlayerSystem *this) .text:00560690 ?Release@CPlayerSystem@@UBEKXZ
+        public static UInt32 Release() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32>)0x00561400)(*s_pPlayerSystem); // .text:00560690 ; unsigned int __thiscall CPlayerSystem::Release(CPlayerSystem *this) .text:00560690 ?Release@CPlayerSystem@@UBEKXZ
 
         // CPlayerSystem.RequestLogOff:
-        public void RequestLogOff() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00563B70)(ref this); // .text:00562DD0 ; void __thiscall CPlayerSystem::RequestLogOff(CPlayerSystem *this) .text:00562DD0 ?RequestLogOff@CPlayerSystem@@QAEXXZ
+        public static void RequestLogOff() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00563B70)(*s_pPlayerSystem); // .text:00562DD0 ; void __thiscall CPlayerSystem::RequestLogOff(CPlayerSystem *this) .text:00562DD0 ?RequestLogOff@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.ResetUnblocking:
-        public void ResetUnblocking() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055E660)(ref this); // .text:0055D940 ; void __thiscall CPlayerSystem::ResetUnblocking(CPlayerSystem *this) .text:0055D940 ?ResetUnblocking@CPlayerSystem@@QAEXXZ
+        public static void ResetUnblocking() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055E660)(*s_pPlayerSystem); // .text:0055D940 ; void __thiscall CPlayerSystem::ResetUnblocking(CPlayerSystem *this) .text:0055D940 ?ResetUnblocking@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.RestoreCharacter:
-        public void RestoreCharacter(UInt32 i_iidAvatar) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x0055E480)(ref this, i_iidAvatar); // .text:0055D760 ; void __thiscall CPlayerSystem::RestoreCharacter(CPlayerSystem *this, unsigned int i_iidAvatar) .text:0055D760 ?RestoreCharacter@CPlayerSystem@@QAEXK@Z
+        public static void RestoreCharacter(UInt32 i_iidAvatar) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x0055E480)(*s_pPlayerSystem, i_iidAvatar); // .text:0055D760 ; void __thiscall CPlayerSystem::RestoreCharacter(CPlayerSystem *this, unsigned int i_iidAvatar) .text:0055D760 ?RestoreCharacter@CPlayerSystem@@QAEXK@Z
 
         // CPlayerSystem.SelectNext:
-        public void SelectNext(Byte _closer, Byte _extreme, UI_SELECTION_TYPE sel_type, Byte _ignore_wielded) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Byte, Byte, UI_SELECTION_TYPE, Byte, void>)0x00560710)(ref this, _closer, _extreme, sel_type, _ignore_wielded); // .text:0055F9A0 ; void __thiscall CPlayerSystem::SelectNext(CPlayerSystem *this, bool _closer, bool _extreme, UI_SELECTION_TYPE sel_type, bool _ignore_wielded) .text:0055F9A0 ?SelectNext@CPlayerSystem@@QAEX_N0W4UI_SELECTION_TYPE@@0@Z
+        public static void SelectNext(Byte _closer, Byte _extreme, UI_SELECTION_TYPE sel_type, Byte _ignore_wielded) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Byte, Byte, UI_SELECTION_TYPE, Byte, void>)0x00560710)(*s_pPlayerSystem, _closer, _extreme, sel_type, _ignore_wielded); // .text:0055F9A0 ; void __thiscall CPlayerSystem::SelectNext(CPlayerSystem *this, bool _closer, bool _extreme, UI_SELECTION_TYPE sel_type, bool _ignore_wielded) .text:0055F9A0 ?SelectNext@CPlayerSystem@@QAEX_N0W4UI_SELECTION_TYPE@@0@Z
 
         // CPlayerSystem.SendLoginCompleteNotification:
-        public void SendLoginCompleteNotification() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00563C30)(ref this); // .text:00562E90 ; void __thiscall CPlayerSystem::SendLoginCompleteNotification(CPlayerSystem *this) .text:00562E90 ?SendLoginCompleteNotification@CPlayerSystem@@QAEXXZ
+        public static void SendLoginCompleteNotification() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00563C30)(*s_pPlayerSystem); // .text:00562E90 ; void __thiscall CPlayerSystem::SendLoginCompleteNotification(CPlayerSystem *this) .text:00562E90 ?SendLoginCompleteNotification@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.SendQueryPluginData:
-        public void SendQueryPluginData(UInt32 context) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, void>)0x00561670)(ref this, context); // .text:00560900 ; void __thiscall CPlayerSystem::SendQueryPluginData(CPlayerSystem *this, unsigned int context) .text:00560900 ?SendQueryPluginData@CPlayerSystem@@IAEXK@Z
+        public static void SendQueryPluginData(UInt32 context) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, void>)0x00561670)(*s_pPlayerSystem, context); // .text:00560900 ; void __thiscall CPlayerSystem::SendQueryPluginData(CPlayerSystem *this, unsigned int context) .text:00560900 ?SendQueryPluginData@CPlayerSystem@@IAEXK@Z
 
         // CPlayerSystem.SetDisplayContractTracker:
-        public void SetDisplayContractTracker(CContractTracker contractTracker) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, CContractTracker, void>)0x0055EB30)(ref this, contractTracker); // .text:0055DE10 ; void __thiscall CPlayerSystem::SetDisplayContractTracker(CPlayerSystem *this, CContractTracker contractTracker) .text:0055DE10 ?SetDisplayContractTracker@CPlayerSystem@@QAEXVCContractTracker@@@Z
+        public static void SetDisplayContractTracker(CContractTracker contractTracker) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, CContractTracker, void>)0x0055EB30)(*s_pPlayerSystem, contractTracker); // .text:0055DE10 ; void __thiscall CPlayerSystem::SetDisplayContractTracker(CPlayerSystem *this, CContractTracker contractTracker) .text:0055DE10 ?SetDisplayContractTracker@CPlayerSystem@@QAEXVCContractTracker@@@Z
 
         // CPlayerSystem.SetLogOffStarted:
-        public void SetLogOffStarted() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x0055E4F0)(ref this); // .text:0055D7D0 ; void __thiscall CPlayerSystem::SetLogOffStarted(CPlayerSystem *this) .text:0055D7D0 ?SetLogOffStarted@CPlayerSystem@@QAEXXZ
+        public static void SetLogOffStarted() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x0055E4F0)(*s_pPlayerSystem); // .text:0055D7D0 ; void __thiscall CPlayerSystem::SetLogOffStarted(CPlayerSystem *this) .text:0055D7D0 ?SetLogOffStarted@CPlayerSystem@@QAEXXZ
 
         // CPlayerSystem.SetTeleportInProgress:
-        public void SetTeleportInProgress(Byte bInProgress) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, Byte, void>)0x0055E2A0)(ref this, bInProgress); // .text:0055D580 ; void __thiscall CPlayerSystem::SetTeleportInProgress(CPlayerSystem *this, bool bInProgress) .text:0055D580 ?SetTeleportInProgress@CPlayerSystem@@QAEX_N@Z
+        public static void SetTeleportInProgress(Byte bInProgress) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, Byte, void>)0x0055E2A0)(*s_pPlayerSystem, bInProgress); // .text:0055D580 ; void __thiscall CPlayerSystem::SetTeleportInProgress(CPlayerSystem *this, bool bInProgress) .text:0055D580 ?SetTeleportInProgress@CPlayerSystem@@QAEX_N@Z
 
         // CPlayerSystem.UnregisterAllObjectRangeHandlers:
-        public void UnregisterAllObjectRangeHandlers(ObjectRangeHandler* _handler) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, ObjectRangeHandler*, void>)0x0055F930)(ref this, _handler); // .text:0055EBC0 ; void __thiscall CPlayerSystem::UnregisterAllObjectRangeHandlers(CPlayerSystem *this, ObjectRangeHandler *_handler) .text:0055EBC0 ?UnregisterAllObjectRangeHandlers@CPlayerSystem@@QAEXPAVObjectRangeHandler@@@Z
+        public static void UnregisterAllObjectRangeHandlers(ObjectRangeHandler* _handler) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, ObjectRangeHandler*, void>)0x0055F930)(*s_pPlayerSystem, _handler); // .text:0055EBC0 ; void __thiscall CPlayerSystem::UnregisterAllObjectRangeHandlers(CPlayerSystem *this, ObjectRangeHandler *_handler) .text:0055EBC0 ?UnregisterAllObjectRangeHandlers@CPlayerSystem@@QAEXPAVObjectRangeHandler@@@Z
 
         // CPlayerSystem.UnregisterObjectRangeHandler:
-        public void UnregisterObjectRangeHandler(ObjectRangeHandler* _handler, UInt32 _objectID) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, ObjectRangeHandler*, UInt32, void>)0x0055F900)(ref this, _handler, _objectID); // .text:0055EB90 ; void __thiscall CPlayerSystem::UnregisterObjectRangeHandler(CPlayerSystem *this, ObjectRangeHandler *_handler, unsigned int _objectID) .text:0055EB90 ?UnregisterObjectRangeHandler@CPlayerSystem@@QAEXPAVObjectRangeHandler@@K@Z
+        public static void UnregisterObjectRangeHandler(ObjectRangeHandler* _handler, UInt32 _objectID) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, ObjectRangeHandler*, UInt32, void>)0x0055F900)(*s_pPlayerSystem, _handler, _objectID); // .text:0055EB90 ; void __thiscall CPlayerSystem::UnregisterObjectRangeHandler(CPlayerSystem *this, ObjectRangeHandler *_handler, unsigned int _objectID) .text:0055EB90 ?UnregisterObjectRangeHandler@CPlayerSystem@@QAEXPAVObjectRangeHandler@@K@Z
 
         // CPlayerSystem.UpdateContractTracker:
-        public void UpdateContractTracker(CContractTracker contractTracker, int deleteContract) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, CContractTracker, int, void>)0x0055FF00)(ref this, contractTracker, deleteContract); // .text:0055F190 ; void __thiscall CPlayerSystem::UpdateContractTracker(CPlayerSystem *this, CContractTracker contractTracker, int deleteContract) .text:0055F190 ?UpdateContractTracker@CPlayerSystem@@QAEXVCContractTracker@@H@Z
+        public static void UpdateContractTracker(CContractTracker contractTracker, int deleteContract) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, CContractTracker, int, void>)0x0055FF00)(*s_pPlayerSystem, contractTracker, deleteContract); // .text:0055F190 ; void __thiscall CPlayerSystem::UpdateContractTracker(CPlayerSystem *this, CContractTracker contractTracker, int deleteContract) .text:0055F190 ?UpdateContractTracker@CPlayerSystem@@QAEXVCContractTracker@@H@Z
 
         // CPlayerSystem.UpdateContractTrackerTable:
-        public void UpdateContractTrackerTable(CContractTrackerTable* contractTrackerTable) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, CContractTrackerTable*, void>)0x0055FE30)(ref this, contractTrackerTable); // .text:0055F0C0 ; void __thiscall CPlayerSystem::UpdateContractTrackerTable(CPlayerSystem *this, CContractTrackerTable *contractTrackerTable) .text:0055F0C0 ?UpdateContractTrackerTable@CPlayerSystem@@QAEXABVCContractTrackerTable@@@Z
+        public static void UpdateContractTrackerTable(CContractTrackerTable* contractTrackerTable) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, CContractTrackerTable*, void>)0x0055FE30)(*s_pPlayerSystem, contractTrackerTable); // .text:0055F0C0 ; void __thiscall CPlayerSystem::UpdateContractTrackerTable(CPlayerSystem *this, CContractTrackerTable *contractTrackerTable) .text:0055F0C0 ?UpdateContractTrackerTable@CPlayerSystem@@QAEXABVCContractTrackerTable@@@Z
 
         // CPlayerSystem.UpdateSpellComponent:
-        public ComponentTrackerUpdate UpdateSpellComponent(ACCWeenieObject* _weenObj, int _updateUI) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, ACCWeenieObject*, int, ComponentTrackerUpdate>)0x0055F870)(ref this, _weenObj, _updateUI); // .text:0055EB00 ; ComponentTrackerUpdate __thiscall CPlayerSystem::UpdateSpellComponent(CPlayerSystem *this, ACCWeenieObject *_weenObj, int _updateUI) .text:0055EB00 ?UpdateSpellComponent@CPlayerSystem@@QAE?AW4ComponentTrackerUpdate@@PAVACCWeenieObject@@H@Z
+        public static ComponentTrackerUpdate UpdateSpellComponent(ACCWeenieObject* _weenObj, int _updateUI) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, ACCWeenieObject*, int, ComponentTrackerUpdate>)0x0055F870)(*s_pPlayerSystem, _weenObj, _updateUI); // .text:0055EB00 ; ComponentTrackerUpdate __thiscall CPlayerSystem::UpdateSpellComponent(CPlayerSystem *this, ACCWeenieObject *_weenObj, int _updateUI) .text:0055EB00 ?UpdateSpellComponent@CPlayerSystem@@QAE?AW4ComponentTrackerUpdate@@PAVACCWeenieObject@@H@Z
 
         // CPlayerSystem.UseTime:
-        public void UseTime() => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, void>)0x00563EB0)(ref this); // .text:00563110 ; void __thiscall CPlayerSystem::UseTime(CPlayerSystem *this) .text:00563110 ?UseTime@CPlayerSystem@@MAEXXZ
+        public static void UseTime() => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, void>)0x00563EB0)(*s_pPlayerSystem); // .text:00563110 ; void __thiscall CPlayerSystem::UseTime(CPlayerSystem *this) .text:00563110 ?UseTime@CPlayerSystem@@MAEXXZ
 
         // CPlayerSystem.UsingItem:
-        public Byte UsingItem(UInt32 _itemID, int _useable, int _forceUse) => ((delegate* unmanaged[Thiscall]<ref CPlayerSystem, UInt32, int, int, Byte>)0x00563D10)(ref this, _itemID, _useable, _forceUse); // .text:00562F70 ; bool __thiscall CPlayerSystem::UsingItem(CPlayerSystem *this, unsigned int _itemID, int _useable, int _forceUse) .text:00562F70 ?UsingItem@CPlayerSystem@@QAE_NKHH@Z
+        public static Byte UsingItem(UInt32 _itemID, int _useable, int _forceUse) => ((delegate* unmanaged[Thiscall]<CPlayerSystem*, UInt32, int, int, Byte>)0x00563D10)(*s_pPlayerSystem, _itemID, _useable, _forceUse); // .text:00562F70 ; bool __thiscall CPlayerSystem::UsingItem(CPlayerSystem *this, unsigned int _itemID, int _useable, int _forceUse) .text:00562F70 ?UsingItem@CPlayerSystem@@QAE_NKHH@Z
 
         // Globals:
         public static CPlayerSystem** s_pPlayerSystem = (CPlayerSystem**)0x0087119C; // .data:0087018C ; CPlayerSystem *CPlayerSystem::s_pPlayerSystem .data:0087018C ?s_pPlayerSystem@CPlayerSystem@@1PAV1@A
     }
-
-
     public unsafe struct CPlayerModule {
         // Struct:
-        public Interface _Interface;
+        public Interface a0;
         public PlayerModule PlayerModule;
         public Byte m_bDirty;
         public Double m_timeFirstDirtied;
-        public override string ToString() => $"Interface(Interface):{_Interface}, PlayerModule(PlayerModule):{PlayerModule}, m_bDirty:{m_bDirty:X2}, m_timeFirstDirtied:{m_timeFirstDirtied:n5}";
-
+        public override string ToString() => $"a0(Interface):{a0}, a1(PlayerModule):{PlayerModule}, m_bDirty:{m_bDirty:X2}, m_timeFirstDirtied:{m_timeFirstDirtied:n5}";
 
         // Functions:
 
-        // CPlayerModule.OnChanged:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*,BaseProperty*,UInt32> OnChanged = (delegate* unmanaged[Thiscall]<CPlayerModule*,BaseProperty*,UInt32>)0xDEADBEEF; // .text:0059A890 ; void __thiscall CPlayerModule::OnChanged(CPlayerModule *this, BaseProperty *i_prop, UInt32 i_nUserData) .text:0059A890 ?OnChanged@CPlayerModule@@MAEXABVBaseProperty@@K@Z
-
-        // CPlayerModule.OnChanged:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*,PlayerOption> OnChanged = (delegate* unmanaged[Thiscall]<CPlayerModule*,PlayerOption>)0xDEADBEEF; // .text:0059A8E0 ; void __thiscall CPlayerModule::OnChanged(CPlayerModule *this, PlayerOption i_po) .text:0059A8E0 ?OnChanged@CPlayerModule@@MAEXW4PlayerOption@@@Z
-
-        // CPlayerModule.__Dtor:
-        public static delegate* unmanaged[Thiscall]<CPlayerModule*> __Dtor = (delegate* unmanaged[Thiscall]<CPlayerModule*>)0x0059B5E0; // .text:0059A5E0 ; void __thiscall CPlayerModule::~CPlayerModule(CPlayerModule *this) .text:0059A5E0 ??1CPlayerModule@@UAE@XZ
-
-        // CPlayerModule.SaveToServer:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*,Byte> SaveToServer = (delegate* unmanaged[Thiscall]<CPlayerModule*,Byte>)0xDEADBEEF; // .text:0059A660 ; void __thiscall CPlayerModule::SaveToServer(CPlayerModule *this, bool i_bForceUpdate) .text:0059A660 ?SaveToServer@CPlayerModule@@QAEX_N@Z
-
         // CPlayerModule.__Ctor:
-        public static delegate* unmanaged[Thiscall]<CPlayerModule*> __Ctor = (delegate* unmanaged[Thiscall]<CPlayerModule*>)0x0059B760; // .text:0059A750 ; void __thiscall CPlayerModule::CPlayerModule(CPlayerModule *this) .text:0059A750 ??0CPlayerModule@@QAE@XZ
-
-        // CPlayerModule.__scaDelDtor:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*,UInt32, void*> __scaDelDtor = (delegate* unmanaged[Thiscall]<CPlayerModule*,UInt32, void*>)0xDEADBEEF; // .text:0059A790 ; void *__thiscall CPlayerModule::`scalar deleting destructor'(CPlayerModule *this, UInt32) .text:0059A790 ??_GCPlayerModule@@UAEPAXI@Z
-
-        // CPlayerModule.QueryInterface:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*,TResult*,Turbine_GUID*,void**, TResult*> QueryInterface = (delegate* unmanaged[Thiscall]<CPlayerModule*,TResult*,Turbine_GUID*,void**, TResult*>)0xDEADBEEF; // .text:0059A7D0 ; TResult *__thiscall CPlayerModule::QueryInterface(CPlayerModule *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppvInterface) .text:0059A7D0 ?QueryInterface@CPlayerModule@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, void>)0x0059B760)(ref this); // .text:0059A750 ; void __thiscall CPlayerModule::CPlayerModule(CPlayerModule *this) .text:0059A750 ??0CPlayerModule@@QAE@XZ
 
         // CPlayerModule.IsAutoSaveOption:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*,PlayerOption, Byte> IsAutoSaveOption = (delegate* unmanaged[Thiscall]<CPlayerModule*,PlayerOption, Byte>)0xDEADBEEF; // .text:0059A600 ; bool __thiscall CPlayerModule::IsAutoSaveOption(CPlayerModule *this, PlayerOption i_po) .text:0059A600 ?IsAutoSaveOption@CPlayerModule@@IAE_NW4PlayerOption@@@Z
+        public Byte IsAutoSaveOption(PlayerOption i_po) => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, PlayerOption, Byte>)0x0059B600)(ref this, i_po); // .text:0059A600 ; bool __thiscall CPlayerModule::IsAutoSaveOption(CPlayerModule *this, PlayerOption i_po) .text:0059A600 ?IsAutoSaveOption@CPlayerModule@@IAE_NW4PlayerOption@@@Z
+
+        // CPlayerModule.OnChanged:
+        public void OnChanged(BaseProperty* i_prop, UInt32 i_nUserData) => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, BaseProperty*, UInt32, void>)0x0059B8A0)(ref this, i_prop, i_nUserData); // .text:0059A890 ; void __thiscall CPlayerModule::OnChanged(CPlayerModule *this, BaseProperty *i_prop, unsigned int i_nUserData) .text:0059A890 ?OnChanged@CPlayerModule@@MAEXABVBaseProperty@@K@Z
+
+        // CPlayerModule.OnChanged:
+        public void OnChanged(PlayerOption i_po) => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, PlayerOption, void>)0x0059B8F0)(ref this, i_po); // .text:0059A8E0 ; void __thiscall CPlayerModule::OnChanged(CPlayerModule *this, PlayerOption i_po) .text:0059A8E0 ?OnChanged@CPlayerModule@@MAEXW4PlayerOption@@@Z
 
         // CPlayerModule.OnInitialize:
-        public static delegate* unmanaged[Thiscall]<CPlayerModule*> OnInitialize = (delegate* unmanaged[Thiscall]<CPlayerModule*>)0x0059B6A0; // .text:0059A690 ; void __thiscall CPlayerModule::OnInitialize(CPlayerModule *this) .text:0059A690 ?OnInitialize@CPlayerModule@@QAEXXZ
+        public void OnInitialize() => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, void>)0x0059B6A0)(ref this); // .text:0059A690 ; void __thiscall CPlayerModule::OnInitialize(CPlayerModule *this) .text:0059A690 ?OnInitialize@CPlayerModule@@QAEXXZ
+
+        // CPlayerModule.QueryInterface:
+        public TResult* QueryInterface(TResult* result, Turbine_GUID* i_rcInterface, void** o_ppvInterface) => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, TResult*, Turbine_GUID*, void**, TResult*>)0x0059B7E0)(ref this, result, i_rcInterface, o_ppvInterface); // .text:0059A7D0 ; TResult *__thiscall CPlayerModule::QueryInterface(CPlayerModule *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppvInterface) .text:0059A7D0 ?QueryInterface@CPlayerModule@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
+
+        // CPlayerModule.SaveToServer:
+        public void SaveToServer(Byte i_bForceUpdate) => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, Byte, void>)0x0059B670)(ref this, i_bForceUpdate); // .text:0059A660 ; void __thiscall CPlayerModule::SaveToServer(CPlayerModule *this, bool i_bForceUpdate) .text:0059A660 ?SaveToServer@CPlayerModule@@QAEX_N@Z
 
         // CPlayerModule.UseTime:
-        // public static delegate* unmanaged[Thiscall]<CPlayerModule*> UseTime = (delegate* unmanaged[Thiscall]<CPlayerModule*>)0xDEADBEEF; // .text:0059A710 ; void __thiscall CPlayerModule::UseTime(CPlayerModule *this) .text:0059A710 ?UseTime@CPlayerModule@@QAEXXZ
+        public void UseTime() => ((delegate* unmanaged[Thiscall]<ref CPlayerModule, void>)0x0059B720)(ref this); // .text:0059A710 ; void __thiscall CPlayerModule::UseTime(CPlayerModule *this) .text:0059A710 ?UseTime@CPlayerModule@@QAEXXZ
     }
-
-
-
     public unsafe struct PlayerModule {
         // Struct:
         public PackObj PackObj;

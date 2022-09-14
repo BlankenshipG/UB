@@ -19,23 +19,64 @@ namespace UtilityBelt.Tools {
         [CommandPattern("qualities", @"^$", false)]
         public unsafe void DoQualities(string _, System.Text.RegularExpressions.Match _2) {
             // EnablePanel();
+            var qualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
+
+
+            //var myUI = (gmSpellcastingUI*)GlobalEventHandler.geh->ResolveHandler(5100110);
+            //SpellCastSubMenu* menu = (SpellCastSubMenu*)((&(myUI->m_subMenus)) + ((_tab) * (sizeof(SpellCastSubMenu) / 4)));
+
+            //ClientSystem.AddTextToScroll("Hello World", 1, 0, 0);
+
+            //var ItemList = CObjectMaint.Weenie_object_table.GetWeenieList();
+            //ItemList.Sort((b, a) => a.pwd._type.CompareTo(b.pwd._type));
+            //var typesList = new System.Collections.Generic.Dictionary<ITEM_TYPE, System.Collections.Generic.List<ACCWeenieObject>>();
+            //for (int i = 0; i < ItemList.Count; i++) {
+            //    if (!typesList.ContainsKey(ItemList[i].pwd._type)) typesList.Add(ItemList[i].pwd._type, new System.Collections.Generic.List<ACCWeenieObject>() { ItemList[i] });
+            //    else typesList[ItemList[i].pwd._type].Add(ItemList[i]);
+            //    //WriteToChat($"{i+1}: 0x{ItemList[i].a0.a0.a0.id:X8}: {ItemList[i].pwd._type} {ItemList[i].pwd._name}");
+
+            //}
+            //foreach (var type in typesList.OrderBy(i => i.Key)) {
+            //    WriteToChat($"[0x{(int)type.Key:X8}] {type.Key} ({type.Value.Count})");
+            //    type.Value.Sort((a, b) => a.pwd._name.ToString().CompareTo(b.pwd._name.ToString()));
+            //    foreach (var item in type.Value) {
+            //        WriteToChat($"    0x{item.a0.a0.a0.id:X8}: {item.pwd._name} (phy:{(int)item._phys_obj:X8})({(item.pwd)})");
+            //    }
+            //}
+
+            //WriteToChat($"weenie count {ItemList.Count} your id {*CPhysicsPart.player_iid:X8}");
+
+            //WriteToChat($"your pwd: {CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->pwd}");
+            //WriteToChat($"your qualities: {*CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->m_pQualities}");
+        }
+        #endregion
+        #region /ub properties
+        [Summary("(TODO) Open Weenie Properties panel")]
+        [Usage("/ub properties")]
+        [CommandPattern("properties", @"^$", false)]
+        public unsafe void DoProperties(string _, System.Text.RegularExpressions.Match _2) {
+            // EnablePanel();
             var ItemList = CObjectMaint.Weenie_object_table.GetWeenieList();
-            ItemList.Sort((a, b) => a.pwd._name.ToString().CompareTo(b.pwd._name.ToString()));
             ItemList.Sort((b, a) => a.pwd._type.CompareTo(b.pwd._type));
-            var typesList = new System.Collections.Generic.Dictionary<ITEM_TYPE, int>();
-            for (int i=0;i<ItemList.Count;i++) {
-                if (!typesList.ContainsKey(ItemList[i].pwd._type)) typesList.Add(ItemList[i].pwd._type,1);
-                else typesList[ItemList[i].pwd._type]++;
+            var typesList = new System.Collections.Generic.Dictionary<ITEM_TYPE, System.Collections.Generic.List<ACCWeenieObject>>();
+            for (int i = 0; i < ItemList.Count; i++) {
+                if (!typesList.ContainsKey(ItemList[i].pwd._type)) typesList.Add(ItemList[i].pwd._type, new System.Collections.Generic.List<ACCWeenieObject>() { ItemList[i] });
+                else typesList[ItemList[i].pwd._type].Add(ItemList[i]);
                 //WriteToChat($"{i+1}: 0x{ItemList[i].a0.a0.a0.id:X8}: {ItemList[i].pwd._type} {ItemList[i].pwd._name}");
+
             }
-            foreach (var item in typesList.OrderBy(i => i.Key)) {
-                WriteToChat($"");
+            foreach (var type in typesList.OrderBy(i => i.Key)) {
+                WriteToChat($"[0x{(int)type.Key:X8}] {type.Key} ({type.Value.Count})");
+                type.Value.Sort((a, b) => a.pwd._name.ToString().CompareTo(b.pwd._name.ToString()));
+                foreach (var item in type.Value) {
+                    WriteToChat($"    0x{item.a0.a0.a0.id:X8}: {item.pwd._name} (phy:{(int)item._phys_obj:X8})({(item.pwd)})");
+                }
             }
 
             WriteToChat($"weenie count {ItemList.Count} your id {*CPhysicsPart.player_iid:X8}");
 
-            WriteToChat($"your pwd: {CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->pwd}");
-            WriteToChat($"your qualities: {*CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->m_pQualities}");
+            //WriteToChat($"your pwd: {CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->pwd}");
+            //WriteToChat($"your qualities: {*CObjectMaint.GetWeenieObject(*CPhysicsPart.player_iid)->m_pQualities}");
         }
         #endregion
         #endregion

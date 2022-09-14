@@ -1172,31 +1172,15 @@ namespace AcClient {
         public BBox gfx_bound_box;
         public UInt32 m_didDegrade; // IDClass<_tagDataID, 32, 0>
     };
-
-    public unsafe struct ClientSystem {
-        public Interface a0;
-        public gmNoticeHandler gmnoticeHandler;
-    };
     public unsafe struct QualityChangeHandler {
-        public QualityChangeHandlerVtbl* vfptr;
-    };
-    public unsafe struct QualityChangeHandlerVtbl {
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate void OnQualityChanged(QualityChangeHandler* This, CWeenieObject* a2, StatType a3, UInt32 a4); // void(__thiscall *OnQualityChanged)(QualityChangeHandler *this, CWeenieObject *, StatType, UInt32);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate void OnQualityRemoved(QualityChangeHandler* This, CWeenieObject* a2, StatType a3, UInt32 a4); // void(__thiscall *OnQualityRemoved)(QualityChangeHandler *this, CWeenieObject *, StatType, UInt32);
-    };
-    public unsafe struct ObjDesc {
-        public VisualDesc visualDesc;
-        public UInt32 paletteID; // IDClass<_tagDataID, 32, 0>
-        public Subpalette* firstSubpal;
-        public Subpalette* lastSubpal;
-        public Int32 num_subpalettes;
-        public TextureMapChange* firstTMChange;
-        public TextureMapChange* lastTMChange;
-        public Int32 num_texture_map_changes;
-        public AnimPartChange* firstAPChange;
-        public AnimPartChange* lastAPChange;
-        public Int32 num_anim_part_changes;
-    };
+        // Struct:
+        public QualityChangeHandler.Vtbl* vfptr;
+        public override string ToString() => $"vfptr:->(QualityChangeHandler.Vtbl*)0x{(int)vfptr:X8}";
+        public unsafe struct Vtbl {
+            public static delegate* unmanaged[Thiscall]<QualityChangeHandler*, CWeenieObject*, StatType, UInt32, void> OnQualityChanged; // void (__thiscall *OnQualityChanged)(QualityChangeHandler *this, CWeenieObject *, StatType, unsigned int);
+            public static delegate* unmanaged[Thiscall]<QualityChangeHandler*, CWeenieObject*, StatType, UInt32, void> OnQualityRemoved; // void (__thiscall *OnQualityRemoved)(QualityChangeHandler *this, CWeenieObject *, StatType, unsigned int);
+        }
+    }
     public unsafe struct Subpalette {
         public PackObj packObj;
         public UInt32 subID; // IDClass<_tagDataID, 32, 0>

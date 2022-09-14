@@ -882,7 +882,7 @@ namespace AcClient {
         // Struct:
         public CBaseQualities.Vtbl* vfptr;
         public UInt32 _weenie_type;
-        public PackableHashTable<UInt32, UInt32>* _intStatsTable;
+        public PackableHashTable<UInt32, Int32>* _intStatsTable;
         public PackableHashTable<UInt32, Int64>* _int64StatsTable;
         public PackableHashTable<UInt32, bool>* _boolStatsTable;
         public PackableHashTable<UInt32, Double>* _floatStatsTable;
@@ -904,9 +904,12 @@ namespace AcClient {
             public static delegate* unmanaged[Thiscall]<CBaseQualities*, void**, UInt32, int> UnPack; // int (__thiscall *UnPack)(CBaseQualities *this, void **, unsigned int);
             public static delegate* unmanaged[Thiscall]<CBaseQualities*, char*, UInt32, int> InqWeenieTypeString; // int (__thiscall *InqWeenieTypeString)(CBaseQualities *this, char *, unsigned int);
         }
-
-
-        public UInt32 Get(STypeInt stype) {
+        public Int32 GetT<T> (T stype) where T : unmanaged {
+            var ret = _intStatsTable->lookup(*(uint*)&stype);
+            if (ret == null) return 0;
+            return ret->data;
+        }
+        public Int32 Get(STypeInt stype) {
             var ret = _intStatsTable->lookup((UInt32)stype);
             if (ret == null) return 0;
             return ret->data;
@@ -1039,8 +1042,87 @@ namespace AcClient {
         // CBaseQualities.SetPackHeader:
         // public void SetPackHeader(UInt32* bitfield) => ((delegate* unmanaged[Thiscall]<ref CBaseQualities, UInt32*, void>)0xDEADBEEF)(ref this, bitfield); // .text:00595CD0 ; void __thiscall CBaseQualities::SetPackHeader(CBaseQualities *this, unsigned int *bitfield) .text:00595CD0 ?SetPackHeader@CBaseQualities@@AAEXAAK@Z
     }
-    public unsafe struct CBaseQualitiesVtbl {
+    public unsafe struct ObjDesc {
+        // Struct:
+        public VisualDesc a0;
+        public UInt32 paletteID;
+        public Subpalette* firstSubpal;
+        public Subpalette* lastSubpal;
+        public int num_subpalettes;
+        public TextureMapChange* firstTMChange;
+        public TextureMapChange* lastTMChange;
+        public int num_texture_map_changes;
+        public AnimPartChange* firstAPChange;
+        public AnimPartChange* lastAPChange;
+        public int num_anim_part_changes;
+        public override string ToString() => $"a0(VisualDesc):{a0}, paletteID:{paletteID:X8}, firstSubpal:->(Subpalette*)0x{(int)firstSubpal:X8}, lastSubpal:->(Subpalette*)0x{(int)lastSubpal:X8}, num_subpalettes(int):{num_subpalettes}, firstTMChange:->(TextureMapChange*)0x{(int)firstTMChange:X8}, lastTMChange:->(TextureMapChange*)0x{(int)lastTMChange:X8}, num_texture_map_changes(int):{num_texture_map_changes}, firstAPChange:->(AnimPartChange*)0x{(int)firstAPChange:X8}, lastAPChange:->(AnimPartChange*)0x{(int)lastAPChange:X8}, num_anim_part_changes(int):{num_anim_part_changes}";
+
+        // Functions:
+
+        // ObjDesc.__Ctor:
+        public void __Ctor(ObjDesc* _od) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, ObjDesc*, void>)0x005AD590)(ref this, _od); // .text:005AC4E0 ; void __thiscall ObjDesc::ObjDesc(ObjDesc *this, ObjDesc *_od) .text:005AC4E0 ??0ObjDesc@@QAE@ABV0@@Z
+
+        // ObjDesc.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref ObjDesc, void>)0x005AC9C0)(ref this); // .text:005AB910 ; void __thiscall ObjDesc::ObjDesc(ObjDesc *this) .text:005AB910 ??0ObjDesc@@QAE@XZ
+
+        // ObjDesc.operator_equals:
+        public ObjDesc* operator_equals(ObjDesc* rhs) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, ObjDesc*, ObjDesc*>)0x005AD300)(ref this, rhs); // .text:005AC250 ; ObjDesc *__thiscall ObjDesc::operator=(ObjDesc *this, ObjDesc *rhs) .text:005AC250 ??4ObjDesc@@QAEAAV0@ABV0@@Z
+
+        // ObjDesc.operator_plus_equals:
+        public ObjDesc* operator_plus_equals(ObjDesc* rhs) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, ObjDesc*, ObjDesc*>)0x005AD150)(ref this, rhs); // .text:005AC0A0 ; ObjDesc *__thiscall ObjDesc::operator+=(ObjDesc *this, ObjDesc *rhs) .text:005AC0A0 ??YObjDesc@@QAEAAV0@ABV0@@Z
+
+        // ObjDesc.AddAnimPartChange:
+        // public int AddAnimPartChange(AnimPartChange* _partChange) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, AnimPartChange*, int>)0x005AD100)(ref this, _partChange); // .text:005AC050 ; int __thiscall ObjDesc::AddAnimPartChange(ObjDesc *this, AnimPartChange *_partChange) .text:005AC050 ?AddAnimPartChange@ObjDesc@@QAEHAAVAnimPartChange@@@Z
+
+        // ObjDesc.AddAnimPartChange:
+        public int AddAnimPartChange(AnimPartChange* _partChange) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, AnimPartChange*, int>)0x005ACB30)(ref this, _partChange); // .text:005ABA80 ; int __thiscall ObjDesc::AddAnimPartChange(ObjDesc *this, AnimPartChange *_partChange) .text:005ABA80 ?AddAnimPartChange@ObjDesc@@QAEHPAVAnimPartChange@@@Z
+
+        // ObjDesc.AddSubpalette:
+        // public int AddSubpalette(Subpalette* _subpal) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, Subpalette*, int>)0x005AD040)(ref this, _subpal); // .text:005ABF90 ; int __thiscall ObjDesc::AddSubpalette(ObjDesc *this, Subpalette *_subpal) .text:005ABF90 ?AddSubpalette@ObjDesc@@QAEHAAVSubpalette@@@Z
+
+        // ObjDesc.AddSubpalette:
+        public int AddSubpalette(Subpalette* _subpal) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, Subpalette*, int>)0x005ACA20)(ref this, _subpal); // .text:005AB970 ; int __thiscall ObjDesc::AddSubpalette(ObjDesc *this, Subpalette *_subpal) .text:005AB970 ?AddSubpalette@ObjDesc@@QAEHPAVSubpalette@@@Z
+
+        // ObjDesc.AddTextureMapChange:
+        // public int AddTextureMapChange(TextureMapChange* _texChange) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, TextureMapChange*, int>)0x005AD0A0)(ref this, _texChange); // .text:005ABFF0 ; int __thiscall ObjDesc::AddTextureMapChange(ObjDesc *this, TextureMapChange *_texChange) .text:005ABFF0 ?AddTextureMapChange@ObjDesc@@QAEHAAVTextureMapChange@@@Z
+
+        // ObjDesc.AddTextureMapChange:
+        public int AddTextureMapChange(TextureMapChange* _texChange) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, TextureMapChange*, int>)0x005ACAC0)(ref this, _texChange); // .text:005ABA10 ; int __thiscall ObjDesc::AddTextureMapChange(ObjDesc *this, TextureMapChange *_texChange) .text:005ABA10 ?AddTextureMapChange@ObjDesc@@QAEHPAVTextureMapChange@@@Z
+
+        // ObjDesc.Clear:
+        public void Clear() => ((delegate* unmanaged[Thiscall]<ref ObjDesc, void>)0x005AC840)(ref this); // .text:005AB790 ; void __thiscall ObjDesc::Clear(ObjDesc *this) .text:005AB790 ?Clear@ObjDesc@@QAEXXZ
+
+        // ObjDesc.GetAnimPartChange:
+        public AnimPartChange* GetAnimPartChange(int _num) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, int, AnimPartChange*>)0x005AC6D0)(ref this, _num); // .text:005AB620 ; AnimPartChange *__thiscall ObjDesc::GetAnimPartChange(ObjDesc *this, int _num) .text:005AB620 ?GetAnimPartChange@ObjDesc@@QBEPAVAnimPartChange@@H@Z
+
+        // ObjDesc.GetSubDataIDs:
+        public void GetSubDataIDs(QualifiedDataIDArray* id_array) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, QualifiedDataIDArray*, void>)0x005AD4C0)(ref this, id_array); // .text:005AC410 ; void __thiscall ObjDesc::GetSubDataIDs(ObjDesc *this, QualifiedDataIDArray *id_array) .text:005AC410 ?GetSubDataIDs@ObjDesc@@QBEXAAVQualifiedDataIDArray@@@Z
+
+        // ObjDesc.GetTextureMapChange:
+        public TextureMapChange* GetTextureMapChange(int _num) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, int, TextureMapChange*>)0x005AC6B0)(ref this, _num); // .text:005AB600 ; TextureMapChange *__thiscall ObjDesc::GetTextureMapChange(ObjDesc *this, int _num) .text:005AB600 ?GetTextureMapChange@ObjDesc@@QBEPAVTextureMapChange@@H@Z
+
+        // ObjDesc.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, void**, UInt32, UInt32>)0x005ACC70)(ref this, addr, size); // .text:005ABBC0 ; unsigned int __thiscall ObjDesc::Pack(ObjDesc *this, void **addr, unsigned int size) .text:005ABBC0 ?Pack@ObjDesc@@UAEIAAPAXI@Z
+
+        // ObjDesc.RemoveDuplicateAnimPartChange:
+        public void RemoveDuplicateAnimPartChange(AnimPartChange* newGuy) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, AnimPartChange*, void>)0x005AC7D0)(ref this, newGuy); // .text:005AB720 ; void __thiscall ObjDesc::RemoveDuplicateAnimPartChange(ObjDesc *this, AnimPartChange *newGuy) .text:005AB720 ?RemoveDuplicateAnimPartChange@ObjDesc@@AAEXPAVAnimPartChange@@@Z
+
+        // ObjDesc.RemoveDuplicateSubpalette:
+        public void RemoveDuplicateSubpalette(Subpalette* newGuy) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, Subpalette*, void>)0x005AC6F0)(ref this, newGuy); // .text:005AB640 ; void __thiscall ObjDesc::RemoveDuplicateSubpalette(ObjDesc *this, Subpalette *newGuy) .text:005AB640 ?RemoveDuplicateSubpalette@ObjDesc@@AAEXPAVSubpalette@@@Z
+
+        // ObjDesc.RemoveDuplicateTextureMapChange:
+        public void RemoveDuplicateTextureMapChange(TextureMapChange* newGuy) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, TextureMapChange*, void>)0x005AC760)(ref this, newGuy); // .text:005AB6B0 ; void __thiscall ObjDesc::RemoveDuplicateTextureMapChange(ObjDesc *this, TextureMapChange *newGuy) .text:005AB6B0 ?RemoveDuplicateTextureMapChange@ObjDesc@@AAEXPAVTextureMapChange@@@Z
+
+        // ObjDesc.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref ObjDesc, void**, UInt32, int>)0x005ACDA0)(ref this, addr, size); // .text:005ABCF0 ; int __thiscall ObjDesc::UnPack(ObjDesc *this, void **addr, unsigned int size) .text:005ABCF0 ?UnPack@ObjDesc@@UAEHAAPAXI@Z
+
+        // ObjDesc.Wipe:
+        public void Wipe() => ((delegate* unmanaged[Thiscall]<ref ObjDesc, void>)0x005AC8D0)(ref this); // .text:005AB820 ; void __thiscall ObjDesc::Wipe(ObjDesc *this) .text:005AB820 ?Wipe@ObjDesc@@QAEXXZ
+
+        // ObjDesc.pack_size:
+        public UInt32 pack_size() => ((delegate* unmanaged[Thiscall]<ref ObjDesc, UInt32>)0x005ACBA0)(ref this); // .text:005ABAF0 ; unsigned int __thiscall ObjDesc::pack_size(ObjDesc *this) .text:005ABAF0 ?pack_size@ObjDesc@@MAEIXZ
     }
+
     public unsafe struct EnchantedQualityDetails {
         // Struct:
         public Double rRawValue;

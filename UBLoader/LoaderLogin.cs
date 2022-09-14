@@ -13,7 +13,7 @@ namespace UBLoader {
                 return;
             if (!UBHelper.Core.CharacterSet.ContainsKey((int)id))
                 FilterCore.LogError($"Error automatically logging in with: {id}");
-            AcClient.CPlayerSystem.GetPlayerSystem()->LogOnCharacter(id);
+            AcClient.CPlayerSystem.LogOnCharacter(id);
         }
     }
 }

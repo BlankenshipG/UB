@@ -1167,12 +1167,8 @@ namespace AcClient {
         // Globals:
         public static int* transition_level = (int*)0x00841C5C; // .data:00841C5C ; int CTransition::transition_level .data:00841C5C ?transition_level@CTransition@@1HA
     }
-
-
-
-
-
     public unsafe struct CPartArray {
+        // Struct:
         public UInt32 pa_state;
         public CPhysicsObj* owner;
         public CSequence sequence;
@@ -1180,65 +1176,467 @@ namespace AcClient {
         public CSetup* setup;
         public UInt32 num_parts;
         public CPhysicsPart** parts;
-        public Vector3 scale;
+        public AC1Legacy.Vector3 scale;
         public Palette** pals;
         public LIGHTLIST* lights;
         public AnimFrame* last_animframe;
-    };
+        public override string ToString() => $"pa_state:{pa_state:X8}, owner:->(CPhysicsObj*)0x{(int)owner:X8}, sequence(CSequence):{sequence}, motion_table_manager:->(MotionTableManager*)0x{(int)motion_table_manager:X8}, setup:->(CSetup*)0x{(int)setup:X8}, num_parts:{num_parts:X8}, parts:->(CPhysicsPart**)0x{(int)parts:X8}, scale(AC1Legacy.Vector3):{scale}, pals:->(Palette**)0x{(int)pals:X8}, lights:->(LIGHTLIST*)0x{(int)lights:X8}, last_animframe:->(AnimFrame*)0x{(int)last_animframe:X8}";
+
+        // Functions:
+
+        // CPartArray.AddLightsToCell:
+        public void AddLightsToCell(CObjCell* cell) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CObjCell*, void>)0x005189D0)(ref this, cell); // .text:00517EA0 ; void __thiscall CPartArray::AddLightsToCell(CPartArray *this, CObjCell *cell) .text:00517EA0 ?AddLightsToCell@CPartArray@@QAEXPAVCObjCell@@@Z
+
+        // CPartArray.AddPartsShadow:
+        public void AddPartsShadow(CObjCell* obj_cell, UInt32 num_shadow_parts) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CObjCell*, UInt32, void>)0x00518970)(ref this, obj_cell, num_shadow_parts); // .text:00517E40 ; void __thiscall CPartArray::AddPartsShadow(CPartArray *this, CObjCell *obj_cell, unsigned int num_shadow_parts) .text:00517E40 ?AddPartsShadow@CPartArray@@QAEXPAVCObjCell@@K@Z
+
+        // CPartArray.AllowsFreeHeading:
+        public int AllowsFreeHeading() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00518BF0)(ref this); // .text:005180C0 ; int __thiscall CPartArray::AllowsFreeHeading(CPartArray *this) .text:005180C0 ?AllowsFreeHeading@CPartArray@@QBEHXZ
+
+        // CPartArray.AnimationDone:
+        public void AnimationDone(int success) => ((delegate* unmanaged[Thiscall]<ref CPartArray, int, void>)0x00518860)(ref this, success); // .text:00517D30 ; void __thiscall CPartArray::AnimationDone(CPartArray *this, int success) .text:00517D30 ?AnimationDone@CPartArray@@QAEXH@Z
+
+        // CPartArray.CacheHasPhysicsBSP:
+        public int CacheHasPhysicsBSP() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00518C40)(ref this); // .text:00518110 ; int __thiscall CPartArray::CacheHasPhysicsBSP(CPartArray *this) .text:00518110 ?CacheHasPhysicsBSP@CPartArray@@QAEHXZ
+
+        // CPartArray.CheckForCompletedMotions:
+        public void CheckForCompletedMotions() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00518880)(ref this); // .text:00517D50 ; void __thiscall CPartArray::CheckForCompletedMotions(CPartArray *this) .text:00517D50 ?CheckForCompletedMotions@CPartArray@@QAEXXZ
+
+        // CPartArray.CreateMesh:
+        public static CPartArray* CreateMesh(CPhysicsObj* _owner, UInt32 setup_did) => ((delegate* unmanaged[Cdecl]<CPhysicsObj*, UInt32, CPartArray*>)0x0051A170)(_owner, setup_did); // .text:00519640 ; CPartArray *__cdecl CPartArray::CreateMesh(CPhysicsObj *_owner, IDClass<_tagDataID,32,0> setup_did) .text:00519640 ?CreateMesh@CPartArray@@SAPAV1@PAVCPhysicsObj@@V?$IDClass@U_tagDataID@@$0CA@$0A@@@@Z
+
+        // CPartArray.CreateParticle:
+        public static CPartArray* CreateParticle(CPhysicsObj* _owner, UInt32 _num_parts, CSphere* sorting_sphere) => ((delegate* unmanaged[Cdecl]<CPhysicsObj*, UInt32, CSphere*, CPartArray*>)0x0051A020)(_owner, _num_parts, sorting_sphere); // .text:005194F0 ; CPartArray *__cdecl CPartArray::CreateParticle(CPhysicsObj *_owner, unsigned int _num_parts, CSphere *sorting_sphere) .text:005194F0 ?CreateParticle@CPartArray@@SAPAV1@PAVCPhysicsObj@@KABVCSphere@@@Z
+
+        // CPartArray.CreateSetup:
+        public static CPartArray* CreateSetup(CPhysicsObj* _owner, UInt32 setup_did, int bCreateParts) => ((delegate* unmanaged[Cdecl]<CPhysicsObj*, UInt32, int, CPartArray*>)0x0051A0D0)(_owner, setup_did, bCreateParts); // .text:005195A0 ; CPartArray *__cdecl CPartArray::CreateSetup(CPhysicsObj *_owner, IDClass<_tagDataID,32,0> setup_did, int bCreateParts) .text:005195A0 ?CreateSetup@CPartArray@@SAPAV1@PAVCPhysicsObj@@V?$IDClass@U_tagDataID@@$0CA@$0A@@@H@Z
+
+        // CPartArray.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00519DD0)(ref this); // .text:005192A0 ; void __thiscall CPartArray::Destroy(CPartArray *this) .text:005192A0 ?Destroy@CPartArray@@QAEXXZ
+
+        // CPartArray.DestroyLights:
+        public void DestroyLights() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00519CE0)(ref this); // .text:005191B0 ; void __thiscall CPartArray::DestroyLights(CPartArray *this) .text:005191B0 ?DestroyLights@CPartArray@@QAEXXZ
+
+        // CPartArray.DestroyPals:
+        public void DestroyPals() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00518D40)(ref this); // .text:00518210 ; void __thiscall CPartArray::DestroyPals(CPartArray *this) .text:00518210 ?DestroyPals@CPartArray@@QAEXXZ
+
+        // CPartArray.DestroyParts:
+        public void DestroyParts() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00519450)(ref this); // .text:00518920 ; void __thiscall CPartArray::DestroyParts(CPartArray *this) .text:00518920 ?DestroyParts@CPartArray@@QAEXXZ
+
+        // CPartArray.DoInterpretedMotion:
+        public UInt32 DoInterpretedMotion(UInt32 motion, MovementParameters* _params) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, MovementParameters*, UInt32>)0x00519280)(ref this, motion, _params); // .text:00518750 ; unsigned int __thiscall CPartArray::DoInterpretedMotion(CPartArray *this, unsigned int motion, MovementParameters *params) .text:00518750 ?DoInterpretedMotion@CPartArray@@QAEKKABVMovementParameters@@@Z
+
+        // CPartArray.DoObjDescChanges:
+        public int DoObjDescChanges(ObjDesc* objdesc) => ((delegate* unmanaged[Thiscall]<ref CPartArray, ObjDesc*, int>)0x00519D40)(ref this, objdesc); // .text:00519210 ; int __thiscall CPartArray::DoObjDescChanges(CPartArray *this, ObjDesc *objdesc) .text:00519210 ?DoObjDescChanges@CPartArray@@QAEHPBVObjDesc@@@Z
+
+        // CPartArray.DoObjDescChangesFromDefault:
+        public int DoObjDescChangesFromDefault(ObjDesc* objdesc) => ((delegate* unmanaged[Thiscall]<ref CPartArray, ObjDesc*, int>)0x00519FB0)(ref this, objdesc); // .text:00519480 ; int __thiscall CPartArray::DoObjDescChangesFromDefault(CPartArray *this, ObjDesc *objdesc) .text:00519480 ?DoObjDescChangesFromDefault@CPartArray@@QAEHPBVObjDesc@@@Z
+
+        // CPartArray.Draw:
+        public void Draw(Position* p) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Position*, void>)0x00518E00)(ref this, p); // .text:005182D0 ; void __thiscall CPartArray::Draw(CPartArray *this, Position *p) .text:005182D0 ?Draw@CPartArray@@QAEXABVPosition@@@Z
+
+        // CPartArray.FindObjCollisions:
+        public TransitionState FindObjCollisions(CTransition* transition) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CTransition*, TransitionState>)0x00518CB0)(ref this, transition); // .text:00518180 ; TransitionState __thiscall CPartArray::FindObjCollisions(CPartArray *this, CTransition *transition) .text:00518180 ?FindObjCollisions@CPartArray@@QAE?AW4TransitionState@@AAVCTransition@@@Z
+
+        // CPartArray.GetBoundingBox:
+        public void GetBoundingBox(BBox* o_bbox) => ((delegate* unmanaged[Thiscall]<ref CPartArray, BBox*, void>)0x00519A20)(ref this, o_bbox); // .text:00518EF0 ; void __thiscall CPartArray::GetBoundingBox(CPartArray *this, BBox *o_bbox) .text:00518EF0 ?GetBoundingBox@CPartArray@@QBEXAAVBBox@@@Z
+
+        // CPartArray.GetCylsphere:
+        public CCylSphere* GetCylsphere() => ((delegate* unmanaged[Thiscall]<ref CPartArray, CCylSphere*>)0x00518BC0)(ref this); // .text:00518090 ; CCylSphere *__thiscall CPartArray::GetCylsphere(CPartArray *this) .text:00518090 ?GetCylsphere@CPartArray@@QBEPBVCCylSphere@@XZ
+
+        // CPartArray.GetDataID:
+        public UInt32* GetDataID(UInt32* result) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32*, UInt32*>)0x005195F0)(ref this, result); // .text:00518AC0 ; IDClass<_tagDataID,32,0> *__thiscall CPartArray::GetDataID(CPartArray *this, IDClass<_tagDataID,32,0> *result) .text:00518AC0 ?GetDataID@CPartArray@@QBE?AV?$IDClass@U_tagDataID@@$0CA@$0A@@@XZ
+
+        // CPartArray.GetHeight:
+        public Single GetHeight() => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single>)0x00518BE0)(ref this); // .text:005180B0 ; float __thiscall CPartArray::GetHeight(CPartArray *this) .text:005180B0 ?GetHeight@CPartArray@@QBEMXZ
+
+        // CPartArray.GetNumCylsphere:
+        public UInt32 GetNumCylsphere() => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32>)0x00518BB0)(ref this); // .text:00518080 ; unsigned int __thiscall CPartArray::GetNumCylsphere(CPartArray *this) .text:00518080 ?GetNumCylsphere@CPartArray@@QBEKXZ
+
+        // CPartArray.GetNumSphere:
+        public UInt32 GetNumSphere() => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32>)0x00518B90)(ref this); // .text:00518060 ; unsigned int __thiscall CPartArray::GetNumSphere(CPartArray *this) .text:00518060 ?GetNumSphere@CPartArray@@QBEKXZ
+
+        // CPartArray.GetRadius:
+        public Single GetRadius() => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single>)0x00518BD0)(ref this); // .text:005180A0 ; float __thiscall CPartArray::GetRadius(CPartArray *this) .text:005180A0 ?GetRadius@CPartArray@@QBEMXZ
+
+        // CPartArray.GetSelectionSphere:
+        // public int GetSelectionSphere(CSphere* selection_sphere) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CSphere*, int>)0xDEADBEEF)(ref this, selection_sphere); // .text:00518B80 ; int __thiscall CPartArray::GetSelectionSphere(CPartArray *this, CSphere *selection_sphere) .text:00518B80 ?GetSelectionSphere@CPartArray@@QBEHAAVCSphere@@@Z
+
+        // CPartArray.GetSetupID:
+        public UInt32* GetSetupID(UInt32* result) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32*, UInt32*>)0x005195E0)(ref this, result); // .text:00518AB0 ; IDClass<_tagDataID,32,0> *__thiscall CPartArray::GetSetupID(CPartArray *this, IDClass<_tagDataID,32,0> *result) .text:00518AB0 ?GetSetupID@CPartArray@@QBE?AV?$IDClass@U_tagDataID@@$0CA@$0A@@@XZ
+
+        // CPartArray.GetSortingSphere:
+        public CSphere* GetSortingSphere() => ((delegate* unmanaged[Thiscall]<ref CPartArray, CSphere*>)0x00519630)(ref this); // .text:00518B00 ; CSphere *__thiscall CPartArray::GetSortingSphere(CPartArray *this) .text:00518B00 ?GetSortingSphere@CPartArray@@QBEABVCSphere@@XZ
+
+        // CPartArray.GetSphere:
+        public CSphere* GetSphere() => ((delegate* unmanaged[Thiscall]<ref CPartArray, CSphere*>)0x00518BA0)(ref this); // .text:00518070 ; CSphere *__thiscall CPartArray::GetSphere(CPartArray *this) .text:00518070 ?GetSphere@CPartArray@@QBEPBVCSphere@@XZ
+
+        // CPartArray.GetStepDownHeight:
+        public Single GetStepDownHeight() => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single>)0x00518C20)(ref this); // .text:005180F0 ; float __thiscall CPartArray::GetStepDownHeight(CPartArray *this) .text:005180F0 ?GetStepDownHeight@CPartArray@@QBEMXZ
+
+        // CPartArray.GetStepUpHeight:
+        public Single GetStepUpHeight() => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single>)0x00518C00)(ref this); // .text:005180D0 ; float __thiscall CPartArray::GetStepUpHeight(CPartArray *this) .text:005180D0 ?GetStepUpHeight@CPartArray@@QBEMXZ
+
+        // CPartArray.HandleEnterWorld:
+        public void HandleEnterWorld() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x005188A0)(ref this); // .text:00517D70 ; void __thiscall CPartArray::HandleEnterWorld(CPartArray *this) .text:00517D70 ?HandleEnterWorld@CPartArray@@QAEXXZ
+
+        // CPartArray.HandleExitWorld:
+        public void HandleExitWorld() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x005188C0)(ref this); // .text:00517D90 ; void __thiscall CPartArray::HandleExitWorld(CPartArray *this) .text:00517D90 ?HandleExitWorld@CPartArray@@QAEXXZ
+
+        // CPartArray.HandleMovement:
+        public void HandleMovement() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00518890)(ref this); // .text:00517D60 ; void __thiscall CPartArray::HandleMovement(CPartArray *this) .text:00517D60 ?HandleMovement@CPartArray@@QAEXXZ
+
+        // CPartArray.HasAnims:
+        public int HasAnims() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00518870)(ref this); // .text:00517D40 ; int __thiscall CPartArray::HasAnims(CPartArray *this) .text:00517D40 ?HasAnims@CPartArray@@QBEHXZ
+
+        // CPartArray.InitDefaults:
+        public void InitDefaults() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x005194B0)(ref this); // .text:00518980 ; void __thiscall CPartArray::InitDefaults(CPartArray *this) .text:00518980 ?InitDefaults@CPartArray@@IAEXXZ
+
+        // CPartArray.InitLights:
+        public int InitLights() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00519730)(ref this); // .text:00518C00 ; int __thiscall CPartArray::InitLights(CPartArray *this) .text:00518C00 ?InitLights@CPartArray@@QAEHXZ
+
+        // CPartArray.InitObjDescChanges:
+        public int InitObjDescChanges() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00519070)(ref this); // .text:00518540 ; int __thiscall CPartArray::InitObjDescChanges(CPartArray *this) .text:00518540 ?InitObjDescChanges@CPartArray@@QAEHXZ
+
+        // CPartArray.InitPals:
+        public int InitPals() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00518CF0)(ref this); // .text:005181C0 ; int __thiscall CPartArray::InitPals(CPartArray *this) .text:005181C0 ?InitPals@CPartArray@@QAEHXZ
+
+        // CPartArray.InitParts:
+        public int InitParts() => ((delegate* unmanaged[Thiscall]<ref CPartArray, int>)0x00518A70)(ref this); // .text:00517F40 ; int __thiscall CPartArray::InitParts(CPartArray *this) .text:00517F40 ?InitParts@CPartArray@@QAEHXZ
+
+        // CPartArray.InitializeMotionTables:
+        public void InitializeMotionTables() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00518840)(ref this); // .text:00517D10 ; void __thiscall CPartArray::InitializeMotionTables(CPartArray *this) .text:00517D10 ?InitializeMotionTables@CPartArray@@QAEXXZ
+
+        // CPartArray.MorphToExistingObject:
+        public int MorphToExistingObject(CPartArray* pObj) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CPartArray*, int>)0x00519870)(ref this, pObj); // .text:00518D40 ; int __thiscall CPartArray::MorphToExistingObject(CPartArray *this, CPartArray *pObj) .text:00518D40 ?MorphToExistingObject@CPartArray@@QAEHPBV1@@Z
+
+        // CPartArray.RemoveLightsFromCell:
+        public void RemoveLightsFromCell(CObjCell* cell) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CObjCell*, void>)0x00518A20)(ref this, cell); // .text:00517EF0 ; void __thiscall CPartArray::RemoveLightsFromCell(CPartArray *this, CObjCell *cell) .text:00517EF0 ?RemoveLightsFromCell@CPartArray@@QAEXPAVCObjCell@@@Z
+
+        // CPartArray.RemoveParts:
+        public void RemoveParts(CObjCell* obj_cell) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CObjCell*, void>)0x00518930)(ref this, obj_cell); // .text:00517E00 ; void __thiscall CPartArray::RemoveParts(CPartArray *this, CObjCell *obj_cell) .text:00517E00 ?RemoveParts@CPartArray@@QAEXPAVCObjCell@@@Z
+
+        // CPartArray.RestoreLightingInternal:
+        public void RestoreLightingInternal() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00519040)(ref this); // .text:00518510 ; void __thiscall CPartArray::RestoreLightingInternal(CPartArray *this) .text:00518510 ?RestoreLightingInternal@CPartArray@@QAEXXZ
+
+        // CPartArray.SetCellID:
+        public void SetCellID(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, void>)0x00518900)(ref this, cell_id); // .text:00517DD0 ; void __thiscall CPartArray::SetCellID(CPartArray *this, const unsigned int cell_id) .text:00517DD0 ?SetCellID@CPartArray@@QAEXK@Z
+
+        // CPartArray.SetDiffusionInternal:
+        public void SetDiffusionInternal(Single diff) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, void>)0x00518F50)(ref this, diff); // .text:00518420 ; void __thiscall CPartArray::SetDiffusionInternal(CPartArray *this, float diff) .text:00518420 ?SetDiffusionInternal@CPartArray@@QAEXM@Z
+
+        // CPartArray.SetFrame:
+        public void SetFrame(Frame* frame) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Frame*, void>)0x00519E40)(ref this, frame); // .text:00519310 ; void __thiscall CPartArray::SetFrame(CPartArray *this, Frame *frame) .text:00519310 ?SetFrame@CPartArray@@QAEXABVFrame@@@Z
+
+        // CPartArray.SetLightingInternal:
+        public void SetLightingInternal(Single luminosity, Single diffuse) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, Single, void>)0x00518FC0)(ref this, luminosity, diffuse); // .text:00518490 ; void __thiscall CPartArray::SetLightingInternal(CPartArray *this, float luminosity, float diffuse) .text:00518490 ?SetLightingInternal@CPartArray@@QAEXMM@Z
+
+        // CPartArray.SetLuminosityInternal:
+        public void SetLuminosityInternal(Single lumi) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, void>)0x00518EE0)(ref this, lumi); // .text:005183B0 ; void __thiscall CPartArray::SetLuminosityInternal(CPartArray *this, float lumi) .text:005183B0 ?SetLuminosityInternal@CPartArray@@QAEXM@Z
+
+        // CPartArray.SetMeshID:
+        public int SetMeshID(UInt32 mesh_did) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, int>)0x00519C80)(ref this, mesh_did); // .text:00519150 ; int __thiscall CPartArray::SetMeshID(CPartArray *this, IDClass<_tagDataID,32,0> mesh_did) .text:00519150 ?SetMeshID@CPartArray@@QAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@@Z
+
+        // CPartArray.SetMotionTableID:
+        public int SetMotionTableID(UInt32 mtable_id) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, int>)0x00519210)(ref this, mtable_id); // .text:005186E0 ; int __thiscall CPartArray::SetMotionTableID(CPartArray *this, IDClass<_tagDataID,32,0> mtable_id) .text:005186E0 ?SetMotionTableID@CPartArray@@QAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@@Z
+
+        // CPartArray.SetNoDrawInternal:
+        public void SetNoDrawInternal(int no_draw) => ((delegate* unmanaged[Thiscall]<ref CPartArray, int, void>)0x00518E30)(ref this, no_draw); // .text:00518300 ; void __thiscall CPartArray::SetNoDrawInternal(CPartArray *this, int no_draw) .text:00518300 ?SetNoDrawInternal@CPartArray@@QAEXH@Z
+
+        // CPartArray.SetPalette:
+        public int SetPalette(UInt32 palID, Subpalette* subs) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, Subpalette*, int>)0x00519940)(ref this, palID, subs); // .text:00518E10 ; int __thiscall CPartArray::SetPalette(CPartArray *this, IDClass<_tagDataID,32,0> palID, Subpalette *subs) .text:00518E10 ?SetPalette@CPartArray@@QAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@PAVSubpalette@@@Z
+
+        // CPartArray.SetPart:
+        public int SetPart(AnimPartChange* _changes) => ((delegate* unmanaged[Thiscall]<ref CPartArray, AnimPartChange*, int>)0x005190B0)(ref this, _changes); // .text:00518580 ; int __thiscall CPartArray::SetPart(CPartArray *this, AnimPartChange *_changes) .text:00518580 ?SetPart@CPartArray@@QAEHPBVAnimPartChange@@@Z
+
+        // CPartArray.SetPartDiffusionInternal:
+        public void SetPartDiffusionInternal(UInt32 part_index, Single diff) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, Single, void>)0x00518F90)(ref this, part_index, diff); // .text:00518460 ; void __thiscall CPartArray::SetPartDiffusionInternal(CPartArray *this, unsigned int part_index, float diff) .text:00518460 ?SetPartDiffusionInternal@CPartArray@@QAEXKM@Z
+
+        // CPartArray.SetPartLightingInternal:
+        public int SetPartLightingInternal(UInt32 part_index, Single luminosity, Single diffuse) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, Single, Single, int>)0x00519000)(ref this, part_index, luminosity, diffuse); // .text:005184D0 ; int __thiscall CPartArray::SetPartLightingInternal(CPartArray *this, unsigned int part_index, float luminosity, float diffuse) .text:005184D0 ?SetPartLightingInternal@CPartArray@@QAEHKMM@Z
+
+        // CPartArray.SetPartLuminosityInternal:
+        public void SetPartLuminosityInternal(UInt32 part_index, Single lumi) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, Single, void>)0x00518F20)(ref this, part_index, lumi); // .text:005183F0 ; void __thiscall CPartArray::SetPartLuminosityInternal(CPartArray *this, unsigned int part_index, float lumi) .text:005183F0 ?SetPartLuminosityInternal@CPartArray@@QAEXKM@Z
+
+        // CPartArray.SetPartTextureVelocityInternal:
+        public void SetPartTextureVelocityInternal(UInt32 part_index, Single du, Single dv) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, Single, Single, void>)0x00519830)(ref this, part_index, du, dv); // .text:00518D00 ; void __thiscall CPartArray::SetPartTextureVelocityInternal(CPartArray *this, unsigned int part_index, float du, float dv) .text:00518D00 ?SetPartTextureVelocityInternal@CPartArray@@QAEXKMM@Z
+
+        // CPartArray.SetPartTranslucencyInternal:
+        public void SetPartTranslucencyInternal(UInt32 part_index, Single _translucency) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, Single, void>)0x00518EB0)(ref this, part_index, _translucency); // .text:00518380 ; void __thiscall CPartArray::SetPartTranslucencyInternal(CPartArray *this, unsigned int part_index, float _translucency) .text:00518380 ?SetPartTranslucencyInternal@CPartArray@@QAEXKM@Z
+
+        // CPartArray.SetPlacementFrame:
+        public int SetPlacementFrame(UInt32 placement_id) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, int>)0x00519F00)(ref this, placement_id); // .text:005193D0 ; int __thiscall CPartArray::SetPlacementFrame(CPartArray *this, unsigned int placement_id) .text:005193D0 ?SetPlacementFrame@CPartArray@@QAEHK@Z
+
+        // CPartArray.SetScaleInternal:
+        public int SetScaleInternal(AC1Legacy.Vector3* new_scale) => ((delegate* unmanaged[Thiscall]<ref CPartArray, AC1Legacy.Vector3*, int>)0x00519530)(ref this, new_scale); // .text:00518A00 ; int __thiscall CPartArray::SetScaleInternal(CPartArray *this, AC1Legacy::Vector3 *new_scale) .text:00518A00 ?SetScaleInternal@CPartArray@@QAEHABVVector3@AC1Legacy@@@Z
+
+        // CPartArray.SetSetupID:
+        public int SetSetupID(UInt32 setup_id, int bCreateParts) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, int, int>)0x00519E60)(ref this, setup_id, bCreateParts); // .text:00519330 ; int __thiscall CPartArray::SetSetupID(CPartArray *this, IDClass<_tagDataID,32,0> setup_id, int bCreateParts) .text:00519330 ?SetSetupID@CPartArray@@QAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@H@Z
+
+        // CPartArray.SetTextureMap:
+        public int SetTextureMap(TextureMapChange* _changes) => ((delegate* unmanaged[Thiscall]<ref CPartArray, TextureMapChange*, int>)0x00519110)(ref this, _changes); // .text:005185E0 ; int __thiscall CPartArray::SetTextureMap(CPartArray *this, TextureMapChange *_changes) .text:005185E0 ?SetTextureMap@CPartArray@@QAEHPBVTextureMapChange@@@Z
+
+        // CPartArray.SetTextureVelocityInternal:
+        public void SetTextureVelocityInternal(Single du, Single dv) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, Single, void>)0x005197E0)(ref this, du, dv); // .text:00518CB0 ; void __thiscall CPartArray::SetTextureVelocityInternal(CPartArray *this, float du, float dv) .text:00518CB0 ?SetTextureVelocityInternal@CPartArray@@QAEXMM@Z
+
+        // CPartArray.SetTranslucencyInternal:
+        public void SetTranslucencyInternal(Single _translucency) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, void>)0x00518E70)(ref this, _translucency); // .text:00518340 ; void __thiscall CPartArray::SetTranslucencyInternal(CPartArray *this, float _translucency) .text:00518340 ?SetTranslucencyInternal@CPartArray@@QAEXM@Z
+
+        // CPartArray.StopCompletelyInternal:
+        public UInt32 StopCompletelyInternal() => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32>)0x005193C0)(ref this); // .text:00518890 ; unsigned int __thiscall CPartArray::StopCompletelyInternal(CPartArray *this) .text:00518890 ?StopCompletelyInternal@CPartArray@@QAEKXZ
+
+        // CPartArray.StopInterpretedMotion:
+        public UInt32 StopInterpretedMotion(UInt32 motion, MovementParameters* _params) => ((delegate* unmanaged[Thiscall]<ref CPartArray, UInt32, MovementParameters*, UInt32>)0x00519320)(ref this, motion, _params); // .text:005187F0 ; unsigned int __thiscall CPartArray::StopInterpretedMotion(CPartArray *this, unsigned int motion, MovementParameters *params) .text:005187F0 ?StopInterpretedMotion@CPartArray@@QAEKKABVMovementParameters@@@Z
+
+        // CPartArray.Update:
+        public void Update(Single quantum, Frame* offset_frame) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, Frame*, void>)0x005188E0)(ref this, quantum, offset_frame); // .text:00517DB0 ; void __thiscall CPartArray::Update(CPartArray *this, float quantum, Frame *offset_frame) .text:00517DB0 ?Update@CPartArray@@QAEXMPAVFrame@@@Z
+
+        // CPartArray.UpdateParts:
+        public void UpdateParts(Frame* frame) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Frame*, void>)0x00519C20)(ref this, frame); // .text:005190F0 ; void __thiscall CPartArray::UpdateParts(CPartArray *this, Frame *frame) .text:005190F0 ?UpdateParts@CPartArray@@QAEXABVFrame@@@Z
+
+        // CPartArray.UpdateViewerDistance:
+        public void UpdateViewerDistance(Single _CYpt, AC1Legacy.Vector3* _viewer_heading) => ((delegate* unmanaged[Thiscall]<ref CPartArray, Single, AC1Legacy.Vector3*, void>)0x00518DC0)(ref this, _CYpt, _viewer_heading); // .text:00518290 ; void __thiscall CPartArray::UpdateViewerDistance(CPartArray *this, float _CYpt, AC1Legacy::Vector3 *_viewer_heading) .text:00518290 ?UpdateViewerDistance@CPartArray@@QAEXMABVVector3@AC1Legacy@@@Z
+
+        // CPartArray.UpdateViewerDistance:
+        public void UpdateViewerDistance() => ((delegate* unmanaged[Thiscall]<ref CPartArray, void>)0x00518D90)(ref this); // .text:00518260 ; void __thiscall CPartArray::UpdateViewerDistance(CPartArray *this) .text:00518260 ?UpdateViewerDistance@CPartArray@@QAEXXZ
+
+        // CPartArray.calc_cross_cells_static:
+        public void calc_cross_cells_static(CObjCell* cell, CELLARRAY* cell_array) => ((delegate* unmanaged[Thiscall]<ref CPartArray, CObjCell*, CELLARRAY*, void>)0x00518C90)(ref this, cell, cell_array); // .text:00518160 ; void __thiscall CPartArray::calc_cross_cells_static(CPartArray *this, CObjCell *cell, CELLARRAY *cell_array) .text:00518160 ?calc_cross_cells_static@CPartArray@@QAEXPBVCObjCell@@AAVCELLARRAY@@@Z
+    }
 
     public unsafe struct AnimFrame {
+        // Struct:
         public AFrame* frame;
         public UInt32 num_frame_hooks;
         public CAnimHook* hooks;
         public UInt32 num_parts;
-    };
+        public override string ToString() => $"frame:->(AFrame*)0x{(int)frame:X8}, num_frame_hooks:{num_frame_hooks:X8}, hooks:->(CAnimHook*)0x{(int)hooks:X8}, num_parts:{num_parts:X8}";
+
+        // Functions:
+
+        // AnimFrame.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref AnimFrame, void>)0x005202F0)(ref this); // .text:0051F7E0 ; void __thiscall AnimFrame::Destroy(AnimFrame *this) .text:0051F7E0 ?Destroy@AnimFrame@@QAEXXZ
+
+        // AnimFrame.Pack:
+        public UInt32 Pack(UInt32 num_parts, void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref AnimFrame, UInt32, void**, UInt32, UInt32>)0x00520340)(ref this, num_parts, addr, size); // .text:0051F830 ; unsigned int __thiscall AnimFrame::Pack(AnimFrame *this, unsigned int num_parts, void **addr, unsigned int size) .text:0051F830 ?Pack@AnimFrame@@QAEIKAAPAXI@Z
+
+        // AnimFrame.UnPack:
+        public int UnPack(UInt32 _num_parts, void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref AnimFrame, UInt32, void**, UInt32, int>)0x005203F0)(ref this, _num_parts, addr, size); // .text:0051F8E0 ; int __thiscall AnimFrame::UnPack(AnimFrame *this, unsigned int _num_parts, void **addr, unsigned int size) .text:0051F8E0 ?UnPack@AnimFrame@@QAEHKAAPAXI@Z
+
+        // AnimFrame.pack_size:
+        public UInt32 pack_size(UInt32 num_parts) => ((delegate* unmanaged[Thiscall]<ref AnimFrame, UInt32, UInt32>)0x00520150)(ref this, num_parts); // .text:0051F640 ; unsigned int __thiscall AnimFrame::pack_size(AnimFrame *this, unsigned int num_parts) .text:0051F640 ?pack_size@AnimFrame@@QAEIK@Z
+    }
+
     public unsafe struct AFrame {
-        public Vector3 m_fOrigin;
+        // Struct:
+        public AC1Legacy.Vector3 m_fOrigin;
         public Single qw;
         public Single qx;
         public Single qy;
         public Single qz;
-    };
+        public override string ToString() => $"m_fOrigin(AC1Legacy.Vector3):{m_fOrigin}, qw:{qw:n5}, qx:{qx:n5}, qy:{qy:n5}, qz:{qz:n5}";
+
+        // Functions:
+
+        // AFrame.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref AFrame, void>)0x00520180)(ref this); // .text:0051F670 ; void __thiscall AFrame::AFrame(AFrame *this) .text:0051F670 ??0AFrame@@QAE@XZ
+
+        // AFrame.IsValid:
+        public int IsValid() => ((delegate* unmanaged[Thiscall]<ref AFrame, int>)0x005AAEE0)(ref this); // .text:005A9E30 ; int __thiscall AFrame::IsValid(AFrame *this) .text:005A9E30 ?IsValid@AFrame@@QBEHXZ
+
+        // AFrame.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref AFrame, void**, UInt32, UInt32>)0x005AAFF0)(ref this, addr, size); // .text:005A9F40 ; unsigned int __thiscall AFrame::Pack(AFrame *this, void **addr, unsigned int size) .text:005A9F40 ?Pack@AFrame@@QAEIAAPAXI@Z
+
+        // AFrame.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref AFrame, void**, UInt32, int>)0x005AB060)(ref this, addr, size); // .text:005A9FB0 ; int __thiscall AFrame::UnPack(AFrame *this, void **addr, unsigned int size) .text:005A9FB0 ?UnPack@AFrame@@QAEHAAPAXI@Z
+    }
+
     public unsafe struct AnimSequenceNode {
-        public PackObj packObj;
-        public DLListData dLListData;
+        // Struct:
+        public PackObj a0;
+        public DLListData a1;
         public CAnimation* anim;
         public Single framerate;
-        public Int32 low_frame;
-        public Int32 high_frame;
-    };
+        public int low_frame;
+        public int high_frame;
+        public override string ToString() => $"a0(PackObj):{a0}, a1(DLListData):{a1}, anim:->(CAnimation*)0x{(int)anim:X8}, framerate:{framerate:n5}, low_frame(int):{low_frame}, high_frame(int):{high_frame}";
+
+        // Functions:
+
+        // AnimSequenceNode.__Ctor:
+        public void __Ctor(AnimData* data) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, AnimData*, void>)0x00526B90)(ref this, data); // .text:00525F90 ; void __thiscall AnimSequenceNode::AnimSequenceNode(AnimSequenceNode *this, AnimData *data) .text:00525F90 ??0AnimSequenceNode@@QAE@ABVAnimData@@@Z
+
+        // AnimSequenceNode.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, void>)0x00526930)(ref this); // .text:00525D30 ; void __thiscall AnimSequenceNode::AnimSequenceNode(AnimSequenceNode *this) .text:00525D30 ??0AnimSequenceNode@@QAE@XZ
+
+        // AnimSequenceNode.GetNext:
+        public AnimSequenceNode* GetNext() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, AnimSequenceNode*>)0x005269E0)(ref this); // .text:00525DE0 ; AnimSequenceNode *__thiscall AnimSequenceNode::GetNext(AnimSequenceNode *this) .text:00525DE0 ?GetNext@AnimSequenceNode@@QBEPBV1@XZ
+
+        // AnimSequenceNode.GetPrev:
+        public AnimSequenceNode* GetPrev() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, AnimSequenceNode*>)0x005269F0)(ref this); // .text:00525DF0 ; AnimSequenceNode *__thiscall AnimSequenceNode::GetPrev(AnimSequenceNode *this) .text:00525DF0 ?GetPrev@AnimSequenceNode@@QAEPAV1@XZ
+
+        // AnimSequenceNode.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, void**, UInt32, UInt32>)0x00526AE0)(ref this, addr, size); // .text:00525EE0 ; unsigned int __thiscall AnimSequenceNode::Pack(AnimSequenceNode *this, void **addr, unsigned int size) .text:00525EE0 ?Pack@AnimSequenceNode@@UAEIAAPAXI@Z
+
+        // AnimSequenceNode.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, void**, UInt32, int>)0x00526B40)(ref this, addr, size); // .text:00525F40 ; int __thiscall AnimSequenceNode::UnPack(AnimSequenceNode *this, void **addr, unsigned int size) .text:00525F40 ?UnPack@AnimSequenceNode@@UAEHAAPAXI@Z
+
+        // AnimSequenceNode.get_ending_frame:
+        public Single get_ending_frame() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, Single>)0x005268B0)(ref this); // .text:00525CB0 ; float __thiscall AnimSequenceNode::get_ending_frame(AnimSequenceNode *this) .text:00525CB0 ?get_ending_frame@AnimSequenceNode@@QBEMXZ
+
+        // AnimSequenceNode.get_high_frame:
+        public UInt32 get_high_frame() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, UInt32>)0x004F24E0)(ref this); // .text:004F1880 ; unsigned int __thiscall AnimSequenceNode::get_high_frame(ChatRoomTracker *this) .text:004F1880 ?get_high_frame@AnimSequenceNode@@QBEHXZ
+
+        // AnimSequenceNode.get_part_frame:
+        public AnimFrame* get_part_frame(int fn) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, int, AnimFrame*>)0x00526840)(ref this, fn); // .text:00525C40 ; AnimFrame *__thiscall AnimSequenceNode::get_part_frame(AnimSequenceNode *this, int fn) .text:00525C40 ?get_part_frame@AnimSequenceNode@@QBEPBVAnimFrame@@H@Z
+
+        // AnimSequenceNode.get_pos_frame:
+        public AFrame* get_pos_frame(int fn) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, int, AFrame*>)0x00526810)(ref this, fn); // .text:00525C10 ; AFrame *__thiscall AnimSequenceNode::get_pos_frame(AnimSequenceNode *this, int fn) .text:00525C10 ?get_pos_frame@AnimSequenceNode@@QBEPBVAFrame@@H@Z
+
+        // AnimSequenceNode.get_pos_frame:
+        public AFrame* get_pos_frame(Double frame_number) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, Double, AFrame*>)0x005253B0)(ref this, frame_number); // .text:005247B0 ; AFrame *__thiscall AnimSequenceNode::get_pos_frame(AnimSequenceNode *this, long double frame_number) .text:005247B0 ?get_pos_frame@AnimSequenceNode@@QBEPBVAFrame@@N@Z
+
+        // AnimSequenceNode.get_starting_frame:
+        public Single get_starting_frame() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, Single>)0x00526880)(ref this); // .text:00525C80 ; float __thiscall AnimSequenceNode::get_starting_frame(AnimSequenceNode *this) .text:00525C80 ?get_starting_frame@AnimSequenceNode@@QBEMXZ
+
+        // AnimSequenceNode.has_anim:
+        public int has_anim() => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, int>)0x00526870)(ref this); // .text:00525C70 ; int __thiscall AnimSequenceNode::has_anim(AppraisalProfile *this) .text:00525C70 ?has_anim@AnimSequenceNode@@QBEHXZ
+
+        // AnimSequenceNode.multiply_framerate:
+        public void multiply_framerate(Single multiplier) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, Single, void>)0x005267E0)(ref this, multiplier); // .text:00525BE0 ; void __thiscall AnimSequenceNode::multiply_framerate(AnimSequenceNode *this, float multiplier) .text:00525BE0 ?multiply_framerate@AnimSequenceNode@@QAEXM@Z
+
+        // AnimSequenceNode.set_animation_id:
+        public void set_animation_id(UInt32 id) => ((delegate* unmanaged[Thiscall]<ref AnimSequenceNode, UInt32, void>)0x00526960)(ref this, id); // .text:00525D60 ; void __thiscall AnimSequenceNode::set_animation_id(AnimSequenceNode *this, IDClass<_tagDataID,32,0> id) .text:00525D60 ?set_animation_id@AnimSequenceNode@@QAEXV?$IDClass@U_tagDataID@@$0CA@$0A@@@@Z
+    }
+
     public unsafe struct CAnimation {
-        public SerializeUsingPackDBObj serializeUsingPackDBObj;
+        // Struct:
+        public SerializeUsingPackDBObj a0;
         public AFrame* pos_frames;
         public AnimFrame* part_frames;
-        public Int32 has_hooks;
+        public int has_hooks;
         public UInt32 num_parts;
         public UInt32 num_frames;
-    };
+        public override string ToString() => $"a0(SerializeUsingPackDBObj):{a0}, pos_frames:->(AFrame*)0x{(int)pos_frames:X8}, part_frames:->(AnimFrame*)0x{(int)part_frames:X8}, has_hooks(int):{has_hooks}, num_parts:{num_parts:X8}, num_frames:{num_frames:X8}";
+
+        // Functions:
+
+        // CAnimation.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CAnimation, void>)0x005201A0)(ref this); // .text:0051F690 ; void __thiscall CAnimation::CAnimation(CAnimation *this) .text:0051F690 ??0CAnimation@@QAE@XZ
+
+        // CAnimation.Allocate:
+        // (ERR) .text:005204C0 ; public: virtual class DBObj * __thiscall CAnimation::Allocate(void)const .text:005204C0 ?Allocate@CAnimation@@UBEPAVDBObj@@XZ
+
+        // CAnimation.Allocator:
+        public static DBObj* Allocator() => ((delegate* unmanaged[Cdecl]<DBObj*>)0x004F7B30)(); // .text:004F6EF0 ; DBObj *__cdecl CAnimation::Allocator() .text:004F6EF0 ?Allocator@CAnimation@@SAPAVDBObj@@XZ
+
+        // CAnimation.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref CAnimation, void>)0x00520780)(ref this); // .text:0051FC70 ; void __thiscall CAnimation::Destroy(CAnimation *this) .text:0051FC70 ?Destroy@CAnimation@@UAEXXZ
+
+        // CAnimation.GetSubDataIDs:
+        public void GetSubDataIDs(QualifiedDataIDArray* id_array) => ((delegate* unmanaged[Thiscall]<ref CAnimation, QualifiedDataIDArray*, void>)0x00520200)(ref this, id_array); // .text:0051F6F0 ; void __thiscall CAnimation::GetSubDataIDs(CAnimation *this, QualifiedDataIDArray *id_array) .text:0051F6F0 ?GetSubDataIDs@CAnimation@@UBEXAAVQualifiedDataIDArray@@@Z
+
+        // CAnimation.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CAnimation, void**, UInt32, UInt32>)0x00520590)(ref this, addr, size); // .text:0051FA80 ; unsigned int __thiscall CAnimation::Pack(CAnimation *this, void **addr, unsigned int size) .text:0051FA80 ?Pack@CAnimation@@UAEIAAPAXI@Z
+
+        // CAnimation.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CAnimation, void**, UInt32, int>)0x00520660)(ref this, addr, size); // .text:0051FB50 ; int __thiscall CAnimation::UnPack(CAnimation *this, void **addr, unsigned int size) .text:0051FB50 ?UnPack@CAnimation@@UAEHAAPAXI@Z
+
+        // CAnimation.pack_size:
+        public UInt32 pack_size() => ((delegate* unmanaged[Thiscall]<ref CAnimation, UInt32>)0x00520250)(ref this); // .text:0051F740 ; unsigned int __thiscall CAnimation::pack_size(CAnimation *this) .text:0051F740 ?pack_size@CAnimation@@QBEIXZ
+    }
+
     public unsafe struct LIGHTLIST {
+        // Struct:
         public UInt32 num_lights;
         public LIGHTOBJ* lightobj;
-    };
+        public override string ToString() => $"num_lights:{num_lights:X8}, lightobj:->(LIGHTOBJ*)0x{(int)lightobj:X8}";
 
+        // Functions:
+
+        // LIGHTLIST.__Ctor:
+        public void __Ctor(UInt32 _num_lights) => ((delegate* unmanaged[Thiscall]<ref LIGHTLIST, UInt32, void>)0x00519170)(ref this, _num_lights); // .text:00518640 ; void __thiscall LIGHTLIST::LIGHTLIST(LIGHTLIST *this, unsigned int _num_lights) .text:00518640 ??0LIGHTLIST@@QAE@I@Z
+
+        // LIGHTLIST.set_frame:
+        public void set_frame(Frame* offset) => ((delegate* unmanaged[Thiscall]<ref LIGHTLIST, Frame*, void>)0x00518790)(ref this, offset); // .text:00517C60 ; void __thiscall LIGHTLIST::set_frame(LIGHTLIST *this, Frame *offset) .text:00517C60 ?set_frame@LIGHTLIST@@QAEXABVFrame@@@Z
+    }
 
     public unsafe struct Palette {
-        public SerializeUsingPackDBObj serializeUsingPackDBObj;
+        // Struct:
+        public SerializeUsingPackDBObj a0;
         public UInt32 num_colors;
         public Single min_lighting;
         public UInt32* ARGB;
-    };
+        public override string ToString() => $"a0(SerializeUsingPackDBObj):{a0}, num_colors:{num_colors:X8}, min_lighting:{min_lighting:n5}, ARGB:->(UInt32*)0x{(int)ARGB:X8}";
+
+        // Functions:
+
+        // Palette.__Ctor:
+        public void __Ctor(int total_num_colors) => ((delegate* unmanaged[Thiscall]<ref Palette, int, void>)0x0053EE60)(ref this, total_num_colors); // .text:0053E100 ; void __thiscall Palette::Palette(Palette *this, int total_num_colors) .text:0053E100 ??0Palette@@IAE@H@Z
+
+        // Palette.Allocate:
+        // (ERR) .text:0053F0C0 ; public: virtual class DBObj * __thiscall Palette::Allocate(void)const .text:0053F0C0 ?Allocate@Palette@@UBEPAVDBObj@@XZ
+
+        // Palette.Allocator:
+        public static DBObj* Allocator() => ((delegate* unmanaged[Cdecl]<DBObj*>)0x004F7B70)(); // .text:004F6F30 ; DBObj *__cdecl Palette::Allocator() .text:004F6F30 ?Allocator@Palette@@SAPAVDBObj@@XZ
+
+        // Palette.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref Palette, void>)0x0053ECF0)(ref this); // .text:0053DF90 ; void __thiscall Palette::Destroy(Palette *this) .text:0053DF90 ?Destroy@Palette@@UAEXXZ
+
+        // Palette.GetDBOType:
+        public UInt32 GetDBOType() => ((delegate* unmanaged[Thiscall]<ref Palette, UInt32>)0x00527490)(ref this); // .text:00526890 ; unsigned int __thiscall Palette::GetDBOType(Palette *this) .text:00526890 ?GetDBOType@Palette@@UBEKXZ
+
+        // Palette.InitLoad:
+        public Byte InitLoad() => ((delegate* unmanaged[Thiscall]<ref Palette, Byte>)0x0053EDC0)(ref this); // .text:0053E060 ; bool __thiscall Palette::InitLoad(Palette *this) .text:0053E060 ?InitLoad@Palette@@UAE_NXZ
+
+        // Palette.Modify:
+        public int Modify(int _numSubs, Subpalette* _subs) => ((delegate* unmanaged[Thiscall]<ref Palette, int, Subpalette*, int>)0x0053EF90)(ref this, _numSubs, _subs); // .text:0053E230 ; int __thiscall Palette::Modify(Palette *this, int _numSubs, Subpalette *_subs) .text:0053E230 ?Modify@Palette@@QAEHHPAVSubpalette@@@Z
+
+        // Palette.Modify:
+        public int Modify(Subpalette* _subs) => ((delegate* unmanaged[Thiscall]<ref Palette, Subpalette*, int>)0x0053EF50)(ref this, _subs); // .text:0053E1F0 ; int __thiscall Palette::Modify(Palette *this, Subpalette *_subs) .text:0053E1F0 ?Modify@Palette@@QAEHPAVSubpalette@@@Z
+
+        // Palette.Modify:
+        public int Modify(UInt32 subID, UInt32 offset, UInt32 numcolors) => ((delegate* unmanaged[Thiscall]<ref Palette, UInt32, UInt32, UInt32, int>)0x0053EEC0)(ref this, subID, offset, numcolors); // .text:0053E160 ; int __thiscall Palette::Modify(Palette *this, IDClass<_tagDataID,32,0> subID, unsigned int offset, unsigned int numcolors) .text:0053E160 ?Modify@Palette@@QAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@KK@Z
+
+        // Palette.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref Palette, void**, UInt32, UInt32>)0x0053F010)(ref this, addr, size); // .text:0053E2B0 ; unsigned int __thiscall Palette::Pack(Palette *this, void **addr, unsigned int size) .text:0053E2B0 ?Pack@Palette@@UAEIAAPAXI@Z
+
+        // Palette.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref Palette, void**, UInt32, int>)0x0053F070)(ref this, addr, size); // .text:0053E310 ; int __thiscall Palette::UnPack(Palette *this, void **addr, unsigned int size) .text:0053E310 ?UnPack@Palette@@UAEHAAPAXI@Z
+
+        // Palette.copyRef:
+        public static Palette* copyRef(Palette* palette) => ((delegate* unmanaged[Cdecl]<Palette*, Palette*>)0x0053ED90)(palette); // .text:0053E030 ; Palette *__cdecl Palette::copyRef(Palette *palette) .text:0053E030 ?copyRef@Palette@@SAPAV1@PAV1@@Z
+
+        // Palette.get_color32:
+        public UInt32 get_color32(UInt32 color_index) => ((delegate* unmanaged[Thiscall]<ref Palette, UInt32, UInt32>)0x0053EDB0)(ref this, color_index); // .text:0053E050 ; unsigned int __thiscall Palette::get_color32(Palette *this, unsigned int color_index) .text:0053E050 ?get_color32@Palette@@QBEKK@Z
+
+        // Palette.makeModifiedPalette:
+        public static Palette* makeModifiedPalette(UInt32 palID, Subpalette* subs) => ((delegate* unmanaged[Cdecl]<UInt32, Subpalette*, Palette*>)0x0053F120)(palID, subs); // .text:0053E3C0 ; Palette *__cdecl Palette::makeModifiedPalette(IDClass<_tagDataID,32,0> palID, Subpalette *subs) .text:0053E3C0 ?makeModifiedPalette@Palette@@SAPAV1@V?$IDClass@U_tagDataID@@$0CA@$0A@@@PAVSubpalette@@@Z
+
+        // Palette.makeModifiedPalette:
+        public static Palette* makeModifiedPalette() => ((delegate* unmanaged[Cdecl]<Palette*>)0x0053EFE0)(); // .text:0053E280 ; Palette *__cdecl Palette::makeModifiedPalette() .text:0053E280 ?makeModifiedPalette@Palette@@SAPAV1@XZ
+
+        // Palette.releasePalette:
+        public static void releasePalette(Palette* pal) => ((delegate* unmanaged[Cdecl]<Palette*, void>)0x0053ED10)(pal); // .text:0053DFB0 ; void __cdecl Palette::releasePalette(Palette *pal) .text:0053DFB0 ?releasePalette@Palette@@SAXPAV1@@Z
+
+        // Globals:
+        // public static int* curr_solid_index = (int*)0xDEADBEEF; // .data:0081E908 ; int Palette::curr_solid_index .data:0081E908 ?curr_solid_index@Palette@@1HA
+        // public static Palette** solid_color_palette = (Palette**)0xDEADBEEF; // .data:00845748 ; Palette *Palette::solid_color_palette .data:00845748 ?solid_color_palette@Palette@@1PAV1@A
+    }
+
     public unsafe struct CSetup {
-        public SerializeUsingPackDBObj serializeUsingPackDBObj;
+        // Struct:
+        public SerializeUsingPackDBObj a0;
         public UInt32 num_parts;
-        public UInt32* parts; // IDClass<_tagDataID, 32, 0>
+        public UInt32* parts;
         public UInt32* parent_index;
-        public Vector3* default_scale;
+        public AC1Legacy.Vector3* default_scale;
         public UInt32 num_cylsphere;
         public CCylSphere* cylsphere;
         public UInt32 num_sphere;
         public CSphere* sphere;
-        public Int32 has_physics_bsp;
-        public Int32 allow_free_heading;
+        public int has_physics_bsp;
+        public int allow_free_heading;
         public Single height;
         public Single radius;
         public Single step_down_height;
@@ -1247,78 +1645,262 @@ namespace AcClient {
         public CSphere selection_sphere;
         public UInt32 num_lights;
         public LIGHTINFO* lights;
-        public Vector3 anim_scale;
+        public AC1Legacy.Vector3 anim_scale;
         public LongHash<LocationType>* holding_locations;
-        public LongHash<LocationType>* connection_poInt32s;
+        public LongHash<LocationType>* connection_points;
         public LongHash<PlacementType> placement_frames;
-        public UInt32 default_anim_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 default_script_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 default_mtable_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 default_stable_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 default_phstable_id; // IDClass<_tagDataID, 32, 0>
-    };
+        public UInt32 default_anim_id;
+        public UInt32 default_script_id;
+        public UInt32 default_mtable_id;
+        public UInt32 default_stable_id;
+        public UInt32 default_phstable_id;
+        public override string ToString() => $"a0(SerializeUsingPackDBObj):{a0}, num_parts:{num_parts:X8}, parts:->(UInt32*)0x{(int)parts:X8}, parent_index:->(UInt32*)0x{(int)parent_index:X8}, default_scale:->(AC1Legacy.Vector3*)0x{(int)default_scale:X8}, num_cylsphere:{num_cylsphere:X8}, cylsphere:->(CCylSphere*)0x{(int)cylsphere:X8}, num_sphere:{num_sphere:X8}, sphere:->(CSphere*)0x{(int)sphere:X8}, has_physics_bsp(int):{has_physics_bsp}, allow_free_heading(int):{allow_free_heading}, height:{height:n5}, radius:{radius:n5}, step_down_height:{step_down_height:n5}, step_up_height:{step_up_height:n5}, sorting_sphere(CSphere):{sorting_sphere}, selection_sphere(CSphere):{selection_sphere}, num_lights:{num_lights:X8}, lights:->(LIGHTINFO*)0x{(int)lights:X8}, anim_scale(AC1Legacy.Vector3):{anim_scale}, holding_locations:->(LongHash<LocationType>*)0x{(int)holding_locations:X8}, connection_points:->(LongHash<LocationType>*)0x{(int)connection_points:X8}, placement_frames(LongHash<PlacementType>):{placement_frames}, default_anim_id:{default_anim_id:X8}, default_script_id:{default_script_id:X8}, default_mtable_id:{default_mtable_id:X8}, default_stable_id:{default_stable_id:X8}, default_phstable_id:{default_phstable_id:X8}";
+
+        // Functions:
+
+        // CSetup.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CSetup, void>)0x00520A00)(ref this); // .text:0051FEE0 ; void __thiscall CSetup::CSetup(CSetup *this) .text:0051FEE0 ??0CSetup@@QAE@XZ
+
+        // CSetup.Allocate:
+        // (ERR) .text:00521F50 ; public: virtual class DBObj * __thiscall CSetup::Allocate(void)const .text:00521F50 ?Allocate@CSetup@@UBEPAVDBObj@@XZ
+
+        // CSetup.Allocator:
+        // public static DBObj* Allocator() => ((delegate* unmanaged[Cdecl]<DBObj*>)0xDEADBEEF)(); // .text:004F6F10 ; DBObj *__cdecl CSetup::Allocator() .text:004F6F10 ?Allocator@CSetup@@SAPAVDBObj@@XZ
+
+        // CSetup.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref CSetup, void>)0x00521F60)(ref this); // .text:00521440 ; void __thiscall CSetup::Destroy(CSetup *this) .text:00521440 ?Destroy@CSetup@@UAEXXZ
+
+        // CSetup.GetHoldingLocation:
+        public LocationType* GetHoldingLocation(UInt32 location_id) => ((delegate* unmanaged[Thiscall]<ref CSetup, UInt32, LocationType*>)0x00521F10)(ref this, location_id); // .text:005213F0 ; LocationType *__thiscall CSetup::GetHoldingLocation(CSetup *this, unsigned int location_id) .text:005213F0 ?GetHoldingLocation@CSetup@@QBEPBVLocationType@@K@Z
+
+        // CSetup.GetSubDataIDs:
+        public void GetSubDataIDs(QualifiedDataIDArray* id_array) => ((delegate* unmanaged[Thiscall]<ref CSetup, QualifiedDataIDArray*, void>)0x005208B0)(ref this, id_array); // .text:0051FDA0 ; void __thiscall CSetup::GetSubDataIDs(CSetup *this, QualifiedDataIDArray *id_array) .text:0051FDA0 ?GetSubDataIDs@CSetup@@UBEXAAVQualifiedDataIDArray@@@Z
+
+        // CSetup.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CSetup, void**, UInt32, UInt32>)0x005210A0)(ref this, addr, size); // .text:00520580 ; unsigned int __thiscall CSetup::Pack(CSetup *this, void **addr, unsigned int size) .text:00520580 ?Pack@CSetup@@UAEIAAPAXI@Z
+
+        // CSetup.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref CSetup, void**, UInt32, int>)0x00521770)(ref this, addr, size); // .text:00520C50 ; int __thiscall CSetup::UnPack(CSetup *this, void **addr, unsigned int size) .text:00520C50 ?UnPack@CSetup@@UAEHAAPAXI@Z
+
+        // CSetup.makeParticleSetup:
+        public static CSetup* makeParticleSetup(UInt32 num_particles, CSphere* bounding_sphere) => ((delegate* unmanaged[Cdecl]<UInt32, CSphere*, CSetup*>)0x00520D10)(num_particles, bounding_sphere); // .text:005201F0 ; CSetup *__cdecl CSetup::makeParticleSetup(unsigned int num_particles, CSphere *bounding_sphere) .text:005201F0 ?makeParticleSetup@CSetup@@SAPAV1@KABVCSphere@@@Z
+
+        // CSetup.makeSimpleSetup:
+        public static CSetup* makeSimpleSetup(UInt32 gfxobj_id) => ((delegate* unmanaged[Cdecl]<UInt32, CSetup*>)0x00520BB0)(gfxobj_id); // .text:00520090 ; CSetup *__cdecl CSetup::makeSimpleSetup(IDClass<_tagDataID,32,0> gfxobj_id) .text:00520090 ?makeSimpleSetup@CSetup@@SAPAV1@V?$IDClass@U_tagDataID@@$0CA@$0A@@@@Z
+
+        // CSetup.pack_size:
+        public UInt32 pack_size() => ((delegate* unmanaged[Thiscall]<ref CSetup, UInt32>)0x00520D40)(ref this); // .text:00520220 ; unsigned int __thiscall CSetup::pack_size(CSetup *this) .text:00520220 ?pack_size@CSetup@@QAEIXZ
+    }
 
     public unsafe struct PhysicsScript {
-        public SerializeUsingPackDBObj serializeUsingPackDBObj;
-        public OldSmartArray<PhysicsScriptData> script_data;
+        // Struct:
+        public SerializeUsingPackDBObj a0;
+        public OldSmartArray<PTR<PhysicsScriptData>> script_data;
         public Double length;
-        /*(004F7270)
-void __cdecl PhysicsScript::Allocator();
-        (00521690)
-void __thiscall PhysicsScript::PhysicsScript(PhysicsScript *this); // idb
-signed Int32 PhysicsScript::GetDBOType();
-PhysicsScript *__thiscall PhysicsScript::__vecDelDtor(PhysicsScript *this, UInt32 a2);
-void __thiscall PhysicsScript::Destroy(PhysicsScript *this); // idb
-void __thiscall PhysicsScript::GetSubDataIDs(PhysicsScript *this, QualifiedDataIDArray *id_array); // idb
-Int32 __thiscall PhysicsScript::pack_size(PhysicsScript *this);
-Int32 __thiscall PhysicsScript::Pack(PhysicsScript *this, void **addr, UInt32 size);
-Int32 __thiscall PhysicsScript::UnPack(PhysicsScript *this, void **addr, UInt32 size); // idb
-PhysicsScript *__thiscall PhysicsScript::__scaDelDtor(PhysicsScript *this, UInt32 a2);
+        public override string ToString() => $"a0(SerializeUsingPackDBObj):{a0}, script_data(OldSmartArray<PhysicsScriptData*>):{script_data}, length:{length:n5}";
 
-        */
-    };
+        // Functions:
+
+        // PhysicsScript.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, void>)0x005221B0)(ref this); // .text:00521690 ; void __thiscall PhysicsScript::PhysicsScript(PhysicsScript *this) .text:00521690 ??0PhysicsScript@@QAE@XZ
+
+        // PhysicsScript.Allocate:
+        // (ERR) .text:005223C0 ; public: virtual class DBObj * __thiscall PhysicsScript::Allocate(void)const .text:005223C0 ?Allocate@PhysicsScript@@UBEPAVDBObj@@XZ
+
+        // PhysicsScript.Allocator:
+        public static DBObj* Allocator() => ((delegate* unmanaged[Cdecl]<DBObj*>)0x004F7EB0)(); // .text:004F7270 ; DBObj *__cdecl PhysicsScript::Allocator() .text:004F7270 ?Allocator@PhysicsScript@@SAPAVDBObj@@XZ
+
+        // PhysicsScript.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, void>)0x00522210)(ref this); // .text:005216F0 ; void __thiscall PhysicsScript::Destroy(PhysicsScript *this) .text:005216F0 ?Destroy@PhysicsScript@@UAEXXZ
+
+        // PhysicsScript.GetDBOType:
+        public UInt32 GetDBOType() => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, UInt32>)0x005221F0)(ref this); // .text:005216D0 ; unsigned int __thiscall PhysicsScript::GetDBOType(PhysicsScript *this) .text:005216D0 ?GetDBOType@PhysicsScript@@UBEKXZ
+
+        // PhysicsScript.GetSubDataIDs:
+        public void GetSubDataIDs(QualifiedDataIDArray* id_array) => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, QualifiedDataIDArray*, void>)0x00522280)(ref this, id_array); // .text:00521760 ; void __thiscall PhysicsScript::GetSubDataIDs(PhysicsScript *this, QualifiedDataIDArray *id_array) .text:00521760 ?GetSubDataIDs@PhysicsScript@@UBEXAAVQualifiedDataIDArray@@@Z
+
+        // PhysicsScript.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, void**, UInt32, UInt32>)0x00522300)(ref this, addr, size); // .text:005217E0 ; unsigned int __thiscall PhysicsScript::Pack(PhysicsScript *this, void **addr, unsigned int size) .text:005217E0 ?Pack@PhysicsScript@@UAEIAAPAXI@Z
+
+        // PhysicsScript.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, void**, UInt32, int>)0x005223D0)(ref this, addr, size); // .text:005218B0 ; int __thiscall PhysicsScript::UnPack(PhysicsScript *this, void **addr, unsigned int size) .text:005218B0 ?UnPack@PhysicsScript@@UAEHAAPAXI@Z
+
+        // PhysicsScript.pack_size:
+        public UInt32 pack_size() => ((delegate* unmanaged[Thiscall]<ref PhysicsScript, UInt32>)0x005222B0)(ref this); // .text:00521790 ; unsigned int __thiscall PhysicsScript::pack_size(PhysicsScript *this) .text:00521790 ?pack_size@PhysicsScript@@QAEIXZ
+    }
+
     public unsafe struct PhysicsScriptTableData {
-        public AC1Legacy.SmartArray<PTR<ScriptAndModData>> script_array;
-        /*(00521A20)
-IDClass<_tagDataID,32,0> *__thiscall PhysicsScriptTableData::GetScript(PhysicsScriptTableData *this, IDClass<_tagDataID,32,0> *result, Single mod); // idb
-        (00521AB0)
-Int32 __thiscall PhysicsScriptTableData::Pack(PhysicsScriptTableData *this, void **addr, UInt32 size);
-void __thiscall PhysicsScriptTableData::GetSubDataIDs(PhysicsScriptTableData *this, QualifiedDataIDArray *id_array); // idb
-        (00521DC0)
-Int32 __thiscall PhysicsScriptTableData::UnPack(PhysicsScriptTableData *this, void **addr, UInt32 size); // idb
-        */
-    };
+        // Struct:
+        public AC1Legacy.SmartArray<ScriptAndModData> script_array;
+        public override string ToString() => $"script_array(AC1Legacy.SmartArray<ScriptAndModData>):{script_array}";
+
+        // Functions:
+
+        // PhysicsScriptTableData.GetScript:
+        public UInt32* GetScript(UInt32* result, Single mod) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTableData, UInt32*, Single, UInt32*>)0x00522540)(ref this, result, mod); // .text:00521A20 ; IDClass<_tagDataID,32,0> *__thiscall PhysicsScriptTableData::GetScript(PhysicsScriptTableData *this, IDClass<_tagDataID,32,0> *result, float mod) .text:00521A20 ?GetScript@PhysicsScriptTableData@@IBE?AV?$IDClass@U_tagDataID@@$0CA@$0A@@@M@Z
+
+        // PhysicsScriptTableData.GetSubDataIDs:
+        public void GetSubDataIDs(QualifiedDataIDArray* id_array) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTableData, QualifiedDataIDArray*, void>)0x00522680)(ref this, id_array); // .text:00521B30 ; void __thiscall PhysicsScriptTableData::GetSubDataIDs(PhysicsScriptTableData *this, QualifiedDataIDArray *id_array) .text:00521B30 ?GetSubDataIDs@PhysicsScriptTableData@@QBEXAAVQualifiedDataIDArray@@@Z
+
+        // PhysicsScriptTableData.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTableData, void**, UInt32, UInt32>)0x00522600)(ref this, addr, size); // .text:00521AB0 ; unsigned int __thiscall PhysicsScriptTableData::Pack(PhysicsScriptTableData *this, void **addr, unsigned int size) .text:00521AB0 ?Pack@PhysicsScriptTableData@@IAEIAAPAXI@Z
+
+        // PhysicsScriptTableData.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTableData, void**, UInt32, int>)0x00522910)(ref this, addr, size); // .text:00521DC0 ; int __thiscall PhysicsScriptTableData::UnPack(PhysicsScriptTableData *this, void **addr, unsigned int size) .text:00521DC0 ?UnPack@PhysicsScriptTableData@@IAEHAAPAXI@Z
+    }
 
     public unsafe struct PhysicsScriptData {
+        // Struct:
         public Double start_time;
         public CAnimHook* hook;
-        /*(00521600)
-Int32 __cdecl PhysicsScriptData::Sort(const void *a, const void *b); // idb
+        public override string ToString() => $"start_time:{start_time:n5}, hook:->(CAnimHook*)0x{(int)hook:X8}";
 
-        */
-    };
+        // Functions:
+
+        // PhysicsScriptData.Sort:
+        public static int Sort(void* a, void* b) => ((delegate* unmanaged[Cdecl]<void*, void*, int>)0x00522120)(a, b); // .text:00521600 ; int __cdecl PhysicsScriptData::Sort(const void *a, const void *b) .text:00521600 ?Sort@PhysicsScriptData@@KAHPBX0@Z
+    }
 
     public unsafe struct PhysicsScriptTable {
-        public SerializeUsingPackDBObj serializeUsingPackDBObj;
-        public HashTable<UInt32, PhysicsScriptTableData> script_table;
-        /*(004F7290)
-void __cdecl PhysicsScriptTable::Allocator();
-        (00521C30)
-signed Int32 __thiscall PhysicsScriptTable::pack_size(PhysicsScriptTable *this, Int32 *num_scripts);
-UInt32 __thiscall PhysicsScriptTable::Pack(PhysicsScriptTable *this, void **addr, UInt32 size); // idb
-void __thiscall PhysicsScriptTable::GetSubDataIDs(PhysicsScriptTable *this, QualifiedDataIDArray *id_array); // idb
-        (00521E40)
-IDClass<_tagDataID,32,0> *__thiscall PhysicsScriptTable::GetScript(PhysicsScriptTable *this, IDClass<_tagDataID,32,0> *result, PScriptType type, Single mod); // idb
-        (00521FA0)
-void __thiscall PhysicsScriptTable::PhysicsScriptTable(PhysicsScriptTable *this); // idb
-signed Int32 PhysicsScriptTable::GetDBOType();
-PhysicsScriptTable *__thiscall PhysicsScriptTable::__vecDelDtor(PhysicsScriptTable *this, UInt32 a2);
-void __thiscall PhysicsScriptTable::Destroy(PhysicsScriptTable *this); // idb
-Int32 __thiscall PhysicsScriptTable::UnPack(PhysicsScriptTable *this, void **addr, UInt32 size); // idb
-void __thiscall PhysicsScriptTable::~PhysicsScriptTable(PhysicsScriptTable *this); // idb
-PhysicsScriptTable *__thiscall PhysicsScriptTable::__vecDelDtor(PhysicsScriptTable *this, UInt32 a2);
+        // Struct:
+        public SerializeUsingPackDBObj a0;
+        public HashTable<UInt32, PTR<PhysicsScriptTableData>> script_table;
+        public override string ToString() => $"a0(SerializeUsingPackDBObj):{a0}, script_table(HashTable<UInt32,PhysicsScriptTableData*,0>):{script_table}";
+
+        // Functions:
+
+        // PhysicsScriptTable.__Ctor:
+        // public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, void>)0xDEADBEEF)(ref this); // .text:00521FA0 ; void __thiscall PhysicsScriptTable::PhysicsScriptTable(PhysicsScriptTable *this) .text:00521FA0 ??0PhysicsScriptTable@@QAE@XZ
+
+        // PhysicsScriptTable.Allocate:
+        // (ERR) .text:00522D20 ; public: virtual class DBObj * __thiscall PhysicsScriptTable::Allocate(void)const .text:00522D20 ?Allocate@PhysicsScriptTable@@UBEPAVDBObj@@XZ
+
+        // PhysicsScriptTable.Allocator:
+        public static DBObj* Allocator() => ((delegate* unmanaged[Cdecl]<DBObj*>)0x004F7ED0)(); // .text:004F7290 ; DBObj *__cdecl PhysicsScriptTable::Allocator() .text:004F7290 ?Allocator@PhysicsScriptTable@@SAPAVDBObj@@XZ
+
+        // PhysicsScriptTable.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, void>)0x00522B50)(ref this); // .text:00522000 ; void __thiscall PhysicsScriptTable::Destroy(PhysicsScriptTable *this) .text:00522000 ?Destroy@PhysicsScriptTable@@UAEXXZ
+
+        // PhysicsScriptTable.GetDBOType:
+        public UInt32 GetDBOType() => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, UInt32>)0x00522B30)(ref this); // .text:00521FE0 ; unsigned int __thiscall PhysicsScriptTable::GetDBOType(PhysicsScriptTable *this) .text:00521FE0 ?GetDBOType@PhysicsScriptTable@@UBEKXZ
+
+        // PhysicsScriptTable.GetScript:
+        public UInt32* GetScript(UInt32* result, PScriptType type, Single mod) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, UInt32*, PScriptType, Single, UInt32*>)0x00522990)(ref this, result, type, mod); // .text:00521E40 ; IDClass<_tagDataID,32,0> *__thiscall PhysicsScriptTable::GetScript(PhysicsScriptTable *this, IDClass<_tagDataID,32,0> *result, PScriptType type, float mod) .text:00521E40 ?GetScript@PhysicsScriptTable@@QBE?AV?$IDClass@U_tagDataID@@$0CA@$0A@@@W4PScriptType@@M@Z
+
+        // PhysicsScriptTable.GetSubDataIDs:
+        public void GetSubDataIDs(QualifiedDataIDArray* id_array) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, QualifiedDataIDArray*, void>)0x005228B0)(ref this, id_array); // .text:00521D60 ; void __thiscall PhysicsScriptTable::GetSubDataIDs(PhysicsScriptTable *this, QualifiedDataIDArray *id_array) .text:00521D60 ?GetSubDataIDs@PhysicsScriptTable@@UBEXAAVQualifiedDataIDArray@@@Z
+
+        // PhysicsScriptTable.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, void**, UInt32, UInt32>)0x00522800)(ref this, addr, size); // .text:00521CB0 ; unsigned int __thiscall PhysicsScriptTable::Pack(PhysicsScriptTable *this, void **addr, unsigned int size) .text:00521CB0 ?Pack@PhysicsScriptTable@@UAEIAAPAXI@Z
+
+        // PhysicsScriptTable.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, void**, UInt32, int>)0x00522C30)(ref this, addr, size); // .text:005220E0 ; int __thiscall PhysicsScriptTable::UnPack(PhysicsScriptTable *this, void **addr, unsigned int size) .text:005220E0 ?UnPack@PhysicsScriptTable@@UAEHAAPAXI@Z
+
+        // PhysicsScriptTable.pack_size:
+        public UInt32 pack_size(int* num_scripts) => ((delegate* unmanaged[Thiscall]<ref PhysicsScriptTable, int*, UInt32>)0x00522780)(ref this, num_scripts); // .text:00521C30 ; unsigned int __thiscall PhysicsScriptTable::pack_size(PhysicsScriptTable *this, int *num_scripts) .text:00521C30 ?pack_size@PhysicsScriptTable@@QAEIAAH@Z
+    }
+
+    public unsafe struct PhysicsDesc {
+        // Struct:
+        public PackObj a0;
+        public UInt32 bitfield;
+        public void* movement_buffer;
+        public UInt32 buff_length;
+        public int autonomous_movement;
+        public UInt32 animframe_id;
+        public Position pos;
+        public UInt32 state;
+        public Single object_scale;
+        public Single friction;
+        public Single elasticity;
+        public Single translucency;
+        public AC1Legacy.Vector3 velocity;
+        public AC1Legacy.Vector3 acceleration;
+        public AC1Legacy.Vector3 omega;
+        public UInt32 num_children;
+        public UInt32* child_ids;
+        public UInt32* child_location_ids;
+        public UInt32 parent_id;
+        public UInt32 location_id;
+        public UInt32 mtable_id;
+        public UInt32 stable_id;
+        public UInt32 phstable_id;
+        public PScriptType default_script;
+        public Single default_script_intensity;
+        public UInt32 setup_id;
+        public fixed int timestamps[9];
+        public override string ToString() => $"a0(PackObj):{a0}, bitfield:{bitfield:X8}, movement_buffer:->(void*)0x{(int)movement_buffer:X8}, buff_length:{buff_length:X8}, autonomous_movement(int):{autonomous_movement}, animframe_id:{animframe_id:X8}, pos(Position):{pos}, state:{state:X8}, object_scale:{object_scale:n5}, friction:{friction:n5}, elasticity:{elasticity:n5}, translucency:{translucency:n5}, velocity(AC1Legacy.Vector3):{velocity}, acceleration(AC1Legacy.Vector3):{acceleration}, omega(AC1Legacy.Vector3):{omega}, num_children:{num_children:X8}, child_ids:->(UInt32*)0x{(int)child_ids:X8}, child_location_ids:->(UInt32*)0x{(int)child_location_ids:X8}, parent_id:{parent_id:X8}, location_id:{location_id:X8}, mtable_id:{mtable_id:X8}, stable_id:{stable_id:X8}, phstable_id:{phstable_id:X8}, default_script(PScriptType):{default_script}, default_script_intensity:{default_script_intensity:n5}, setup_id:{setup_id:X8}, timestamps[9](fixed int):{timestamps[9]}";
+        // Enums:
+        public enum PhysicsDescInfo : UInt32 {
+            CSetup = 0x1,
+            MTABLE = 0x2,
+            VELOCITY = 0x4,
+            ACCELERATION = 0x8,
+            OMEGA = 0x10,
+            PARENT = 0x20,
+            CHILDREN = 0x40,
+            OBJSCALE = 0x80,
+            FRICTION = 0x100,
+            ELASTICITY = 0x200,
+            TIMESTAMPS = 0x400,
+            STABLE = 0x800,
+            PETABLE = 0x1000,
+            DEFAULT_SCRIPT = 0x2000,
+            DEFAULT_SCRIPT_INTENSITY = 0x4000,
+            POSITION = 0x8000,
+            MOVEMENT = 0x10000,
+            ANIMFRAME_ID = 0x20000,
+            TRANSLUCENCY = 0x40000,
+            FORCE_PhysicsDescInfo_32_BIT = 0x7FFFFFFF,
+        };
+
+        // Functions:
+
+        // PhysicsDesc.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, void>)0x0051DFE0)(ref this); // .text:0051D4D0 ; void __thiscall PhysicsDesc::PhysicsDesc(PhysicsDesc *this) .text:0051D4D0 ??0PhysicsDesc@@QAE@XZ
+
+        // PhysicsDesc.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, void>)0x0051E0E0)(ref this); // .text:0051D5D0 ; void __thiscall PhysicsDesc::Destroy(PhysicsDesc *this) .text:0051D5D0 ?Destroy@PhysicsDesc@@AAEXXZ
+
+        // PhysicsDesc.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, void**, UInt32, UInt32>)0x0051E2D0)(ref this, addr, size); // .text:0051D7C0 ; unsigned int __thiscall PhysicsDesc::Pack(PhysicsDesc *this, void **addr, unsigned int size) .text:0051D7C0 ?Pack@PhysicsDesc@@UAEIAAPAXI@Z
+
+        // PhysicsDesc.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, void**, UInt32, int>)0x0051E8E0)(ref this, addr, size); // .text:0051DDD0 ; int __thiscall PhysicsDesc::UnPack(PhysicsDesc *this, void **addr, unsigned int size) .text:0051DDD0 ?UnPack@PhysicsDesc@@UAEHAAPAXI@Z
+
+        // PhysicsDesc.get_animframe_id:
+        public UInt32 get_animframe_id() => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32>)0x004F32B0)(ref this); // .text:004F2650 ; unsigned int __thiscall PhysicsDesc::get_animframe_id(ChatRoomTracker *this) .text:004F2650 ?get_animframe_id@PhysicsDesc@@QBEKXZ
+
+        // PhysicsDesc.get_autonomous_movement:
+        public UInt32 get_autonomous_movement() => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32>)0x0051DF70)(ref this); // .text:0051D440 ; unsigned int __thiscall PhysicsDesc::get_autonomous_movement(ChatRoomTracker *this) .text:0051D440 ?get_autonomous_movement@PhysicsDesc@@QBEHXZ
+
+        // PhysicsDesc.get_child_id:
+        public UInt32 get_child_id(UInt32 index) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32, UInt32>)0x0051DFC0)(ref this, index); // .text:0051D490 ; unsigned int __thiscall PhysicsDesc::get_child_id(PhysicsDesc *this, unsigned int index) .text:0051D490 ?get_child_id@PhysicsDesc@@QBEKK@Z
+
+        // PhysicsDesc.get_child_location_id:
+        public UInt32 get_child_location_id(UInt32 index) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32, UInt32>)0x0051DFD0)(ref this, index); // .text:0051D4A0 ; unsigned int __thiscall PhysicsDesc::get_child_location_id(PhysicsDesc *this, unsigned int index) .text:0051D4A0 ?get_child_location_id@PhysicsDesc@@QBEKK@Z
+
+        // PhysicsDesc.get_mtable_id:
+        public UInt32* get_mtable_id(UInt32* result) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32*, UInt32*>)0x0051E270)(ref this, result); // .text:0051D760 ; IDClass<_tagDataID,32,0> *__thiscall PhysicsDesc::get_mtable_id(PhysicsDesc *this, IDClass<_tagDataID,32,0> *result) .text:0051D760 ?get_mtable_id@PhysicsDesc@@QBE?AV?$IDClass@U_tagDataID@@$0CA@$0A@@@XZ
+
+        // PhysicsDesc.get_omega:
+        public AC1Legacy.Vector3* get_omega(AC1Legacy.Vector3* result) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, AC1Legacy.Vector3*, AC1Legacy.Vector3*>)0x004529B0)(ref this, result); // .text:00452970 ; AC1Legacy::Vector3 *__thiscall PhysicsDesc::get_omega(PhysicsDesc *this, AC1Legacy::Vector3 *result) .text:00452970 ?get_omega@PhysicsDesc@@QBE?AVVector3@AC1Legacy@@XZ
+
+        // PhysicsDesc.get_parent_id:
+        public UInt32 get_parent_id() => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32>)0x0051DF90)(ref this); // .text:0051D460 ; unsigned int __thiscall PhysicsDesc::get_parent_id(PhysicsDesc *this) .text:0051D460 ?get_parent_id@PhysicsDesc@@QBEKXZ
+
+        // PhysicsDesc.get_parent_location_id:
+        public UInt32 get_parent_location_id() => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32>)0x0051DFA0)(ref this); // .text:0051D470 ; unsigned int __thiscall PhysicsDesc::get_parent_location_id(ACCharGenResult *this) .text:0051D470 ?get_parent_location_id@PhysicsDesc@@QBEKXZ
+
+        // PhysicsDesc.get_position:
+        public Position* get_position(Position* result) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, Position*, Position*>)0x004538B0)(ref this, result); // .text:00453810 ; Position *__thiscall PhysicsDesc::get_position(PhysicsDesc *this, Position *result) .text:00453810 ?get_position@PhysicsDesc@@QBE?AVPosition@@XZ
+
+        // PhysicsDesc.get_setup_id:
+        public UInt32* get_setup_id(UInt32* result) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, UInt32*, UInt32*>)0x0051E280)(ref this, result); // .text:0051D770 ; IDClass<_tagDataID,32,0> *__thiscall PhysicsDesc::get_setup_id(PhysicsDesc *this, IDClass<_tagDataID,32,0> *result) .text:0051D770 ?get_setup_id@PhysicsDesc@@QBE?AV?$IDClass@U_tagDataID@@$0CA@$0A@@@XZ
+
+        // PhysicsDesc.get_timestamp:
+        public UInt16 get_timestamp(PhysicsTimeStamp stamp) => ((delegate* unmanaged[Thiscall]<ref PhysicsDesc, PhysicsTimeStamp, UInt16>)0x0051DF80)(ref this, stamp); // .text:0051D450 ; unsigned __int16 __thiscall PhysicsDesc::get_timestamp(PhysicsDesc *this, PhysicsTimeStamp stamp) .text:0051D450 ?get_timestamp@PhysicsDesc@@QBEGW4PhysicsTimeStamp@@@Z
+    }
 
 
-        */
-    };
 }

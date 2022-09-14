@@ -279,61 +279,44 @@ namespace AcClient {
         public static Single* s_fViewerLightIntensity = (Single*)0x0083DC10; // .data:0083CC10 ; float SmartBox::s_fViewerLightIntensity .data:0083CC10 ?s_fViewerLightIntensity@SmartBox@@1MA
         public static Byte* lookingForObject = (Byte*)0x0083DA48; // .data:0083CA48 ; bool SmartBox::lookingForObject .data:0083CA48 ?lookingForObject@SmartBox@@1_NA
     }
-
-
     public unsafe struct PhysicsTimestampPack {
-        public PackObj packObj;
+        // Struct:
+        public PackObj a0;
         public UInt16 ts1;
         public UInt16 ts2;
-    };
+        public override string ToString() => $"a0(PackObj):{a0}, ts1:{ts1:X4}, ts2:{ts2:X4}";
+
+        // Functions:
+
+        // PhysicsTimestampPack.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref PhysicsTimestampPack, void>)0x005179F0)(ref this); // .text:00516EF0 ; void __thiscall PhysicsTimestampPack::PhysicsTimestampPack(PhysicsTimestampPack *this) .text:00516EF0 ??0PhysicsTimestampPack@@QAE@XZ
+
+        // PhysicsTimestampPack.Pack:
+        public UInt32 Pack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsTimestampPack, void**, UInt32, UInt32>)0x00517A10)(ref this, addr, size); // .text:00516F10 ; unsigned int __thiscall PhysicsTimestampPack::Pack(PhysicsTimestampPack *this, void **addr, unsigned int size) .text:00516F10 ?Pack@PhysicsTimestampPack@@UAEIAAPAXI@Z
+
+        // PhysicsTimestampPack.UnPack:
+        public int UnPack(void** addr, UInt32 size) => ((delegate* unmanaged[Thiscall]<ref PhysicsTimestampPack, void**, UInt32, int>)0x00517A50)(ref this, addr, size); // .text:00516F50 ; int __thiscall PhysicsTimestampPack::UnPack(PhysicsTimestampPack *this, void **addr, unsigned int size) .text:00516F50 ?UnPack@PhysicsTimestampPack@@UAEHAAPAXI@Z
+    }
+
     public unsafe struct VisualDesc {
         public PackObj packObj;
     };
-    public unsafe struct PhysicsDesc {
-        public PackObj packObj;
-        public UInt32 bitfield;
-        public void* movement_buffer;
-        public UInt32 buff_length;
-        public Int32 autonomous_movement;
-        public UInt32 animframe_id;
-        public Position pos;
-        public UInt32 state;
-        public Single object_scale;
-        public Single friction;
-        public Single elasticity;
-        public Single translucency;
-        public Vector3 velocity;
-        public Vector3 acceleration;
-        public Vector3 omega;
-        public UInt32 num_children;
-        public UInt32* child_ids;
-        public UInt32* child_location_ids;
-        public UInt32 parent_id;
-        public UInt32 location_id;
-        public UInt32 mtable_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 stable_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 phstable_id; // IDClass<_tagDataID, 32, 0>
-        public PScriptType default_script;
-        public Single default_script_Int32ensity;
-        public UInt32 setup_id; // IDClass<_tagDataID, 32, 0>
-        public fixed UInt16 timestamps[9];
-    };
-
     public unsafe struct CameraManager {
-        public CInputHandler cInputHandler;
-        public IInputActionCallback iInputActionCallback;
+        // Struct:
+        public CInputHandler a0;
+        public IInputActionCallback a1;
         public Single t_stiffness;
         public Single r_stiffness;
         public UInt32 pivot_object_id;
-        public Int32 pivot_part_index;
-        public Vector3 pivot_offset;
+        public int pivot_part_index;
+        public AC1Legacy.Vector3 pivot_offset;
         public UInt32 target_object_id;
-        public Int32 target_part_index;
-        public Vector3 target_offset;
-        public Vector3 direction;
+        public int target_part_index;
+        public AC1Legacy.Vector3 target_offset;
+        public AC1Legacy.Vector3 direction;
         public CameraTarget target_status;
-        public Vector3 viewer_offset;
-        public bool m_bAlignCameraToSlope;
+        public AC1Legacy.Vector3 viewer_offset;
+        public Byte m_bAlignCameraToSlope;
         public Single m_rCameraStiffness;
         public Single m_rCameraAdjustmentSpeed;
         public UInt32 m_dwPivotOffsetMovement;
@@ -341,205 +324,630 @@ namespace AcClient {
         public Single m_rMovementSpeed;
         public Single scale;
         public Double last_update_time;
-        public Vector3 old_velocities_0;
-        public Vector3 old_velocities_1;
-        public Vector3 old_velocities_2;
-        public Vector3 old_velocities_3;
-        public Vector3 old_velocities_4;
-        public Int32 old_velocity_num;
-        public bool m_bEnabled;
+        public fixed int old_velocities[5];
+        public int old_velocity_num;
+        public Byte m_bEnabled;
         public CameraSet* m_pCurrentCameraSet;
-    };
-    public unsafe struct CameraSet {
-        public Turbine_RefCount _ref;
-        public CameraManager* cm;
-        public SmartBox* sbox;
-        public Int32 looking_down;
-        public Int32 in_map_mode;
-        public Int32 mouselook_active;
-        public Int32 camera_movement_active;
-        public Int32 targeting;
-        public Int32 rot_left;
-        public Int32 rot_right;
-        public Int32 lower;
-        public Int32 raise;
-        public Int32 farther;
-        public Int32 closer;
-        public Single current_stiffness;
-        public Int16 mouselook_x_extent;
-        public Int16 mouselook_y_extent;
-        public Vector3 lookdown_saved_offset;
-        public Vector3 lookdown_saved_target_dir;
-        public Double m_ttLastRotate;
-        public Double m_ttLastRaiseOrLower;
-        public Double m_ttLastZoom;
-        public Double m_LastServerMessage;
-        public Double m_LastMouseMovement;
-    };
-
-    public unsafe struct CameraSet_ {
-        // Struct:
-        public Turbine_RefCount _ref;
-        public CameraManager* cm;
-        public SmartBox* sbox;
-        public Int32 looking_down;
-        public Int32 in_map_mode;
-        public Int32 mouselook_active;
-        public Int32 camera_movement_active;
-        public Int32 targeting;
-        public Int32 rot_left;
-        public Int32 rot_right;
-        public Int32 lower;
-        public Int32 raise;
-        public Int32 farther;
-        public Int32 closer;
-        public Single current_stiffness;
-        public Int16 mouselook_x_extent;
-        public Int16 mouselook_y_extent;
-        public Vector3 lookdown_saved_offset;
-        public Vector3 lookdown_saved_target_dir;
-        public Double m_ttLastRotate;
-        public Double m_ttLastRaiseOrLower;
-        public Double m_ttLastZoom;
-        public Double m_LastServerMessage;
-        public Double m_LastMouseMovement;
+        public override string ToString() => $"a0(CInputHandler):{a0}, a1(IInputActionCallback):{a1}, t_stiffness:{t_stiffness:n5}, r_stiffness:{r_stiffness:n5}, pivot_object_id:{pivot_object_id:X8}, pivot_part_index(int):{pivot_part_index}, pivot_offset(AC1Legacy.Vector3):{pivot_offset}, target_object_id:{target_object_id:X8}, target_part_index(int):{target_part_index}, target_offset(AC1Legacy.Vector3):{target_offset}, direction(AC1Legacy.Vector3):{direction}, target_status(CameraTarget):{target_status}, viewer_offset(AC1Legacy.Vector3):{viewer_offset}, m_bAlignCameraToSlope:{m_bAlignCameraToSlope:X2}, m_rCameraStiffness:{m_rCameraStiffness:n5}, m_rCameraAdjustmentSpeed:{m_rCameraAdjustmentSpeed:n5}, m_dwPivotOffsetMovement:{m_dwPivotOffsetMovement:X8}, m_dwCameraOffsetMovement:{m_dwCameraOffsetMovement:X8}, m_rMovementSpeed:{m_rMovementSpeed:n5}, scale:{scale:n5}, last_update_time:{last_update_time:n5}, old_velocities[5](fixed int):{old_velocities[5]}, old_velocity_num(int):{old_velocity_num}, m_bEnabled:{m_bEnabled:X2}, m_pCurrentCameraSet:->(CameraSet*)0x{(int)m_pCurrentCameraSet:X8}";
+        // Enums:
+        public enum MovementDirectionFlags : UInt32 {
+            mdf_Left = 0x1,
+            mdf_Right = 0x2,
+            mdf_XAxis = 0x3,
+            mdf_Forward = 0x4,
+            mdf_Backward = 0x8,
+            mdf_YAxis = 0xC,
+            mdf_Up = 0x10,
+            mdf_Down = 0x20,
+            mdf_ZAxis = 0x30,
+        };
 
         // Functions:
-        // .text:004587F0 ; Int32 __stdcall CameraSet::Closer(Int32, Single)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void> Closer = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void>)0xDEADBEEF; // .text:004586D0 ; void __thiscall CameraSet::Closer(CameraSet *this, Int32 keep_going, Single i_fChangeModOverride)
-                                                                                                                                                                    // .text:004589B0 ; public: void __thiscall CameraSet::Farther(Int32,Single)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void> Farther = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void>)0xDEADBEEF; // .text:00458890 ; void __thiscall CameraSet::Farther(CameraSet *this, Int32 keep_going, Single i_fChangeModOverride)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Single, Single, Single, Single*, Single*, void> FilterMouseInput = (delegate* unmanaged[Thiscall]<CameraSet*, Single, Single, Single, Single*, Single*, void>)0xDEADBEEF; // .text:00457530 ; void __thiscall CameraSet::FilterMouseInput(CameraSet *this, const Single _DeltaX, const Single _DeltaY, const Single _MouseSmoothingAmount, Single *o_FilteredX, Single *o_FilteredY)
-                                                                                                                                                                                                                                // .text:00457650 ; Int32 __stdcall CameraSet::FilterMouseInput(Single, Single, Single, Int32, Int32)
-                                                                                                                                                                                                                                // .text:004577A0 ; public: Int32 __thiscall CameraSet::InHead(void)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32> InHead = (delegate* unmanaged[Thiscall]<CameraSet*, Int32>)0xDEADBEEF; // .text:00457680 ; Int32 __thiscall CameraSet::InHead(CameraSet *this)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Vector3, Int32> InHead_ = (delegate* unmanaged[Thiscall]<CameraSet*, Vector3, Int32>)0xDEADBEEF; // .text:00457450 ; Int32 __thiscall CameraSet::InHead(CameraSet *this, AC1Legacy::Vector3 camera_off)
-                                                                                                                                                             // .text:00457570 ; Int32 __stdcall CameraSet::InHead(Single, Single, Single)
-                                                                                                                                                             // .text:00458110 ; public: void __thiscall CameraSet::LookDown(Int32)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, void> LookDown = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, void>)0xDEADBEEF; // .text:00457FF0 ; void __thiscall CameraSet::LookDown(CameraSet *this, Int32 look_down)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void> Lower = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void>)0xDEADBEEF; // .text:00457CF0 ; void __thiscall CameraSet::Lower(CameraSet *this, Int32 keep_going, Single i_fChangeModOverride)
-                                                                                                                                                                   // .text:00457E10 ; Int32 __stdcall CameraSet::Lower(Int32, Single)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, Int32, void> MouseLookHandler = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, Int32, void>)0xDEADBEEF; // .text:00458D80 ; void __thiscall CameraSet::MouseLookHandler(CameraSet *this, Int32 i_nXMove, Int32 i_nYMove)
-                                                                                                                                                                          // .text:00458EA0 ; Int32 __stdcall CameraSet::MouseLookHandler(Single, Int32)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void> Raise = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, Single, void>)0xDEADBEEF; // .text:00457980 ; void __thiscall CameraSet::Raise(CameraSet *this, Int32 keep_going, Single i_fChangeModOverride)
-                                                                                                                                                                   // .text:00457AA0 ; Int32 __stdcall CameraSet::Raise(Int32, Single)
-                                                                                                                                                                   // .text:00458430 ; Int32 __stdcall CameraSet::Rotate(Int32, Int32, Single, Int32)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, Int32, Single, Int32, void> Rotate = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, Int32, Single, Int32, void>)0xDEADBEEF; // .text:00458310 ; void __thiscall CameraSet::Rotate(CameraSet *this, Int32 clockwise_dir, Int32 keep_going, Single i_fChangeModOverride, Int32 camera_keys)
-                                                                                                                                                                                        // .text:004590A0 ; public: void __thiscall CameraSet::SetDefaultOffsets(Int32)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, void> SetDefaultOffsets = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, void>)0xDEADBEEF; // .text:00458F80 ; void __thiscall CameraSet::SetDefaultOffsets(CameraSet *this, Int32 move_camera)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> SetInHead = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00458CE0 ; void __thiscall CameraSet::SetInHead(CameraSet *this)
-                                                                                                                                               // .text:00458E00 ; public: void __thiscall CameraSet::SetInHead(void)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, void> SetMapMode = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, void>)0xDEADBEEF; // .text:004581D0 ; void __thiscall CameraSet::SetMapMode(CameraSet *this, Int32 map_mode)
-                                                                                                                                                          // .text:004582F0 ; public: void __thiscall CameraSet::SetMapMode(Int32)
-                                                                                                                                                          // .text:00457960 ; Int32 __stdcall CameraSet::SetScale(Single)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Single, void> SetScale = (delegate* unmanaged[Thiscall]<CameraSet*, Single, void>)0xDEADBEEF; // .text:00457840 ; void __thiscall CameraSet::SetScale(CameraSet *this, Single _scale)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Single, void> SetStiffness = (delegate* unmanaged[Thiscall]<CameraSet*, Single, void>)0xDEADBEEF; // .text:004577F0 ; void __thiscall CameraSet::SetStiffness(CameraSet *this, Single _stiffness)
-                                                                                                                                                                // .text:00457910 ; Int32 __stdcall CameraSet::SetStiffness(Single)
-                                                                                                                                                                // .text:00457800 ; Int32 __stdcall CameraSet::SetTargetForOffset(Single, Single, Single)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Vector3, void> SetTargetForOffset = (delegate* unmanaged[Thiscall]<CameraSet*, Vector3, void>)0xDEADBEEF; // .text:004576E0 ; void __thiscall CameraSet::SetTargetForOffset(CameraSet *this, AC1Legacy::Vector3 camera_off)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> StopCloser = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00457430 ; void __thiscall CameraSet::StopCloser(CameraSet *this)
-                                                                                                                                                // .text:00457550 ; public: void __thiscall CameraSet::StopCloser(void)
-                                                                                                                                                // .text:00457560 ; public: void __thiscall CameraSet::StopFarther(void)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> StopFarther = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00457440 ; void __thiscall CameraSet::StopFarther(CameraSet *this)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> StopLowering = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00457420 ; void __thiscall CameraSet::StopLowering(CameraSet *this)
-                                                                                                                                                  // .text:00457540 ; public: void __thiscall CameraSet::StopLowering(void)
-                                                                                                                                                  // .text:00457530 ; public: void __thiscall CameraSet::StopRaising(void)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> StopRaising = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00457410 ; void __thiscall CameraSet::StopRaising(CameraSet *this)
-                                                                                                                                                 // .text:00457510 ; public: void __thiscall CameraSet::StopRotating(Int32)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, void> StopRotating = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, void>)0xDEADBEEF; // .text:004573F0 ; void __thiscall CameraSet::StopRotating(CameraSet *this, Int32 __formal)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> ToggleLookDown = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00455E40 ; void __thiscall CameraSet::ToggleLookDown(CameraSet *this)
-                                                                                                                                                    // .text:00455F60 ; public: void __thiscall CameraSet::ToggleLookDown(void)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> ToggleMapMode = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00455E60 ; void __thiscall CameraSet::ToggleMapMode(CameraSet *this)
-                                                                                                                                                   // .text:00455F80 ; public: void __thiscall CameraSet::ToggleMapMode(void)
-                                                                                                                                                   // .text:004575B0 ; public: void __thiscall CameraSet::ToggleMouseLook(Int32)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, Int32, void> ToggleMouseLook = (delegate* unmanaged[Thiscall]<CameraSet*, Int32, void>)0xDEADBEEF; // .text:00457490 ; void __thiscall CameraSet::ToggleMouseLook(CameraSet *this, Int32 mouse_on)
-                                                                                                                                                               // .text:004583A0 ; Int32 __stdcall CameraSet::TrackTarget(Single)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, UInt32, void> TrackTarget = (delegate* unmanaged[Thiscall]<CameraSet*, UInt32, void>)0xDEADBEEF; // .text:00458280 ; void __thiscall CameraSet::TrackTarget(CameraSet *this, UInt32 _gid)
-                                                                                                                                                             // .text:00458C00 ; public: void __thiscall CameraSet::UpdateCamera(void)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, void> UpdateCamera = (delegate* unmanaged[Thiscall]<CameraSet*, void>)0xDEADBEEF; // .text:00458AE0 ; void __thiscall CameraSet::UpdateCamera(CameraSet *this)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, SmartBox*, void> __Ctor = (delegate* unmanaged[Thiscall]<CameraSet*, SmartBox*, void>)0xDEADBEEF; // .text:004590C0 ; void __thiscall CameraSet::CameraSet(CameraSet *this, SmartBox *_sbox)
-        public static delegate* unmanaged[Thiscall]<CameraSet*, UInt32, void*> __vecDelDtor = (delegate* unmanaged[Thiscall]<CameraSet*, UInt32, void*>)0xDEADBEEF; // .text:00459150 ; void *__thiscall CameraSet::`vector deleting destructor'(CameraSet *this, UInt32)
-                                                                                                                                                                // .text:00459270 ; Int32 __thiscall CameraSet::`vector deleting destructor'(void *, Char)
 
-        // Globals:
+        // CameraManager.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CameraManager, void>)0x004571B0)(ref this); // .text:00457090 ; void __thiscall CameraManager::CameraManager(CameraManager *this) .text:00457090 ??0CameraManager@@QAE@XZ
+
+        // CameraManager.ClearTarget:
+        public void ClearTarget() => ((delegate* unmanaged[Thiscall]<ref CameraManager, void>)0x00455FA0)(ref this); // .text:00455E80 ; void __thiscall CameraManager::ClearTarget(CameraManager *this) .text:00455E80 ?ClearTarget@CameraManager@@QAEXXZ
+
+        // CameraManager.FlagsToVector:
+        public AC1Legacy.Vector3* FlagsToVector(AC1Legacy.Vector3* result, UInt32 flags) => ((delegate* unmanaged[Thiscall]<ref CameraManager, AC1Legacy.Vector3*, UInt32, AC1Legacy.Vector3*>)0x00456510)(ref this, result, flags); // .text:004563F0 ; AC1Legacy::Vector3 *__thiscall CameraManager::FlagsToVector(CameraManager *this, AC1Legacy::Vector3 *result, unsigned int flags) .text:004563F0 ?FlagsToVector@CameraManager@@IBE?AVVector3@AC1Legacy@@K@Z
+
+        // CameraManager.MouseLookHandler:
+        public void MouseLookHandler(int i_nXMove, int i_nYMove) => ((delegate* unmanaged[Thiscall]<ref CameraManager, int, int, void>)0x00456260)(ref this, i_nXMove, i_nYMove); // .text:00456140 ; void __thiscall CameraManager::MouseLookHandler(CameraManager *this, int i_nXMove, int i_nYMove) .text:00456140 ?MouseLookHandler@CameraManager@@MAEXJJ@Z
+
+        // CameraManager.OnAction:
+        public Byte OnAction(InputEvent* i_evt) => ((delegate* unmanaged[Thiscall]<ref CameraManager, InputEvent*, Byte>)0x00456060)(ref this, i_evt); // .text:00455F40 ; bool __thiscall CameraManager::OnAction(CameraManager *this, InputEvent *i_evt) .text:00455F40 ?OnAction@CameraManager@@MAE_NABVInputEvent@@@Z
+
+        // CameraManager.OnStiffnessChanged:
+        public static void OnStiffnessChanged(PStringBase<char>* i_sPref) => ((delegate* unmanaged[Cdecl]<PStringBase<char>*, void>)0x004565B0)(i_sPref); // .text:00456490 ; void __cdecl CameraManager::OnStiffnessChanged(PStringBase<char> *i_sPref) .text:00456490 ?OnStiffnessChanged@CameraManager@@SAXABV?$PStringBase@D@@@Z
+
+        // CameraManager.QueryPivotPosition:
+        public int QueryPivotPosition(Position* pivot_position) => ((delegate* unmanaged[Thiscall]<ref CameraManager, Position*, int>)0x00456610)(ref this, pivot_position); // .text:004564F0 ; int __thiscall CameraManager::QueryPivotPosition(CameraManager *this, Position *pivot_position) .text:004564F0 ?QueryPivotPosition@CameraManager@@QBEHAAVPosition@@@Z
+
+        // CameraManager.SetCameraSet:
+        public void SetCameraSet(CameraSet* pCameraSet) => ((delegate* unmanaged[Thiscall]<ref CameraManager, CameraSet*, void>)0x00456430)(ref this, pCameraSet); // .text:00456310 ; void __thiscall CameraManager::SetCameraSet(CameraManager *this, CameraSet *pCameraSet) .text:00456310 ?SetCameraSet@CameraManager@@QAEXPAVCameraSet@@@Z
+
+        // CameraManager.SetPivotObject:
+        public void SetPivotObject(UInt32 object_id, int part_index) => ((delegate* unmanaged[Thiscall]<ref CameraManager, UInt32, int, void>)0x00455FC0)(ref this, object_id, part_index); // .text:00455EA0 ; void __thiscall CameraManager::SetPivotObject(CameraManager *this, unsigned int object_id, int part_index) .text:00455EA0 ?SetPivotObject@CameraManager@@QAEXKJ@Z
+
+        // CameraManager.SetRotationalStiffness:
+        public int SetRotationalStiffness(Single stiffness) => ((delegate* unmanaged[Thiscall]<ref CameraManager, Single, int>)0x00456020)(ref this, stiffness); // .text:00455F00 ; int __thiscall CameraManager::SetRotationalStiffness(CameraManager *this, float stiffness) .text:00455F00 ?SetRotationalStiffness@CameraManager@@QAEHM@Z
+
+        // CameraManager.SetStiffness:
+        public Byte SetStiffness(Single stiffness) => ((delegate* unmanaged[Thiscall]<ref CameraManager, Single, Byte>)0x004574E0)(ref this, stiffness); // .text:004573C0 ; bool __thiscall CameraManager::SetStiffness(CameraManager *this, float stiffness) .text:004573C0 ?SetStiffness@CameraManager@@QAE_NM@Z
+
+        // CameraManager.SetTarget:
+        public void SetTarget(CameraTarget target) => ((delegate* unmanaged[Thiscall]<ref CameraManager, CameraTarget, void>)0x00455FB0)(ref this, target); // .text:00455E90 ; void __thiscall CameraManager::SetTarget(CameraManager *this, CameraTarget target) .text:00455E90 ?SetTarget@CameraManager@@QAEXW4CameraTarget@@@Z
+
+        // CameraManager.SetTargetDirection:
+        public void SetTargetDirection(AC1Legacy.Vector3* dir) => ((delegate* unmanaged[Thiscall]<ref CameraManager, AC1Legacy.Vector3*, void>)0x004564C0)(ref this, dir); // .text:004563A0 ; void __thiscall CameraManager::SetTargetDirection(CameraManager *this, AC1Legacy::Vector3 *dir) .text:004563A0 ?SetTargetDirection@CameraManager@@QAEXABVVector3@AC1Legacy@@@Z
+
+        // CameraManager.SetTargetObject:
+        public void SetTargetObject(UInt32 object_id, int part_index) => ((delegate* unmanaged[Thiscall]<ref CameraManager, UInt32, int, void>)0x004564A0)(ref this, object_id, part_index); // .text:00456380 ; void __thiscall CameraManager::SetTargetObject(CameraManager *this, unsigned int object_id, int part_index) .text:00456380 ?SetTargetObject@CameraManager@@QAEXKJ@Z
+
+        // CameraManager.SetTranslationalStiffness:
+        public int SetTranslationalStiffness(Single stiffness) => ((delegate* unmanaged[Thiscall]<ref CameraManager, Single, int>)0x00455FE0)(ref this, stiffness); // .text:00455EC0 ; int __thiscall CameraManager::SetTranslationalStiffness(CameraManager *this, float stiffness) .text:00455EC0 ?SetTranslationalStiffness@CameraManager@@QAEHM@Z
+
+        // CameraManager.ToggleMouseLook:
+        public void ToggleMouseLook(int camera_on) => ((delegate* unmanaged[Thiscall]<ref CameraManager, int, void>)0x00456280)(ref this, camera_on); // .text:00456160 ; void __thiscall CameraManager::ToggleMouseLook(CameraManager *this, int camera_on) .text:00456160 ?ToggleMouseLook@CameraManager@@QAEXH@Z
+
+        // CameraManager.UpdateCamera:
+        public Position* UpdateCamera(Position* result, Position* viewer_pos) => ((delegate* unmanaged[Thiscall]<ref CameraManager, Position*, Position*, Position*>)0x00456780)(ref this, result, viewer_pos); // .text:00456660 ; Position *__thiscall CameraManager::UpdateCamera(CameraManager *this, Position *result, Position *viewer_pos) .text:00456660 ?UpdateCamera@CameraManager@@QAE?AVPosition@@ABV2@@Z
     }
 
+    public unsafe struct CameraSet {
+        // Struct:
+        public Turbine_RefCount a0;
+        public CameraManager* cm;
+        public SmartBox* sbox;
+        public int looking_down;
+        public int in_map_mode;
+        public int mouselook_active;
+        public int camera_movement_active;
+        public int targeting;
+        public int rot_left;
+        public int rot_right;
+        public int lower;
+        public int raise;
+        public int farther;
+        public int closer;
+        public Single current_stiffness;
+        public Int16 mouselook_x_extent;
+        public Int16 mouselook_y_extent;
+        public AC1Legacy.Vector3 lookdown_saved_offset;
+        public AC1Legacy.Vector3 lookdown_saved_target_dir;
+        public Double m_ttLastRotate;
+        public Double m_ttLastRaiseOrLower;
+        public Double m_ttLastZoom;
+        public Double m_LastServerMessage;
+        public Double m_LastMouseMovement;
+        public override string ToString() => $"a0(Turbine_RefCount):{a0}, cm:->(CameraManager*)0x{(int)cm:X8}, sbox:->(SmartBox*)0x{(int)sbox:X8}, looking_down(int):{looking_down}, in_map_mode(int):{in_map_mode}, mouselook_active(int):{mouselook_active}, camera_movement_active(int):{camera_movement_active}, targeting(int):{targeting}, rot_left(int):{rot_left}, rot_right(int):{rot_right}, lower(int):{lower}, raise(int):{raise}, farther(int):{farther}, closer(int):{closer}, current_stiffness:{current_stiffness:n5}, mouselook_x_extent:{mouselook_x_extent}, mouselook_y_extent:{mouselook_y_extent}, lookdown_saved_offset(AC1Legacy.Vector3):{lookdown_saved_offset}, lookdown_saved_target_dir(AC1Legacy.Vector3):{lookdown_saved_target_dir}, m_ttLastRotate:{m_ttLastRotate:n5}, m_ttLastRaiseOrLower:{m_ttLastRaiseOrLower:n5}, m_ttLastZoom:{m_ttLastZoom:n5}, m_LastServerMessage:{m_LastServerMessage:n5}, m_LastMouseMovement:{m_LastMouseMovement:n5}";
 
+        // Functions:
+
+        // CameraSet.__Ctor:
+        public void __Ctor(SmartBox* _sbox) => ((delegate* unmanaged[Thiscall]<ref CameraSet, SmartBox*, void>)0x004591E0)(ref this, _sbox); // .text:004590C0 ; void __thiscall CameraSet::CameraSet(CameraSet *this, SmartBox *_sbox) .text:004590C0 ??0CameraSet@@QAE@PAVSmartBox@@@Z
+
+        // CameraSet.Closer:
+        public void Closer(int keep_going, Single i_fChangeModOverride) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, Single, void>)0x004587F0)(ref this, keep_going, i_fChangeModOverride); // .text:004586D0 ; void __thiscall CameraSet::Closer(CameraSet *this, int keep_going, float i_fChangeModOverride) .text:004586D0 ?Closer@CameraSet@@QAEXHM@Z
+
+        // CameraSet.Farther:
+        public void Farther(int keep_going, Single i_fChangeModOverride) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, Single, void>)0x004589B0)(ref this, keep_going, i_fChangeModOverride); // .text:00458890 ; void __thiscall CameraSet::Farther(CameraSet *this, int keep_going, float i_fChangeModOverride) .text:00458890 ?Farther@CameraSet@@QAEXHM@Z
+
+        // CameraSet.FilterMouseInput:
+        public void FilterMouseInput(Single _DeltaX, Single _DeltaY, Single _MouseSmoothingAmount, Single* o_FilteredX, Single* o_FilteredY) => ((delegate* unmanaged[Thiscall]<ref CameraSet, Single, Single, Single, Single*, Single*, void>)0x00457650)(ref this, _DeltaX, _DeltaY, _MouseSmoothingAmount, o_FilteredX, o_FilteredY); // .text:00457530 ; void __thiscall CameraSet::FilterMouseInput(CameraSet *this, const float _DeltaX, const float _DeltaY, const float _MouseSmoothingAmount, float *o_FilteredX, float *o_FilteredY) .text:00457530 ?FilterMouseInput@CameraSet@@IAEXMMMAAM0@Z
+
+        // CameraSet.InHead:
+        public int InHead(AC1Legacy.Vector3 camera_off) => ((delegate* unmanaged[Thiscall]<ref CameraSet, AC1Legacy.Vector3, int>)0x00457570)(ref this, camera_off); // .text:00457450 ; int __thiscall CameraSet::InHead(CameraSet *this, AC1Legacy::Vector3 camera_off) .text:00457450 ?InHead@CameraSet@@QAEHVVector3@AC1Legacy@@@Z
+
+        // CameraSet.InHead:
+        public int InHead() => ((delegate* unmanaged[Thiscall]<ref CameraSet, int>)0x004577A0)(ref this); // .text:00457680 ; int __thiscall CameraSet::InHead(CameraSet *this) .text:00457680 ?InHead@CameraSet@@QAEHXZ
+
+        // CameraSet.LookDown:
+        public void LookDown(int look_down) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, void>)0x00458110)(ref this, look_down); // .text:00457FF0 ; void __thiscall CameraSet::LookDown(CameraSet *this, int look_down) .text:00457FF0 ?LookDown@CameraSet@@QAEXH@Z
+
+        // CameraSet.Lower:
+        public void Lower(int keep_going, Single i_fChangeModOverride) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, Single, void>)0x00457E10)(ref this, keep_going, i_fChangeModOverride); // .text:00457CF0 ; void __thiscall CameraSet::Lower(CameraSet *this, int keep_going, float i_fChangeModOverride) .text:00457CF0 ?Lower@CameraSet@@QAEXHM@Z
+
+        // CameraSet.MouseLookHandler:
+        public void MouseLookHandler(int i_nXMove, int i_nYMove) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, int, void>)0x00458EA0)(ref this, i_nXMove, i_nYMove); // .text:00458D80 ; void __thiscall CameraSet::MouseLookHandler(CameraSet *this, int i_nXMove, int i_nYMove) .text:00458D80 ?MouseLookHandler@CameraSet@@QAEXJJ@Z
+
+        // CameraSet.Raise:
+        public void Raise(int keep_going, Single i_fChangeModOverride) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, Single, void>)0x00457AA0)(ref this, keep_going, i_fChangeModOverride); // .text:00457980 ; void __thiscall CameraSet::Raise(CameraSet *this, int keep_going, float i_fChangeModOverride) .text:00457980 ?Raise@CameraSet@@QAEXHM@Z
+
+        // CameraSet.Rotate:
+        public void Rotate(int clockwise_dir, int keep_going, Single i_fChangeModOverride, int camera_keys) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, int, Single, int, void>)0x00458430)(ref this, clockwise_dir, keep_going, i_fChangeModOverride, camera_keys); // .text:00458310 ; void __thiscall CameraSet::Rotate(CameraSet *this, int clockwise_dir, int keep_going, float i_fChangeModOverride, int camera_keys) .text:00458310 ?Rotate@CameraSet@@QAEXHHMH@Z
+
+        // CameraSet.SetDefaultOffsets:
+        public void SetDefaultOffsets(int move_camera) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, void>)0x004590A0)(ref this, move_camera); // .text:00458F80 ; void __thiscall CameraSet::SetDefaultOffsets(CameraSet *this, int move_camera) .text:00458F80 ?SetDefaultOffsets@CameraSet@@QAEXH@Z
+
+        // CameraSet.SetInHead:
+        public void SetInHead() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00458E00)(ref this); // .text:00458CE0 ; void __thiscall CameraSet::SetInHead(CameraSet *this) .text:00458CE0 ?SetInHead@CameraSet@@QAEXXZ
+
+        // CameraSet.SetMapMode:
+        public void SetMapMode(int map_mode) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, void>)0x004582F0)(ref this, map_mode); // .text:004581D0 ; void __thiscall CameraSet::SetMapMode(CameraSet *this, int map_mode) .text:004581D0 ?SetMapMode@CameraSet@@QAEXH@Z
+
+        // CameraSet.SetScale:
+        public void SetScale(Single _scale) => ((delegate* unmanaged[Thiscall]<ref CameraSet, Single, void>)0x00457960)(ref this, _scale); // .text:00457840 ; void __thiscall CameraSet::SetScale(CameraSet *this, float _scale) .text:00457840 ?SetScale@CameraSet@@QAEXM@Z
+
+        // CameraSet.SetStiffness:
+        public void SetStiffness(Single _stiffness) => ((delegate* unmanaged[Thiscall]<ref CameraSet, Single, void>)0x00457910)(ref this, _stiffness); // .text:004577F0 ; void __thiscall CameraSet::SetStiffness(CameraSet *this, float _stiffness) .text:004577F0 ?SetStiffness@CameraSet@@QAEXM@Z
+
+        // CameraSet.SetTargetForOffset:
+        public void SetTargetForOffset(AC1Legacy.Vector3 camera_off) => ((delegate* unmanaged[Thiscall]<ref CameraSet, AC1Legacy.Vector3, void>)0x00457800)(ref this, camera_off); // .text:004576E0 ; void __thiscall CameraSet::SetTargetForOffset(CameraSet *this, AC1Legacy::Vector3 camera_off) .text:004576E0 ?SetTargetForOffset@CameraSet@@QAEXVVector3@AC1Legacy@@@Z
+
+        // CameraSet.StopCloser:
+        public void StopCloser() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00457550)(ref this); // .text:00457430 ; void __thiscall CameraSet::StopCloser(CameraSet *this) .text:00457430 ?StopCloser@CameraSet@@QAEXXZ
+
+        // CameraSet.StopFarther:
+        public void StopFarther() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00457560)(ref this); // .text:00457440 ; void __thiscall CameraSet::StopFarther(CameraSet *this) .text:00457440 ?StopFarther@CameraSet@@QAEXXZ
+
+        // CameraSet.StopLowering:
+        public void StopLowering() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00457540)(ref this); // .text:00457420 ; void __thiscall CameraSet::StopLowering(CameraSet *this) .text:00457420 ?StopLowering@CameraSet@@QAEXXZ
+
+        // CameraSet.StopRaising:
+        public void StopRaising() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00457530)(ref this); // .text:00457410 ; void __thiscall CameraSet::StopRaising(CameraSet *this) .text:00457410 ?StopRaising@CameraSet@@QAEXXZ
+
+        // CameraSet.StopRotating:
+        public void StopRotating(int __formal) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, void>)0x00457510)(ref this, __formal); // .text:004573F0 ; void __thiscall CameraSet::StopRotating(CameraSet *this, int __formal) .text:004573F0 ?StopRotating@CameraSet@@QAEXH@Z
+
+        // CameraSet.ToggleLookDown:
+        public void ToggleLookDown() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00455F60)(ref this); // .text:00455E40 ; void __thiscall CameraSet::ToggleLookDown(CameraSet *this) .text:00455E40 ?ToggleLookDown@CameraSet@@QAEXXZ
+
+        // CameraSet.ToggleMapMode:
+        public void ToggleMapMode() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00455F80)(ref this); // .text:00455E60 ; void __thiscall CameraSet::ToggleMapMode(CameraSet *this) .text:00455E60 ?ToggleMapMode@CameraSet@@QAEXXZ
+
+        // CameraSet.ToggleMouseLook:
+        public void ToggleMouseLook(int mouse_on) => ((delegate* unmanaged[Thiscall]<ref CameraSet, int, void>)0x004575B0)(ref this, mouse_on); // .text:00457490 ; void __thiscall CameraSet::ToggleMouseLook(CameraSet *this, int mouse_on) .text:00457490 ?ToggleMouseLook@CameraSet@@QAEXH@Z
+
+        // CameraSet.TrackTarget:
+        public void TrackTarget(UInt32 _gid) => ((delegate* unmanaged[Thiscall]<ref CameraSet, UInt32, void>)0x004583A0)(ref this, _gid); // .text:00458280 ; void __thiscall CameraSet::TrackTarget(CameraSet *this, unsigned int _gid) .text:00458280 ?TrackTarget@CameraSet@@QAEXK@Z
+
+        // CameraSet.UpdateCamera:
+        public void UpdateCamera() => ((delegate* unmanaged[Thiscall]<ref CameraSet, void>)0x00458C00)(ref this); // .text:00458AE0 ; void __thiscall CameraSet::UpdateCamera(CameraSet *this) .text:00458AE0 ?UpdateCamera@CameraSet@@QAEXXZ
+    }
     public unsafe struct CommandInterpreter {
-        public IInputActionCallback iInputActionCallback;
+        // Struct:
+        public IInputActionCallback a0;
         public SmartBox* smartbox;
         public CPhysicsObj* player;
         public CommandList SubstateList;
         public CommandList TurnList;
         public CommandList SidestepList;
         public UInt32 autonomy_level;
-        public Int32 controlled_by_server;
-        public Int32 hold_run;
-        public Int32 hold_sidestep;
-        public Int32 transient_state;
-        public Int32 enabled;
-        public Int32 auto_run;
-        public Int32 mouselook_active;
-        public Int32 mouseleft_down;
+        public int controlled_by_server;
+        public int hold_run;
+        public int hold_sidestep;
+        public int transient_state;
+        public int enabled;
+        public int auto_run;
+        public int mouselook_active;
+        public int mouseleft_down;
         public Single autorun_speed;
         public UInt32 action_stamp;
         public Double last_sent_position_time;
         public Position last_sent_position;
         public Plane last_sent_contact_plane;
         public Double time_between_position_events;
-    };
+        public override string ToString() => $"a0(IInputActionCallback):{a0}, smartbox:->(SmartBox*)0x{(int)smartbox:X8}, player:->(CPhysicsObj*)0x{(int)player:X8}, SubstateList(CommandList):{SubstateList}, TurnList(CommandList):{TurnList}, SidestepList(CommandList):{SidestepList}, autonomy_level:{autonomy_level:X8}, controlled_by_server(int):{controlled_by_server}, hold_run(int):{hold_run}, hold_sidestep(int):{hold_sidestep}, transient_state(int):{transient_state}, enabled(int):{enabled}, auto_run(int):{auto_run}, mouselook_active(int):{mouselook_active}, mouseleft_down(int):{mouseleft_down}, autorun_speed:{autorun_speed:n5}, action_stamp:{action_stamp:X8}, last_sent_position_time:{last_sent_position_time:n5}, last_sent_position(Position):{last_sent_position}, last_sent_contact_plane(Plane):{last_sent_contact_plane}, time_between_position_events:{time_between_position_events:n5}";
+
+        // Functions:
+
+        // CommandInterpreter.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4D80)(ref this); // .text:006B3E40 ; void __thiscall CommandInterpreter::CommandInterpreter(CommandInterpreter *this) .text:006B3E40 ??0CommandInterpreter@@QAE@XZ
+
+        // CommandInterpreter.AddCommand:
+        public void AddCommand(UInt32 cmd, Single speed, int mouse, int new_hold_run) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32, Single, int, int, void>)0x006B48E0)(ref this, cmd, speed, mouse, new_hold_run); // .text:006B39A0 ; void __thiscall CommandInterpreter::AddCommand(CommandInterpreter *this, unsigned int cmd, float speed, int mouse, int new_hold_run) .text:006B39A0 ?AddCommand@CommandInterpreter@@MAEXKMHH@Z
+
+        // CommandInterpreter.ApplyCurrentMovement:
+        public void ApplyCurrentMovement() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4370)(ref this); // .text:006B3430 ; void __thiscall CommandInterpreter::ApplyCurrentMovement(CommandInterpreter *this) .text:006B3430 ?ApplyCurrentMovement@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.ApplyHoldKeysToCommand:
+        public void ApplyHoldKeysToCommand(UInt32* cmd, Single* speed) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32*, Single*, void>)0x006B4280)(ref this, cmd, speed); // .text:006B3340 ; void __thiscall CommandInterpreter::ApplyHoldKeysToCommand(CommandInterpreter *this, unsigned int *cmd, float *speed) .text:006B3340 ?ApplyHoldKeysToCommand@CommandInterpreter@@MAEXAAKAAM@Z
+
+        // CommandInterpreter.ApplyListHeadMovement:
+        public void ApplyListHeadMovement(CommandList* list) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, CommandList*, void>)0x006B4450)(ref this, list); // .text:006B3510 ; void __thiscall CommandInterpreter::ApplyListHeadMovement(CommandInterpreter *this, CommandList *list) .text:006B3510 ?ApplyListHeadMovement@CommandInterpreter@@MAEXABVCommandList@@@Z
+
+        // CommandInterpreter.BookkeepCommandAndModifyIfNecessary:
+        public int BookkeepCommandAndModifyIfNecessary(UInt32* cmd, int* start, Single* speed, int* mouse, int* new_hold_run) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32*, int*, Single*, int*, int*, int>)0x006B4A10)(ref this, cmd, start, speed, mouse, new_hold_run); // .text:006B3AD0 ; int __thiscall CommandInterpreter::BookkeepCommandAndModifyIfNecessary(CommandInterpreter *this, unsigned int *cmd, int *start, float *speed, int *mouse, int *new_hold_run) .text:006B3AD0 ?BookkeepCommandAndModifyIfNecessary@CommandInterpreter@@MAEHAAKAAHAAM11@Z
+
+        // CommandInterpreter.ClearAllCommands:
+        public void ClearAllCommands() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B40E0)(ref this); // .text:006B31A0 ; void __thiscall CommandInterpreter::ClearAllCommands(CommandInterpreter *this) .text:006B31A0 ?ClearAllCommands@CommandInterpreter@@MAEXXZ
+
+        // CommandInterpreter.Disable:
+        public void Disable() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4190)(ref this); // .text:006B3250 ; void __thiscall CommandInterpreter::Disable(CommandInterpreter *this) .text:006B3250 ?Disable@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.Enable:
+        public void Enable() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B41D0)(ref this); // .text:006B3290 ; void __thiscall CommandInterpreter::Enable(CommandInterpreter *this) .text:006B3290 ?Enable@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.GetMouseLeftDown:
+        public int GetMouseLeftDown() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x0058CA00)(ref this); // .text:0058BBD0 ; int __thiscall CommandInterpreter::GetMouseLeftDown(CommandInterpreter *this) .text:0058BBD0 ?GetMouseLeftDown@CommandInterpreter@@UAEHXZ
+
+        // CommandInterpreter.GetMouseLookActive:
+        public int GetMouseLookActive() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x0058C9E0)(ref this); // .text:0058BBB0 ; int __thiscall CommandInterpreter::GetMouseLookActive(CommandInterpreter *this) .text:0058BBB0 ?GetMouseLookActive@CommandInterpreter@@UAEHXZ
+
+        // CommandInterpreter.HandleExhaustion:
+        public void HandleExhaustion() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4BB0)(ref this); // .text:006B3C70 ; void __thiscall CommandInterpreter::HandleExhaustion(CommandInterpreter *this) .text:006B3C70 ?HandleExhaustion@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.HandleKeyboardCommand:
+        public void HandleKeyboardCommand(CmdStruct* cmdstruct) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, CmdStruct*, void>)0x006B45D0)(ref this, cmdstruct); // .text:006B3690 ; void __thiscall CommandInterpreter::HandleKeyboardCommand(CommandInterpreter *this, CmdStruct *cmdstruct) .text:006B3690 ?HandleKeyboardCommand@CommandInterpreter@@UAEXAAVCmdStruct@@@Z
+
+        // CommandInterpreter.HandleLogOff:
+        public void HandleLogOff() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4270)(ref this); // .text:006B3330 ; void __thiscall CommandInterpreter::HandleLogOff(CommandInterpreter *this) .text:006B3330 ?HandleLogOff@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.HandleMouseMovementCommand:
+        public void HandleMouseMovementCommand(CmdStruct* cmdstruct) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, CmdStruct*, void>)0x006B47B0)(ref this, cmdstruct); // .text:006B3870 ; void __thiscall CommandInterpreter::HandleMouseMovementCommand(CommandInterpreter *this, CmdStruct *cmdstruct) .text:006B3870 ?HandleMouseMovementCommand@CommandInterpreter@@UAEXAAVCmdStruct@@@Z
+
+        // CommandInterpreter.HandleNewForwardMovement:
+        public void HandleNewForwardMovement() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4CA0)(ref this); // .text:006B3D60 ; void __thiscall CommandInterpreter::HandleNewForwardMovement(CommandInterpreter *this) .text:006B3D60 ?HandleNewForwardMovement@CommandInterpreter@@MAEXXZ
+
+        // CommandInterpreter.HandleSelectLeft:
+        public int HandleSelectLeft(int start) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, int>)0x006B4570)(ref this, start); // .text:006B3630 ; int __thiscall CommandInterpreter::HandleSelectLeft(CommandInterpreter *this, int start) .text:006B3630 ?HandleSelectLeft@CommandInterpreter@@UAEHH@Z
+
+        // CommandInterpreter.IsActive:
+        public int IsActive() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B4C20)(ref this); // .text:006B3CE0 ; int __thiscall CommandInterpreter::IsActive(CommandInterpreter *this) .text:006B3CE0 ?IsActive@CommandInterpreter@@UBEHXZ
+
+        // CommandInterpreter.IsEnabled:
+        public int IsEnabled() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x0058C9C0)(ref this); // .text:0058BB90 ; int __thiscall CommandInterpreter::IsEnabled(CommandInterpreter *this) .text:0058BB90 ?IsEnabled@CommandInterpreter@@UBEHXZ
+
+        // CommandInterpreter.IsStandingStill:
+        public int IsStandingStill() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B4BE0)(ref this); // .text:006B3CA0 ; int __thiscall CommandInterpreter::IsStandingStill(CommandInterpreter *this) .text:006B3CA0 ?IsStandingStill@CommandInterpreter@@UBEHXZ
+
+        // CommandInterpreter.LoseControlToServer:
+        public void LoseControlToServer() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B40B0)(ref this); // .text:006B3170 ; void __thiscall CommandInterpreter::LoseControlToServer(CommandInterpreter *this) .text:006B3170 ?LoseControlToServer@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.LoseKeyboardFocus:
+        public void LoseKeyboardFocus() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4130)(ref this); // .text:006B31F0 ; void __thiscall CommandInterpreter::LoseKeyboardFocus(CommandInterpreter *this) .text:006B31F0 ?LoseKeyboardFocus@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.MaybeStopCompletely:
+        public int MaybeStopCompletely() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B4AD0)(ref this); // .text:006B3B90 ; int __thiscall CommandInterpreter::MaybeStopCompletely(CommandInterpreter *this) .text:006B3B90 ?MaybeStopCompletely@CommandInterpreter@@UAEHXZ
+
+        // CommandInterpreter.MovePlayer:
+        public void MovePlayer(UInt32 cmd, int start, Single speed, int mouse, int new_hold_run) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32, int, Single, int, int, void>)0x006B4E80)(ref this, cmd, start, speed, mouse, new_hold_run); // .text:006B3F40 ; void __thiscall CommandInterpreter::MovePlayer(CommandInterpreter *this, unsigned int cmd, int start, float speed, int mouse, int new_hold_run) .text:006B3F40 ?MovePlayer@CommandInterpreter@@UAEXKHMHH@Z
+
+        // CommandInterpreter.MovePlayer_NonAutonomous:
+        public void MovePlayer_NonAutonomous(UInt32 cmd, int start, Single speed, HoldKey key) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32, int, Single, HoldKey, void>)0x006B4C40)(ref this, cmd, start, speed, key); // .text:006B3D00 ; void __thiscall CommandInterpreter::MovePlayer_NonAutonomous(CommandInterpreter *this, unsigned int cmd, int start, float speed, HoldKey key) .text:006B3D00 ?MovePlayer_NonAutonomous@CommandInterpreter@@MAEXKHMW4HoldKey@@@Z
+
+        // CommandInterpreter.NewPlayer:
+        public void NewPlayer(int autonomous_movement) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, void>)0x006B4100)(ref this, autonomous_movement); // .text:006B31C0 ; void __thiscall CommandInterpreter::NewPlayer(CommandInterpreter *this, int autonomous_movement) .text:006B31C0 ?NewPlayer@CommandInterpreter@@UAEXH@Z
+
+        // CommandInterpreter.NukeCommand:
+        public int NukeCommand(UInt32* cmd, int* start, Single* speed, int* mouse, int* new_hold_run) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32*, int*, Single*, int*, int*, int>)0x006B4960)(ref this, cmd, start, speed, mouse, new_hold_run); // .text:006B3A20 ; int __thiscall CommandInterpreter::NukeCommand(CommandInterpreter *this, unsigned int *cmd, int *start, float *speed, int *mouse, int *new_hold_run) .text:006B3A20 ?NukeCommand@CommandInterpreter@@MAEHAAKAAHAAM11@Z
+
+        // CommandInterpreter.PlayerIsDead:
+        public int PlayerIsDead() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B4CB0)(ref this); // .text:006B3D70 ; int __thiscall CommandInterpreter::PlayerIsDead(CommandInterpreter *this) .text:006B3D70 ?PlayerIsDead@CommandInterpreter@@UAEHXZ
+
+        // CommandInterpreter.PlayerTeleported:
+        public void PlayerTeleported() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B41F0)(ref this); // .text:006B32B0 ; void __thiscall CommandInterpreter::PlayerTeleported(CommandInterpreter *this) .text:006B32B0 ?PlayerTeleported@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.SendMovementEvent:
+        public void SendMovementEvent() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B55C0)(ref this); // .text:006B4680 ; void __thiscall CommandInterpreter::SendMovementEvent(CommandInterpreter *this) .text:006B4680 ?SendMovementEvent@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.SendPositionEvent:
+        public void SendPositionEvent() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B56B0)(ref this); // .text:006B4770 ; void __thiscall CommandInterpreter::SendPositionEvent(CommandInterpreter *this) .text:006B4770 ?SendPositionEvent@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.SetAutoRun:
+        public void SetAutoRun(int val, int apply_movement) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, int, void>)0x006B5790)(ref this, val, apply_movement); // .text:006B4850 ; void __thiscall CommandInterpreter::SetAutoRun(CommandInterpreter *this, int val, int apply_movement) .text:006B4850 ?SetAutoRun@CommandInterpreter@@UAEXHH@Z
+
+        // CommandInterpreter.SetAutonomyLevel:
+        public int SetAutonomyLevel(UInt32 new_level) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32, int>)0x006B4AF0)(ref this, new_level); // .text:006B3BB0 ; int __thiscall CommandInterpreter::SetAutonomyLevel(CommandInterpreter *this, unsigned int new_level) .text:006B3BB0 ?SetAutonomyLevel@CommandInterpreter@@UAEHI@Z
+
+        // CommandInterpreter.SetHoldRun:
+        public void SetHoldRun(int new_value) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, void>)0x006B42B0)(ref this, new_value); // .text:006B3370 ; void __thiscall CommandInterpreter::SetHoldRun(CommandInterpreter *this, int new_value) .text:006B3370 ?SetHoldRun@CommandInterpreter@@MAEXH@Z
+
+        // CommandInterpreter.SetHoldSidestep:
+        public void SetHoldSidestep(int new_value) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, void>)0x006B4350)(ref this, new_value); // .text:006B3410 ; void __thiscall CommandInterpreter::SetHoldSidestep(CommandInterpreter *this, int new_value) .text:006B3410 ?SetHoldSidestep@CommandInterpreter@@MAEXH@Z
+
+        // CommandInterpreter.SetMouseLeftDown:
+        public void SetMouseLeftDown(int active) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, void>)0x0058C9F0)(ref this, active); // .text:0058BBC0 ; void __thiscall CommandInterpreter::SetMouseLeftDown(CommandInterpreter *this, int active) .text:0058BBC0 ?SetMouseLeftDown@CommandInterpreter@@UAEXH@Z
+
+        // CommandInterpreter.SetMouseLookActive:
+        public void SetMouseLookActive(int active) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int, void>)0x0058C9D0)(ref this, active); // .text:0058BBA0 ; void __thiscall CommandInterpreter::SetMouseLookActive(CommandInterpreter *this, int active) .text:0058BBA0 ?SetMouseLookActive@CommandInterpreter@@UAEXH@Z
+
+        // CommandInterpreter.SetSmartBox:
+        public void SetSmartBox(SmartBox* i_smartbox) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, SmartBox*, void>)0x006B4080)(ref this, i_smartbox); // .text:006B3140 ; void __thiscall CommandInterpreter::SetSmartBox(CommandInterpreter *this, SmartBox *i_smartbox) .text:006B3140 ?SetSmartBox@CommandInterpreter@@UAEXPAVSmartBox@@@Z
+
+        // CommandInterpreter.ShouldSendPositionEvent:
+        public int ShouldSendPositionEvent() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B5520)(ref this); // .text:006B45E0 ; int __thiscall CommandInterpreter::ShouldSendPositionEvent(CommandInterpreter *this) .text:006B45E0 ?ShouldSendPositionEvent@CommandInterpreter@@UBEHXZ
+
+        // CommandInterpreter.StopCompletely:
+        public int StopCompletely() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B4A90)(ref this); // .text:006B3B50 ; int __thiscall CommandInterpreter::StopCompletely(CommandInterpreter *this) .text:006B3B50 ?StopCompletely@CommandInterpreter@@UAEHXZ
+
+        // CommandInterpreter.StopDrift:
+        public void StopDrift() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B5450)(ref this); // .text:006B4510 ; void __thiscall CommandInterpreter::StopDrift(CommandInterpreter *this) .text:006B4510 ?StopDrift@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.StopListHeadMovement:
+        public void StopListHeadMovement(CommandList* list) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, CommandList*, void>)0x006B44E0)(ref this, list); // .text:006B35A0 ; void __thiscall CommandInterpreter::StopListHeadMovement(CommandInterpreter *this, CommandList *list) .text:006B35A0 ?StopListHeadMovement@CommandInterpreter@@MAEXABVCommandList@@@Z
+
+        // CommandInterpreter.TakeControlFromServer:
+        public void TakeControlFromServer() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4210)(ref this); // .text:006B32D0 ; void __thiscall CommandInterpreter::TakeControlFromServer(CommandInterpreter *this) .text:006B32D0 ?TakeControlFromServer@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.ToggleAutoRun:
+        public void ToggleAutoRun() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4C00)(ref this); // .text:006B3CC0 ; void __thiscall CommandInterpreter::ToggleAutoRun(CommandInterpreter *this) .text:006B3CC0 ?ToggleAutoRun@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.TurnToHeading:
+        public int TurnToHeading(Single new_heading, int run) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, Single, int, int>)0x006B54B0)(ref this, new_heading, run); // .text:006B4570 ; int __thiscall CommandInterpreter::TurnToHeading(CommandInterpreter *this, float new_heading, int run) .text:006B4570 ?TurnToHeading@CommandInterpreter@@UAEHMH@Z
+
+        // CommandInterpreter.UpdateToggleRun:
+        public void UpdateToggleRun() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4BC0)(ref this); // .text:006B3C80 ; void __thiscall CommandInterpreter::UpdateToggleRun(CommandInterpreter *this) .text:006B3C80 ?UpdateToggleRun@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.UsePositionFromServer:
+        public int UsePositionFromServer() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, int>)0x006B4A80)(ref this); // .text:006B3B40 ; int __thiscall CommandInterpreter::UsePositionFromServer(CommandInterpreter *this) .text:006B3B40 ?UsePositionFromServer@CommandInterpreter@@UAEHXZ
+
+        // CommandInterpreter.UseTime:
+        public void UseTime() => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, void>)0x006B4B30)(ref this); // .text:006B3BF0 ; void __thiscall CommandInterpreter::UseTime(CommandInterpreter *this) .text:006B3BF0 ?UseTime@CommandInterpreter@@UAEXXZ
+
+        // CommandInterpreter.WhichList:
+        public CommandList* WhichList(UInt32 cmd) => ((delegate* unmanaged[Thiscall]<ref CommandInterpreter, UInt32, CommandList*>)0x006B4890)(ref this, cmd); // .text:006B3950 ; CommandList *__thiscall CommandInterpreter::WhichList(CommandInterpreter *this, unsigned int cmd) .text:006B3950 ?WhichList@CommandInterpreter@@MAEPAVCommandList@@K@Z
+    }
+    public unsafe struct CmdStruct {
+        // Struct:
+        public fixed byte args[256];
+        public UInt32 size;
+        public UInt32 curr;
+        public UInt32 command;
+        public override string ToString() => $"args[256](fixed int):{args[0]}, size:{size:X8}, curr:{curr:X8}, command:{command:X8}";
+    }
     public unsafe struct CommandList {
+        // Struct:
         public CommandListElement* head;
         public CommandListElement* mouse_command;
         public CommandListElement* current;
-    };
+        public override string ToString() => $"head:->(CommandListElement*)0x{(int)head:X8}, mouse_command:->(CommandListElement*)0x{(int)mouse_command:X8}, current:->(CommandListElement*)0x{(int)current:X8}";
+
+        // Functions:
+
+        // CommandList.AddCommand:
+        public void AddCommand(UInt32 command, Single speed, int mouse, int hold_run) => ((delegate* unmanaged[Thiscall]<ref CommandList, UInt32, Single, int, int, void>)0x006B5AC0)(ref this, command, speed, mouse, hold_run); // .text:006B4B80 ; void __thiscall CommandList::AddCommand(CommandList *this, unsigned int command, float speed, int mouse, int hold_run) .text:006B4B80 ?AddCommand@CommandList@@QAEXKMHH@Z
+
+        // CommandList.ClearAllCommands:
+        public void ClearAllCommands() => ((delegate* unmanaged[Thiscall]<ref CommandList, void>)0x006B59B0)(ref this); // .text:006B4A70 ; void __thiscall CommandList::ClearAllCommands(CommandList *this) .text:006B4A70 ?ClearAllCommands@CommandList@@QAEXXZ
+
+        // CommandList.ClearKeyboardCommands:
+        public void ClearKeyboardCommands() => ((delegate* unmanaged[Thiscall]<ref CommandList, void>)0x006B5A10)(ref this); // .text:006B4AD0 ; void __thiscall CommandList::ClearKeyboardCommands(CommandList *this) .text:006B4AD0 ?ClearKeyboardCommands@CommandList@@QAEXXZ
+
+        // CommandList.GetHead:
+        public UInt32 GetHead() => ((delegate* unmanaged[Thiscall]<ref CommandList, UInt32>)0x006B5980)(ref this); // .text:006B4A40 ; unsigned int __thiscall CommandList::GetHead(ChatDisplayInfo *this) .text:006B4A40 ?GetHead@CommandList@@QBEPBVCommandListElement@@XZ
+
+        // CommandList.HeadIsMouse:
+        public int HeadIsMouse() => ((delegate* unmanaged[Thiscall]<ref CommandList, int>)0x006B5990)(ref this); // .text:006B4A50 ; int __thiscall CommandList::HeadIsMouse(CommandList *this) .text:006B4A50 ?HeadIsMouse@CommandList@@QBEHXZ
+
+        // CommandList.RemoveCommand:
+        public int RemoveCommand(UInt32 command, Single speed, int mouse) => ((delegate* unmanaged[Thiscall]<ref CommandList, UInt32, Single, int, int>)0x006B58A0)(ref this, command, speed, mouse); // .text:006B4960 ; int __thiscall CommandList::RemoveCommand(CommandList *this, unsigned int command, float speed, int mouse) .text:006B4960 ?RemoveCommand@CommandList@@QAEHKMH@Z
+    }
     public unsafe struct LScape {
-        public Int32 mid_radius;
-        public Int32 mid_width;
+        // Struct:
+        public int mid_radius;
+        public int mid_width;
         public CLandBlock** land_blocks;
         public CLandBlock** block_draw_list;
         public UInt32 loaded_cell_id;
         public UInt32 viewer_cell_id;
-        public Int32 viewer_b_xoff;
-        public Int32 viewer_b_yoff;
+        public int viewer_b_xoff;
+        public int viewer_b_yoff;
         public GameSky* sky;
         public CSurface* landscape_detail_surface;
         public CSurface* environment_detail_surface;
         public CSurface* building_detail_surface;
         public CSurface* object_detail_surface;
-    };
+        public override string ToString() => $"mid_radius(int):{mid_radius}, mid_width(int):{mid_width}, land_blocks:->(CLandBlock**)0x{(int)land_blocks:X8}, block_draw_list:->(CLandBlock**)0x{(int)block_draw_list:X8}, loaded_cell_id:{loaded_cell_id:X8}, viewer_cell_id:{viewer_cell_id:X8}, viewer_b_xoff(int):{viewer_b_xoff}, viewer_b_yoff(int):{viewer_b_yoff}, sky:->(GameSky*)0x{(int)sky:X8}, landscape_detail_surface:->(CSurface*)0x{(int)landscape_detail_surface:X8}, environment_detail_surface:->(CSurface*)0x{(int)environment_detail_surface:X8}, building_detail_surface:->(CSurface*)0x{(int)building_detail_surface:X8}, object_detail_surface:->(CSurface*)0x{(int)object_detail_surface:X8}";
+
+        // Functions:
+
+        // LScape.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0x00505DD0)(ref this); // .text:00505370 ; void __thiscall LScape::LScape(LScape *this) .text:00505370 ??0LScape@@QAE@XZ
+
+        // LScape.ChangeRegion:
+        public void ChangeRegion() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0x00507710)(ref this); // .text:00506CB0 ; void __thiscall LScape::ChangeRegion(LScape *this) .text:00506CB0 ?ChangeRegion@LScape@@QAEXXZ
+
+        // LScape.CleanupDetailSurfaces:
+        // public void CleanupDetailSurfaces() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0xDEADBEEF)(ref this); // .text:00504AE0 ; void __thiscall LScape::CleanupDetailSurfaces(LScape *this) .text:00504AE0 ?CleanupDetailSurfaces@LScape@@QAEXXZ
+
+        // LScape.GenerateDetailSurface:
+        // public CSurface* GenerateDetailSurface(UInt32 terrain_number) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, CSurface*>)0xDEADBEEF)(ref this, terrain_number); // .text:00506230 ; CSurface *__thiscall LScape::GenerateDetailSurface(LScape *this, unsigned int terrain_number) .text:00506230 ?GenerateDetailSurface@LScape@@QBEPAVCSurface@@K@Z
+
+        // LScape.PreFetchCells:
+        public int PreFetchCells(UInt32 block_id, UInt32* num_waiting_elements) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, UInt32*, int>)0x005060C0)(ref this, block_id, num_waiting_elements); // .text:00505660 ; int __thiscall LScape::PreFetchCells(LScape *this, IDClass<_tagDataID,32,0> block_id, unsigned int *num_waiting_elements) .text:00505660 ?PreFetchCells@LScape@@QAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@AAK@Z
+
+        // LScape.SetDay:
+        public static void SetDay(int on) => ((delegate* unmanaged[Cdecl]<int, void>)0x00505D40)(on); // .text:005052E0 ; void __cdecl LScape::SetDay(int on) .text:005052E0 ?SetDay@LScape@@SAXH@Z
+
+        // LScape.SetDetailTexturing:
+        public Byte SetDetailTexturing(int landscape, int building, int environment, int _object) => ((delegate* unmanaged[Thiscall]<ref LScape, int, int, int, int, Byte>)0x005075A0)(ref this, landscape, building, environment, _object); // .text:00506B40 ; bool __thiscall LScape::SetDetailTexturing(LScape *this, int landscape, int building, int environment, int object) .text:00506B40 ?SetDetailTexturing@LScape@@QAE_NHHHH@Z
+
+        // LScape.SetMidRadius:
+        public int SetMidRadius(int radius) => ((delegate* unmanaged[Thiscall]<ref LScape, int, int>)0x00505660)(ref this, radius); // .text:00504C00 ; int __thiscall LScape::SetMidRadius(LScape *this, int radius) .text:00504C00 ?SetMidRadius@LScape@@QAEHJ@Z
+
+        // LScape.UseTime:
+        public void UseTime() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0x005062E0)(ref this); // .text:00505880 ; void __thiscall LScape::UseTime(LScape *this) .text:00505880 ?UseTime@LScape@@QAEXXZ
+
+        // LScape.add_ambient_sounds:
+        public void add_ambient_sounds(Ambient* ambient_sounds) => ((delegate* unmanaged[Thiscall]<ref LScape, Ambient*, void>)0x00506270)(ref this, ambient_sounds); // .text:00505810 ; void __thiscall LScape::add_ambient_sounds(LScape *this, Ambient *ambient_sounds) .text:00505810 ?add_ambient_sounds@LScape@@QAEXPAVAmbient@@@Z
+
+        // LScape.calc_draw_order:
+        // public void calc_draw_order(UInt32 cell_id, int calc_block_order) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, int, void>)0xDEADBEEF)(ref this, cell_id, calc_block_order); // .text:00505C70 ; void __thiscall LScape::calc_draw_order(LScape *this, unsigned int cell_id, int calc_block_order) .text:00505C70 ?calc_draw_order@LScape@@AAEXKH@Z
+
+        // LScape.calc_frame:
+        // public void calc_frame(CLandBlock* block, int ix, int iy) => ((delegate* unmanaged[Thiscall]<ref LScape, CLandBlock*, int, int, void>)0xDEADBEEF)(ref this, block, ix, iy); // .text:00505460 ; void __thiscall LScape::calc_frame(LScape *this, CLandBlock *block, int ix, int iy) .text:00505460 ?calc_frame@LScape@@AAEXPAVCLandBlock@@JJ@Z
+
+        // LScape.calc_object_light:
+        public static Single calc_object_light() => ((delegate* unmanaged[Cdecl]<Single>)0x00455850)(); // .text:00455730 ; float __cdecl LScape::calc_object_light() .text:00455730 ?calc_object_light@LScape@@SAMXZ
+
+        // LScape.draw:
+        // public void draw() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0xDEADBEEF)(ref this); // .text:00506330 ; void __thiscall LScape::draw(LScape *this) .text:00506330 ?draw@LScape@@QAEXXZ
+
+        // LScape.draw_check_blocks:
+        // public void draw_check_blocks() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0xDEADBEEF)(ref this); // .text:00505F80 ; void __thiscall LScape::draw_check_blocks(LScape *this) .text:00505F80 ?draw_check_blocks@LScape@@AAEXXZ
+
+        // LScape.get_all:
+        // public CLandBlock* get_all(UInt32 gid) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, CLandBlock*>)0xDEADBEEF)(ref this, gid); // .text:00505DD0 ; CLandBlock *__thiscall LScape::get_all(LScape *this, IDClass<_tagDataID,32,0> gid) .text:00505DD0 ?get_all@LScape@@AAEPAVCLandBlock@@V?$IDClass@U_tagDataID@@$0CA@$0A@@@@Z
+
+        // LScape.get_block_order:
+        // public void get_block_order() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0xDEADBEEF)(ref this); // .text:00504C50 ; void __thiscall LScape::get_block_order(LScape *this) .text:00504C50 ?get_block_order@LScape@@AAEXXZ
+
+        // LScape.get_block_orient:
+        public void get_block_orient(int ix, int iy, int* size, LandDefs.Direction* dir) => ((delegate* unmanaged[Thiscall]<ref LScape, int, int, int*, LandDefs.Direction*, void>)0x005059F0)(ref this, ix, iy, size, dir); // .text:00504F90 ; void __thiscall LScape::get_block_orient(LScape *this, int ix, int iy, int *size, LandDefs::Direction *dir) .text:00504F90 ?get_block_orient@LScape@@AAEXJJAAJAAW4Direction@LandDefs@@@Z
+
+        // LScape.get_block_shift:
+        // public int get_block_shift(UInt32 cell_id1, UInt32 cell_id2, int* x_shift, int* y_shift) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, UInt32, int*, int*, int>)0xDEADBEEF)(ref this, cell_id1, cell_id2, x_shift, y_shift); // .text:00504A60 ; int __thiscall LScape::get_block_shift(LScape *this, unsigned int cell_id1, unsigned int cell_id2, int *x_shift, int *y_shift) .text:00504A60 ?get_block_shift@LScape@@AAEHKKAAJ0@Z
+
+        // LScape.get_landblock:
+        // public CLandBlock* get_landblock(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, CLandBlock*>)0xDEADBEEF)(ref this, cell_id); // .text:00505E40 ; CLandBlock *__thiscall LScape::get_landblock(LScape *this, unsigned int cell_id) .text:00505E40 ?get_landblock@LScape@@QAEPAVCLandBlock@@K@Z
+
+        // LScape.get_landcell:
+        public CLandCell* get_landcell(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, CLandCell*>)0x00506970)(ref this, cell_id); // .text:00505F10 ; CLandCell *__thiscall LScape::get_landcell(LScape *this, unsigned int cell_id) .text:00505F10 ?get_landcell@LScape@@QAEPAVCLandCell@@K@Z
+
+        // LScape.grab_visible_cells:
+        public void grab_visible_cells() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0x00505920)(ref this); // .text:00504EC0 ; void __thiscall LScape::grab_visible_cells(LScape *this) .text:00504EC0 ?grab_visible_cells@LScape@@QAEXXZ
+
+        // LScape.landcell_check:
+        public void landcell_check(CLandBlock* block) => ((delegate* unmanaged[Thiscall]<ref LScape, CLandBlock*, void>)0x00505B00)(ref this, block); // .text:005050A0 ; void __thiscall LScape::landcell_check(LScape *this, CLandBlock *block) .text:005050A0 ?landcell_check@LScape@@AAEXPAVCLandBlock@@@Z
+
+        // LScape.release_all:
+        public void release_all() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0x005055C0)(ref this); // .text:00504B60 ; void __thiscall LScape::release_all(LScape *this) .text:00504B60 ?release_all@LScape@@QAEXXZ
+
+        // LScape.release_visible_cells:
+        public void release_visible_cells() => ((delegate* unmanaged[Thiscall]<ref LScape, void>)0x005059B0)(ref this); // .text:00504F50 ; void __thiscall LScape::release_visible_cells(LScape *this) .text:00504F50 ?release_visible_cells@LScape@@QAEXXZ
+
+        // LScape.set_landscape_lighting:
+        // public void set_landscape_lighting(Single _ambient_level, RGBAUnion _ambient_color, AC1Legacy.Vector3* _sunlight, RGBAUnion _sunlight_color) => ((delegate* unmanaged[Thiscall]<ref LScape, Single, RGBAUnion, AC1Legacy.Vector3*, RGBAUnion, void>)0xDEADBEEF)(ref this, _ambient_level, _ambient_color, _sunlight, _sunlight_color); // .text:005054D0 ; void __thiscall LScape::set_landscape_lighting(LScape *this, float _ambient_level, RGBAUnion _ambient_color, AC1Legacy::Vector3 *_sunlight, RGBAUnion _sunlight_color) .text:005054D0 ?set_landscape_lighting@LScape@@QAEXMVRGBAUnion@@ABVVector3@AC1Legacy@@0@Z
+
+        // LScape.set_sky_position:
+        public void set_sky_position(Position* p) => ((delegate* unmanaged[Thiscall]<ref LScape, Position*, void>)0x00505690)(ref this, p); // .text:00504C30 ; void __thiscall LScape::set_sky_position(LScape *this, Position *p) .text:00504C30 ?set_sky_position@LScape@@QAEXABVPosition@@@Z
+
+        // LScape.update_block:
+        // public void update_block(UInt32 cell_id, int x_shift, int y_shift, int refresh) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, int, int, int, void>)0xDEADBEEF)(ref this, cell_id, x_shift, y_shift, refresh); // .text:005063A0 ; void __thiscall LScape::update_block(LScape *this, unsigned int cell_id, int x_shift, int y_shift, int refresh) .text:005063A0 ?update_block@LScape@@AAEXKJJH@Z
+
+        // LScape.update_loadpoint:
+        public void update_loadpoint(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, void>)0x00507730)(ref this, cell_id); // .text:00506CD0 ; void __thiscall LScape::update_loadpoint(LScape *this, unsigned int cell_id) .text:00506CD0 ?update_loadpoint@LScape@@QAEXK@Z
+
+        // LScape.update_viewpoint:
+        // public void update_viewpoint(UInt32 cell_id) => ((delegate* unmanaged[Thiscall]<ref LScape, UInt32, void>)0xDEADBEEF)(ref this, cell_id); // .text:005062D0 ; void __thiscall LScape::update_viewpoint(LScape *this, unsigned int cell_id) .text:005062D0 ?update_viewpoint@LScape@@QAEXK@Z
+
+        // Globals:
+        public static RGBAUnion* m_override_fog_color = (RGBAUnion*)0x00842784; // .data:00841774 ; RGBAUnion LScape::m_override_fog_color .data:00841774 ?m_override_fog_color@LScape@@0VRGBAUnion@@A
+        public static Double* next_tick = (Double*)0x00842798; // .data:00841788 ; long double LScape::next_tick .data:00841788 ?next_tick@LScape@@0NA
+        public static Byte* m_override_enabled = (Byte*)0x008427A9; // .data:00841799 ; bool LScape::m_override_enabled .data:00841799 ?m_override_enabled@LScape@@0_NA
+        public static RGBAUnion* ambient_color = (RGBAUnion*)0x0084277C; // .data:0084176C ; RGBAUnion LScape::ambient_color .data:0084176C ?ambient_color@LScape@@0VRGBAUnion@@A
+        public static Double* next_light_tick = (Double*)0x008427A0; // .data:00841790 ; long double LScape::next_light_tick .data:00841790 ?next_light_tick@LScape@@0NA
+        public static Byte* m_fAlwaysDaylight = (Byte*)0x008427A8; // .data:00841798 ; bool LScape::m_fAlwaysDaylight .data:00841798 ?m_fAlwaysDaylight@LScape@@0_NA
+        public static Single* m_override_fog_min = (Single*)0x008427B0; // .data:008417A0 ; float LScape::m_override_fog_min .data:008417A0 ?m_override_fog_min@LScape@@0MA
+        public static Single* m_override_transition = (Single*)0x008427B8; // .data:008417A8 ; float LScape::m_override_transition .data:008417A8 ?m_override_transition@LScape@@0MA
+        public static Single* ambient_level = (Single*)0x00842780; // .data:00841770 ; float LScape::ambient_level .data:00841770 ?ambient_level@LScape@@0MA
+        public static Byte* weather_enabled = (Byte*)0x0081DBF9; // .data:0081CBE9 ; bool LScape::weather_enabled .data:0081CBE9 ?weather_enabled@LScape@@0_NA
+                                                                 // public static AC1Legacy.Vector3* sunlight = (AC1Legacy.Vector3*)0xDEADBEEF; // .data:00841940 ; AC1Legacy::Vector3 LScape::sunlight .data:00841940 ?sunlight@LScape@@0VVector3@AC1Legacy@@A
+                                                                 // public static Single* min_ambient = (Single*)0xDEADBEEF; // .data:0084194C ; float LScape::min_ambient .data:0084194C ?min_ambient@LScape@@0MA
+                                                                 // public static Byte* m_fFogEnabled = (Byte*)0xDEADBEEF; // .data:0081CBE8 ; bool LScape::m_fFogEnabled .data:0081CBE8 ?m_fFogEnabled@LScape@@0_NA
+        public static RGBAUnion* m_override_ambient_color = (RGBAUnion*)0x00842788; // .data:00841778 ; RGBAUnion LScape::m_override_ambient_color .data:00841778 ?m_override_ambient_color@LScape@@0VRGBAUnion@@A
+        public static Single* m_override_ambient_level = (Single*)0x008427AC; // .data:0084179C ; float LScape::m_override_ambient_level .data:0084179C ?m_override_ambient_level@LScape@@0MA
+        public static Single* m_override_fog_max = (Single*)0x008427B4; // .data:008417A4 ; float LScape::m_override_fog_max .data:008417A4 ?m_override_fog_max@LScape@@0MA
+                                                                        // public static RGBAUnion* sunlight_color = (RGBAUnion*)0xDEADBEEF; // .data:00841768 ; RGBAUnion LScape::sunlight_color .data:00841768 ?sunlight_color@LScape@@0VRGBAUnion@@A
+    }
+    [StructLayout(LayoutKind.Explicit)]
+    public unsafe struct RGBAUnion {
+        // Struct:
+        [FieldOffset(0)] public UInt32 color;
+        [FieldOffset(0)] public Byte b;
+        [FieldOffset(1)] public Byte g;
+        [FieldOffset(2)] public Byte r;
+        [FieldOffset(3)] public Byte a;
+        public override string ToString() => $"color:0x{color:X8}(A:{a},R:{r},G:{g},B:{b})";
+    }
+
     public unsafe struct GameSky {
         public AC1Legacy.SmartArray<PTR<CelestialPosition>> sky_obj_pos;
         public AC1Legacy.SmartArray<PTR<CPhysicsObj>> sky_obj;
         public AC1Legacy.SmartArray<UInt32> property_array;
         public CEnvCell* before_sky_cell;
         public CEnvCell* after_sky_cell;
-    };
+        public override string ToString() => $"sky_obj_pos(AC1Legacy.SmartArray<CelestialPosition>):{sky_obj_pos}, sky_obj(AC1Legacy.SmartArray<CPhysicsObj*>):{sky_obj}, property_array(AC1Legacy.SmartArray<UInt32>):{property_array}, before_sky_cell:->(CEnvCell*)0x{(int)before_sky_cell:X8}, after_sky_cell:->(CEnvCell*)0x{(int)after_sky_cell:X8}";
+
+        // Functions:
+
+        // GameSky.__Ctor:
+        // public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref GameSky, void>)0xDEADBEEF)(ref this); // .text:005071F0 ; void __thiscall GameSky::GameSky(GameSky *this) .text:005071F0 ??0GameSky@@QAE@XZ
+
+        // GameSky.CalcFrame:
+        // public void CalcFrame(Frame* dummy_frame, Single heading, Single rotation) => ((delegate* unmanaged[Thiscall]<ref GameSky, Frame*, Single, Single, void>)0xDEADBEEF)(ref this, dummy_frame, heading, rotation); // .text:00506F80 ; void __thiscall GameSky::CalcFrame(GameSky *this, Frame *dummy_frame, float heading, float rotation) .text:00506F80 ?CalcFrame@GameSky@@AAEXAAVFrame@@MM@Z
+
+        // GameSky.CreateDeletePhysicsObjects:
+        // public void CreateDeletePhysicsObjects() => ((delegate* unmanaged[Thiscall]<ref GameSky, void>)0xDEADBEEF)(ref this); // .text:005073C0 ; void __thiscall GameSky::CreateDeletePhysicsObjects(GameSky *this) .text:005073C0 ?CreateDeletePhysicsObjects@GameSky@@AAEXXZ
+
+        // GameSky.Draw:
+        // public void Draw(int after) => ((delegate* unmanaged[Thiscall]<ref GameSky, int, void>)0xDEADBEEF)(ref this, after); // .text:00506FF0 ; void __thiscall GameSky::Draw(GameSky *this, int after) .text:00506FF0 ?Draw@GameSky@@QAEXH@Z
+
+        // GameSky.MakeObject:
+        // public CPhysicsObj* MakeObject(UInt32 id, AC1Legacy.Vector3* tex_velocity, int after, int weather) => ((delegate* unmanaged[Thiscall]<ref GameSky, UInt32, AC1Legacy.Vector3*, int, int, CPhysicsObj*>)0xDEADBEEF)(ref this, id, tex_velocity, after, weather); // .text:00506EE0 ; CPhysicsObj *__thiscall GameSky::MakeObject(GameSky *this, IDClass<_tagDataID,32,0> id, AC1Legacy::Vector3 *tex_velocity, int after, int weather) .text:00506EE0 ?MakeObject@GameSky@@AAEPAVCPhysicsObj@@V?$IDClass@U_tagDataID@@$0CA@$0A@@@ABVVector3@AC1Legacy@@HH@Z
+
+        // GameSky.OnTimeAdjustment:
+        // public static void OnTimeAdjustment(PStringBase<char>* i_Name) => ((delegate* unmanaged[Cdecl]<PStringBase<char>*, void>)0xDEADBEEF)(i_Name); // .text:00507120 ; void __cdecl GameSky::OnTimeAdjustment(PStringBase<char> *i_Name) .text:00507120 ?OnTimeAdjustment@GameSky@@CAXABV?$PStringBase@D@@@Z
+
+        // GameSky.SetInactive:
+        // public void SetInactive() => ((delegate* unmanaged[Thiscall]<ref GameSky, void>)0xDEADBEEF)(ref this); // .text:00507760 ; void __thiscall GameSky::SetInactive(GameSky *this) .text:00507760 ?SetInactive@GameSky@@QAEXXZ
+
+        // GameSky.UpdatePosition:
+        // public void UpdatePosition(Position* p) => ((delegate* unmanaged[Thiscall]<ref GameSky, Position*, void>)0xDEADBEEF)(ref this, p); // .text:00506DD0 ; void __thiscall GameSky::UpdatePosition(GameSky *this, Position *p) .text:00506DD0 ?UpdatePosition@GameSky@@QAEXABVPosition@@@Z
+
+        // GameSky.UseTime:
+        // public void UseTime() => ((delegate* unmanaged[Thiscall]<ref GameSky, void>)0xDEADBEEF)(ref this); // .text:005075B0 ; void __thiscall GameSky::UseTime(GameSky *this) .text:005075B0 ?UseTime@GameSky@@QAEXXZ
+
+        // Globals:
+        // public static Byte* s_weatherEnabled = (Byte*)0xDEADBEEF; // .data:0081CD2C ; bool GameSky::s_weatherEnabled .data:0081CD2C ?s_weatherEnabled@GameSky@@0_NA
+        // public static Double* s_timeAdjustment = (Double*)0xDEADBEEF; // .data:00841960 ; long double GameSky::s_timeAdjustment .data:00841960 ?s_timeAdjustment@GameSky@@0NA
+    }
     public unsafe struct AmbientSound {
-        public AmbientSoundVtbl* vfptr;
-        public Int32 on_queue;
+        // Struct:
+        public AmbientSound.Vtbl* vfptr;
+        public int on_queue;
         public Single sound_count;
         public AmbientSTBDesc* desc;
         public UInt32 ambient_sound_id;
-        public Int32 constant_sound;
-    };
-    public unsafe struct AmbientSoundVtbl {
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate void ResetCount(AmbientSound* This); // void(__thiscall *ResetCount)(AmbientSound *this);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate Single GetVolume(AmbientSound* This); // Single(__thiscall *GetVolume)(AmbientSound *this);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate Int32 CanHear(AmbientSound* This); // Int32(__thiscall *CanHear)(AmbientSound *this);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate Int32 PlayNow(AmbientSound* This); // Int32(__thiscall *PlayNow)(AmbientSound *this);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate Single GetPlayInterval(AmbientSound* This); // Single(__thiscall *GetPlayInterval)(AmbientSound *this);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate void AddTo(AmbientSound* This, Single a2, Vector3* a3, LandDefs.Direction a4); // void(__thiscall *AddTo)(AmbientSound *this, Single, Vector3 *, LandDefs__Direction);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate void UpdateSound(AmbientSound* This, Single a2); // void(__thiscall *UpdateSound)(AmbientSound *this, Single);
-        [UnmanagedFunctionPointer(CallingConvention.ThisCall)] public delegate Int32 GetSoundPos(AmbientSound* This, Position* a2); // Int32(__thiscall *GetSoundPos)(AmbientSound *this, Position *);
-    };
+        public int constant_sound;
+        public override string ToString() => $"vfptr:->(AmbientSound.Vtbl*)0x{(int)vfptr:X8}, on_queue(int):{on_queue}, sound_count:{sound_count:n5}, desc:->(AmbientSTBDesc*)0x{(int)desc:X8}, ambient_sound_id:{ambient_sound_id:X8}, constant_sound(int):{constant_sound}";
+        public unsafe struct Vtbl {
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, void> ResetCount; // void (__thiscall *ResetCount)(AmbientSound *this);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, Single> GetVolume; // float (__thiscall *GetVolume)(AmbientSound *this);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, int> CanHear; // int (__thiscall *CanHear)(AmbientSound *this);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, int> PlayNow; // int (__thiscall *PlayNow)(AmbientSound *this);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, Single> GetPlayInterval; // float (__thiscall *GetPlayInterval)(AmbientSound *this);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, Single, AC1Legacy.Vector3*, LandDefs.Direction, void> AddTo; // void (__thiscall *AddTo)(AmbientSound *this, float, AC1Legacy::Vector3 *, LandDefs::Direction);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, Single, void> UpdateSound; // void (__thiscall *UpdateSound)(AmbientSound *this, float);
+            public static delegate* unmanaged[Thiscall]<AmbientSound*, Position*, int> GetSoundPos; // int (__thiscall *GetSoundPos)(AmbientSound *this, Position *);
+        }
+
+        // Functions:
+
+        // AmbientSound.GetVolume:
+        public Single GetVolume() => ((delegate* unmanaged[Thiscall]<ref AmbientSound, Single>)0x005518E0)(ref this); // .text:0069CE00 ; float __thiscall AmbientSound::GetVolume(AmbientSound *this) .text:0069CE00 ?GetVolume@AmbientSound@@UAEMXZ
+    }
     public unsafe struct AmbientSTBDesc {
-        public UInt32 stb_id; // IDClass<_tagDataID, 32, 0>
-        public Int32 stb_not_found;
+        // Struct:
+        public UInt32 stb_id;
+        public int stb_not_found;
         public AC1Legacy.SmartArray<PTR<AmbientSoundDesc>> ambient_sounds;
         public CSoundTable* sound_table;
         public UInt32 play_count;
-    };
+        public override string ToString() => $"stb_id:{stb_id:X8}, stb_not_found(int):{stb_not_found}, ambient_sounds(AC1Legacy.SmartArray<AmbientSoundDesc*>):{ambient_sounds}, sound_table:->(CSoundTable*)0x{(int)sound_table:X8}, play_count:{play_count:X8}";
+
+        // Functions:
+
+        // AmbientSTBDesc.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref AmbientSTBDesc, void>)0x00551DC0)(ref this); // .text:005511A0 ; void __thiscall AmbientSTBDesc::AmbientSTBDesc(AmbientSTBDesc *this) .text:005511A0 ??0AmbientSTBDesc@@QAE@XZ
+
+        // AmbientSTBDesc.InitSoundTable:
+        public int InitSoundTable() => ((delegate* unmanaged[Thiscall]<ref AmbientSTBDesc, int>)0x004FF4E0)(ref this); // .text:004FEA60 ; int __thiscall AmbientSTBDesc::InitSoundTable(AmbientSTBDesc *this) .text:004FEA60 ?InitSoundTable@AmbientSTBDesc@@QAEHXZ
+
+        // AmbientSTBDesc.Pack:
+        public UInt32 Pack(void** addr, UInt32* size) => ((delegate* unmanaged[Thiscall]<ref AmbientSTBDesc, void**, UInt32*, UInt32>)0x00551E40)(ref this, addr, size); // .text:00551220 ; unsigned int __thiscall AmbientSTBDesc::Pack(AmbientSTBDesc *this, void **addr, unsigned int *size) .text:00551220 ?Pack@AmbientSTBDesc@@QAEIAAPAXAAI@Z
+
+        // AmbientSTBDesc.UnPack:
+        public int UnPack(void** addr, UInt32* size) => ((delegate* unmanaged[Thiscall]<ref AmbientSTBDesc, void**, UInt32*, int>)0x00552510)(ref this, addr, size); // .text:005518F0 ; int __thiscall AmbientSTBDesc::UnPack(AmbientSTBDesc *this, void **addr, unsigned int *size) .text:005518F0 ?UnPack@AmbientSTBDesc@@QAEHAAPAXAAI@Z
+
+        // AmbientSTBDesc.pack_size:
+        public UInt32 pack_size() => ((delegate* unmanaged[Thiscall]<ref AmbientSTBDesc, UInt32>)0x00551F20)(ref this); // .text:00551300 ; unsigned int __thiscall AmbientSTBDesc::pack_size(AmbientSTBDesc *this) .text:00551300 ?pack_size@AmbientSTBDesc@@QAEIXZ
+    }
+
     public unsafe struct AmbientSoundDesc {
         public SoundType stype;
         public Int32 is_continuous;
@@ -550,28 +958,30 @@ namespace AcClient {
 
         public override string ToString() => $"{stype}:{(is_continuous == 0 ? "" : "(continuous)")} volume:{volume:n2} base_chance:{base_chance:n2} min_rate:{min_rate:n2} max_rate:{max_rate:n2}";
     };
-
-
     public unsafe struct CommandListElement {
+        // Struct:
         public CommandListElement* next;
         public CommandListElement* prev;
         public UInt32 command;
         public Single speed;
-        public Int32 hold_run;
-    };
+        public int hold_run;
+        public override string ToString() => $"next:->(CommandListElement*)0x{(int)next:X8}, prev:->(CommandListElement*)0x{(int)prev:X8}, command:{command:X8}, speed:{speed:n5}, hold_run(int):{hold_run}";
+    }
     public unsafe struct CelestialPosition {
-        public UInt32 gfx_id; // IDClass<_tagDataID, 32, 0>
-        public UInt32 pes_id; // IDClass<_tagDataID, 32, 0>
+        // Struct:
+        public UInt32 gfx_id;
+        public UInt32 pes_id;
         public Single heading;
         public Single rotation;
-        public Vector3 tex_velocity;
+        public AC1Legacy.Vector3 tex_velocity;
         public Single transparent;
         public Single luminosity;
         public Single max_bright;
         public UInt32 properties;
-        public override string ToString() => $"gfx_id:{gfx_id:X8} pes_id:{pes_id:X8} heading:{heading:n2} rotation:{rotation:n2} tex_velocity({tex_velocity}) transparent:{transparent:n2} luminosity:{luminosity:n2} max_bright:{max_bright:n2} properties:{properties:X8}";
-    };
+        public override string ToString() => $"gfx_id:{gfx_id:X8}, pes_id:{pes_id:X8}, heading:{heading:n5}, rotation:{rotation:n5}, tex_velocity(AC1Legacy.Vector3):{tex_velocity}, transparent:{transparent:n5}, luminosity:{luminosity:n5}, max_bright:{max_bright:n5}, properties:{properties:X8}";
+    }
     public unsafe struct CellManager {
+        // Struct:
         public LScape* lscape;
         public Ambient* ambient_sounds;
         public UInt32 last_prefetch_cell_id;
@@ -582,14 +992,85 @@ namespace AcClient {
         public UInt32 total_num_cells_waiting;
         public CObjCell* curr_cell;
         public Position load_pos;
-        public Int32 keep_lscape_loaded;
-    };
+        public int keep_lscape_loaded;
+        public override string ToString() => $"lscape:->(LScape*)0x{(int)lscape:X8}, ambient_sounds:->(Ambient*)0x{(int)ambient_sounds:X8}, last_prefetch_cell_id:{last_prefetch_cell_id:X8}, last_prefetch_check:{last_prefetch_check:n5}, blocking_for_cells:{blocking_for_cells:X2}, all_cells_available:{all_cells_available:X2}, num_cells_waiting:{num_cells_waiting:X8}, total_num_cells_waiting:{total_num_cells_waiting:X8}, curr_cell:->(CObjCell*)0x{(int)curr_cell:X8}, load_pos(Position):{load_pos}, keep_lscape_loaded(int):{keep_lscape_loaded}";
+
+        // Functions:
+
+        // CellManager.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref CellManager, void>)0x004558D0)(ref this); // .text:004557B0 ; void __thiscall CellManager::CellManager(CellManager *this) .text:004557B0 ??0CellManager@@QAE@XZ
+
+        // CellManager.ChangePosition:
+        public void ChangePosition(Position* p, int blocking) => ((delegate* unmanaged[Thiscall]<ref CellManager, Position*, int, void>)0x00455AD0)(ref this, p, blocking); // .text:004559B0 ; void __thiscall CellManager::ChangePosition(CellManager *this, Position *p, int blocking) .text:004559B0 ?ChangePosition@CellManager@@QAEXABVPosition@@H@Z
+
+        // CellManager.CheckPrefetchStatus:
+        public int CheckPrefetchStatus() => ((delegate* unmanaged[Thiscall]<ref CellManager, int>)0x00455D00)(ref this); // .text:00455BE0 ; int __thiscall CellManager::CheckPrefetchStatus(CellManager *this) .text:00455BE0 ?CheckPrefetchStatus@CellManager@@QAEHXZ
+
+        // CellManager.PreFetchCells:
+        public int PreFetchCells(UInt32 cell_did, int blocking) => ((delegate* unmanaged[Thiscall]<ref CellManager, UInt32, int, int>)0x00455940)(ref this, cell_did, blocking); // .text:00455820 ; int __thiscall CellManager::PreFetchCells(CellManager *this, IDClass<_tagDataID,32,0> cell_did, int blocking) .text:00455820 ?PreFetchCells@CellManager@@IAEHV?$IDClass@U_tagDataID@@$0CA@$0A@@@H@Z
+
+        // CellManager.Reset:
+        public void Reset() => ((delegate* unmanaged[Thiscall]<ref CellManager, void>)0x00455A50)(ref this); // .text:00455930 ; void __thiscall CellManager::Reset(CellManager *this) .text:00455930 ?Reset@CellManager@@QAEXXZ
+
+        // CellManager.UpdateLoadPoint:
+        public void UpdateLoadPoint() => ((delegate* unmanaged[Thiscall]<ref CellManager, void>)0x00455830)(ref this); // .text:00455710 ; void __thiscall CellManager::UpdateLoadPoint(CellManager *this) .text:00455710 ?UpdateLoadPoint@CellManager@@QAEXXZ
+    }
     public unsafe struct Ambient {
+        // Struct:
         public Position player_pos;
         public Single total_sound_count;
         public UInt32 num_sounds;
-        public DArray<AmbientSound> sounds;
+        public DArray<PTR<AmbientSound>> sounds;
         public AC1Legacy.PQueueArray<Double> sound_queue;
-    };
+        public override string ToString() => $"player_pos(Position):{player_pos}, total_sound_count:{total_sound_count:n5}, num_sounds:{num_sounds:X8}, sounds(DArray<AmbientSound*>):{sounds}, sound_queue(AC1Legacy.PQueueArray<Double>):{sound_queue}";
+
+        // Functions:
+
+        // Ambient.__Ctor:
+        public void __Ctor() => ((delegate* unmanaged[Thiscall]<ref Ambient, void>)0x00552300)(ref this); // .text:005516E0 ; void __thiscall Ambient::Ambient(Ambient *this) .text:005516E0 ??0Ambient@@QAE@XZ
+
+        // Ambient.AddSound:
+        public void AddSound(AmbientSTBDesc* in_desc, Position* pos) => ((delegate* unmanaged[Thiscall]<ref Ambient, AmbientSTBDesc*, Position*, void>)0x00552230)(ref this, in_desc, pos); // .text:00551610 ; void __thiscall Ambient::AddSound(Ambient *this, AmbientSTBDesc *in_desc, Position *pos) .text:00551610 ?AddSound@Ambient@@QAEXPAVAmbientSTBDesc@@ABVPosition@@@Z
+
+        // Ambient.CalcDir:
+        public LandDefs.Direction CalcDir(AC1Legacy.Vector3* view_diff) => ((delegate* unmanaged[Thiscall]<ref Ambient, AC1Legacy.Vector3*, LandDefs.Direction>)0x00551A60)(ref this, view_diff); // .text:00550E40 ; LandDefs::Direction __thiscall Ambient::CalcDir(Ambient *this, AC1Legacy::Vector3 *view_diff) .text:00550E40 ?CalcDir@Ambient@@QAE?AW4Direction@LandDefs@@ABVVector3@AC1Legacy@@@Z
+
+        // Ambient.CalcWeight:
+        public Single CalcWeight(AC1Legacy.Vector3* view_diff) => ((delegate* unmanaged[Thiscall]<ref Ambient, AC1Legacy.Vector3*, Single>)0x005519F0)(ref this, view_diff); // .text:00550DD0 ; float __thiscall Ambient::CalcWeight(Ambient *this, AC1Legacy::Vector3 *view_diff) .text:00550DD0 ?CalcWeight@Ambient@@QAEMABVVector3@AC1Legacy@@@Z
+
+        // Ambient.Destroy:
+        public void Destroy() => ((delegate* unmanaged[Thiscall]<ref Ambient, void>)0x005521A0)(ref this); // .text:00551580 ; void __thiscall Ambient::Destroy(Ambient *this) .text:00551580 ?Destroy@Ambient@@QAEXXZ
+
+        // Ambient.FlushSoundTables:
+        public void FlushSoundTables() => ((delegate* unmanaged[Thiscall]<ref Ambient, void>)0x00452960)(ref this); // .text:00452920 ; void __thiscall Ambient::FlushSoundTables(Ambient *this) .text:00452920 ?FlushSoundTables@Ambient@@QAEXXZ
+
+        // Ambient.GetSound:
+        public AmbientSound* GetSound(AmbientSTBDesc* sound_desc, UInt32 sound_id) => ((delegate* unmanaged[Thiscall]<ref Ambient, AmbientSTBDesc*, UInt32, AmbientSound*>)0x00551CD0)(ref this, sound_desc, sound_id); // .text:005510B0 ; AmbientSound *__thiscall Ambient::GetSound(Ambient *this, AmbientSTBDesc *sound_desc, unsigned int sound_id) .text:005510B0 ?GetSound@Ambient@@AAEPAVAmbientSound@@PAVAmbientSTBDesc@@K@Z
+
+        // Ambient.InitSounds:
+        public void InitSounds(Position* play_pos) => ((delegate* unmanaged[Thiscall]<ref Ambient, Position*, void>)0x005521F0)(ref this, play_pos); // .text:005515D0 ; void __thiscall Ambient::InitSounds(Ambient *this, Position *play_pos) .text:005515D0 ?InitSounds@Ambient@@QAEXPBVPosition@@@Z
+
+        // Ambient.Play:
+        public void Play(AmbientSound* asound) => ((delegate* unmanaged[Thiscall]<ref Ambient, AmbientSound*, void>)0x005523C0)(ref this, asound); // .text:005517A0 ; void __thiscall Ambient::Play(Ambient *this, AmbientSound *asound) .text:005517A0 ?Play@Ambient@@QAEXPAVAmbientSound@@@Z
+
+        // Ambient.PlaySoundA:
+        public void PlaySoundA(SoundType stype, CSoundTable* stable, Position* pos, Single volume) => ((delegate* unmanaged[Thiscall]<ref Ambient, SoundType, CSoundTable*, Position*, Single, void>)0x005519B0)(ref this, stype, stable, pos, volume); // .text:00550D90 ; void __thiscall Ambient::PlaySoundA(Ambient *this, SoundType stype, CSoundTable *stable, Position *pos, float volume) .text:00550D90 ?PlaySoundA@Ambient@@QAEXW4SoundType@@PBVCSoundTable@@PBVPosition@@M@Z
+
+        // Ambient.ReleaseSoundTables:
+        public void ReleaseSoundTables() => ((delegate* unmanaged[Thiscall]<ref Ambient, void>)0x00455890)(ref this); // .text:00455770 ; void __thiscall Ambient::ReleaseSoundTables(Ambient *this) .text:00455770 ?ReleaseSoundTables@Ambient@@QAEXXZ
+
+        // Ambient.UpdatePlayQueue:
+        public void UpdatePlayQueue() => ((delegate* unmanaged[Thiscall]<ref Ambient, void>)0x00552670)(ref this); // .text:00551A50 ; void __thiscall Ambient::UpdatePlayQueue(Ambient *this) .text:00551A50 ?UpdatePlayQueue@Ambient@@QAEXXZ
+
+        // Ambient.UseTime:
+        public void UseTime() => ((delegate* unmanaged[Thiscall]<ref Ambient, void>)0x005524A0)(ref this); // .text:00551880 ; void __thiscall Ambient::UseTime(Ambient *this) .text:00551880 ?UseTime@Ambient@@QAEXXZ
+
+        // Globals:
+        public static Single* ambient_sound_max_dist_sq = (Single*)0x00820164; // .data:0081F154 ; float Ambient::ambient_sound_max_dist_sq .data:0081F154 ?ambient_sound_max_dist_sq@Ambient@@2MA
+        public static Single* ambient_sound_min_vol = (Single*)0x00820168; // .data:0081F158 ; float Ambient::ambient_sound_min_vol .data:0081F158 ?ambient_sound_min_vol@Ambient@@2MA
+        public static Single* ambient_sound_min_dist = (Single*)0x00820158; // .data:0081F148 ; float Ambient::ambient_sound_min_dist .data:0081F148 ?ambient_sound_min_dist@Ambient@@2MA
+        public static Single* ambient_sound_min_dist_sq = (Single*)0x0082015C; // .data:0081F14C ; float Ambient::ambient_sound_min_dist_sq .data:0081F14C ?ambient_sound_min_dist_sq@Ambient@@2MA
+                                                                               // public static Single* ambient_sound_max_dist = (Single*)0xDEADBEEF; // .data:0081F150 ; float Ambient::ambient_sound_max_dist .data:0081F150 ?ambient_sound_max_dist@Ambient@@2MA
+    }
 
 }
