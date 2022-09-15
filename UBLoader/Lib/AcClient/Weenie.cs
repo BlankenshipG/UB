@@ -1,6 +1,5 @@
 ﻿//$!go run parse.go full CWeenieObject::NetBlob:TSRecv:TSBlockedEntry:ACCWeenieObject:IconData:PlayerDesc:CACQualities:CSequence:CBaseQualities:CBaseQualitiesVtbl:EnchantedQualityDetails:Attribute:SecondaryAttribute:AttributeCache:Skill:BodyPart:ArmorCache:BodyPartSelectionData:ArmorProfile:Body:StatMod:EventFilter:CreationProfile:Emote:EmoteSet:CEmoteTable:PageData:PageDataList:GeneratorProfile:GeneratorTable:GeneratorRegistryNode:GeneratorRegistry:GeneratorQueueNode:GeneratorQueue::ACWTimeStamper:WTimeStamper:PublicWeenieDesc:WeenieDesc >Weenie.cs
 using System;
-using System.Runtime.InteropServices;
 
 namespace AcClient {
     public unsafe struct CWeenieObject {
@@ -904,10 +903,57 @@ namespace AcClient {
             public static delegate* unmanaged[Thiscall]<CBaseQualities*, void**, UInt32, int> UnPack; // int (__thiscall *UnPack)(CBaseQualities *this, void **, unsigned int);
             public static delegate* unmanaged[Thiscall]<CBaseQualities*, char*, UInt32, int> InqWeenieTypeString; // int (__thiscall *InqWeenieTypeString)(CBaseQualities *this, char *, unsigned int);
         }
-        public Int32 GetT<T> (T stype) where T : unmanaged {
-            var ret = _intStatsTable->lookup(*(uint*)&stype);
-            if (ret == null) return 0;
-            return ret->data;
+        public object Get<T>(T stype) where T : unmanaged {
+            switch (stype) {
+                case STypeInt: {
+                        PackableHashData<UInt32, Int32>* ret = _intStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypeInt64: {
+                        PackableHashData<UInt32, Int64>* ret = _int64StatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypeBool: {
+                        PackableHashData<UInt32, bool>* ret = _boolStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypeFloat: {
+                        PackableHashData<UInt32, Double>* ret = _floatStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypeString: {
+                        PackableHashData<UInt32, AC1Legacy.PStringBase<char>>* ret = _strStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypeDID: {
+                        PackableHashData<UInt32, UInt32>* ret = _didStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypeIID: {
+                        PackableHashData<UInt32, UInt32>* ret = _iidStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                case STypePosition: {
+                        PackableHashData<UInt32, Position>* ret = _posStatsTable->lookup(*(uint*)&stype);
+                        return (ret == null) ? default : ret->data;
+                    }
+                default:
+                    throw new NotImplementedException();
+            }
+        }
+
+        public System.Collections.Generic.Dictionary<uint, object> GetDict<SType>() where SType : unmanaged {
+            return typeof(SType) switch {
+                var cls when cls == typeof(STypeInt) => _intStatsTable->GetDict(),
+                var cls when cls == typeof(STypeInt64) => _int64StatsTable->GetDict(),
+                var cls when cls == typeof(STypeBool) => _boolStatsTable->GetDict(),
+                var cls when cls == typeof(STypeFloat) => _floatStatsTable->GetDict(),
+                var cls when cls == typeof(STypeString) => _strStatsTable->GetDict(),
+                var cls when cls == typeof(STypeDID) => _didStatsTable->GetDict(),
+                var cls when cls == typeof(STypeIID) => _iidStatsTable->GetDict(),
+                var cls when cls == typeof(STypePosition) => _posStatsTable->GetDict(),
+                _ => null,
+            };
         }
         public Int32 Get(STypeInt stype) {
             var ret = _intStatsTable->lookup((UInt32)stype);

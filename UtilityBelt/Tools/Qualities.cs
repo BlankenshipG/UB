@@ -18,9 +18,11 @@ namespace UtilityBelt.Tools {
         [Usage("/ub qualities")]
         [CommandPattern("qualities", @"^$", false)]
         public unsafe void DoQualities(string _, System.Text.RegularExpressions.Match _2) {
-            // EnablePanel();
-            var qualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
-
+            EnablePanel();
+            //var qualities = &(*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1;
+            //for (int i = 0; i < (int)eChatTypes.eTextTypeTotalNumChannels; i++) {
+            //    ClientSystem.AddTextToScroll($"{(eChatTypes)i}", (eChatTypes)i, 0, 0);
+            //}
 
             //var myUI = (gmSpellcastingUI*)GlobalEventHandler.geh->ResolveHandler(5100110);
             //SpellCastSubMenu* menu = (SpellCastSubMenu*)((&(myUI->m_subMenus)) + ((_tab) * (sizeof(SpellCastSubMenu) / 4)));
@@ -97,17 +99,17 @@ namespace UtilityBelt.Tools {
         #region Hud Show/Hide
         internal void Hud_Show() {
             Hud_Hide();
-
-
-
-            hud = UBService.Views.HudManager.CreateHud("Weenie Qualities");
+            hud = UBService.Views.HudManager.CreateHud("Player Qualities");
             hud.ShowInBar = false;
+            hud.PreRender += Hud_PreRender;
             hud.Render += Hud_Render;
-            hud.WindowSettings |= ImGuiWindowFlags.AlwaysAutoResize;
-            hud.WindowSettings |= ImGuiWindowFlags.NoResize;
+            //hud.WindowSettings |= ImGuiWindowFlags.AlwaysAutoResize;
+            //hud.WindowSettings &= ~ImGuiWindowFlags.NoResize;
+            //hud.WindowSettings |= ImGuiWindowFlags.NoResize;
         }
         public void Hud_Hide() {
             if (hud != null) {
+                hud.PreRender -= Hud_PreRender;
                 hud.Render -= Hud_Render;
                 hud.Dispose();
                 hud = null;
@@ -115,16 +117,70 @@ namespace UtilityBelt.Tools {
         }
         #endregion
         #region Hud Events
+        private void Hud_PreRender(object sender, EventArgs e) {
+            try {
+                //ImGui.SetNextWindowSize(new Vector2(510, -1));
+                ImGui.SetNextWindowSizeConstraints(new Vector2(300, 200), new Vector2(800, 600));
+            }
+            catch (Exception ex) { UBLoader.FilterCore.LogException(ex); }
+        }
         private unsafe void Hud_Render(object sender, EventArgs e) {
-            //ImGui.Combo()
-            //    if (ImGui.Button("Reset", new Vector2(100, 20))) {
-            //        ResetMeter();
-            //    }
-            //    ImGui.SameLine();
-            //    if (ImGui.Button("/say", new Vector2(50, 20))) {
-            //        AC1Legacy.PStringBase<char> text = Gloat();
-            //        CM_Communication.Event_Talk(&text);
-            //    }
+            if (ImGui.BeginTabBar("Player Qualities", ImGuiTabBarFlags.None)) {
+                RenderGroup<STypeInt, int>("int");
+                RenderGroup<STypeInt64, Int64>("int64");
+                RenderGroup<STypeBool, bool>("bool");
+                RenderGroup<STypeFloat, Double>("float");
+                RenderGroup<STypeString, AC1Legacy.PStringBase<char>>("str");
+                RenderGroup<STypeIID, UInt32>("iid");
+                RenderGroup<STypeDID, UInt32>("did");
+                RenderGroup<STypePosition, Position>("pos");
+                ImGui.EndTabBar();
+            }
+        }
+
+        private unsafe void RenderGroup<SType, RType>(string name) where SType : unmanaged where RType : unmanaged {
+            int cnt = Enum.GetValues(typeof(SType)).Length;
+            System.Collections.Generic.Dictionary<uint, object> qualities = (*CPhysicsObj.player_object)->weenie_obj->m_pQualities->a0.a1.GetDict<SType>();
+
+            if (qualities == null) return;
+            if (ImGui.BeginTabItem(name.ToUpper())) {
+
+                ImGui.BeginGroup();
+                //ImGui.BeginChild($"player {name}c", new Vector2(300, 200), true, ImGuiWindowFlags.None);
+                if (ImGui.BeginTable($"player {name}s", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.NoPadOuterX | ImGuiTableFlags.Sortable | ImGuiTableFlags.NoPadInnerX)) {
+                    RenderHeaderRow();
+                    foreach (var r in qualities.OrderBy(key => key.Key)) {
+                        uint k = r.Key;
+                        if (typeof(RType) == typeof(uint))
+                            RenderRow($"{k}", $"{*(SType*)&k}", $"0x{r.Value:X8}");
+                        else if (typeof(RType) == typeof(Int64))
+                            RenderRow($"{k}", $"{*(SType*)&k}", $"{r.Value:n0}");
+                        else
+                            RenderRow($"{k}", $"{*(SType*)&k}", $"{r.Value}");
+                    }
+                    ImGui.EndTable();
+                }
+                //ImGui.EndChild();
+                ImGui.EndGroup();
+                ImGui.EndTabItem();
+
+            }
+        }
+
+        private void RenderHeaderRow() {
+            ImGui.TableSetupColumn("id", ImGuiTableColumnFlags.WidthFixed, 50);
+            ImGui.TableSetupColumn("name", ImGuiTableColumnFlags.WidthStretch, 150);
+            ImGui.TableSetupColumn("value", ImGuiTableColumnFlags.WidthStretch, 400);
+            ImGui.TableHeadersRow();
+        }
+        private void RenderRow(string a, string b, string c) {
+            ImGui.TableNextRow(ImGuiTableRowFlags.None);
+            ImGui.TableNextColumn();
+            ImGui.Text(a);
+            ImGui.TableNextColumn();
+            ImGui.Text(b);
+            ImGui.TableNextColumn();
+            ImGui.Text(c);
         }
 
         #endregion

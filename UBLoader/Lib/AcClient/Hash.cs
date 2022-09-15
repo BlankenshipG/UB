@@ -463,8 +463,8 @@ namespace AcClient {
         /// returns a System.Collections.Generic.List<T> of ids contained in the hash.
         /// </summary>
         /// <returns></returns>
-        public System.Collections.Generic.Dictionary<KEY, DATA> GetDict() {
-            System.Collections.Generic.Dictionary<KEY, DATA> ret = new();
+        public System.Collections.Generic.Dictionary<KEY, object> GetDict() {
+            System.Collections.Generic.Dictionary<KEY, object> ret = new();
             Int32 curIndex = 0;
             Int32 curBucket = 0;
             PackableHashData<KEY, DATA>* curPtr = buckets[curBucket];

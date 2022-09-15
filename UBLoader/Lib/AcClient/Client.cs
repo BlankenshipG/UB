@@ -2,39 +2,39 @@
 using System.Runtime.InteropServices;
 
 namespace AcClient {
-    public unsafe struct Client { // EOR = 312Bytes
+    public unsafe struct Client {
         // Struct:
         public Interface a0;
-        public ArgumentParser ArgumentParser;
-        public CDDDStatusPlugin CDDDStatusPlugin;
-        public IInputActionCallback IInputActionCallback;
-        public LinkStatusHolder LinkStatusHolder;
+        public ArgumentParser a1;
+        public CDDDStatusPlugin a2;
+        public IInputActionCallback a3;
+        public LinkStatusHolder a4;
         public Turbine_RefCount m_cTurbineRefCount;
-        public PStringBase<Char> m_FullOutputText;
-        public PStringBase<Char> m_preferencesFile;
-        public Int32 m_fWindowed;
-        public Int32 m_fUseMemoryManager;
-        public Int32 m_fReadOnlyDatFiles;
+        public PStringBase<char> m_FullOutputText;
+        public PStringBase<char> m_preferencesFile;
+        public int m_fWindowed;
+        public int m_fUseMemoryManager;
+        public int m_fReadOnlyDatFiles;
         public accountID m_account;
-        public PStringBase<Char> m_pPrimer;
-        public PStringBase<Char> m_LanguageStr;
-        public PStringBase<Char> m_hostName;
-        public Int32 m_noflowqueue;
-        public Int32 m_port;
-        public Int32 m_clientPort;
-        public Int32 m_latencyDelay;
-        public Int32 m_latencyPercent;
-        public Int32 m_Language;
+        public PStringBase<char> m_pPrimer;
+        public PStringBase<char> m_LanguageStr;
+        public PStringBase<char> m_hostName;
+        public int m_noflowqueue;
+        public int m_port;
+        public int m_clientPort;
+        public int m_latencyDelay;
+        public int m_latencyPercent;
+        public int m_Language;
         public PStringBase<UInt16> m_worldName;
-        public Int32* m_pDBCache; // CLCache*
+        public CLCache* m_pDBCache;
         public UIFlow* m_ui;
-        public Int32 m_connected;
+        public int m_connected;
         public NetAuthenticator m_netAuth;
         public ClientNet* m_net;
         public GlobalEventHandler* m_eventHandler;
         public QualityRegistrar* m_qualityRegistrar;
-        public PStringBase<Char> m_strPreferenceBindInterface;
-        public Int32 m_bPreferenceComputeUniquePort;
+        public PStringBase<char> m_strPreferenceBindInterface;
+        public int m_bPreferenceComputeUniquePort;
         public UInt32 m_nPreferenceUserSpecifiedPort;
         public IQueuedUIEventDeliverer* m_UIQueueManager;
         public NetAuthenticator* pNetAuth_;
@@ -43,155 +43,139 @@ namespace AcClient {
         public PacketController* packControl_;
         public NIList<NetBlob>** netQueues_;
         public AlreadyRunningCheck m_running_check;
-        public override string ToString() => $"a0:{a0}, ArgumentParser:{ArgumentParser}, CDDDStatusPlugin:{CDDDStatusPlugin}, IInputActionCallback:{IInputActionCallback}, LinkStatusHolder:{LinkStatusHolder}, m_cTurbineRefCount:{m_cTurbineRefCount} m_FullOutputText:{m_FullOutputText}, m_preferencesFile:{m_preferencesFile}, m_fWindowed:{m_fWindowed}, m_fUseMemoryManager:{m_fUseMemoryManager}, m_fReadOnlyDatFiles:{m_fReadOnlyDatFiles}, m_account(accountID):{m_account}, m_pPrimer:{m_pPrimer}, m_LanguageStr:{m_LanguageStr}, m_hostName:{m_hostName}, m_noflowqueue:{m_noflowqueue}, m_port:{m_port}, m_clientPort:{m_clientPort}, m_latencyDelay:{m_latencyDelay}, m_latencyPercent:{m_latencyPercent}, m_Language:{m_Language}, m_worldName:{m_worldName}, m_pDBCache:->(CLCache*)0x{(Int32)m_pDBCache:X8}, m_ui:->(UIFlow*)0x{(Int32)m_ui:X8}, m_connected:{m_connected:X2}, m_netAuth:{m_netAuth}, m_net:->(ClientNet*)0x{(Int32)m_net:X8}, m_eventHandler:->(GlobalEventHandler*)0x{(Int32)m_eventHandler:X8}, m_qualityRegistrar:->(QualityRegistrar*)0x{(Int32)m_qualityRegistrar:X8}, m_strPreferenceBindInterface:{m_strPreferenceBindInterface}, m_bPreferenceComputeUniquePort:{m_bPreferenceComputeUniquePort:X2}, m_nPreferenceUserSpecifiedPort:{m_nPreferenceUserSpecifiedPort:X8}, m_UIQueueManager:->(IQueuedUIEventDeliverer*)0x{(Int32)m_UIQueueManager:X8}, pNetAuth_:->(NetAuthenticator*)0x{(Int32)pNetAuth_:X8}, smartbox_:->(SmartBox*)0x{(Int32)smartbox_:X8}, m_logonEventQueue:->(NIList<NetBlob*>*)0x{(Int32)m_logonEventQueue:X8}, packControl_:->(PacketController*)0x{(Int32)packControl_:X8}, netQueues_:->(NIList<NetBlob*>**)0x{(Int32)netQueues_:X8}, m_running_check(AlreadyRunningCheck):{m_running_check}";
-
-
+        public override string ToString() => $"a0(Interface):{a0}, a1(ArgumentParser):{a1}, a2(CDDDStatusPlugin):{a2}, a3(IInputActionCallback):{a3}, a4(LinkStatusHolder):{a4}, m_cTurbineRefCount(Turbine_RefCount):{m_cTurbineRefCount}, m_FullOutputText(PStringBase<char>):{m_FullOutputText}, m_preferencesFile(PStringBase<char>):{m_preferencesFile}, m_fWindowed(int):{m_fWindowed}, m_fUseMemoryManager(int):{m_fUseMemoryManager}, m_fReadOnlyDatFiles(int):{m_fReadOnlyDatFiles}, m_account(accountID):{m_account}, m_pPrimer(PStringBase<char>):{m_pPrimer}, m_LanguageStr(PStringBase<char>):{m_LanguageStr}, m_hostName(PStringBase<char>):{m_hostName}, m_noflowqueue(int):{m_noflowqueue}, m_port(int):{m_port}, m_clientPort(int):{m_clientPort}, m_latencyDelay(int):{m_latencyDelay}, m_latencyPercent(int):{m_latencyPercent}, m_Language(int):{m_Language}, m_worldName:{m_worldName}, m_pDBCache:->(CLCache*)0x{(int)m_pDBCache:X8}, m_ui:->(UIFlow*)0x{(int)m_ui:X8}, m_connected:{m_connected:X2}, m_netAuth(NetAuthenticator):{m_netAuth}, m_net:->(ClientNet*)0x{(int)m_net:X8}, m_eventHandler:->(GlobalEventHandler*)0x{(int)m_eventHandler:X8}, m_qualityRegistrar:->(QualityRegistrar*)0x{(int)m_qualityRegistrar:X8}, m_strPreferenceBindInterface(PStringBase<char>):{m_strPreferenceBindInterface}, m_bPreferenceComputeUniquePort:{m_bPreferenceComputeUniquePort:X2}, m_nPreferenceUserSpecifiedPort:{m_nPreferenceUserSpecifiedPort:X8}, m_UIQueueManager:->(IQueuedUIEventDeliverer*)0x{(int)m_UIQueueManager:X8}, pNetAuth_:->(NetAuthenticator*)0x{(int)pNetAuth_:X8}, smartbox_:->(SmartBox*)0x{(int)smartbox_:X8}, m_logonEventQueue:->(NIList<NetBlob*>*)0x{(int)m_logonEventQueue:X8}, packControl_:->(PacketController*)0x{(int)packControl_:X8}, netQueues_:->(NIList<NetBlob*>**)0x{(int)netQueues_:X8}, m_running_check(AlreadyRunningCheck):{m_running_check}";
         // Functions:
 
-        // Client.Release:
-        public static delegate* unmanaged[Thiscall]<Client*, UInt32> Release = (delegate* unmanaged[Thiscall]<Client*, UInt32>)0x00401E70; // .text:00401D40 ; UInt32 __thiscall Client::Release(Client *this) .text:00401D40 ?Release@Client@@UBEKXZ
-
-        // Client.GetNameRuleLanguage:
-        public static delegate* unmanaged[Thiscall]<Client*, UInt32> GetNameRuleLanguage = (delegate* unmanaged[Thiscall]<Client*, UInt32>)0x004116B0; // .text:00411350 ; UInt32 __thiscall Client::GetNameRuleLanguage(Client *this) .text:00411350 ?GetNameRuleLanguage@Client@@UBEKXZ
-
-        // Client.InitUI:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*, Byte> InitUI = (delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*, Byte>)0x004119C0; // .text:00411660 ; bool __thiscall Client::InitUI(Client *this, PStringBase<Char> *windowTitle) .text:00411660 ?InitUI@Client@@MAE_NABV?$PStringBase@D@@@Z
-
-        // Client.SetLanguage:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*> SetLanguage = (delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*>)0x00411B50; // .text:004117F0 ; void __thiscall Client::SetLanguage(Client *this, PStringBase<Char> *_lang) .text:004117F0 ?SetLanguage@Client@@UAEXABV?$PStringBase@D@@@Z
-
-        // Client.EvaluateCommandLineArg:
-        public static delegate* unmanaged[Thiscall]<Client*, CommandLineArg*, PStringBase<Char>*, Byte> EvaluateCommandLineArg = (delegate* unmanaged[Thiscall]<Client*, CommandLineArg*, PStringBase<Char>*, Byte>)0x00412850; // .text:004124F0 ; bool __thiscall Client::EvaluateCommandLineArg(Client *this, CommandLineArg *ArgData, PStringBase<Char> *arg) .text:004124F0 ?EvaluateCommandLineArg@Client@@UAE_NABUCommandLineArg@@ABV?$PStringBase@D@@@Z
-
         // Client.__Ctor:
-        public static delegate* unmanaged[Thiscall]<Client*> __Ctor = (delegate* unmanaged[Thiscall]<Client*>)0x00412E50; // .text:00412AF0 ; void __thiscall Client::Client(Client *this) .text:00412AF0 ??0Client@@QAE@XZ
-
-        // Client.GetHostName:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*> GetHostName = (delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*>)0x00401DA0; // .text:00401C70 ; PStringBase<Char> *__thiscall Client::GetHostName(Client *this) .text:00401C70 ?GetHostName@Client@@UBEABV?$PStringBase@D@@XZ
-
-        // Client.CleanupDatabase:
-        public static delegate* unmanaged[Thiscall]<Client*> CleanupDatabase = (delegate* unmanaged[Thiscall]<Client*>)0x00411560; // .text:00411200 ; void __thiscall Client::CleanupDatabase(Client *this) .text:00411200 ?CleanupDatabase@Client@@MAEXXZ
-
-        // Client.InitAuth:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> InitAuth = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x004115D0; // .text:00411270 ; bool __thiscall Client::InitAuth(Client *this) .text:00411270 ?InitAuth@Client@@MAE_NXZ
-
-        // Client.Cleanup:
-        public static delegate* unmanaged[Thiscall]<Client*> Cleanup = (delegate* unmanaged[Thiscall]<Client*>)0x004118D0; // .text:00411570 ; void __thiscall Client::Cleanup(Client *this) .text:00411570 ?Cleanup@Client@@UAEXXZ
-
-        // Client.ProcessLogonEventQueue:
-        public static delegate* unmanaged[Thiscall]<Client*> ProcessLogonEventQueue = (delegate* unmanaged[Thiscall]<Client*>)0x00411C20; // .text:004118C0 ; void __thiscall Client::ProcessLogonEventQueue(Client *this) .text:004118C0 ?ProcessLogonEventQueue@Client@@IAEXXZ
-
-        // Client.UseTime:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> UseTime = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x00411FA0; // .text:00411C40 ; bool __thiscall Client::UseTime(Client *this) .text:00411C40 ?UseTime@Client@@UAE_NXZ
-
-        // Client.CleanupNet:
-        public static delegate* unmanaged[Thiscall]<Client*> CleanupNet = (delegate* unmanaged[Thiscall]<Client*>)0x00412060; // .text:00411D00 ; void __thiscall Client::CleanupNet(Client *this) .text:00411D00 ?CleanupNet@Client@@MAEXXZ
-
-        // Client.FinishOutputText:
-        public static delegate* unmanaged[Thiscall]<Client*> FinishOutputText = (delegate* unmanaged[Thiscall]<Client*>)0x00412A80; // .text:00412720 ; void __thiscall Client::FinishOutputText(Client *this) .text:00412720 ?FinishOutputText@Client@@UAEXXZ
-
-        // Client.SetPortA:
-        public static delegate* unmanaged[Thiscall]<PlayerModule*, UInt32> SetPortA = (delegate* unmanaged[Thiscall]<PlayerModule*, UInt32>)0x00401DC0; // .text:00401C90 ; void __thiscall Client::SetPortA(PlayerModule *this, UInt32 filters) .text:00401C90 ?SetPortA@Client@@UAEXJ@Z
-
-        // Client.Connect:
-        public static delegate* unmanaged[Thiscall]<Client*, NetError*, NetError*> Connect = (delegate* unmanaged[Thiscall]<Client*, NetError*, NetError*>)0x00413180; // .text:00412E20 ; NetError *__thiscall Client::Connect(Client *this, NetError *result) .text:00412E20 ?Connect@Client@@UAE?AVNetError@@XZ
-
-        // Client.IsAlreadyRunning:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> IsAlreadyRunning = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x004122A0; // .text:00411F40 ; bool __thiscall Client::IsAlreadyRunning(Client *this) .text:00411F40 ?IsAlreadyRunning@Client@@MAE_NXZ
-
-        // Client.InitPreferences:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> InitPreferences = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x00412310; // .text:00411FB0 ; bool __thiscall Client::InitPreferences(Client *this) .text:00411FB0 ?InitPreferences@Client@@MAE_NXZ
-
-        // Client.BuildCommandLineArgs:
-        public static delegate* unmanaged[Thiscall]<Client*, ArgumentParser.CommandLineArgList*> BuildCommandLineArgs = (delegate* unmanaged[Thiscall]<Client*, ArgumentParser.CommandLineArgList*>)0x00412420; // .text:004120C0 ; void __thiscall Client::BuildCommandLineArgs(Client *this, ArgumentParser::CommandLineArgList *Args) .text:004120C0 ?BuildCommandLineArgs@Client@@UAEXAAVCommandLineArgList@ArgumentParser@@@Z
-
-        // Client.__scaDelDtor:
-        public static delegate* unmanaged[Thiscall]<Client*, UInt32, void*> __scaDelDtor = (delegate* unmanaged[Thiscall]<Client*, UInt32, void*>)0x00413040; // .text:00412CE0 ; void *__thiscall Client::`scalar deleting destructor'(Client *this, UInt32) .text:00412CE0 ??_GClient@@MAEPAXI@Z
-
-        // Client.CleanupPreferences:
-        public static delegate* unmanaged[Thiscall]<Client*> CleanupPreferences = (delegate* unmanaged[Thiscall]<Client*>)0x004115A0; // .text:00411240 ; void __thiscall Client::CleanupPreferences(Client *this) .text:00411240 ?CleanupPreferences@Client@@MAEXXZ
-
-        // Client.SetHostName:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*> SetHostName = (delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*>)0x004021E0; // .text:00402040 ; void __thiscall Client::SetHostName(Client *this, PStringBase<Char> *newName) .text:00402040 ?SetHostName@Client@@UAEXABV?$PStringBase@D@@@Z
-
-        // Client.OnDDDEvent:
-        public static delegate* unmanaged[Thiscall]<Client*, DDDEvent, UInt32> OnDDDEvent = (delegate* unmanaged[Thiscall]<Client*, DDDEvent, UInt32>)0x00411BA0; // .text:00411840 ; void __thiscall Client::OnDDDEvent(Client *this, DDDEvent evtNum, UInt32 nBytes) .text:00411840 ?OnDDDEvent@Client@@UAEXW4DDDEvent@@I@Z
-
-        // Client.RemoveDDDStatusPlugin:
-        public static delegate* unmanaged[Thiscall]<Client*, CDDDStatusPlugin*, Byte> RemoveDDDStatusPlugin = (delegate* unmanaged[Thiscall]<Client*, CDDDStatusPlugin*, Byte>)0x00412AC0; // .text:00412760 ; bool __thiscall Client::RemoveDDDStatusPlugin(Client *this, CDDDStatusPlugin *i_pPlugin) .text:00412760 ?RemoveDDDStatusPlugin@Client@@UAE_NPAVCDDDStatusPlugin@@@Z
-
-        // Client.__Dtor:
-        public static delegate* unmanaged[Thiscall]<Client*> __Dtor = (delegate* unmanaged[Thiscall]<Client*>)0x00412B70; // .text:00412810 ; void __thiscall Client::~Client(Client *this) .text:00412810 ??1Client@@MAE@XZ
-
-        // Client.QueryInterface:
-        public static delegate* unmanaged[Thiscall]<Client*, TResult*, Turbine_GUID*, void**, TResult*> QueryInterface = (delegate* unmanaged[Thiscall]<Client*, TResult*, Turbine_GUID*, void**, TResult*>)0x00401E00; // .text:00401CD0 ; TResult *__thiscall Client::QueryInterface(Client *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppObject) .text:00401CD0 ?QueryInterface@Client@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
-
-        // Client.CleanupUI:
-        public static delegate* unmanaged[Thiscall]<Client*> CleanupUI = (delegate* unmanaged[Thiscall]<Client*>)0x004114D0; // .text:00411170 ; void __thiscall Client::CleanupUI(Client *this) .text:00411170 ?CleanupUI@Client@@MAEXXZ
-
-        // Client.Disconnect:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> Disconnect = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x004115F0; // .text:00411290 ; bool __thiscall Client::Disconnect(Client *this) .text:00411290 ?Disconnect@Client@@UAE_NXZ
-
-        // Client.Run:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> Run = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x00411B10; // .text:004117B0 ; bool __thiscall Client::Run(Client *this) .text:004117B0 ?Run@Client@@UAE_NXZ
-
-        //        // Client.__vecDelDtor`adjustor{8}':
-        //        public static delegate* unmanaged[Thiscall]<UInt32, [thunk]:void*> __vecDelDtor`adjustor{8}' = (delegate* unmanaged[Thiscall]<UInt32, [thunk]:void*>)0x00412D80; // .text:00412A20 ; [thunk]:protected: virtual void * __thiscall Client::`vector deleting destructor'`adjustor{8}
-        //' (UInt32) .text:00412A20 ??_EClient@@O7AEPAXI@Z
-
-        //    // Client.__vecDelDtor`adjustor{12}':
-        //    public static delegate* unmanaged[Thiscall]<UInt32, [thunk]:void*> __vecDelDtor`adjustor { 12}
-        //' = (delegate* unmanaged[Thiscall]<UInt32, [thunk]:void*>)0x00412D90; // .text:00412A30 ; [thunk]:protected: virtual void * __thiscall Client::`vector deleting destructor'`adjustor { 12}
-        //' (UInt32) .text:00412A30 ??_EClient@@OM@AEPAXI@Z
-
-        // Client.GetWorldName:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<UInt16>*> GetWorldName = (delegate* unmanaged[Thiscall]<Client*, PStringBase<UInt16>*>)0x00401DD0; // .text:00401CA0 ; PStringBase<UInt16> *__thiscall Client::GetWorldName(Client *this) .text:00401CA0 ?GetWorldName@Client@@UBEABV?$PStringBase@G@@XZ
-
-        // Client.SetAccountName:
-        // public static delegate* unmanaged[Thiscall]<Client*,accountID*> SetAccountName = (delegate* unmanaged[Thiscall]<Client*,accountID*>)0xDEADBEEF; // .text:004032B0 ; void __thiscall Client::SetAccountName(Client *this, accountID *account) .text:004032B0 ?SetAccountName@Client@@UAEXABVaccountID@@@Z
-
-        // Client.Init:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*, Int32, Int32, Byte> Init = (delegate* unmanaged[Thiscall]<Client*, PStringBase<Char>*, Int32, Int32, Byte>)0x00412180; // .text:00411E20 ; bool __thiscall Client::Init(Client *this, PStringBase<Char> *windowTitle, const Int32 language_i, const Int32 region_i) .text:00411E20 ?Init@Client@@UAE_NABV?$PStringBase@D@@JJ@Z
-
-        // Client.InitDatabase:
-        public static delegate* unmanaged[Thiscall]<Client*, Int32, Int32, Byte, Byte> InitDatabase = (delegate* unmanaged[Thiscall]<Client*, Int32, Int32, Byte, Byte>)0x00413070; // .text:00412D10 ; bool __thiscall Client::InitDatabase(Client *this, const Int32 language_i, const Int32 region_i, bool open_readonly) .text:00412D10 ?InitDatabase@Client@@MAE_NJJ_N@Z
+        public static void __Ctor() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x00412E50)(*m_instance); // .text:00412AF0 ; void __thiscall Client::Client(Client *this) .text:00412AF0 ??0Client@@QAE@XZ
 
         // Client.AddDDDStatusPlugin:
-        public static delegate* unmanaged[Thiscall]<Client*, CDDDStatusPlugin*, Byte> AddDDDStatusPlugin = (delegate* unmanaged[Thiscall]<Client*, CDDDStatusPlugin*, Byte>)0x00413450; // .text:004130F0 ; bool __thiscall Client::AddDDDStatusPlugin(Client *this, CDDDStatusPlugin *i_pPlugin) .text:004130F0 ?AddDDDStatusPlugin@Client@@UAE_NPAVCDDDStatusPlugin@@@Z
-
-        // Client.GetInstance:
-        // (ERR) .text:004114C0 ; public: static class Client * __cdecl Client::GetInstance(void) .text:004114C0 ?GetInstance@Client@@SAPAV1@XZ
-
-        // Client.GetAccountName:
-        public static delegate* unmanaged[Thiscall]<Client*, accountID*> GetAccountName = (delegate* unmanaged[Thiscall]<Client*, accountID*>)0x00401D90; // .text:00401C60 ; accountID *__thiscall Client::GetAccountName(Client *this) .text:00401C60 ?GetAccountName@Client@@UAEAAVaccountID@@XZ
-
-        // Client.AppendOutputText:
-        public static delegate* unmanaged[Thiscall]<Client*, Char*, ArgumentParser.OutputTextType> AppendOutputText = (delegate* unmanaged[Thiscall]<Client*, Char*, ArgumentParser.OutputTextType>)0x00412DA0; // .text:00412A40 ; void __thiscall Client::AppendOutputText(Client *this, const Char *Text, ArgumentParser::OutputTextType i_eFormattingHInt32) .text:00412A40 ?AppendOutputText@Client@@MAEXPBDW4OutputTextType@ArgumentParser@@@Z
-
-        // Client.GetLanguage:
-        public static delegate* unmanaged[Thiscall]<Client*, Int32> GetLanguage = (delegate* unmanaged[Thiscall]<Client*, Int32>)0x00411980; // .text:00411620 ; Int32 __thiscall Client::GetLanguage(Client *this) .text:00411620 ?GetLanguage@Client@@UBE?BJXZ
-
-        // Client.SetWorldName:
-        public static delegate* unmanaged[Thiscall]<Client*, PStringBase<UInt16>*> SetWorldName = (delegate* unmanaged[Thiscall]<Client*, PStringBase<UInt16>*>)0x00402230; // .text:00402090 ; void __thiscall Client::SetWorldName(Client *this, PStringBase<UInt16> *_worldName) .text:00402090 ?SetWorldName@Client@@UAEXABV?$PStringBase@G@@@Z
-
-        // Client.KeepUIAlive:
-        public static delegate* unmanaged[Thiscall]<Client*> KeepUIAlive = (delegate* unmanaged[Thiscall]<Client*>)0x00411630; // .text:004112D0 ; void __thiscall Client::KeepUIAlive(Client *this) .text:004112D0 ?KeepUIAlive@Client@@QAEXXZ
-
-        // Client.GetCharactersToWrapUsageTo:
-        public static delegate* unmanaged[Thiscall]<Client*, Int32> GetCharactersToWrapUsageTo = (delegate* unmanaged[Thiscall]<Client*, Int32>)0x004116A0; // .text:00411340 ; Int32 __thiscall Client::GetCharactersToWrapUsageTo(Client *this) .text:00411340 ?GetCharactersToWrapUsageTo@Client@@MAEHXZ
+        public static bool AddDDDStatusPlugin(CDDDStatusPlugin* i_pPlugin) => ((delegate* unmanaged[Thiscall]<Client*, CDDDStatusPlugin*, bool>)0x00413450)(*m_instance, i_pPlugin); // .text:004130F0 ; bool __thiscall Client::AddDDDStatusPlugin(Client *this, CDDDStatusPlugin *i_pPlugin) .text:004130F0 ?AddDDDStatusPlugin@Client@@UAE_NPAVCDDDStatusPlugin@@@Z
 
         // Client.AddNetQueue:
-        public static delegate* unmanaged[Thiscall]<Client*, Int16, Int32> AddNetQueue = (delegate* unmanaged[Thiscall]<Client*, Int16, Int32>)0x00411AA0; // .text:00411740 ; Int32 __thiscall Client::AddNetQueue(Client *this, __Int3216 queueID) .text:00411740 ?AddNetQueue@Client@@IAEHF@Z
-
-        // Client.InitNet:
-        public static delegate* unmanaged[Thiscall]<Client*, Byte> InitNet = (delegate* unmanaged[Thiscall]<Client*, Byte>)0x00411E80; // .text:00411B20 ; bool __thiscall Client::InitNet(Client *this) .text:00411B20 ?InitNet@Client@@MAE_NXZ
+        public static int AddNetQueue(Int16 queueID) => ((delegate* unmanaged[Thiscall]<Client*, Int16, int>)0x00411AA0)(*m_instance, queueID); // .text:00411740 ; int __thiscall Client::AddNetQueue(Client *this, __int16 queueID) .text:00411740 ?AddNetQueue@Client@@IAEHF@Z
 
         // Client.AddRef:
-        public static delegate* unmanaged[Thiscall]<Client*, UInt32> AddRef = (delegate* unmanaged[Thiscall]<Client*, UInt32>)0x00401E60; // .text:00401D30 ; UInt32 __thiscall Client::AddRef(Client *this) .text:00401D30 ?AddRef@Client@@UBEKXZ
+        public static UInt32 AddRef() => ((delegate* unmanaged[Thiscall]<Client*, UInt32>)0x00401E60)(*m_instance); // .text:00401D30 ; unsigned int __thiscall Client::AddRef(Client *this) .text:00401D30 ?AddRef@Client@@UBEKXZ
+
+        // Client.AppendOutputText:
+        public static void AppendOutputText(char* Text, ArgumentParser.OutputTextType i_eFormattingHint) => ((delegate* unmanaged[Thiscall]<Client*, char*, ArgumentParser.OutputTextType, void>)0x00412DA0)(*m_instance, Text, i_eFormattingHint); // .text:00412A40 ; void __thiscall Client::AppendOutputText(Client *this, const char *Text, ArgumentParser::OutputTextType i_eFormattingHint) .text:00412A40 ?AppendOutputText@Client@@MAEXPBDW4OutputTextType@ArgumentParser@@@Z
+
+        // Client.BuildCommandLineArgs:
+        public static void BuildCommandLineArgs(ArgumentParser.CommandLineArgList* Args) => ((delegate* unmanaged[Thiscall]<Client*, ArgumentParser.CommandLineArgList*, void>)0x00412420)(*m_instance, Args); // .text:004120C0 ; void __thiscall Client::BuildCommandLineArgs(Client *this, ArgumentParser::CommandLineArgList *Args) .text:004120C0 ?BuildCommandLineArgs@Client@@UAEXAAVCommandLineArgList@ArgumentParser@@@Z
+
+        // Client.Cleanup:
+        public static void Cleanup() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x004118D0)(*m_instance); // .text:00411570 ; void __thiscall Client::Cleanup(Client *this) .text:00411570 ?Cleanup@Client@@UAEXXZ
+
+        // Client.CleanupDatabase:
+        public static void CleanupDatabase() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x00411560)(*m_instance); // .text:00411200 ; void __thiscall Client::CleanupDatabase(Client *this) .text:00411200 ?CleanupDatabase@Client@@MAEXXZ
+
+        // Client.CleanupNet:
+        public static void CleanupNet() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x00412060)(*m_instance); // .text:00411D00 ; void __thiscall Client::CleanupNet(Client *this) .text:00411D00 ?CleanupNet@Client@@MAEXXZ
+
+        // Client.CleanupPreferences:
+        public static void CleanupPreferences() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x004115A0)(*m_instance); // .text:00411240 ; void __thiscall Client::CleanupPreferences(Client *this) .text:00411240 ?CleanupPreferences@Client@@MAEXXZ
+
+        // Client.CleanupUI:
+        public static void CleanupUI() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x004114D0)(*m_instance); // .text:00411170 ; void __thiscall Client::CleanupUI(Client *this) .text:00411170 ?CleanupUI@Client@@MAEXXZ
+
+        // Client.Connect:
+        public static NetError* Connect(NetError* result) => ((delegate* unmanaged[Thiscall]<Client*, NetError*, NetError*>)0x00413180)(*m_instance, result); // .text:00412E20 ; NetError *__thiscall Client::Connect(Client *this, NetError *result) .text:00412E20 ?Connect@Client@@UAE?AVNetError@@XZ
+
+        // Client.Disconnect:
+        public static bool Disconnect() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x004115F0)(*m_instance); // .text:00411290 ; bool __thiscall Client::Disconnect(Client *this) .text:00411290 ?Disconnect@Client@@UAE_NXZ
+
+        // Client.EvaluateCommandLineArg:
+        public static bool EvaluateCommandLineArg(CommandLineArg* ArgData, PStringBase<char>* arg) => ((delegate* unmanaged[Thiscall]<Client*, CommandLineArg*, PStringBase<char>*, bool>)0x00412850)(*m_instance, ArgData, arg); // .text:004124F0 ; bool __thiscall Client::EvaluateCommandLineArg(Client *this, CommandLineArg *ArgData, PStringBase<char> *arg) .text:004124F0 ?EvaluateCommandLineArg@Client@@UAE_NABUCommandLineArg@@ABV?$PStringBase@D@@@Z
+
+        // Client.FinishOutputText:
+        public static void FinishOutputText() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x00412A80)(*m_instance); // .text:00412720 ; void __thiscall Client::FinishOutputText(Client *this) .text:00412720 ?FinishOutputText@Client@@UAEXXZ
+
+        // Client.GetAccountName:
+        public static accountID* GetAccountName() => ((delegate* unmanaged[Thiscall]<Client*, accountID*>)0x00401D90)(*m_instance); // .text:00401C60 ; accountID *__thiscall Client::GetAccountName(Client *this) .text:00401C60 ?GetAccountName@Client@@UAEAAVaccountID@@XZ
+
+        // Client.GetCharactersToWrapUsageTo:
+        public static int GetCharactersToWrapUsageTo() => ((delegate* unmanaged[Thiscall]<Client*, int>)0x004116A0)(*m_instance); // .text:00411340 ; int __thiscall Client::GetCharactersToWrapUsageTo(Client *this) .text:00411340 ?GetCharactersToWrapUsageTo@Client@@MAEHXZ
+
+        // Client.GetHostName:
+        public static PStringBase<char>* GetHostName() => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<char>*>)0x00401DA0)(*m_instance); // .text:00401C70 ; PStringBase<char> *__thiscall Client::GetHostName(Client *this) .text:00401C70 ?GetHostName@Client@@UBEABV?$PStringBase@D@@XZ
+
+        // Client.GetInstance:
+        public static Client* GetInstance() => ((delegate* unmanaged[Cdecl]<Client*>)0x004114C0)(); // .text:00411160 ; Client *__cdecl Client::GetInstance() .text:00411160 ?GetInstance@Client@@SAPAV1@XZ
+
+        // Client.GetLanguage:
+        public static int GetLanguage() => ((delegate* unmanaged[Thiscall]<Client*, int>)0x00411980)(*m_instance); // .text:00411620 ; int __thiscall Client::GetLanguage(Client *this) .text:00411620 ?GetLanguage@Client@@UBE?BJXZ
+
+        // Client.GetNameRuleLanguage:
+        public static UInt32 GetNameRuleLanguage() => ((delegate* unmanaged[Thiscall]<Client*, UInt32>)0x004116B0)(*m_instance); // .text:00411350 ; unsigned int __thiscall Client::GetNameRuleLanguage(Client *this) .text:00411350 ?GetNameRuleLanguage@Client@@UBEKXZ
+
+        // Client.GetWorldName:
+        public static PStringBase<UInt16>* GetWorldName() => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<UInt16>*>)0x00401DD0)(*m_instance); // .text:00401CA0 ; PStringBase<unsigned short> *__thiscall Client::GetWorldName(Client *this) .text:00401CA0 ?GetWorldName@Client@@UBEABV?$PStringBase@G@@XZ
+
+        // Client.Init:
+        public static bool Init(PStringBase<char>* windowTitle, int language_i, int region_i) => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<char>*, int, int, bool>)0x00412180)(*m_instance, windowTitle, language_i, region_i); // .text:00411E20 ; bool __thiscall Client::Init(Client *this, PStringBase<char> *windowTitle, const int language_i, const int region_i) .text:00411E20 ?Init@Client@@UAE_NABV?$PStringBase@D@@JJ@Z
+
+        // Client.InitAuth:
+        public static bool InitAuth() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x004115D0)(*m_instance); // .text:00411270 ; bool __thiscall Client::InitAuth(Client *this) .text:00411270 ?InitAuth@Client@@MAE_NXZ
+
+        // Client.InitDatabase:
+        public static bool InitDatabase(int language_i, int region_i, Byte open_readonly) => ((delegate* unmanaged[Thiscall]<Client*, int, int, Byte, bool>)0x00413070)(*m_instance, language_i, region_i, open_readonly); // .text:00412D10 ; bool __thiscall Client::InitDatabase(Client *this, const int language_i, const int region_i, bool open_readonly) .text:00412D10 ?InitDatabase@Client@@MAE_NJJ_N@Z
+
+        // Client.InitNet:
+        public static bool InitNet() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x00411E80)(*m_instance); // .text:00411B20 ; bool __thiscall Client::InitNet(Client *this) .text:00411B20 ?InitNet@Client@@MAE_NXZ
+
+        // Client.InitPreferences:
+        public static bool InitPreferences() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x00412310)(*m_instance); // .text:00411FB0 ; bool __thiscall Client::InitPreferences(Client *this) .text:00411FB0 ?InitPreferences@Client@@MAE_NXZ
+
+        // Client.InitUI:
+        public static bool InitUI(PStringBase<char>* windowTitle) => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<char>*, bool>)0x004119C0)(*m_instance, windowTitle); // .text:00411660 ; bool __thiscall Client::InitUI(Client *this, PStringBase<char> *windowTitle) .text:00411660 ?InitUI@Client@@MAE_NABV?$PStringBase@D@@@Z
+
+        // Client.IsAlreadyRunning:
+        public static bool IsAlreadyRunning() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x004122A0)(*m_instance); // .text:00411F40 ; bool __thiscall Client::IsAlreadyRunning(Client *this) .text:00411F40 ?IsAlreadyRunning@Client@@MAE_NXZ
+
+        // Client.KeepUIAlive:
+        public static void KeepUIAlive() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x00411630)(*m_instance); // .text:004112D0 ; void __thiscall Client::KeepUIAlive(Client *this) .text:004112D0 ?KeepUIAlive@Client@@QAEXXZ
+
+        // Client.OnDDDEvent:
+        public static void OnDDDEvent(DDDEvent evtNum, UInt32 nBytes) => ((delegate* unmanaged[Thiscall]<Client*, DDDEvent, UInt32, void>)0x00411BA0)(*m_instance, evtNum, nBytes); // .text:00411840 ; void __thiscall Client::OnDDDEvent(Client *this, DDDEvent evtNum, unsigned int nBytes) .text:00411840 ?OnDDDEvent@Client@@UAEXW4DDDEvent@@I@Z
+
+        // Client.ProcessLogonEventQueue:
+        public static void ProcessLogonEventQueue() => ((delegate* unmanaged[Thiscall]<Client*, void>)0x00411C20)(*m_instance); // .text:004118C0 ; void __thiscall Client::ProcessLogonEventQueue(Client *this) .text:004118C0 ?ProcessLogonEventQueue@Client@@IAEXXZ
+
+        // Client.QueryInterface:
+        public static TResult* QueryInterface(TResult* result, Turbine_GUID* i_rcInterface, void** o_ppObject) => ((delegate* unmanaged[Thiscall]<Client*, TResult*, Turbine_GUID*, void**, TResult*>)0x00401E00)(*m_instance, result, i_rcInterface, o_ppObject); // .text:00401CD0 ; TResult *__thiscall Client::QueryInterface(Client *this, TResult *result, Turbine_GUID *i_rcInterface, void **o_ppObject) .text:00401CD0 ?QueryInterface@Client@@UAE?AVTResult@@ABUTurbine_GUID@@PAPAX@Z
+
+        // Client.Release:
+        public static UInt32 Release() => ((delegate* unmanaged[Thiscall]<Client*, UInt32>)0x00401E70)(*m_instance); // .text:00401D40 ; unsigned int __thiscall Client::Release(Client *this) .text:00401D40 ?Release@Client@@UBEKXZ
+
+        // Client.RemoveDDDStatusPlugin:
+        public static bool RemoveDDDStatusPlugin(CDDDStatusPlugin* i_pPlugin) => ((delegate* unmanaged[Thiscall]<Client*, CDDDStatusPlugin*, bool>)0x00412AC0)(*m_instance, i_pPlugin); // .text:00412760 ; bool __thiscall Client::RemoveDDDStatusPlugin(Client *this, CDDDStatusPlugin *i_pPlugin) .text:00412760 ?RemoveDDDStatusPlugin@Client@@UAE_NPAVCDDDStatusPlugin@@@Z
+
+        // Client.Run:
+        public static bool Run() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x00411B10)(*m_instance); // .text:004117B0 ; bool __thiscall Client::Run(Client *this) .text:004117B0 ?Run@Client@@UAE_NXZ
+
+        // Client.SetAccountName:
+        // public static void SetAccountName(accountID* account) => ((delegate* unmanaged[Thiscall]<Client*, accountID*, void>)0xDEADBEEF)(*m_instance, account); // .text:004032B0 ; void __thiscall Client::SetAccountName(Client *this, accountID *account) .text:004032B0 ?SetAccountName@Client@@UAEXABVaccountID@@@Z
+
+        // Client.SetHostName:
+        public static void SetHostName(PStringBase<char>* newName) => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<char>*, void>)0x004021E0)(*m_instance, newName); // .text:00402040 ; void __thiscall Client::SetHostName(Client *this, PStringBase<char> *newName) .text:00402040 ?SetHostName@Client@@UAEXABV?$PStringBase@D@@@Z
+
+        // Client.SetLanguage:
+        public static void SetLanguage(PStringBase<char>* _lang) => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<char>*, void>)0x00411B50)(*m_instance, _lang); // .text:004117F0 ; void __thiscall Client::SetLanguage(Client *this, PStringBase<char> *_lang) .text:004117F0 ?SetLanguage@Client@@UAEXABV?$PStringBase@D@@@Z
+
+        // Client.SetPortA:
+        public static void SetPortA(UInt32 filters) => ((delegate* unmanaged[Thiscall]<Client*, UInt32, void>)0x00401DC0)(*m_instance, filters); // .text:00401C90 ; void __thiscall Client::SetPortA(PlayerModule *this, unsigned int filters) .text:00401C90 ?SetPortA@Client@@UAEXJ@Z
+
+        // Client.SetWorldName:
+        public static void SetWorldName(PStringBase<UInt16>* _worldName) => ((delegate* unmanaged[Thiscall]<Client*, PStringBase<UInt16>*, void>)0x00402230)(*m_instance, _worldName); // .text:00402090 ; void __thiscall Client::SetWorldName(Client *this, PStringBase<unsigned short> *_worldName) .text:00402090 ?SetWorldName@Client@@UAEXABV?$PStringBase@G@@@Z
+
+        // Client.UseTime:
+        public static bool UseTime() => ((delegate* unmanaged[Thiscall]<Client*, bool>)0x00411FA0)(*m_instance); // .text:00411C40 ; bool __thiscall Client::UseTime(Client *this) .text:00411C40 ?UseTime@Client@@UAE_NXZ
 
         // Globals:
         public static Client** m_instance = (Client**)0x008379E4; // .data:008369E4 ; Client *Client::m_instance .data:008369E4 ?m_instance@Client@@1PAV1@A
     }
+
 
     public unsafe struct gmClient {
         // Struct:
