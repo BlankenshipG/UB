@@ -2,6 +2,7 @@
 !define APPNAME "UtilityBelt"
 !define SOFTWARECOMPANY "HackThePlanet"
 !define APPGUID "{c51788b5-3c43-471a-8034-79d5865fd7bd}"
+!define SERVICEGUID "{8adc5729-db1a-4e28-9475-c4eafae1e6e7}"
 
 !define ASSEMBLY "UBLoader.dll"
 !define CLASSNAME "UBLoader.FilterCore"
@@ -58,8 +59,17 @@ Section "" CoreSection
 	File "${BUILDPATH}\UBNetworking.pdb"
 	File "${BUILDPATH}\UBNetServer.exe"
 	File "${BUILDPATH}\0Harmony.dll"
+	File "${BUILDPATH}\cimgui.dll"
+	File "${BUILDPATH}\UBService.dll"
+	File "${BUILDPATH}\Newtonsoft.Json.dll"
 	File "${BUILDPATH}\Exceptionless.dll"
 	File "${BUILDPATH}\Exceptionless.Models.dll"
+
+	SetOutPath "$INSTDIR\themes\"
+	File "${BUILDPATH}\themes\*.json"
+
+	SetOutPath "$INSTDIR\fonts\"
+	File "${BUILDPATH}\fonts\*"
 
 SectionEnd
 
@@ -88,7 +98,23 @@ Section -FinishSection
 		WriteRegStr HKLM "Software\Decal\NetworkFilters\${APPGUID}" "Uninstaller" "${APPNAME}"
 	${Else}
 		${IF} $0 != "${APPNAME}"
-			MESSAGEBOX MB_OK|MB_ICONSTOP "Skipped decal registration. A decal filter with this GUID already exists ($0), and is not ${APPNAME}.  This should not happen, but report it on gitlab or discord if you are seeing this."
+			MESSAGEBOX MB_OK|MB_ICONSTOP "Skipped decal UBLoader registration. A decal filter with this GUID already exists ($0), and is not ${APPNAME}.  This should not happen, but report it on gitlab or discord if you are seeing this."
+		${ENDIF}
+	${EndIf}
+
+	ClearErrors
+	ReadRegStr $0 HKLM "Software\Decal\Services\${SERVICEGUID}" ""
+	${If} ${Errors}
+		WriteRegStr HKLM "Software\Decal\Services\${SERVICEGUID}" "" "UBService"
+		WriteRegDWORD HKLM "Software\Decal\Services\${SERVICEGUID}" "Enabled" "1"
+		WriteRegStr HKLM "Software\Decal\Services\${SERVICEGUID}" "Object" "UBService.UBService"
+		WriteRegStr HKLM "Software\Decal\Services\${SERVICEGUID}" "Assembly" "UBService.dll"
+		WriteRegStr HKLM "Software\Decal\Services\${SERVICEGUID}" "Path" "$INSTDIR"
+		WriteRegStr HKLM "Software\Decal\Services\${SERVICEGUID}" "Surrogate" "{71A69713-6593-47EC-0002-0000000DECA1}"
+		WriteRegStr HKLM "Software\Decal\Services\${SERVICEGUID}" "Uninstaller" "${APPNAME}"
+	${Else}
+		${IF} $0 != "UBService"
+			MESSAGEBOX MB_OK|MB_ICONSTOP "Skipped decal UBService registration. A decal filter with this GUID already exists ($0), and is not UBService.  This should not happen, but report it on gitlab or discord if you are seeing this."
 		${ENDIF}
 	${EndIf}
 
@@ -98,7 +124,6 @@ Section -FinishSection
 	
 	;Clean up old plugin resources
 	Delete "$INSTDIR\SharedMemory.dll"
-	Delete "$INSTDIR\Newtonsoft.Json.dll"
 	Delete "$INSTDIR\\Resources\tiles\*.bmp"
 	RMDir "$INSTDIR\Resources\tiles\"
 	Delete "$INSTDIR\Resources\quests.xml"
@@ -117,7 +142,8 @@ Section Uninstall
 
 	;Remove from registry...
 	DeleteRegKey HKLM "Software\${SOFTWARECOMPANY}\${APPNAME}"
-	DeleteRegKey HKLM "Software\Decal\Filters\${APPGUID}"
+	DeleteRegKey HKLM "Software\Decal\NetworkFilters\${APPGUID}"
+	DeleteRegKey HKLM "Software\Decal\Services\${SERVICEGUID}"
 	DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 
 	; Delete self
@@ -132,12 +158,15 @@ Section Uninstall
 	Delete "$$INSTDIR\UBNetworking.pdb"
 	Delete "$$INSTDIR\UBNetServer.exe"
 	Delete "$INSTDIR\0Harmony.dll"
+	Delete "$INSTDIR\UBService.dll"
+	Delete "$INSTDIR\UBNetworking.dll"
+	Delete "$INSTDIR\UBNetworking.pdb"
+	Delete "$INSTDIR\UBNetServer.exe"
+	Delete "$INSTDIR\cimgui.dll"
 	Delete "$INSTDIR\SharedMemory.dll"
 	Delete "$INSTDIR\Newtonsoft.Json.dll"
 	Delete "$INSTDIR\Exceptionless.dll"
 	Delete "$INSTDIR\Exceptionless.Models.dll"
-	Delete "${BUILDPATH}\Resources\tiles\*.bmp"
-	Delete "${BUILDPATH}\Resources\quests.xml"
 	RMDir "$INSTDIR\"
 
 SectionEnd

@@ -50,6 +50,18 @@ namespace UtilityBelt.Lib.Expressions {
                 return "number";
             if (type == typeof(int))
                 return "number";
+            if (type == typeof(uint))
+                return "number";
+            if (type == typeof(byte))
+                return "number";
+            if (type == typeof(short))
+                return "number";
+            if (type == typeof(ushort))
+                return "number";
+            if (type == typeof(long))
+                return "number";
+            if (type == typeof(ulong))
+                return "number";
             if (type == typeof(double))
                 return "number";
             if (type == typeof(ParamArrayAttribute))
@@ -69,11 +81,17 @@ namespace UtilityBelt.Lib.Expressions {
             // all numbers should be doubles
             if (v.GetType() == typeof(int))
                 return Convert.ToDouble(v);
+            if (v.GetType() == typeof(uint))
+                return Convert.ToDouble(v);
             if (v.GetType() == typeof(float))
                 return Convert.ToDouble(v);
             if (v.GetType() == typeof(long))
                 return Convert.ToDouble(v);
+            if (v.GetType() == typeof(ulong))
+                return Convert.ToDouble(v);
             if (v.GetType() == typeof(short))
+                return Convert.ToDouble(v);
+            if (v.GetType() == typeof(ushort))
                 return Convert.ToDouble(v);
             if (v.GetType() == typeof(byte))
                 return Convert.ToDouble(v);
@@ -180,10 +198,6 @@ namespace UtilityBelt.Lib.Expressions {
                         continue;
                     }
 
-                    // object type means allow anything
-                    if (argTypes[i] == typeof(object))
-                        continue;
-
                     // ParamArrayAttribute means params keyword for this argument
                     if (argTypes[i] == typeof(ParamArrayAttribute)) {
                         var paramArgs = arguments.Skip(i).ToArray();
@@ -198,7 +212,20 @@ namespace UtilityBelt.Lib.Expressions {
                         continue;
                     }
 
-                    if (i < arguments.Count && arguments[i].GetType() != argTypes[i]) {
+                    // object type means allow anything
+                    if (argTypes[i] == typeof(object))
+                        continue;
+
+                    // try and convert ids to worldobjects
+                    if (argTypes[i] == typeof(ExpressionWorldObject) && arguments[i].GetType() == typeof(double)) {
+                        if (UtilityBeltPlugin.Instance.Core.Actions.IsValidObject(Convert.ToInt32(arguments[i]))) {
+                            arguments[i] = new ExpressionWorldObject(Convert.ToInt32(arguments[i]));
+                        }
+                        else {
+                            throw new Exception($"{expressionMethod.Signature} expects argument #{i + 1}/{argTypes.Length} to be a {GetFriendlyType(argTypes[i])} but an invalid (number)id was passed instead. Passed value: {arguments[i].ToString()}");
+                        }
+                    }
+                    else if (i < arguments.Count && arguments[i].GetType() != argTypes[i]) {
                         throw new Exception($"{expressionMethod.Signature} expects argument #{i + 1}/{argTypes.Length} to be a {GetFriendlyType(argTypes[i])} but a {GetFriendlyType(arguments[i].GetType())} was passed instead. Passed value: {arguments[i].ToString()}");
                     }
                 }

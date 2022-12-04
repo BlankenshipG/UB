@@ -12,7 +12,7 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using System.ComponentModel;
 using Newtonsoft.Json;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     #region VisualNav Display Config
@@ -32,7 +32,7 @@ namespace UtilityBelt.Tools {
                 "FollowArrow"
             };
 
-        public event EventHandler<SettingChangedEventArgs> Changed;
+        //public event EventHandler<SettingChangedEventArgs> Changed;
 
         [Summary("Point to point lines")]
         public readonly ColorToggleOption Lines = new ColorToggleOption(true, -65281);
@@ -272,7 +272,7 @@ On the VisualNav tab of the main UtilityBelt window you can see the different wa
             currentRoute = new VTNavRoute(routePath, UB);
             currentRoute.Parse();
 
-            if (!(UBHelper.VideoPatch.Enabled && !(UBHelper.VideoPatch.bgOnly && UBHelper.Core.isFocused))) {
+            if (UB.OverlayMap.Enabled || (!(UBHelper.VideoPatch.Enabled && !(UBHelper.VideoPatch.bgOnly && UBHelper.Core.isFocused)))) {
                 currentRoute.Draw();
             }
 

@@ -14,7 +14,7 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Lib.VTNav;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 using Hellosam.Net.Collections;
 using Newtonsoft.Json;
 using VirindiViewService.Controls;
@@ -49,10 +49,6 @@ namespace UtilityBelt.Tools {
 
         [Summary("Number of portal loops to the same location to trigger portal loop fix")]
         public readonly Setting<int> PortalLoopCount = new Setting<int>(3);
-
-        [Summary("PatchForClassic")]
-        [Hotkey("PatchForClassic", "Patch vtank spells/skills for use on classic (pre-tod) servers.")]
-        public readonly Setting<bool> PatchForClassic = new Setting<bool>(false);
         #endregion
 
         #region Commands
@@ -192,8 +188,9 @@ namespace UtilityBelt.Tools {
         [Summary("Returns the value stored in a variable")]
         [Example("getvar[myvar]", "Returns the value stored in `myvar` variable")]
         public object Getvar(string varname) {
-            if (ExpressionVariables.ContainsKey(varname))
-                return ExpressionVariables[varname];
+            if (ExpressionVariables.TryGetValue(varname, out object value)) {
+                return value;
+            }
 
             return 0;
         }
@@ -570,7 +567,7 @@ namespace UtilityBelt.Tools {
         [Summary("Pastes a message to the chatbox, leaving focus, so that the user can complete typing it")]
         [Example("chatboxpaste[test]", "pastes `test` to the chatbox, without sending")]
         public object Chatboxpaste(string text) {
-            return UBHelper.vTank.ChatboxPaste(text);
+            return VTankExtensions.ChatboxPaste(text);
         }
         #endregion //chatboxpaste[string message]
         #region echo[string message, number color]
@@ -1525,8 +1522,10 @@ namespace UtilityBelt.Tools {
         [ExpressionParameter(0, typeof(ExpressionWorldObject), "useObj", "wobject to use first")]
         [ExpressionParameter(0, typeof(ExpressionWorldObject), "onObj", "wobject to be used on")]
         [ExpressionReturn(typeof(double), "Returns 0 if failed, and 1 if it *could* succeed")]
-        [Summary("Attempts to use a worldobject on another worldobject")]
+        [Summary("Attempts to use a worldobject on another worldobject. You can use this to cast wand spells by passing the wand as the useObj and the target as onObj (must be in magic mode and have the wand equipped).")]
         [Example("actiontryapplyitem[wobjectfindininventorybynamerx[`.* Healing Kit`],wobjectwobjectgetplayer[]]", "Attempts to use any healing kit in your inventory, on yourself")]
+        [Example("actiontryapplyitem[wobjectfindininventorybyname[`Glenden Wood Recall Orb`], wobjectgetplayer[]]", "Attempts to use the Glended Wood Recall Orb spell Glenden Wood Recall (on yourself)")]
+        [Example("actiontryapplyitem[wobjectfindininventorybyname[`Ice Wand`], wobjectgetselection[]]", "Attempts to use the Ice Wand spell Avalanche on your currently selected target")]
         public object Actiontryapplyitem(ExpressionWorldObject useObj, ExpressionWorldObject onObj) {
             if (UtilityBeltPlugin.Instance.Core.Actions.BusyState != 0)
                 return 0;
@@ -1534,7 +1533,7 @@ namespace UtilityBelt.Tools {
                 return 0;
             UtilityBeltPlugin.Instance.Core.Actions.SelectItem(onObj.Id);
             if (useObj.Wo.ObjectClass == ObjectClass.WandStaffOrb)
-                UtilityBeltPlugin.Instance.Core.Actions.UseItem(useObj.Wo.Id, onObj.Wo.Id);
+                UtilityBeltPlugin.Instance.Core.Actions.UseItem(useObj.Wo.Id, 1, onObj.Wo.Id);
             else
                 UtilityBeltPlugin.Instance.Core.Actions.ApplyItem(useObj.Wo.Id, onObj.Wo.Id);
             return 1;
@@ -1560,7 +1559,7 @@ namespace UtilityBelt.Tools {
         [Summary("Attempts to take one step towards equipping any wand from the current profile's items list")]
         [Example("actiontryequipanywand[]", "Attempts to equip any wand")]
         public object Actiontryequipanywand() {
-            return UBHelper.vTank.TryEquipAnyWand();
+            return VTankExtensions.TryEquipAnyWand();
         }
         #endregion //actiontryequipanywand[]
         #region actiontrycastbyid[int spellId]
@@ -1573,7 +1572,7 @@ namespace UtilityBelt.Tools {
             var id = Convert.ToInt32(spellId);
             if (!Spells.IsKnown(id) || !Spells.HasSkillHunt(id))
                 return 2;
-            if (!UBHelper.vTank.TryEquipAnyWand())
+            if (!VTankExtensions.TryEquipAnyWand())
                 return 0;
 
             // this uses vtanks spell casting system so that peace while idle registers the action properly
@@ -1597,7 +1596,7 @@ namespace UtilityBelt.Tools {
             var id = Convert.ToInt32(spellId);
             if (!Spells.HasSkillHunt(id))
                 return 2;
-            if (!UBHelper.vTank.TryEquipAnyWand())
+            if (!VTankExtensions.TryEquipAnyWand())
                 return 0;
 
             // this uses vtanks spell casting system so that peace while idle registers the action properly
@@ -1859,13 +1858,13 @@ namespace UtilityBelt.Tools {
                 }
             }
             //Known failures
-            catch (FormatException ex) {
+            catch (FormatException) {
                 return 0;
             }
-            catch (InvalidCastException ex) {
+            catch (InvalidCastException) {
                 return 0;
             }
-            catch (Exception ex) {
+            catch (Exception) {
                 //Eat the error thrown even on successes
             }
             return 1;
@@ -1960,7 +1959,7 @@ namespace UtilityBelt.Tools {
         [Summary("Gets a reference to the named control in the named window")]
         [Example("uigetcontrol[myWindow, myControl]", "Gets a reference to the control `myControl` in the view `myWindow`")]
         public object uigetcontrol(string windowName, string controlName) {
-            if (!UBHelper.vTank.UIControlExists(windowName, controlName, out string error)) {
+            if (!VTankExtensions.UIControlExists(windowName, controlName, out string error)) {
                 Logger.Error($"uigetcontrol: {error}");
                 return 0;
             }
@@ -1976,7 +1975,7 @@ namespace UtilityBelt.Tools {
         [Summary("Changes the label text for the given UIControl. Currently only supports buttons.")]
         [Example("uisetlabel[uigetcontrol[myWindow, myControl], new label]", "Changes the control `myControl` label in the view `myWindow` to `new label`")]
         public object uisetlabel(ExpressionUIControl control, string text) {
-            if (!UBHelper.vTank.UISetLabel(control.WindowName, control.ControlName, text, out string error)) {
+            if (!VTankExtensions.UISetLabel(control.WindowName, control.ControlName, text, out string error)) {
                 Logger.Error($"uisetlabel: {error}");
                 return 0;
             }
@@ -1992,7 +1991,7 @@ namespace UtilityBelt.Tools {
         [Summary("Changes the visibility for the given UIControl. Currently only supports buttons.")]
         [Example("uisetvisible[uigetcontrol[myWindow, myControl], 0]", "Changes the control `myControl` visibility in the view `myWindow` to hidden")]
         public object uisetvisible(ExpressionUIControl control, double visible) {
-            if (!UBHelper.vTank.UISetVisible(control.WindowName, control.ControlName, visible >= 1, out string error)) {
+            if (!VTankExtensions.UISetVisible(control.WindowName, control.ControlName, visible >= 1, out string error)) {
                 Logger.Error($"uisetvisible: {error}");
                 return 0;
             }
@@ -2007,7 +2006,7 @@ namespace UtilityBelt.Tools {
         [Summary("Checks if a meta view exists")]
         [Example("uiviewexists[myWindow]", "returns true if a view with the title `myWindow` exists")]
         public object uiviewexists(string windowName) {
-            return UBHelper.vTank.UIMetaViewExists(windowName);
+            return VTankExtensions.UIMetaViewExists(windowName);
         }
         #endregion //uiviewexists[string windowName]
         #region uiviewvisible[string windowName]
@@ -2017,7 +2016,7 @@ namespace UtilityBelt.Tools {
         [Summary("Checks if a meta view is visible")]
         [Example("uiviewvisible[myWindow]", "returns true if a view with the title `myWindow` is visible")]
         public object uiviewvisible(string windowName) {
-            return UBHelper.vTank.UIMetaViewIsVisible(windowName);
+            return VTankExtensions.UIMetaViewIsVisible(windowName);
         }
         #endregion //uiviewvisible[string windowName]
         #endregion //VVS UI
@@ -2027,7 +2026,7 @@ namespace UtilityBelt.Tools {
         private int portalExitCount = 0;
         private int lastPortalExitLandcell = 0;
         private List<string> expressionExceptions = new List<string>();
-        private bool isClassicPatched;
+        //private bool isClassicPatched;
 
         public VTankControl(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -2035,54 +2034,20 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             base.Init();
-            DoVTankExpressionPatches();
-            DoVTankClassicPatches();
 
-            if (UBHelper.Core.GameState == UBHelper.GameState.In_Game) Enable();
+            if (UBHelper.Core.GameState == UBHelper.GameState.In_Game) {
+                Enable();
+                DoVTankExpressionPatches();
+            }
             else UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
 
             FixPortalLoops.Changed += VTankControl_PropertyChanged;
             PatchExpressionEngine.Changed += VTankControl_PropertyChanged;
-            PatchForClassic.Changed += VTankControl_PropertyChanged;
 
             if (FixPortalLoops) {
                 UB.Core.CharacterFilter.ChangePortalMode += CharacterFilter_ChangePortalMode;
                 isFixingPortalLoops = true;
             }
-        }
-
-        private void EchoFilter_ServerDispatch(object sender, NetworkMessageEventArgs e) {
-            try {
-                if (e.Message.Type == 0x02DD) {
-                    var key = e.Message.Value<int>("key");
-                    var skill = e.Message.Struct("value");
-                    var state = skill.Value<int>("state");
-                    if (PlayerDescSkillState.ContainsKey(key))
-                        PlayerDescSkillState[key] = state;
-                    else
-                        PlayerDescSkillState.Add(key, state);
-                    UBHelper.vTank.UpdateVTankClassicSkills(PlayerDescSkillState);
-                }
-                else if (e.Message.Type == 0xF7B0 && e.Message.Value<int>("event") == 0x0013) {
-                    var vectors = e.Message.Struct("vectors");
-                    var flags = vectors.Value<int>("flags");
-                    if ((flags & 0x00000002) != 0) {
-                        var skillCount = vectors.Value<short>("skillCount");
-                        var skills = vectors.Struct("skills");
-                        for (var i = 0; i < skillCount; i++) {
-                            var key = skills.Struct(i).Value<short>("key");
-                            var skill = skills.Struct(i).Struct("value");
-                            var state = skill.Value<int>("state");
-                            if (PlayerDescSkillState.ContainsKey(key))
-                                PlayerDescSkillState[key] = state;
-                            else
-                                PlayerDescSkillState.Add(key, state);
-                        }
-                        UBHelper.vTank.UpdateVTankClassicSkills(PlayerDescSkillState);
-                    }
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         class ExpressionErrorListener : DefaultErrorStrategy {
@@ -2096,29 +2061,7 @@ namespace UtilityBelt.Tools {
 
         public object EvaluateExpression(string expression, bool silent = true) {
             try {
-                AntlrInputStream inputStream = new AntlrInputStream(expression);
-                MetaExpressionsLexer spreadsheetLexer = new MetaExpressionsLexer(inputStream);
-                CommonTokenStream commonTokenStream = new CommonTokenStream(spreadsheetLexer);
-                MetaExpressionsParser expressionParser = new MetaExpressionsParser(commonTokenStream);
-                expressionParser.ErrorHandler = new ExpressionErrorListener();
-                MetaExpressionsParser.ParseContext parseContext = expressionParser.parse();
-                ExpressionVisitor visitor = new ExpressionVisitor();
-
-                var result = visitor.Visit(parseContext);
-
-                // check for any modifications to global/persistent variables that were accessed,
-                // and save them to the database
-                foreach (var kv in visitor.State.GlobalVariables) {
-                    if (kv.Value is ExpressionObjectBase obj && obj.HasChanges)
-                        Setgvar(kv.Key, kv.Value);
-                }
-
-                foreach (var kv in visitor.State.PersistentVariables) {
-                    if (kv.Value is ExpressionObjectBase obj && obj.HasChanges)
-                        Setpvar(kv.Key, kv.Value);
-                }
-
-                return result;
+                return CompileExpression(expression).Run();
             }
             catch (Exception ex) {
                 if (!silent && expressionExceptions.Contains(ex.ToString()))
@@ -2133,7 +2076,14 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        Dictionary<string, Lib.Models.CompiledExpression> _compiledExpressions = new Dictionary<string, Lib.Models.CompiledExpression>();
         public Lib.Models.CompiledExpression CompileExpression(string expression) {
+            Lib.Models.CompiledExpression compiledExpression = null;
+            if (_compiledExpressions.TryGetValue(expression, out compiledExpression)) {
+                return compiledExpression;
+                //_compiledExpressions.Remove()
+            }
+
             try {
                 AntlrInputStream inputStream = new AntlrInputStream(expression);
                 MetaExpressionsLexer spreadsheetLexer = new MetaExpressionsLexer(inputStream);
@@ -2141,9 +2091,10 @@ namespace UtilityBelt.Tools {
                 MetaExpressionsParser expressionParser = new MetaExpressionsParser(commonTokenStream);
                 expressionParser.ErrorHandler = new ExpressionErrorListener();
                 MetaExpressionsParser.ParseContext parseContext = expressionParser.parse();
-                ExpressionVisitor visitor = new ExpressionVisitor();
+                compiledExpression = new Lib.Models.CompiledExpression(parseContext);
+                _compiledExpressions.Add(expression, compiledExpression);
 
-                return new Lib.Models.CompiledExpression(parseContext, visitor);
+                return compiledExpression;
             }
             catch (Exception ex) {
                 expressionExceptions.Add(ex.ToString());
@@ -2159,26 +2110,10 @@ namespace UtilityBelt.Tools {
         #region VTank Patches
         private void DoVTankExpressionPatches() {
             try {
-                UBHelper.vTank.UnpatchVTankExpressions();
+                VTankExtensions.UnpatchVTankExpressions();
                 if (!PatchExpressionEngine)
                     return;
-                UBHelper.vTank.PatchVTankExpressions(new UBHelper.vTank.Del_EvaluateExpression(EvaluateExpression));
-            }
-            catch (Exception ex) { Logger.LogException(ex); Logger.Error(ex.ToString()); }
-        }
-
-        private void DoVTankClassicPatches() {
-            try {
-                if (PatchForClassic && !isClassicPatched) {
-                    UBHelper.vTank.PatchVTankClassic();
-                    UB.Core.EchoFilter.ServerDispatch += EchoFilter_ServerDispatch;
-                    isClassicPatched = true;
-                }
-                else if (!PatchForClassic && isClassicPatched) {
-                    UBHelper.vTank.UnpatchVTankClassic();
-                    UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
-                    isClassicPatched = false;
-                }
+                VTankExtensions.PatchVTankExpressions(new VTankExtensions.Del_EvaluateExpression(EvaluateExpression));
             }
             catch (Exception ex) { Logger.LogException(ex); Logger.Error(ex.ToString()); }
         }
@@ -2220,9 +2155,6 @@ namespace UtilityBelt.Tools {
             else if (e.PropertyName.Equals("PatchExpressionEngine")) {
                 DoVTankExpressionPatches();
             }
-            else if (e.PropertyName.Equals("PatchForClassic")) {
-                DoVTankClassicPatches();
-            }
         }
 
         private void CharacterFilter_ChangePortalMode(object sender, Decal.Adapter.Wrappers.ChangePortalModeEventArgs e) {
@@ -2249,6 +2181,7 @@ namespace UtilityBelt.Tools {
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
             try {
                 UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
+                DoVTankExpressionPatches();
                 Enable();
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -2270,9 +2203,9 @@ namespace UtilityBelt.Tools {
         private void DoPortalLoopFix() {
             // TODO: fixy
             return;
-            Logger.WriteToChat($"Nav: {UBHelper.vTank.Instance.NavCurrent}");
-            Util.DispatchChatToBoxWithPluginIntercept($"/vt nav save {VTNavRoute.NoneNavName}");
-            UBHelper.vTank.Instance.NavDeletePoint(0);
+            //Logger.WriteToChat($"Nav: {UBHelper.vTank.Instance.NavCurrent}");
+            //Util.DispatchChatToBoxWithPluginIntercept($"/vt nav save {VTNavRoute.NoneNavName}");
+            //UBHelper.vTank.Instance.NavDeletePoint(0);
         }
 
         protected override void Dispose(bool disposing) {
@@ -2280,15 +2213,14 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     FixPortalLoops.Changed -= VTankControl_PropertyChanged;
                     PatchExpressionEngine.Changed -= VTankControl_PropertyChanged;
-                    PatchForClassic.Changed -= VTankControl_PropertyChanged;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
                     UB.Core.CharacterFilter.Logoff -= CharacterFilter_Logoff;
-                    UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
+                    //UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
 
                     if (isFixingPortalLoops)
                         UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
                     if (PatchExpressionEngine)
-                        UBHelper.vTank.UnpatchVTankExpressions();
+                        VTankExtensions.UnpatchVTankExpressions();
 
                     base.Dispose(disposing);
                 }

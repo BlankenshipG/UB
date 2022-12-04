@@ -11,7 +11,7 @@ using uTank2.LootPlugins;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using VTClassic;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 using UtilityBelt.Lib.Expressions;
 
 namespace UtilityBelt.Tools {
@@ -44,7 +44,7 @@ Provides a command-line interface to inventory management.
         private static DateTime lastIdSpam = DateTime.MinValue, bailTimer = DateTime.MinValue, reloadLootProfileTS = DateTime.MinValue, lastAction = DateTime.MinValue;
         internal bool IGRunning = false;
         private static bool givePartialItem, isRegex = false;
-        private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven, lastIdCount, pendingGiveCount, giveDelay;
+        private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven, pendingGiveCount, giveDelay; // lastIdCount
         private LootCore lootProfile = null;
         private static string utlProfile = "", targetPlayer="", profilePath = "";
         private static readonly Dictionary<string, int> poorlyNamedKeepUptoDictionary = new Dictionary<string, int>();
@@ -171,7 +171,7 @@ Provides a command-line interface to inventory management.
             IGRunning = true;
             GetGiveItems();
 
-            lastIdCount = int.MaxValue;
+            // lastIdCount = int.MaxValue;
             bailTimer = DateTime.UtcNow;
             giveTimer = Stopwatch.StartNew();
             UB.Core.RenderFrame += Core_RenderFrame_ig;
@@ -289,14 +289,14 @@ Provides a command-line interface to inventory management.
             try {
                 lootProfile.LoadProfile(Path.Combine(profilePath, utlProfile), false);
             }
-            catch (Exception ex) {
+            catch (Exception) {
                 LogError("Unable to load loot profile. Ensure that no profile is loaded in Virindi Item Tool.");
                 return;
             }
 
             UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(30000));
             UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.ItemUse, TimeSpan.FromMilliseconds(30000));
-            lastIdCount = int.MaxValue;
+            //lastIdCount = int.MaxValue;
             IGRunning = true;
             GetIGItems();
 
@@ -512,6 +512,22 @@ Provides a command-line interface to inventory management.
             return list;
         }
         #endregion wobjectgetspellids[wobject obj]
+        #region wobjectgetactivespellids[wobject obj]
+        [ExpressionMethod("wobjectgetactivespellids")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to get spells of")]
+        [ExpressionReturn(typeof(ExpressionList), "List of spell IDs")]
+        [Summary("Returns a list of *active* spells on a World Object.")]
+        [Example("wobjectgetactivespellids[wobjectgetselection[]]", "Returns a list of *active* spell IDs of the selected item")]
+        public object Wobjectgetactivespellids(ExpressionWorldObject obj) {
+            var list = new ExpressionList();
+
+            for (var i = 0; i < obj.Wo.ActiveSpellCount; i++) {
+                list.Items.Add(obj.Wo.ActiveSpell(i));
+            }
+
+            return list;
+        }
+        #endregion wobjectgetactivespellids[wobject obj]
         #region getinventorycountbytemplatetype[string name]
         [ExpressionMethod("getinventorycountbytemplatetype")]
         [ExpressionParameter(0, typeof(double), "templatetype", "templatetype to filter by")]
@@ -557,11 +573,67 @@ Provides a command-line interface to inventory management.
             return 1;
         }
         #endregion //actiontrygiveprofile[string lootprofile, string target]
+        #region actiontrymove[objectId, destinationId, slot, addToStack]
+        [ExpressionMethod("actiontrymove")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "object", "The id/wobject of the object to move.")]
+        [ExpressionParameter(1, typeof(ExpressionWorldObject), "destination", "The id/wobject of the destination container.")]
+        [ExpressionParameter(2, typeof(double), "slot", "The slot within the container, where 0 is the first slot. If this number is greater than the number of items in the container, the object will be placed in the first unused slot in the container.")]
+        [ExpressionParameter(0, typeof(double), "addToStack", "A flag indicating whether to add the object to a stack in the pack, if one exists. (1 is add to stack, 0 dont)")]
+        [ExpressionReturn(typeof(double), "Returns 1 if it attempted to move the item, 0 if you were too busy.")]
+        [Summary("Moves an item to a container")]
+        [Example("actiontrymove[wobjectgetselection[],wobjectgetplayer[]]", "Moves the selected item to your main pack")]
+        public object Actiontrymove(ExpressionWorldObject item, ExpressionWorldObject destination, double slot=0, double addToStack=1) {
+            if (UB.Core.Actions.BusyState == 0) {
+                UB.Core.Actions.MoveItem(item.Id, destination.Id, (int)slot, addToStack != 0);
+                return 1;
+            }
+            return 0;
+        }
+        #endregion //actiontrymove[string name]
+        #region actiontrydrop[objectId]
+        [ExpressionMethod("actiontrydrop")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "object", "The id/wobject of the object to drop.")]
+        [ExpressionReturn(typeof(double), "Returns 1 if it attempted to drop the item, 0 if you were too busy.")]
+        [Summary("Drops an item")]
+        [Example("actiontrydrop[wobjectgetselection[]]", "Attempts to drop your current selection")]
+        public object Actiontrydrop(ExpressionWorldObject item) {
+            if (UB.Core.Actions.BusyState == 0) {
+                UB.Core.Actions.DropItem(item.Id);
+                return 1;
+            }
+            return 0;
+        }
+        #endregion //actiontrydrop[objectId]
+        #region actiontrysplit[objectId]
+        [ExpressionMethod("actiontrysplit")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "object", "The id/wobject of the object to split.")]
+        [ExpressionParameter(1, typeof(double), "newStackSize", "The new stack size.")]
+        [ExpressionParameter(2, typeof(ExpressionWorldObject), "destination", "Optional id/wobject of the destination container. If not specified defaults to your main pack.")]
+        [ExpressionParameter(3, typeof(double), "destinationSlot", "Optional slot position in the destination container. If not specified defaults to 0.")]
+        [ExpressionParameter(3, typeof(double), "doMerge", "Optionally merge into existing stacks. 1 will merge to existing stacks, 0 creates a new stack. If not specified defaults to 0.")]
+        [ExpressionReturn(typeof(double), "Returns 1 if it attempted to split the item, 0 if you were too busy.")]
+        [Summary("Splits an item into a new stack. This expression will cause you to select the newly created stack.")]
+        [Example("actiontrysplit[wobjectgetselection[], 10]", "Attempts to split your current selection into a new stack of 10.")]
+        public object Actiontrysplit(ExpressionWorldObject item, double newStackSize, ExpressionWorldObject destination=null, double destinationSlot = 0, double doMerge = 0) {
+            int objectId = item.Id;
+            int destinationId = (destination == null) ? UB.Core.CharacterFilter.Id : destination.Id;
+
+            if (UB.Core.Actions.BusyState == 0) {
+                var originalSelection = UB.Core.Actions.CurrentSelection;
+                UB.Core.Actions.SelectItem(objectId);
+                UB.Core.Actions.SelectedStackCount = (int)newStackSize;
+                UB.Core.Actions.MoveItem(objectId, destinationId, (int)destinationSlot, doMerge != 0);
+                return 1;
+            }
+
+            return 0;
+        }
+        #endregion //actiontrysplit[objectId]
         #endregion //Expressions
 
         // TODO: support AutoPack profiles when cramming
         public InventoryManager(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            
+
         }
 
         public override void Init() {

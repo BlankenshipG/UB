@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 
 namespace UtilityBelt.Lib {
     public class ToolBase : ISetting {
@@ -33,6 +33,10 @@ namespace UtilityBelt.Lib {
 
         protected void WriteToChat(string message, Logger.LogMessageType logMessageType=Logger.LogMessageType.Generic) {
             Logger.WriteToChat(Name + ": " + message, logMessageType);
+        }
+
+        internal virtual void RenderUI() {
+        
         }
 
         #region IDisposable Support

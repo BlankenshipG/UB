@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -11,8 +11,13 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Tools;
 using UtilityBelt.Views;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 using UtilityBelt.Lib.Expressions;
+using System.Threading;
+using ACE.DatLoader;
+using System.IO;
+using Microsoft.DirectX.Direct3D;
+using System.Runtime.InteropServices;
 
 namespace UtilityBelt {
 
@@ -135,7 +140,14 @@ namespace UtilityBelt {
         internal Database Database;
         internal UBHudManager Huds;
 
+        internal static Guid IID_IDirect3DDevice9 = new Guid("{D0223B96-BF7A-43fd-92BD-A43B0D82B9EB}");
+        internal IntPtr unmanagedD3dPtr;
+        internal Device D3Ddevice;
+
         internal List<ToolBase> LoadedTools = new List<ToolBase>();
+        private static List<string> expressionExceptions = new List<string>();
+        public CellDatDatabase CellDat => UBLoader.FilterCore.CellDat;
+        public PortalDatDatabase PortalDat => UBLoader.FilterCore.PortalDat;
 
         #region Tools
         public Plugin Plugin;
@@ -158,16 +170,21 @@ namespace UtilityBelt {
         public EquipmentManager EquipmentManager;
         public FellowshipManager FellowshipManager;
         public GameEvents GameEvents;
+        public GUI GUI;
         public HealthTracker HealthTracker;
         public InventoryManager InventoryManager;
+        public ItemDescriptions ItemDescriptions;
         public Jumper Jumper;
         public LandscapeMaps LandscapeMaps;
+        public LoginManager LoginManager;
         public Looter Looter;
         public LSD LSD;
         public Movement Movement;
         public Nametags Nametags;
         public Networking Networking;
         public NetworkUI NetworkUI;
+        public OverlayMap OverlayMap;
+        public Player Player;
         public PlayerOptions PlayerOptions;
         public Professors Professors;
         public QuestTracker QuestTracker;
@@ -175,7 +192,9 @@ namespace UtilityBelt {
         //public Tags Tags { get; private set; }
         public VisualNav VisualNav;
         public VTankControl VTank;
+        public VTankExtensions VTankExtensions;
         public VTankFellowHeals VTankFellowHeals;
+        public XPMeter XPMeter;
         public PrepClick PrepClick;
         #endregion
 
@@ -208,8 +227,14 @@ namespace UtilityBelt {
                 Core = core;
                 Host = host;
                 DatabaseFile = databaseFile;
-                WorldName = UBHelper.Core.WorldName;
-                CharacterName = UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID];
+                unsafe {
+                    WorldName = (*AcClient.Client.m_instance)->m_worldName.ToString();
+                    CharacterName = UBHelper.Core.CharacterSet[UBHelper.Core.LoginCharacterID];
+                }
+                // throw new Exception($"{WorldName} {CharacterName}"); // can't log here.
+                object a = CoreManager.Current.Decal.Underlying.GetD3DDevice(ref IID_IDirect3DDevice9);
+                Marshal.QueryInterface(Marshal.GetIUnknownForObject(a), ref IID_IDirect3DDevice9, out unmanagedD3dPtr);
+                D3Ddevice = new Device(unmanagedD3dPtr);
 
                 Util.Init(this, assemblyLocation, storagePath); //static classes can not have constructors, but still need to init variables.
                 UBHelper.Core.Startup(CharacterName);
@@ -299,6 +324,8 @@ namespace UtilityBelt {
         private void InitSettings() {
             var defaultSettingsPath = System.IO.Path.Combine(Util.AssemblyDirectory, "settings.default.json");
             var statePath = System.IO.Path.Combine(Util.GetCharacterDirectory(), "state.json");
+
+            var binder = new SettingsBinder();
 
             State = new Settings(this, statePath, p => p.SettingType == SettingType.State, null, "State");
             State.Load();
@@ -413,9 +440,10 @@ namespace UtilityBelt {
             }
         }
 
+        private readonly Regex slashUB = new Regex(@"^[/@]+ub( |$)");
         private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
-                if (e.Text.StartsWith("/ub ") || e.Text.StartsWith("@ub ") || e.Text == "/ub") {
+                if (slashUB.IsMatch(e.Text)) {
                     e.Eat = true;
 
                     var parts = e.Text.Split(' ');
@@ -519,9 +547,7 @@ namespace UtilityBelt {
             }
         }
 
-        private static List<string> expressionExceptions = new List<string>();
-
-
+        private Dictionary<ExpressionMethod, object> _expressionMethodInstanceLookup = new Dictionary<ExpressionMethod, object>();
         /// <summary>
         /// Runs a registered expression method
         /// </summary>
@@ -529,7 +555,11 @@ namespace UtilityBelt {
         /// <param name="args">method arguments</param>
         /// <returns></returns>
         public object RunExpressionMethod(ExpressionMethod expressionMethod, object[] args) {
-            var instance = expressionMethod.FieldInfo.GetValue(this);
+            if (_expressionMethodInstanceLookup.TryGetValue(expressionMethod, out object instance)) {
+                return expressionMethod.Method.Invoke(instance, args);
+            }
+            instance = expressionMethod.FieldInfo.GetValue(this);
+            _expressionMethodInstanceLookup.Add(expressionMethod, instance);
             return expressionMethod.Method.Invoke(instance, args);
         }
         #endregion
@@ -628,6 +658,7 @@ namespace UtilityBelt {
                 PlayerOptionsSettings?.Dispose();
                 AliasSettings?.Dispose();
                 GameEventsSettings?.Dispose();
+                Huds?.Dispose();
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

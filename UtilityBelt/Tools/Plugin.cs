@@ -16,7 +16,7 @@ using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib.Settings;
 using static UtilityBelt.Tools.VTankControl;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 using System.Collections.ObjectModel;
 using Hellosam.Net.Collections;
 using Exceptionless.Extensions;
@@ -34,12 +34,18 @@ namespace UtilityBelt.Tools {
             RunAt = DateTime.UtcNow.AddMilliseconds(delayMilliseconds);
         }
     }
+
     public class DelayedExpression {
+
+        private static int _nextId = 1;
+
+        public int Id;
         public string Expression;
         public double Delay;
         public DateTime RunAt;
 
         public DelayedExpression(string expression, double delayMilliseconds) {
+            Id = _nextId++;
             Expression = expression;
             Delay = delayMilliseconds;
             RunAt = DateTime.UtcNow.AddMilliseconds(delayMilliseconds);
@@ -58,6 +64,7 @@ namespace UtilityBelt.Tools {
         private int portalAttempts = 0;
         private static WorldObject portal = null;
         private bool isDelayListening;
+        private bool inPortal;
         readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
         readonly private List<DelayedExpression> delayedExpressions = new List<DelayedExpression>();
 
@@ -217,6 +224,9 @@ namespace UtilityBelt.Tools {
 
                 if (option == null || option.Setting == null) {
                     Logger.Error("Invalid option: " + name);
+                    foreach (var opt in UB.State.GetAll()) {
+                        Logger.Error($"  - {opt.FullName}");
+                    }
                     return;
                 }
 
@@ -359,10 +369,9 @@ namespace UtilityBelt.Tools {
                 UB.Core.RenderFrame += Core_RenderFrame_Delay;
             }
         }
-        public void AddDelayedExpression(string expression, double delay) {
-            Logger.Debug($"Scheduling expression `{expression}` with delay of {delay}ms");
-
+        public DelayedExpression AddDelayedExpression(string expression, double delay) {
             var delayed = new DelayedExpression(expression, delay);
+            Logger.Debug($"Scheduling expression `{expression}` (id {delayed.Id}) with delay of {delay}ms. Clear with clearexec[{delayed.Id}]");
 
             delayedExpressions.Add(delayed);
             delayedExpressions.Sort((x, y) => x.RunAt.CompareTo(y.RunAt));
@@ -371,6 +380,8 @@ namespace UtilityBelt.Tools {
                 isDelayListening = true;
                 UB.Core.RenderFrame += Core_RenderFrame_Delay;
             }
+
+            return delayed;
         }
 
         public void Core_RenderFrame_Delay(object sender, EventArgs e) {
@@ -639,86 +650,71 @@ namespace UtilityBelt.Tools {
                 return;
             }
 
-            Logger.WriteToChat($"Property Dump for {wo.Name}");
+            var output = new StringBuilder();
 
-            Logger.WriteToChat($"Id = {wo.Id} (0x{wo.Id.ToString("X8")})");
-            Logger.WriteToChat($"Name = {wo.Name}");
-            Logger.WriteToChat($"ActiveSpellCount = {wo.ActiveSpellCount}");
-            Logger.WriteToChat($"Category = {wo.Category}");
-            Logger.WriteToChat($"Coordinates = {wo.Coordinates()}");
-            Logger.WriteToChat($"GameDataFlags1 = {wo.GameDataFlags1}");
-            Logger.WriteToChat($"HasIdData = {wo.HasIdData}");
-            Logger.WriteToChat($"LastIdTime = {wo.LastIdTime}");
-            Logger.WriteToChat($"ObjectClass = {wo.ObjectClass} ({(int)wo.ObjectClass})");
-            Logger.WriteToChat($"Offset = {wo.Offset()}");
-            Logger.WriteToChat($"Orientation = {wo.Orientation()}");
-            Logger.WriteToChat($"RawCoordinates = {wo.RawCoordinates()}");
-            Logger.WriteToChat($"SpellCount = {wo.SpellCount}");
+            output.AppendLine($"Property Dump for {wo.Name}");
 
-            Logger.WriteToChat("String Values:");
-            foreach (var sk in wo.StringKeys) {
-                Logger.WriteToChat($"  {(StringValueKey)sk}({sk}) = {wo.Values((StringValueKey)sk)}");
-            }
+            output.AppendLine($"Id = {wo.Id} (0x{wo.Id.ToString("X8")})");
+            output.AppendLine($"PhysicsId = {UB.Core.Actions.PhysicsObject(wo.Id)} (0x{UB.Core.Actions.PhysicsObject(wo.Id).ToString("X8")})");
+            output.AppendLine($"Type = {wo.Type} (0x{wo.Type.ToString("X8")})");
+            output.AppendLine($"Name = {wo.Name}");
+            output.AppendLine($"ActiveSpellCount = {wo.ActiveSpellCount}");
+            output.AppendLine($"Category = {wo.Category}");
+            output.AppendLine($"Coordinates = {wo.Coordinates()}");
+            output.AppendLine($"GameDataFlags1 = {wo.GameDataFlags1}");
+            output.AppendLine($"HasIdData = {wo.HasIdData}");
+            output.AppendLine($"LastIdTime = {wo.LastIdTime}");
+            output.AppendLine($"ObjectClass = {wo.ObjectClass} ({(int)wo.ObjectClass})");
+            output.AppendLine($"Offset = {wo.Offset()}");
+            output.AppendLine($"Orientation = {wo.Orientation()}");
+            output.AppendLine($"RawCoordinates = {wo.RawCoordinates()}");
 
-            Logger.WriteToChat("Long Values:");
-            foreach (var sk in wo.LongKeys) {
-                switch ((LongValueKey)sk) {
-                    case LongValueKey.Behavior:
-                        Logger.WriteToChat($"  {(LongValueKey)sk}({sk}) = {wo.Values((LongValueKey)sk)}");
-                        foreach (BehaviorFlag v in Enum.GetValues(typeof(BehaviorFlag))) {
-                            if ((wo.Values(LongValueKey.DescriptionFormat) & (int)v) != 0) {
-                                Logger.WriteToChat($"    Has Flag: {v.ToString()}");
-                            }
-                        }
-                        break;
-
-                    case LongValueKey.Unknown10:
-                        Logger.WriteToChat($"  UseablityFlags({sk}) = {wo.Values((LongValueKey)sk)}");
-                        foreach (UseFlag v in Enum.GetValues(typeof(UseFlag))) {
-                            if ((wo.Values(LongValueKey.Flags) & (int)v) != 0) {
-                                Logger.WriteToChat($"    Has Flag: {v.ToString()}");
-                            }
-                        }
-                        break;
-
-                    case LongValueKey.PhysicsDataFlags:
-                        foreach (PhysicsState v in Enum.GetValues(typeof(PhysicsState))) {
-                            if ((wo.PhysicsDataFlags & (int)v) != 0) {
-                                Logger.WriteToChat($"    Has Flag: {v.ToString()}");
-                            }
-                        }
-                        break;
-
-                    case LongValueKey.Landblock:
-                        Logger.WriteToChat($"  {(LongValueKey)sk}({sk}) = {wo.Values((LongValueKey)sk)} ({wo.Values((LongValueKey)sk).ToString("X8")})");
-                        break;
-
-                    case LongValueKey.Icon:
-                        Logger.WriteToChat($"  {(LongValueKey)sk}({sk}) = {wo.Values((LongValueKey)sk)} (0x{(0x06000000 + wo.Values((LongValueKey)sk)).ToString("X8")})");
-                        break;
-
-                    default:
-                        Logger.WriteToChat($"  {(LongValueKey)sk}({sk}) = {wo.Values((LongValueKey)sk)}");
-                        break;
+            var stringKeys = wo.StringKeys.ToList();
+            if (stringKeys.Count > 0) {
+                stringKeys.Sort((a, b) => ((ACE.Entity.Enum.Properties.PropertyString)a).ToString().CompareTo(((ACE.Entity.Enum.Properties.PropertyString)b).ToString()));
+                output.AppendLine("String Values:");
+                foreach (var sk in stringKeys) {
+                    output.AppendLine($"  {(ACE.Entity.Enum.Properties.PropertyString)sk}({sk}) = {wo.Values((StringValueKey)sk)}");
                 }
             }
 
-            Logger.WriteToChat("Bool Values:");
-            foreach (var sk in wo.BoolKeys) {
-                Logger.WriteToChat($"  {(BoolValueKey)sk}({sk}) = {wo.Values((BoolValueKey)sk)}");
+            var intKeys = wo.LongKeys.ToList();
+            if (intKeys.Count > 0) {
+                intKeys.Sort((a, b) => ((ACE.Entity.Enum.Properties.PropertyInt)a).ToString().CompareTo(((ACE.Entity.Enum.Properties.PropertyInt)b).ToString()));
+                output.AppendLine("Int Values:");
+                foreach (var sk in intKeys) {
+                    output.AppendLine($"  {(ACE.Entity.Enum.Properties.PropertyInt)sk}({sk}) = {wo.Values((LongValueKey)sk)}");
+                }
             }
 
-            Logger.WriteToChat("Double Values:");
-            foreach (var sk in wo.DoubleKeys) {
-                Logger.WriteToChat($"  {(DoubleValueKey)sk}({sk}) = {wo.Values((DoubleValueKey)sk)}");
+            var boolKeys = wo.BoolKeys.ToList();
+            if (boolKeys.Count > 0) {
+                boolKeys.Sort((a, b) => ((ACE.Entity.Enum.Properties.PropertyBool)a).ToString().CompareTo(((ACE.Entity.Enum.Properties.PropertyBool)b).ToString()));
+                output.AppendLine("Bool Values:");
+                foreach (var sk in boolKeys) {
+                    output.AppendLine($"  {(ACE.Entity.Enum.Properties.PropertyBool)sk}({sk}) = {wo.Values((BoolValueKey)sk)}");
+                }
             }
 
-            Logger.WriteToChat("Spells:");
-            FileService service = UB.Core.Filter<FileService>();
-            for (var i = 0; i < wo.SpellCount; i++) {
-                var spell = service.SpellTable.GetById(wo.Spell(i));
-                Logger.WriteToChat($"  {spell.Name} ({wo.Spell(i)})");
+            var floatKeys = wo.DoubleKeys.ToList();
+            if (floatKeys.Count > 0) {
+                floatKeys.Sort((a, b) => ((ACE.Entity.Enum.Properties.PropertyFloat)a).ToString().CompareTo(((ACE.Entity.Enum.Properties.PropertyFloat)b).ToString()));
+                output.AppendLine("Float Values:");
+                foreach (var sk in floatKeys) {
+                    output.AppendLine($"  {(ACE.Entity.Enum.Properties.PropertyFloat)sk}({sk}) = {wo.Values((DoubleValueKey)sk)}");
+                }
             }
+
+            if (wo.SpellCount > 0) {
+                output.AppendLine($"Spells ({wo.SpellCount}):");
+                FileService service = UB.Core.Filter<FileService>();
+                for (var i = 0; i < wo.SpellCount; i++) {
+                    var spell = service.SpellTable.GetById(wo.Spell(i));
+                    output.AppendLine($"  {spell.Name} ({wo.Spell(i)})");
+                }
+            }
+
+            Logger.WriteToChat(output.ToString().Replace("\r", ""));
         }
         #endregion
         #region /ub playsound [volume] <filepath>
@@ -971,14 +967,33 @@ namespace UtilityBelt.Tools {
         [ExpressionMethod("delayexec")]
         [ExpressionParameter(0, typeof(double), "delay", "The delay in milliseconds. 1 second = 1000 milliseconds.")]
         [ExpressionParameter(1, typeof(string), "text", "The expression string to evaluate")]
-        [ExpressionReturn(typeof(object), "Returns 1")]
+        [ExpressionReturn(typeof(object), "Returns the id of the delayexec")]
         [Summary("Evaluates a string as an expression, after the specified delay")]
         [Example("delayexec[1000, `1+1`]", "evaluates the expression `1+1` after a 1000ms (1s) delay")]
         public object DelayExec(double delay, string expression) {
-            AddDelayedExpression(expression, delay);
-            return (double)1;
+            var delayed = AddDelayedExpression(expression, delay);
+            return (double)delayed.Id;
         }
         #endregion //delayexec[]
+        #region clearexec[]
+        [ExpressionMethod("clearexec")]
+        [ExpressionParameter(0, typeof(double), "id", "The delayexec id to clear")]
+        [ExpressionReturn(typeof(object), "Returns 1 if successful, 0 if delayexec with that id was not found")]
+        [Summary("Cancels the delayexec with the specified id")]
+        [Example("clearexec[delayexec[1000, `1+1`]]", "Creates a delayed exec statement and immediately cancels it.")]
+        public object Clearexec(double id) {
+            var intId = (int)id;
+            DelayedExpression exp = delayedExpressions.Find(e => e.Id == intId);
+
+            if (exp == null) {
+                return 0;
+            }
+            else {
+                delayedExpressions.Remove(exp);
+                return 1;
+            }
+        }
+        #endregion //clearexec[]
         #region ifthen[]
         [ExpressionMethod("ifthen")]
         [ExpressionParameter(0, typeof(object), "value", "value to check for truthiness")]
@@ -1068,6 +1083,15 @@ namespace UtilityBelt.Tools {
             return "";
         }
         #endregion //getdatetimeutc[string format]
+        #region getunixtime[]
+        [ExpressionMethod("getunixtime")]
+        [ExpressionReturn(typeof(string), "Returns the number of seconds since the unix epoch")]
+        [Summary("Gets the total number of seconds since the unix epoch (jan 1, 1970)")]
+        [Example("getunixtime[]", "Returns the number of seconds since the unix epoch")]
+        public double Getunixtime() {
+            return (double)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
+        }
+        #endregion //getunixtime[]
 
         #region wobjectfindnearestbytemplatetype[int templatetype]
         [ExpressionMethod("wobjectfindnearestbytemplatetype")]
@@ -1163,6 +1187,16 @@ namespace UtilityBelt.Tools {
             return 1;
         }
         #endregion //wobjectrequestdata[wobject obj]
+        #region wobjectlastidtime[wobject obj]
+        [ExpressionMethod("wobjectlastidtime")]
+        [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to check")]
+        [ExpressionReturn(typeof(double), "Returns 1")]
+        [Summary("Gets the last time a wobjects data was recieved from the server")]
+        [Example("wobjectlastidtime[wobjectgetselection[]]", "Checks the last time the server sent id data for the currently selected object")]
+        public object wobjectlastidtime(ExpressionWorldObject wobject) {
+            return wobject.Wo.LastIdTime;
+        }
+        #endregion //wobjectlastidtime[wobject obj]
         #region wobjectgetheadingto[wobject obj]
         [ExpressionMethod("getheadingto")]
         [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "World object to calculate heading towards")]
@@ -1988,9 +2022,20 @@ namespace UtilityBelt.Tools {
                 }
             }
 
-            return 0;
+            //return 0;
         }
         #endregion //uboptset[string name, object value]
+        #region isportaling[]
+        [ExpressionMethod("isportaling")]
+        [ExpressionReturn(typeof(double), "Returns 1 if in portalspace, 0 otherwise")]
+        [Summary("Checks if your character is currently in portalspace")]
+        [Example("isportaling[]", "Returns 1 if in portalspace, 0 otherwise")]
+        public object isportaling() {
+            if (UBHelper.Core.GameState != UBHelper.GameState.In_Game)
+                return (double)1;
+            return (double)(inPortal ? 1 : 0);
+        }
+        #endregion //isportaling[]
 
         #endregion //Expressions
 
@@ -2002,6 +2047,7 @@ namespace UtilityBelt.Tools {
             base.Init();
 
             UBHelper.Core.GameStateChanged += Core_GameStateChanged;
+            UB.Core.CharacterFilter.ChangePortalMode += CharacterFilter_ChangePortalMode;
             if (UBHelper.Core.GameState == UBHelper.GameState.In_Game) UB_Follow_Clear();
             else UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete_Follow;
 
@@ -2023,6 +2069,10 @@ namespace UtilityBelt.Tools {
                 UBHelper.PCap.Enable(PCapBufferDepth);
             if (!BackgroundFrameLimit.IsDefault)
                 UBHelper.SimpleFrameLimiter.bgMax = BackgroundFrameLimit;
+        }
+
+        private void CharacterFilter_ChangePortalMode(object sender, ChangePortalModeEventArgs e) {
+            inPortal = e.Type == PortalEventType.EnterPortal;
         }
 
         private void VideoPatchFocus_Changed(object sender, SettingChangedEventArgs e) {
@@ -2071,6 +2121,7 @@ namespace UtilityBelt.Tools {
                     UB.Core.RenderFrame -= Core_RenderFrame_Delay;
                     UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch_PortalOpen;
                     UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete_Follow;
+                    UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
                 }
                 disposedValue = true;
             }

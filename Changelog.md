@@ -1,4 +1,32 @@
-## 0.2.6 (TBD)
+## 0.2.8 (TBD)
+- Add `/ub xp export` to write a string version of the current experience policy to use with `/ub xp import <policy>`
+- Add functionality of MagFilter to login as a substring or index after logging out with `/ub login` tool
+- Add expressions getcharacterindex[string name], setnextlogin[string nameOrIndex], clearnextlogin[]
+- Add test mode to Looter to describe items to be looted without looting
+- Add MagTools-style ItemDescriptions
+- Add expressions: actiontrymove[], actiontrydrop[]
+- Modified expression delayexec[] to return an identifier that can be used to clear the exec with cleardelay[]
+- Add expression: actiontrysplit[]
+- All expressions that accept WorldObjects now also accept ids
+- Improve overall expression performance
+- Add support for foolproof imbues within autotinker
+- Added previously unknown `/ub propertydump` property names
+- Added new [Overlay Maps](/docs/tools/OverlayMaps/)
+- Added settings `Global.KillDisconnectedClients` to automatically close disconnected client windows
+- Fix actiontryapplyitem[] support for casting wand spells
+- add 275+ xp meter, with hud- meta expressions xp*[] and lum*[], no CLI
+- add NameTags.Pet color setting, that defaults to default Player setting, and code to apply.
+- Add UBService decal service, with new view system. Demo with `/ub opt set gui.showdemoui true`
+- Add Simple XP Meter HUD (UBService)
+- Add framework for character creation (WIP** need to move business logic out of filtercore)
+- Expand Arrow to capture different coordinate formats.
+- Add support for exchanging trade notes - this must be enabled by the setting ExchangeNotes within Autovendor
+
+## 0.2.7 (2022-07-27) [UtilityBeltInstaller-0.2.7.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/f24f9359893592252815818da7b3b7ba/UtilityBeltInstaller-0.2.7.exe)
+- Add expression: wobjectgetactivespellids[WorldObject]
+- Fix Classic Server VTank patch to *hopefully* not enable itself on retail servers...
+
+## 0.2.6(2022-07-26) [UtilityBeltInstaller-0.2.6.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/da5dc28fa4ee3b092f706c99498100cd/UtilityBeltInstaller-0.2.6.exe)
 - Add expression: getaccounthash[]
 - Add expression: wobjectgetspellids[WorldObject]
 - Add expressions: getspellexpiration[id], getspellexpirationbyname[name]
@@ -40,7 +68,10 @@
 - Add commands: /ub setmotion, /ub getmotion, /ub clearmotion
 - Add expressions: setmotion[motions, state], getmotion[motion], clearmotion[]
 - Add expression: netclients[string tag?]
-- Add support for exchanging trade notes - this must be enabled by the setting ExchangeNotes within Autovendor
+- Add expression: wobjectlastidtime[wobject], getunixtime[]
+- Add expression: isportaling[]
+- Fix VTank.PatchForClassic now works on ACE Classic and is more reliable
+- Change `/ub` command match to a regex, so it accepts `valid`:tm: commands like `/////////@@@@@@@@@@@@@@@@@@@/ub`
 
 ## 0.2.5 (2021-10-06) [UtilityBeltInstaller-0.2.5.exe](https://gitlab.com/utilitybelt/utilitybelt.gitlab.io/uploads/dd7285b144ef9327bf8041c64841c22f/UtilityBeltInstaller-0.2.5.exe)
 - Add expressions: wobjectgetdoubleprop[], wobjectgetboolprop[], wobjectgetstringprop[], wobjecthasdata[], wobjectrequestdata[]

@@ -10,7 +10,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
-using UBLoader.Lib.Settings;
+using UBService.Lib.Settings;
 
 namespace UtilityBelt.Tools {
     [Name("EquipmentManager")]
@@ -446,7 +446,7 @@ When invoked, Equipment Manager will attempt to load a VTank loot profile in one
                     try {
                         ((VTClassic.LootCore)lootProfile).LoadProfile(profilePath, false);
                     }
-                    catch (Exception ex) {
+                    catch (Exception) {
                         LogError("Unable to load loot profile. Ensure that no profile is loaded in Virindi Item Tool.");
                         return;
                     }

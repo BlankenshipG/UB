@@ -5,7 +5,7 @@
   <PropertyGroup>
     <Major>0</Major>
     <Minor>2</Minor>
-    <Build>6</Build>
+    <Build>8</Build>
     <Revision>0</Revision>
     <Branch>master</Branch>
   </PropertyGroup>
@@ -34,13 +34,20 @@
     <ErrorReport>prompt</ErrorReport>
     <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>10</LangVersion>
     <DebugSymbols>true</DebugSymbols>
     <CodeAnalysisIgnoreGeneratedCode>true</CodeAnalysisIgnoreGeneratedCode>
+    <NoWarn>1591</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="0Harmony, Version=1.2.0.1, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\UBLoader\Deps\0Harmony.dll</HintPath>
+    </Reference>
+    <Reference Include="ACE.DatLoader, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\UBLoader\Deps\ACE.DatLoader.dll</HintPath>
+      <Private>False</Private>
     </Reference>
     <Reference Include="Antlr4.Runtime, Version=4.6.0.0, Culture=neutral, PublicKeyToken=09abb75b9ed49849, processorArchitecture=MSIL">
       <HintPath>..\packages\Antlr4.Runtime.4.6.6\lib\net35-client\Antlr4.Runtime.dll</HintPath>
@@ -84,6 +91,12 @@
     <Reference Include="Microsoft.DirectX, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
       <Private>False</Private>
     </Reference>
+    <Reference Include="Microsoft.DirectX.Direct3D, Version=1.0.2902.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>C:\Windows\Microsoft.NET\DirectX for Managed Code\1.0.2902.0\Microsoft.DirectX.Direct3D.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.VisualC" />
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\UBLoader\Deps\Newtonsoft.Json.dll</HintPath>
       <Private>False</Private>
@@ -131,6 +144,7 @@
     <Compile Include="Lib\Actions\ChatExpressionAction.cs" />
     <Compile Include="Lib\Actions\ExpressionAction.cs" />
     <Compile Include="Lib\Attributes.cs" />
+    <Compile Include="Lib\Camera.cs" />
     <Compile Include="Lib\Chat\ChatType.cs" />
     <Compile Include="Lib\Constants\WeenieType.cs" />
     <Compile Include="Lib\Coordinate.cs" />
@@ -138,6 +152,7 @@
     <Compile Include="Lib\Dungeon\DungeonCell.cs" />
     <Compile Include="Lib\Dungeon\DungeonLayer.cs" />
     <Compile Include="Lib\Dungeon\IsDungeon.cs" />
+    <Compile Include="Lib\LandblockGeometry.cs" />
     <Compile Include="Lib\Expressions\ExpressionCoordinates.cs" />
     <Compile Include="Lib\Expressions\ExpressionList.cs" />
     <Compile Include="Lib\Expressions\ExpressionDictionary.cs" />
@@ -146,6 +161,7 @@
     <Compile Include="Lib\Expressions\ExpressionUIControl.cs" />
     <Compile Include="Lib\Expressions\ExpressionVisitor.cs" />
     <Compile Include="Lib\Expressions\ExpressionWorldObject.cs" />
+    <Compile Include="Lib\Extensions.cs" />
     <Compile Include="Lib\GameEvents\BaseGameEvent.cs" />
     <Compile Include="Lib\GameEvents\CharacterDeathGameEvent.cs" />
     <Compile Include="Lib\GameEvents\LoginCompleteGameEvent.cs" />
@@ -177,6 +193,8 @@
     <Compile Include="Lib\Networking\Messages\CharacterPositionMessage.cs" />
     <Compile Include="Lib\Networking\Messages\TrackedItemUpdateMessage.cs" />
     <Compile Include="Lib\Networking\TrackedItemStatus.cs" />
+    <Compile Include="Lib\DynamicObjectGeometry.cs" />
+    <Compile Include="Lib\Settings\ChatLogRule.cs" />
     <Compile Include="Lib\Settings\Chat\AttackOnTargetOption.cs" />
     <Compile Include="Lib\Networking\Messages\CastAttemptMessage.cs" />
     <Compile Include="Lib\Networking\Messages\CastSuccessMessage.cs" />
@@ -188,8 +206,10 @@
     <Compile Include="Lib\Settings\Chat\OthersCastOption.cs" />
     <Compile Include="Lib\Settings\Chat\RechargeOptions.cs" />
     <Compile Include="Lib\Settings\Chat\YouCastOption.cs" />
+    <Compile Include="Lib\Settings\ColorToggleRenderOption.cs" />
     <Compile Include="Lib\Settings\NametagDisplay.cs" />
     <Compile Include="Lib\Settings\PluginMessageDisplay.cs" />
+    <Compile Include="Lib\Settings\SerializationBinder.cs" />
     <Compile Include="Lib\Settings\TrackedItem.cs" />
     <Compile Include="Lib\Spells.cs" />
     <Compile Include="Lib\TextureCache.cs" />
@@ -200,16 +220,29 @@
     <Compile Include="Lib\ToolBase.cs" />
     <Compile Include="Lib\Database.cs" />
     <Compile Include="Lib\Actions\BaseAction.cs" />
-    <Compile Include="Lib\UBHud.cs" />
-    <Compile Include="Lib\UBHudManager.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Block.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Button.cs" />
+    <Compile Include="Lib\UBHud\UBHud.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Element.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Enums.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Image.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Label.cs" />
+    <Compile Include="Lib\UBHud\UBHud.Titlebar.cs" />
+    <Compile Include="Lib\UBHud\UBHudManager.cs" />
     <Compile Include="Lib\VCS_Connector.cs" />
     <Compile Include="Lib\VHS_Connector.cs" />
+    <Compile Include="Tools\GUI.cs" />
+    <Compile Include="Tools\Player.cs" />
+    <Compile Include="Tools\XPMeter.cs" />
+    <Compile Include="Tools\OverlayMap.cs" />
     <Compile Include="Tools\AutoXp.cs" />
     <Compile Include="Tools\ChatFilter.cs" />
     <Compile Include="Tools\ChatHandler.cs" />
     <Compile Include="Tools\Aliases.cs" />
     <Compile Include="Tools\Arrow.cs" />
     <Compile Include="Tools\GameEvents.cs" />
+    <Compile Include="Tools\ItemDescriptions.cs" />
+    <Compile Include="Tools\LoginManager.cs" />
     <Compile Include="Tools\Looter.cs" />
     <Compile Include="Tools\Movement.cs" />
     <Compile Include="Tools\Networking.cs" />
@@ -260,6 +293,7 @@
     <Compile Include="Tools\PrepClick.cs" />
     <Compile Include="Tools\Professors.cs" />
     <Compile Include="Tools\SpellManager.cs" />
+    <Compile Include="Tools\VTankExtensions.cs" />
     <Compile Include="UtilityBelt.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Tools\Assessor.cs" />
@@ -285,6 +319,10 @@
     <Compile Include="Views\ConfirmationDialog.cs" />
     <Compile Include="Views\DictionaryEditor.cs" />
     <Compile Include="Views\EnumFlagEditor.cs" />
+    <Compile Include="Views\Inspector\DynamicEventHandler.cs" />
+    <Compile Include="Views\Inspector\EventMonitor.cs" />
+    <Compile Include="Views\Inspector\Inspector.cs" />
+    <Compile Include="Views\Inspector\MethodInspector.cs" />
     <Compile Include="Views\KeyValueTreeView.cs" />
     <Compile Include="Views\ItemGiver.cs" />
     <Compile Include="Views\LandscapeMapsView.cs" />
@@ -1037,6 +1075,11 @@
       <Name>UBNetworking</Name>
       <Private>False</Private>
     </ProjectReference>
+    <ProjectReference Include="..\UBService\UBService.csproj">
+      <Project>{8adc5729-db1a-4e28-9475-c4eafae1e6e7}</Project>
+      <Name>UBService</Name>
+      <Private>False</Private>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Views\DictionaryEditor.xml">
@@ -1059,6 +1102,22 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Views\NetworkClientsView.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\icons\eye.png" />
+    <EmbeddedResource Include="Resources\icons\inspector.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\icons\settings.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\icons\settings-editor.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\icons\info.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\icons\delete.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
