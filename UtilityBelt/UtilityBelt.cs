@@ -182,6 +182,7 @@ namespace UtilityBelt {
         public LSD LSD;
         public Movement Movement;
         public Nametags Nametags;
+        public Navigation Navigation;
         public Tools.Networking Networking;
         public NetworkUI NetworkUI;
         public OverlayMap OverlayMap;

@@ -1,11 +1,14 @@
 ﻿using ACE.DatLoader;
+using ACE.DatLoader.Entity;
 using ACE.DatLoader.FileTypes;
 using Decal.Adapter;
 using Decal.Filters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using UtilityBelt.Common.Messages.Types;
+using UtilityBelt.Lib.Navigation;
 using Frame = ACE.DatLoader.Entity.Frame;
 
 namespace UtilityBelt.Lib {
@@ -24,6 +27,8 @@ namespace UtilityBelt.Lib {
         public uint Landblock { get; }
         private List<byte> Height { get; } = new List<byte>();
         private List<ushort> Terrain { get; } = new List<ushort>();
+        public List<List<Vector3>> Polygons { get; } = new List<List<Vector3>>();
+        public List<List<Vector3>> Portals { get; } = new List<List<Vector3>>();
 
 
         private CellDatDatabase CellDat { get => UtilityBeltPlugin.Instance.CellDat; }
@@ -38,33 +43,30 @@ namespace UtilityBelt.Lib {
 
         private void LoadLandblock() {
             try {
-                WalkableTriangles.Clear();
-                OtherTriangles.Clear();
-                StaticTriangles.Clear();
-                Vertices.Clear();
-                VerticesTypes.Clear();
-
                 var lbInfoId = (uint)(0xFFFE + (Landblock & 0xFFFF0000));
                 var lbDataId = (uint)(0xFFFF + (Landblock & 0xFFFF0000));
-                Logger.Debug($"Attempting to load landblock: 0x{lbInfoId:X8}");
+                Logger.Debug($"Attempting to load landblock: 0x{Landblock:X8} {IsDungeon()}");
 
                 var landblockInfo = CellDat.ReadFromDat<LandblockInfo>(lbInfoId);
                 var landblockData = CellDat.ReadFromDat<CellLandblock>(lbDataId);
                 var frames = new List<Frame>();
 
-                for (var i = 0; i < landblockInfo.NumCells; i++) {
-                    EnvCell cell = CellDat.ReadFromDat<EnvCell>((uint)((landblockInfo.Id >> 16 << 16) + 0x00000100 + i));
+                // we only want to render these while inside of a dungeon
+                if (IsDungeon()) {
+                    for (var i = 0; i < landblockInfo.NumCells; i++) {
+                        EnvCell cell = CellDat.ReadFromDat<EnvCell>((uint)((landblockInfo.Id >> 16 << 16) + 0x00000100 + i));
 
-                    var tempFrames = frames.ToList();
-                    tempFrames.Add(cell.Position);
+                        var tempFrames = frames.ToList();
+                        tempFrames.Add(cell.Position);
 
-                    LoadEnvironment(cell.EnvironmentId, tempFrames, cell.CellStructure);
+                        LoadEnvironment(cell.EnvironmentId, tempFrames, cell.CellStructure);
 
-                    if (cell.StaticObjects != null && cell.StaticObjects.Count > 0) {
-                        foreach (var staticObject in cell.StaticObjects) {
-                            var sFrames = new List<Frame>();
-                            sFrames.Add(staticObject.Frame);
-                            LoadSetupOrGfxObj(staticObject.Id, sFrames, GeometryType.StaticObject);
+                        if (cell.StaticObjects != null && cell.StaticObjects.Count > 0) {
+                            foreach (var staticObject in cell.StaticObjects) {
+                                var sFrames = new List<Frame>();
+                                sFrames.Add(staticObject.Frame);
+                                LoadSetupOrGfxObj(staticObject.Id, sFrames, GeometryType.StaticObject);
+                            }
                         }
                     }
                 }
@@ -78,18 +80,21 @@ namespace UtilityBelt.Lib {
                     }
                 }
 
+                if (IsDungeon())
+                    return;
+
+                // building outlines.  when we transition into a building we switch to a navmesh for just that building 
                 if (landblockInfo.Buildings != null && landblockInfo.Buildings.Count > 0) {
                     for (var i = 0; i < landblockInfo.Buildings.Count; i++) {
                         var building = landblockInfo.Buildings[i];
+
                         var sFrames = frames.ToList();
                         sFrames.Add(building.Frame);
                         LoadSetupOrGfxObj(building.ModelId, sFrames, GeometryType.StaticObject);
                     }
                 }
 
-                if (IsDungeon())
-                    return;
-
+                //terrain
                 if (landblockData.Height != null && landblockData.Height.Count > 0) {
                     for (int i = 0; i < 81; i++) {
                         Height.Add(landblockData.Height[i]);
@@ -130,17 +135,288 @@ namespace UtilityBelt.Lib {
                     }
                 }
 
+                var RegionDesc = PortalDat.ReadFromDat<RegionDesc>(0x13000000);
+
+                var blockX = (Landblock >> 24) * 8;
+                var blockY = (Landblock >> 16 & 0xFF) * 8;
+                for (uint i = 0; i < landblockData.Terrain.Count; i++) {
+                    var terrain = landblockData.Terrain[(int)i];
+
+                    var terrainType = terrain >> 2 & 0x1F;      // TerrainTypes table size = 32 (grass, desert, volcano, etc.)
+                    var sceneType = terrain >> 11;              // SceneTypes table size = 89 total, 32 which can be indexed for each terrain type
+
+                    var sceneInfo = (int)RegionDesc.TerrainInfo.TerrainTypes[terrainType].SceneTypes[sceneType];
+                    var scenes = RegionDesc.SceneInfo.SceneTypes[sceneInfo].Scenes;
+                    if (scenes.Count == 0) continue;
+
+                    var cellX = i / 9;
+                    var cellY = i % 9;
+
+                    var globalCellX = (uint)(cellX + blockX);
+                    var globalCellY = (uint)(cellY + blockY);
+
+                    var cellMat = globalCellY * (712977289 * globalCellX + 1813693831) - 1109124029 * globalCellX + 2139937281;
+                    var offset = cellMat * 2.3283064e-10;
+                    var scene_idx = (int)(scenes.Count * offset);
+                    if (scene_idx >= scenes.Count) scene_idx = 0;
+
+                    var sceneId = scenes[scene_idx];
+
+                    var scene = PortalDat.ReadFromDat<Scene>(sceneId);
+
+                    var cellXMat = -1109124029 * globalCellX;
+                    var cellYMat = 1813693831 * globalCellY;
+                    cellMat = 1360117743 * globalCellX * globalCellY + 1888038839;
+
+                    for (uint j = 0; j < scene.Objects.Count; j++) {
+                        var obj = scene.Objects[(int)j];
+                        var noise = (uint)(cellXMat + cellYMat - cellMat * (23399 + j)) * 2.3283064e-10;
+                        if (noise < obj.Freq && obj.ObjId != 0 && obj.WeenieObj == 0) {
+                            var sFrames = frames.ToList();
+                            var position = Displace(obj, globalCellX, globalCellY, j);
+
+                            var lx = cellX * 24 + position.X;
+                            var ly = cellY * 24 + position.Y;
+
+                            if (lx < 0 || ly < 0 || lx > 192 || ly > 192)
+                                continue;
+
+                            var loc = new Vector3(lx, ly, GetZ(lx, ly));
+                            if (OnRoad(loc))
+                                continue;
+
+                            var frame = new Frame(loc, obj.BaseLoc.Orientation);
+                            sFrames.Add(frame);
+                            var scale = ScaleObj(obj, globalCellX, globalCellY, j);
+
+                            LoadSetupOrGfxObj(obj.ObjId, sFrames, GeometryType.StaticObject, scale);
+                        }
+                    }
+                }
 
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+        public static float ScaleObj(ObjectDesc obj, uint x, uint y, uint k) {
+            var scale = 1.0f;
 
-        private bool IsDungeon() {
-            if ((CoreManager.Current.Actions.Landcell & 0x0000FFFF) < 0x0100) {
+            var minScale = obj.MinScale;
+            var maxScale = obj.MaxScale;
+
+            if (minScale == maxScale)
+                scale = maxScale;
+            else
+                scale = (float)(Math.Pow(maxScale / minScale,
+                    (1813693831 * y - (k + 32593) * (1360117743 * y * x + 1888038839) - 1109124029 * x) * 2.3283064e-10) * minScale);
+
+            return scale;
+        }
+
+        public bool OnRoad(Vector3 obj) {
+            int x = (int)(obj.X / 24.0f);
+            int y = (int)(obj.Y / 24.0f);
+
+            float rMin = 5.0f;
+            float rMax = 24.0f - 5.0f;
+
+            int x0 = x;
+            int x1 = x0 + 1;
+            int y0 = y;
+            int y1 = y0 + 1;
+
+            uint r0 = GetRoad(x0, y0);
+            uint r1 = GetRoad(x0, y1);
+            uint r2 = GetRoad(x1, y0);
+            uint r3 = GetRoad(x1, y1);
+
+            if (r0 == 0 && r1 == 0 && r2 == 0 && r3 == 0)
+                return false;
+
+            float dx = obj.X - x * 24.0f;
+            float dy = obj.Y - y * 24.0f;
+
+            if (r0 > 0) {
+                if (r1 > 0) {
+                    if (r2 > 0) {
+                        if (r3 > 0)
+                            return true;
+                        else
+                            return (dx < rMin || dy < rMin);
+                    }
+                    else {
+                        if (r3 > 0)
+                            return (dx < rMin || dy > rMax);
+                        else
+                            return (dx < rMin);
+                    }
+                }
+                else {
+                    if (r2 > 0) {
+                        if (r3 > 0)
+                            return (dx > rMax || dy < rMin);
+                        else
+                            return (dy < rMin);
+                    }
+                    else {
+                        if (r3 > 0)
+                            return (Math.Abs(dx - dy) < rMin);
+                        else
+                            return (dx + dy < rMin);
+                    }
+                }
+            }
+            else {
+                if (r1 > 0) {
+                    if (r2 > 0) {
+                        if (r3 > 0)
+                            return (dx > rMax || dy > rMax);
+                        else
+                            return (Math.Abs(dx + dy - 24.0f) < rMin);
+                    }
+                    else {
+                        if (r3 > 0)
+                            return (dy > rMax);
+                        else
+                            return (24.0f + dx - dy < rMin);
+                    }
+                }
+                else {
+                    if (r2 > 0) {
+                        if (r3 > 0)
+                            return (dx > rMax);
+                        else
+                            return (24.0f - dx + dy < rMin);
+                    }
+                    else {
+                        if (r3 > 0)
+                            return (24.0f * 2f - dx - dy < rMin);
+                        else
+                            return false;
+                    }
+                }
+            }
+        }
+
+        public uint GetRoad(int x, int y) {
+            ushort t0 = Terrain[x * 9 + y];
+            t0 = (ushort)(t0 & ((1 << 2) - 1));
+            return t0;
+        }
+
+        /// <summary>
+        /// Calculates the z value on the CellLandblock plane at coordinate x,y
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <returns>The Z value for a given X/Y in the CellLandblock</returns>
+        public float GetZ(float x, float y) {
+            x = Math.Abs(x);
+            y = Math.Abs(y);
+            // Find the exact tile in the 8x8 square grid. The cell is 192x192, so each tile is 24x24
+            uint tileX = (uint)Math.Ceiling(x / 24) - 1; // Subract 1 to 0-index these
+            uint tileY = (uint)Math.Ceiling(y / 24) - 1; // Subract 1 to 0-index these
+
+            uint v1 = tileX * 9 + tileY;
+            uint v2 = tileX * 9 + tileY + 1;
+            uint v3 = (tileX + 1) * 9 + tileY;
+
+            if (v1 >= 81 || v2 >= 81 || v3 >= 81)
+                return 0;
+
+            //Program.Log($"{x}, {y} -- {v1}, {v2}, {v3}");
+
+            var p1 = new Vector3();
+            p1.X = tileX * 24;
+            p1.Y = tileY * 24;
+            p1.Z = Height[(int)v1] * 2;
+
+            var p2 = new Vector3();
+            p2.X = tileX * 24;
+            p2.Y = (tileY + 1) * 24;
+            p2.Z = Height[(int)v2] * 2;
+
+            var p3 = new Vector3();
+            p3.X = (tileX + 1) * 24;
+            p3.Y = tileY * 24;
+            p3.Z = Height[(int)v3] * 2;
+
+            return GetPointOnPlane(p1, p2, p3, x, y);
+        }
+
+        /// <summary>
+        /// Note that we only need 3 unique points to calculate our plane.
+        /// https://social.msdn.microsoft.com/Forums/en-US/1b32dc40-f84d-4365-a677-b59e49d41eb0/how-to-calculate-a-point-on-a-plane-based-on-a-plane-from-3-points?forum=vbgeneral 
+        /// </summary>
+        private float GetPointOnPlane(Vector3 p1, Vector3 p2, Vector3 p3, float x, float y) {
+            var v1 = new Vector3();
+            var v2 = new Vector3();
+            var abc = new Vector3();
+
+            v1.X = p1.X - p3.X;
+            v1.Y = p1.Y - p3.Y;
+            v1.Z = p1.Z - p3.Z;
+
+            v2.X = p2.X - p3.X;
+            v2.Y = p2.Y - p3.Y;
+            v2.Z = p2.Z - p3.Z;
+
+            abc.X = (v1.Y * v2.Z) - (v1.Z * v2.Y);
+            abc.Y = (v1.Z * v2.X) - (v1.X * v2.Z);
+            abc.Z = (v1.X * v2.Y) - (v1.Y * v2.X);
+
+            float d = (abc.X * p3.X) + (abc.Y * p3.Y) + (abc.Z * p3.Z);
+
+            float z = (d - (abc.X * x) - (abc.Y * y)) / abc.Z;
+
+            return z;
+        }
+
+        /// <summary>
+        /// Displaces a scenery object into a pseudo-randomized location
+        /// </summary>
+        /// <param name="obj">The object description</param>
+        /// <param name="ix">The global cell X-offset</param>
+        /// <param name="iy">The global cell Y-offset</param>
+        /// <param name="iq">The scene index of the object</param>
+        /// <returns>The new location of the object</returns>
+        public static Vector3 Displace(ObjectDesc obj, uint ix, uint iy, uint iq) {
+            float x;
+            float y;
+            float z;
+
+            var loc = obj.BaseLoc.Origin;
+
+            if (obj.DisplaceX <= 0)
+                x = loc.X;
+            else
+                x = (float)((1813693831 * iy - (iq + 45773) * (1360117743 * iy * ix + 1888038839) - 1109124029 * ix)
+                    * 2.3283064e-10 * obj.DisplaceX + loc.X);
+
+            if (obj.DisplaceY <= 0)
+                y = loc.Y;
+            else
+                y = (float)((1813693831 * iy - (iq + 72719) * (1360117743 * iy * ix + 1888038839) - 1109124029 * ix)
+                    * 2.3283064e-10 * obj.DisplaceY + loc.Y);
+
+            z = loc.Z;
+
+            var quadrant = (1813693831 * iy - ix * (1870387557 * iy + 1109124029) - 402451965) * 2.3283064e-10;
+
+            if (quadrant >= 0.75) return new Vector3(y, -x, z);
+            if (quadrant >= 0.5) return new Vector3(-x, -y, z);
+            if (quadrant >= 0.25) return new Vector3(-y, x, z);
+
+            return new Vector3(x, y, z);
+        }
+
+
+        public bool IsDungeon() {
+            if ((Landblock & 0x0000FFFF) < 0x0100) {
                 return false;
             }
+            return true;
 
-            int dungeonId = (int)(CoreManager.Current.Actions.Landcell & 0xFFFF0000);
+            int dungeonId = (int)(Landblock & 0xFFFF0000);
             bool isDungeon;
 
 
@@ -167,8 +443,8 @@ namespace UtilityBelt.Lib {
 
         private void LoadEnvironment(uint cellFileIndex, List<Frame> frames, int envCellIndex = -1) {
             var environment = PortalDat.ReadFromDat<ACE.DatLoader.FileTypes.Environment>(cellFileIndex);
-            if (environment.Id == (uint)0x0D0000CA || environment.Id == (uint)0x0D00016D)
-                return;
+            //if (environment.Id == (uint)0x0D0000CA || environment.Id == (uint)0x0D00016D)
+            //    return;
 
             if (envCellIndex >= 0) {
                 var polys = environment.Cells[(uint)envCellIndex].PhysicsPolygons;
@@ -185,26 +461,26 @@ namespace UtilityBelt.Lib {
             }
         }
 
-        private void LoadSetupOrGfxObj(uint id, List<Frame> sFrames, GeometryType gType) {
+        private void LoadSetupOrGfxObj(uint id, List<Frame> sFrames, GeometryType gType, float scale = 1.0f) {
             if ((id & 0x02000000) != 0) {
-                LoadSetup(id, sFrames, gType);
+                LoadSetup(id, sFrames, gType, scale);
             }
             else {
-                LoadGfxObj(id, sFrames, gType);
+                LoadGfxObj(id, sFrames, gType, scale);
             }
         }
 
-        private void LoadGfxObj(uint cellFileIndex, List<Frame> frames, GeometryType gType) {
+        private void LoadGfxObj(uint cellFileIndex, List<Frame> frames, GeometryType gType, float scale = 1.0f) {
             var gfxObj = PortalDat.ReadFromDat<GfxObj>(cellFileIndex);
             if (gfxObj == null)
                 return;
             foreach (var pkv in gfxObj.PhysicsPolygons) {
                 var vertices = pkv.Value.VertexIds.Select(v => gfxObj.VertexArray.Vertices[(ushort)v].Origin).ToList();
-                AddPolygon(vertices, frames, gType);
+                AddPolygon(vertices, frames, gType, scale);
             }
         }
 
-        private void LoadSetup(uint cellFileIndex, List<Frame> frames, GeometryType gType) {
+        private void LoadSetup(uint cellFileIndex, List<Frame> frames, GeometryType gType, float scale = 1.0f) {
             var setupModel = PortalDat.ReadFromDat<SetupModel>(cellFileIndex);
             bool hasPhysicsPolys = false;
 
@@ -221,7 +497,7 @@ namespace UtilityBelt.Lib {
                 foreach (var cSphere in setupModel.CylSpheres) {
                     List<List<Vector3>> polys = GetCylSpherePolygons(cSphere.Origin, cSphere.Height, cSphere.Radius, false);
                     foreach (var poly in polys) {
-                        AddPolygon(poly, frames, GeometryType.StaticObject);
+                        AddPolygon(poly, frames, GeometryType.StaticObject, scale);
                     }
                 }
             }
@@ -230,7 +506,7 @@ namespace UtilityBelt.Lib {
                 foreach (var sphere in setupModel.Spheres) {
                     List<List<Vector3>> polys = GetSpherePolygons(sphere.Origin, sphere.Radius);
                     foreach (var poly in polys) {
-                        AddPolygon(poly, frames, GeometryType.StaticObject);
+                        AddPolygon(poly, frames, GeometryType.StaticObject, scale);
                     }
                 }
             }
@@ -239,15 +515,16 @@ namespace UtilityBelt.Lib {
             for (var i = 0; i < setupModel.Parts.Count; i++) {
                 // always use PlacementFrames[0] ?
                 var tempFrames = frames.ToList(); // clone
-                tempFrames.Insert(0, setupModel.PlacementFrames.Last().Value.AnimFrame.Frames.Last());
-                LoadGfxObj(setupModel.Parts[i], tempFrames, gType);
+                tempFrames.Insert(0, setupModel.PlacementFrames.Last().Value.AnimFrame.Frames[i]);
+                LoadGfxObj(setupModel.Parts[i], tempFrames, gType, scale);
             }
         }
 
-        public void AddPolygon(List<Vector3> vertices, List<Frame> frames, GeometryType gType) {
+        public void AddPolygon(List<Vector3> vertices, List<Frame> frames, GeometryType gType, float scale = 1.0f) {
             var poly = new List<Vector3>();
             for (var i = 0; i < vertices.Count; i++) {
                 var vertice = vertices[i];
+                vertice *= scale;
                 foreach (var frame in frames) {
                     vertice = Transform(vertice, frame.Orientation);
                     vertice += frame.Origin;
@@ -261,6 +538,8 @@ namespace UtilityBelt.Lib {
 
                 poly.Add(vertice);
             }
+
+            Polygons.Add(poly);
 
             // split to triangles
             for (int i = 2; i < poly.Count; i++) {
@@ -353,7 +632,7 @@ namespace UtilityBelt.Lib {
 
             Icosahedron(vectors, indices);
 
-            for (var i = 0; i < 3; i++)
+            for (var i = 0; i < 2; i++)
                 Subdivide(vectors, indices, true);
 
             /// normalize vectors to "inflate" the icosahedron into a sphere.
@@ -474,6 +753,81 @@ namespace UtilityBelt.Lib {
             return results;
         }
 
+        public string ToObjString() {
+            var w = new ObjWriter(true);
+            foreach (var poly in Polygons) {
+                w.AddPolygon(poly);
+            }
+
+            return w.ToObjString();
+        }
+
+        class ObjWriter {
+            public List<Vector3> Vertices { get; } = new List<Vector3>();
+            public List<List<int>> Polygons { get; } = new List<List<int>>();
+
+            private List<Frame> frames;
+            private bool flipYZAxes;
+
+            public ObjWriter(bool flipYZAxes) {
+                this.flipYZAxes = flipYZAxes;
+            }
+
+            public void AddPolygon(List<Vector3> vertices) {
+                var poly = new List<int>();
+                for (var i = 0; i < vertices.Count; i++) {
+                    var vertice = vertices[i];
+
+                    if (flipYZAxes) {
+                        vertice = new Vector3() {
+                            X = -vertice.X,
+                            Y = vertice.Z,
+                            Z = vertice.Y
+                        };
+                    }
+
+                    var index = Vertices.IndexOf(vertice);
+                    if (index != -1) {
+                        // obj face indexes start at 1
+                        poly.Add(index + 1);
+                    }
+                    else {
+                        Vertices.Add(vertice);
+                        poly.Add(Vertices.Count);
+                    }
+                }
+                Polygons.Add(poly);
+            }
+
+            internal void SetTransform(List<Frame> frames) {
+                this.frames = frames.ToList();
+            }
+
+            internal void ClearTransform() {
+                frames.Clear();
+            }
+
+            public string ToObjString() {
+                var outStr = new StringBuilder();
+
+                foreach (var vertex in Vertices) {
+                    outStr.Append($"v {vertex.X} {vertex.Y} {vertex.Z}\n");
+                }
+                foreach (var vertex in Vertices) {
+                    outStr.Append($"vn {vertex.X} {vertex.Y} {vertex.Z}\n");
+                }
+
+                foreach (var polygon in Polygons) {
+                    outStr.Append("f ");
+                    foreach (var indice in polygon) {
+                        outStr.Append($"{indice}/{indice}/{indice} ");
+                    }
+                    outStr.Append("\n");
+                }
+
+                return outStr.ToString();
+            }
+        }
 
 
         private static int GetMidpointIndex(Dictionary<string, int> midpointIndices, List<Vector3> vertices, int i0, int i1) {
@@ -486,8 +840,7 @@ namespace UtilityBelt.Lib {
                 var v0 = vertices[i0];
                 var v1 = vertices[i1];
 
-                var midpoint = (v0 + v1);
-                midpoint *= 0.5f;
+                var midpoint = (v0 + v1) * 0.5f;
 
                 if (vertices.Contains(midpoint))
                     midpointIndex = vertices.IndexOf(midpoint);

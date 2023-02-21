@@ -858,6 +858,7 @@
     <PackageReference Include="UtilityBelt.Service" Version="2.0.21">
       <ExcludeAssets>runtime; build;</ExcludeAssets>
     </PackageReference>
+    <PackageReference Include="YamlDotNet" Version="13.0.1" />
   </ItemGroup>
   <ItemGroup>
     <Reference Update="System">
