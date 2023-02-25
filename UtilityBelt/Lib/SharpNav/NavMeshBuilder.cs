@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using SharpNav.Collections;
 using SharpNav.Geometry;
 using SharpNav.Pathfinding;
+using UtilityBelt;
 
 #if MONOGAME
 using Vector3 = Microsoft.Xna.Framework.Vector3;
@@ -113,6 +114,7 @@ namespace SharpNav
 
 					if (offMeshSides[i * 2 + 0] == BoundarySide.Internal)
 						storedOffMeshConCount++;
+                    
 				}
 			}
 
@@ -371,7 +373,6 @@ namespace SharpNav
 					offMeshConnections[n].Flags = offMeshCons[i].Flags;
 					offMeshConnections[n].Side = offMeshSides[i * 2 + 1];
 					offMeshConnections[n].Tag = offMeshCons[i].Tag;
-
 					n++;
 				}
 			}

@@ -35,7 +35,7 @@ namespace SharpNav
 			BBox3 bounds = triangles.GetBoundingBox(settings.CellSize);
 			var hf = new Heightfield(bounds, settings);
 			hf.RasterizeTriangles(triangles);
-			//hf.FilterLedgeSpans(settings.VoxelAgentHeight, settings.VoxelMaxClimb);
+			hf.FilterLedgeSpans(settings.VoxelAgentHeight, settings.VoxelMaxClimb);
 			hf.FilterLowHangingWalkableObstacles(settings.VoxelMaxClimb);
             hf.FilterWalkableLowHeightSpans(settings.VoxelAgentHeight);
             //hf.FilterOutOfBounds();

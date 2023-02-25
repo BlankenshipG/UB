@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using SharpNav.Collections.Generic;
 using SharpNav.Geometry;
 using SharpNav.Pathfinding;
+using UtilityBelt;
 
 #if MONOGAME
 using Vector3 = Microsoft.Xna.Framework.Vector3;
@@ -467,8 +468,14 @@ namespace SharpNav
 				if (parentRef != NavPolyId.Null)
 					nav.TryGetTileAndPolyByRefUnsafe(parentRef, out parentTile, out parentPoly);
 
-				//examine neighbors
-				foreach (Link link in bestPoly.Links)
+
+
+                if (bestPoly?.PolyType == NavPolyType.OffMeshConnection) {
+                    //Logger.WriteToChat($"best  {bestPoly.PolyType} {bestPoly.Links.Count}");
+                }
+
+                //examine neighbors
+                foreach (Link link in bestPoly.Links)
 				{
 					NavPolyId neighborRef = link.Reference;
 
@@ -521,10 +528,10 @@ namespace SharpNav
 							neighborRef, neighborTile, neighborPoly);
 
 						cost = bestNode.PolyCost + curCost;
-						heuristic = (neighborNode.Position - endPos).Length() * HeuristicScale; 
-					}
+                        heuristic = (neighborNode.Position - endPos).Length() * HeuristicScale;
+                    }
 
-					float total = cost + heuristic;
+                    float total = cost + heuristic;
 
 					//the node is already in open list and new result is worse, skip
 					if (IsInOpenList(neighborNode) && total >= neighborNode.TotalCost)
@@ -541,7 +548,7 @@ namespace SharpNav
 					neighborNode.PolyCost = cost;
 					neighborNode.TotalCost = total;
 
-					if (IsInOpenList(neighborNode))
+                    if (IsInOpenList(neighborNode))
 					{
 						//already in open, update node location
 						openList.Modify(neighborNode);
@@ -1966,74 +1973,64 @@ namespace SharpNav
 		/// <returns>True, if points found. False, if otherwise.</returns>
 		public bool GetPortalPoints(NavPolyId from, NavPoly fromPoly, NavTile fromTile, NavPolyId to, NavPoly toPoly, NavTile toTile, ref Vector3 left, ref Vector3 right)
 		{
-			//find the link that points to the 'to' polygon
-			Link link = null;
-			foreach (Link fromLink in fromPoly.Links)
-			{
-				if (fromLink.Reference == to)
-				{
-					link = fromLink;
-					break;
-				}
-			}
+                //find the link that points to the 'to' polygon
+                Link link = null;
+                foreach (Link fromLink in fromPoly.Links) {
+                    if (fromLink.Reference == to) {
+                        link = fromLink;
+                        break;
+                    }
+                }
 
-			if (link == null)
-				return false;
+                if (link == null)
+                    return false;
 
-			//handle off-mesh connections
-			if (fromPoly.PolyType == NavPolyType.OffMeshConnection)
-			{
-				//find link that points to first vertex
-				foreach (Link fromLink in fromPoly.Links)
-				{
-					if (fromLink.Reference == to)
-					{
-						int v = fromLink.Edge;
-						left = fromTile.Verts[fromPoly.Verts[v]];
-						right = fromTile.Verts[fromPoly.Verts[v]];
-						return true;
-					}
-				}
+                //handle off-mesh connections
+                if (fromPoly.PolyType == NavPolyType.OffMeshConnection) {
+                    //find link that points to first vertex
+                    foreach (Link fromLink in fromPoly.Links) {
+                        if (fromLink.Reference == to) {
+                            int v = fromLink.Edge;
+                            left = fromTile.Verts[fromPoly.Verts[v]];
+                            right = fromTile.Verts[fromPoly.Verts[v]];
+                            return true;
+                        }
+                    }
 
-				return false;
-			}
+                    return false;
+                }
 
-			if (toPoly.PolyType == NavPolyType.OffMeshConnection)
-			{
-				//find link that points to first vertex
-				foreach (Link toLink in toPoly.Links)
-				{
-					if (toLink.Reference == from)
-					{
-						int v = toLink.Edge;
-						left = toTile.Verts[toPoly.Verts[v]];
-						right = toTile.Verts[toPoly.Verts[v]];
-						return true;
-					}
-				}
+                if (toPoly.PolyType == NavPolyType.OffMeshConnection) {
+                    //find link that points to first vertex
+                    foreach (Link toLink in toPoly.Links) {
+                        if (toLink.Reference == from) {
+                            int v = toLink.Edge;
+                            left = toTile.Verts[toPoly.Verts[v]];
+                            right = toTile.Verts[toPoly.Verts[v]];
+                            return true;
+                        }
+                    }
 
-				return false;
-			}
+                    return false;
+                }
 
-			//find portal vertices
-			int v0 = fromPoly.Verts[link.Edge];
-			int v1 = fromPoly.Verts[(link.Edge + 1) % fromPoly.VertCount];
-			left = fromTile.Verts[v0];
-			right = fromTile.Verts[v1];
+                //find portal vertices
+                int v0 = fromPoly.Verts[link.Edge];
+                int v1 = fromPoly.Verts[(link.Edge + 1) % fromPoly.VertCount];
+                left = fromTile.Verts[v0];
+                right = fromTile.Verts[v1];
 
-			//if the link is at the tile boundary, clamp the vertices to tile width
-			if (link.Side != BoundarySide.Internal)
-			{
-				//unpack portal limits
-				if (link.BMin != 0 || link.BMax != 255)
-				{
-					float s = 1.0f / 255.0f;
-					float tmin = link.BMin * s;
-					float tmax = link.BMax * s;
-					left = Vector3.Lerp(fromTile.Verts[v0], fromTile.Verts[v1], tmin);
-					right = Vector3.Lerp(fromTile.Verts[v0], fromTile.Verts[v1], tmax);
-				}
-			}
+                //if the link is at the tile boundary, clamp the vertices to tile width
+                if (link.Side != BoundarySide.Internal) {
+                    //unpack portal limits
+                    if (link.BMin != 0 || link.BMax != 255) {
+                        float s = 1.0f / 255.0f;
+                        float tmin = link.BMin * s;
+                        float tmax = link.BMax * s;
+                        left = Vector3.Lerp(fromTile.Verts[v0], fromTile.Verts[v1], tmin);
+                        right = Vector3.Lerp(fromTile.Verts[v0], fromTile.Verts[v1], tmax);
+                    }
+                }
 
 			return true;
 		}

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 
 using SharpNav.Collections;
 using SharpNav.Geometry;
+using UtilityBelt;
 
 #if MONOGAME
 using Vector3 = Microsoft.Xna.Framework.Vector3;
@@ -135,51 +136,49 @@ namespace SharpNav.Pathfinding
 		/// <summary>
 		/// Begin creating off-mesh links between the tile polygons.
 		/// </summary>
-		public void BaseOffMeshLinks()
-		{
-			//Base off-mesh connection start points
-			for (int i = 0; i < OffMeshConnectionCount; i++)
-			{
-				int con = i;
-				OffMeshConnection omc = OffMeshConnections[con];
+		public void BaseOffMeshLinks() {
+            //Base off-mesh connection start points
+            for (int i = 0; i < OffMeshConnectionCount; i++) {
+                int con = i;
+                OffMeshConnection omc = OffMeshConnections[con];
 
-				Vector3 extents = new Vector3(omc.Radius, WalkableClimb, omc.Radius);
+                Vector3 extents = new Vector3(omc.Radius, WalkableClimb, omc.Radius);
 
-				//Find polygon to connect to
-				Vector3 p = omc.Pos0;
-				Vector3 nearestPt = new Vector3();
-				NavPolyId reference = FindNearestPoly(p, extents, ref nearestPt);
-				if (reference == NavPolyId.Null)
-					continue;
+                //Find polygon to connect to
+                Vector3 p = omc.Pos0;
+                Vector3 nearestPt = new Vector3();
+                NavPolyId reference = FindNearestPoly(p, extents, ref nearestPt);
+                if (reference == NavPolyId.Null)
+                    continue;
 
-				//Do extra checks
-				if ((nearestPt.X - p.X) * (nearestPt.X - p.X) + (nearestPt.Z - p.Z) * (nearestPt.Z - p.Z) >
-					OffMeshConnections[con].Radius * OffMeshConnections[con].Radius)
-					continue;
+                //Do extra checks
+                if ((nearestPt.X - p.X) * (nearestPt.X - p.X) + (nearestPt.Z - p.Z) * (nearestPt.Z - p.Z) >
+                    OffMeshConnections[con].Radius * OffMeshConnections[con].Radius)
+                    continue;
 
-				NavPoly poly = this.Polys[omc.Poly];
+                NavPoly poly = this.Polys[omc.Poly];
 
-				//Make sure location is on current mesh
-				Verts[poly.Verts[0]] = nearestPt;
+                //Make sure location is on current mesh
+                Verts[poly.Verts[0]] = nearestPt;
 
-				Link link = new Link();
-				link.Reference = reference;
-				link.Edge = 0;
-				link.Side = BoundarySide.Internal;
-				poly.Links.Add(link);
+                Link link = new Link();
+                link.Reference = reference;
+                link.Edge = 1;
+                link.Side = BoundarySide.Internal;
+                poly.Links.Add(link);
 
-				//Start end-point always conects back to off-mesh connection
-				int landPolyIdx = idManager.DecodePolyIndex(ref reference);
-				NavPolyId id;
-				idManager.SetPolyIndex(ref baseRef, OffMeshConnections[con].Poly, out id);
+                //Start end-point always conects back to off-mesh connection
+                int landPolyIdx = idManager.DecodePolyIndex(ref reference);
+                NavPolyId id;
+                idManager.SetPolyIndex(ref baseRef, OffMeshConnections[con].Poly, out id);
 
-				Link link2 = new Link();
-				link2.Reference = id;
-				link2.Edge = 0xff;
-				link2.Side = BoundarySide.Internal;
-				Polys[landPolyIdx].Links.Add(link2);
-			}
-		}
+                Link link2 = new Link();
+                link2.Reference = id;
+                link2.Edge = 0xff;
+                link2.Side = BoundarySide.Internal;
+                Polys[landPolyIdx].Links.Add(link2);
+            }
+        }
 
 		/// <summary>
 		/// Connect polygons from two different tiles.
@@ -280,44 +279,51 @@ namespace SharpNav.Pathfinding
 
 				Vector3 extents = new Vector3(targetCon.Radius, target.WalkableClimb, targetCon.Radius);
 
-				//Find polygon to connect to
-				Vector3 p = targetCon.Pos1;
-				Vector3 nearestPt = new Vector3();
-				NavPolyId reference = FindNearestPoly(p, extents, ref nearestPt);
-				if (reference == NavPolyId.Null)
-					continue;
+                //Find polygon to connect to
+                Vector3 p = targetCon.Pos1;
+                Vector3 nearestPt = new Vector3();
+                NavPolyId reference = FindNearestPoly(p, extents, ref nearestPt);
+                if (reference == NavPolyId.Null)
+                    continue;
 
-				//Further checks
-				if ((nearestPt.X - p.X) * (nearestPt.X - p.X) + (nearestPt.Z - p.Z) * (nearestPt.Z - p.Z) >
+                //Find polygon to connect to
+                Vector3 p2 = targetCon.Pos1;
+                Vector3 nearestPt2 = new Vector3();
+                NavPolyId reference2 = FindNearestPoly(p2, extents, ref nearestPt2);
+                if (reference2 == NavPolyId.Null)
+                    continue;
+
+                //Further checks
+                if ((nearestPt.X - p.X) * (nearestPt.X - p.X) + (nearestPt.Z - p.Z) * (nearestPt.Z - p.Z) >
 					(targetCon.Radius * targetCon.Radius))
 					continue;
 
-				//Make sure the location is on the current mesh
 				target.Verts[targetPoly.Verts[1]] = nearestPt;
+				//Make sure the location is on the current mesh
 
 				//Link off-mesh connection to target poly
 				Link link = new Link();
 				link.Reference = reference;
-				link.Edge = i;
+				link.Edge = 1;
 				link.Side = oppositeSide;
-				target.Polys[i].Links.Add(link);
+                //target.Polys[i].Links.Add(link);
 
-				//link target poly to off-mesh connection
-				if ((targetCon.Flags & OffMeshConnectionFlags.Bidirectional) != 0)
-				{
-					int landPolyIdx = idManager.DecodePolyIndex(ref reference);
-					NavPolyId id;
+
+            //link target poly to off-mesh connection
+            if ((targetCon.Flags & OffMeshConnectionFlags.Bidirectional) != 0) {
+                    int landPolyIdx = idManager.DecodePolyIndex(ref reference);
+                    NavPolyId id;
 					id = target.baseRef;
 					idManager.SetPolyIndex(ref id, targetCon.Poly, out id);
 
-					Link bidiLink = new Link();
-					bidiLink.Reference = id;
-					bidiLink.Edge = 0xff;
-					bidiLink.Side = side;
-					Polys[landPolyIdx].Links.Add(bidiLink);
-				}
-			}
-		}
+                    Link bidiLink = new Link();
+                    bidiLink.Reference = id;
+                    bidiLink.Edge = 0xff;
+                    bidiLink.Side = side;
+                    //Polys[landPolyIdx].Links.Add(bidiLink);
+                }
+            }
+        }
 
 		/// <summary>
 		/// Search for neighbor polygons in the tile.

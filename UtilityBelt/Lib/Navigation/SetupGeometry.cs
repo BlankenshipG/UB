@@ -1,4 +1,5 @@
-﻿using ACE.DatLoader;
+﻿
+using ACE.DatLoader;
 using ACE.DatLoader.Entity;
 using ACE.DatLoader.FileTypes;
 using Decal.Adapter;
@@ -6,37 +7,83 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UtilityBelt.Common.Enums;
 using UtilityBelt.Common.Messages.Types;
+using static UtilityBelt.Lib.LandblockGeometry;
 using Frame = ACE.DatLoader.Entity.Frame;
 
 namespace UtilityBelt.Lib.Navigation {
     public class SetupGeometry {
+        private readonly bool doMotion;
+
         public List<Vector3> Vertices { get; } = new List<Vector3>();
         public List<List<int>> Triangles { get; } = new List<List<int>>();
 
         private PortalDatDatabase PortalDat { get => UtilityBeltPlugin.Instance.PortalDat; }
 
-        public SetupGeometry(uint setupId) {
+        public SetupGeometry(uint setupId, bool doMotion = false) {
+            this.doMotion = doMotion;
             if (setupId != 0)
                 LoadSetup(setupId, new List<Frame>());
         }
 
         private void LoadSetup(uint cellFileIndex, List<Frame> frames) {
             var setupModel = PortalDat.ReadFromDat<SetupModel>(cellFileIndex);
+            bool hasPhysicsPolys = false;
 
+            List<Frame> partFrames = new List<Frame>();
+
+            if (doMotion) {
+                // hardcoded for doors...
+                var motion = PortalDat.ReadFromDat<MotionTable>(0x09000016);
+
+                uint key = ((uint)motion.DefaultStyle << 16) | (motion.StyleDefaults[motion.DefaultStyle] & 1048575u);
+                if (motion?.Cycles?.ContainsKey(key) == true && motion.Cycles[key].Anims.FirstOrDefault() != null) {
+                    var motionAnim = motion.Cycles[key].Anims.FirstOrDefault();
+                    var anim = PortalDat.ReadFromDat<Animation>(motionAnim.AnimId);
+
+                    if (anim != null) {
+                        foreach (var frame in anim.PartFrames[motionAnim.LowFrame].Frames) {
+                            partFrames.Add(frame);
+                        }
+                    }
+                }
+            }
+
+            // physics draw priority is child part physics polys, then cylspheres, then spheres?
             foreach (var partId in setupModel.Parts) {
                 var gfxObj = PortalDat.ReadFromDat<GfxObj>(partId);
-                if (gfxObj.PhysicsPolygons != null && gfxObj.Polygons.Count > 0) {
-                    //hasPhysicsPolys = true;
+                if (gfxObj.PhysicsPolygons != null && gfxObj.PhysicsPolygons.Count > 0) {
+                    hasPhysicsPolys = true;
                     break;
                 }
             }
 
-            // draw all the child parts
+            if (!hasPhysicsPolys && setupModel.CylSpheres != null && setupModel.CylSpheres.Count > 0) {
+                foreach (var cSphere in setupModel.CylSpheres) {
+                    List<List<Vector3>> polys = GetCylSpherePolygons(cSphere.Origin, cSphere.Height, cSphere.Radius, false);
+                    foreach (var poly in polys) {
+                        AddPolygon(poly, frames);
+                    }
+                }
+            }
+
+            if (!hasPhysicsPolys && setupModel.Spheres != null && setupModel.Spheres.Count > 0) {
+                foreach (var sphere in setupModel.Spheres) {
+                    List<List<Vector3>> polys = GetSpherePolygons(sphere.Origin, sphere.Radius);
+                    foreach (var poly in polys) {
+                        AddPolygon(poly, frames);
+                    }
+                }
+            }
+
+            var placementFrame = setupModel.PlacementFrames.ContainsKey(0x65) ? setupModel.PlacementFrames[0x65] : setupModel.PlacementFrames[0];
+
+            // draw all the child parts 
             for (var i = 0; i < setupModel.Parts.Count; i++) {
-                // always use PlacementFrames[0] ?
+                // always use PlacementFrames[0] ? 
                 var tempFrames = frames.ToList(); // clone
-                tempFrames.Insert(0, setupModel.PlacementFrames[0].AnimFrame.Frames[i]);
+                tempFrames.Insert(0, partFrames.Count <= i ? placementFrame.AnimFrame.Frames[i] : partFrames[i]);
                 LoadGfxObj(setupModel.Parts[i], tempFrames);
             }
         }
@@ -45,7 +92,7 @@ namespace UtilityBelt.Lib.Navigation {
             var gfxObj = PortalDat.ReadFromDat<GfxObj>(cellFileIndex);
             if (gfxObj == null)
                 return;
-            foreach (var pkv in gfxObj.Polygons) {
+            foreach (var pkv in gfxObj.PhysicsPolygons) {
                 var vertices = pkv.Value.VertexIds.Select(v => gfxObj.VertexArray.Vertices[(ushort)v].Origin).ToList();
                 AddPolygon(vertices, frames);
             }

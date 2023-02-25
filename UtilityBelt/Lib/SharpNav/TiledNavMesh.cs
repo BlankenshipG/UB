@@ -254,11 +254,12 @@ namespace SharpNav
 
 			tile.ConnectIntLinks();
 			tile.BaseOffMeshLinks();
+            tile.ConnectExtOffMeshLinks(tile, BoundarySide.Internal);
 
-			//create connections with neighbor tiles
+            //create connections with neighbor tiles
 
-			//connect with layers in current tile
-			foreach (NavTile layerTile in GetTilesAt(header.X, header.Y))
+            //connect with layers in current tile
+            foreach (NavTile layerTile in GetTilesAt(header.X, header.Y))
 			{
 				if (layerTile != tile)
 				{

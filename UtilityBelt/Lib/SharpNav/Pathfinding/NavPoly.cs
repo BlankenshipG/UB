@@ -15,9 +15,12 @@ namespace SharpNav.Pathfinding
 		/// <summary>A polygon that is part of the navmesh.</summary>
 		Ground = 0,
 
-		/// <summary>An off-mesh connection consisting of two vertices.</summary>
-		OffMeshConnection = 1
-	}
+        /// <summary>An off-mesh connection consisting of two vertices.</summary>
+        OffMeshConnection = 1,
+
+        /// <summary>An off-mesh connection consisting of two vertices.</summary>
+        Door = 2
+    }
 
 	/// <summary>
 	/// Uses the PolyMesh polygon data for pathfinding
