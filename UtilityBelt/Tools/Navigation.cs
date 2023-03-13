@@ -1,14 +1,12 @@
 ﻿using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using Decal.Interop.D3DService;
-using Microsoft.DirectX;
 using Microsoft.DirectX.Direct3D;
-using SharpNav;
-using SharpNav.Pathfinding;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -20,7 +18,6 @@ using UtilityBelt.Lib.Navigation.Models;
 using UtilityBelt.Lib.VTNav.Waypoints;
 using UtilityBelt.Service.Lib.Settings;
 using YamlDotNet.Serialization;
-using SVector3 = SharpNav.Geometry.Vector3;
 
 namespace UtilityBelt.Tools {
     [Name("Navigation")]
@@ -40,50 +37,55 @@ namespace UtilityBelt.Tools {
         [CommandPattern("navto", @"^(?<location>.+)?$")]
         // 0x01A80179 [51.342384 -80.546509 0.005000] 
         unsafe public void Test(string command, Match args) {
-            foreach (var shape in navShapes) {
-                shape.Dispose();
-            }
-            navShapes.Clear();
-
-            var sw = new System.Diagnostics.Stopwatch();
-            var target = Frame.FromString(args.Groups["location"].Value);
-            var me = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
-            sw.Start();
-            var waypoints = GeneratePathfinding(new SVector3(me.X, me.Z, me.Y), new SVector3(target.LocalX, target.LocalZ, target.LocalY), Color.Magenta.ToArgb());
-            sw.Stop();
-
-            if (waypoints != null) {
-                /*
-                Coordinates rp = ToCoords(waypoints.FirstOrDefault());
-                foreach (var wp in waypoints.Skip(1).Select(w => ToCoords(w))) {
-                    var obj = CoreManager.Current.D3DService.NewD3DObj();
-                    obj.Visible = false;
-                    obj.Color = Color.Magenta.ToArgb();
-                    obj.SetShape(D3DShape.Cube);
-                    obj.Anchor((float)(wp.NS + rp.NS) / 2, (float)(wp.EW + rp.EW) / 2, (float)((wp.Z + rp.Z) / 2));
-                    obj.OrientToCoords((float)wp.NS, (float)wp.EW, (float)(wp.Z), true);
-                    obj.ScaleX = 0.15f;
-                    obj.ScaleZ = 0.15f;
-                    obj.ScaleY = (float)0.2f;
-                    obj.Visible = true;
-
-                    navShapes.Add(obj);
-                    rp = wp;
-                }
-                */
-                foreach (var wp in waypoints.Select(w => ToCoords(w))) {
-                    var obj1 = UB.Core.D3DService.MarkCoordsWithShape((float)wp.NS, (float)wp.EW, (float)wp.Z, D3DShape.Cube, Color.LightBlue.ToArgb());
-                    obj1.Scale(0.1f);
-                    obj1.Color = Color.Magenta.ToArgb();
-                    obj1.Visible = true;
-                    navShapes.Add(obj1);
-                }
-                Logger.WriteToChat($"Generated path with {waypoints.Count} waypoints. Start: {startPt.Position} // End: {endPt.Position} ({Math.Round(sw.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Debug);
-            }
-            else {
-                LogError($"Could not generate path from {me.X}, {me.Y}, {me.Z} to {target.LocalX}, {target.LocalY}, {target.LocalZ}");
-            }
+            /*
+        foreach (var shape in navShapes) {
+            shape.Dispose();
         }
+        navShapes.Clear();
+
+        var sw = new System.Diagnostics.Stopwatch();
+        var target = Frame.FromString(args.Groups["location"].Value);
+        var me = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
+        sw.Start();
+        var waypoints = GeneratePathfinding(new Vector3(me.X, me.Z, me.Y), new Vector3(target.LocalX, target.LocalZ, target.LocalY), Color.Magenta.ToArgb());
+        sw.Stop();
+
+        if (waypoints != null) {
+            Coordinates rp = ToCoords(waypoints.FirstOrDefault());
+            foreach (var wp in waypoints.Skip(1).Select(w => ToCoords(w))) {
+                var obj = CoreManager.Current.D3DService.NewD3DObj();
+                obj.Visible = false;
+                obj.Color = Color.Magenta.ToArgb();
+                obj.SetShape(D3DShape.Cube);
+                obj.Anchor((float)(wp.NS + rp.NS) / 2, (float)(wp.EW + rp.EW) / 2, (float)((wp.Z + rp.Z) / 2));
+                obj.OrientToCoords((float)wp.NS, (float)wp.EW, (float)(wp.Z), true);
+                obj.ScaleX = 0.15f;
+                obj.ScaleZ = 0.15f;
+                obj.ScaleY = (float)0.2f;
+                obj.Visible = true;
+
+                navShapes.Add(obj);
+                rp = wp;
+            }
+            foreach (var wp in waypoints.Select(w => ToCoords(w))) {
+                var obj1 = UB.Core.D3DService.MarkCoordsWithShape((float)wp.NS, (float)wp.EW, (float)wp.Z, D3DShape.Cube, Color.LightBlue.ToArgb());
+                obj1.Scale(0.1f);
+                obj1.Color = Color.Magenta.ToArgb();
+                obj1.Visible = true;
+                navShapes.Add(obj1);
+            }
+            Logger.WriteToChat($"Generated path with {waypoints.Count} waypoints. Start: {startPt.Position} // End: {endPt.Position} ({Math.Round(sw.ElapsedTicks / 10000.0, 3)}ms)", Logger.LogMessageType.Debug);
+        }
+        else {
+            LogError($"Could not generate path from {me.X}, {me.Y}, {me.Z} to {target.LocalX}, {target.LocalY}, {target.LocalZ}");
+        }
+            */
+        }
+
+        private object GeneratePathfinding(Vector3 vector31, Vector3 vector32, int v) {
+            throw new NotImplementedException();
+        }
+
         #endregion // Commands
 
         private Device D3Ddevice { get => UtilityBeltPlugin.Instance.D3Ddevice; }
@@ -98,10 +100,6 @@ namespace UtilityBelt.Tools {
         public MeshBuilder NavMeshBuilder { get; private set; }
 
         public Dictionary<string, MeshBuilder> _builders = new Dictionary<string, MeshBuilder>();
-        private NavMeshQuery navMeshQuery;
-        private NavPoint startPt;
-        private NavPoint endPt;
-        private Path path;
         public List<D3DObj> shapes = new List<D3DObj>();
         public List<D3DObj> navShapes = new List<D3DObj>();
         private EmuContentStore contentStore;
@@ -172,7 +170,7 @@ namespace UtilityBelt.Tools {
             using (var stateBlock = new StateBlock(D3Ddevice, StateBlockType.All)) {
                 stateBlock.Capture();
 
-                D3Ddevice.Transform.World = Matrix.Identity;
+                D3Ddevice.Transform.World = Microsoft.DirectX.Matrix.Identity;
 
                 //D3Ddevice.RenderState.CullMode = Cull.CounterClockwise;
                 D3Ddevice.RenderState.Lighting = false;
@@ -247,7 +245,7 @@ namespace UtilityBelt.Tools {
             return new Frame((uint)UB.Core.Actions.Landcell, pos.X, pos.Y, pos.Z, (float)UB.Core.Actions.Heading);
         }
 
-        private Coordinates ToCoords(SVector3 vector3) {
+        private Coordinates ToCoords(Vector3 vector3) {
             var lc = Coordinates.Me.LandBlock;
             var ns = Geometry.LandblockToNS(lc, vector3.Z) + 0.8;
             var ew = Geometry.LandblockToEW(lc, vector3.X);
@@ -268,235 +266,9 @@ namespace UtilityBelt.Tools {
 
             shapes.Add(obj);
         }
+
         public double DistanceTo(Coordinates wp, Coordinates rp) {
             return Math.Abs(Math.Sqrt(Math.Pow(rp.NS - wp.NS, 2) + Math.Pow(rp.EW - wp.EW, 2) + Math.Pow(rp.Z - wp.Z, 2))) * 100;
-        }
-        public double DistanceTo(SVector3 wp, SVector3 rp) {
-            return Math.Abs(Math.Sqrt(Math.Pow(rp.X - wp.X, 2) + Math.Pow(rp.Y - wp.Y, 2) + Math.Pow(rp.Z - wp.Z, 2)));
-        }
-
-        private List<SVector3> GeneratePathfinding(SVector3 start, SVector3 end, int color) {
-            Random rand = new Random();
-            NavQueryFilter filter = new NavQueryFilter();
-
-            var navmesh = NavMeshBuilder.NavMeshes["floors"];
-            navMeshQuery = new NavMeshQuery(navmesh, 2048);
-
-            //Find random start and end points on the poly mesh
-            //int startRef;
-            //navMeshQuery.FindRandomPoint(out startRef, out startPos);
-
-            SVector3 e = new SVector3(1f, 1f, 1f);
-            try {
-                navMeshQuery.FindNearestPoly(ref start, ref e, out startPt);
-            }
-            catch {
-                Logger.Error($"Could not find start point: {start}");
-                return null;
-            }
-            e = new SVector3(1f, 1f, 1f);
-            try {
-                navMeshQuery.FindNearestPoly(ref end, ref e, out endPt);
-            }
-            catch {
-                Logger.Error($"Could not find end point: {end}");
-                return null;
-            }
-
-            //navMeshQuery.FindRandomPointAroundCircle(ref startPt, 1000, out endPt);
-
-            //calculate the overall path, which contains an array of polygon references
-            int MAX_POLYS = 512;
-            var path = new Path();
-            var pathRes = navMeshQuery.FindPath(ref startPt, ref endPt, filter, path);
-            Logger.WriteToChat($"pathRes: {pathRes}");
-
-
-            //find a smooth path over the mesh surface
-            int npolys = path.Count;
-            SVector3 iterPos = new SVector3();
-            SVector3 targetPos = new SVector3();
-            navMeshQuery.ClosestPointOnPoly(startPt.Polygon, startPt.Position, ref iterPos);
-            navMeshQuery.ClosestPointOnPoly(path[npolys - 1], endPt.Position, ref targetPos);
-
-            
-            List<SVector3> smoothPath = new List<SVector3>(4096);
-            smoothPath.Add(startPt.Position);
-
-            var pathX = new Path();
-            SVector3? offMesh = null;
-            for (var i = 0; i < npolys; i++) {
-                var p = path[i];
-                pathX.Add(p);
-                if (navmesh.Tiles.First().Polys[navmesh.IdManager.DecodePolyIndex(ref p)].PolyType == NavPolyType.OffMeshConnection) {
-                    offMesh = navmesh.Tiles.First().Verts[navmesh.Tiles.First().Polys[navmesh.IdManager.DecodePolyIndex(ref p)].Verts[0]];
-                    break;
-                }
-            }
-
-            StraightPath steerPath = new StraightPath();
-            navMeshQuery.FindStraightPath(startPt.Position, offMesh.HasValue ? offMesh.Value : endPt.Position, pathX, steerPath, 0);
-
-            for (var i = 0; i < steerPath.Count; i++) {
-                smoothPath.Add(steerPath[i].Point.Position);
-            }
-
-            smoothPath.Add(offMesh.HasValue ? offMesh.Value : endPt.Position);
-
-            return smoothPath;
-
-            float STEP_SIZE = 1f;
-            float SLOP = 0.1f;
-            NavPolyId lastRef = NavPolyId.Null;
-            while (npolys > 0 && smoothPath.Count < 20) {
-                //find location to steer towards
-                SVector3 steerPos = new SVector3();
-                StraightPathFlags steerPosFlag = 0;
-                NavPolyId steerPosRef = NavPolyId.Null;
-
-                if (!GetSteerTarget(navMeshQuery, iterPos, targetPos, SLOP, path, ref steerPos, ref steerPosFlag, ref steerPosRef))
-                    break;
-
-                bool endOfPath = (steerPosFlag & StraightPathFlags.End) != 0 ? true : false;
-                bool offMeshConnection = (steerPosFlag & StraightPathFlags.OffMeshConnection) != 0 ? true : false;
-
-                //find movement delta
-                SVector3 delta = steerPos - iterPos;
-                float len = (float)Math.Sqrt(SVector3.Dot(delta, delta));
-
-                //if steer target is at end of path or off-mesh link
-                //don't move past location
-                if ((endOfPath || offMeshConnection) && len < STEP_SIZE)
-                    len = 1;
-                else
-                    len = STEP_SIZE / len;
-
-                SVector3 moveTgt = new SVector3();
-                VMad(ref moveTgt, iterPos, delta, len);
-
-                //move
-                SVector3 result = new SVector3();
-                List<NavPolyId> visited = new List<NavPolyId>(16);
-                NavPoint startPoint = new NavPoint(path[0], iterPos);
-                navMeshQuery.MoveAlongSurface(ref startPoint, ref moveTgt, out result, visited);
-                path.FixupCorridor(visited);
-                npolys = path.Count;
-                float h = 0;
-                navMeshQuery.GetPolyHeight(path[0], result, ref h);
-                result.Y = h;
-                iterPos = result;
-
-                //handle end of path when close enough
-                if (endOfPath && InRange(iterPos, steerPos, SLOP, 1.0f)) {
-                    //reached end of path
-                    iterPos = targetPos;
-                    if (smoothPath.Count < smoothPath.Capacity) {
-                        smoothPath.Add(iterPos);
-                    }
-                    break;
-                }
-
-                if (offMeshConnection) {
-                    Logger.WriteToChat($"offmesh {iterPos}, {targetPos}");
-                }
-
-                // advance offmesh connection
-                if (offMeshConnection && InRange(iterPos, targetPos, 2.0f, 2.0f)) {
-                    SVector3 s2 = new SVector3();
-                    SVector3 e2 = new SVector3();
-                    var r = navmesh.GetOffMeshConnectionPolyEndPoints(lastRef, steerPosRef, ref s2, ref e2);
-                    smoothPath.Add(s2);
-                    //smoothPath.Add(e2);
-
-                    var ppp = GeneratePathfinding(e2, endPt.Position, 0);
-
-                    if (ppp?.Count > 1) {
-                        smoothPath.AddRange(ppp);
-                    }
-
-                    return smoothPath;
-                }
-
-                //store results
-                if (smoothPath.Count < smoothPath.Capacity) {
-                    smoothPath.Add(iterPos);
-                }
-
-                if (!offMeshConnection) {
-                    lastRef = steerPosRef;
-                }
-            }
-
-            /*
-            // advance offmesh connection
-            if (offMeshConnection && InRange(iterPos, steerPos, SLOP, 1.0f)) {
-                smoothPath.Add(iterPos);
-                Logger.WriteToChat("End on offmesh");
-                return smoothPath;
-            }
-            */
-
-            if (smoothPath.LastOrDefault() != null) {
-                var l = smoothPath.Last();
-                var dd = 1f;
-                //if (Math.Abs(l.X - end.X) < dd && Math.Abs(l.Y - end.Y) < dd && Math.Abs(l.Z - end.Z) < dd) {
-                    return smoothPath;
-                //}
-            }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Scaled vector addition
-        /// </summary>
-        /// <param name="dest">Result</param>
-        /// <param name="v1">Vector 1</param>
-        /// <param name="v2">Vector 2</param>
-        /// <param name="s">Scalar</param>
-        private void VMad(ref SVector3 dest, SVector3 v1, SVector3 v2, float s) {
-            dest.X = v1.X + v2.X * s;
-            dest.Y = v1.Y + v2.Y * s;
-            dest.Z = v1.Z + v2.Z * s;
-        }
-
-        private bool GetSteerTarget(NavMeshQuery navMeshQuery, SVector3 startPos, SVector3 endPos, float minTargetDist, SharpNav.Pathfinding.Path path,
-            ref SVector3 steerPos, ref StraightPathFlags steerPosFlag, ref NavPolyId steerPosRef) {
-            StraightPath steerPath = new StraightPath();
-            navMeshQuery.FindStraightPath(startPos, endPos, path, steerPath, PathBuildFlags.None);
-            int nsteerPath = steerPath.Count;
-            if (nsteerPath == 0)
-                return false;
-
-            //find vertex far enough to steer to
-            int ns = 0;
-            while (ns < nsteerPath) {
-                if ((steerPath[ns].Flags & StraightPathFlags.OffMeshConnection) != 0 ||
-                    !InRange(steerPath[ns].Point.Position, startPos, minTargetDist, 1000.0f))
-                    break;
-
-                ns++;
-            }
-
-            //failed to find good point to steer to
-            if (ns >= nsteerPath)
-                return false;
-
-            steerPos = steerPath[ns].Point.Position;
-            steerPos.Y = startPos.Y;
-            steerPosFlag = steerPath[ns].Flags;
-            if (steerPosFlag == StraightPathFlags.None && ns == (nsteerPath - 1))
-                steerPosFlag = StraightPathFlags.End; // otherwise seeks path infinitely!!!
-            steerPosRef = steerPath[ns].Point.Polygon;
-
-            return true;
-        }
-
-        private bool InRange(SVector3 v1, SVector3 v2, float r, float h) {
-            float dx = v2.X - v1.X;
-            float dy = v2.Y - v1.Y;
-            float dz = v2.Z - v1.Z;
-            return (dx * dx + dz * dz) < (r * r) && Math.Abs(dy) < h;
         }
 
         private void RenderCurrentLandblock() {
@@ -629,6 +401,7 @@ namespace UtilityBelt.Tools {
                         var sideB = OffsetCoordinates(door.Frame, 0.8f);
                         var sideC = OffsetCoordinates(lever.Frame, 0.4f);
 
+                        /*
 
                         var z = (float)(Math.Floor(lever.Frame.LocalZ / 6) * 6) + 0.05f;
                         var smoothPath = GeneratePathfinding(new SVector3(sideA.LocalX, sideA.LocalZ, sideA.LocalY), new SVector3(lever.Frame.LocalX, z, lever.Frame.LocalY), c);
@@ -655,6 +428,7 @@ namespace UtilityBelt.Tools {
                         else {
                             Logger.Error($"Could not find side B path {nn}: {sideB} // {z}");
                         }
+                        */
                     }
                 }
                 var x = ShiftPosition(door, 1.1f);
@@ -766,7 +540,7 @@ namespace UtilityBelt.Tools {
 
                 var vertices = new CustomVertex.PositionColored[setVertices.Count];
                 for (var i = 0; i < setVertices.Count; i++) {
-                    vertices[i] = new CustomVertex.PositionColored(new Vector3(
+                    vertices[i] = new CustomVertex.PositionColored(new Microsoft.DirectX.Vector3(
                         setVertices[i].X,
                         setVertices[i].Y,
                         setVertices[i].Z

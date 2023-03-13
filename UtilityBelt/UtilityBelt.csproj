@@ -74,6 +74,9 @@
       <HintPath>..\deps\MoonSharp.Interpreter.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="RecastSharp">
+      <HintPath>..\deps\RecastSharp.dll</HintPath>
+    </Reference>
     <Reference Include="System.Data.Linq">
       <Private>False</Private>
     </Reference>

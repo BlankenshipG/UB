@@ -141,6 +141,7 @@ namespace UBLoader {
                 System.Reflection.Assembly.Load((byte[])rm.GetObject("LiteDB"));
                 System.Reflection.Assembly.Load((byte[])rm.GetObject("Antlr4.Runtime"));
                 System.Reflection.Assembly.Load((byte[])rm.GetObject("websocket-sharp"));
+                var x = typeof(RecastSharp.QuickSort);
             }
             catch  {
             }

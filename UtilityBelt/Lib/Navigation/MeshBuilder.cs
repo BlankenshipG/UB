@@ -1,16 +1,13 @@
-﻿using SharpNav.IO;
-using SharpNav;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using SharpNav.IO.Json;
-using SharpNav.Geometry;
 using ACE.DatLoader.Entity;
-using SharpNav.Pathfinding;
 using System.Drawing;
 using UtilityBelt.Lib.Navigation.Enums;
+using System.Numerics;
+using RecastSharp;
 
 namespace UtilityBelt.Lib.Navigation {
     public class MeshBuilder {
@@ -80,6 +77,149 @@ namespace UtilityBelt.Lib.Navigation {
         }
 
         private void Build() {
+            var ctx = new Recast.rcContext(false);
+
+            //
+            // Step 0. Load verts
+            //
+            float[] verts = new float[Geometry.Vertices.Count];
+            float[] bmin = new float[3] { 0, 0, 0 };
+            float[] bmax = new float[3] { 0, 0, 0 };
+
+            for (var i = 0; i < Geometry.Vertices.Count; i++) {
+                verts[i + 0] = Geometry.Vertices[i].X;
+                verts[i + 1] = Geometry.Vertices[i].Y;
+                verts[i + 2] = Geometry.Vertices[i].Z;
+            }
+
+            Recast.rcCalcBounds(verts, verts.Length / 3, bmin, bmax);
+
+            //
+            // Step 1. Initialize build config.
+            //
+            var cellWidth = 0.1f;
+            var cellHeight = 0.2f;
+            var m_cfg = new Recast.rcConfig() {
+                cs = cellWidth,
+                ch = cellHeight,
+                walkableHeight = (int)Math.Ceiling(2.0f / cellHeight),
+                walkableRadius = (int)Math.Ceiling(0.4f / cellWidth),
+                walkableSlopeAngle = 50f, //TODO??
+                walkableClimb = (int)Math.Floor(0.4f / cellHeight),
+                maxEdgeLen = (int)(12.0f / cellWidth),
+                maxSimplificationError = 1.3f,
+                minRegionArea = (int)(4 * 4),
+                mergeRegionArea = (int)(16 * 16),
+                maxVertsPerPoly = 6,
+                detailSampleDist = cellHeight * 6f,
+                detailSampleMaxError = cellHeight
+            };
+
+            Recast.rcVcopy(m_cfg.bmin, bmin);
+            Recast.rcVcopy(m_cfg.bmax, bmax);
+            Recast.rcCalcGridSize(m_cfg.bmin, m_cfg.bmax, m_cfg.cs, out var width, out var height);
+
+            m_cfg.width = width;
+            m_cfg.height = height;
+
+            //
+            // Step 2. Rasterize input polygon soup.
+            //
+
+            // Allocate voxel heightfield where we rasterize our input data to.
+            var m_solid = new Recast.rcHeightfield();
+            if (!Recast.rcCreateHeightfield(ctx, m_solid, m_cfg.width, m_cfg.height, m_cfg.bmin, m_cfg.bmax, m_cfg.cs, m_cfg.ch)) {
+                throw new Exception($"Could not create HeightField for {Geometry.Landblock:X8}");
+            }
+
+            // Allocate array that can hold triangle area types.
+            // If you have multiple meshes you need to process, allocate
+            // and array which can hold the max number of triangles you need to process.
+            var allTriangles = new List<List<int>>();
+            allTriangles.AddRange(Geometry.OtherTriangles);
+            allTriangles.AddRange(Geometry.StaticTriangles);
+            allTriangles.AddRange(Geometry.WalkableTriangles);
+
+            int[] tris = new int[allTriangles.Count * 3];
+
+            for (var i = 0; i < allTriangles.Count; i++) {
+                tris[i + 0] = allTriangles[i][0];
+                tris[i + 1] = allTriangles[i][1];
+                tris[i + 2] = allTriangles[i][2];
+            }
+
+            var m_triareas = new byte[tris.Length];
+
+            // Find triangles which are walkable based on their slope and rasterize them.
+            // If your input data is multiple meshes, you can transform them here, calculate
+            // the are type for each of the meshes and rasterize them.
+            Recast.rcMarkWalkableTriangles(ctx, m_cfg.walkableSlopeAngle, verts, verts.Length, tris, tris.Length / 3, m_triareas);
+            Recast.rcRasterizeTriangles(ctx, verts, verts.Length / 3, tris, m_triareas, tris.Length / 3, m_solid, m_cfg.walkableClimb);
+
+
+            //
+            // Step 3. Filter walkables surfaces.
+            //
+
+            // Once all geoemtry is rasterized, we do initial pass of filtering to
+            // remove unwanted overhangs caused by the conservative rasterization
+            // as well as filter spans where the character cannot possibly stand.
+            Recast.rcFilterLowHangingWalkableObstacles(ctx, m_cfg.walkableClimb, m_solid);
+            //rcFilterLedgeSpans(&ctx, m_cfg.walkableHeight, m_cfg.walkableClimb, *m_solid);
+            Recast.rcFilterWalkableLowHeightSpans(ctx, m_cfg.walkableHeight, m_solid);
+
+            var m_chf = new Recast.rcCompactHeightfield();
+            if (!Recast.rcBuildCompactHeightfield(ctx, m_cfg.walkableHeight, m_cfg.walkableClimb, m_solid, m_chf)) {
+                throw new Exception($"Could not build compact data for {Geometry.Landblock:X8}");
+            }
+
+            // Erode the walkable area by agent radius.
+            // TODO: can we do this only where there are vertical walls / obstacles...? things like
+            // lamp posts / other small geometries that have no obstructions around them should not be eroded.
+            if (!Recast.rcErodeWalkableArea(ctx, m_cfg.walkableRadius, m_chf)) {
+                throw new Exception($"Could not erode for {Geometry.Landblock:X8}");
+            }
+
+
+            // Prepare for region partitioning, by calculating distance field along the walkable surface.
+            if (!Recast.rcBuildDistanceField(ctx, m_chf)) {
+                throw new Exception($"Could not build distance field for {Geometry.Landblock:X8}");
+            }
+
+            // Partition the walkable surface into simple regions without holes.
+            if (!Recast.rcBuildRegions(ctx, m_chf, 0, m_cfg.minRegionArea, m_cfg.mergeRegionArea)) {
+                throw new Exception($"Could not build watershed regions for {Geometry.Landblock:X8}");
+            }
+
+            //
+            // Step 5. Trace and simplify region contours.
+            //
+
+            // Create contours.
+            var m_cset = new Recast.rcContourSet();
+            if (!Recast.rcBuildContours(ctx, m_chf, m_cfg.maxSimplificationError, m_cfg.maxEdgeLen, m_cset)) {
+                throw new Exception($"Could not create contours for {Geometry.Landblock:X8}");
+            }
+
+            //
+            // Step 6. Build polygons mesh from contours.
+            //
+
+            // Build polygon navmesh from the contours.
+            var m_pmesh = new Recast.rcPolyMesh();
+            if (!Recast.rcBuildPolyMesh(ctx, m_cset, m_cfg.maxVertsPerPoly, m_pmesh)) {
+                throw new Exception($"Could not triangulate contours for {Geometry.Landblock:X8}");
+            }
+
+            //
+            // Step 7. Create detail mesh which allows to access approximate height on each polygon.
+            //
+
+            var m_dmesh = new Recast.rcPolyMeshDetail();
+            if (!Recast.rcBuildPolyMeshDetail(ctx, m_pmesh, m_chf, m_cfg.detailSampleDist, m_cfg.detailSampleMaxError, m_dmesh)) {
+                throw new Exception($"Could not build detail mesh for {Geometry.Landblock:X8}");
+            }
+
             var settings = new NavMeshGenerationSettings();
 
             settings.AgentHeight = 1.8f;
