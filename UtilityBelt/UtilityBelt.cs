@@ -19,6 +19,8 @@ using System.IO;
 using Microsoft.DirectX.Direct3D;
 using System.Runtime.InteropServices;
 using UtilityBelt.Service;
+using UtilityBelt.Scripting;
+using UtilityBelt.Lib.Scripting.Interop;
 
 namespace UtilityBelt {
 
@@ -250,6 +252,8 @@ namespace UtilityBelt {
                 else {
                     Core.CharacterFilter.Login += CharacterFilter_Login;
                 }
+
+                ScriptManager.Instance.RegisterComponent(typeof(VTank), typeof(VTank));
             }
 			catch (Exception ex) { Logger.LogException(ex); }
         }

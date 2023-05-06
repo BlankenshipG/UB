@@ -125,6 +125,11 @@ namespace UtilityBelt.Tools {
                 Type arg1 = typeof(uTank2.PluginCore).Assembly.GetType("hi+a");
                 harmonyExtensions.Patch(AccessTools.Method(pickSpell, "a", new Type[] { arg1.MakeByRefType() }), transpiler: new HarmonyMethod(typeof(VTankExtensions), nameof(PickSpellTranspiler)));
                 #endregion AdditionalDebuffs   
+
+                #region IgnoreMessageExceptions
+                Type messageProcessor = typeof(uTank2.PluginCore).Assembly.GetType("hl");
+                harmonyExtensions.Patch(AccessTools.Method(messageProcessor, "f"), finalizer: new HarmonyMethod(typeof(VTankExtensions), nameof(IgnoreMessageExceptions)));
+                #endregion
             }
             catch (Exception e) {
                 Logger.LogException(e);
@@ -195,6 +200,16 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        public static Exception IgnoreMessageExceptions(Exception __exception, ref bool __result) {
+            //harmony itself can generate a null reference exception
+            if (__exception != null && __exception is InvalidOperationException || __exception is NullReferenceException) {
+                __result = false;
+                return null;
+            }
+
+            return __exception;
+        }
+
         [HarmonyTranspiler]
         static IEnumerable<CodeInstruction> PickSpellTranspiler(IEnumerable<CodeInstruction> instructions, ILGenerator ilg) {
             var instructionList = instructions.ToList();
@@ -223,6 +238,7 @@ namespace UtilityBelt.Tools {
                     //inject at the 5th ldloc.3, this injects after the magic yield check before the weakening curse check
                     var continueLabel = ilg.DefineLabel();
                     var method = AccessTools.Method(typeof(VTankExtensions), nameof(CastAdditionalDebuffs));
+                    yield return new CodeInstruction(OpCodes.Pop); //remove the just pushed value
                     yield return new CodeInstruction(OpCodes.Ldarg_0); //push this (hi.cs)
                     yield return new CodeInstruction(OpCodes.Ldloc_3); //push local variable a2 that has the monster data
                     yield return new CodeInstruction(OpCodes.Call, method); //receives this
@@ -234,6 +250,7 @@ namespace UtilityBelt.Tools {
                     var nop = new CodeInstruction(OpCodes.Nop); //jump to a nop to continue back to checking weakening curse
                     nop.labels.Add(continueLabel);
                     yield return nop;
+                    yield return instr; //redo the pushed value
                 }
             }
         }

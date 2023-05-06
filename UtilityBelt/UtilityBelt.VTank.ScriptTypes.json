@@ -1,0 +1,16 @@
+{
+  "packages": [
+    {
+      "module": "base",
+      "description": "Access to the client VTank Instance and commands",
+      "assembly": "UtilityBelt",
+      "visibility": "Public",
+      "includes": [
+        "^UtilityBelt\\.Lib\\.Scripting\\.(Actions|Interop)\\."
+      ],
+      "instances": {
+        "vtank": "UtilityBelt.Lib.Scripting.VTank"
+      }
+    }
+  ]
+}
