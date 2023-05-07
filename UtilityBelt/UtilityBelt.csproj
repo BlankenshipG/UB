@@ -855,9 +855,14 @@
     <PackageReference Include="TaskParallelLibrary" Version="1.0.2856.0" />
     <PackageReference Include="UtilityBelt.Common" Version="1.0.7" />
     <PackageReference Include="UtilityBelt.Networking" Version="2.0.1" />
-    <PackageReference Include="UtilityBelt.Service" Version="2.1.0">
+    <PackageReference Include="UtilityBelt.Service" Version="2.1.1-beta0001">
       <ExcludeAssets>runtime; build;</ExcludeAssets>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="UtilityBelt.ScriptTypes.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Reference Update="System">

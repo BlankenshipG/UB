@@ -148,6 +148,7 @@ Section "" CoreSection
 	File "${BUILDPATH}\UBLoader.pdb"
 	File "${BUILDPATH}\UtilityBelt.pdb"
 	File "${BUILDPATH}\UtilityBelt.dll"
+	File "${BUILDPATH}\UtilityBelt.ScriptTypes.json"
 	File "${BUILDPATH}\0Harmony.dll"
 	File "${BUILDPATH}\Exceptionless.dll"
 	File "${BUILDPATH}\Exceptionless.Models.dll"

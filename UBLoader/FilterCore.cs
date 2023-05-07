@@ -191,7 +191,7 @@ namespace UBLoader {
                 // this does a reload even though we may not have changed dlls. it
                 // enables the filewatcher for future reloads
                 UnloadPluginAssembly();
-                LoadPluginAssembly();
+                LoadPluginAssembly(true);
             }
         }
 
@@ -312,7 +312,7 @@ namespace UBLoader {
                     }
                     catch { }
                     UnloadPluginAssembly();
-                    LoadPluginAssembly();
+                    LoadPluginAssembly(true);
                 }
             }
             catch (Exception ex) { LogException(ex); }
@@ -384,7 +384,7 @@ namespace UBLoader {
             catch (Exception ex) { LogException(ex); }
         }
 
-        internal void LoadPluginAssembly() {
+        internal void LoadPluginAssembly(bool isReloading = false) {
             try {
                 if (Global.HotReload && PluginWatcher == null) {
                     PluginWatcher = new FileSystemWatcher();
@@ -414,6 +414,9 @@ namespace UBLoader {
                 });
 
                 hasLoaded = true;
+
+                var scriptTypesFile = PluginAssemblyPath.Replace(System.IO.Path.GetExtension(PluginAssemblyPath), ".ScriptTypes.json");
+                UtilityBelt.Scripting.Lib.ScriptTypes.ScriptableTypes.ReloadAssemblyScriptTypes(CurrentAssembly, scriptTypesFile);
             }
             catch (Exception ex) { LogException(ex); }
         }
