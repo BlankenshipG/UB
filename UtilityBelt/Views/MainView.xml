@@ -33,7 +33,7 @@
         <control progid="DecalControls.Choice" name="SettingsProfilesCombo" left="108" top="8" width="140" height="19"/>
         <control progid="DecalControls.PushButton" name="SettingsProfileCopyTo" left="256" top="8" width="48" height="16" text="Copy To"/>
         <control progid="DecalControls.PushButton" name="SettingsProfileReset" left="312" top="8" width="32" height="16" text="Reset"/>
-        
+
         <control progid="DecalControls.StaticText" name="ClientUILabel" left="4" top="36" width="84" height="16" text="Client UI:"/>
         <control progid="DecalControls.Choice" name="ClientUIProfilesCombo" left="108" top="36" width="140" height="19"/>
         <control progid="DecalControls.PushButton" name="ClientUIProfileCopyTo" left="256" top="36" width="48" height="16" text="Copy To"/>
@@ -63,12 +63,12 @@
       <control progid="DecalControls.FixedLayout" clipped="">
         <control progid="DecalControls.StaticText" name="AliasesListAliasTextLabel" left="4" top="4" width="60" height="16" text="Alias"/>
         <control progid="DecalControls.StaticText" name="AliasesListActionTextLabel" left="150" top="4" width="60" height="16" text="Action"/>
-				<control progid="DecalControls.List" name="AliasesList" left="0" top="20" width="400" height="110">
+        <control progid="DecalControls.List" name="AliasesList" left="0" top="20" width="400" height="110">
           <column progid="DecalControls.TextColumn" name="AliasesListAliasText" fixedwidth="140" />
           <column progid="DecalControls.TextColumn" name="AliasesListActionText" />
           <column progid="DecalControls.IconColumn" name="AliasesListRemoveIcon" fixedwidth="20" />
-				</control>
-        
+        </control>
+
         <control progid="DecalControls.StaticText" name="AliasesAliasLabel" left="4" top="136" width="64" height="16" text="AliasRegex:"/>
         <control progid="DecalControls.Edit" name="AliasAlias" left="64" top="136" width="315" height="16" text=""/>
         <control progid="DecalControls.PushButton" name="AliasAliasPreview" left="384" top="136" width="12" height="16" text="E"/>
@@ -114,7 +114,7 @@
               <control progid="DecalControls.PushButton" name="AutoTinkStopButton" left="265" top="55" width="70" height="20" text="Stop"/>
               <control progid="DecalControls.StaticText" name="StopAtLabel" left="336" top="55" width="20" height="20" text=" at "/>
               <control progid="DecalControls.Choice" name="AutoTinkMaxTinksCombo" left="360" top="55" width="35" height="24"/>
-              
+
             </control>
           </page>
           <page label="Imbue">
@@ -185,22 +185,22 @@
       <control progid="DecalControls.FixedLayout" clipped="">
         <control progid="DecalControls.StaticText" name="GameEventsListEventColLabel" left="4" top="4" width="60" height="16" text="Event"/>
         <control progid="DecalControls.StaticText" name="GameEventsListActionColLabel" left="110" top="4" width="60" height="16" text="Action"/>
-        
+
         <control progid="DecalControls.List" name="GameEventsList" left="0" top="20" width="400" height="132">
           <column progid="DecalControls.TextColumn" name="GameEventsListEventText" fixedwidth="100"/>
           <column progid="DecalControls.TextColumn" name="GameEventsListActionText"/>
           <column progid="DecalControls.IconColumn" name="GameEventsListRemoveIcon" fixedwidth="20"/>
         </control>
-        
+
         <control progid="DecalControls.StaticText" name="GameEventEventComboLabel" left="4" top="160" width="40" height="16" text="Event:"/>
         <control progid="DecalControls.Choice" name="GameEventEventCombo" left="40" top="160" width="140" height="19"/>
         <control progid="DecalControls.PushButton" name="GameEventEventInfo" left="184" top="160" width="16" height="16" text="?"/>
         <control progid="DecalControls.StaticText" name="GameEventActionLabel" left="208" top="160" width="40" height="16" text="Action:"/>
         <control progid="DecalControls.Choice" name="GameEventActionType" left="248" top="160" width="140" height="16"/>
-        
+
         <control progid="DecalControls.FixedLayout" name="GameEventActionFormLayout" clipped="" left="4" top="184" width="392" height="20">
         </control>
-        
+
         <control progid="DecalControls.PushButton" name="GameEventCancel" left="266" top="208" width="60" height="16" text="Cancel"/>
         <control progid="DecalControls.PushButton" name="GameEventUpdate" left="336" top="208" width="60" height="16" text="Add"/>
       </control>
@@ -252,7 +252,7 @@
         <control progid="DecalControls.StaticText" name="QuestListRefreshLoading" left="8" top="205" width="110" height="20" justify="Center" text="Please Wait..."/>
       </control>
     </page>
-    <page label="Scripts">
+  <page label="Scripts">
       <control progid="DecalControls.FixedLayout" clipped="">
         <control progid="DecalControls.StaticText" name="ScriptsListNameLabel" left="2" top="8" width="290" height="16" text="Script Name"/>
         <control progid="DecalControls.StaticText" name="ScriptsListAutoRunLabel" left="200" top="8" width="176" height="16" text="AutoLoad"/>

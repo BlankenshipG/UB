@@ -18,6 +18,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\icons\infiniteleaftide.png" />
+    <None Remove="Views\LeaftideView.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="Decal.Adapter">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\deps\Decal.Adapter.dll</HintPath>
@@ -118,6 +123,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Resources\icons\infiniteleaftide.png" />
+    <EmbeddedResource Include="Views\LeaftideView.xml" />
     <EmbeddedResource Include="Views\MainView.xml">
       <SubType>Designer</SubType>
     </EmbeddedResource>

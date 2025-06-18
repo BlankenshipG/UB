@@ -206,7 +206,6 @@ namespace UtilityBelt {
         public Enlightenment Enlightenment;
         public BankBalances BankBalances;
         public XPCalculator XPCalculator;
-        public Helper Helper;
         #endregion
 
         public UtilityBeltPlugin() {
@@ -302,7 +301,10 @@ namespace UtilityBelt {
             ItemGiverView = new ItemGiverView(this);
             DungeonMapView = new DungeonMapsView(this);
             LandscapeMapView = new LandscapeMapsView(this);
-            LeaftideView = new LeaftideView(this);
+            // Only create LeaftideView if on InfiniteLeaftide server
+            if (WorldName == "InfiniteLeaftide") {
+                LeaftideView = new LeaftideView(this);
+            }
 
             HotkeyWrapperManager.Startup("UB");
 
@@ -317,7 +319,9 @@ namespace UtilityBelt {
             ItemGiverView.Init();
             DungeonMapView.Init();
             LandscapeMapView.Init();
-            LeaftideView.Init();
+            if (LeaftideView != null) {
+                LeaftideView.Init();
+            }
 
             Logger.Debug($"UB Initialized {DateTime.UtcNow} v{Util.GetVersion(true)}.");
 

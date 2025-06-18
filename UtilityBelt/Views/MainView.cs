@@ -124,31 +124,50 @@ namespace UtilityBelt.Views {
                 UB.GameEvents.Profile.Changed += GameEventsProfile_Changed;
 
                 foreach (var kv in buttons) {
-                    UpdateButton(kv);
-                    var hudButton = (HudButton)view[kv.Key];
-                    var setting = GetSettingPropFromText(kv.Value);
+                    try {
+                        //Logger.WriteToChat($"Processing button: {kv.Key} -> {kv.Value}");
 
-                    if (setting == null) {
-                        //Logger.WriteToChat($"Setting was null: {kv.Value}");
-                        continue;
-                    }
-
-                    setting.Setting.Changed += (s, e) => {
-                        try {
-                            UpdateButton(kv);
+                        var hudButton = (HudButton)view[kv.Key];
+                        if (hudButton == null) {
+                            Logger.WriteToChat($"ERROR: Button {kv.Key} not found in view!");
+                            continue;
                         }
-                        catch (Exception ex) { Logger.LogException(ex); }
-                    };
 
-                    hudButton.Hit += (s, e) => {
-                        try {
-                            setting.Setting.SetValue(!(bool)setting.Setting.GetValue());
-                            if (!UB.Plugin.Debug) {
-                                Logger.WriteToChat(setting.Setting.FullDisplayValue());
+                        var setting = GetSettingPropFromText(kv.Value);
+                        if (setting == null) {
+                            Logger.WriteToChat($"ERROR: Setting {kv.Value} not found!");
+                            continue;
+                        }
+
+                        //Logger.WriteToChat($"SUCCESS: {kv.Key} button and setting found");
+                        UpdateButton(kv);
+
+                        // Capture variables properly for closures
+                        var buttonKey = kv.Key;
+                        var settingValue = kv.Value;
+                        var capturedSetting = setting;
+
+                        capturedSetting.Setting.Changed += (s, e) => {
+                            try {
+                                UpdateButton(new KeyValuePair<string, string>(buttonKey, settingValue));
                             }
-                        }
-                        catch (Exception ex) { Logger.LogException(ex); }
-                    };
+                            catch (Exception ex) { Logger.LogException(ex); }
+                        };
+
+                        hudButton.Hit += (s, e) => {
+                            try {
+                                capturedSetting.Setting.SetValue(!(bool)capturedSetting.Setting.GetValue());
+                                if (!UB.Plugin.Debug) {
+                                    Logger.WriteToChat(capturedSetting.Setting.FullDisplayValue());
+                                }
+                            }
+                            catch (Exception ex) { Logger.LogException(ex); }
+                        };
+                    }
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"ERROR processing button {kv.Key}: {ex.Message}");
+                        Logger.LogException(ex);
+                    }
                 }
 
                 ExportPCap.Visible = UB.Plugin.PCap;
@@ -158,7 +177,10 @@ namespace UtilityBelt.Views {
                 PopulateProfiles(Tools.GameEvents.GameEventsProfileExtension, GameEventsProfilesCombo, UB.GameEvents.Profile);
                 SetupFileWatcher();
             }
-            catch (Exception ex) { Logger.LogException(ex); }
+            catch (Exception ex) {
+                Logger.WriteToChat($"MainView Init FAILED: {ex.Message}");
+                Logger.LogException(ex);
+            }
 
         }
 
