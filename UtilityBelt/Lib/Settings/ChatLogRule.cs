@@ -314,7 +314,17 @@ namespace UtilityBelt.Lib.Settings {
         Olthoi = 0x20,
         [ACIcon(0x60070A0)]
         [ChatColor(0xB4DCEF)]
-        Society = 0x21
+        Society = 0x21,
+
+
+        /// <summary>
+        /// Player is recalling home.
+        /// 
+        /// LogTextTypeEnumMapper: Recall
+        /// </summary>
+        [ACIcon(0x6001FF8)]
+        [ChatColor(0x8e0aa8)]
+        ILTBanking = 0x22
     }
 
     [Serializable]

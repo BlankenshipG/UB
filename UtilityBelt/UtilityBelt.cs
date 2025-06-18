@@ -19,6 +19,7 @@ using System.IO;
 using Microsoft.DirectX.Direct3D;
 using System.Runtime.InteropServices;
 using UtilityBelt.Service;
+using UtilityBelt.Tools.Leaftide;
 
 namespace UtilityBelt {
 
@@ -132,6 +133,7 @@ namespace UtilityBelt {
         internal ItemGiverView ItemGiverView;
         internal DungeonMapsView DungeonMapView;
         internal LandscapeMapsView LandscapeMapView;
+        internal LeaftideView LeaftideView;
         public Settings Settings;
         public Settings State;
         public Settings ClientUISettings;
@@ -197,6 +199,14 @@ namespace UtilityBelt {
         public VTankFellowHeals VTankFellowHeals;
         public XPMeter XPMeter;
         public PrepClick PrepClick;
+
+        public Leaftide Leaftide;
+        public Augs Augs;
+        public QuestBonus QuestBonus;
+        public Enlightenment Enlightenment;
+        public BankBalances BankBalances;
+        public XPCalculator XPCalculator;
+        public Helper Helper;
         #endregion
 
         public UtilityBeltPlugin() {
@@ -292,6 +302,7 @@ namespace UtilityBelt {
             ItemGiverView = new ItemGiverView(this);
             DungeonMapView = new DungeonMapsView(this);
             LandscapeMapView = new LandscapeMapsView(this);
+            LeaftideView = new LeaftideView(this);
 
             HotkeyWrapperManager.Startup("UB");
 
@@ -306,6 +317,7 @@ namespace UtilityBelt {
             ItemGiverView.Init();
             DungeonMapView.Init();
             LandscapeMapView.Init();
+            LeaftideView.Init();
 
             Logger.Debug($"UB Initialized {DateTime.UtcNow} v{Util.GetVersion(true)}.");
 
@@ -380,33 +392,27 @@ namespace UtilityBelt {
         /// </summary>
         public void LoadTools() {
             var toolInfos = GetToolInfos();
+            Logger.Debug($"Loading {toolInfos.Count()} tools...");
 
             foreach (var toolInfo in toolInfos) {
                 try {
                     var nameAttrs = toolInfo.FieldType.GetCustomAttributes(typeof(NameAttribute), true);
                     if (nameAttrs.Length == 1) {
                         var tool = Activator.CreateInstance(toolInfo.FieldType, new object[] {
-                            this,
-                            ((NameAttribute)nameAttrs[0]).Name
-                        });
+                    this,
+                    ((NameAttribute)nameAttrs[0]).Name
+                });
                         toolInfo.SetValue(this, tool);
                         LoadedTools.Add((ToolBase)tool);
-                    }
-                    else {
-                        throw new Exception($"{toolInfo.FieldType} has {nameAttrs.Length} NameAttributes defined, but requires exactly one.");
+                        //Logger.WriteToChat($"Loaded tool: {((NameAttribute)nameAttrs[0]).Name}");
                     }
                 }
                 catch (Exception ex) {
-                    if (didInit) {
-                        Logger.LogException(ex);
-                        Logger.Error(ex.ToString());
-                        Logger.Error($"Error loading tool: {toolInfo.FieldType}");
-                    }
-                    else {
-                        Console.WriteLine($"Unable to load {toolInfo.FieldType}: {ex.ToString()}");
-                    }
+                    Logger.WriteToChat($"FAILED to load tool: {toolInfo.FieldType.Name} - {ex.Message}");
+                    Logger.LogException(ex);
                 }
             }
+            Logger.Debug("Tool loading complete");
         }
 
         #region Command Handling
@@ -681,6 +687,7 @@ namespace UtilityBelt {
                 DungeonMapView?.Dispose();
                 LandscapeMapView?.Dispose();
                 ItemGiverView?.Dispose();
+                LeaftideView?.Dispose();
 
                 Lib.ActionQueue.Dispose();
                 PerfMonitor?.Dispose();

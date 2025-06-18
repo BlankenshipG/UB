@@ -22,357 +22,97 @@ namespace UtilityBelt.Lib.ItemInfoHelper {
             table.Columns.Add("MaxElementalDmgBonus", typeof(double));
             table.Columns.Add("MaxElementalDmgVsMonsters", typeof(double));
 
-            #region heavyweaponry http://acpedia.org/wiki/Heavy_Weaponry
-            table.Rows.Add(44, 3, 0,   0, 26, .90); //axe
-            table.Rows.Add(44, 3, 0, 250, 33, .90); //axe
-            table.Rows.Add(44, 3, 0, 300, 40, .90); //axe
-            table.Rows.Add(44, 3, 0, 325, 47, .90); //axe
-            table.Rows.Add(44, 3, 0, 350, 54, .90); //axe
-            table.Rows.Add(44, 3, 0, 370, 61, .90); //axe
-            table.Rows.Add(44, 3, 0, 400, 69, .90); //axe
-            table.Rows.Add(44, 3, 0, 420, 71, .90); //axe
-            table.Rows.Add(44, 3, 0, 430, 74, .90); //axe
+            // Wield requirements for standard weapons
+            var wieldReqs = new[] { 0, 250, 300, 325, 350, 370, 400, 420, 430, 500, 525, 550, 575 };
 
-            table.Rows.Add(44, 6, 0,   0, 24, .47); //dagger
-            table.Rows.Add(44, 6, 0, 250, 31, .47); //dagger
-            table.Rows.Add(44, 6, 0, 300, 38, .47); //dagger
-            table.Rows.Add(44, 6, 0, 325, 45, .47); //dagger
-            table.Rows.Add(44, 6, 0, 350, 51, .47); //dagger
-            table.Rows.Add(44, 6, 0, 370, 58, .47); //dagger
-            table.Rows.Add(44, 6, 0, 400, 65, .47); //dagger
-            table.Rows.Add(44, 6, 0, 420, 68, .47); //dagger
-            table.Rows.Add(44, 6, 0, 430, 71, .47); //dagger
+            // Missile weapons have different wield requirements
+            var missileWieldReqs = new[] { 0, 250, 270, 290, 315, 335, 360, 375, 385, 500 };
 
-            table.Rows.Add(44, 6, 1,   0, 13, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 250, 16, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 300, 20, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 325, 23, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 350, 26, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 370, 30, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 400, 33, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 420, 36, .40); //msdagger
-            table.Rows.Add(44, 6, 1, 430, 38, .40); //msdagger
+            // Wand wield requirements
+            var wandWieldReqs = new[] { 290, 315, 335, 360, 375, 385, 500 };
 
-            table.Rows.Add(44, 4, 0,   0, 22, .30); //mace
-            table.Rows.Add(44, 4, 0, 250, 29, .30); //mace
-            table.Rows.Add(44, 4, 0, 300, 36, .30); //mace
-            table.Rows.Add(44, 4, 0, 325, 43, .30); //mace
-            table.Rows.Add(44, 4, 0, 350, 49, .30); //mace
-            table.Rows.Add(44, 4, 0, 370, 56, .30); //mace
-            table.Rows.Add(44, 4, 0, 400, 63, .30); //mace
-            table.Rows.Add(44, 4, 0, 420, 66, .30); //mace
-            table.Rows.Add(44, 4, 0, 430, 69, .30); //mace
+            // Define weapon configurations with actual damage values
+            var weaponConfigs = new[]
+            {
+                // Heavy Weaponry (44)
+                new { Skill = 44, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 26, 33, 40, 47, 54, 61, 68, 71, 74, 90, 94, 98, 102 }, Variance = 0.90 }, // axe
+                new { Skill = 44, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 24, 31, 38, 45, 51, 58, 65, 68, 71, 87, 91, 95, 99 }, Variance = 0.47 }, // dagger
+                new { Skill = 44, Mastery = 6, MultiStrike = 1, DamageValues = new[] { 13, 16, 20, 23, 26, 30, 33, 36, 38, 51, 54, 57, 59 }, Variance = 0.40 }, // msdagger
+                new { Skill = 44, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 22, 29, 36, 43, 49, 56, 63, 66, 69, 85, 89, 93, 95 }, Variance = 0.30 }, // mace
+                new { Skill = 44, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 25, 32, 39, 46, 52, 59, 66, 69, 72, 88, 92, 96, 100 }, Variance = 0.59 }, // spear
+                new { Skill = 44, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 24, 31, 38, 45, 51, 58, 65, 68, 71, 87, 91, 95, 98 }, Variance = 0.47 }, // sword
+                new { Skill = 44, Mastery = 2, MultiStrike = 1, DamageValues = new[] { 13, 16, 19, 23, 26, 30, 33, 36, 38, 52, 55, 58, 60 }, Variance = 0.40 }, // mssword
+                new { Skill = 44, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 23, 30, 36, 43, 50, 56, 63, 66, 70, 75, 79, 83, 86 }, Variance = 0.38 }, // staff
+                new { Skill = 44, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 20, 26, 31, 37, 43, 48, 54, 56, 59, 75, 79, 81, 83 }, Variance = 0.44 }, // ua
 
-            table.Rows.Add(44, 5, 0,   0, 25, .59); //spear
-            table.Rows.Add(44, 5, 0, 250, 32, .59); //spear
-            table.Rows.Add(44, 5, 0, 300, 39, .59); //spear
-            table.Rows.Add(44, 5, 0, 325, 46, .59); //spear
-            table.Rows.Add(44, 5, 0, 350, 58, .59); //spear
-            table.Rows.Add(44, 5, 0, 370, 59, .59); //spear
-            table.Rows.Add(44, 5, 0, 400, 66, .59); //spear
-            table.Rows.Add(44, 5, 0, 420, 69, .59); //spear
-            table.Rows.Add(44, 5, 0, 430, 72, .59); //spear
+                // Light Weaponry (45)
+                new { Skill = 45, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 22, 28, 33, 39, 44, 50, 55, 57, 61, 77, 81, 85, 89 }, Variance = 0.80 }, // axe
+                new { Skill = 45, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 18, 24, 29, 35, 40, 46, 51, 54, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // dagger
+                new { Skill = 45, Mastery = 6, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 27, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // msdagger
+                new { Skill = 45, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 19, 24, 29, 35, 40, 45, 50, 53, 57, 72, 75, 79, 83 }, Variance = 0.23 }, // mace
+                new { Skill = 45, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 21, 26, 32, 37, 43, 48, 53, 56, 60, 76, 80, 84, 88 }, Variance = 0.65 }, // spear
+                new { Skill = 45, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 20, 25, 31, 36, 41, 47, 52, 55, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // sword
+                new { Skill = 45, Mastery = 2, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 25, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // mssword
+                new { Skill = 45, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 19, 24, 30, 35, 40, 46, 51, 54, 57, 73, 77, 81, 85 }, Variance = 0.325 }, // staff
+                new { Skill = 45, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 17, 22, 26, 31, 35, 40, 44, 46, 48, 64, 68, 72, 76 }, Variance = 0.43 }, // ua
 
-            table.Rows.Add(44, 2, 0,   0, 24, .47); //sword
-            table.Rows.Add(44, 2, 0, 250, 31, .47); //sword
-            table.Rows.Add(44, 2, 0, 300, 38, .47); //sword
-            table.Rows.Add(44, 2, 0, 325, 45, .47); //sword
-            table.Rows.Add(44, 2, 0, 350, 51, .47); //sword
-            table.Rows.Add(44, 2, 0, 370, 58, .47); //sword
-            table.Rows.Add(44, 2, 0, 400, 65, .47); //sword
-            table.Rows.Add(44, 2, 0, 420, 68, .47); //sword
-            table.Rows.Add(44, 2, 0, 430, 71, .47); //sword
+                // Finesse Weaponry (46) - Same as Light
+                new { Skill = 46, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 22, 28, 33, 39, 44, 50, 55, 57, 61, 77, 81, 85, 89 }, Variance = 0.80 }, // axe
+                new { Skill = 46, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 18, 24, 29, 35, 40, 46, 51, 54, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // dagger
+                new { Skill = 46, Mastery = 6, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 27, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // msdagger
+                new { Skill = 46, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 19, 24, 29, 35, 40, 45, 50, 53, 57, 72, 75, 79, 83 }, Variance = 0.23 }, // mace
+                new { Skill = 46, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 21, 26, 32, 37, 43, 48, 53, 56, 60, 76, 80, 84, 88 }, Variance = 0.65 }, // spear
+                new { Skill = 46, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 20, 25, 31, 36, 41, 47, 52, 55, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // sword
+                new { Skill = 46, Mastery = 2, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 25, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // mssword
+                new { Skill = 46, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 19, 24, 30, 35, 40, 46, 51, 54, 57, 73, 77, 81, 85 }, Variance = 0.325 }, // staff
+                new { Skill = 46, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 17, 22, 26, 31, 35, 40, 44, 46, 48, 64, 68, 72, 76 }, Variance = 0.43 }, // ua
 
-            table.Rows.Add(44, 2, 1,   0, 13, .40); //mssword
-            table.Rows.Add(44, 2, 1, 250, 16, .40); //mssword
-            table.Rows.Add(44, 2, 1, 300, 20, .40); //mssword
-            table.Rows.Add(44, 2, 1, 325, 23, .40); //mssword
-            table.Rows.Add(44, 2, 1, 350, 26, .40); //mssword
-            table.Rows.Add(44, 2, 1, 370, 30, .40); //mssword
-            table.Rows.Add(44, 2, 1, 400, 33, .40); //mssword
-            table.Rows.Add(44, 2, 1, 420, 36, .40); //mssword
-            table.Rows.Add(44, 2, 1, 430, 38, .40); //mssword
+                // Two Handed (41)
+                new { Skill = 41, Mastery = 11, MultiStrike = 1, DamageValues = new[] { 13, 17, 22, 26, 30, 35, 39, 42, 45, 61, 65, 69, 73 }, Variance = 0.30 }, // cleaver
+                new { Skill = 41, Mastery = 11, MultiStrike = 0, DamageValues = new[] { 14, 19, 23, 28, 33, 37, 42, 45, 48, 64, 68, 72, 76 }, Variance = 0.35 }, // spear
+            };
 
-            table.Rows.Add(44, 7, 0,   0, 23, .38); //staff
-            table.Rows.Add(44, 7, 0, 250, 30, .38); //staff
-            table.Rows.Add(44, 7, 0, 300, 36, .38); //staff
-            table.Rows.Add(44, 7, 0, 325, 43, .38); //staff
-            table.Rows.Add(44, 7, 0, 350, 50, .38); //staff
-            table.Rows.Add(44, 7, 0, 370, 56, .38); //staff
-            table.Rows.Add(44, 7, 0, 400, 63, .38); //staff
-            table.Rows.Add(44, 7, 0, 420, 66, .38); //staff
-            table.Rows.Add(44, 7, 0, 430, 70, .38); //staff
+            // Generate standard weapon rows
+            foreach (var config in weaponConfigs) {
+                for (int i = 0; i < wieldReqs.Length && i < config.DamageValues.Length; i++) {
+                    table.Rows.Add(config.Skill, config.Mastery, config.MultiStrike, wieldReqs[i], config.DamageValues[i], config.Variance);
+                }
+            }
 
-            table.Rows.Add(44, 1, 0,   0, 20, .44); //ua
-            table.Rows.Add(44, 1, 0, 250, 26, .44); //ua
-            table.Rows.Add(44, 1, 0, 300, 31, .44); //ua
-            table.Rows.Add(44, 1, 0, 325, 37, .44); //ua
-            table.Rows.Add(44, 1, 0, 350, 43, .44); //ua
-            table.Rows.Add(44, 1, 0, 370, 48, .44); //ua
-            table.Rows.Add(44, 1, 0, 400, 54, .44); //ua
-            table.Rows.Add(44, 1, 0, 420, 56, .44); //ua
-            table.Rows.Add(44, 1, 0, 430, 59, .44); //ua
-            #endregion
+            // Missile weapons - using MaxDmgMod and MaxElementalDmgVsMonsters
+            var missileConfigs = new[]
+            {
+                new { Skill = 47, Mastery = 8, DmgModValues = new[] { 110, 120, 130, 140, 140, 140, 140, 140, 140, 140, 175, 175, 175 },
+                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27 } }, // bow
+                new { Skill = 47, Mastery = 9, DmgModValues = new[] { 140, 150, 155, 165, 165, 165, 165, 165, 165, 165, 200, 200, 200 },
+                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27 } }, // xbow
+                new { Skill = 47, Mastery = 10, DmgModValues = new[] { 130, 140, 150, 160, 160, 160, 160, 160, 160, 160, 195, 195, 195 },
+                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27 } }, // thrown
+            };
 
-            #region light weaponry http://acpedia.org/wiki/Light_Weaponry
-            table.Rows.Add(45, 3, 0,   0, 22, .80); //axe
-            table.Rows.Add(45, 3, 0, 250, 28, .80); //axe
-            table.Rows.Add(45, 3, 0, 300, 33, .80); //axe
-            table.Rows.Add(45, 3, 0, 325, 39, .80); //axe
-            table.Rows.Add(45, 3, 0, 350, 44, .80); //axe
-            table.Rows.Add(45, 3, 0, 370, 50, .80); //axe
-            table.Rows.Add(45, 3, 0, 400, 55, .80); //axe
-            table.Rows.Add(45, 3, 0, 420, 57, .80); //axe
-            table.Rows.Add(45, 3, 0, 430, 61, .80); //axe
+            foreach (var config in missileConfigs) {
+                for (int i = 0; i < missileWieldReqs.Length && i < config.DmgModValues.Length; i++) {
+                    table.Rows.Add(config.Skill, config.Mastery, 0, missileWieldReqs[i], 0, 0, config.DmgModValues[i], 0, config.ElemDmgValues[i]);
+                }
+            }
 
-            table.Rows.Add(45, 6, 0,   0, 18, .42); //dagger
-            table.Rows.Add(45, 6, 0, 250, 24, .42); //dagger
-            table.Rows.Add(45, 6, 0, 300, 29, .42); //dagger
-            table.Rows.Add(45, 6, 0, 325, 35, .42); //dagger
-            table.Rows.Add(45, 6, 0, 350, 40, .42); //dagger
-            table.Rows.Add(45, 6, 0, 370, 46, .42); //dagger
-            table.Rows.Add(45, 6, 0, 400, 51, .42); //dagger
-            table.Rows.Add(45, 6, 0, 420, 54, .42); //dagger
-            table.Rows.Add(45, 6, 0, 430, 58, .42); //dagger
+            // Wands - using MaxElementalDmgVsMonsters only
+            var wandConfigs = new[]
+            {
+                new { Skill = 34, ElemVsMonValues = new[] { 1.03, 1.06, 1.09, 1.13, 1.16, 1.18, 1.22 } }, // war
+                new { Skill = 43, ElemVsMonValues = new[] { 1.03, 1.06, 1.09, 1.13, 1.16, 1.18, 1.22 } }, // void
+            };
 
-            table.Rows.Add(45, 6, 1,   0,  7, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 250, 11, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 300, 13, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 325, 16, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 350, 18, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 370, 21, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 400, 24, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 420, 27, .24); //msdagger
-            table.Rows.Add(45, 6, 1, 430, 28, .24); //msdagger
+            foreach (var config in wandConfigs) {
+                for (int i = 0; i < wandWieldReqs.Length && i < config.ElemVsMonValues.Length; i++) {
+                    table.Rows.Add(config.Skill, 0, 0, wandWieldReqs[i], 0, 0, 0, 0, config.ElemVsMonValues[i]);
+                }
+            }
 
-            table.Rows.Add(45, 4, 0,   0, 19, .23); //mace
-            table.Rows.Add(45, 4, 0, 250, 24, .23); //mace
-            table.Rows.Add(45, 4, 0, 300, 29, .23); //mace
-            table.Rows.Add(45, 4, 0, 325, 35, .23); //mace
-            table.Rows.Add(45, 4, 0, 350, 40, .23); //mace
-            table.Rows.Add(45, 4, 0, 370, 45, .23); //mace
-            table.Rows.Add(45, 4, 0, 400, 50, .23); //mace
-            table.Rows.Add(45, 4, 0, 420, 53, .23); //mace
-            table.Rows.Add(45, 4, 0, 430, 57, .23); //mace
+            // Special void VR wand entry
+            table.Rows.Add(43, 12, 0, 385, 0, 0, 0, 0, 1.18);
 
-            table.Rows.Add(45, 5, 0, 0,   21, .65); //spear
-            table.Rows.Add(45, 5, 0, 250, 26, .65); //spear
-            table.Rows.Add(45, 5, 0, 300, 32, .65); //spear
-            table.Rows.Add(45, 5, 0, 325, 37, .65); //spear
-            table.Rows.Add(45, 5, 0, 350, 42, .65); //spear
-            table.Rows.Add(45, 5, 0, 370, 48, .65); //spear
-            table.Rows.Add(45, 5, 0, 400, 53, .65); //spear
-            table.Rows.Add(45, 5, 0, 420, 57, .65); //spear
-            table.Rows.Add(45, 5, 0, 430, 60, .65); //spear
-
-            table.Rows.Add(45, 2, 0,   0, 20, .42); //sword
-            table.Rows.Add(45, 2, 0, 250, 25, .42); //sword
-            table.Rows.Add(45, 2, 0, 300, 31, .42); //sword
-            table.Rows.Add(45, 2, 0, 325, 36, .42); //sword
-            table.Rows.Add(45, 2, 0, 350, 41, .42); //sword
-            table.Rows.Add(45, 2, 0, 370, 47, .42); //sword
-            table.Rows.Add(45, 2, 0, 400, 52, .42); //sword
-            table.Rows.Add(45, 2, 0, 420, 55, .42); //sword
-            table.Rows.Add(45, 2, 0, 430, 58, .42); //sword
-
-            table.Rows.Add(45, 2, 1,   0,  7, .24); //mssword
-            table.Rows.Add(45, 2, 1, 250, 10, .24); //mssword
-            table.Rows.Add(45, 2, 1, 300, 13, .24); //mssword
-            table.Rows.Add(45, 2, 1, 325, 16, .24); //mssword
-            table.Rows.Add(45, 2, 1, 350, 18, .24); //mssword
-            table.Rows.Add(45, 2, 1, 370, 21, .24); //mssword
-            table.Rows.Add(45, 2, 1, 400, 24, .24); //mssword
-            table.Rows.Add(45, 2, 1, 420, 25, .24); //mssword
-            table.Rows.Add(45, 2, 1, 430, 28, .24); //mssword
-
-            table.Rows.Add(45, 7, 0,   0, 19, .325); //staff
-            table.Rows.Add(45, 7, 0, 250, 24, .325); //staff
-            table.Rows.Add(45, 7, 0, 300, 30, .325); //staff
-            table.Rows.Add(45, 7, 0, 325, 35, .325); //staff
-            table.Rows.Add(45, 7, 0, 350, 40, .325); //staff
-            table.Rows.Add(45, 7, 0, 370, 46, .325); //staff
-            table.Rows.Add(45, 7, 0, 400, 51, .325); //staff
-            table.Rows.Add(45, 7, 0, 420, 54, .325); //staff
-            table.Rows.Add(45, 7, 0, 430, 57, .325); //staff
-
-            table.Rows.Add(45, 1, 0,   0, 17, .43); //ua
-            table.Rows.Add(45, 1, 0, 250, 23, .43); //ua
-            table.Rows.Add(45, 1, 0, 300, 27, .43); //ua
-            table.Rows.Add(45, 1, 0, 325, 31, .43); //ua
-            table.Rows.Add(45, 1, 0, 350, 35, .43); //ua
-            table.Rows.Add(45, 1, 0, 370, 40, .43); //ua
-            table.Rows.Add(45, 1, 0, 400, 44, .43); //ua
-            table.Rows.Add(45, 1, 0, 420, 46, .43); //ua
-            table.Rows.Add(45, 1, 0, 430, 48, .43); //ua
-            #endregion
-
-            #region finesse weaponry http://acpedia.org/wiki/Finesse_Weaponry
-            table.Rows.Add(46, 3, 0,   0, 22, .80); //axe
-            table.Rows.Add(46, 3, 0, 250, 28, .80); //axe
-            table.Rows.Add(46, 3, 0, 300, 33, .80); //axe
-            table.Rows.Add(46, 3, 0, 325, 39, .80); //axe
-            table.Rows.Add(46, 3, 0, 350, 44, .80); //axe
-            table.Rows.Add(46, 3, 0, 370, 50, .80); //axe
-            table.Rows.Add(46, 3, 0, 400, 55, .80); //axe
-            table.Rows.Add(46, 3, 0, 420, 57, .80); //axe
-            table.Rows.Add(46, 3, 0, 430, 61, .80); //axe
-                            
-            table.Rows.Add(46, 6, 0,   0, 18, .42); //dagger
-            table.Rows.Add(46, 6, 0, 250, 24, .42); //dagger
-            table.Rows.Add(46, 6, 0, 300, 29, .42); //dagger
-            table.Rows.Add(46, 6, 0, 325, 35, .42); //dagger
-            table.Rows.Add(46, 6, 0, 350, 40, .42); //dagger
-            table.Rows.Add(46, 6, 0, 370, 46, .42); //dagger
-            table.Rows.Add(46, 6, 0, 400, 51, .42); //dagger
-            table.Rows.Add(46, 6, 0, 420, 54, .42); //dagger
-            table.Rows.Add(46, 6, 0, 430, 58, .42); //dagger
-                            
-            table.Rows.Add(46, 6, 1,   0,  7, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 250, 11, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 300, 13, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 325, 16, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 350, 18, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 370, 21, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 400, 24, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 420, 27, .24); //msdagger
-            table.Rows.Add(46, 6, 1, 430, 28, .24); //msdagger
-                            
-            table.Rows.Add(46, 4, 0,   0, 19, .23); //mace
-            table.Rows.Add(46, 4, 0, 250, 24, .23); //mace
-            table.Rows.Add(46, 4, 0, 300, 29, .23); //mace
-            table.Rows.Add(46, 4, 0, 325, 35, .23); //mace
-            table.Rows.Add(46, 4, 0, 350, 40, .23); //mace
-            table.Rows.Add(46, 4, 0, 370, 45, .23); //mace
-            table.Rows.Add(46, 4, 0, 400, 50, .23); //mace
-            table.Rows.Add(46, 4, 0, 420, 53, .23); //mace
-            table.Rows.Add(46, 4, 0, 430, 57, .23); //mace
-                            
-            table.Rows.Add(46, 5, 0,   0, 21, .65); //spear
-            table.Rows.Add(46, 5, 0, 250, 26, .65); //spear
-            table.Rows.Add(46, 5, 0, 300, 32, .65); //spear
-            table.Rows.Add(46, 5, 0, 325, 37, .65); //spear
-            table.Rows.Add(46, 5, 0, 350, 42, .65); //spear
-            table.Rows.Add(46, 5, 0, 370, 48, .65); //spear
-            table.Rows.Add(46, 5, 0, 400, 53, .65); //spear
-            table.Rows.Add(46, 5, 0, 420, 57, .65); //spear
-            table.Rows.Add(46, 5, 0, 430, 60, .65); //spear
-                            
-            table.Rows.Add(46, 2, 0,   0, 20, .42); //sword
-            table.Rows.Add(46, 2, 0, 250, 25, .42); //sword
-            table.Rows.Add(46, 2, 0, 300, 31, .42); //sword
-            table.Rows.Add(46, 2, 0, 325, 36, .42); //sword
-            table.Rows.Add(46, 2, 0, 350, 41, .42); //sword
-            table.Rows.Add(46, 2, 0, 370, 47, .42); //sword
-            table.Rows.Add(46, 2, 0, 400, 52, .42); //sword
-            table.Rows.Add(46, 2, 0, 420, 55, .42); //sword
-            table.Rows.Add(46, 2, 0, 430, 58, .42); //sword
-                            
-            table.Rows.Add(46, 2, 1,   0, 7, .24); //mssword
-            table.Rows.Add(46, 2, 1, 250, 10, .24); //mssword
-            table.Rows.Add(46, 2, 1, 300, 13, .24); //mssword
-            table.Rows.Add(46, 2, 1, 325, 16, .24); //mssword
-            table.Rows.Add(46, 2, 1, 350, 18, .24); //mssword
-            table.Rows.Add(46, 2, 1, 370, 21, .24); //mssword
-            table.Rows.Add(46, 2, 1, 400, 24, .24); //mssword
-            table.Rows.Add(46, 2, 1, 420, 25, .24); //mssword
-            table.Rows.Add(46, 2, 1, 430, 28, .24); //mssword
-                            
-            table.Rows.Add(46, 7, 0,   0, 19, .325); //staff
-            table.Rows.Add(46, 7, 0, 250, 24, .325); //staff
-            table.Rows.Add(46, 7, 0, 300, 30, .325); //staff
-            table.Rows.Add(46, 7, 0, 325, 35, .325); //staff
-            table.Rows.Add(46, 7, 0, 350, 40, .325); //staff
-            table.Rows.Add(46, 7, 0, 370, 46, .325); //staff
-            table.Rows.Add(46, 7, 0, 400, 51, .325); //staff
-            table.Rows.Add(46, 7, 0, 420, 54, .325); //staff
-            table.Rows.Add(46, 7, 0, 430, 57, .325); //staff
-                            
-            table.Rows.Add(46, 1, 0,   0, 17, .43); //ua
-            table.Rows.Add(46, 1, 0, 250, 23, .43); //ua
-            table.Rows.Add(46, 1, 0, 300, 27, .43); //ua
-            table.Rows.Add(46, 1, 0, 325, 31, .43); //ua
-            table.Rows.Add(46, 1, 0, 350, 35, .43); //ua
-            table.Rows.Add(46, 1, 0, 370, 40, .43); //ua
-            table.Rows.Add(46, 1, 0, 400, 44, .43); //ua
-            table.Rows.Add(46, 1, 0, 420, 46, .43); //ua
-            table.Rows.Add(46, 1, 0, 430, 48, .43); //ua
-            #endregion
-
-            #region twohanded http://acpedia.org/wiki/Two_Handed_Weaponry
-            table.Rows.Add(41, 11, 1,   0, 13, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 250, 17, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 300, 22, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 325, 26, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 350, 30, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 370, 35, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 400, 39, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 420, 42, .30); //cleaver
-            table.Rows.Add(41, 11, 1, 430, 45, .30); //cleaver
-                           
-            table.Rows.Add(41, 11, 0,   0, 14, .35); //spear
-            table.Rows.Add(41, 11, 0, 250, 19, .35); //spear
-            table.Rows.Add(41, 11, 0, 300, 24, .35); //spear
-            table.Rows.Add(41, 11, 0, 325, 29, .35); //spear
-            table.Rows.Add(41, 11, 0, 350, 33, .35); //spear
-            table.Rows.Add(41, 11, 0, 370, 37, .35); //spear
-            table.Rows.Add(41, 11, 0, 400, 42, .35); //spear
-            table.Rows.Add(41, 11, 0, 420, 45, .35); //spear
-            table.Rows.Add(41, 11, 0, 430, 48, .35); //spear
-            #endregion
-
-
-            #region missile http://acpedia.org/wiki/Missile_Weaponry/Bows
-            table.Rows.Add(47, 8, 0, 0, 0, 0, 110, 0); //bow
-            table.Rows.Add(47, 8, 0, 250, 0, 0, 120, 0); //bow
-            table.Rows.Add(47, 8, 0, 270, 0, 0, 130, 0); //bow
-            table.Rows.Add(47, 8, 0, 290, 0, 0, 140, 0); //bow
-            table.Rows.Add(47, 8, 0, 315, 0, 0, 140, 5); //bow
-            table.Rows.Add(47, 8, 0, 335, 0, 0, 140, 9); //bow
-            table.Rows.Add(47, 8, 0, 360, 0, 0, 140, 16); //bow
-            table.Rows.Add(47, 8, 0, 375, 0, 0, 140, 19); //bow
-            table.Rows.Add(47, 8, 0, 385, 0, 0, 140, 22); //bow
-
-            table.Rows.Add(47, 9, 0, 0, 0, 0, 140, 0); //xbow
-            table.Rows.Add(47, 9, 0, 250, 0, 0, 150, 0); //xbow
-            table.Rows.Add(47, 9, 0, 270, 0, 0, 155, 0); //xbow
-            table.Rows.Add(47, 9, 0, 290, 0, 0, 165, 0); //xbow
-            table.Rows.Add(47, 9, 0, 315, 0, 0, 165, 5); //xbow
-            table.Rows.Add(47, 9, 0, 335, 0, 0, 165, 9); //xbow
-            table.Rows.Add(47, 9, 0, 360, 0, 0, 165, 16); //xbow
-            table.Rows.Add(47, 9, 0, 375, 0, 0, 165, 19); //xbow
-            table.Rows.Add(47, 9, 0, 385, 0, 0, 165, 22); //xbow
-
-            table.Rows.Add(47, 10, 0, 0, 0, 0, 130, 0); //thrown
-            table.Rows.Add(47, 10, 0, 250, 0, 0, 140, 0); //thrown
-            table.Rows.Add(47, 10, 0, 270, 0, 0, 150, 0); //thrown
-            table.Rows.Add(47, 10, 0, 290, 0, 0, 160, 0); //thrown
-            table.Rows.Add(47, 10, 0, 315, 0, 0, 160, 5); //thrown
-            table.Rows.Add(47, 10, 0, 335, 0, 0, 160, 9); //thrown
-            table.Rows.Add(47, 10, 0, 360, 0, 0, 160, 16); //thrown
-            table.Rows.Add(47, 10, 0, 375, 0, 0, 160, 19); //thrown
-            table.Rows.Add(47, 10, 0, 385, 0, 0, 160, 22); //thrown
-            #endregion
-
-            #region wands http://acpedia.org/wiki/Magic_Casters
-            table.Rows.Add(34, 0, 0, 290, 0, 0, 0, 0, 1.03); //war
-            table.Rows.Add(34, 0, 0, 315, 0, 0, 0, 0, 1.06); //war
-            table.Rows.Add(34, 0, 0, 335, 0, 0, 0, 0, 1.09); //war
-            table.Rows.Add(34, 0, 0, 360, 0, 0, 0, 0, 1.13); //war
-            table.Rows.Add(34, 0, 0, 375, 0, 0, 0, 0, 1.16); //war
-            table.Rows.Add(34, 0, 0, 385, 0, 0, 0, 0, 1.18); //war
-
-            table.Rows.Add(43, 0, 0, 290, 0, 0, 0, 0, 1.03); //void
-            table.Rows.Add(43, 0, 0, 315, 0, 0, 0, 0, 1.06); //void
-            table.Rows.Add(43, 0, 0, 335, 0, 0, 0, 0, 1.09); //void
-            table.Rows.Add(43, 0, 0, 360, 0, 0, 0, 0, 1.13); //void
-            table.Rows.Add(43, 0, 0, 375, 0, 0, 0, 0, 1.16); //void
-            table.Rows.Add(43, 0, 0, 385, 0, 0, 0, 0, 1.18); //void
-            table.Rows.Add(43, 12, 0, 385, 0, 0, 0, 0, 1.18); //void vr wand - not sure why this is different
-
-            #endregion
             return table;
         }
-
-
     }
 }

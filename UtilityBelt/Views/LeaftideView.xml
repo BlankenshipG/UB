@@ -1,0 +1,1042 @@
+﻿<?xml version="1.0"?>
+<view icon="100" title="ILT Tools" width="500" height="380">
+  <control progid="DecalControls.Notebook" name="ILTNotebook">
+    <page label="Helper">
+      <control progid="DecalControls.FixedLayout" clipped="">
+
+        <!-- Data Health Section -->
+        <control progid="DecalControls.StaticText" name="HelperDataHealthTitle" left="5" top="5" width="150" height="16" text="Data Health Monitor" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="25" width="450" height="80">
+          <!-- Data Health Status -->
+          <control progid="DecalControls.StaticText" name="HelperDataHealthAugs" left="5" top="5" width="200" height="14" text="Augs: No data" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperDataHealthBank" left="5" top="20" width="200" height="14" text="Bank: No data" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperDataHealthQuestBonus" left="5" top="35" width="200" height="14" text="Quest Bonus: No data" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperDataHealthXP" left="5" top="50" width="200" height="14" text="XP Calculator: No data" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- Refresh Controls -->
+          <control progid="DecalControls.PushButton" name="HelperRefreshAllData" left="220" top="5" width="100" height="20" text="Refresh All Data">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperLastGlobalRefresh" left="220" top="30" width="200" height="14" text="Never refreshed" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <textcolor>-8355712</textcolor>
+          </control>
+        </control>
+
+        <!-- Character Overview Section -->
+        <control progid="DecalControls.StaticText" name="HelperOverviewTitle" left="5" top="110" width="150" height="16" text="Character Overview" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="130" width="450" height="60">
+          <!-- Basic Stats -->
+          <control progid="DecalControls.StaticText" name="HelperOverviewLevel" left="5" top="5" width="150" height="14" text="Level: Unknown" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperOverviewUnassignedXP" left="160" top="5" width="200" height="14" text="Unassigned XP: Unknown" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperOverviewTotalAugs" left="5" top="20" width="150" height="14" text="Augs: Unknown" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperOverviewEnlightenment" left="160" top="20" width="150" height="14" text="Enlightenment: Unknown" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperOverviewBankPyreals" left="5" top="35" width="150" height="14" text="Pyreals: Unknown" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperOverviewBankLuminance" left="160" top="35" width="150" height="14" text="Luminance: Unknown" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+        </control>
+
+        <!-- Utility Functions Section -->
+        <control progid="DecalControls.StaticText" name="HelperUtilityTitle" left="5" top="195" width="150" height="16" text="Utility Functions" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="300" width="450" height="80">
+          <!-- Number Converter -->
+          <control progid="DecalControls.StaticText" name="HelperNumberLabel" left="5" top="5" width="80" height="14" text="Number Conv:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperNumberInput" left="90" top="3" width="100" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperConvertToBillions" left="195" top="3" width="40" height="18" text="→ B">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperConvertToFull" left="240" top="3" width="40" height="18" text="→ #">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperNumberOutput" left="285" top="5" width="150" height="14" text="Result" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <textcolor>-16711936</textcolor>
+          </control>
+
+          <!-- XP Calculator -->
+          <control progid="DecalControls.StaticText" name="HelperXPLabel" left="5" top="25" width="80" height="14" text="XP Calc:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperXPCalculatorInput" left="90" top="23" width="100" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperCalculateXP" left="195" top="23" width="60" height="18" text="Calculate">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperXPCalculatorOutput" left="260" top="25" width="180" height="14" text="XP Result" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <textcolor>-16711936</textcolor>
+          </control>
+
+          <!-- Time Zone Converter -->
+          <control progid="DecalControls.StaticText" name="HelperTimeLabel" left="5" top="45" width="80" height="14" text="Time Conv:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperServerTime" left="90" top="43" width="100" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperTargetTimeZone" left="195" top="43" width="60" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperConvertTime" left="260" top="43" width="50" height="18" text="Convert">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperLocalTime" left="315" top="45" width="120" height="14" text="Local time" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <textcolor>-16711936</textcolor>
+          </control>
+
+          <!-- Notes -->
+          <control progid="DecalControls.StaticText" name="HelperNotesLabel" left="5" top="65" width="40" height="14" text="Notes:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperNotes" left="50" top="63" width="280" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperSaveNotes" left="335" top="63" width="40" height="18" text="Save">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperLoadNotes" left="380" top="63" width="40" height="18" text="Load">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+        </control>
+      </control>
+    </page>
+
+    <!-- Goals & Tracking Tab (if you want this as a separate tab instead of cramming it all in one) -->
+    <page label="Goals">
+      <control progid="DecalControls.FixedLayout" clipped="">
+
+        <!-- Goal Tracking Section -->
+        <control progid="DecalControls.StaticText" name="HelperGoalsTitle" left="5" top="5" width="150" height="16" text="Goal Tracking" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="25" width="450" height="80">
+          <!-- Add Goal Form -->
+          <control progid="DecalControls.StaticText" name="HelperGoalNameLabel" left="5" top="5" width="40" height="14" text="Name:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperGoalName" left="50" top="3" width="120" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperGoalTargetLabel" left="180" top="5" width="40" height="14" text="Target:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperGoalTarget" left="225" top="3" width="80" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperGoalCurrentLabel" left="315" top="5" width="45" height="14" text="Current:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperGoalCurrent" left="365" top="3" width="80" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- Goal Action Buttons -->
+          <control progid="DecalControls.PushButton" name="HelperAddGoal" left="5" top="25" width="60" height="20" text="Add Goal">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperRemoveGoal" left="70" top="25" width="80" height="20" text="Remove Selected">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+        </control>
+
+        <!-- Goals List -->
+        <control progid="DecalControls.StaticText" name="HelperGoalsListTitle" left="5" top="110" width="150" height="16" text="Current Goals" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.List" name="HelperGoalsList" left="5" top="130" width="450" height="100">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="GoalInfo" fixedwidth="440"/>
+        </control>
+
+        <!-- What-If Calculator Section -->
+        <control progid="DecalControls.StaticText" name="HelperWhatIfTitle" left="5" top="240" width="150" height="16" text="What-If Calculator" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="260" width="450" height="60">
+          <!-- What-If Inputs -->
+          <control progid="DecalControls.StaticText" name="HelperWhatIfAugLabel" left="5" top="5" width="80" height="14" text="Aug Levels:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperWhatIfAugLevels" left="90" top="3" width="60" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="HelperWhatIfAttrLabel" left="160" top="5" width="80" height="14" text="Attr Levels:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.Edit" name="HelperWhatIfAttributeLevels" left="245" top="3" width="60" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperCalculateWhatIf" left="315" top="3" width="80" height="18" text="Calculate">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- What-If Results -->
+          <control progid="DecalControls.StaticText" name="HelperWhatIfResult" left="5" top="25" width="440" height="30" text="Enter values above to see cost estimates" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <textcolor>-16711936</textcolor>
+          </control>
+        </control>
+
+        <!-- Import/Export Section -->
+        <control progid="DecalControls.StaticText" name="HelperImportExportTitle" left="5" top="330" width="150" height="16" text="Import/Export" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="350" width="450" height="40">
+          <!-- Import/Export Buttons -->
+          <control progid="DecalControls.PushButton" name="HelperExportBuild" left="5" top="5" width="80" height="20" text="Export Build">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperImportBuild" left="90" top="5" width="80" height="20" text="Import Build">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperBackupSettings" left="175" top="5" width="80" height="20" text="Backup">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="HelperRestoreSettings" left="260" top="5" width="80" height="20" text="Restore">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- Build Data Text Box -->
+          <control progid="DecalControls.Edit" name="HelperBuildData" left="5" top="30" width="440" height="18">
+            <fontface>Tahoma</fontface>
+            <fontsize>7</fontsize>
+          </control>
+        </control>
+      </control>
+    </page>
+    <!-- Quest Bonus Tab -->
+    <page label="QB">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <control progid="DecalControls.StaticText" name="QuestBonusListFilterLabel" left="1" top="4" width="45" height="16" text="Search:"/>
+        <control progid="DecalControls.Edit" name="QuestBonusListFilter" left="48" top="4" width="176" height="16" imageportalsrc="4726" text=""/>
+        <control progid="DecalControls.FixedLayout" clipped="" left="0" top="20" width="400" height="180">
+          <control progid="DecalControls.StaticText" name="QuestBonusListName" left="1" top="4" width="180" height="17" text="Quest Bonus Flag"/>
+          <control progid="DecalControls.StaticText" name="QuestBonusListCount" left="325" top="4" width="60" height="17" justify="Right" text="Count"/>
+          <control progid="DecalControls.List" name="QuestBonusList" left="0" top="20" width="400" height="155">
+            <column progid="DecalControls.TextColumn" name="QuestBonusName" fixedwidth="400"/>
+          </control>
+        </control>
+        <control progid="DecalControls.PushButton" name="QuestBonusListRefresh" left="8" top="205" width="80" height="20" text="Refresh"/>
+        <control progid="DecalControls.StaticText" name="QuestBonusListRefreshLoading" left="8" top="205" width="80" height="20" justify="Center" text="Please Wait..." visible="false"/>
+        <control progid="DecalControls.PushButton" name="QuestBonusListExport" left="95" top="205" width="60" height="20" text="Export"/>
+      </control>
+    </page>
+
+    <!-- Bank Tab -->
+    <!-- Replace your existing Bank page with this enhanced version -->
+    <page label="Bank">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title -->
+        <control progid="DecalControls.StaticText" name="BankTitle" left="5" top="5" width="150" height="20" text="Bank Balances" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Currency Display Grid -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="30" width="450" height="150">
+          <!-- Pyreals -->
+          <control progid="DecalControls.StaticText" name="BankPyrealLabel" left="5" top="5" width="120" height="16" text="Pyreals:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" name="BankPyrealValue" left="130" top="5" width="150" height="16" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+
+          <!-- Luminance -->
+          <control progid="DecalControls.StaticText" name="BankLuminanceLabel" left="5" top="25" width="120" height="16" text="Luminance:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" name="BankLuminanceValue" left="130" top="25" width="150" height="16" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+
+          <!-- Legendary Keys -->
+          <control progid="DecalControls.StaticText" name="BankLegendaryKeysLabel" left="5" top="45" width="120" height="16" text="Legendary Keys:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" name="BankLegendaryKeysValue" left="130" top="45" width="150" height="16" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+
+          <!-- Mythical Keys -->
+          <control progid="DecalControls.StaticText" name="BankMythicalKeysLabel" left="5" top="65" width="120" height="16" text="Mythical Keys:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" name="BankMythicalKeysValue" left="130" top="65" width="150" height="16" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+
+          <!-- Enlightened Coins -->
+          <control progid="DecalControls.StaticText" name="BankEnlightenedCoinsLabel" left="5" top="85" width="120" height="16" text="Enlightened Coins:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" name="BankEnlightenedCoinsValue" left="130" top="85" width="150" height="16" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+
+          <!-- Weakly Enlightened Coins -->
+          <control progid="DecalControls.StaticText" name="BankWeaklyEnlightenedCoinsLabel" left="5" top="105" width="120" height="16" text="Weakly Enlightened:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" name="BankWeaklyEnlightenedCoinsValue" left="130" top="105" width="150" height="16" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+
+          <!-- Last Updated -->
+          <control progid="DecalControls.StaticText" name="BankLastUpdated" left="5" top="125" width="250" height="16" text="Last Updated: Never" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>7</fontsize>
+            <textcolor>-8355712</textcolor>
+          </control>
+        </control>
+
+        <!-- Update Controls -->
+        <control progid="DecalControls.PushButton" name="BankListRefresh" left="5" top="190" width="110" height="20" text="Update from Bank">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.StaticText" name="BankListRefreshLoading" left="5" top="190" width="110" height="20" justify="Center" text="Please Wait..." visible="false">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Copy Buttons -->
+        <control progid="DecalControls.PushButton" name="CopyDiscordButton" left="125" top="190" width="85" height="20" text="Copy Discord">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.PushButton" name="CopyIngameButton" left="220" top="190" width="85" height="20" text="Copy In-Game">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+      </control>
+    </page>
+    <!-- Add this as a new page after your Bank page -->
+    <page label="Bank Transactions">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title and Search Section -->
+        <control progid="DecalControls.StaticText" name="TransactionTitle" left="5" top="5" width="150" height="20" text="Bank Transaction Log" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Filter Controls -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="30" width="450" height="60">
+          <!-- Search Box -->
+          <control progid="DecalControls.StaticText" name="SearchLabel" left="5" top="5" width="50" height="16" text="Search:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="TransactionSearch" left="60" top="3" width="120" height="20">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.PushButton" name="TransactionSearchButton" left="185" top="3" width="50" height="20" text="Filter">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- Type Filter -->
+          <control progid="DecalControls.StaticText" name="TypeFilterLabel" left="5" top="30" width="40" height="16" text="Type:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.Choice" name="TransactionTypeFilter" left="50" top="28" width="80" height="20">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- Currency Filter -->
+          <control progid="DecalControls.StaticText" name="CurrencyFilterLabel" left="140" top="30" width="60" height="16" text="Currency:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.Choice" name="TransactionCurrencyFilter" left="205" top="28" width="100" height="20">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+
+          <!-- Action Buttons -->
+          <control progid="DecalControls.PushButton" name="RefreshTransactionsButton" left="385" top="3" width="60" height="20" text="Refresh">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.PushButton" name="ClearTransactionLog" left="320" top="3" width="60" height="20" text="Clear Log">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+          <control progid="DecalControls.PushButton" name="ExportTransactionLog" left="320" top="28" width="60" height="20" text="Export">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+          </control>
+        </control>
+
+        <!-- Column Headers for Transaction List -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="85" width="450" height="15">
+          <control progid="DecalControls.StaticText" name="TransactionDateHeader" left="0" top="2" width="80" height="15" text="Date" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="TransactionTypeHeader" left="90" top="2" width="60" height="15" text="Type" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="TransactionAmountHeader" left="160" top="2" width="85" height="15" text="Amount" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="TransactionCurrencyHeader" left="250" top="2" width="100" height="15" text="Currency" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="TransactionPlayerHeader" left="355" top="2" width="100" height="15" text="Player" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+        </control>
+        
+        <!-- Transaction List (SHORTENED to make room for transfer section) -->
+        <control progid="DecalControls.List" name="TransactionsList" left="5" top="105" width="450" height="155">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="DateTime" fixedwidth="80"/>
+          <column progid="DecalControls.TextColumn" name="Type" fixedwidth="60"/>
+          <column progid="DecalControls.TextColumn" name="Amount" fixedwidth="85"/>
+          <column progid="DecalControls.TextColumn" name="Currency" fixedwidth="100"/>
+          <column progid="DecalControls.TextColumn" name="Player" fixedwidth="100"/>
+        </control>
+
+        <!-- Bank Transfer Section Title -->
+        <control progid="DecalControls.StaticText" name="BankTransferTitle" left="5" top="270" width="150" height="16" text="Bank Transfer" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Single Row: Send [Amount] [Item Type] to [Character Name] [Send Button] -->
+        <control progid="DecalControls.StaticText" name="BankTransferSendLabel" left="10" top="295" width="30" height="16" text="Send" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.Edit" name="BankTransferAmount" left="45" top="292" width="60" height="20">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.Choice" name="BankTransferItem" left="110" top="292" width="120" height="20">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.StaticText" name="BankTransferToLabel" left="235" top="295" width="15" height="16" text="to" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.Edit" name="BankTransferTarget" left="255" top="292" width="100" height="20">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.PushButton" name="BankTransferButton" left="365" top="292" width="50" height="20" text="Send">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Status Display -->
+        <control progid="DecalControls.StaticText" name="BankTransferStatus" left="10" top="320" width="400" height="16" text="Ready to transfer" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>7</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+        <!-- Transaction Count Status (moved down) -->
+        <control progid="DecalControls.StaticText" name="TransactionCount" left="5" top="345" width="300" height="16" text="No transactions" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+        <!-- Instructions (updated and moved down) -->
+        <control progid="DecalControls.StaticText" name="TransactionInstructions" left="5" top="365" width="450" height="30" text="Transactions are automatically logged. Use transfer section to send currency. Commands: /ub bankclear" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>7</fontsize>
+        </control>
+      </control>
+    </page>
+    <!-- Updated XP Calculator page with requested changes -->
+    <!-- Corrected XP Calculator page with proper layout -->
+    <page label="XP Calculator">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Left Section -->
+        <!-- Current XP and Level Info -->
+        <control progid="DecalControls.StaticText" name="XPCurrentLevel" left="10" top="10" width="150" height="16" text="Current Level: Unknown" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+        <control progid="DecalControls.StaticText" name="XPCurrentXPDisplay" left="10" top="28" width="150" height="16" text="Total XP: Unknown" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+        <control progid="DecalControls.StaticText" name="XPUnassigned" left="10" top="46" width="150" height="16" text="Unassigned: ?" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Target Level Section -->
+        <control progid="DecalControls.StaticText" name="XPTargetLevelLabel" left="10" top="75" width="80" height="16" text="Target Level:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <control progid="DecalControls.Edit" name="XPTargetLevelInput" left="95" top="73" width="50" height="18">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <control progid="DecalControls.PushButton" name="XPCalculateLevelButton" left="140" top="73" width="70" height="18" text="Calculate">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <control progid="DecalControls.StaticText" name="XPToTargetLevel" left="10" top="100" width="220" height="16" text="XP needed: Use calculator above" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <textcolor>-16711936</textcolor>
+        </control>
+
+        <!-- Compact Level Breakdown -->
+        <control progid="DecalControls.StaticText" name="XPLevelBreakdownLabel" left="10" top="125" width="100" height="16" text="Level Milestones:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.List" name="XPLevelBreakdown" left="10" top="145" width="200" height="80">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="LevelData" fixedwidth="190"/>
+        </control>
+
+        <!-- Refresh XP Button (moved to left side) -->
+        <control progid="DecalControls.PushButton" name="XPRefreshButton" left="10" top="235" width="80" height="20" text="Refresh XP">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Last Updated (moved to left side) -->
+        <control progid="DecalControls.StaticText" name="XPLastUpdated" left="10" top="265" width="150" height="16" text="Last Updated: ?" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>7</fontsize>
+        </control>
+
+        <!-- Right Section - Attribute Grid -->
+        <!-- Grid Headers -->
+        <control progid="DecalControls.StaticText" name="XPAttributeHeader" left="240" top="10" width="100" height="16" text="Attributes" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        <control progid="DecalControls.StaticText" name="XPPlus1Header1" left="360" top="5" width="50" height="15" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        <control progid="DecalControls.StaticText" name="XPPlus1Header2" left="360" top="20" width="50" height="15" text="Level" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        <control progid="DecalControls.StaticText" name="XPPlus10Header1" left="420" top="5" width="60" height="15" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        <control progid="DecalControls.StaticText" name="XPPlus10Header2" left="420" top="20" width="60" height="15" text="Levels" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Strength Row -->
+        <control progid="DecalControls.StaticText" name="XPStrengthDisplay" left="240" top="40" width="115" height="16" text="Strength (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPStrengthPlus1" left="360" top="38" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPStrengthPlus10" left="425" top="38" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Endurance Row -->
+        <control progid="DecalControls.StaticText" name="XPEnduranceDisplay" left="240" top="70" width="115" height="16" text="Endurance (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPEndurancePlus1" left="360" top="68" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPEndurancePlus10" left="425" top="68" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Coordination Row -->
+        <control progid="DecalControls.StaticText" name="XPCoordinationDisplay" left="240" top="100" width="115" height="16" text="Coordination (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPCoordinationPlus1" left="360" top="98" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPCoordinationPlus10" left="425" top="98" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Quickness Row -->
+        <control progid="DecalControls.StaticText" name="XPQuicknessDisplay" left="240" top="130" width="115" height="16" text="Quickness (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPQuicknessPlus1" left="360" top="128" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPQuicknessPlus10" left="425" top="128" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Focus Row -->
+        <control progid="DecalControls.StaticText" name="XPFocusDisplay" left="240" top="160" width="115" height="16" text="Focus (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPFocusPlus1" left="360" top="158" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPFocusPlus10" left="425" top="158" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Self Row -->
+        <control progid="DecalControls.StaticText" name="XPSelfDisplay" left="240" top="190" width="115" height="16" text="Self (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPSelfPlus1" left="360" top="188" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPSelfPlus10" left="425" top="188" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Add a separator line for vital attributes -->
+        <control progid="DecalControls.StaticText" name="XPVitalHeader" left="240" top="218" width="100" height="16" text="Vitals" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- MaxHealth Row -->
+        <control progid="DecalControls.StaticText" name="XPHealthDisplay" left="240" top="245" width="115" height="16" text="MaxHealth (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPHealthPlus1" left="360" top="243" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPHealthPlus10" left="425" top="243" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- MaxStamina Row -->
+        <control progid="DecalControls.StaticText" name="XPStaminaDisplay" left="240" top="275" width="115" height="16" text="MaxStamina (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPStaminaPlus1" left="360" top="273" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPStaminaPlus10" left="425" top="273" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- MaxMana Row -->
+        <control progid="DecalControls.StaticText" name="XPManaDisplay" left="240" top="305" width="115" height="16" text="MaxMana (?)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPManaPlus1" left="360" top="303" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPManaPlus10" left="425" top="303" width="50" height="18" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Instructions (moved to bottom and made compact) -->
+        <control progid="DecalControls.StaticText" name="XPInstructions" left="5" top="345" width="490" height="30" text="Enter target level to see XP needed. Use '/xp all' then use +1/+10 buttons to raise attributes. Vital attributes can also be raised with XP." justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>7</fontsize>
+        </control>
+      </control>
+    </page>
+    <!-- Augmentations Tab -->
+    <page label="Augs">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Column Headers -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="0" top="5" width="450" height="18">
+          <control progid="DecalControls.StaticText" left="5" top="2" width="75" height="14" text="AUG TYPE" justify="Left"/>
+          <control progid="DecalControls.StaticText" left="88" top="2" width="55" height="14" text="CURRENT" justify="Center"/>
+          <control progid="DecalControls.StaticText" left="170" top="2" width="55" height="14" text="TARGET" justify="Center"/>
+          <control progid="DecalControls.StaticText" left="240" top="2" width="30" height="14" text="INC" justify="Center"/>
+          <control progid="DecalControls.StaticText" left="280" top="2" width="60" height="14" text="LUM" justify="Center"/>
+          <control progid="DecalControls.StaticText" left="350" top="2" width="50" height="14" text="COIN" justify="Center"/>
+        </control>
+
+        <!-- Individual Aug Rows -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="0" top="25" width="450" height="170">
+          <!-- Creature -->
+          <control progid="DecalControls.StaticText" name="AugCreatureName" left="5" top="5" width="75" height="14" text="CREATURE" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugCreatureCurrent" left="88" top="5" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugCreatureTarget" left="170" top="5" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugCreatureIncrease" left="240" top="5" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugCreatureLumCost" left="280" top="5" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugCreatureCoinCost" left="350" top="5" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Item -->
+          <control progid="DecalControls.StaticText" name="AugItemName" left="5" top="20" width="75" height="14" text="ITEM" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugItemCurrent" left="88" top="20" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugItemTarget" left="170" top="20" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugItemIncrease" left="240" top="20" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugItemLumCost" left="280" top="20" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugItemCoinCost" left="350" top="20" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Life -->
+          <control progid="DecalControls.StaticText" name="AugLifeName" left="5" top="35" width="75" height="14" text="LIFE" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugLifeCurrent" left="88" top="35" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugLifeTarget" left="170" top="35" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugLifeIncrease" left="240" top="35" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugLifeLumCost" left="280" top="35" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugLifeCoinCost" left="350" top="35" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- War -->
+          <control progid="DecalControls.StaticText" name="AugWarName" left="5" top="50" width="75" height="14" text="WAR" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugWarCurrent" left="88" top="50" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugWarTarget" left="170" top="50" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugWarIncrease" left="240" top="50" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugWarLumCost" left="280" top="50" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugWarCoinCost" left="350" top="50" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Void -->
+          <control progid="DecalControls.StaticText" name="AugVoidName" left="5" top="65" width="75" height="14" text="VOID" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugVoidCurrent" left="88" top="65" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugVoidTarget" left="170" top="65" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugVoidIncrease" left="240" top="65" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugVoidLumCost" left="280" top="65" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugVoidCoinCost" left="350" top="65" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Duration -->
+          <control progid="DecalControls.StaticText" name="AugDurationName" left="5" top="80" width="75" height="14" text="DURATION" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugDurationCurrent" left="88" top="80" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugDurationTarget" left="170" top="80" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugDurationIncrease" left="240" top="80" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugDurationLumCost" left="280" top="80" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugDurationCoinCost" left="350" top="80" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Specialization -->
+          <control progid="DecalControls.StaticText" name="AugSpecializationName" left="5" top="95" width="75" height="14" text="SPEC" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugSpecializationCurrent" left="88" top="95" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugSpecializationTarget" left="170" top="95" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugSpecializationIncrease" left="240" top="95" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugSpecializationLumCost" left="280" top="95" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugSpecializationCoinCost" left="350" top="95" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Summon -->
+          <control progid="DecalControls.StaticText" name="AugSummonName" left="5" top="110" width="75" height="14" text="SUMMON" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugSummonCurrent" left="88" top="110" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugSummonTarget" left="170" top="110" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugSummonIncrease" left="240" top="110" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugSummonLumCost" left="280" top="110" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugSummonCoinCost" left="350" top="110" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Melee -->
+          <control progid="DecalControls.StaticText" name="AugMeleeName" left="5" top="125" width="75" height="14" text="MELEE" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugMeleeCurrent" left="88" top="125" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugMeleeTarget" left="170" top="125" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugMeleeIncrease" left="240" top="125" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugMeleeLumCost" left="280" top="125" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugMeleeCoinCost" left="350" top="125" width="50" height="14" text="0" justify="Center"/>
+
+          <!-- Missile -->
+          <control progid="DecalControls.StaticText" name="AugMissileName" left="5" top="140" width="75" height="14" text="MISSILE" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugMissileCurrent" left="88" top="140" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugMissileTarget" left="170" top="140" width="55" height="14" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugMissileIncrease" left="240" top="140" width="30" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugMissileLumCost" left="280" top="140" width="60" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.StaticText" name="AugMissileCoinCost" left="350" top="140" width="50" height="14" text="0" justify="Center"/>
+        </control>
+
+        <!-- Totals Row -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="0" top="200" width="450" height="20">
+          <control progid="DecalControls.StaticText" left="5" top="2" width="75" height="16" text="TOTALS:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="AugTotalCurrent" left="88" top="2" width="55" height="16" justify="Center" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugTotalTarget" left="170" top="2" width="55" height="16" justify="Center" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugTotalIncrease" left="240" top="2" width="30" height="16" justify="Center" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugTotalLumCost" left="280" top="2" width="60" height="16" justify="Center" text="0"/>
+          <control progid="DecalControls.StaticText" name="AugTotalCoinCost" left="350" top="2" width="50" height="16" justify="Center" text="0"/>
+        </control>
+
+        <!-- Control Buttons - moved below totals -->
+        <control progid="DecalControls.PushButton" name="AugListRefresh" left="5" top="230" width="60" height="20" text="Refresh"/>
+        <control progid="DecalControls.StaticText" name="AugListRefreshLoading" left="5" top="230" width="60" height="20" justify="Center" text="Loading..." visible="false"/>
+
+        <control progid="DecalControls.PushButton" name="AugResetButton" left="75" top="230" width="60" height="20" text="Reset"/>
+
+        <!-- Copy Buttons -->
+        <control progid="DecalControls.PushButton" name="AugCopyDiscordButton" left="150" top="230" width="85" height="20" text="Copy Discord">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.PushButton" name="AugCopyIngameButton" left="245" top="230" width="85" height="20" text="Copy In-Game">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+      </control>
+    </page>
+
+    <!-- Enlightenment Calculator Tab -->
+    <page label="Enlighten">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Header -->
+        <control progid="DecalControls.StaticText" left="5" top="5" width="200" height="16" text="Enlightenment Calculator" justify="Left"/>
+        <control progid="DecalControls.PushButton" name="EnlightCalculateButton" left="350" top="4" width="80" height="18" text="Calculate"/>
+
+        <!-- Input Section -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="25" width="460" height="60">
+          <!-- Current/Target Levels -->
+          <control progid="DecalControls.StaticText" left="5" top="5" width="80" height="14" text="Current Level:" justify="Left"/>
+          <control progid="DecalControls.Edit" name="EnlightCurrentLevel" left="90" top="5" width="60" height="14" text="160"/>
+
+          <control progid="DecalControls.StaticText" left="200" top="5" width="80" height="14" text="Target Level:" justify="Left"/>
+          <control progid="DecalControls.Edit" name="EnlightTargetLevel" left="285" top="5" width="60" height="14" text="165"/>
+
+          <!-- Levels to Gain Display -->
+          <control progid="DecalControls.StaticText" left="5" top="30" width="80" height="14" text="Levels to Gain:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightLevelsToGain" left="90" top="30" width="60" height="14" text="5" justify="Center"/>
+        </control>
+
+        <!-- Results Section -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="90" width="460" height="200">
+          <control progid="DecalControls.StaticText" left="5" top="5" width="150" height="16" text="MATERIALS NEEDED:" justify="Left"/>
+
+          <!-- Material Requirements -->
+          <control progid="DecalControls.StaticText" left="5" top="30" width="120" height="14" text="Enlighten Tokens:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightTokensNeeded" left="130" top="30" width="80" height="14" text="0" justify="Left"/>
+
+          <control progid="DecalControls.StaticText" left="5" top="50" width="120" height="14" text="Medallions:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightMedallionsNeeded" left="130" top="50" width="80" height="14" text="0" justify="Left"/>
+
+          <control progid="DecalControls.StaticText" left="5" top="90" width="120" height="14" text="VoD Trophies:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightVoDTrophiesNeeded" left="130" top="90" width="80" height="14" text="0" justify="Left"/>
+
+          <control progid="DecalControls.StaticText" left="5" top="110" width="120" height="14" text="Yellow Powders:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightYellowPowdersNeeded" left="130" top="110" width="80" height="14" text="0" justify="Left"/>
+
+          <control progid="DecalControls.StaticText" left="5" top="130" width="80" height="14" text="Luminance Needed:" justify="Left"/>
+          <!--<control progid="DecalControls.StaticText" name="EnlightLuminanceNeeded" left="130" top="130" width="100" height="14" text="0" justify="Right"/>-->
+          <control progid="DecalControls.StaticText" name="EnlightLuminanceFormatted" left="130" top="130" width="450" height="14" text="0" justify="Left"/>
+
+          <control progid="DecalControls.StaticText" left="5" top="150" width="120" height="14" text="Coins Needed:" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightCoinsNeeded" left="130" top="150" width="80" height="14" text="0" justify="Left"/>
+        </control>
+      </control>
+    </page>
+  </control>
+</view>
