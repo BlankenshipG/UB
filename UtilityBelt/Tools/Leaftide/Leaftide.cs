@@ -16,7 +16,7 @@ namespace UtilityBelt.Tools.Leaftide {
         #region Settings
         [Summary("Enabled")]
         [Hotkey("Leaftide", "Toggle Leaftide display")]
-        public readonly Setting<bool> Enabled = new Setting<bool>(false);
+        public readonly Setting<bool> Enabled = new Setting<bool>(true);
 
         [Summary("WindowVisible")]
         [Hotkey("WindowVisible", "Toggle Leaftide display")]
