@@ -770,9 +770,9 @@ namespace UtilityBelt.Tools {
 
         private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
-                if (e.Text == "/b" || e.Text == "@b") {
-                    GetBankBalances();
-                }
+                //if (e.Text == "/b" || e.Text == "@b") {
+                //    GetBankBalances();
+                //}
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -852,10 +852,11 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                // Check for bank transactions
+                // Check for bank transactions - but don't eat the message
                 if (IsTransactionLine(e.Text)) {
                     ParseTransactionLine(e.Text.Trim());
-                    e.Eat = true;
+                    // Don't eat transaction messages - let them display normally
+                    // e.Eat = true;  // <-- Removed this line
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
