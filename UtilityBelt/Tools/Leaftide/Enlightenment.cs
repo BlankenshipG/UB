@@ -286,7 +286,7 @@ namespace UtilityBelt.Tools {
                 costs.Trophies = materialCost;
                 costs.YellowPowders = materialCost;
                 costs.Coins = materialCost * 20; // 20 coins per material
-                costs.Luminance = (long)level * 1000000000000L; // level * 1 trillion
+                costs.Luminance = (long)level * 1000000000L; // level * 1 billion
             }
             // For levels 6-150
             else if (level > 5) {
