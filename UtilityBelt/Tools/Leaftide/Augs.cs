@@ -28,10 +28,9 @@ namespace UtilityBelt.Tools {
 
         HudButton UIAugListRefresh;
         HudStaticText UIAugListRefreshLoading;
-        HudButton UIAugResetButton;
 
-        // Individual controls for each aug type
-        Dictionary<string, HudStaticText> UIAugCurrentControls = new Dictionary<string, HudStaticText>();
+        // Controls for UI
+        Dictionary<string, HudTextBox> UIAugCurrentControls = new Dictionary<string, HudTextBox>();
         Dictionary<string, HudTextBox> UIAugTargetControls = new Dictionary<string, HudTextBox>();
         Dictionary<string, HudStaticText> UIAugIncreaseControls = new Dictionary<string, HudStaticText>();
         Dictionary<string, HudStaticText> UIAugLumCostControls = new Dictionary<string, HudStaticText>();
@@ -43,7 +42,6 @@ namespace UtilityBelt.Tools {
         HudStaticText UIAugTotalLumCost;
         HudStaticText UIAugTotalCoinCost;
 
-        // Copy buttons
         HudButton UIAugCopyDiscordButton;
         HudButton UIAugCopyIngameButton;
 
@@ -67,6 +65,7 @@ namespace UtilityBelt.Tools {
             public string Name { get; set; }
             public int Current { get; set; }
             public int Target { get; set; }
+            public int RetrievedLevel { get; set; }
             public long BaseCost { get; set; }
             public double PercentIncrease { get; set; }
             public int CoinCostPerAug { get; set; }
@@ -143,25 +142,38 @@ namespace UtilityBelt.Tools {
             public long CalculateLuminanceCost() {
                 if (Target <= Current) return 0;
 
-                int augCount = Target - Current;
+                long targetCumulativeCost = GetCumulativeCost(Target);
+                long currentCumulativeCost = GetCumulativeCost(Current);
+
+                return targetCumulativeCost - currentCumulativeCost;
+            }
+
+            private long GetCumulativeCost(int augLevel) {
+                if (augLevel <= 0) return 0;
+
                 double baseCost = (double)BaseCost;
                 double totalCost = 0;
 
-                // Calculate cumulative cost for the specified number of augmentations
-                for (int i = 0; i < augCount; i++) {
-                    totalCost += baseCost + ((Current + i) * (baseCost * (1 + PercentIncrease)));
+                // Calculate cumulative cost up to the specified level
+                for (int i = 1; i <= augLevel; i++) {
+                    double costAtLevel = baseCost * (1 + ((i - 1) * PercentIncrease));
+
+                    // Apply multipliers based on augmentation level
+                    double multiplier = 1.0;
+                    if (i > 4000) {
+                        multiplier = 8.0;
+                    }
+                    else if (i > 2750) {
+                        multiplier = 4.0;
+                    }
+                    // Note: Based on your data, there appears to be another multiplier around level 1000+
+                    else if (i > 1000) {
+                        multiplier = 4.0; // This may need adjustment based on your exact data
+                    }
+
+                    totalCost += costAtLevel * multiplier;
                 }
 
-                // Apply cost multipliers based on the current augmentation level
-                double additionalMultiplier = 1.0;
-                if (Current >= 4000) {
-                    additionalMultiplier = 8;
-                }
-                else if (Current >= 2750) {
-                    additionalMultiplier = 4;
-                }
-
-                totalCost *= additionalMultiplier;
                 return (long)totalCost;
             }
 
@@ -237,7 +249,6 @@ namespace UtilityBelt.Tools {
 
                 UIAugListRefresh = (HudButton)leaftideView["AugListRefresh"];
                 UIAugListRefreshLoading = (HudStaticText)leaftideView["AugListRefreshLoading"];
-                UIAugResetButton = (HudButton)leaftideView["AugResetButton"];
 
                 if (UIAugListRefresh == null) {
                     Logger.Debug("ERROR: AugListRefresh button not found!");
@@ -249,7 +260,7 @@ namespace UtilityBelt.Tools {
 
                 foreach (string augType in augTypes) {
                     try {
-                        UIAugCurrentControls[augType] = (HudStaticText)leaftideView[$"Aug{augType}Current"];
+                        UIAugCurrentControls[augType] = (HudTextBox)leaftideView[$"Aug{augType}Current"];
                         UIAugTargetControls[augType] = (HudTextBox)leaftideView[$"Aug{augType}Target"];
                         UIAugIncreaseControls[augType] = (HudStaticText)leaftideView[$"Aug{augType}Increase"];
                         UIAugLumCostControls[augType] = (HudStaticText)leaftideView[$"Aug{augType}LumCost"];
@@ -259,7 +270,11 @@ namespace UtilityBelt.Tools {
                             Logger.Debug($"ERROR: Aug{augType}Target control not found!");
                         }
 
-                        // Set up change handlers for target textboxes
+                        // Set up change handlers for current and target textboxes
+                        if (UIAugCurrentControls[augType] != null) {
+                            string capturedAugType = augType; // Capture for lambda
+                            UIAugCurrentControls[augType].Change += (s, e) => { OnCurrentChanged(capturedAugType); };
+                        }
                         if (UIAugTargetControls[augType] != null) {
                             string capturedAugType = augType; // Capture for lambda
                             UIAugTargetControls[augType].Change += (s, e) => { OnTargetChanged(capturedAugType); };
@@ -300,19 +315,9 @@ namespace UtilityBelt.Tools {
                 UIAugListRefresh.Hit += (s, e) => {
                     Logger.Debug("Refresh button clicked!");
                     GetAugmentationList();
+                    ResetTargetsToCurrentValues();
                 };
 
-                if (UIAugResetButton != null) {
-                    UIAugResetButton.Hit += (s, e) => {
-                        Logger.Debug("Reset button clicked!");
-                        ResetTargetsToCurrentValues();
-                    };
-                }
-                else {
-                    Logger.Debug("ERROR: AugResetButton not found!");
-                }
-
-                // Set up copy button event handlers
                 if (UIAugCopyDiscordButton != null) {
                     UIAugCopyDiscordButton.Hit += AugCopyDiscordFormat_Hit;
                     Logger.Debug("Discord copy button event handler attached");
@@ -336,9 +341,6 @@ namespace UtilityBelt.Tools {
 
                 augRedrawTimer.Tick += AugRedrawTimer_Tick;
                 augRedrawTimer.Interval = 1000;
-
-                //UB.Core.CommandLineText += Core_CommandLineText;
-                //UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
 
                 Logger.Debug("Augs UI initialized successfully!");
 
@@ -383,7 +385,7 @@ namespace UtilityBelt.Tools {
 
         private void ResetTargetsToCurrentValues() {
             try {
-                Logger.Debug("Resetting all targets to current values...");
+                Logger.Debug("Resetting current values to retrieved levels and targets to current values...");
 
                 string[] augTypes = { "Creature", "Item", "Life", "War", "Void", "Duration", "Specialization", "Summon", "Melee", "Missile" };
 
@@ -391,22 +393,53 @@ namespace UtilityBelt.Tools {
                     var key = augType.ToLower();
                     if (augmentations.ContainsKey(key)) {
                         var aug = augmentations[key];
-                        aug.Target = aug.Current;
 
-                        // Update the UI target textbox
+                        Logger.Debug($"Processing {augType}: Retrieved={aug.RetrievedLevel}, Current={aug.Current}");
+
+                        // Use retrieved level if available, otherwise keep current
+                        if (aug.RetrievedLevel > 0) {
+                            aug.Current = aug.RetrievedLevel;
+                            Logger.Debug($"Updated {augType} Current from {aug.Current} to {aug.RetrievedLevel}");
+                        }
+                        else {
+                            Logger.Debug($"No retrieved level for {augType}, keeping Current={aug.Current}");
+                        }
+
+                        // Set target to match current
+                        if (aug.Target == 0) {
+                            aug.Target = aug.Current;
+                        }
+
+                        // Update the UI textboxes with explicit logging
+                        if (UIAugCurrentControls.ContainsKey(augType) && UIAugCurrentControls[augType] != null) {
+                            Logger.Debug($"Setting {augType} Current textbox to: {aug.Current}");
+                            UIAugCurrentControls[augType].Text = aug.Current.ToString();
+                        }
+                        else {
+                            Logger.Debug($"ERROR: Current control for {augType} not found!");
+                        }
+
                         if (UIAugTargetControls.ContainsKey(augType) && UIAugTargetControls[augType] != null) {
+                            Logger.Debug($"Setting {augType} Target textbox to: {aug.Current}");
                             UIAugTargetControls[augType].Text = aug.Current.ToString();
+                        }
+                        else {
+                            Logger.Debug($"ERROR: Target control for {augType} not found!");
                         }
 
                         // Update the display for this aug type
                         UpdateAugDisplay(augType);
+                    }
+                    else {
+                        Logger.Debug($"Augmentation data for {augType} not found!");
                     }
                 }
 
                 // Update totals
                 UpdateTotals();
 
-                WriteToChat("All targets reset to current values.");
+                WriteToChat("Current values updated from server data and targets reset to current values.");
+                Logger.Debug("Reset operation completed");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -425,6 +458,21 @@ namespace UtilityBelt.Tools {
                 Logger.Debug($"Copy Discord format error: {ex.Message}");
                 Logger.LogException(ex);
             }
+        }
+
+        private void OnCurrentChanged(string augType) {
+            try {
+                var key = augType.ToLower();
+                if (augmentations.ContainsKey(key)) {
+                    var currentText = UIAugCurrentControls[augType].Text;
+                    if (int.TryParse(currentText, out int newCurrent)) {
+                        augmentations[key].Current = Math.Max(0, newCurrent);
+                        UpdateAugDisplay(augType);
+                        UpdateTotals();
+                    }
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void AugIngameDiscordFormat_Hit(object sender, EventArgs e) {
@@ -644,25 +692,12 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        // In CharacterFilter_LoginComplete or early init methods
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
             try {
                 UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
-
-                // Add a small delay to ensure UBLoader is ready
-                System.Threading.Timer delayTimer = null;
-                delayTimer = new System.Threading.Timer(_ => {
-                    try {
-                        GetAugmentationList();
-                        delayTimer?.Dispose();
-                    }
-                    catch (Exception ex) {
-                        Logger.LogException(ex);
-                    }
-                }, null, 2000, System.Threading.Timeout.Infinite); // 2 second delay
             }
             catch (Exception ex) {
-                // Don't log here - might cause the same issue
+                // Loggiing too early was causing issues. Just not logging here.
             }
         }
 
@@ -700,7 +735,7 @@ namespace UtilityBelt.Tools {
 
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
-                // Eat the dashes line that appears before augmentation output
+                // Eat the ("---")) line that appears before augmentation output
                 if (GettingAugmentations && e.Text.Trim().StartsWith("---")) {
                     e.Eat = true;
                     return;
@@ -714,7 +749,7 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                // Parse augmentation level lines - only eat if we're actively getting augmentations
+                // Read augmentation level lines
                 if (GettingAugmentations && IsAugmentationLine(e.Text)) {
                     var match = Regex.Match(e.Text.Trim(), @"^(\w+):\s*([\d,]+)$");
                     if (match.Success) {
@@ -734,39 +769,37 @@ namespace UtilityBelt.Tools {
             var trimmed = text.Trim();
             if (string.IsNullOrWhiteSpace(trimmed)) return false;
 
-            // Match pattern: "AugType: Level" with possible spaces
             return Regex.IsMatch(trimmed, @"^(\w+):\s*([\d,]+)$");
         }
 
         private void UpdateAugmentationLevel(string augType, int level) {
-            try {
-                string key = augType.ToLower();
+    try {
+        string key = augType.ToLower();
 
-                if (augmentations.ContainsKey(key)) {
-                    var aug = augmentations[key];
-                    aug.Current = level;
-                    aug.LastUpdated = DateTime.Now;
+        if (augmentations.ContainsKey(key)) {
+            var aug = augmentations[key];
+            // Store the retrieved level AND update Current automatically
+            aug.RetrievedLevel = level;
+            aug.Current = level;  // Add this line
+            aug.LastUpdated = DateTime.Now;
 
-                    // If target is less than current, update target to current
-                    if (aug.Target < aug.Current) {
-                        aug.Target = aug.Current;
-                    }
-
-                    Logger.Debug($"Updated {augType}: Current={level}, Target={aug.Target}");
-                }
+            Logger.Debug($"Retrieved {augType}: Level={level}, Current={aug.Current}, RetrievedLevel={aug.RetrievedLevel}");
+        }
                 else {
-                    augmentations[key] = new AugmentationData(augType, level, level);
-                    Logger.Debug($"Created new aug {augType}: Current={level}, Target={level}");
+                    var newAug = new AugmentationData(augType, 0, 0);
+                    newAug.RetrievedLevel = level;
+                    augmentations[key] = newAug;
+                    Logger.Debug($"Created new aug {augType}: Retrieved={level}, Current=0, RetrievedLevel={newAug.RetrievedLevel}");
                 }
 
-                // Update UI immediately if window is visible
                 if (UB.LeaftideView?.view?.Visible == true) {
-                    string displayName = char.ToUpper(augType[0]) + augType.Substring(1).ToLower();
-                    UpdateAugDisplay(displayName);
                     UpdateTotals();
                 }
             }
-            catch (Exception ex) { Logger.LogException(ex); }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.Debug($"ERROR in UpdateAugmentationLevel for {augType}: {ex.Message}");
+            }
         }
 
         private void Core_RenderFrame(object sender, EventArgs e) {
@@ -786,6 +819,10 @@ namespace UtilityBelt.Tools {
                     }
 
                     Logger.Debug($"Augmentation data updated.");
+
+                    // Auto-apply retrieved data to Current values and set targets if they're 0
+                    ApplyRetrievedDataAndSetTargets();
+
                     DrawAugmentationList();
                 }
             }
@@ -803,10 +840,51 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private void ApplyRetrievedDataAndSetTargets() {
+            try {
+                Logger.Debug("Applying retrieved data and setting targets for zero values...");
+
+                string[] augTypes = { "Creature", "Item", "Life", "War", "Void", "Duration", "Specialization", "Summon", "Melee", "Missile" };
+
+                foreach (string augType in augTypes) {
+                    var key = augType.ToLower();
+                    if (augmentations.ContainsKey(key)) {
+                        var aug = augmentations[key];
+
+                        // Use retrieved level if available
+                        if (aug.RetrievedLevel > 0) {
+                            aug.Current = aug.RetrievedLevel;
+                        }
+
+                        // Set target to current only if target is currently 0
+                        if (aug.Target == 0) {
+                            aug.Target = aug.Current;
+                        }
+
+                        // Update UI controls
+                        if (UIAugCurrentControls.ContainsKey(augType) && UIAugCurrentControls[augType] != null) {
+                            UIAugCurrentControls[augType].Text = aug.Current.ToString();
+                        }
+                        if (UIAugTargetControls.ContainsKey(augType) && UIAugTargetControls[augType] != null) {
+                            UIAugTargetControls[augType].Text = aug.Target.ToString();
+                        }
+
+                        UpdateAugDisplay(augType);
+                    }
+                }
+
+                UpdateTotals();
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
         private void AugRedrawTimer_Tick(object sender, EventArgs e) {
             try {
                 if (UB.LeaftideView?.view?.Visible == true) {
-                    DrawAugmentationList();
+                    // Only update totals, do not refresh
+                    UpdateTotals();
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -819,7 +897,6 @@ namespace UtilityBelt.Tools {
                 if (UB.LeaftideView.view.Visible) {
                     Logger.Debug("Augs UI opened - refreshing data");
 
-                    // Subscribe to events temporarily to get fresh data
                     if (!isSubscribedToEvents) {
                         UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
                         UB.Core.CommandLineText += Core_CommandLineText;
@@ -827,8 +904,6 @@ namespace UtilityBelt.Tools {
                         Logger.Debug("Subscribed to chat events");
                     }
 
-                    // Check if we need to refresh augmentation data
-                    // Always refresh when view opens to get current data
                     GetAugmentationList();
 
                     // Start timer for periodic updates

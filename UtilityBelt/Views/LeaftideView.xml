@@ -1,6 +1,26 @@
 ﻿<?xml version="1.0"?>
 <view icon="100" title="ILT Tools" width="500" height="380">
   <control progid="DecalControls.Notebook" name="ILTNotebook">
+    <page label="Main">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Auto-Dispel Toggle Button -->
+        <control progid="DecalControls.PushButton" name="AutoDispelEnable" left="8" top="8" width="110" height="24" text="Auto-Dispel"/>
+
+        <!-- You can add more IL-specific toggle buttons here later -->
+        <control progid="DecalControls.PushButton" name="PlaceholderButton1" left="8" top="40" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="PlaceholderButton2" left="8" top="72" width="110" height="24" text="Future Feature"/>
+
+        <!-- Second column -->
+        <control progid="DecalControls.PushButton" name="PlaceholderButton3" left="144" top="8" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="PlaceholderButton4" left="144" top="40" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="PlaceholderButton5" left="144" top="72" width="110" height="24" text="Future Feature"/>
+
+        <!-- Third column -->
+        <control progid="DecalControls.PushButton" name="PlaceholderButton6" left="280" top="8" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="PlaceholderButton7" left="280" top="40" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="PlaceholderButton8" left="280" top="72" width="110" height="24" text="Future Feature"/>
+      </control>
+    </page>
     <!-- Quest Bonus Tab -->
     <page label="QB">
       <control progid="DecalControls.FixedLayout" clipped="">
@@ -543,7 +563,7 @@
         <control progid="DecalControls.FixedLayout" clipped="" left="0" top="25" width="450" height="170">
           <!-- Creature -->
           <control progid="DecalControls.StaticText" name="AugCreatureName" left="5" top="5" width="75" height="14" text="CREATURE" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugCreatureCurrent" left="88" top="5" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugCreatureCurrent" left="88" top="5" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugCreatureTarget" left="170" top="5" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugCreatureIncrease" left="240" top="5" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugCreatureLumCost" left="280" top="5" width="60" height="14" text="0" justify="Center"/>
@@ -551,7 +571,7 @@
 
           <!-- Item -->
           <control progid="DecalControls.StaticText" name="AugItemName" left="5" top="20" width="75" height="14" text="ITEM" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugItemCurrent" left="88" top="20" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugItemCurrent" left="88" top="20" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugItemTarget" left="170" top="20" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugItemIncrease" left="240" top="20" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugItemLumCost" left="280" top="20" width="60" height="14" text="0" justify="Center"/>
@@ -559,7 +579,7 @@
 
           <!-- Life -->
           <control progid="DecalControls.StaticText" name="AugLifeName" left="5" top="35" width="75" height="14" text="LIFE" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugLifeCurrent" left="88" top="35" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugLifeCurrent" left="88" top="35" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugLifeTarget" left="170" top="35" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugLifeIncrease" left="240" top="35" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugLifeLumCost" left="280" top="35" width="60" height="14" text="0" justify="Center"/>
@@ -567,7 +587,7 @@
 
           <!-- War -->
           <control progid="DecalControls.StaticText" name="AugWarName" left="5" top="50" width="75" height="14" text="WAR" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugWarCurrent" left="88" top="50" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugWarCurrent" left="88" top="50" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugWarTarget" left="170" top="50" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugWarIncrease" left="240" top="50" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugWarLumCost" left="280" top="50" width="60" height="14" text="0" justify="Center"/>
@@ -575,7 +595,7 @@
 
           <!-- Void -->
           <control progid="DecalControls.StaticText" name="AugVoidName" left="5" top="65" width="75" height="14" text="VOID" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugVoidCurrent" left="88" top="65" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugVoidCurrent" left="88" top="65" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugVoidTarget" left="170" top="65" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugVoidIncrease" left="240" top="65" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugVoidLumCost" left="280" top="65" width="60" height="14" text="0" justify="Center"/>
@@ -583,7 +603,7 @@
 
           <!-- Duration -->
           <control progid="DecalControls.StaticText" name="AugDurationName" left="5" top="80" width="75" height="14" text="DURATION" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugDurationCurrent" left="88" top="80" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugDurationCurrent" left="88" top="80" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugDurationTarget" left="170" top="80" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugDurationIncrease" left="240" top="80" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugDurationLumCost" left="280" top="80" width="60" height="14" text="0" justify="Center"/>
@@ -591,7 +611,7 @@
 
           <!-- Specialization -->
           <control progid="DecalControls.StaticText" name="AugSpecializationName" left="5" top="95" width="75" height="14" text="SPEC" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugSpecializationCurrent" left="88" top="95" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugSpecializationCurrent" left="88" top="95" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugSpecializationTarget" left="170" top="95" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugSpecializationIncrease" left="240" top="95" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugSpecializationLumCost" left="280" top="95" width="60" height="14" text="0" justify="Center"/>
@@ -599,7 +619,7 @@
 
           <!-- Summon -->
           <control progid="DecalControls.StaticText" name="AugSummonName" left="5" top="110" width="75" height="14" text="SUMMON" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugSummonCurrent" left="88" top="110" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugSummonCurrent" left="88" top="110" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugSummonTarget" left="170" top="110" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugSummonIncrease" left="240" top="110" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugSummonLumCost" left="280" top="110" width="60" height="14" text="0" justify="Center"/>
@@ -607,7 +627,7 @@
 
           <!-- Melee -->
           <control progid="DecalControls.StaticText" name="AugMeleeName" left="5" top="125" width="75" height="14" text="MELEE" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugMeleeCurrent" left="88" top="125" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugMeleeCurrent" left="88" top="125" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugMeleeTarget" left="170" top="125" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugMeleeIncrease" left="240" top="125" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugMeleeLumCost" left="280" top="125" width="60" height="14" text="0" justify="Center"/>
@@ -615,7 +635,7 @@
 
           <!-- Missile -->
           <control progid="DecalControls.StaticText" name="AugMissileName" left="5" top="140" width="75" height="14" text="MISSILE" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="AugMissileCurrent" left="88" top="140" width="55" height="14" text="0" justify="Center"/>
+          <control progid="DecalControls.Edit" name="AugMissileCurrent" left="88" top="140" width="55" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.Edit" name="AugMissileTarget" left="170" top="140" width="55" height="14" text="0"/>
           <control progid="DecalControls.StaticText" name="AugMissileIncrease" left="240" top="140" width="30" height="14" text="0" justify="Center"/>
           <control progid="DecalControls.StaticText" name="AugMissileLumCost" left="280" top="140" width="60" height="14" text="0" justify="Center"/>
@@ -636,7 +656,6 @@
         <control progid="DecalControls.PushButton" name="AugListRefresh" left="5" top="230" width="60" height="20" text="Refresh"/>
         <control progid="DecalControls.StaticText" name="AugListRefreshLoading" left="5" top="230" width="60" height="20" justify="Center" text="Loading..." visible="false"/>
 
-        <control progid="DecalControls.PushButton" name="AugResetButton" left="75" top="230" width="60" height="20" text="Reset"/>
 
         <!-- Copy Buttons -->
         <control progid="DecalControls.PushButton" name="AugCopyDiscordButton" left="150" top="230" width="85" height="20" text="Copy Discord">

@@ -206,6 +206,7 @@ namespace UtilityBelt {
         public Enlightenment Enlightenment;
         public BankBalances BankBalances;
         public XPCalculator XPCalculator;
+        public DispelTool DispelTool;  
         #endregion
 
         public UtilityBeltPlugin() {

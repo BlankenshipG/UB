@@ -834,7 +834,7 @@ namespace UtilityBelt.Tools.Leaftide {
         private string FormatXPInBillions(long xp) {
             if (xp >= 1_000_000_000_000_000) {
                 // Trillions
-                double trillions = xp / 1_000_000_000_000_000;
+                double trillions = xp / 1_000_000_000_000_000.0;
                 return $"{trillions:F1}Q";
             }
             else if (xp >= 1_000_000_000_000) {
