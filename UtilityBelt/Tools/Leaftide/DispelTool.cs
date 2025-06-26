@@ -411,16 +411,23 @@ namespace UtilityBelt.Tools {
 
         private bool IsHarmfulDebuff(EnchantmentWrapper enchantment) {
             var name = GetEnchantmentName(enchantment);
+            var lowerName = name.ToLower();
+
+            // First, check if it's explicitly a beneficial spell
+            if (IsBeneficialSpell(name)) {
+                if (UB.Plugin.Debug) {
+                    Logger.WriteToChat($"[DEBUG] Identified as beneficial spell: {name}");
+                }
+                return false;
+            }
 
             // Try using the spell database IsOffensive property first
             try {
                 var spell = Lib.Spells.GetSpell(enchantment.SpellId);
                 if (spell != null) {
-                    // Always log for the invulnerability spells to see what's happening
-                    if (name.ToLower().Contains("invulnerability")) {
-                        Logger.WriteToChat($"[DEBUG] INVUL SPELL: {name}");
-                        Logger.WriteToChat($"[DEBUG] - IsOffensive: {spell.IsOffensive}");
-                        Logger.WriteToChat($"[DEBUG] - IsDebuff: {spell.IsDebuff}");
+                    // Always log for debugging
+                    if (UB.Plugin.Debug) {
+                        Logger.WriteToChat($"[DEBUG] Spell DB check for {name}: IsOffensive={spell.IsOffensive}, IsDebuff={spell.IsDebuff}");
                     }
 
                     // If it's marked as offensive or a debuff, it's harmful
@@ -428,11 +435,20 @@ namespace UtilityBelt.Tools {
                         Logger.WriteToChat($"[DEBUG] Spell DB says harmful: {name} (Offensive: {spell.IsOffensive}, Debuff: {spell.IsDebuff})");
                         return true;
                     }
+
+                    // If we have spell data and it's not marked as harmful, trust that
+                    if (UB.Plugin.Debug) {
+                        Logger.WriteToChat($"[DEBUG] Spell DB says not harmful: {name}");
+                    }
+                    return false;
                 }
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"[DEBUG] Error checking spell data for {name}: {ex.Message}");
             }
+
+            // Only proceed with fallback detection if no spell data was found
+            Logger.WriteToChat($"[DEBUG] No spell data found for {name}, using fallback detection");
 
             // Fallback to known harmful spell list for edge cases
             if (KnownHarmfulSpells.Contains(name)) {
@@ -442,9 +458,7 @@ namespace UtilityBelt.Tools {
                 return true;
             }
 
-            // Final fallback to pattern matching
             // Final fallback to pattern matching - but be more careful about beneficial spells
-            var lowerName = name.ToLower();
             foreach (var pattern in KnownHarmfulPatterns) {
                 // Use word boundary matching to avoid "vulnerability" matching "invulnerability"
                 if (Regex.IsMatch(lowerName, $@"\b{Regex.Escape(pattern.ToLower())}\b")) {
@@ -455,15 +469,9 @@ namespace UtilityBelt.Tools {
                 }
             }
 
-            foreach (var pattern in KnownHarmfulPatterns) {
-                if (lowerName.Contains(pattern.ToLower())) {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Matched harmful pattern '{pattern}': {name}");
-                    }
-                    return true;
-                }
+            if (UB.Plugin.Debug) {
+                Logger.WriteToChat($"[DEBUG] No harmful patterns matched for: {name}");
             }
-
             return false;
         }
 
@@ -547,17 +555,20 @@ namespace UtilityBelt.Tools {
         }
 
         private bool IsBeneficialSpell(string name) {
+            var lowerName = name.ToLower();
+
             // List of beneficial spell patterns that should never be dispelled
             string[] beneficialPatterns = {
                 "invulnerability", "invulnerable", "protection", "ward", "armor", "blessing",
                 "strength", "coordination", "endurance", "quickness", "focus", "willpower",
                 "regeneration", "mana renewal", "stamina renewal", "health renewal",
-                "arcanum", "cantrap", "incantation", "enhancement", "augmentation",
-                "weave of", "shroud of", "mantle of", "cloak of", "veil of"
+                "arcanum", "cantrap", "enhancement", "augmentation",
+                "weave of", "shroud of", "mantle of", "cloak of", "veil of",
+                "master's blessing", "society", "fellowship", "loyalty", "devotion"
             };
 
             foreach (var pattern in beneficialPatterns) {
-                if (name.Contains(pattern)) {
+                if (lowerName.Contains(pattern.ToLower())) {
                     return true;
                 }
             }
