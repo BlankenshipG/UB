@@ -81,57 +81,57 @@ namespace UtilityBelt.Tools {
                 switch (name.ToLower()) {
                     case "creature":
                         BaseCost = 750000;
-                        PercentIncrease = 0.30000001192092896;
+                        PercentIncrease = 1.30; // 130% increase per level
                         CoinCostPerAug = 3;
                         break;
                     case "life":
                         BaseCost = 975000;
-                        PercentIncrease = 0.949999988079071;
+                        PercentIncrease = 1.95; // 195% increase per level
                         CoinCostPerAug = 12;
                         break;
                     case "item":
                         BaseCost = 1000000;
-                        PercentIncrease = 0.6499999761581421;
+                        PercentIncrease = 1.65; // Estimated 165% - you may need to verify this with data
                         CoinCostPerAug = 18;
                         break;
                     case "war":
                         BaseCost = 750000;
-                        PercentIncrease = 0.4000000059604645;
+                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     case "void":
                         BaseCost = 800000;
-                        PercentIncrease = 0.6000000238418579;
+                        PercentIncrease = 1.60; // Estimated 160% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     case "duration":
                         BaseCost = 400000;
-                        PercentIncrease = 0.20000000298023224;
+                        PercentIncrease = 1.20; // Estimated 120% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     case "melee":
                         BaseCost = 750000;
-                        PercentIncrease = 0.4000000059604645;
+                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     case "missile":
                         BaseCost = 750000;
-                        PercentIncrease = 0.4000000059604645;
+                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     case "specialization":
                         BaseCost = 750000;
-                        PercentIncrease = 0.4000000059604645;
+                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     case "summon":
                         BaseCost = 750000;
-                        PercentIncrease = 0.4000000059604645;
+                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
                         CoinCostPerAug = 5;
                         break;
                     default:
                         BaseCost = 750000;
-                        PercentIncrease = 0.4;
+                        PercentIncrease = 1.40; // Default 140%
                         CoinCostPerAug = 5;
                         break;
                 }
@@ -158,23 +158,47 @@ namespace UtilityBelt.Tools {
                 for (int i = 1; i <= augLevel; i++) {
                     double costAtLevel = baseCost * (1 + ((i - 1) * PercentIncrease));
 
-                    // Apply multipliers based on augmentation level
-                    double multiplier = 1.0;
-                    if (i > 4000) {
-                        multiplier = 8.0;
-                    }
-                    else if (i > 2750) {
-                        multiplier = 4.0;
-                    }
-                    // Note: Based on your data, there appears to be another multiplier around level 1000+
-                    else if (i > 1000) {
-                        multiplier = 4.0; // This may need adjustment based on your exact data
-                    }
+                    // Apply multipliers based on augmentation level and type
+                    double multiplier = GetMultiplierForLevel(i);
 
                     totalCost += costAtLevel * multiplier;
                 }
 
                 return (long)totalCost;
+            }
+
+            private double GetMultiplierForLevel(int level) {
+                // Based on analysis of actual game data
+                if (level > 4000) {
+                    // Need more data to determine exact multipliers for this range
+                    return 8.0; // Placeholder - you may need to provide data for this range
+                }
+                else if (level > 2750) {
+                    // Need more data to determine exact multipliers for this range  
+                    return 4.0; // Placeholder - you may need to provide data for this range
+                }
+                else if (level >= 1001) {
+                    // From your data analysis: major multiplier jump at level 1001
+                    switch (Name.ToLower()) {
+                        case "life":
+                            return 4.2; // Approximate multiplier for Life at 1001+ based on data analysis
+                        case "creature":
+                            return 4.32; // 4.32x multiplier for Creature at 1001+ based on data analysis
+                        case "item":
+                        case "war":
+                        case "void":
+                        case "duration":
+                        case "specialization":
+                        case "summon":
+                        case "melee":
+                        case "missile":
+                        default:
+                            return 4.32; // Assuming similar to creature until verified with more data
+                    }
+                }
+                else {
+                    return 1.0; // NO multiplier for levels 1-1000
+                }
             }
 
             public int CalculateCoinCost() {

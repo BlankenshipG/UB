@@ -262,8 +262,8 @@ namespace UtilityBelt.Tools {
                    $"L: {currentBankData.Luminance:N0} | " +
                    $"LK: {currentBankData.LegendaryKeys} | " +
                    $"MK: {currentBankData.MythicalKeys} | " +
-                   $"EC: {currentBankData.EnlightenedCoins} | " +
-                   $"WEC: {currentBankData.WeaklyEnlightenedCoins} | " +
+                   $"Coins: {currentBankData.EnlightenedCoins} | " +
+                   $"W Coins: {currentBankData.WeaklyEnlightenedCoins} | " +
                    $"Updated: {lastUpdatedStr}";
         }
 

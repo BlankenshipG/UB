@@ -265,11 +265,15 @@ namespace UtilityBelt.Tools {
                 var levelCosts = GetLevelCosts(level);
 
                 requirements.TokensNeeded += levelCosts.Tokens;
-                requirements.MedallionsNeeded += levelCosts.Medallions;
                 requirements.VoDTrophiesNeeded += levelCosts.Trophies;
                 requirements.YellowPowdersNeeded += levelCosts.YellowPowders;
                 requirements.LuminanceNeeded += levelCosts.Luminance;
                 requirements.CoinsNeeded += levelCosts.Coins;
+            }
+
+            // Medallions = total tokens needed IF target level > 150, otherwise 0
+            if (targetLevel > 150) {
+                requirements.MedallionsNeeded = requirements.TokensNeeded;
             }
 
             return requirements;
@@ -278,21 +282,20 @@ namespace UtilityBelt.Tools {
         private LevelCosts GetLevelCosts(int level) {
             var costs = new LevelCosts();
 
-            // For levels 151+, all materials cost (level - 5)
-            if (level > 150) {
+            // For levels 151+, trophies and yellow powders cost (level - 5)
+            if (level >= 151) {
                 int materialCost = level - 5;
                 costs.Tokens = materialCost;
-                costs.Medallions = materialCost;
                 costs.Trophies = materialCost;
                 costs.YellowPowders = materialCost;
                 costs.Coins = materialCost * 20; // 20 coins per material
                 costs.Luminance = (long)level * 1000000000L; // level * 1 billion
+                                                             // Note: Medallions are calculated separately based on total tokens
             }
             // For levels 6-150
-            else if (level > 5) {
+            else if (level >= 6) {
                 costs.Tokens = level - 5;
-                // Medallions, trophies, powders are 0 until level 151
-                costs.Medallions = 0;
+                // Trophies and powders are 0 until level 151
                 costs.Trophies = 0;
                 costs.YellowPowders = 0;
                 costs.Coins = 0;
