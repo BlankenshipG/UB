@@ -138,12 +138,12 @@ namespace UtilityBelt.Tools {
         public Setting<bool> TestMode = new Setting<bool>(false);
 
         #region Expressions
-        #region hascorpseopenedbyme[wobject obj]
-        [ExpressionMethod("hascorpseopenedbyme")]
+        #region hascorpsebeenopenedbyme[wobject obj]
+        [ExpressionMethod("hascorpsebeenopenedbyme")]
         [ExpressionParameter(0, typeof(ExpressionWorldObject), "obj", "The corpse to check")]
         [ExpressionReturn(typeof(double), "Returns 1 if opened, 0 otherwise")]
         [Summary("Checks if the the passed corpse wobject has been opened by me")]
-        [Example("hascorpseopenedbyme[wobjectgetselection[]]", "Checks if the the passed corpse wobject has been opened by me")]
+        [Example("hascorpsebeenopenedbyme[wobjectgetselection[]]", "Checks if the the passed corpse wobject has been opened by me")]
         public object HasCorpseOpenedByMe(ExpressionWorldObject wobject) {
             return ACCWeenieObject.HasCorpseBeenOpened((uint)wobject.Id);
         }
