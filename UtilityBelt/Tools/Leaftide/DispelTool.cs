@@ -149,6 +149,9 @@ namespace UtilityBelt.Tools {
             // Hook up the main enable/disable functionality
             Enabled.Changed += Enabled_Changed;
 
+            // Hook up auto-dispel enable/disable (separate from tool visibility)
+            AutoDispelEnabled.Changed += AutoDispelEnabled_Changed;
+
             try {
                 // Initialize UI controls
                 UIDispelEnabled = (HudCheckBox)UB.LeaftideView.view["DispelEnabled"];
@@ -213,6 +216,18 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private void AutoDispelEnabled_Changed(object sender, SettingChangedEventArgs e) {
+            // Don't call UpdateToolVisibility() here - only update UI and start/stop monitoring
+            UpdateUI();
+
+            if (AutoDispelEnabled.Value && Enabled.Value) {
+                WriteToChat("Auto-dispel enabled");
+            }
+            else if (!AutoDispelEnabled.Value) {
+                WriteToChat("Auto-dispel disabled");
+            }
+        }
+
         private void Enabled_Changed(object sender, SettingChangedEventArgs e) {
             UpdateToolVisibility();
             if (Enabled.Value) {
@@ -230,7 +245,7 @@ namespace UtilityBelt.Tools {
         private void UpdateToolVisibility() {
             try {
                 // Update the LeaftideView visibility based on any enabled tools
-                UB.LeaftideView?.UpdateToolVisibility();
+                //UB.LeaftideView?.UpdateToolVisibility();
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -349,7 +364,12 @@ namespace UtilityBelt.Tools {
                     // Use the same logic as DoListAll - check spell database first
                     var spell = Lib.Spells.GetSpell(enchantment.SpellId);
                     if (spell != null) {
-                        if (spell.IsOffensive || spell.IsDebuff) {
+                        // First check if it's explicitly beneficial to avoid false positives
+                        spellName = GetEnchantmentName(enchantment);
+                        if (IsBeneficialSpell(spellName)) {
+                            isHarmful = false;
+                        }
+                        else if (spell.IsOffensive || spell.IsDebuff) {
                             isHarmful = true;
                         }
                     }
