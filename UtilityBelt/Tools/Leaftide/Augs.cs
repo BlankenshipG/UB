@@ -167,37 +167,37 @@ namespace UtilityBelt.Tools {
                 return (long)totalCost;
             }
 
+            private int GetSoftCap() {
+                switch (Name.ToLower()) {
+                    case "creature":
+                        return 2750;
+                    case "item":
+                        return 1250;
+                    case "war":
+                    case "missile":
+                    case "void":
+                    case "melee":
+                        return 1750;
+                    case "duration":
+                    case "life":
+                        return 1000;
+                    case "specialization":
+                    case "summon":
+                    default:
+                        return 1750; // Default soft cap
+                }
+            }
+
             private double GetMultiplierForLevel(int level) {
-                // Based on analysis of actual game data
-                if (level > 4000) {
-                    // Need more data to determine exact multipliers for this range
-                    return 8.0; // Placeholder - you may need to provide data for this range
-                }
-                else if (level > 2750) {
-                    // Need more data to determine exact multipliers for this range  
-                    return 4.0; // Placeholder - you may need to provide data for this range
-                }
-                else if (level >= 1001) {
-                    // From your data analysis: major multiplier jump at level 1001
-                    switch (Name.ToLower()) {
-                        case "life":
-                            return 4.2; // Approximate multiplier for Life at 1001+ based on data analysis
-                        case "creature":
-                            return 4.32; // 4.32x multiplier for Creature at 1001+ based on data analysis
-                        case "item":
-                        case "war":
-                        case "void":
-                        case "duration":
-                        case "specialization":
-                        case "summon":
-                        case "melee":
-                        case "missile":
-                        default:
-                            return 4.32; // Assuming similar to creature until verified with more data
-                    }
+                // Get the soft cap for this augmentation type
+                int softCap = GetSoftCap();
+
+                // Apply 4x multiplier when over the soft cap for each aug type
+                if (level > softCap) {
+                    return 4.0; // 4x multiplier for all aug types when over their soft cap
                 }
                 else {
-                    return 1.0; // NO multiplier for levels 1-1000
+                    return 1.0; // No multiplier at or below soft cap
                 }
             }
 
