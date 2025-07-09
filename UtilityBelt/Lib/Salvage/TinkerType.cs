@@ -60,6 +60,9 @@ namespace UtilityBelt.Lib.Salvage {
                 case (int)Material.RED_GARNET:
                 case (int)Material.VELVET:
                 case (int)Material.WHITE_SAPPHIRE:
+                case (int)Material.WHITE_QUARTZ:
+                case (int)Material.YELLOW_GARNET:
+                case (int)Material.TURQUOISE:
                     return 28;
 
                 case (int)Material.AMBER:
@@ -156,6 +159,9 @@ namespace UtilityBelt.Lib.Salvage {
                 case (int)Material.JET:
                 case (int)Material.RED_GARNET:
                 case (int)Material.WHITE_SAPPHIRE:
+                case (int)Material.WHITE_QUARTZ:
+                case (int)Material.YELLOW_GARNET:
+                case (int)Material.TURQUOISE:
                     return 2;
 
                 default:
@@ -177,6 +183,8 @@ namespace UtilityBelt.Lib.Salvage {
                 case (int)Material.JET:
                 case (int)Material.RED_GARNET:
                 case (int)Material.WHITE_SAPPHIRE:
+                case (int)Material.YELLOW_GARNET:
+                case (int)Material.TURQUOISE:
                     AllowedObjectClasses.Add(ObjectClass.WandStaffOrb);
                     AllowedObjectClasses.Add(ObjectClass.MeleeWeapon);
                     AllowedObjectClasses.Add(ObjectClass.MissileWeapon);
@@ -184,6 +192,9 @@ namespace UtilityBelt.Lib.Salvage {
                 case (int)Material.SUNSTONE:
                     AllowedObjectClasses.Add(ObjectClass.MeleeWeapon);
                     AllowedObjectClasses.Add(ObjectClass.MissileWeapon);
+                    break;
+                case (int)Material.WHITE_QUARTZ:
+                    AllowedObjectClasses.Add(ObjectClass.MeleeWeapon);
                     break;
                 default:
                     break;
