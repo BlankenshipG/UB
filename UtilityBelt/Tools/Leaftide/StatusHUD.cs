@@ -185,7 +185,23 @@ namespace UtilityBelt.Tools {
 
             Enabled.Changed += (s, e) => {
                 if (Enabled.Value) {
-                    StartTracking();
+                    // Check if we need to start immediately (already logged in)
+                    if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.LoginStatus == 0) {
+                        Logger.WriteToChat("Enabled changed - character logged in, starting immediately");
+                        System.Threading.Timer delayTimer = null;
+                        delayTimer = new System.Threading.Timer(_ => {
+                            try {
+                                StartTracking();
+                                delayTimer?.Dispose();
+                            }
+                            catch (Exception ex) {
+                                Logger.LogException(ex);
+                            }
+                        }, null, 1000, System.Threading.Timeout.Infinite);
+                    }
+                    else {
+                        Logger.WriteToChat("Enabled changed - waiting for login");
+                    }
                 }
                 else {
                     StopTracking();
@@ -276,26 +292,9 @@ namespace UtilityBelt.Tools {
 
         private void CharacterFilter_LoginComplete_StatusHUD(object sender, EventArgs e) {
             try {
-                if (Enabled.Value) {
-                    // Delay to ensure StatusHUD is fully initialized
-                    System.Threading.Timer delayTimer = null;
-                    delayTimer = new System.Threading.Timer(_ => {
-                        try {
-                            statusHUDReady = true;
-
-                            if (isRenderFrameHooked) {
-                                Logger.WriteToChat("StatusHUD ready - initializing entries");
-                                InitializeAllEntries();
-                                UpdateStatusHUDEntries();
-                            }
-
-                            delayTimer?.Dispose();
-                        }
-                        catch (Exception ex) {
-                            Logger.LogException(ex);
-                        }
-                    }, null, STATUS_HUD_DELAY_MS, System.Threading.Timeout.Infinite);
-                }
+                // Don't do anything here - let the main login handler manage everything
+                // This prevents timing conflicts
+                Logger.WriteToChat("StatusHUD login event received - delegating to main handler");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -304,18 +303,25 @@ namespace UtilityBelt.Tools {
 
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
             try {
-                if (Enabled.Value && !statsUpdateTimer.Enabled) {
-                    // Only start if not already running
-                    System.Threading.Timer delayTimer = null;
-                    delayTimer = new System.Threading.Timer(_ => {
-                        try {
-                            StartTracking();
-                            delayTimer?.Dispose();
-                        }
-                        catch (Exception ex) {
-                            Logger.LogException(ex);
-                        }
-                    }, null, 2000, System.Threading.Timeout.Infinite);
+                if (Enabled.Value) {
+                    Logger.WriteToChat("Login complete - starting StatusHUD tracking");
+
+                    // Only start if not already running (prevents double-start from PluginInitComplete)
+                    if (!isRenderFrameHooked) {
+                        System.Threading.Timer delayTimer = null;
+                        delayTimer = new System.Threading.Timer(_ => {
+                            try {
+                                StartTracking();
+                                delayTimer?.Dispose();
+                            }
+                            catch (Exception ex) {
+                                Logger.LogException(ex);
+                            }
+                        }, null, 6000, System.Threading.Timeout.Infinite);
+                    }
+                    else {
+                        Logger.WriteToChat("StatusHUD tracking already running");
+                    }
                 }
             }
             catch (Exception ex) {
@@ -327,20 +333,25 @@ namespace UtilityBelt.Tools {
             Logger.WriteToChat("Core_PluginInitComplete");
             try {
                 if (Enabled.Value) {
-                    StartTracking();
+                    // Check if character is already logged in (script restart scenario)
+                    if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.LoginStatus == 0) {
+                        Logger.WriteToChat("Character already logged in - starting StatusHUD tracking");
 
-                    // Force an immediate update to ensure all enabled entries show in HUD
-                    // This addresses the issue where settings need to be toggled to appear
-                    System.Threading.Timer forceUpdateTimer = null;
-                    forceUpdateTimer = new System.Threading.Timer(_ => {
-                        try {
-                            UpdateStatusHUDEntries();
-                            forceUpdateTimer?.Dispose();
-                        }
-                        catch (Exception ex) {
-                            Logger.LogException(ex);
-                        }
-                    }, null, 1000, System.Threading.Timeout.Infinite); // 1 second delay
+                        // Use a delay to ensure StatusHUD is ready
+                        System.Threading.Timer delayTimer = null;
+                        delayTimer = new System.Threading.Timer(_ => {
+                            try {
+                                StartTracking();
+                                delayTimer?.Dispose();
+                            }
+                            catch (Exception ex) {
+                                Logger.LogException(ex);
+                            }
+                        }, null, 2000, System.Threading.Timeout.Infinite);
+                    }
+                    else {
+                        Logger.WriteToChat("Character not logged in - waiting for login event");
+                    }
                 }
             }
             catch (Exception ex) {
@@ -365,27 +376,32 @@ namespace UtilityBelt.Tools {
 
         private void StartTracking() {
             try {
-                if (!isRenderFrameHooked) {
-                    ResetSession();
-                    pluginStartTime = DateTime.Now;
-                    statusHUDAvailable = false;
-                    lastStatusHUDCheck = DateTime.MinValue;
-                }
+                // Always reset state when starting tracking
+                ResetSession();
+                pluginStartTime = DateTime.Now;
+                statusHUDAvailable = false;
+                lastStatusHUDCheck = DateTime.MinValue;
+                statusHUDReady = true; // Mark as ready since we're past login delays
 
                 bankRefreshTimer.Stop();
 
-                if (!isRenderFrameHooked) {
-                    UB.Core.RenderFrame += Core_RenderFrame;
-                    isRenderFrameHooked = true;
-                    lastStatusHUDUpdate = DateTime.MinValue;
+                // Unhook first to prevent double-hooking
+                if (isRenderFrameHooked) {
+                    UB.Core.RenderFrame -= Core_RenderFrame;
+                    isRenderFrameHooked = false;
                 }
+
+                // Now hook the render frame
+                UB.Core.RenderFrame += Core_RenderFrame;
+                isRenderFrameHooked = true;
+                lastStatusHUDUpdate = DateTime.MinValue;
 
                 bankRefreshTimer.Interval = BankRefreshInterval.Value * 60 * 1000;
                 if (AutoRefreshBank.Value) {
                     bankRefreshTimer.Start();
                 }
 
-                Logger.WriteToChat("StatusHUD tracking starting - waiting for StatusHUD to become available...");
+                Logger.WriteToChat("StatusHUD tracking started - initializing...");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);

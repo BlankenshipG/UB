@@ -10,6 +10,7 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Service.Lib.Settings;
 using System.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace UtilityBelt.Tools {
     [Name("Augs")]
@@ -67,7 +68,7 @@ namespace UtilityBelt.Tools {
             public int Target { get; set; }
             public int RetrievedLevel { get; set; }
             public long BaseCost { get; set; }
-            public double PercentIncrease { get; set; }
+            public long IncrementCost { get; set; }
             public int CoinCostPerAug { get; set; }
             public DateTime LastUpdated { get; set; }
 
@@ -77,61 +78,61 @@ namespace UtilityBelt.Tools {
                 Target = target;
                 LastUpdated = DateTime.Now;
 
-                // Set base costs and percentages based on aug type
+                // Set base costs and increment costs based on aug type
                 switch (name.ToLower()) {
                     case "creature":
                         BaseCost = 750000;
-                        PercentIncrease = 1.30; // 130% increase per level
+                        IncrementCost = 975000;
                         CoinCostPerAug = 3;
                         break;
                     case "life":
-                        BaseCost = 975000;
-                        PercentIncrease = 1.95; // 195% increase per level
+                        BaseCost = 1901250;
+                        IncrementCost = 1901250; // You'll need to verify this increment
                         CoinCostPerAug = 12;
                         break;
                     case "item":
                         BaseCost = 1000000;
-                        PercentIncrease = 1.65; // Estimated 165% - you may need to verify this with data
+                        IncrementCost = 1650000;
                         CoinCostPerAug = 18;
                         break;
                     case "war":
                         BaseCost = 750000;
-                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
+                        IncrementCost = 750000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     case "void":
                         BaseCost = 800000;
-                        PercentIncrease = 1.60; // Estimated 160% - you may need to verify this with data
+                        IncrementCost = 800000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     case "duration":
                         BaseCost = 400000;
-                        PercentIncrease = 1.20; // Estimated 120% - you may need to verify this with data
+                        IncrementCost = 400000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     case "melee":
                         BaseCost = 750000;
-                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
+                        IncrementCost = 750000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     case "missile":
                         BaseCost = 750000;
-                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
+                        IncrementCost = 750000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     case "specialization":
                         BaseCost = 750000;
-                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
+                        IncrementCost = 750000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     case "summon":
                         BaseCost = 750000;
-                        PercentIncrease = 1.40; // Estimated 140% - you may need to verify this with data
+                        IncrementCost = 750000; // You'll need to verify this increment
                         CoinCostPerAug = 5;
                         break;
                     default:
                         BaseCost = 750000;
-                        PercentIncrease = 1.40; // Default 140%
+                        IncrementCost = 750000; // Default increment
                         CoinCostPerAug = 5;
                         break;
                 }
@@ -140,32 +141,72 @@ namespace UtilityBelt.Tools {
             public int Increase => Math.Max(0, Target - Current);
 
             public long CalculateLuminanceCost() {
-                if (Target <= Current) return 0;
+                if (Target <= Current) {
+                    Logger.Debug($"[CalculateLuminanceCost] No increase for {Name}: Current={Current}, Target={Target}");
+                    return 0;
+                }
 
                 long targetCumulativeCost = GetCumulativeCost(Target);
                 long currentCumulativeCost = GetCumulativeCost(Current);
+                long result = targetCumulativeCost - currentCumulativeCost;
 
-                return targetCumulativeCost - currentCumulativeCost;
+                Logger.WriteToChat($"[CalculateLuminanceCost] {Name}: Target={Target}, Current={Current}, TargetCost={targetCumulativeCost:N0}, CurrentCost={currentCumulativeCost:N0}, Result={result:N0}");
+
+
+                return result;
             }
+
 
             private long GetCumulativeCost(int augLevel) {
                 if (augLevel <= 0) return 0;
 
-                double baseCost = (double)BaseCost;
+                double baseCost = BaseCost;
                 double totalCost = 0;
+                int softCap = GetSoftCap();
 
-                // Calculate cumulative cost up to the specified level
+                Logger.WriteToChat($"[GetCumulativeCost] Starting calculation for {Name}, level: {augLevel}, BaseCost: {baseCost}, IncrementCost: {IncrementCost}, SoftCap: {softCap}");
+
+                double previousLevelCost = 0;
+
                 for (int i = 1; i <= augLevel; i++) {
-                    double costAtLevel = baseCost * (1 + ((i - 1) * PercentIncrease));
+                    double costAtLevel;
 
-                    // Apply multipliers based on augmentation level and type
-                    double multiplier = GetMultiplierForLevel(i);
+                    if (i == 1) {
+                        costAtLevel = BaseCost;
+                    }
+                    else if (i <= softCap) {
+                        // Normal progression: BaseCost + ((level-1) * IncrementCost)
+                        costAtLevel = BaseCost + ((i - 1) * IncrementCost);
+                    }
+                    else if (i == softCap + 1) {
+                        // First level above soft cap: (Previous level cost * 4) + IncrementCost
+                        costAtLevel = (previousLevelCost * 4.0) + IncrementCost;
+                    }
+                    else {
+                        // Subsequent levels above soft cap: Previous level cost + IncrementCost
+                        costAtLevel = previousLevelCost + IncrementCost;
+                    }
 
-                    totalCost += costAtLevel * multiplier;
+                    totalCost += costAtLevel;
+                    previousLevelCost = costAtLevel;
+
+                    if (i % 100 == 0 || i == augLevel) {
+                        string capStatus = i <= softCap ? "NORMAL" : (i == softCap + 1 ? "4X JUMP" : "POST-CAP");
+                        Logger.WriteToChat($"Level {i}: Cost={costAtLevel:N0}, Status={capStatus}, Running Total={totalCost:N0}");
+                    }
                 }
 
-                return (long)totalCost;
+                Logger.WriteToChat($"[GetCumulativeCost] Finished. Total Cost = {totalCost:N0}");
+
+                if (totalCost < 0 || double.IsNaN(totalCost) || double.IsInfinity(totalCost)) {
+                    Logger.WriteToChat("[GetCumulativeCost] ⚠️ Invalid totalCost detected. Returning 0.");
+                    return 0;
+                }
+
+                return totalCost > long.MaxValue ? long.MaxValue : (long)totalCost;
             }
+
+
 
             private int GetSoftCap() {
                 switch (Name.ToLower()) {
@@ -185,19 +226,6 @@ namespace UtilityBelt.Tools {
                     case "summon":
                     default:
                         return 1750; // Default soft cap
-                }
-            }
-
-            private double GetMultiplierForLevel(int level) {
-                // Get the soft cap for this augmentation type
-                int softCap = GetSoftCap();
-
-                // Apply 4x multiplier when over the soft cap for each aug type
-                if (level > softCap) {
-                    return 4.0; // 4x multiplier for all aug types when over their soft cap
-                }
-                else {
-                    return 1.0; // No multiplier at or below soft cap
                 }
             }
 
@@ -398,6 +426,7 @@ namespace UtilityBelt.Tools {
                 if (augmentations.ContainsKey(key)) {
                     var targetText = UIAugTargetControls[augType].Text;
                     if (int.TryParse(targetText, out int newTarget)) {
+                        Logger.Debug($"[OnTargetChanged] {augType} target changed to {newTarget}");
                         augmentations[key].Target = Math.Max(0, newTarget);
                         UpdateAugDisplay(augType);
                         UpdateTotals();
@@ -406,6 +435,7 @@ namespace UtilityBelt.Tools {
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+
 
         private void ResetTargetsToCurrentValues() {
             try {
@@ -608,34 +638,44 @@ namespace UtilityBelt.Tools {
             try {
                 var key = augType.ToLower();
                 if (!augmentations.ContainsKey(key) || !UIAugCurrentControls.ContainsKey(augType)) {
-                    Logger.Debug($"Cannot update display for {augType} - missing data or controls");
+                    Logger.Debug($"[UpdateAugDisplay] Cannot update display for '{augType}' – missing data or controls.");
                     return;
                 }
 
                 var aug = augmentations[key];
 
-                // Check if controls exist before updating
-                if (UIAugCurrentControls[augType] != null) {
+                Logger.Debug($"[UpdateAugDisplay] Updating '{augType}' → Current={aug.Current}, Target={aug.Target}, Increase={aug.Increase}");
+
+                long lumCost = aug.CalculateLuminanceCost();
+                int coinCost = aug.CalculateCoinCost();
+
+                Logger.Debug($"[UpdateAugDisplay] {augType} LumCost={lumCost:N0}, CoinCost={coinCost}");
+
+                if (UIAugCurrentControls[augType] != null)
                     UIAugCurrentControls[augType].Text = aug.Current.ToString();
-                }
-                if (UIAugTargetControls[augType] != null) {
+
+                if (UIAugTargetControls[augType] != null)
                     UIAugTargetControls[augType].Text = aug.Target.ToString();
-                }
-                if (UIAugIncreaseControls[augType] != null) {
+
+                if (UIAugIncreaseControls[augType] != null)
                     UIAugIncreaseControls[augType].Text = aug.Increase.ToString();
-                }
+
                 if (UIAugLumCostControls[augType] != null) {
-                    UIAugLumCostControls[augType].Text = FormatNumber(aug.CalculateLuminanceCost());
+                    Logger.Debug($"[UpdateAugDisplay] Setting UIAugLumCostControls[{augType}] = {FormatNumber(lumCost)}");
+                    UIAugLumCostControls[augType].Text = FormatNumber(lumCost);
                 }
+
                 if (UIAugCoinCostControls[augType] != null) {
-                    UIAugCoinCostControls[augType].Text = aug.CalculateCoinCost().ToString("N0");
+                    Logger.Debug($"[UpdateAugDisplay] Setting UIAugCoinCostControls[{augType}] = {coinCost}");
+                    UIAugCoinCostControls[augType].Text = coinCost.ToString("N0");
                 }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                Logger.Debug($"ERROR updating {augType}: {ex.Message}");
+                Logger.Debug($"[UpdateAugDisplay] ERROR updating '{augType}': {ex.Message}");
             }
         }
+
 
         private void DrawAugmentationList() {
             try {

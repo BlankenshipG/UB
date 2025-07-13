@@ -208,6 +208,7 @@ namespace UtilityBelt {
         public XPCalculator XPCalculator;
         public DispelTool DispelTool;
         public StatusHUD StatusHUD;
+        public MobCircles MobCircles;
         #endregion
 
         public UtilityBeltPlugin() {

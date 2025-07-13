@@ -85,6 +85,9 @@ namespace UtilityBelt.Tools {
         private Dictionary<int, TrackedObject> _trackedObjects = new Dictionary<int, TrackedObject>();
         private List<int> _objectsToTryTrack = new List<int>();
 
+        private HashSet<int> renderedThisFrame = new HashSet<int>();
+
+
         public LandblockGeometry LoadedLandblockGeometry { get; private set; }
 
         public OverlayMap(UtilityBeltPlugin ub, string name) : base(ub, name) {
@@ -122,23 +125,100 @@ namespace UtilityBelt.Tools {
                 isRunning = false;
             }
         }
+        private Vector3? GetCameraPosition() {
+            try {
+                var viewTransform = Camera.GetD3DViewTransform();
+
+                // Extract camera position from view matrix
+                // The camera position is the inverse translation of the view matrix
+                var inverseView = Matrix.Invert(viewTransform);
+
+                // Swap Y and Z to match world coordinate system
+                return new Vector3(inverseView.M41, inverseView.M43, inverseView.M42);
+            }
+            catch (Exception) {
+                return null;
+            }
+        }
+
+        private Vector3 ConvertToWorldCoordinates(Vector3 objectPos) {
+            try {
+                const float LANDBLOCK_SIZE = 192.0f;
+
+                // Get current camera landblock coordinates
+                var cameraLandcell = CoreManager.Current.Actions.Landcell;
+                var cameraLBX = (int)((cameraLandcell >> 24) & 0xFF);
+                var cameraLBY = (int)((cameraLandcell >> 16) & 0xFF);
+
+                // Calculate object's landblock from its position
+                var objectLBX = (int)Math.Floor(objectPos.X / LANDBLOCK_SIZE);
+                var objectLBY = (int)Math.Floor(objectPos.Y / LANDBLOCK_SIZE);
+
+                // Convert to world coordinates with landblock offset
+                var worldX = (objectPos.X % LANDBLOCK_SIZE) + (objectLBX - cameraLBX) * LANDBLOCK_SIZE;
+                var worldY = (objectPos.Y % LANDBLOCK_SIZE) + (objectLBY - cameraLBY) * LANDBLOCK_SIZE;
+
+                // Handle negative modulo
+                if (worldX < 0) worldX += LANDBLOCK_SIZE;
+                if (worldY < 0) worldY += LANDBLOCK_SIZE;
+
+                return new Vector3(worldX, objectPos.Z, worldY);
+            }
+            catch {
+                // Fall back to simple Y/Z swap
+                return new Vector3(objectPos.X, objectPos.Z, objectPos.Y);
+            }
+        }
 
         private void TrackExistingObjects() {
             _trackedObjects.Clear();
+
+            var cameraPos = GetCameraPosition();
+            if (cameraPos == null) return;
+
+            const float LANDBLOCK_SIZE = 192.0f;
+            int currentLBX = (int)Math.Floor(cameraPos.Value.X / LANDBLOCK_SIZE);
+            int currentLBY = (int)Math.Floor(cameraPos.Value.Y / LANDBLOCK_SIZE);
+
             using (var wos = CoreManager.Current.WorldFilter.GetLandscape()) {
                 foreach (var wo in wos) {
-                    TryTrackObject(wo);
+                    // For monsters, only track if they're in our current landblock or immediately adjacent
+                    if (wo.ObjectClass == ObjectClass.Monster) {
+                        var pos = PhysicsObject.GetPosition(wo.Id);
+                        if (pos != null) {
+                            int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
+                            int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
+
+                            int deltaLBX = Math.Abs(monsterLBX - currentLBX);
+                            int deltaLBY = Math.Abs(monsterLBY - currentLBY);
+
+                            // Only track monsters in current or immediately adjacent landblocks
+                            if (deltaLBX <= 1 && deltaLBY <= 1) {
+                                TryTrackObject(wo);
+                                Logger.WriteToChat($"[OverlayMap] Tracking monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
+                            }
+                            else {
+                                Logger.WriteToChat($"[OverlayMap] Skipping distant monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
+                            }
+                        }
+                    }
+                    else {
+                        // Track all non-monsters normally
+                        TryTrackObject(wo);
+                    }
                 }
             }
         }
 
-        private void TryTrackObject(WorldObject wo) {
+        private bool TryTrackObject(WorldObject wo) {
             if (ShouldTrack(wo) && !_trackedObjects.ContainsKey(wo.Id)) {
                 _trackedObjects.Add(wo.Id, new TrackedObject() {
                     ObjectClass = wo.ObjectClass,
                     SetupId = wo.Values(LongValueKey.Model)
                 });
+                return true;
             }
+            return false;
         }
 
         private bool ShouldTrack(WorldObject wo) {
@@ -241,6 +321,9 @@ namespace UtilityBelt.Tools {
         }
 
         private void RenderDynamicObjects() {
+            renderedThisFrame.Clear(); // Reset each frame
+
+
             D3Ddevice.VertexFormat = CustomVertex.PositionColored.Format;
 
             if (_objectsToTryTrack.Count > 0) {
@@ -250,32 +333,42 @@ namespace UtilityBelt.Tools {
                 _objectsToTryTrack.Clear();
             }
 
+            Logger.WriteToChat($"[OverlayMap] RenderDynamicObjects called with {_trackedObjects.Count} tracked objects");
+
             foreach (var kv in _trackedObjects) {
                 if (!UB.Core.Actions.IsValidObject(kv.Key))
                     continue;
+
+                var wo = UB.Core.WorldFilter[kv.Key];
+                Logger.WriteToChat($"[OverlayMap] Processing object {kv.Key}: {wo?.Name} ({kv.Value.ObjectClass})");
 
                 IndexBuffer woIndexBuffer;
                 VertexBuffer woVertexBuffer;
                 ColorToggleRenderOption setting = null;
                 Cull cullMode = Cull.CounterClockwise;
+
                 switch (kv.Value.ObjectClass) {
                     case ObjectClass.Player:
                         setting = DrawPlayers;
+                        Logger.WriteToChat($"[OverlayMap] Player setting enabled: {setting.Enabled.Value}");
                         break;
-                    
+
                     case ObjectClass.Monster:
                         setting = DrawMonsters;
+                        Logger.WriteToChat($"[OverlayMap] Monster setting enabled: {setting.Enabled.Value}");
                         break;
 
                     case ObjectClass.Portal:
                     case ObjectClass.Lifestone:
                         setting = DrawPortals;
+                        Logger.WriteToChat($"[OverlayMap] Portal setting enabled: {setting.Enabled.Value}");
                         cullMode = Cull.None;
                         break;
 
                     case ObjectClass.Npc:
                     case ObjectClass.Vendor:
                         setting = DrawNpcs;
+                        Logger.WriteToChat($"[OverlayMap] NPC setting enabled: {setting.Enabled.Value}");
                         break;
                 }
 
@@ -284,23 +377,118 @@ namespace UtilityBelt.Tools {
                 var hasIndexBuffer = _objectGeometryIndexBuffers.TryGetValue(key, out woIndexBuffer);
                 var hasVertexBuffer = _objectGeometryVertexBuffers.TryGetValue(key, out woVertexBuffer);
 
+                Logger.WriteToChat($"[OverlayMap] Buffers for {wo?.Name}: Index={hasIndexBuffer}, Vertex={hasVertexBuffer}");
+
                 if (hasIndexBuffer && hasVertexBuffer) {
+                    Logger.WriteToChat($"[OverlayMap] About to call RenderDynamicObject for {wo?.Name}");
                     RenderDynamicObject(setting, kv.Key, woIndexBuffer, woVertexBuffer, cullMode);
                 }
+                else {
+                    Logger.WriteToChat($"[OverlayMap] Missing buffers for {wo?.Name}");
+                }
+            }
+        }
+
+        private Vector3 ConvertToWorldCoordinates(int objectId, Vector3 objectPos) {
+            try {
+                // Get camera landblock coordinates
+                var cameraLandcell = CoreManager.Current.Actions.Landcell;
+                var cameraLBX = (int)((cameraLandcell >> 24) & 0xFF);
+                var cameraLBY = (int)((cameraLandcell >> 16) & 0xFF);
+
+                // Get object landblock coordinates (estimate from position)
+                var objectLBX = (int)(objectPos.X / 192.0f);
+                var objectLBY = (int)(objectPos.Y / 192.0f);
+
+                // Convert to world coordinates with landblock offset
+                return new Vector3(
+                    (objectPos.X % 192.0f) + (objectLBX - cameraLBX) * 192.0f,
+                    objectPos.Z,
+                    (objectPos.Y % 192.0f) + (objectLBY - cameraLBY) * 192.0f
+                );
+            }
+            catch {
+                // Fall back to simple Y/Z swap
+                return new Vector3(objectPos.X, objectPos.Z, objectPos.Y);
             }
         }
 
         private void RenderDynamicObject(ColorToggleRenderOption setting, int id, IndexBuffer woIndexBuffer, VertexBuffer woVertexBuffer, Cull cullMode) {
             if (setting.Enabled.Value) {
+                // Check if we've already rendered this monster this frame
+                if (renderedThisFrame.Contains(id)) {
+                    return; // Skip - already rendered
+                }
+                renderedThisFrame.Add(id);
                 var pos = PhysicsObject.GetPosition(id);
                 if (pos == null)
                     return;
+                // Basic position validation only
+                if (pos.X == 0 && pos.Y == 0 && pos.Z == 0) return;
+                if (float.IsNaN(pos.X) || float.IsNaN(pos.Y) || float.IsNaN(pos.Z)) return;
+                if (float.IsInfinity(pos.X) || float.IsInfinity(pos.Y) || float.IsInfinity(pos.Z)) return;
+
+                var wo = UB.Core.WorldFilter[id];
+                Vector3 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
+
+                // Apply cross-landblock offset for monsters
+                if (wo != null && wo.ObjectClass == ObjectClass.Monster) {
+                    var cameraPos = GetCameraPosition();
+                    if (cameraPos != null) {
+                        float distanceX = Math.Abs(pos.X - cameraPos.Value.X);
+                        float distanceY = Math.Abs(pos.Y - cameraPos.Value.Y);
+
+                        if (distanceX > 100 || distanceY > 100) {
+                            // This is a cross-landblock monster
+
+                            // FIRST: Check if it's in an adjacent landblock (not distant)
+                            const float LANDBLOCK_SIZE = 192.0f;
+                            int cameraLBX = (int)Math.Floor(cameraPos.Value.X / LANDBLOCK_SIZE);
+                            int cameraLBY = (int)Math.Floor(cameraPos.Value.Y / LANDBLOCK_SIZE);
+                            int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
+                            int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
+
+                            int deltaLBX = Math.Abs(monsterLBX - cameraLBX);
+                            int deltaLBY = Math.Abs(monsterLBY - cameraLBY);
+
+                            // Only render if monster is in immediately adjacent landblock
+                            if (deltaLBX > 1 || deltaLBY > 1) {
+                                Logger.WriteToChat($"[OverlayMap] Skipping distant {wo.Name} - too far (delta {deltaLBX},{deltaLBY})");
+                                return; // Skip monsters from distant landblocks
+                            }
+
+                            // Apply offset logic only for adjacent landblocks
+                            float offsetX = 0, offsetY = 0;
+                            if (pos.X < 50 && cameraPos.Value.X > 150) {
+                                offsetX = 192;
+                            }
+                            else if (pos.X > 150 && cameraPos.Value.X < 50) {
+                                offsetX = -192;
+                            }
+                            if (pos.Y < 50 && cameraPos.Value.Y > 150) {
+                                offsetY = 192;
+                            }
+                            else if (pos.Y > 150 && cameraPos.Value.Y < 50) {
+                                offsetY = -192;
+                            }
+
+                            // Only render if we have a valid offset
+                            if (offsetX == 0 && offsetY == 0) {
+                                Logger.WriteToChat($"[OverlayMap] Skipping {wo.Name} - no valid offset");
+                                return;
+                            }
+
+                            renderPos = new Vector3(pos.X + offsetX, pos.Z, pos.Y + offsetY);
+                            Logger.WriteToChat($"[OverlayMap] Adjacent landblock {wo.Name}: Applied offset ({offsetX}, {offsetY})");
+                        }
+                    }
+                }
+
                 var rot = (float)Geometry.QuaternionToHeading(PhysicsObject.GetRot(id));
                 var world = Matrix.Identity;
                 var rotWorld = Matrix.Identity;
                 rotWorld.RotateY(rot - (float)Math.PI);
-                world.Translate(new Vector3(pos.X, pos.Z, pos.Y));
-
+                world.Translate(renderPos);
                 D3Ddevice.SetTransform(TransformType.World, rotWorld * world);
                 RenderWithSettings(setting, woVertexBuffer, woIndexBuffer, cullMode);
             }
@@ -312,7 +500,7 @@ namespace UtilityBelt.Tools {
                 var geometry = new DynamicObjectGeometry((uint)setupId);
                 var geometryVertices = new CustomVertex.PositionColored[geometry.Vertices.Count];
                 for (var i = 0; i < geometry.Vertices.Count; i++) {
-                    geometryVertices[i] = new CustomVertex.PositionColored(new Vector3( 
+                    geometryVertices[i] = new CustomVertex.PositionColored(new Vector3(
                         geometry.Vertices[i].X,
                         geometry.Vertices[i].Z,
                         geometry.Vertices[i].Y
@@ -343,7 +531,7 @@ namespace UtilityBelt.Tools {
             RenderWithSettings(DrawStaticObjects, vertexBuffer, staticTriIndexBuffer);
         }
 
-        private void RenderWithSettings(ColorToggleRenderOption setting, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, Cull cullMode=Cull.CounterClockwise) {
+        private void RenderWithSettings(ColorToggleRenderOption setting, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, Cull cullMode = Cull.CounterClockwise) {
             if (setting.Enabled.Value && indexBuffer != null && indexBuffer.SizeInBytes / sizeof(int) > 0) {
                 D3Ddevice.SetStreamSource(0, vertexBuffer, 0);
                 D3Ddevice.RenderState.CullMode = cullMode;
@@ -394,7 +582,7 @@ namespace UtilityBelt.Tools {
                     LoadedLandblockGeometry.Vertices[i].Z,
                     LoadedLandblockGeometry.Vertices[i].Y
                 ), color);
-            } 
+            }
 
             vertexBuffer = new VertexBuffer(vertices[0].GetType(), vertices.Length, D3Ddevice, Usage.WriteOnly, CustomVertex.PositionColored.Format, Pool.Managed);
             vertexBuffer.SetData(vertices, 0, LockFlags.None);
