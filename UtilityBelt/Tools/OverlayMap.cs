@@ -283,6 +283,10 @@ namespace UtilityBelt.Tools {
 
                 D3Ddevice.Transform.World = Matrix.Identity;
 
+                // set offset based on character position vs camera position
+                Vector2 cameraVsPlayerOffset = Camera.GetCameraOffsetFromObj(CoreManager.Current.CharacterFilter.Id);
+                D3Ddevice.Transform.World = Matrix.Translation(cameraVsPlayerOffset.X, 0, cameraVsPlayerOffset.Y);
+
                 D3Ddevice.RenderState.CullMode = Cull.CounterClockwise;
                 D3Ddevice.RenderState.Lighting = false;
                 D3Ddevice.RenderState.DepthBias = 1;
@@ -430,6 +434,11 @@ namespace UtilityBelt.Tools {
 
                 var wo = UB.Core.WorldFilter[id];
                 Vector3 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
+
+                // Apply camera offset from object
+                var offset = Camera.GetCameraOffsetFromObj(id);
+                renderPos.X += offset.X;
+                renderPos.Z += offset.Y;
 
                 // Apply cross-landblock offset for monsters
                 if (wo != null && wo.ObjectClass == ObjectClass.Monster) {
