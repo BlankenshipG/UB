@@ -273,46 +273,48 @@ namespace UtilityBelt.Tools {
         }
 
         internal void Render() {
-            if (OnlyDrawWhenVideoPatched.Value && !UB.Plugin.VideoPatch)
-                return;
+            try {
+                if (OnlyDrawWhenVideoPatched.Value && !UB.Plugin.VideoPatch)
+                    return;
 
-            D3Ddevice.Transform.View = Camera.GetD3DViewTransform();
+                D3Ddevice.Transform.View = Camera.GetD3DViewTransform();
 
-            using (var stateBlock = new StateBlock(D3Ddevice, StateBlockType.All)) {
-                stateBlock.Capture();
+                using (var stateBlock = new StateBlock(D3Ddevice, StateBlockType.All)) {
+                    stateBlock.Capture();
 
-                D3Ddevice.Transform.World = Matrix.Identity;
+                    D3Ddevice.Transform.World = Matrix.Identity;
 
-                // set offset based on character position vs camera position
-                Vector2 cameraVsPlayerOffset = Camera.GetCameraOffsetFromObj(CoreManager.Current.CharacterFilter.Id);
-                D3Ddevice.Transform.World = Matrix.Translation(cameraVsPlayerOffset.X, 0, cameraVsPlayerOffset.Y);
+                    // set offset based on character position vs camera position
+                    Vector2 cameraVsPlayerOffset = Camera.GetCameraOffsetFromObj(CoreManager.Current.CharacterFilter.Id);
+                    D3Ddevice.Transform.World = Matrix.Translation(cameraVsPlayerOffset.X, 0, cameraVsPlayerOffset.Y);
 
-                D3Ddevice.RenderState.CullMode = Cull.CounterClockwise;
-                D3Ddevice.RenderState.Lighting = false;
-                D3Ddevice.RenderState.DepthBias = 1;
-                D3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
-                D3Ddevice.RenderState.DiffuseMaterialSource = ColorSource.Color1;
-                D3Ddevice.RenderState.AlphaTestEnable = false;
-                D3Ddevice.SetTexture(0, null);
+                    D3Ddevice.RenderState.CullMode = Cull.CounterClockwise;
+                    D3Ddevice.RenderState.Lighting = false;
+                    D3Ddevice.RenderState.DepthBias = 1;
+                    D3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
+                    D3Ddevice.RenderState.DiffuseMaterialSource = ColorSource.Color1;
+                    D3Ddevice.RenderState.AlphaTestEnable = false;
+                    D3Ddevice.SetTexture(0, null);
 
-                D3Ddevice.RenderState.ZBufferEnable = true;
-                D3Ddevice.RenderState.ZBufferWriteEnable = true;
-                D3Ddevice.RenderState.ZBufferFunction = Compare.Always;
+                    D3Ddevice.RenderState.ZBufferEnable = true;
+                    D3Ddevice.RenderState.ZBufferWriteEnable = true;
+                    D3Ddevice.RenderState.ZBufferFunction = Compare.Always;
 
-                D3Ddevice.RenderState.DestinationBlend = Blend.One;
-                D3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
+                    D3Ddevice.RenderState.DestinationBlend = Blend.One;
+                    D3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
 
-                D3Ddevice.RenderState.FogEnable = true;
-                D3Ddevice.RenderState.FogStart = 0;
-                D3Ddevice.RenderState.FogEnd = 90;
-                D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
-                D3Ddevice.RenderState.FogDensity = 0.2f;
+                    D3Ddevice.RenderState.FogEnable = true;
+                    D3Ddevice.RenderState.FogStart = 0;
+                    D3Ddevice.RenderState.FogEnd = 90;
+                    D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
+                    D3Ddevice.RenderState.FogDensity = 0.2f;
 
-                RenderCurrentLandblock();
-                RenderDynamicObjects();
-                RenderPlayer();
+                    RenderCurrentLandblock();
+                    RenderDynamicObjects();
+                    RenderPlayer();
 
-                stateBlock.Apply();
+                    stateBlock.Apply();
+                }
             }
 
         }
@@ -439,59 +441,6 @@ namespace UtilityBelt.Tools {
                 var offset = Camera.GetCameraOffsetFromObj(id);
                 renderPos.X += offset.X;
                 renderPos.Z += offset.Y;
-
-                // Apply cross-landblock offset for monsters
-                if (wo != null && wo.ObjectClass == ObjectClass.Monster) {
-                    var cameraPos = GetCameraPosition();
-                    if (cameraPos != null) {
-                        float distanceX = Math.Abs(pos.X - cameraPos.Value.X);
-                        float distanceY = Math.Abs(pos.Y - cameraPos.Value.Y);
-
-                        if (distanceX > 100 || distanceY > 100) {
-                            // This is a cross-landblock monster
-
-                            // FIRST: Check if it's in an adjacent landblock (not distant)
-                            const float LANDBLOCK_SIZE = 192.0f;
-                            int cameraLBX = (int)Math.Floor(cameraPos.Value.X / LANDBLOCK_SIZE);
-                            int cameraLBY = (int)Math.Floor(cameraPos.Value.Y / LANDBLOCK_SIZE);
-                            int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
-                            int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
-
-                            int deltaLBX = Math.Abs(monsterLBX - cameraLBX);
-                            int deltaLBY = Math.Abs(monsterLBY - cameraLBY);
-
-                            // Only render if monster is in immediately adjacent landblock
-                            if (deltaLBX > 1 || deltaLBY > 1) {
-                                Logger.WriteToChat($"[OverlayMap] Skipping distant {wo.Name} - too far (delta {deltaLBX},{deltaLBY})");
-                                return; // Skip monsters from distant landblocks
-                            }
-
-                            // Apply offset logic only for adjacent landblocks
-                            float offsetX = 0, offsetY = 0;
-                            if (pos.X < 50 && cameraPos.Value.X > 150) {
-                                offsetX = 192;
-                            }
-                            else if (pos.X > 150 && cameraPos.Value.X < 50) {
-                                offsetX = -192;
-                            }
-                            if (pos.Y < 50 && cameraPos.Value.Y > 150) {
-                                offsetY = 192;
-                            }
-                            else if (pos.Y > 150 && cameraPos.Value.Y < 50) {
-                                offsetY = -192;
-                            }
-
-                            // Only render if we have a valid offset
-                            if (offsetX == 0 && offsetY == 0) {
-                                Logger.WriteToChat($"[OverlayMap] Skipping {wo.Name} - no valid offset");
-                                return;
-                            }
-
-                            renderPos = new Vector3(pos.X + offsetX, pos.Z, pos.Y + offsetY);
-                            Logger.WriteToChat($"[OverlayMap] Adjacent landblock {wo.Name}: Applied offset ({offsetX}, {offsetY})");
-                        }
-                    }
-                }
 
                 var rot = (float)Geometry.QuaternionToHeading(PhysicsObject.GetRot(id));
                 var world = Matrix.Identity;
