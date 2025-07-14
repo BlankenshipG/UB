@@ -400,33 +400,24 @@ namespace UtilityBelt.Tools {
 
         private void PerformCalculation() {
             try {
-                //Logger.Debug("PerformCalculation() called");
-
                 // Parse input values
                 if (!int.TryParse(UICurrentLevel?.Text ?? "0", out int currentLevel)) currentLevel = 0;
                 if (!int.TryParse(UITargetLevel?.Text ?? "0", out int targetLevel)) targetLevel = 0;
 
-                //Logger.Debug($"Calculating: {currentLevel} → {targetLevel}");
-
                 // Calculate levels to gain
                 int levelsToGain = Math.Max(0, targetLevel - currentLevel);
 
-                // Calculate material requirements based on enlightenment progression
+                // Calculate material requirements
                 var materials = CalculateMaterialsNeeded(currentLevel, targetLevel);
 
-                //Logger.Debug($"Materials calculated: Tokens={materials.TokensNeeded}, Medallions={materials.MedallionsNeeded}");
-
-                // Update result displays
+                // Update result displays using ORIGINAL control names
                 if (UILevelsToGain != null) UILevelsToGain.Text = levelsToGain.ToString();
                 if (UITokensNeeded != null) UITokensNeeded.Text = materials.TokensNeeded.ToString("N0");
                 if (UIMedallionsNeeded != null) UIMedallionsNeeded.Text = materials.MedallionsNeeded.ToString("N0");
                 if (UIVoDTrophiesNeeded != null) UIVoDTrophiesNeeded.Text = materials.VoDTrophiesNeeded.ToString("N0");
                 if (UIYellowPowdersNeeded != null) UIYellowPowdersNeeded.Text = materials.YellowPowdersNeeded.ToString("N0");
-                //if (UILuminanceNeeded != null) UILuminanceNeeded.Text = materials.LuminanceNeeded.ToString("N0");
                 if (UILuminanceFormatted != null) UILuminanceFormatted.Text = FormatLargeNumber(materials.LuminanceNeeded);
                 if (UICoinsNeeded != null) UICoinsNeeded.Text = materials.CoinsNeeded.ToString("N0");
-
-                //Logger.Debug("PerformCalculation() completed successfully");
 
             }
             catch (Exception ex) {
@@ -488,7 +479,7 @@ namespace UtilityBelt.Tools {
             }
             else if (level >= 6) {
                 materials.TokensNeeded = level - 5;
-                materials.MedallionsNeeded = materials.TokensNeeded; // For levels > 150, medallions = tokens
+                materials.MedallionsNeeded = 0; // Medallions only needed for levels 151+
 
                 if (level >= 50) {
                     materials.LuminanceNeeded = 5000000000L + ((long)(level - 50) * 100000000L);
@@ -612,15 +603,11 @@ namespace UtilityBelt.Tools {
                 var levelCosts = GetLevelCosts(level);
 
                 requirements.TokensNeeded += levelCosts.Tokens;
+                requirements.MedallionsNeeded += levelCosts.Medallions; // Add this line
                 requirements.VoDTrophiesNeeded += levelCosts.Trophies;
                 requirements.YellowPowdersNeeded += levelCosts.YellowPowders;
                 requirements.LuminanceNeeded += levelCosts.Luminance;
                 requirements.CoinsNeeded += levelCosts.Coins;
-            }
-
-            // Medallions = total tokens needed IF target level > 150, otherwise 0
-            if (targetLevel > 150) {
-                requirements.MedallionsNeeded = requirements.TokensNeeded;
             }
 
             return requirements;
@@ -629,30 +616,37 @@ namespace UtilityBelt.Tools {
         private LevelCosts GetLevelCosts(int level) {
             var costs = new LevelCosts();
 
-            // For levels 151+, trophies and yellow powders cost (level - 5)
             if (level >= 151) {
                 int materialCost = level - 5;
-                costs.Tokens = materialCost;
-                costs.Trophies = materialCost;
-                costs.YellowPowders = materialCost;
-                costs.Coins = materialCost * 20; // 20 coins per material
-                costs.Luminance = (long)level * 1000000000L; // level * 1 billion
-                                                             // Note: Medallions are calculated separately based on total tokens
-            }
-            // For levels 6-150
-            else if (level >= 6) {
-                costs.Tokens = level - 5;
-                // Trophies and powders are 0 until level 151
-                costs.Trophies = 0;
-                costs.YellowPowders = 0;
-                costs.Coins = 0;
+                costs.Tokens = materialCost;  // Raw tokens needed for medallion crafting
+                costs.Medallions = materialCost;  // Final medallions needed
+                costs.Trophies = materialCost;  // Raw trophies needed for medallion crafting  
+                costs.YellowPowders = materialCost;  // Raw powders needed for medallion crafting
+                costs.Coins = materialCost * 20;
 
-                // Luminance for levels 50-150
-                if (level >= 50) {
-                    costs.Luminance = 5000000000L + ((long)(level - 50) * 100000000L); // 5B + (level-50)*100M
+                // Luminance: 1 billion × level for 151-299, 2 billion × level for 300+
+                if (level >= 300) {
+                    costs.Luminance = (long)level * 2000000000L;  // 2B × level
+                }
+                else {
+                    costs.Luminance = (long)level * 1000000000L;  // 1B × level
                 }
             }
-            // Levels 1-5: all costs are 0
+            else if (level >= 6) {
+                costs.Tokens = level - 5;  // Direct token usage for levels 6-150
+                costs.Medallions = 0;  // No medallions needed until 151+
+                costs.Trophies = 0;    // No trophies needed until 151+
+                costs.YellowPowders = 0;  // No powders needed until 151+
+                costs.Coins = 0;       // No coins needed until 151+
+
+                // Luminance for levels 50-150: 100M × level, levels under 50: 0
+                if (level >= 50) {
+                    costs.Luminance = (long)level * 100000000L;  // 100M × level
+                }
+                else {
+                    costs.Luminance = 0L;
+                }
+            }
 
             return costs;
         }

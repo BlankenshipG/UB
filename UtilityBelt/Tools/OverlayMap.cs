@@ -101,6 +101,8 @@ namespace UtilityBelt.Tools {
         private int[] sphereBubbleIndices;
         private CustomVertex.PositionColored[] groundCircleBubbleVertices;
         private int[] groundCircleBubbleIndices;
+        // Add this line with the other private fields (around line 95)
+        private Dictionary<int, (Vector3 center, float radius)> monsterGroupBubbles = new Dictionary<int, (Vector3 center, float radius)>();
 
         // Terrain height caching for performance
         private Dictionary<(int, int), float> terrainHeightCache = new Dictionary<(int, int), float>();
@@ -119,6 +121,7 @@ namespace UtilityBelt.Tools {
         private List<int> _objectsToTryTrack = new List<int>();
 
         private HashSet<int> renderedThisFrame = new HashSet<int>();
+        private HashSet<int> bubblesRenderedThisFrame = new HashSet<int>();
 
         public LandblockGeometry LoadedLandblockGeometry { get; private set; }
 
@@ -362,7 +365,7 @@ namespace UtilityBelt.Tools {
 
         private void RenderDynamicObjects() {
             renderedThisFrame.Clear(); // Reset each frame
-
+            bubblesRenderedThisFrame.Clear(); // Reset bubble tracking each frame
             D3Ddevice.VertexFormat = CustomVertex.PositionColored.Format;
 
             if (_objectsToTryTrack.Count > 0) {
@@ -374,9 +377,10 @@ namespace UtilityBelt.Tools {
 
             // Logger.WriteToChat($"[OverlayMap] RenderDynamicObjects called with {_trackedObjects.Count} tracked objects");
 
-            // For range bubbles: filter monsters to avoid overlap and check distance
+            // For range bubbles: filter monsters to avoid overlap and check distance// For range bubbles: filter monsters to avoid overlap and check distance
             var playerPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
             var monstersToRenderBubbles = new List<int>();
+            var allMonstersInRange = new List<int>(); // Track all monsters that should show bubbles
 
             if (DrawMonsterRangeBubbles.Enabled.Value && playerPos != null) {
                 var monsters = _trackedObjects.Where(kv => kv.Value.ObjectClass == ObjectClass.Monster && UB.Core.Actions.IsValidObject(kv.Key)).ToList();
@@ -401,59 +405,96 @@ namespace UtilityBelt.Tools {
                     }
                 }
 
-                // Group nearby monsters and only show bubble for closest in each group
-                var groupedMonsters = new List<int>();
-                float GROUPING_DISTANCE = MonsterGroupingDistance.Value; // Use configurable distance
+                // Group nearby monsters and create combined bubbles
+                var monsterGroups = new List<List<int>>();
+                var processedMonsters = new HashSet<int>();
+                float GROUPING_DISTANCE = MonsterGroupingDistance.Value;
 
+                // Create groups of nearby monsters
                 foreach (var monsterId in filteredMonsters) {
+                    if (processedMonsters.Contains(monsterId)) continue;
+
+                    var group = new List<int> { monsterId };
+                    processedMonsters.Add(monsterId);
                     var monsterPos = PhysicsObject.GetPosition(monsterId);
                     if (monsterPos == null) continue;
 
-                    bool addToGroup = true;
-                    int closestInGroupId = -1;
-                    float closestInGroupDistance = float.MaxValue;
+                    // Find all other monsters within grouping distance
+                    foreach (var otherMonsterId in filteredMonsters) {
+                        if (processedMonsters.Contains(otherMonsterId)) continue;
 
-                    // Check if this monster is close to any already-selected monsters
-                    foreach (var selectedId in groupedMonsters.ToList()) {
-                        var selectedPos = PhysicsObject.GetPosition(selectedId);
-                        if (selectedPos == null) continue;
+                        var otherPos = PhysicsObject.GetPosition(otherMonsterId);
+                        if (otherPos == null) continue;
 
-                        float distanceBetweenMonsters = (float)Math.Sqrt(
-                            Math.Pow(monsterPos.X - selectedPos.X, 2) +
-                            Math.Pow(monsterPos.Y - selectedPos.Y, 2) +
-                            Math.Pow(monsterPos.Z - selectedPos.Z, 2));
+                        float distance = (float)Math.Sqrt(
+                            Math.Pow(monsterPos.X - otherPos.X, 2) +
+                            Math.Pow(monsterPos.Y - otherPos.Y, 2) +
+                            Math.Pow(monsterPos.Z - otherPos.Z, 2));
 
-                        if (distanceBetweenMonsters <= GROUPING_DISTANCE) {
-                            // Find which is closer to player
-                            float currentMonsterToPlayer = (float)Math.Sqrt(
-                                Math.Pow(monsterPos.X - playerPos.X, 2) +
-                                Math.Pow(monsterPos.Y - playerPos.Y, 2) +
-                                Math.Pow(monsterPos.Z - playerPos.Z, 2));
-
-                            float selectedMonsterToPlayer = (float)Math.Sqrt(
-                                Math.Pow(selectedPos.X - playerPos.X, 2) +
-                                Math.Pow(selectedPos.Y - playerPos.Y, 2) +
-                                Math.Pow(selectedPos.Z - playerPos.Z, 2));
-
-                            if (currentMonsterToPlayer < selectedMonsterToPlayer) {
-                                // Current monster is closer, replace the selected one
-                                groupedMonsters.Remove(selectedId);
-                                addToGroup = true;
-                            }
-                            else {
-                                // Selected monster is closer, don't add current
-                                addToGroup = false;
-                            }
-                            break;
+                        if (distance <= GROUPING_DISTANCE) {
+                            group.Add(otherMonsterId);
+                            processedMonsters.Add(otherMonsterId);
                         }
                     }
 
-                    if (addToGroup) {
-                        groupedMonsters.Add(monsterId);
-                    }
+                    monsterGroups.Add(group);
                 }
 
-                monstersToRenderBubbles = groupedMonsters;
+                // Store group information for rendering
+                monsterGroupBubbles = new Dictionary<int, (Vector3 center, float radius)>();
+                // Collect all monsters that should show bubbles (both grouped and individual)
+                foreach (var group in monsterGroups) {
+                    allMonstersInRange.AddRange(group);
+                }
+                foreach (var group in monsterGroups) {
+                    if (group.Count == 1) {
+                        // Single monster - use original behavior
+                        monstersToRenderBubbles.Add(group[0]);
+                    }
+                    else {
+                        // Multiple monsters - calculate combined bubble
+                        var positions = new List<Vector3>();
+                        var ranges = new List<float>();
+
+                        foreach (var monsterId in group) {
+                            var pos = PhysicsObject.GetPosition(monsterId);
+                            if (pos != null) {
+                                positions.Add(new Vector3(pos.X, pos.Y, pos.Z));
+
+                                var monster = UB.Core.WorldFilter[monsterId];
+                                uint weenieId = (uint)monster.Values(LongValueKey.Type);
+                                float aggroRange = MobRanges.GetAggroRange(weenieId);
+                                ranges.Add(aggroRange);
+                            }
+                        }
+
+                        if (positions.Count > 1) {
+                            // Calculate centroid (center point of group)
+                            Vector3 centroid = new Vector3(
+                                positions.Average(p => p.X),
+                                positions.Average(p => p.Y),
+                                positions.Average(p => p.Z)
+                            );
+
+                            // Calculate required radius to cover all monsters' ranges from centroid
+                            float maxRadius = 0f;
+                            for (int i = 0; i < positions.Count; i++) {
+                                float distanceFromCentroid = (float)Math.Sqrt(
+                                    Math.Pow(positions[i].X - centroid.X, 2) +
+                                    Math.Pow(positions[i].Y - centroid.Y, 2) +
+                                    Math.Pow(positions[i].Z - centroid.Z, 2));
+
+                                float requiredRadius = distanceFromCentroid + ranges[i];
+                                maxRadius = Math.Max(maxRadius, requiredRadius);
+                            }
+
+                            // Use the first monster in group as the representative, store the group data
+                            int representativeMonsterId = group[0];
+                            monsterGroupBubbles[representativeMonsterId] = (centroid, maxRadius);
+                            monstersToRenderBubbles.Add(representativeMonsterId);
+                        }
+                    }
+                }
             }
 
             foreach (var kv in _trackedObjects) {
@@ -476,12 +517,14 @@ namespace UtilityBelt.Tools {
 
                     case ObjectClass.Monster:
                         setting = DrawMonsters;
-                        // Logger.WriteToChat($"[OverlayMap] Monster setting enabled: {setting.Enabled.Value}");
 
-                        // Render monster range bubble if this monster is in the filtered list
+                        // Render range bubble only for representative monsters
                         if (monstersToRenderBubbles.Contains(kv.Key)) {
                             RenderMonsterRangeBubble(kv.Key);
                         }
+
+                        // But we still want to visually highlight this monster if it's part of any group
+                        // The monster rendering will happen below in the normal flow
                         break;
 
                     case ObjectClass.Portal:
@@ -521,32 +564,51 @@ namespace UtilityBelt.Tools {
 
         private void RenderMonsterRangeBubble(int monsterId) {
             // Check if we've already rendered this monster's bubble this frame
-            if (renderedThisFrame.Contains(monsterId)) {
+            if (bubblesRenderedThisFrame.Contains(monsterId)) {
                 return; // Skip - already rendered
             }
-            renderedThisFrame.Add(monsterId);
+            bubblesRenderedThisFrame.Add(monsterId);
 
-            var pos = PhysicsObject.GetPosition(monsterId);
-            if (pos == null) return;
+            Vector3 renderPos;
+            float aggroRange;
 
-            // Basic position validation
-            if (pos.X == 0 && pos.Y == 0 && pos.Z == 0) return;
-            if (float.IsNaN(pos.X) || float.IsNaN(pos.Y) || float.IsNaN(pos.Z)) return;
-            if (float.IsInfinity(pos.X) || float.IsInfinity(pos.Y) || float.IsInfinity(pos.Z)) return;
+            // Check if this is a group bubble
+            if (monsterGroupBubbles.TryGetValue(monsterId, out var groupData)) {
+                // Use group center and radius
+                renderPos = new Vector3(groupData.center.X, groupData.center.Z, groupData.center.Y);
+                aggroRange = groupData.radius;
 
-            Vector3 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
+                // Apply camera offset from group center (use first monster's ID for offset calculation)
+                var offset = Camera.GetCameraOffsetFromObj(monsterId);
+                renderPos.X += offset.X;
+                renderPos.Z += offset.Y;
+            }
+            else {
+                // Single monster - use original behavior
+                var pos = PhysicsObject.GetPosition(monsterId);
+                if (pos == null) return;
 
-            // Apply camera offset from object
-            var offset = Camera.GetCameraOffsetFromObj(monsterId);
-            renderPos.X += offset.X;
-            renderPos.Z += offset.Y;
+                // Basic position validation
+                if (pos.X == 0 && pos.Y == 0 && pos.Z == 0) return;
+                if (float.IsNaN(pos.X) || float.IsNaN(pos.Y) || float.IsNaN(pos.Z)) return;
+                if (float.IsInfinity(pos.X) || float.IsInfinity(pos.Y) || float.IsInfinity(pos.Z)) return;
+
+                renderPos = new Vector3(pos.X, pos.Z, pos.Y);
+
+                // Apply camera offset from object
+                var offset = Camera.GetCameraOffsetFromObj(monsterId);
+                renderPos.X += offset.X;
+                renderPos.Z += offset.Y;
+
+                // Get individual monster range
+                var monster = UB.Core.WorldFilter[monsterId];
+                uint weenieId = (uint)monster.Values(LongValueKey.Type);
+                aggroRange = MobRanges.GetAggroRange(weenieId);
+            }
 
             // Render the appropriate bubble type using line rendering
             if (MonsterRangeDisplayType.Value == 0) {
-                // Render 3D sphere - uses standard scaling
-                var monster = UB.Core.WorldFilter[monsterId];
-                uint weenieId = (uint)monster.Values(LongValueKey.Type);
-                float aggroRange = MobRanges.GetAggroRange(weenieId);
+                // Use the aggro range we calculated above (either individual or group)
                 float scale = aggroRange;
                 var scaleMatrix = Matrix.Scaling(scale, scale, scale);
                 var translateMatrix = Matrix.Translation(renderPos);
@@ -559,12 +621,11 @@ namespace UtilityBelt.Tools {
             else {
                 // Render ground circle grid - conform to terrain if enabled
                 if (GroundCirclesConformToTerrain.Value) {
-                    RenderTerrainConformingGroundCircle(renderPos);
+                    RenderTerrainConformingGroundCircle(renderPos, aggroRange);
                 }
                 else {
-                    // Use standard flat ground circle
-                    float scale = (float)MobRanges.GetAggroRange((uint)monsterId);
-                    //float scale = DefaultMonsterRange.Value;
+                    // Use standard flat ground circle with the aggro range we calculated above
+                    float scale = aggroRange;
                     var scaleMatrix = Matrix.Scaling(scale, scale, scale);
                     var translateMatrix = Matrix.Translation(renderPos);
                     var world = scaleMatrix * translateMatrix;
@@ -576,10 +637,10 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void RenderTerrainConformingGroundCircle(Vector3 centerPos) {
+        private void RenderTerrainConformingGroundCircle(Vector3 centerPos, float aggroRange) {
             // Create terrain-conforming ground circle geometry dynamically
             int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
-            float range = DefaultMonsterRange.Value;
+            float range = aggroRange;
             List<CustomVertex.PositionColored> vertices = new List<CustomVertex.PositionColored>();
             List<int> indices = new List<int>();
 

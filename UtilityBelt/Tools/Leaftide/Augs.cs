@@ -61,6 +61,26 @@ namespace UtilityBelt.Tools {
 
         #endregion
 
+        #region Cost Model Classes
+        public class AugmentCostModel {
+            public long BaseCost { get; set; }
+            public double LinearPercent { get; set; }
+        }
+
+        private static readonly Dictionary<string, AugmentCostModel> CostModels = new Dictionary<string, AugmentCostModel>(StringComparer.OrdinalIgnoreCase) {
+            { "Creature", new AugmentCostModel { BaseCost = 750_000, LinearPercent = 130 } },
+            { "Item",     new AugmentCostModel { BaseCost = 1_000_000, LinearPercent = 165 } },
+            { "Life",     new AugmentCostModel { BaseCost = 975_000, LinearPercent = 195 } },
+            { "War",      new AugmentCostModel { BaseCost = 750_000, LinearPercent = 140 } },
+            { "Void",     new AugmentCostModel { BaseCost = 800_000, LinearPercent = 160 } },
+            { "Duration", new AugmentCostModel { BaseCost = 400_000, LinearPercent = 120 } },
+            { "Melee",    new AugmentCostModel { BaseCost = 750_000, LinearPercent = 140 } },
+            { "Missile",  new AugmentCostModel { BaseCost = 750_000, LinearPercent = 140 } },
+            { "Specialization", new AugmentCostModel { BaseCost = 300_000_000, LinearPercent = 300 } },
+            { "Summon",   new AugmentCostModel { BaseCost = 500_000, LinearPercent = 125 } },
+        };
+        #endregion
+
         #region Augmentation Data Class
         public class AugmentationData {
             public string Name { get; set; }
@@ -68,7 +88,7 @@ namespace UtilityBelt.Tools {
             public int Target { get; set; }
             public int RetrievedLevel { get; set; }
             public long BaseCost { get; set; }
-            public long IncrementCost { get; set; }
+            public double LinearPercent { get; set; }
             public int CoinCostPerAug { get; set; }
             public DateTime LastUpdated { get; set; }
 
@@ -78,61 +98,36 @@ namespace UtilityBelt.Tools {
                 Target = target;
                 LastUpdated = DateTime.Now;
 
-                // Set base costs and increment costs based on aug type
+                // Get cost model for this augmentation type
+                if (CostModels.TryGetValue(name, out var costModel)) {
+                    BaseCost = costModel.BaseCost;
+                    LinearPercent = costModel.LinearPercent;
+                }
+                else {
+                    // Default values if not found
+                    BaseCost = 750_000;
+                    LinearPercent = 0.40;
+                }
+
+                // Set coin costs based on aug type
                 switch (name.ToLower()) {
                     case "creature":
-                        BaseCost = 750000;
-                        IncrementCost = 975000;
                         CoinCostPerAug = 3;
                         break;
                     case "life":
-                        BaseCost = 1901250;
-                        IncrementCost = 1901250; // You'll need to verify this increment
                         CoinCostPerAug = 12;
                         break;
                     case "item":
-                        BaseCost = 1000000;
-                        IncrementCost = 1650000;
                         CoinCostPerAug = 18;
                         break;
                     case "war":
-                        BaseCost = 750000;
-                        IncrementCost = 750000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     case "void":
-                        BaseCost = 800000;
-                        IncrementCost = 800000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     case "duration":
-                        BaseCost = 400000;
-                        IncrementCost = 400000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     case "melee":
-                        BaseCost = 750000;
-                        IncrementCost = 750000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     case "missile":
-                        BaseCost = 750000;
-                        IncrementCost = 750000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     case "specialization":
-                        BaseCost = 750000;
-                        IncrementCost = 750000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     case "summon":
-                        BaseCost = 750000;
-                        IncrementCost = 750000; // You'll need to verify this increment
-                        CoinCostPerAug = 5;
-                        break;
                     default:
-                        BaseCost = 750000;
-                        IncrementCost = 750000; // Default increment
                         CoinCostPerAug = 5;
                         break;
                 }
@@ -152,51 +147,61 @@ namespace UtilityBelt.Tools {
 
                 Logger.WriteToChat($"[CalculateLuminanceCost] {Name}: Target={Target}, Current={Current}, TargetCost={targetCumulativeCost:N0}, CurrentCost={currentCumulativeCost:N0}, Result={result:N0}");
 
-
                 return result;
             }
-
 
             private long GetCumulativeCost(int augLevel) {
                 if (augLevel <= 0) return 0;
 
-                double baseCost = BaseCost;
                 double totalCost = 0;
                 int softCap = GetSoftCap();
+                double incrementCost = BaseCost * (LinearPercent / 100.0);
 
-                Logger.WriteToChat($"[GetCumulativeCost] Starting calculation for {Name}, level: {augLevel}, BaseCost: {baseCost}, IncrementCost: {IncrementCost}, SoftCap: {softCap}");
-
-                double previousLevelCost = 0;
+                Logger.WriteToChat($"[GetCumulativeCost] Starting calculation for {Name}, level: {augLevel}, BaseCost: {BaseCost}, IncrementCost: {incrementCost:N0}, SoftCap: {softCap}");
 
                 for (int i = 1; i <= augLevel; i++) {
-                    double costAtLevel;
+                    double individualLevelCost;
 
-                    if (i == 1) {
-                        costAtLevel = BaseCost;
+                    if (i < softCap) {
+                        // Individual level cost: BaseCost + (level-1) × IncrementCost
+                        individualLevelCost = BaseCost + (i - 1) * incrementCost;
                     }
-                    else if (i <= softCap) {
-                        // Normal progression: BaseCost + ((level-1) * IncrementCost)
-                        costAtLevel = BaseCost + ((i - 1) * IncrementCost);
-                    }
-                    else if (i == softCap + 1) {
-                        // First level above soft cap: (Previous level cost * 4) + IncrementCost
-                        costAtLevel = (previousLevelCost * 4.0) + IncrementCost;
+                    else if (i == softCap) {
+                        // At soft cap level, apply penalty
+                        if (Name.ToLower() == "item" && i == 1250) {
+                            // Use actual game data for Item level 1250
+                            individualLevelCost = 8_283_699_880;
+                        }
+                        else {
+                            // For other augmentations, apply 4x multiplier
+                            double normalCost = BaseCost + (i - 1) * incrementCost;
+                            individualLevelCost = normalCost * 4.0; // 4x multiplier at soft cap
+                        }
                     }
                     else {
-                        // Subsequent levels above soft cap: Previous level cost + IncrementCost
-                        costAtLevel = previousLevelCost + IncrementCost;
+                        // Post soft cap: continue with normal increment from previous level
+                        double prevLevelCost = BaseCost + (i - 2) * incrementCost;
+                        if (i - 1 == softCap) {
+                            // Previous level was soft cap, so use soft cap cost as base
+                            if (Name.ToLower() == "item") {
+                                prevLevelCost = 8_283_699_880;
+                            }
+                            else {
+                                prevLevelCost = (BaseCost + (softCap - 1) * incrementCost) * 4.0;
+                            }
+                        }
+                        individualLevelCost = prevLevelCost + incrementCost;
                     }
 
-                    totalCost += costAtLevel;
-                    previousLevelCost = costAtLevel;
+                    totalCost += individualLevelCost;
 
-                    if (i % 100 == 0 || i == augLevel) {
-                        string capStatus = i <= softCap ? "NORMAL" : (i == softCap + 1 ? "4X JUMP" : "POST-CAP");
-                        Logger.WriteToChat($"Level {i}: Cost={costAtLevel:N0}, Status={capStatus}, Running Total={totalCost:N0}");
+                    if (i % 100 == 0 || i == augLevel || i >= softCap - 5) {
+                        string status = i < softCap ? "NORMAL" : (i == softCap ? "SOFT CAP" : "POST-CAP");
+                        Logger.WriteToChat($"Level {i}: Individual={individualLevelCost:N0}, Status={status}, Running Total={totalCost:N0}");
                     }
                 }
 
-                Logger.WriteToChat($"[GetCumulativeCost] Finished. Total Cost = {totalCost:N0}");
+                Logger.WriteToChat($"[GetCumulativeCost] Finished. Total Cumulative Cost = {totalCost:N0}");
 
                 if (totalCost < 0 || double.IsNaN(totalCost) || double.IsInfinity(totalCost)) {
                     Logger.WriteToChat("[GetCumulativeCost] ⚠️ Invalid totalCost detected. Returning 0.");
@@ -205,8 +210,6 @@ namespace UtilityBelt.Tools {
 
                 return totalCost > long.MaxValue ? long.MaxValue : (long)totalCost;
             }
-
-
 
             private int GetSoftCap() {
                 switch (Name.ToLower()) {
@@ -837,18 +840,18 @@ namespace UtilityBelt.Tools {
         }
 
         private void UpdateAugmentationLevel(string augType, int level) {
-    try {
-        string key = augType.ToLower();
+            try {
+                string key = augType.ToLower();
 
-        if (augmentations.ContainsKey(key)) {
-            var aug = augmentations[key];
-            // Store the retrieved level AND update Current automatically
-            aug.RetrievedLevel = level;
-            aug.Current = level;  // Add this line
-            aug.LastUpdated = DateTime.Now;
+                if (augmentations.ContainsKey(key)) {
+                    var aug = augmentations[key];
+                    // Store the retrieved level AND update Current automatically
+                    aug.RetrievedLevel = level;
+                    aug.Current = level;  // Add this line
+                    aug.LastUpdated = DateTime.Now;
 
-            Logger.Debug($"Retrieved {augType}: Level={level}, Current={aug.Current}, RetrievedLevel={aug.RetrievedLevel}");
-        }
+                    Logger.Debug($"Retrieved {augType}: Level={level}, Current={aug.Current}, RetrievedLevel={aug.RetrievedLevel}");
+                }
                 else {
                     var newAug = new AugmentationData(augType, 0, 0);
                     newAug.RetrievedLevel = level;
