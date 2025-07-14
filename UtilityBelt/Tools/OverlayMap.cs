@@ -15,6 +15,7 @@ using static UtilityBelt.Tools.VTankControl;
 using UtilityBelt.Service.Lib.Settings;
 using Microsoft.DirectX.Direct3D;
 using System.Collections.Generic;
+using System.Linq;
 using ACE.DatLoader.FileTypes;
 using ACE.DatLoader.Entity;
 using Geometry = UtilityBelt.Lib.Geometry;
@@ -44,6 +45,9 @@ namespace UtilityBelt.Tools {
         [Summary("Monster display options")]
         public readonly ColorToggleRenderOption DrawMonsters = new ColorToggleRenderOption(true, 0x30BB0000, true, true);
 
+        [Summary("Monster range bubble display options")]
+        public readonly ColorToggleRenderOption DrawMonsterRangeBubbles = new ColorToggleRenderOption(false, 0x64FF0000, true, true);
+
         [Summary("Other Character display options")]
         public readonly ColorToggleRenderOption DrawPlayers = new ColorToggleRenderOption(true, 0x3000FE99, true, true);
 
@@ -55,6 +59,21 @@ namespace UtilityBelt.Tools {
 
         [Summary("Portal display options")]
         public readonly ColorToggleRenderOption DrawPortals = new ColorToggleRenderOption(true, 0x60AA00FE, true, true);
+
+        [Summary("Default monster aggro range in meters")]
+        public Setting<float> DefaultMonsterRange = new Setting<float>(8.0f);
+
+        [Summary("Range display type: 0=Sphere, 1=GroundCircle")]
+        public Setting<int> MonsterRangeDisplayType = new Setting<int>(0);
+
+        [Summary("Gridline density (4-16 lines)")]
+        public Setting<int> GridlineDensity = new Setting<int>(8);
+
+        [Summary("Monster grouping distance - only show bubble for closest monster within this range")]
+        public Setting<float> MonsterGroupingDistance = new Setting<float>(4.0f);
+
+        [Summary("Ground circles conform to terrain height")]
+        public Setting<bool> GroundCirclesConformToTerrain = new Setting<bool>(true);
         #endregion // Config
 
         private Device D3Ddevice { get => UtilityBeltPlugin.Instance.D3Ddevice; }
@@ -73,6 +92,20 @@ namespace UtilityBelt.Tools {
         private VertexBuffer playerVertexBuffer;
         private int[] WalkableTriIndexes;
 
+        // Monster range bubble buffers
+        private VertexBuffer sphereBubbleVertexBuffer;
+        private IndexBuffer sphereBubbleIndexBuffer;
+        private VertexBuffer groundCircleBubbleVertexBuffer;
+        private IndexBuffer groundCircleBubbleIndexBuffer;
+        private CustomVertex.PositionColored[] sphereBubbleVertices;
+        private int[] sphereBubbleIndices;
+        private CustomVertex.PositionColored[] groundCircleBubbleVertices;
+        private int[] groundCircleBubbleIndices;
+
+        // Terrain height caching for performance
+        private Dictionary<(int, int), float> terrainHeightCache = new Dictionary<(int, int), float>();
+        private DateTime lastTerrainCacheUpdate = DateTime.MinValue;
+
         private uint LoadedLandblock;
 
         private struct TrackedObject {
@@ -86,7 +119,6 @@ namespace UtilityBelt.Tools {
         private List<int> _objectsToTryTrack = new List<int>();
 
         private HashSet<int> renderedThisFrame = new HashSet<int>();
-
 
         public LandblockGeometry LoadedLandblockGeometry { get; private set; }
 
@@ -195,10 +227,10 @@ namespace UtilityBelt.Tools {
                             // Only track monsters in current or immediately adjacent landblocks
                             if (deltaLBX <= 1 && deltaLBY <= 1) {
                                 TryTrackObject(wo);
-                                Logger.WriteToChat($"[OverlayMap] Tracking monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
+                                // Logger.WriteToChat($"[OverlayMap] Tracking monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
                             }
                             else {
-                                Logger.WriteToChat($"[OverlayMap] Skipping distant monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
+                                // Logger.WriteToChat($"[OverlayMap] Skipping distant monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
                             }
                         }
                     }
@@ -230,7 +262,8 @@ namespace UtilityBelt.Tools {
                     return DrawPlayers.Enabled && wo.Id != UB.Core.CharacterFilter.Id;
 
                 case ObjectClass.Monster:
-                    return DrawMonsters.Enabled;
+                    // Track monsters if either monster rendering OR range bubbles are enabled
+                    return DrawMonsters.Enabled || DrawMonsterRangeBubbles.Enabled;
 
                 case ObjectClass.Portal:
                 case ObjectClass.Lifestone:
@@ -273,43 +306,50 @@ namespace UtilityBelt.Tools {
         }
 
         internal void Render() {
-            if (OnlyDrawWhenVideoPatched.Value && !UB.Plugin.VideoPatch)
-                return;
+            try {
+                if (OnlyDrawWhenVideoPatched.Value && !UB.Plugin.VideoPatch)
+                    return;
 
-            D3Ddevice.Transform.View = Camera.GetD3DViewTransform();
+                D3Ddevice.Transform.View = Camera.GetD3DViewTransform();
 
-            using (var stateBlock = new StateBlock(D3Ddevice, StateBlockType.All)) {
-                stateBlock.Capture();
+                using (var stateBlock = new StateBlock(D3Ddevice, StateBlockType.All)) {
+                    stateBlock.Capture();
 
-                D3Ddevice.Transform.World = Matrix.Identity;
+                    D3Ddevice.Transform.World = Matrix.Identity;
 
-                D3Ddevice.RenderState.CullMode = Cull.CounterClockwise;
-                D3Ddevice.RenderState.Lighting = false;
-                D3Ddevice.RenderState.DepthBias = 1;
-                D3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
-                D3Ddevice.RenderState.DiffuseMaterialSource = ColorSource.Color1;
-                D3Ddevice.RenderState.AlphaTestEnable = false;
-                D3Ddevice.SetTexture(0, null);
+                    // set offset based on character position vs camera position
+                    Vector2 cameraVsPlayerOffset = Camera.GetCameraOffsetFromObj(CoreManager.Current.CharacterFilter.Id);
+                    D3Ddevice.Transform.World = Matrix.Translation(cameraVsPlayerOffset.X, 0, cameraVsPlayerOffset.Y);
 
-                D3Ddevice.RenderState.ZBufferEnable = true;
-                D3Ddevice.RenderState.ZBufferWriteEnable = true;
-                D3Ddevice.RenderState.ZBufferFunction = Compare.Always;
+                    D3Ddevice.RenderState.CullMode = Cull.CounterClockwise;
+                    D3Ddevice.RenderState.Lighting = false;
+                    D3Ddevice.RenderState.DepthBias = 1;
+                    D3Ddevice.RenderState.DestinationBlend = Blend.InvSourceAlpha;
+                    D3Ddevice.RenderState.DiffuseMaterialSource = ColorSource.Color1;
+                    D3Ddevice.RenderState.AlphaTestEnable = false;
+                    D3Ddevice.SetTexture(0, null);
 
-                D3Ddevice.RenderState.DestinationBlend = Blend.One;
-                D3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
+                    D3Ddevice.RenderState.ZBufferEnable = true;
+                    D3Ddevice.RenderState.ZBufferWriteEnable = true;
+                    D3Ddevice.RenderState.ZBufferFunction = Compare.Always;
 
-                D3Ddevice.RenderState.FogEnable = true;
-                D3Ddevice.RenderState.FogStart = 0;
-                D3Ddevice.RenderState.FogEnd = 90;
-                D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
-                D3Ddevice.RenderState.FogDensity = 0.2f;
+                    D3Ddevice.RenderState.DestinationBlend = Blend.One;
+                    D3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
 
-                RenderCurrentLandblock();
-                RenderDynamicObjects();
-                RenderPlayer();
+                    D3Ddevice.RenderState.FogEnable = false;
+                    D3Ddevice.RenderState.FogStart = 0;
+                    D3Ddevice.RenderState.FogEnd = 90;
+                    D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
+                    D3Ddevice.RenderState.FogDensity = 0.2f;
 
-                stateBlock.Apply();
+                    RenderCurrentLandblock();
+                    RenderDynamicObjects();
+                    RenderPlayer();
+
+                    stateBlock.Apply();
+                }
             }
+            catch (Exception ex) { Logger.LogException(ex); }
 
         }
 
@@ -323,7 +363,6 @@ namespace UtilityBelt.Tools {
         private void RenderDynamicObjects() {
             renderedThisFrame.Clear(); // Reset each frame
 
-
             D3Ddevice.VertexFormat = CustomVertex.PositionColored.Format;
 
             if (_objectsToTryTrack.Count > 0) {
@@ -333,14 +372,96 @@ namespace UtilityBelt.Tools {
                 _objectsToTryTrack.Clear();
             }
 
-            Logger.WriteToChat($"[OverlayMap] RenderDynamicObjects called with {_trackedObjects.Count} tracked objects");
+            // Logger.WriteToChat($"[OverlayMap] RenderDynamicObjects called with {_trackedObjects.Count} tracked objects");
+
+            // For range bubbles: filter monsters to avoid overlap and check distance
+            var playerPos = PhysicsObject.GetPosition(UB.Core.CharacterFilter.Id);
+            var monstersToRenderBubbles = new List<int>();
+
+            if (DrawMonsterRangeBubbles.Enabled.Value && playerPos != null) {
+                var monsters = _trackedObjects.Where(kv => kv.Value.ObjectClass == ObjectClass.Monster && UB.Core.Actions.IsValidObject(kv.Key)).ToList();
+                var filteredMonsters = new List<int>();
+
+                foreach (var monster in monsters) {
+                    //Logger.WriteToChat(monster.Key.ToString());
+                    var monsterPos = PhysicsObject.GetPosition(monster.Key);
+                    if (monsterPos == null) continue;
+
+                    // Check if player is outside the range (only show bubble if player is outside aggro range)
+                    float distanceToPlayer = (float)Math.Sqrt(
+                        Math.Pow(monsterPos.X - playerPos.X, 2) +
+                        Math.Pow(monsterPos.Y - playerPos.Y, 2) +
+                        Math.Pow(monsterPos.Z - playerPos.Z, 2));
+
+                    WorldObject MonsterWO = UB.Core.WorldFilter[monster.Key];
+                    uint weenieId = (uint)MonsterWO.Values(LongValueKey.Type);
+                    float aggroRange = MobRanges.GetAggroRange(weenieId);
+                    if (distanceToPlayer > aggroRange) {
+                        filteredMonsters.Add(monster.Key);
+                    }
+                }
+
+                // Group nearby monsters and only show bubble for closest in each group
+                var groupedMonsters = new List<int>();
+                float GROUPING_DISTANCE = MonsterGroupingDistance.Value; // Use configurable distance
+
+                foreach (var monsterId in filteredMonsters) {
+                    var monsterPos = PhysicsObject.GetPosition(monsterId);
+                    if (monsterPos == null) continue;
+
+                    bool addToGroup = true;
+                    int closestInGroupId = -1;
+                    float closestInGroupDistance = float.MaxValue;
+
+                    // Check if this monster is close to any already-selected monsters
+                    foreach (var selectedId in groupedMonsters.ToList()) {
+                        var selectedPos = PhysicsObject.GetPosition(selectedId);
+                        if (selectedPos == null) continue;
+
+                        float distanceBetweenMonsters = (float)Math.Sqrt(
+                            Math.Pow(monsterPos.X - selectedPos.X, 2) +
+                            Math.Pow(monsterPos.Y - selectedPos.Y, 2) +
+                            Math.Pow(monsterPos.Z - selectedPos.Z, 2));
+
+                        if (distanceBetweenMonsters <= GROUPING_DISTANCE) {
+                            // Find which is closer to player
+                            float currentMonsterToPlayer = (float)Math.Sqrt(
+                                Math.Pow(monsterPos.X - playerPos.X, 2) +
+                                Math.Pow(monsterPos.Y - playerPos.Y, 2) +
+                                Math.Pow(monsterPos.Z - playerPos.Z, 2));
+
+                            float selectedMonsterToPlayer = (float)Math.Sqrt(
+                                Math.Pow(selectedPos.X - playerPos.X, 2) +
+                                Math.Pow(selectedPos.Y - playerPos.Y, 2) +
+                                Math.Pow(selectedPos.Z - playerPos.Z, 2));
+
+                            if (currentMonsterToPlayer < selectedMonsterToPlayer) {
+                                // Current monster is closer, replace the selected one
+                                groupedMonsters.Remove(selectedId);
+                                addToGroup = true;
+                            }
+                            else {
+                                // Selected monster is closer, don't add current
+                                addToGroup = false;
+                            }
+                            break;
+                        }
+                    }
+
+                    if (addToGroup) {
+                        groupedMonsters.Add(monsterId);
+                    }
+                }
+
+                monstersToRenderBubbles = groupedMonsters;
+            }
 
             foreach (var kv in _trackedObjects) {
                 if (!UB.Core.Actions.IsValidObject(kv.Key))
                     continue;
 
                 var wo = UB.Core.WorldFilter[kv.Key];
-                Logger.WriteToChat($"[OverlayMap] Processing object {kv.Key}: {wo?.Name} ({kv.Value.ObjectClass})");
+                // Logger.WriteToChat($"[OverlayMap] Processing object {kv.Key}: {wo?.Name} ({kv.Value.ObjectClass})");
 
                 IndexBuffer woIndexBuffer;
                 VertexBuffer woVertexBuffer;
@@ -350,41 +471,199 @@ namespace UtilityBelt.Tools {
                 switch (kv.Value.ObjectClass) {
                     case ObjectClass.Player:
                         setting = DrawPlayers;
-                        Logger.WriteToChat($"[OverlayMap] Player setting enabled: {setting.Enabled.Value}");
+                        // Logger.WriteToChat($"[OverlayMap] Player setting enabled: {setting.Enabled.Value}");
                         break;
 
                     case ObjectClass.Monster:
                         setting = DrawMonsters;
-                        Logger.WriteToChat($"[OverlayMap] Monster setting enabled: {setting.Enabled.Value}");
+                        // Logger.WriteToChat($"[OverlayMap] Monster setting enabled: {setting.Enabled.Value}");
+
+                        // Render monster range bubble if this monster is in the filtered list
+                        if (monstersToRenderBubbles.Contains(kv.Key)) {
+                            RenderMonsterRangeBubble(kv.Key);
+                        }
                         break;
 
                     case ObjectClass.Portal:
                     case ObjectClass.Lifestone:
                         setting = DrawPortals;
-                        Logger.WriteToChat($"[OverlayMap] Portal setting enabled: {setting.Enabled.Value}");
+                        // Logger.WriteToChat($"[OverlayMap] Portal setting enabled: {setting.Enabled.Value}");
                         cullMode = Cull.None;
                         break;
 
                     case ObjectClass.Npc:
                     case ObjectClass.Vendor:
                         setting = DrawNpcs;
-                        Logger.WriteToChat($"[OverlayMap] NPC setting enabled: {setting.Enabled.Value}");
+                        // Logger.WriteToChat($"[OverlayMap] NPC setting enabled: {setting.Enabled.Value}");
                         break;
                 }
 
-                EnsureTrackedObjectBuffers(kv.Value.SetupId, setting.Color);
-                var key = (kv.Value.SetupId << 32) + setting.Color;
-                var hasIndexBuffer = _objectGeometryIndexBuffers.TryGetValue(key, out woIndexBuffer);
-                var hasVertexBuffer = _objectGeometryVertexBuffers.TryGetValue(key, out woVertexBuffer);
+                // Only render the actual object if its specific setting is enabled
+                if (setting != null && setting.Enabled.Value) {
+                    EnsureTrackedObjectBuffers(kv.Value.SetupId, setting.Color);
+                    var key = (kv.Value.SetupId << 32) + setting.Color;
+                    var hasIndexBuffer = _objectGeometryIndexBuffers.TryGetValue(key, out woIndexBuffer);
+                    var hasVertexBuffer = _objectGeometryVertexBuffers.TryGetValue(key, out woVertexBuffer);
 
-                Logger.WriteToChat($"[OverlayMap] Buffers for {wo?.Name}: Index={hasIndexBuffer}, Vertex={hasVertexBuffer}");
+                    // Logger.WriteToChat($"[OverlayMap] Buffers for {wo?.Name}: Index={hasIndexBuffer}, Vertex={hasVertexBuffer}");
 
-                if (hasIndexBuffer && hasVertexBuffer) {
-                    Logger.WriteToChat($"[OverlayMap] About to call RenderDynamicObject for {wo?.Name}");
-                    RenderDynamicObject(setting, kv.Key, woIndexBuffer, woVertexBuffer, cullMode);
+                    if (hasIndexBuffer && hasVertexBuffer) {
+                        // Logger.WriteToChat($"[OverlayMap] About to call RenderDynamicObject for {wo?.Name}");
+                        RenderDynamicObject(setting, kv.Key, woIndexBuffer, woVertexBuffer, cullMode);
+                    }
+                    else {
+                        // Logger.WriteToChat($"[OverlayMap] Missing buffers for {wo?.Name}");
+                    }
+                }
+            }
+        }
+
+
+        private void RenderMonsterRangeBubble(int monsterId) {
+            // Check if we've already rendered this monster's bubble this frame
+            if (renderedThisFrame.Contains(monsterId)) {
+                return; // Skip - already rendered
+            }
+            renderedThisFrame.Add(monsterId);
+
+            var pos = PhysicsObject.GetPosition(monsterId);
+            if (pos == null) return;
+
+            // Basic position validation
+            if (pos.X == 0 && pos.Y == 0 && pos.Z == 0) return;
+            if (float.IsNaN(pos.X) || float.IsNaN(pos.Y) || float.IsNaN(pos.Z)) return;
+            if (float.IsInfinity(pos.X) || float.IsInfinity(pos.Y) || float.IsInfinity(pos.Z)) return;
+
+            Vector3 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
+
+            // Apply camera offset from object
+            var offset = Camera.GetCameraOffsetFromObj(monsterId);
+            renderPos.X += offset.X;
+            renderPos.Z += offset.Y;
+
+            // Render the appropriate bubble type using line rendering
+            if (MonsterRangeDisplayType.Value == 0) {
+                // Render 3D sphere - uses standard scaling
+                var monster = UB.Core.WorldFilter[monsterId];
+                uint weenieId = (uint)monster.Values(LongValueKey.Type);
+                float aggroRange = MobRanges.GetAggroRange(weenieId);
+                float scale = aggroRange;
+                var scaleMatrix = Matrix.Scaling(scale, scale, scale);
+                var translateMatrix = Matrix.Translation(renderPos);
+                var world = scaleMatrix * translateMatrix;
+                D3Ddevice.SetTransform(TransformType.World, world);
+
+                UpdateBubbleColors();
+                RenderBubbleLines(DrawMonsterRangeBubbles, sphereBubbleVertexBuffer, sphereBubbleIndexBuffer);
+            }
+            else {
+                // Render ground circle grid - conform to terrain if enabled
+                if (GroundCirclesConformToTerrain.Value) {
+                    RenderTerrainConformingGroundCircle(renderPos);
                 }
                 else {
-                    Logger.WriteToChat($"[OverlayMap] Missing buffers for {wo?.Name}");
+                    // Use standard flat ground circle
+                    float scale = (float)MobRanges.GetAggroRange((uint)monsterId);
+                    //float scale = DefaultMonsterRange.Value;
+                    var scaleMatrix = Matrix.Scaling(scale, scale, scale);
+                    var translateMatrix = Matrix.Translation(renderPos);
+                    var world = scaleMatrix * translateMatrix;
+                    D3Ddevice.SetTransform(TransformType.World, world);
+
+                    UpdateBubbleColors();
+                    RenderBubbleLines(DrawMonsterRangeBubbles, groundCircleBubbleVertexBuffer, groundCircleBubbleIndexBuffer);
+                }
+            }
+        }
+
+        private void RenderTerrainConformingGroundCircle(Vector3 centerPos) {
+            // Create terrain-conforming ground circle geometry dynamically
+            int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
+            float range = DefaultMonsterRange.Value;
+            List<CustomVertex.PositionColored> vertices = new List<CustomVertex.PositionColored>();
+            List<int> indices = new List<int>();
+
+            // Create concentric circles that conform to terrain
+            for (int ring = 1; ring <= 4; ring++) {
+                float radius = range * (float)ring / 4.0f;
+                int segments = 32;
+
+                int startVertex = vertices.Count;
+                for (int i = 0; i <= segments; i++) {
+                    float angle = (float)(2 * Math.PI * i / segments);
+                    float worldX = centerPos.X + radius * (float)Math.Cos(angle);
+                    float worldY = centerPos.Z + radius * (float)Math.Sin(angle); // Note: Z is world Y
+
+                    // Sample terrain height at this position
+                    float terrainHeight = GetTerrainHeightAt(worldX, worldY);
+
+                    // Convert back to render coordinates (swap Y and Z)
+                    float x = worldX - centerPos.X; // Relative to center
+                    float z = worldY - centerPos.Z; // Relative to center  
+                    float y = terrainHeight - centerPos.Y; // Height relative to monster position
+
+                    vertices.Add(new CustomVertex.PositionColored(x, y, z, DrawMonsterRangeBubbles.Color));
+
+                    if (i < segments) {
+                        indices.Add(startVertex + i);
+                        indices.Add(startVertex + i + 1);
+                    }
+                }
+            }
+
+            // Create radial lines that conform to terrain
+            for (int line = 0; line < density; line++) {
+                float angle = (float)(2 * Math.PI * line / density);
+                float cosAngle = (float)Math.Cos(angle);
+                float sinAngle = (float)Math.Sin(angle);
+
+                int startVertex = vertices.Count;
+                for (int step = 0; step <= 10; step++) {
+                    float radius = range * (float)step / 10.0f;
+                    float worldX = centerPos.X + radius * cosAngle;
+                    float worldY = centerPos.Z + radius * sinAngle; // Note: Z is world Y
+
+                    // Sample terrain height at this position
+                    float terrainHeight = GetTerrainHeightAt(worldX, worldY);
+
+                    // Convert back to render coordinates
+                    float x = worldX - centerPos.X; // Relative to center
+                    float z = worldY - centerPos.Z; // Relative to center
+                    float y = terrainHeight - centerPos.Y; // Height relative to monster position
+
+                    vertices.Add(new CustomVertex.PositionColored(x, y, z, DrawMonsterRangeBubbles.Color));
+
+                    if (step < 10) {
+                        indices.Add(startVertex + step);
+                        indices.Add(startVertex + step + 1);
+                    }
+                }
+            }
+
+            // Create temporary buffers for this terrain-conforming circle
+            var terrainVertices = vertices.ToArray();
+            var terrainIndices = indices.ToArray();
+
+            if (terrainVertices.Length > 0 && terrainIndices.Length > 0) {
+                // Set world transform to just translation (no scaling needed since we calculated absolute positions)
+                var world = Matrix.Translation(centerPos);
+                D3Ddevice.SetTransform(TransformType.World, world);
+
+                // Create temporary vertex buffer
+                using (var tempVertexBuffer = new VertexBuffer(typeof(CustomVertex.PositionColored), terrainVertices.Length,
+                    D3Ddevice, Usage.WriteOnly, CustomVertex.PositionColored.Format, Pool.Default)) {
+
+                    tempVertexBuffer.SetData(terrainVertices, 0, LockFlags.None);
+
+                    // Create temporary index buffer
+                    using (var tempIndexBuffer = new IndexBuffer(typeof(int), terrainIndices.Length,
+                        D3Ddevice, Usage.WriteOnly, Pool.Default)) {
+
+                        tempIndexBuffer.SetData(terrainIndices, 0, LockFlags.None);
+
+                        // Render the terrain-conforming circle
+                        RenderBubbleLines(DrawMonsterRangeBubbles, tempVertexBuffer, tempIndexBuffer);
+                    }
                 }
             }
         }
@@ -431,58 +710,10 @@ namespace UtilityBelt.Tools {
                 var wo = UB.Core.WorldFilter[id];
                 Vector3 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
 
-                // Apply cross-landblock offset for monsters
-                if (wo != null && wo.ObjectClass == ObjectClass.Monster) {
-                    var cameraPos = GetCameraPosition();
-                    if (cameraPos != null) {
-                        float distanceX = Math.Abs(pos.X - cameraPos.Value.X);
-                        float distanceY = Math.Abs(pos.Y - cameraPos.Value.Y);
-
-                        if (distanceX > 100 || distanceY > 100) {
-                            // This is a cross-landblock monster
-
-                            // FIRST: Check if it's in an adjacent landblock (not distant)
-                            const float LANDBLOCK_SIZE = 192.0f;
-                            int cameraLBX = (int)Math.Floor(cameraPos.Value.X / LANDBLOCK_SIZE);
-                            int cameraLBY = (int)Math.Floor(cameraPos.Value.Y / LANDBLOCK_SIZE);
-                            int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
-                            int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
-
-                            int deltaLBX = Math.Abs(monsterLBX - cameraLBX);
-                            int deltaLBY = Math.Abs(monsterLBY - cameraLBY);
-
-                            // Only render if monster is in immediately adjacent landblock
-                            if (deltaLBX > 1 || deltaLBY > 1) {
-                                Logger.WriteToChat($"[OverlayMap] Skipping distant {wo.Name} - too far (delta {deltaLBX},{deltaLBY})");
-                                return; // Skip monsters from distant landblocks
-                            }
-
-                            // Apply offset logic only for adjacent landblocks
-                            float offsetX = 0, offsetY = 0;
-                            if (pos.X < 50 && cameraPos.Value.X > 150) {
-                                offsetX = 192;
-                            }
-                            else if (pos.X > 150 && cameraPos.Value.X < 50) {
-                                offsetX = -192;
-                            }
-                            if (pos.Y < 50 && cameraPos.Value.Y > 150) {
-                                offsetY = 192;
-                            }
-                            else if (pos.Y > 150 && cameraPos.Value.Y < 50) {
-                                offsetY = -192;
-                            }
-
-                            // Only render if we have a valid offset
-                            if (offsetX == 0 && offsetY == 0) {
-                                Logger.WriteToChat($"[OverlayMap] Skipping {wo.Name} - no valid offset");
-                                return;
-                            }
-
-                            renderPos = new Vector3(pos.X + offsetX, pos.Z, pos.Y + offsetY);
-                            Logger.WriteToChat($"[OverlayMap] Adjacent landblock {wo.Name}: Applied offset ({offsetX}, {offsetY})");
-                        }
-                    }
-                }
+                // Apply camera offset from object
+                var offset = Camera.GetCameraOffsetFromObj(id);
+                renderPos.X += offset.X;
+                renderPos.Z += offset.Y;
 
                 var rot = (float)Geometry.QuaternionToHeading(PhysicsObject.GetRot(id));
                 var world = Matrix.Identity;
@@ -523,12 +754,263 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private void CreateRangeBubbleGeometry() {
+            CreateSphereRangeBubbleGeometry();
+            CreateGroundCircleRangeBubbleGeometry();
+        }
+
+        private void CreateSphereRangeBubbleGeometry() {
+            int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
+            int latLines = density;
+            int lonLines = density * 2;
+
+            List<CustomVertex.PositionColored> vertices = new List<CustomVertex.PositionColored>();
+            List<int> indices = new List<int>();
+
+            // Create latitude lines (horizontal circles)
+            for (int lat = 1; lat < latLines; lat++) {
+                float phi = (float)(Math.PI * lat / latLines);
+                float y = (float)Math.Cos(phi);
+                float radius = (float)Math.Sin(phi);
+
+                int startVertex = vertices.Count;
+                for (int lon = 0; lon <= lonLines; lon++) {
+                    float theta = (float)(2 * Math.PI * lon / lonLines);
+                    float x = radius * (float)Math.Cos(theta);
+                    float z = radius * (float)Math.Sin(theta);
+
+                    vertices.Add(new CustomVertex.PositionColored(x, y, z, DrawMonsterRangeBubbles.Color));
+
+                    if (lon < lonLines) {
+                        indices.Add(startVertex + lon);
+                        indices.Add(startVertex + lon + 1);
+                    }
+                }
+            }
+
+            // Create longitude lines (vertical meridians)
+            for (int lon = 0; lon < lonLines; lon++) {
+                float theta = (float)(2 * Math.PI * lon / lonLines);
+
+                int startVertex = vertices.Count;
+                for (int lat = 0; lat <= latLines; lat++) {
+                    float phi = (float)(Math.PI * lat / latLines);
+                    float y = (float)Math.Cos(phi);
+                    float radius = (float)Math.Sin(phi);
+                    float x = radius * (float)Math.Cos(theta);
+                    float z = radius * (float)Math.Sin(theta);
+
+                    vertices.Add(new CustomVertex.PositionColored(x, y, z, DrawMonsterRangeBubbles.Color));
+
+                    if (lat < latLines) {
+                        indices.Add(startVertex + lat);
+                        indices.Add(startVertex + lat + 1);
+                    }
+                }
+            }
+
+            sphereBubbleVertices = vertices.ToArray();
+            sphereBubbleIndices = indices.ToArray();
+
+            if (sphereBubbleVertices.Length > 0) {
+                sphereBubbleVertexBuffer = new VertexBuffer(typeof(CustomVertex.PositionColored), sphereBubbleVertices.Length,
+                    D3Ddevice, Usage.Dynamic | Usage.WriteOnly, CustomVertex.PositionColored.Format, Pool.Default);
+                sphereBubbleVertexBuffer.SetData(sphereBubbleVertices, 0, LockFlags.None);
+            }
+
+            if (sphereBubbleIndices.Length > 0) {
+                sphereBubbleIndexBuffer = new IndexBuffer(typeof(int), sphereBubbleIndices.Length,
+                    D3Ddevice, Usage.WriteOnly, Pool.Default);
+                sphereBubbleIndexBuffer.SetData(sphereBubbleIndices, 0, LockFlags.None);
+            }
+        }
+
+        private float GetTerrainHeightAt(float worldX, float worldY) {
+            // Clear cache periodically
+            if (DateTime.UtcNow - lastTerrainCacheUpdate > TimeSpan.FromSeconds(5)) {
+                terrainHeightCache.Clear();
+                lastTerrainCacheUpdate = DateTime.UtcNow;
+            }
+
+            // Use grid-based caching for performance
+            int gridX = (int)Math.Floor(worldX * 2); // 0.5 meter resolution
+            int gridY = (int)Math.Floor(worldY * 2);
+            var cacheKey = (gridX, gridY);
+
+            if (terrainHeightCache.TryGetValue(cacheKey, out float cachedHeight)) {
+                return cachedHeight;
+            }
+
+            // Try to get height from loaded landblock geometry
+            if (LoadedLandblockGeometry?.Vertices == null || LoadedLandblockGeometry.Vertices.Count == 0) {
+                terrainHeightCache[cacheKey] = 0.0f;
+                return 0.0f; // Default height if no geometry available
+            }
+
+            try {
+                // Simple height sampling - find closest walkable vertex within reasonable distance
+                float closestDistance = float.MaxValue;
+                float height = 0.0f;
+                const float MAX_SAMPLE_DISTANCE = 10.0f; // Don't sample beyond 10 meters
+
+                for (int i = 0; i < LoadedLandblockGeometry.Vertices.Count; i++) {
+                    if (LoadedLandblockGeometry.VerticesTypes[i] == LandblockGeometry.GeometryType.Floor) {
+                        var vertex = LoadedLandblockGeometry.Vertices[i];
+                        float distance = (float)Math.Sqrt(
+                            Math.Pow(vertex.X - worldX, 2) +
+                            Math.Pow(vertex.Y - worldY, 2));
+
+                        if (distance < closestDistance && distance < MAX_SAMPLE_DISTANCE) {
+                            closestDistance = distance;
+                            height = vertex.Z;
+                        }
+                    }
+                }
+
+                // If no floor vertices found nearby, try with any vertex type
+                if (closestDistance == float.MaxValue) {
+                    for (int i = 0; i < LoadedLandblockGeometry.Vertices.Count; i++) {
+                        var vertex = LoadedLandblockGeometry.Vertices[i];
+                        float distance = (float)Math.Sqrt(
+                            Math.Pow(vertex.X - worldX, 2) +
+                            Math.Pow(vertex.Y - worldY, 2));
+
+                        if (distance < closestDistance && distance < MAX_SAMPLE_DISTANCE) {
+                            closestDistance = distance;
+                            height = vertex.Z;
+                        }
+                    }
+                }
+
+                terrainHeightCache[cacheKey] = height;
+                return height;
+            }
+            catch {
+                terrainHeightCache[cacheKey] = 0.0f;
+                return 0.0f; // Fallback on any error
+            }
+        }
+
+        private void CreateGroundCircleRangeBubbleGeometry() {
+            int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
+            List<CustomVertex.PositionColored> vertices = new List<CustomVertex.PositionColored>();
+            List<int> indices = new List<int>();
+
+            // Create concentric circles
+            for (int ring = 1; ring <= 4; ring++) {
+                float radius = (float)ring / 4.0f;
+                int segments = 32;
+
+                int startVertex = vertices.Count;
+                for (int i = 0; i <= segments; i++) {
+                    float angle = (float)(2 * Math.PI * i / segments);
+                    float x = radius * (float)Math.Cos(angle);
+                    float z = radius * (float)Math.Sin(angle);
+
+                    vertices.Add(new CustomVertex.PositionColored(x, 0, z, DrawMonsterRangeBubbles.Color));
+
+                    if (i < segments) {
+                        indices.Add(startVertex + i);
+                        indices.Add(startVertex + i + 1);
+                    }
+                }
+            }
+
+            // Create radial lines
+            for (int line = 0; line < density; line++) {
+                float angle = (float)(2 * Math.PI * line / density);
+                float cosAngle = (float)Math.Cos(angle);
+                float sinAngle = (float)Math.Sin(angle);
+
+                int startVertex = vertices.Count;
+                for (int step = 0; step <= 10; step++) {
+                    float radius = (float)step / 10.0f;
+                    float x = radius * cosAngle;
+                    float z = radius * sinAngle;
+
+                    vertices.Add(new CustomVertex.PositionColored(x, 0, z, DrawMonsterRangeBubbles.Color));
+
+                    if (step < 10) {
+                        indices.Add(startVertex + step);
+                        indices.Add(startVertex + step + 1);
+                    }
+                }
+            }
+
+            groundCircleBubbleVertices = vertices.ToArray();
+            groundCircleBubbleIndices = indices.ToArray();
+
+            if (groundCircleBubbleVertices.Length > 0) {
+                groundCircleBubbleVertexBuffer = new VertexBuffer(typeof(CustomVertex.PositionColored), groundCircleBubbleVertices.Length,
+                    D3Ddevice, Usage.WriteOnly, CustomVertex.PositionColored.Format, Pool.Managed);
+                groundCircleBubbleVertexBuffer.SetData(groundCircleBubbleVertices, 0, LockFlags.None);
+            }
+
+            if (groundCircleBubbleIndices.Length > 0) {
+                groundCircleBubbleIndexBuffer = new IndexBuffer(typeof(int), groundCircleBubbleIndices.Length,
+                    D3Ddevice, Usage.None, Pool.Managed);
+                groundCircleBubbleIndexBuffer.SetData(groundCircleBubbleIndices, 0, LockFlags.None);
+            }
+        }
+
         private void RenderCurrentLandblock() {
             D3Ddevice.VertexFormat = CustomVertex.PositionColored.Format;
 
             RenderWithSettings(DrawEnvironmentWallsCeilings, vertexBuffer, otherTriIndexBuffer);
             RenderWithSettings(DrawFloors, vertexBuffer, walkableTriIndexBuffer, Cull.None);
             RenderWithSettings(DrawStaticObjects, vertexBuffer, staticTriIndexBuffer);
+        }
+
+        private void UpdateBubbleColors() {
+            // Update sphere bubble colors
+            if (sphereBubbleVertices != null && sphereBubbleVertexBuffer != null) {
+                for (int i = 0; i < sphereBubbleVertices.Length; i++) {
+                    sphereBubbleVertices[i].Color = DrawMonsterRangeBubbles.Color;
+                }
+                sphereBubbleVertexBuffer.SetData(sphereBubbleVertices, 0, LockFlags.None);
+            }
+
+            // Update ground circle bubble colors
+            if (groundCircleBubbleVertices != null && groundCircleBubbleVertexBuffer != null) {
+                for (int i = 0; i < groundCircleBubbleVertices.Length; i++) {
+                    groundCircleBubbleVertices[i].Color = DrawMonsterRangeBubbles.Color;
+                }
+                groundCircleBubbleVertexBuffer.SetData(groundCircleBubbleVertices, 0, LockFlags.None);
+            }
+        }
+
+        private void RenderBubbleLines(ColorToggleRenderOption setting, VertexBuffer vertexBuffer, IndexBuffer indexBuffer) {
+            if (setting.Enabled.Value && indexBuffer != null && indexBuffer.SizeInBytes / sizeof(int) > 0) {
+                // Save current render states
+                var previousZFunc = D3Ddevice.RenderState.ZBufferFunction;
+                var previousZWriteEnable = D3Ddevice.RenderState.ZBufferWriteEnable;
+
+                // Set proper depth testing for range bubbles to be occluded by objects
+                D3Ddevice.RenderState.ZBufferFunction = Compare.LessEqual;
+                D3Ddevice.RenderState.ZBufferWriteEnable = false; // Don't write to depth buffer
+
+                D3Ddevice.SetStreamSource(0, vertexBuffer, 0);
+                D3Ddevice.RenderState.CullMode = Cull.None;
+                D3Ddevice.Indices = indexBuffer;
+
+                // For range bubbles, we only want wireframe (lines)
+                if (setting.DrawWireFrame) {
+                    D3Ddevice.RenderState.FillMode = FillMode.WireFrame;
+                    D3Ddevice.DrawIndexedPrimitives(PrimitiveType.LineList, 0, 0,
+                        indexBuffer.SizeInBytes / sizeof(int), 0, indexBuffer.SizeInBytes / sizeof(int) / 2);
+                }
+
+                // For solid mode, we can draw the lines with wider appearance
+                if (setting.DrawSolid) {
+                    D3Ddevice.RenderState.FillMode = FillMode.Solid;
+                    D3Ddevice.DrawIndexedPrimitives(PrimitiveType.LineList, 0, 0,
+                        indexBuffer.SizeInBytes / sizeof(int), 0, indexBuffer.SizeInBytes / sizeof(int) / 2);
+                }
+
+                // Restore previous render states
+                D3Ddevice.RenderState.ZBufferFunction = previousZFunc;
+                D3Ddevice.RenderState.ZBufferWriteEnable = previousZWriteEnable;
+            }
         }
 
         private void RenderWithSettings(ColorToggleRenderOption setting, VertexBuffer vertexBuffer, IndexBuffer indexBuffer, Cull cullMode = Cull.CounterClockwise) {
@@ -552,6 +1034,11 @@ namespace UtilityBelt.Tools {
             if (forceReload || currentLb != LoadedLandblock) {
                 LoadedLandblockGeometry = new LandblockGeometry(currentLb);
                 LoadedLandblock = currentLb;
+
+                // Clear terrain height cache when changing landblocks
+                terrainHeightCache.Clear();
+                lastTerrainCacheUpdate = DateTime.UtcNow;
+
                 TrackExistingObjects();
                 MakeBuffers();
             }
@@ -650,6 +1137,11 @@ namespace UtilityBelt.Tools {
                 playerIndexBuffer = new IndexBuffer(playerTriIndexes[0].GetType(), playerTriIndexes.Count, D3Ddevice, Usage.None, Pool.Managed);
                 playerIndexBuffer.SetData(playerTriIndexes.ToArray(), 0, LockFlags.None);
             }
+
+            // Create range bubble geometry if enabled
+            if (DrawMonsterRangeBubbles.Enabled) {
+                CreateRangeBubbleGeometry();
+            }
         }
 
         private void DestroyBuffers() {
@@ -659,6 +1151,12 @@ namespace UtilityBelt.Tools {
             vertexBuffer?.Dispose();
             playerIndexBuffer?.Dispose();
             playerVertexBuffer?.Dispose();
+
+            // Dispose range bubble buffers
+            sphereBubbleVertexBuffer?.Dispose();
+            sphereBubbleIndexBuffer?.Dispose();
+            groundCircleBubbleVertexBuffer?.Dispose();
+            groundCircleBubbleIndexBuffer?.Dispose();
 
             foreach (var indexBuffer in _objectGeometryIndexBuffers.Values) {
                 indexBuffer.Dispose();
@@ -685,5 +1183,40 @@ namespace UtilityBelt.Tools {
                 disposedValue = true;
             }
         }
+
+        #region Debug Commands
+        public void DebugRangeBubbles() {
+            try {
+                // Logger.WriteToChat("=== RANGE BUBBLE DEBUG ===");
+                // Logger.WriteToChat($"DrawMonsterRangeBubbles Enabled: {DrawMonsterRangeBubbles.Enabled.Value}");
+                // Logger.WriteToChat($"DefaultMonsterRange: {DefaultMonsterRange.Value} meters");
+                // Logger.WriteToChat($"MonsterRangeDisplayType: {(MonsterRangeDisplayType.Value == 0 ? "Sphere" : "Ground Circle")}");
+                // Logger.WriteToChat($"GridlineDensity: {GridlineDensity.Value}");
+                // Logger.WriteToChat($"Bubble Color: 0x{DrawMonsterRangeBubbles.Color:X8}");
+                // Logger.WriteToChat($"Wireframe: {DrawMonsterRangeBubbles.DrawWireFrame}");
+                // Logger.WriteToChat($"Solid: {DrawMonsterRangeBubbles.DrawSolid}");
+
+                // if (sphereBubbleVertexBuffer != null) {
+                //     Logger.WriteToChat($"Sphere vertices: {sphereBubbleVertices?.Length ?? 0}");
+                //     Logger.WriteToChat($"Sphere indices: {sphereBubbleIndices?.Length ?? 0}");
+                // }
+                // else {
+                //     Logger.WriteToChat("Sphere buffers: NULL");
+                // }
+
+                // if (groundCircleBubbleVertexBuffer != null) {
+                //     Logger.WriteToChat($"Ground circle vertices: {groundCircleBubbleVertices?.Length ?? 0}");
+                //     Logger.WriteToChat($"Ground circle indices: {groundCircleBubbleIndices?.Length ?? 0}");
+                // }
+                // else {
+                //     Logger.WriteToChat("Ground circle buffers: NULL");
+                // }
+
+                // Logger.WriteToChat($"Tracked monsters: {_trackedObjects.Values.Count(t => t.ObjectClass == ObjectClass.Monster)}");
+                // Logger.WriteToChat("=== END DEBUG ===");
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+        #endregion
     }
 }
