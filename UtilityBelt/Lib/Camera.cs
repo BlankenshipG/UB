@@ -97,6 +97,5 @@ namespace UtilityBelt.Lib {
             var offsetY = (characterY - cameraY) * 192.0f;
             return new Vector2(offsetX, offsetY);
         }
-
     }
 }
