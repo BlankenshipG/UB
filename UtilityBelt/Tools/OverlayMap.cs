@@ -303,7 +303,7 @@ namespace UtilityBelt.Tools {
                     D3Ddevice.RenderState.DestinationBlend = Blend.One;
                     D3Ddevice.RenderState.SourceBlend = Blend.SourceAlpha;
 
-                    D3Ddevice.RenderState.FogEnable = true;
+                    D3Ddevice.RenderState.FogEnable = false;
                     D3Ddevice.RenderState.FogStart = 0;
                     D3Ddevice.RenderState.FogEnd = 90;
                     D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
@@ -316,6 +316,7 @@ namespace UtilityBelt.Tools {
                     stateBlock.Apply();
                 }
             }
+            catch (Exception ex) { Logger.LogException(ex); }
 
         }
 
