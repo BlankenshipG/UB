@@ -24,21 +24,23 @@ namespace UtilityBelt.Tools {
     ")]
     public class Enlightenment : ToolBase {
 
-        // UI Controls
+
+        // Simplified List-based UI Controls
+        #region UI Controls
+        // Input controls
         HudTextBox UICurrentLevel;
         HudTextBox UITargetLevel;
-
-        // Result displays
-        HudStaticText UILevelsToGain;
-        HudStaticText UITokensNeeded;
-        HudStaticText UIMedallionsNeeded;
-        HudStaticText UIVoDTrophiesNeeded;
-        HudStaticText UIYellowPowdersNeeded;
-        HudStaticText UILuminanceNeeded;
-        HudStaticText UILuminanceFormatted;
-        HudStaticText UICoinsNeeded;
-
         HudButton UICalculateButton;
+        HudStaticText UILevelsInfo;
+
+        // Main enlightenment requirements list
+        HudList UIEnlightenmentList;
+
+        // Status and Helper
+        HudStaticText UIStatusBadge;
+        HudStaticText UIHelper;
+        #endregion
+
 
         Timer calculatorRedrawTimer = new Timer();
 
@@ -242,6 +244,7 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        // Updated InitializeUI method
         private void InitializeUI() {
             try {
                 var leaftideView = UB.LeaftideView?.view;
@@ -250,70 +253,51 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                //Logger.Debug("Initializing Enlightenment UI controls...");
+                Logger.Debug("Initializing Compact Smart Enlightenment UI...");
 
                 // Input controls
                 UICurrentLevel = (HudTextBox)leaftideView["EnlightCurrentLevel"];
                 UITargetLevel = (HudTextBox)leaftideView["EnlightTargetLevel"];
-
-                // Result displays
-                UILevelsToGain = (HudStaticText)leaftideView["EnlightLevelsToGain"];
-                UITokensNeeded = (HudStaticText)leaftideView["EnlightTokensNeeded"];
-                UIMedallionsNeeded = (HudStaticText)leaftideView["EnlightMedallionsNeeded"];
-                UIVoDTrophiesNeeded = (HudStaticText)leaftideView["EnlightVoDTrophiesNeeded"];
-                UIYellowPowdersNeeded = (HudStaticText)leaftideView["EnlightYellowPowdersNeeded"];
-                //UILuminanceNeeded = (HudStaticText)leaftideView["EnlightLuminanceNeeded"];
-                UILuminanceFormatted = (HudStaticText)leaftideView["EnlightLuminanceFormatted"];
-                UICoinsNeeded = (HudStaticText)leaftideView["EnlightCoinsNeeded"];
-
                 UICalculateButton = (HudButton)leaftideView["EnlightCalculateButton"];
+                UILevelsInfo = (HudStaticText)leaftideView["EnlightLevelsInfo"];
 
-                // Debug: Check if controls were found
-                //Logger.Debug($"EnlightCurrentLevel found: {UICurrentLevel != null}");
-                //Logger.Debug($"EnlightTargetLevel found: {UITargetLevel != null}");
-                //Logger.Debug($"EnlightCalculateButton found: {UICalculateButton != null}");
+                // Main enlightenment list
+                UIEnlightenmentList = (HudList)leaftideView["EnlightList"];
+                UIEnlightenmentList.Click += UIEnlightenmentList_Click;
+
+                // Status and Helper
+                UIStatusBadge = (HudStaticText)leaftideView["EnlightStatusBadge"];
+                UIHelper = (HudStaticText)leaftideView["EnlightHelper"]; ;
 
                 // Set default values
                 SetDefaultValues();
 
                 // Set up event handlers
                 if (UICalculateButton != null) {
-                    //Logger.Debug("Setting up Calculate button event handler");
                     UICalculateButton.Hit += (s, e) => {
                         Logger.Debug("Calculate button clicked!");
                         PerformCalculation();
                     };
                 }
-                else {
-                    Logger.Debug("ERROR: Calculate button not found!");
-                }
 
-                // Wire up Auto-Enlighten button from Main tab
+                // Wire up Auto-Enlighten button (existing code)
                 var autoEnlightenButton = (HudButton)leaftideView["AutoEnlightenEnable"];
                 if (autoEnlightenButton != null) {
-                    //Logger.Debug("Setting up Auto-Enlighten button event handler");
                     autoEnlightenButton.Hit += (s, e) => {
-                        // Check if server is compatible before allowing toggle
                         if (!IsCompatibleServer()) {
                             WriteToChat("Auto-enlighten is not available on this server");
                             return;
                         }
-
                         AutoEnlightenEnabled.Value = !AutoEnlightenEnabled.Value;
                         UpdateAutoEnlightenButtonText(autoEnlightenButton);
-                        Logger.Debug($"Auto-Enlighten button clicked! New state: {AutoEnlightenEnabled.Value}");
                     };
-
-                    // Set initial button text
                     UpdateAutoEnlightenButtonText(autoEnlightenButton);
                 }
 
-                // Set up auto-calculate if enabled
-                if (AutoCalculate.Value) {
-                    SetupAutoCalculate();
-                }
+                // Set up auto-calculate (always enable for better UX)
+                SetupAutoCalculate();
 
-                // Set up event handlers
+                // Set up event handlers (existing code)
                 if (UB.LeaftideView?.view != null) {
                     UB.LeaftideView.view.VisibleChanged += LeaftideView_VisibleChanged;
                 }
@@ -321,7 +305,7 @@ namespace UtilityBelt.Tools {
                 calculatorRedrawTimer.Tick += CalculatorRedrawTimer_Tick;
                 calculatorRedrawTimer.Interval = 1000;
 
-                //Logger.Debug("Enlightenment UI initialized successfully!");
+                Logger.Debug("Compact Smart Enlightenment UI initialized successfully!");
 
                 // Initial calculation
                 PerformCalculation();
@@ -383,20 +367,27 @@ namespace UtilityBelt.Tools {
         private void SetupAutoCalculate() {
             try {
                 // Add change handlers to input fields for auto-calculate
-                var inputControls = new[] { UICurrentLevel, UITargetLevel };
-
-                foreach (var control in inputControls) {
-                    if (control != null) {
-                        control.Change += (s, e) => {
-                            if (AutoCalculate.Value) PerformCalculation();
-                        };
-                    }
+                if (UICurrentLevel != null) {
+                    UICurrentLevel.Change += (s, e) => {
+                        Logger.Debug("Current level changed, recalculating...");
+                        PerformCalculation();
+                    };
                 }
+
+                if (UITargetLevel != null) {
+                    UITargetLevel.Change += (s, e) => {
+                        Logger.Debug("Target level changed, recalculating...");
+                        PerformCalculation();
+                    };
+                }
+
+                Logger.Debug("Auto-calculate event handlers set up");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
             }
         }
+
 
         private void PerformCalculation() {
             try {
@@ -407,17 +398,30 @@ namespace UtilityBelt.Tools {
                 // Calculate levels to gain
                 int levelsToGain = Math.Max(0, targetLevel - currentLevel);
 
-                // Calculate material requirements
-                var materials = CalculateMaterialsNeeded(currentLevel, targetLevel);
+                // Update levels info
+                if (UILevelsInfo != null) {
+                    UILevelsInfo.Text = $"({levelsToGain} levels)";
+                }
 
-                // Update result displays using ORIGINAL control names
-                if (UILevelsToGain != null) UILevelsToGain.Text = levelsToGain.ToString();
-                if (UITokensNeeded != null) UITokensNeeded.Text = materials.TokensNeeded.ToString("N0");
-                if (UIMedallionsNeeded != null) UIMedallionsNeeded.Text = materials.MedallionsNeeded.ToString("N0");
-                if (UIVoDTrophiesNeeded != null) UIVoDTrophiesNeeded.Text = materials.VoDTrophiesNeeded.ToString("N0");
-                if (UIYellowPowdersNeeded != null) UIYellowPowdersNeeded.Text = materials.YellowPowdersNeeded.ToString("N0");
-                if (UILuminanceFormatted != null) UILuminanceFormatted.Text = FormatLargeNumber(materials.LuminanceNeeded);
-                if (UICoinsNeeded != null) UICoinsNeeded.Text = materials.CoinsNeeded.ToString("N0");
+                // Get material requirements and availability
+                var userRequirements = CalculateMaterialsNeeded(currentLevel, targetLevel);
+                var materialsAvailable = GetAvailableMaterials();
+
+                // Define colors
+                var greenColor = System.Drawing.Color.LimeGreen;
+                var redColor = System.Drawing.Color.Red;
+                var defaultColor = System.Drawing.Color.LightGray;
+
+                // Populate the enlightenment requirements list
+                PopulateEnlightenmentList(currentLevel, targetLevel, materialsAvailable, greenColor, redColor);
+
+                Logger.Debug($"=== Enlightenment List Calculation Complete ===");
+                Logger.Debug($"Range: {currentLevel}→{targetLevel}, Levels: {levelsToGain}");
+
+                // Force helper update even if list is empty
+                if (UIHelper != null && levelsToGain == 0) {
+                    UIHelper.Text = "💡 Enter different levels to see requirements";
+                }
 
             }
             catch (Exception ex) {
@@ -425,6 +429,277 @@ namespace UtilityBelt.Tools {
                 Logger.LogException(ex);
             }
         }
+
+        private void PopulateEnlightenmentList(int currentLevel, int targetLevel, MaterialRequirements available,
+                                       System.Drawing.Color green, System.Drawing.Color red) {
+            try {
+                if (UIEnlightenmentList == null) return;
+
+                // Clear existing list
+                UIEnlightenmentList.ClearRows();
+
+                // If no levels to gain, show message
+                if (targetLevel <= currentLevel) {
+                    var noReqRow = UIEnlightenmentList.AddRow();
+                    ((HudStaticText)noReqRow[0]).Text = "No levels to calculate";
+                    ((HudStaticText)noReqRow[1]).Text = "";
+                    ((HudStaticText)noReqRow[2]).Text = "";
+                    ((HudStaticText)noReqRow[3]).Text = "";
+                    return;
+                }
+
+                bool allLevelsReady = true;
+
+                // Track remaining materials as we consume them for each level
+                var remainingMaterials = new MaterialRequirements {
+                    TokensAvailable = available.TokensAvailable,
+                    MedallionsAvailable = available.MedallionsAvailable,
+                    VoDTrophiesAvailable = available.VoDTrophiesAvailable,
+                    YellowPowdersAvailable = available.YellowPowdersAvailable,
+                    LuminanceAvailable = available.LuminanceAvailable,
+                    CoinsAvailable = available.CoinsAvailable
+                };
+
+                // Add a row for each level from current+1 to target
+                for (int level = currentLevel + 1; level <= targetLevel; level++) {
+                    var levelRequirements = CalculateMaterialsForLevel(level);
+                    var row = UIEnlightenmentList.AddRow();
+
+                    // Column 0: Level
+                    ((HudStaticText)row[0]).Text = level.ToString();
+
+                    // Column 1: Requirements summary
+                    string reqText = BuildRequirementsText(level, levelRequirements);
+                    ((HudStaticText)row[1]).Text = reqText;
+
+                    // Column 2: Materials remaining vs needed (before this level)
+                    string availText = BuildAvailableText(levelRequirements, remainingMaterials);
+                    ((HudStaticText)row[2]).Text = availText;
+
+                    // Column 3: Status - can we do this level with remaining materials?
+                    bool hasRequirements = CheckMaterialRequirements(levelRequirements, remainingMaterials);
+                    ((HudStaticText)row[3]).Text = hasRequirements ? "Yes" : "No";
+
+                    // Set colors based on requirements
+                    var rowColor = hasRequirements ? green : red;
+                    for (int col = 0; col < 4; col++) {
+                        ((HudStaticText)row[col]).TextColor = rowColor;
+                    }
+
+                    if (!hasRequirements) allLevelsReady = false;
+
+                    // Consume materials for this level if we can do it
+                    if (hasRequirements) {
+                        ConsumeMaterialsForLevel(remainingMaterials, levelRequirements);
+                    }
+                }
+
+                // Update status badge
+                UpdateStatusBadge(allLevelsReady, "All levels ready!", "Missing materials", green, red);
+
+                // Update helper with remaining materials after all levels
+                UpdateHelperWithRemaining(available, remainingMaterials, currentLevel, targetLevel);
+
+                Logger.Debug($"Enlightenment list populated: {currentLevel}→{targetLevel}");
+
+            }
+            catch (Exception ex) {
+                Logger.Debug($"ERROR in PopulateEnlightenmentList: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+
+        private void ConsumeMaterialsForLevel(MaterialRequirements remaining, MaterialRequirements needed) {
+            // Consume direct materials
+            remaining.TokensAvailable -= needed.TokensNeeded;
+            remaining.MedallionsAvailable -= needed.MedallionsNeeded;
+            remaining.LuminanceAvailable -= needed.LuminanceNeeded;
+
+            // For levels 151+, also consume crafting components for medallions
+            if (needed.MedallionsNeeded > 0) {
+                remaining.TokensAvailable -= needed.MedallionsNeeded; // 1 token per medallion
+                remaining.VoDTrophiesAvailable -= needed.VoDTrophiesNeeded;
+                remaining.YellowPowdersAvailable -= needed.YellowPowdersNeeded;
+            }
+        }
+
+        private void UpdateHelperWithRemaining(MaterialRequirements original, MaterialRequirements remaining,
+                                      int currentLevel, int targetLevel) {
+            try {
+                if (UIHelper == null) return;
+
+                Logger.Debug($"UpdateHelperWithRemaining called: current={currentLevel}, target={targetLevel}");
+                Logger.Debug($"Original tokens: {original.TokensAvailable}, Remaining: {remaining.TokensAvailable}");
+                Logger.Debug($"Original luminance: {FormatLargeNumber(original.LuminanceAvailable)}, Remaining: {FormatLargeNumber(remaining.LuminanceAvailable)}");
+
+                // Calculate what was consumed
+                int tokensConsumed = original.TokensAvailable - remaining.TokensAvailable;
+                long luminanceConsumed = original.LuminanceAvailable - remaining.LuminanceAvailable;
+
+                if (tokensConsumed == 0 && luminanceConsumed == 0) {
+                    UIHelper.Text = "💡 No materials needed for this range";
+                    Logger.Debug("No materials needed");
+                    return;
+                }
+
+                // Check if we have enough for all levels (remaining should not be negative)
+                bool canDoAll = remaining.TokensAvailable >= 0 && remaining.LuminanceAvailable >= 0 &&
+                               remaining.MedallionsAvailable >= 0 && remaining.VoDTrophiesAvailable >= 0 &&
+                               remaining.YellowPowdersAvailable >= 0;
+
+                if (canDoAll) {
+                    string helperText = $"💡 After {targetLevel - currentLevel} levels: {remaining.TokensAvailable} tokens";
+                    if (remaining.LuminanceAvailable > 0) {
+                        helperText += $", {FormatLargeNumber(remaining.LuminanceAvailable)} luminance";
+                    }
+                    helperText += " remaining";
+                    UIHelper.Text = helperText;
+                    Logger.Debug($"Can do all levels: {helperText}");
+                }
+                else {
+                    // Find where we run out
+                    int levelsToShortfall = FindLevelsUntilShortfall(currentLevel, targetLevel, original);
+                    if (levelsToShortfall > 0) {
+                        UIHelper.Text = $"💡 Can complete {levelsToShortfall} of {targetLevel - currentLevel} levels, then need more materials";
+                        Logger.Debug($"Can complete {levelsToShortfall} levels");
+                    }
+                    else {
+                        UIHelper.Text = $"💡 Need more materials to start enlightening";
+                        Logger.Debug("Cannot start enlightening");
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                if (UIHelper != null) {
+                    UIHelper.Text = "💡 Error calculating remaining materials";
+                }
+            }
+        }
+
+        private int FindLevelsUntilShortfall(int currentLevel, int targetLevel, MaterialRequirements available) {
+            var testRemaining = new MaterialRequirements {
+                TokensAvailable = available.TokensAvailable,
+                MedallionsAvailable = available.MedallionsAvailable,
+                VoDTrophiesAvailable = available.VoDTrophiesAvailable,
+                YellowPowdersAvailable = available.YellowPowdersAvailable,
+                LuminanceAvailable = available.LuminanceAvailable,
+                CoinsAvailable = available.CoinsAvailable
+            };
+
+            int completableLevels = 0;
+
+            for (int level = currentLevel + 1; level <= targetLevel; level++) {
+                var levelRequirements = CalculateMaterialsForLevel(level);
+
+                if (CheckMaterialRequirements(levelRequirements, testRemaining)) {
+                    ConsumeMaterialsForLevel(testRemaining, levelRequirements);
+                    completableLevels++;
+                }
+                else {
+                    break;
+                }
+            }
+
+            return completableLevels;
+        }
+
+        private string BuildRequirementsText(int level, MaterialRequirements req) {
+            var parts = new List<string>();
+
+            if (req.TokensNeeded > 0) parts.Add($"{req.TokensNeeded}T");
+            if (req.MedallionsNeeded > 0) parts.Add($"{req.MedallionsNeeded}M");
+            if (req.LuminanceNeeded > 0) parts.Add($"{FormatLargeNumber(req.LuminanceNeeded)}L");
+
+            return string.Join(", ", parts);
+        }
+
+        private string BuildAvailableText(MaterialRequirements req, MaterialRequirements avail) {
+            var parts = new List<string>();
+
+            if (req.TokensNeeded > 0 || req.MedallionsNeeded > 0) {
+                int totalTokensNeeded = req.TokensNeeded + req.MedallionsNeeded; // Medallions also need tokens
+                parts.Add($"{avail.TokensAvailable}/{totalTokensNeeded}T");
+            }
+            if (req.MedallionsNeeded > 0) parts.Add($"{avail.MedallionsAvailable}/{req.MedallionsNeeded}M");
+            if (req.LuminanceNeeded > 0) parts.Add($"{FormatLargeNumber(avail.LuminanceAvailable)}/{FormatLargeNumber(req.LuminanceNeeded)}L");
+
+            // Show additional components for 151+ levels
+            if (req.MedallionsNeeded > 0) {
+                parts.Add($"({avail.VoDTrophiesAvailable}/{req.VoDTrophiesNeeded}Tr, {avail.YellowPowdersAvailable}/{req.YellowPowdersNeeded}P)");
+            }
+
+            return string.Join(", ", parts);
+        }
+
+        private void UIEnlightenmentList_Click(object sender, int row, int col) {
+            try {
+                if (UIEnlightenmentList == null || row < 0 || row >= UIEnlightenmentList.RowCount) return;
+
+                var listRow = UIEnlightenmentList[row];
+                var levelText = ((HudStaticText)listRow[0]).Text;
+
+                if (int.TryParse(levelText, out int clickedLevel)) {
+                    // Set the target level to the clicked level
+                    if (UITargetLevel != null) {
+                        UITargetLevel.Text = clickedLevel.ToString();
+                        PerformCalculation(); // Recalculate with new target
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateHelper(MaterialRequirements requirements, MaterialRequirements available, string rangeType) {
+            try {
+                if (UIHelper == null) return;
+
+                var tokensNeeded = requirements.TokensNeeded + requirements.MedallionsNeeded; // Total tokens needed
+                var tokensAvailable = available.TokensAvailable;
+                var coinsAvailable = available.CoinsAvailable;
+                var tokensFromCoins = coinsAvailable / 20;
+
+                if (tokensNeeded == 0) {
+                    UIHelper.Text = "💡 No materials needed for this range";
+                    return;
+                }
+
+                if (tokensAvailable >= tokensNeeded) {
+                    UIHelper.Text = "💡 You have enough materials!";
+                    return;
+                }
+
+                var tokensShort = tokensNeeded - tokensAvailable;
+
+                if (coinsAvailable >= 20) {
+                    if (tokensFromCoins >= tokensShort) {
+                        UIHelper.Text = $"💡 Convert {tokensShort * 20:N0} coins = {tokensShort} tokens, then you're ready!";
+                    }
+                    else {
+                        var stillNeed = tokensShort - tokensFromCoins;
+                        UIHelper.Text = $"💡 Convert {coinsAvailable:N0} coins = {tokensFromCoins} tokens, still need {stillNeed} more";
+                    }
+                }
+                else {
+                    UIHelper.Text = $"💡 You need {tokensShort} more tokens";
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void UpdateStatusBadge(bool isReady, string readyText, string notReadyText,
+                              System.Drawing.Color green, System.Drawing.Color red) {
+            try {
+                if (UIStatusBadge != null) {
+                    UIStatusBadge.Text = isReady ? readyText : notReadyText;
+                    UIStatusBadge.TextColor = isReady ? green : red;
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
 
         private void CheckAutoEnlightenRequirements() {
             try {
@@ -474,12 +749,15 @@ namespace UtilityBelt.Tools {
                 materials.MedallionsNeeded = materialCost;
                 materials.VoDTrophiesNeeded = materialCost;
                 materials.YellowPowdersNeeded = materialCost;
-                materials.CoinsNeeded = materialCost * 20;
+                materials.CoinsNeeded = 0;  // Coins are never actually needed
                 materials.LuminanceNeeded = (long)level * 1000000000L; // level * 1 billion
             }
             else if (level >= 6) {
                 materials.TokensNeeded = level - 5;
                 materials.MedallionsNeeded = 0; // Medallions only needed for levels 151+
+                materials.VoDTrophiesNeeded = 0; // Trophies only needed for levels 151+
+                materials.YellowPowdersNeeded = 0; // Powders only needed for levels 151+
+                materials.CoinsNeeded = 0; // Coins are never actually needed
 
                 if (level >= 50) {
                     materials.LuminanceNeeded = 5000000000L + ((long)(level - 50) * 100000000L);
@@ -497,7 +775,7 @@ namespace UtilityBelt.Tools {
                 materials.LuminanceAvailable = UB.BankBalances.GetBankData().Luminance;
 
                 // Use Util helper to count specific items by name
-                materials.TokensAvailable = Util.GetItemCountInInventoryByName("enlighten token");
+                materials.TokensAvailable = Util.GetItemCountInInventoryByName("Enlightenment Token");
                 materials.MedallionsAvailable = Util.GetItemCountInInventoryByName("medallion");
                 materials.VoDTrophiesAvailable = Util.GetItemCountInInventoryByName("void trophy") +
                                                Util.GetItemCountInInventoryByName("vod trophy");
@@ -516,7 +794,7 @@ namespace UtilityBelt.Tools {
                    available.MedallionsAvailable >= needed.MedallionsNeeded &&
                    available.VoDTrophiesAvailable >= needed.VoDTrophiesNeeded &&
                    available.YellowPowdersAvailable >= needed.YellowPowdersNeeded &&
-                   available.CoinsAvailable >= needed.CoinsNeeded &&
+                   //available.CoinsAvailable >= needed.CoinsNeeded &&
                    available.LuminanceAvailable >= needed.LuminanceNeeded;
         }
 
@@ -603,11 +881,12 @@ namespace UtilityBelt.Tools {
                 var levelCosts = GetLevelCosts(level);
 
                 requirements.TokensNeeded += levelCosts.Tokens;
-                requirements.MedallionsNeeded += levelCosts.Medallions; // Add this line
+                requirements.MedallionsNeeded += levelCosts.Medallions;
                 requirements.VoDTrophiesNeeded += levelCosts.Trophies;
                 requirements.YellowPowdersNeeded += levelCosts.YellowPowders;
                 requirements.LuminanceNeeded += levelCosts.Luminance;
-                requirements.CoinsNeeded += levelCosts.Coins;
+                // Removed: requirements.CoinsNeeded += levelCosts.Coins; since coins are never needed
+                requirements.CoinsNeeded = 0;  // Always 0 since coins are not actually required
             }
 
             return requirements;
@@ -622,10 +901,10 @@ namespace UtilityBelt.Tools {
                 costs.Medallions = materialCost;  // Final medallions needed
                 costs.Trophies = materialCost;  // Raw trophies needed for medallion crafting  
                 costs.YellowPowders = materialCost;  // Raw powders needed for medallion crafting
-                costs.Coins = materialCost * 20;
+                costs.Coins = 0;  // Coins are never actually needed - they help convert to tokens
 
                 // Luminance: 1 billion × level for 151-299, 2 billion × level for 300+
-                if (level >= 300) {
+                if (level >= 301) {
                     costs.Luminance = (long)level * 2000000000L;  // 2B × level
                 }
                 else {
@@ -637,7 +916,7 @@ namespace UtilityBelt.Tools {
                 costs.Medallions = 0;  // No medallions needed until 151+
                 costs.Trophies = 0;    // No trophies needed until 151+
                 costs.YellowPowders = 0;  // No powders needed until 151+
-                costs.Coins = 0;       // No coins needed until 151+
+                costs.Coins = 0;       // No coins needed at any level
 
                 // Luminance for levels 50-150: 100M × level, levels under 50: 0
                 if (level >= 50) {
@@ -662,16 +941,16 @@ namespace UtilityBelt.Tools {
 
         private string FormatLargeNumber(long value) {
             if (value >= 1000000000000000) {
-                return Math.Round(value / 1000000000000000.0, 5) + " Quadrillion";
+                return Math.Round(value / 1000000000000000.0, 5) + " Q";
             }
             else if (value >= 1000000000000) {
-                return Math.Round(value / 1000000000000.0, 5) + " Trillion";
+                return Math.Round(value / 1000000000000.0, 5) + " T";
             }
             else if (value >= 1000000000) {
-                return Math.Round(value / 1000000000.0, 5) + " Billion";
+                return Math.Round(value / 1000000000.0, 5) + " B";
             }
             else if (value >= 1000000) {
-                return Math.Round(value / 1000000.0, 5) + " Million";
+                return Math.Round(value / 1000000.0, 5) + " M";
             }
             else if (value >= 1000) {
                 return Math.Round(value / 1000.0, 1) + "K";
@@ -752,8 +1031,8 @@ namespace UtilityBelt.Tools {
                     WriteToChat($"  Medallions: {materials.MedallionsNeeded:N0}");
                     WriteToChat($"  VoD Trophies: {materials.VoDTrophiesNeeded:N0}");
                     WriteToChat($"  Yellow Powders: {materials.YellowPowdersNeeded:N0}");
-                    WriteToChat($"  Coins: {materials.CoinsNeeded:N0}");
-                    WriteToChat($"  Luminance: {materials.LuminanceNeeded:N0} ({FormatLargeNumber(materials.LuminanceNeeded)})");
+                    //WriteToChat($"  Coins: {materials.CoinsNeeded:N0}");
+                    WriteToChat($"  Luminance: {materials.LuminanceNeeded:N0}");// ({FormatLargeNumber(materials.LuminanceNeeded)})");
                 }
                 else {
                     // Open the calculator window
@@ -842,7 +1121,7 @@ namespace UtilityBelt.Tools {
                 if (nextLevel >= 151) {
                     WriteToChat($"VoD Trophies needed: {materialsNeeded.VoDTrophiesNeeded} (have: {materialsAvailable.VoDTrophiesAvailable})");
                     WriteToChat($"Yellow Powders needed: {materialsNeeded.YellowPowdersNeeded} (have: {materialsAvailable.YellowPowdersAvailable})");
-                    WriteToChat($"Coins needed: {materialsNeeded.CoinsNeeded} (have: {materialsAvailable.CoinsAvailable})");
+                    // Removed coins line - they're not actually needed, just helpful for conversion
                 }
 
                 WriteToChat($"Luminance needed: {FormatLargeNumber(materialsNeeded.LuminanceNeeded)} (have: {FormatLargeNumber(materialsAvailable.LuminanceAvailable)})");
@@ -850,16 +1129,24 @@ namespace UtilityBelt.Tools {
 
                 if (!hasRequirements) {
                     WriteToChat("Missing materials:");
-                    if (materialsAvailable.TokensAvailable < materialsNeeded.TokensNeeded)
-                        WriteToChat($"  - {materialsNeeded.TokensNeeded - materialsAvailable.TokensAvailable} more Enlighten Tokens");
+                    if (materialsAvailable.TokensAvailable < materialsNeeded.TokensNeeded) {
+                        int tokensShort = materialsNeeded.TokensNeeded - materialsAvailable.TokensAvailable;
+                        WriteToChat($"  - {tokensShort} more Enlightenment Tokens");
+
+                        // Add token conversion helper
+                        int coinsAvailable = materialsAvailable.CoinsAvailable;
+                        int tokensFromCoins = coinsAvailable / 20;
+                        if (coinsAvailable >= 20) {
+                            WriteToChat($"    (You have {coinsAvailable:N0} coins = {tokensFromCoins} tokens available for conversion)");
+                        }
+                    }
                     if (materialsAvailable.MedallionsAvailable < materialsNeeded.MedallionsNeeded)
                         WriteToChat($"  - {materialsNeeded.MedallionsNeeded - materialsAvailable.MedallionsAvailable} more Medallions");
                     if (materialsAvailable.VoDTrophiesAvailable < materialsNeeded.VoDTrophiesNeeded)
                         WriteToChat($"  - {materialsNeeded.VoDTrophiesNeeded - materialsAvailable.VoDTrophiesAvailable} more VoD Trophies");
                     if (materialsAvailable.YellowPowdersAvailable < materialsNeeded.YellowPowdersNeeded)
                         WriteToChat($"  - {materialsNeeded.YellowPowdersNeeded - materialsAvailable.YellowPowdersAvailable} more Yellow Powders");
-                    if (materialsAvailable.CoinsAvailable < materialsNeeded.CoinsNeeded)
-                        WriteToChat($"  - {materialsNeeded.CoinsNeeded - materialsAvailable.CoinsAvailable} more Enlightened Coins");
+                    // Removed coins missing line since they're not actually required
                     if (materialsAvailable.LuminanceAvailable < materialsNeeded.LuminanceNeeded)
                         WriteToChat($"  - {FormatLargeNumber(materialsNeeded.LuminanceNeeded - materialsAvailable.LuminanceAvailable)} more Luminance");
                 }

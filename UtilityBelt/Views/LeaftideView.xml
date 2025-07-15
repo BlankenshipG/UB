@@ -7,7 +7,7 @@
         <control progid="DecalControls.PushButton" name="AutoDispelEnable" left="8" top="8" width="110" height="24" text="Auto-Dispel"/>
 
         <!-- You can add more IL-specific toggle buttons here later -->
-        <control progid="DecalControls.PushButton" name="AutoEnlightenEnable" left="8" top="40" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="AutoEnlightenEnable" left="8" top="40" width="110" height="24" text="Auto-Enlighten: OFF"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton2" left="8" top="72" width="110" height="24" text="Future Feature"/>
 
         <!-- Second column -->
@@ -670,51 +670,106 @@
       </control>
     </page>
 
-    <!-- Enlightenment Calculator Tab -->
+    <!-- Enlightenment Reference Guide Tab - Clean Design -->
+    <!-- Compact Smart Enlightenment Calculator -->
     <page label="Enlighten">
       <control progid="DecalControls.FixedLayout" clipped="">
-        <!-- Header -->
-        <control progid="DecalControls.StaticText" left="5" top="5" width="200" height="16" text="Enlightenment Calculator" justify="Left"/>
-        <control progid="DecalControls.PushButton" name="EnlightCalculateButton" left="350" top="4" width="80" height="18" text="Calculate"/>
-
-        <!-- Input Section -->
-        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="25" width="460" height="60">
-          <!-- Current/Target Levels -->
-          <control progid="DecalControls.StaticText" left="5" top="5" width="80" height="14" text="Current Level:" justify="Left"/>
-          <control progid="DecalControls.Edit" name="EnlightCurrentLevel" left="90" top="5" width="60" height="14" text="160"/>
-
-          <control progid="DecalControls.StaticText" left="200" top="5" width="80" height="14" text="Target Level:" justify="Left"/>
-          <control progid="DecalControls.Edit" name="EnlightTargetLevel" left="285" top="5" width="60" height="14" text="165"/>
-
-          <!-- Levels to Gain Display -->
-          <control progid="DecalControls.StaticText" left="5" top="30" width="80" height="14" text="Levels to Gain:" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="EnlightLevelsToGain" left="90" top="30" width="60" height="14" text="5" justify="Center"/>
+        <!-- Title Row -->
+        <control progid="DecalControls.StaticText" left="10" top="10" width="150" height="16" text="Enlightenment Calculator" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
         </control>
 
-        <!-- Results Section -->
-        <control progid="DecalControls.FixedLayout" clipped="" left="5" top="90" width="460" height="200">
-          <control progid="DecalControls.StaticText" left="5" top="5" width="150" height="16" text="MATERIALS NEEDED:" justify="Left"/>
+        <!-- Input Row -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="30" width="450" height="25">
+          <control progid="DecalControls.StaticText" left="0" top="5" width="50" height="16" text="Current:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="EnlightCurrentLevel" left="50" top="3" width="40" height="18" text="150">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
 
-          <!-- Material Requirements -->
-          <control progid="DecalControls.StaticText" left="5" top="30" width="120" height="14" text="Enlighten Tokens:" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="EnlightTokensNeeded" left="130" top="30" width="80" height="14" text="0" justify="Left"/>
+          <control progid="DecalControls.StaticText" left="100" top="5" width="45" height="16" text="Target:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="EnlightTargetLevel" left="145" top="3" width="40" height="18" text="155">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
 
-          <control progid="DecalControls.StaticText" left="5" top="50" width="120" height="14" text="Medallions:" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="EnlightMedallionsNeeded" left="130" top="50" width="80" height="14" text="0" justify="Left"/>
+          <control progid="DecalControls.StaticText" name="EnlightLevelsInfo" left="195" top="5" width="60" height="16" text="(5 levels)" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+            <textcolor>-8355712</textcolor>
+          </control>
 
-          <control progid="DecalControls.StaticText" left="5" top="90" width="120" height="14" text="VoD Trophies:" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="EnlightVoDTrophiesNeeded" left="130" top="90" width="80" height="14" text="0" justify="Left"/>
-
-          <control progid="DecalControls.StaticText" left="5" top="110" width="120" height="14" text="Yellow Powders:" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="EnlightYellowPowdersNeeded" left="130" top="110" width="80" height="14" text="0" justify="Left"/>
-
-          <control progid="DecalControls.StaticText" left="5" top="130" width="80" height="14" text="Luminance Needed:" justify="Left"/>
-          <!--<control progid="DecalControls.StaticText" name="EnlightLuminanceNeeded" left="130" top="130" width="100" height="14" text="0" justify="Right"/>-->
-          <control progid="DecalControls.StaticText" name="EnlightLuminanceFormatted" left="130" top="130" width="450" height="14" text="0" justify="Left"/>
-
-          <control progid="DecalControls.StaticText" left="5" top="150" width="120" height="14" text="Coins Needed:" justify="Left"/>
-          <control progid="DecalControls.StaticText" name="EnlightCoinsNeeded" left="130" top="150" width="80" height="14" text="0" justify="Left"/>
+          <control progid="DecalControls.PushButton" name="EnlightCalculateButton" left="265" top="2" width="60" height="20" text="Calculate">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
         </control>
+
+        <!-- Column Headers -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="60" width="450" height="18">
+          <control progid="DecalControls.StaticText" left="5" top="2" width="40" height="14" text="Level" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="50" top="2" width="120" height="14" text="Requirements" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="175" top="2" width="120" height="14" text="Available" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="300" top="2" width="40" height="14" text="Ready" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+        </control>
+
+        <!-- Enlightenment Requirements List -->
+        <control progid="DecalControls.List" name="EnlightList" left="10" top="82" width="450" height="150">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="Level" fixedwidth="45"/>
+          <column progid="DecalControls.TextColumn" name="Requirements" fixedwidth="125"/>
+          <column progid="DecalControls.TextColumn" name="Available" fixedwidth="125"/>
+          <column progid="DecalControls.TextColumn" name="Status" fixedwidth="45"/>
+        </control>
+
+        <!-- Status and Helper Section -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="250" width="450" height="100">
+          <control progid="DecalControls.StaticText" name="EnlightStatusBadge" left="10" top="18" width="120" height="16" text="Enter levels above" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+            <fontstyle>1</fontstyle>
+            <textcolor>-8355712</textcolor>
+          </control>
+
+          <control progid="DecalControls.StaticText" name="EnlightHelper" left="10" top="0" width="440" height="16" text="💡 Click a level in the list to set it as your target" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <textcolor>-8355712</textcolor>
+          </control>
+          
+        <!-- Instructions -->
+          <control progid="DecalControls.StaticText" left="10" top="40" width="450" height="50" text="T=Tokens, M=Medallions, L=Luminance. For levels 151+: 1 Medallion requires 1 Token + 1 VoD Trophy + 1 Yellow Powder. Use '/ub enlightenment' command for detailed calculations." justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>7</fontsize>
+            <textcolor>-8355712</textcolor>
+          </control>
+        </control>
+
       </control>
     </page>
   </control>

@@ -517,7 +517,7 @@ namespace UtilityBelt.Tools {
                 var elapsed = currentTime - sessionStartTime;
 
                 // Debug session time calculation (remove this line once working)
-                Logger.WriteToChat($"Session Time Debug - Start: {sessionStartTime:HH:mm:ss}, Current: {currentTime:HH:mm:ss}, Elapsed: {elapsed.TotalSeconds:F1}s");
+                Logger.Debug($"Session Time Debug - Start: {sessionStartTime:HH:mm:ss}, Current: {currentTime:HH:mm:ss}, Elapsed: {elapsed.TotalSeconds:F1}s");
 
                 // Always show elapsed time
                 if (ShowElapsedTime.Value) {

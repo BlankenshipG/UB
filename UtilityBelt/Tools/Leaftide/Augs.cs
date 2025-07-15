@@ -145,7 +145,7 @@ namespace UtilityBelt.Tools {
                 long currentCumulativeCost = GetCumulativeCost(Current);
                 long result = targetCumulativeCost - currentCumulativeCost;
 
-                Logger.WriteToChat($"[CalculateLuminanceCost] {Name}: Target={Target}, Current={Current}, TargetCost={targetCumulativeCost:N0}, CurrentCost={currentCumulativeCost:N0}, Result={result:N0}");
+                //Logger.WriteToChat($"[CalculateLuminanceCost] {Name}: Target={Target}, Current={Current}, TargetCost={targetCumulativeCost:N0}, CurrentCost={currentCumulativeCost:N0}, Result={result:N0}");
 
                 return result;
             }
@@ -157,7 +157,7 @@ namespace UtilityBelt.Tools {
                 int softCap = GetSoftCap();
                 double incrementCost = BaseCost * (LinearPercent / 100.0);
 
-                Logger.WriteToChat($"[GetCumulativeCost] Starting calculation for {Name}, level: {augLevel}, BaseCost: {BaseCost}, IncrementCost: {incrementCost:N0}, SoftCap: {softCap}");
+                //Logger.WriteToChat($"[GetCumulativeCost] Starting calculation for {Name}, level: {augLevel}, BaseCost: {BaseCost}, IncrementCost: {incrementCost:N0}, SoftCap: {softCap}");
 
                 for (int i = 1; i <= augLevel; i++) {
                     double individualLevelCost;
@@ -197,14 +197,14 @@ namespace UtilityBelt.Tools {
 
                     if (i % 100 == 0 || i == augLevel || i >= softCap - 5) {
                         string status = i < softCap ? "NORMAL" : (i == softCap ? "SOFT CAP" : "POST-CAP");
-                        Logger.WriteToChat($"Level {i}: Individual={individualLevelCost:N0}, Status={status}, Running Total={totalCost:N0}");
+                        //Logger.WriteToChat($"Level {i}: Individual={individualLevelCost:N0}, Status={status}, Running Total={totalCost:N0}");
                     }
                 }
 
-                Logger.WriteToChat($"[GetCumulativeCost] Finished. Total Cumulative Cost = {totalCost:N0}");
+                //Logger.WriteToChat($"[GetCumulativeCost] Finished. Total Cumulative Cost = {totalCost:N0}");
 
                 if (totalCost < 0 || double.IsNaN(totalCost) || double.IsInfinity(totalCost)) {
-                    Logger.WriteToChat("[GetCumulativeCost] ⚠️ Invalid totalCost detected. Returning 0.");
+                    //Logger.WriteToChat("[GetCumulativeCost] ⚠️ Invalid totalCost detected. Returning 0.");
                     return 0;
                 }
 
