@@ -74,7 +74,7 @@ namespace UtilityBelt.Tools {
         public readonly Setting<bool> DebugMode = new Setting<bool>(false);
 
         [Summary("Automatically stop monitoring after successful enlightenment")]
-        public readonly Setting<bool> AutoStopAfterSuccess = new Setting<bool>(true);
+        public readonly Setting<bool> AutoStopAfterSuccess = new Setting<bool>(false);
 
         [Summary("Test mode - show what would happen without actually enlightening")]
         public readonly Setting<bool> TestMode = new Setting<bool>(false);
@@ -146,19 +146,33 @@ namespace UtilityBelt.Tools {
         }
 
         private void AutoEnlightenEnabled_Changed(object sender, SettingChangedEventArgs e) {
+            Logger.WriteToChat($"[DEBUG] AutoEnlightenEnabled_Changed fired. New value: {AutoEnlightenEnabled.Value}");
+            
+            if (!AutoEnlightenEnabled.Value) {
+                // Reset all flags when disabling
+                isAttemptingEnlighten = false;
+                lastEnlightenAttempt = DateTime.MinValue;
+                Logger.WriteToChat("[DEBUG] Reset enlightenment flags (disabled)");
+            }
+            else {
+                // Reset flags when enabling to ensure fresh start
+                isAttemptingEnlighten = false;
+                lastEnlightenAttempt = DateTime.MinValue;
+                Logger.WriteToChat("[DEBUG] Reset enlightenment flags (enabled)");
+            }
+
             if (AutoEnlightenEnabled.Value && IsCompatibleServer()) {
                 autoEnlightenTimer.Start();
-                WriteToChat("Auto-enlighten monitoring enabled");
+                Logger.WriteToChat("Enlightenment: Auto-enlighten monitoring enabled");
             }
             else {
                 autoEnlightenTimer.Stop();
-                WriteToChat("Auto-enlighten monitoring disabled");
+                Logger.WriteToChat("Enlightenment: Auto-enlighten monitoring disabled");
             }
-
             // Update button text if UI is available
             try {
                 if (UB.LeaftideView?.view != null) {
-                    var autoEnlightenButton = (HudButton)UB.LeaftideView.view["AutoEnlightenEnable"];
+                    var autoEnlightenButton = (HudButton)UB.LeaftideView.view["AutoEnlightenEnabled"];
                     if (autoEnlightenButton != null) {
                         UpdateAutoEnlightenButtonText(autoEnlightenButton);
                     }
@@ -187,17 +201,34 @@ namespace UtilityBelt.Tools {
         }
 
         private void AutoEnlightenTimer_Tick(object sender, EventArgs e) {
-            if (!AutoEnlightenEnabled.Value || isAttemptingEnlighten || !IsCompatibleServer()) return;
+            Logger.WriteToChat("[DEBUG] AutoEnlightenTimer_Tick fired");
+            Logger.WriteToChat($"[DEBUG] AutoEnlightenEnabled: {AutoEnlightenEnabled.Value}, isAttemptingEnlighten: {isAttemptingEnlighten}, IsCompatibleServer: {IsCompatibleServer()}");
+            if (!AutoEnlightenEnabled.Value || isAttemptingEnlighten || !IsCompatibleServer()) {
+                Logger.WriteToChat("[DEBUG] AutoEnlightenTimer_Tick: Not enabled, already attempting, or not compatible server");
+                return;
+            }
 
+            Logger.WriteToChat("[DEBUG] AutoEnlightenTimer_Tick after first check");
             try {
                 // Update timer interval if it changed
                 if (autoEnlightenTimer.Interval != CheckIntervalSeconds.Value * 1000) {
+                    Logger.WriteToChat($"[DEBUG] AutoEnlightenTimer_Tick: Interval changed to {CheckIntervalSeconds.Value}s");
                     autoEnlightenTimer.Interval = CheckIntervalSeconds.Value * 1000;
                 }
 
+                Logger.WriteToChat("[DEBUG] AutoEnlightenTimer_Tick after second check");
                 // Only show the debug message if we're actually in debug mode (not test mode)
                 if (DebugMode.Value && !TestMode.Value) {
-                    WriteToChat($"[DEBUG] Checking auto-enlighten eligibility...");
+                    Logger.WriteToChat("[DEBUG] Checking auto-enlighten eligibility...");
+                }
+
+                // Add more logging in requirements check
+                var currentLevel = UB.Core.CharacterFilter.Level;
+                var enlightenmentCount = GetEnlightenmentCount();
+                int requiredLevel = 275 + enlightenmentCount;
+                if (currentLevel < requiredLevel) {
+                    Logger.WriteToChat($"[DEBUG] AutoEnlightenTimer_Tick: Level {currentLevel} below required enlightenment level {requiredLevel} (enlightenment count: {enlightenmentCount})");
+                    return;
                 }
 
                 CheckAutoEnlightenRequirements();
@@ -211,18 +242,27 @@ namespace UtilityBelt.Tools {
             try {
                 var message = e.Text.ToLower();
 
+                // Debug logging for all status messages during enlightenment attempts
+                if (isAttemptingEnlighten) {
+                    Logger.WriteToChat($"[DEBUG] Status message during enlightenment: {e.Text}");
+                }
+                
+                // Debug logging for all status messages (temporarily)
+                Logger.WriteToChat($"[DEBUG] ALL Status message: {e.Text}");
+
                 // Check for enlightenment success
                 if (message.Contains("you have been enlightened") ||
-                    message.Contains("enlightenment successful")) {
+                    message.Contains("enlightenment successful") ||
+                    message.Contains("you have risen to a higher tier of enlightenment")) {
 
-                    WriteToChat("Enlightenment successful!");
+                    Logger.WriteToChat("Enlightenment successful!");
 
                     if (AutoStopAfterSuccess.Value) {
                         AutoEnlightenEnabled.Value = false;
-                        WriteToChat("Auto-enlighten disabled after successful enlightenment");
+                        Logger.WriteToChat("Auto-enlighten disabled after successful enlightenment");
                     }
 
-                    isAttemptingEnlighten = false;
+                    CleanupEnlightenmentAttempt();
 
                     // Refresh the calculator with new level
                     SetDefaultValues();
@@ -231,12 +271,18 @@ namespace UtilityBelt.Tools {
                 // Check for enlightenment failure messages
                 else if (message.Contains("you must be outside") ||
                          message.Contains("you must not be moving") ||
-                         message.Contains("you do not meet the requirements")) {
+                         message.Contains("you do not meet the requirements") ||
+                         message.Contains("you must be level 275 plus 1 per previous enlightenment")) {
 
-                    if (DebugMode.Value) {
-                        WriteToChat($"[DEBUG] Enlightenment failed: {e.Text}");
-                    }
-                    isAttemptingEnlighten = false;
+                    Logger.WriteToChat($"[DEBUG] Enlightenment failed: {e.Text}");
+                    CleanupEnlightenmentAttempt();
+                }
+                // Check for confirmation dialog messages
+                else if (message.Contains("are you sure") ||
+                         message.Contains("confirm") ||
+                         message.Contains("proceed")) {
+                    
+                    Logger.WriteToChat($"[DEBUG] Confirmation dialog detected: {e.Text}");
                 }
             }
             catch (Exception ex) {
@@ -284,12 +330,9 @@ namespace UtilityBelt.Tools {
                 var autoEnlightenButton = (HudButton)leaftideView["AutoEnlightenEnable"];
                 if (autoEnlightenButton != null) {
                     autoEnlightenButton.Hit += (s, e) => {
-                        if (!IsCompatibleServer()) {
-                            WriteToChat("Auto-enlighten is not available on this server");
-                            return;
-                        }
+                        Logger.WriteToChat("[DEBUG] AutoEnlighten button clicked. Current value: " + AutoEnlightenEnabled.Value);
                         AutoEnlightenEnabled.Value = !AutoEnlightenEnabled.Value;
-                        UpdateAutoEnlightenButtonText(autoEnlightenButton);
+                        // Do NOT call UpdateAutoEnlightenButtonText here; let the Changed event handle it
                     };
                     UpdateAutoEnlightenButtonText(autoEnlightenButton);
                 }
@@ -319,7 +362,7 @@ namespace UtilityBelt.Tools {
         private int GetCharacterEnlightenmentLevel() {
             WorldObject wo;
             try {
-                // Get character's current enlightenment level using WorldObject
+                // Get character's current enlightenment level using WorldObjects
                 wo = UB.Core.WorldFilter[UB.Core.CharacterFilter.Id];
 
                 if (wo != null) {
@@ -347,6 +390,14 @@ namespace UtilityBelt.Tools {
                 Logger.Debug($"Error getting character enlightenment level: {ex.Message}");
                 return 150; // Safe fallback
             }
+        }
+
+        // Helper to get enlightenment count (number of times enlightened)
+        private int GetEnlightenmentCount() {
+            // This should match how the code determines enlightenment level elsewhere
+            // For InfiniteLeaftide, enlightenment level is stored as a value on the character
+            // Example: GetCharacterEnlightenmentLevel() returns the enlightenment count
+            return GetCharacterEnlightenmentLevel();
         }
 
         private void SetDefaultValues() {
@@ -703,28 +754,35 @@ namespace UtilityBelt.Tools {
 
         private void CheckAutoEnlightenRequirements() {
             try {
-                var currentLevel = GetCharacterEnlightenmentLevel();
+                Logger.WriteToChat("CheckAutoEnlightenRequirements");
+                var currentLevel = UB.Core.CharacterFilter.Level;
 
-                if (currentLevel < MinimumLevel.Value) {
+                var enlightenmentCount = GetEnlightenmentCount();
+                int requiredLevel = 275 + enlightenmentCount;
+                if (currentLevel < requiredLevel) {
                     if (DebugMode.Value) {
-                        WriteToChat($"[DEBUG] Level {currentLevel} below minimum threshold ({MinimumLevel.Value})");
+                        Logger.WriteToChat($"[DEBUG] Level {currentLevel} below required enlightenment level {requiredLevel} (enlightenment count: {enlightenmentCount})");
                     }
                     return;
                 }
 
+
+                Logger.WriteToChat("after level check");
                 // Check if we have materials for the next level
-                var nextLevel = currentLevel + 1;
+                var nextLevel = enlightenmentCount + 1;
                 var materialsNeeded = CalculateMaterialsForLevel(nextLevel);
                 var materialsAvailable = GetAvailableMaterials();
 
                 bool hasRequirements = CheckMaterialRequirements(materialsNeeded, materialsAvailable);
+
+                Logger.WriteToChat("has requirements: " + hasRequirements.ToString());
 
                 if (hasRequirements) {
                     // Check cooldown
                     var timeSinceLastAttempt = (DateTime.Now - lastEnlightenAttempt).TotalSeconds;
                     if (timeSinceLastAttempt < ENLIGHTEN_COOLDOWN_SECONDS) {
                         if (DebugMode.Value) {
-                            WriteToChat($"[DEBUG] Enlightenment on cooldown: {ENLIGHTEN_COOLDOWN_SECONDS - timeSinceLastAttempt:F0}s remaining");
+                            Logger.WriteToChat($"[DEBUG] Enlightenment on cooldown: {ENLIGHTEN_COOLDOWN_SECONDS - timeSinceLastAttempt:F0}s remaining");
                         }
                         return;
                     }
@@ -732,7 +790,7 @@ namespace UtilityBelt.Tools {
                     AttemptEnlightenment(false);
                 }
                 else if (DebugMode.Value && !TestMode.Value) {
-                    WriteToChat($"[DEBUG] Insufficient materials for level {nextLevel} enlightenment");
+                    Logger.WriteToChat($"[DEBUG] Insufficient materials for level {nextLevel} enlightenment");
                 }
             }
             catch (Exception ex) {
@@ -790,32 +848,95 @@ namespace UtilityBelt.Tools {
         }
 
         private bool CheckMaterialRequirements(MaterialRequirements needed, MaterialRequirements available) {
-            return available.TokensAvailable >= needed.TokensNeeded &&
-                   available.MedallionsAvailable >= needed.MedallionsNeeded &&
-                   available.VoDTrophiesAvailable >= needed.VoDTrophiesNeeded &&
-                   available.YellowPowdersAvailable >= needed.YellowPowdersNeeded &&
-                   //available.CoinsAvailable >= needed.CoinsNeeded &&
-                   available.LuminanceAvailable >= needed.LuminanceNeeded;
+            Logger.WriteToChat($"[DEBUG] CheckMaterialRequirements:");
+            Logger.WriteToChat($"  Tokens: needed={needed.TokensNeeded}, available={available.TokensAvailable}");
+            Logger.WriteToChat($"  Medallions: needed={needed.MedallionsNeeded}, available={available.MedallionsAvailable}");
+            Logger.WriteToChat($"  VoD Trophies: needed={needed.VoDTrophiesNeeded}, available={available.VoDTrophiesAvailable}");
+            Logger.WriteToChat($"  Yellow Powders: needed={needed.YellowPowdersNeeded}, available={available.YellowPowdersAvailable}");
+            Logger.WriteToChat($"  Luminance: needed={needed.LuminanceNeeded}, available={available.LuminanceAvailable}");
+            Logger.WriteToChat($"  Coins: needed={needed.CoinsNeeded}, available={available.CoinsAvailable}");
+            bool hasRequirements =
+                available.TokensAvailable >= needed.TokensNeeded &&
+                available.MedallionsAvailable >= needed.MedallionsNeeded &&
+                available.VoDTrophiesAvailable >= needed.VoDTrophiesNeeded &&
+                available.YellowPowdersAvailable >= needed.YellowPowdersNeeded &&
+                available.LuminanceAvailable >= needed.LuminanceNeeded &&
+                available.CoinsAvailable >= needed.CoinsNeeded;
+            Logger.WriteToChat($"[DEBUG] CheckMaterialRequirements result: {hasRequirements}");
+            return hasRequirements;
         }
 
-        private void AttemptEnlightenment(bool manual) {
-            try {
-                // Check basic requirements first
-                if (RequireStationary.Value && IsCharacterMoving()) {
-                    if (manual || DebugMode.Value) {
-                        WriteToChat("Cannot enlighten: Character is moving");
+        // Helper to auto-spend XP before enlightenment
+        private async System.Threading.Tasks.Task AutoSpendXPBeforeEnlightenAsync()
+        {
+            var preferredOrder = new[] { "stamina", "health", "mana", "strength", "endurance", "coordination", "quickness", "focus", "self" };
+            var attrAbbrevs = new Dictionary<string, string> {
+                {"strength", "str"}, {"endurance", "end"}, {"coordination", "coo"}, {"quickness", "qui"}, {"focus", "foc"}, {"self", "sel"},
+                {"health", "hea"}, {"stamina", "sta"}, {"mana", "man"}
+            };
+            long unassignedXP = UB.Core.CharacterFilter.UnassignedXP;
+            int maxTries = 100;
+            while (unassignedXP > 0 && maxTries-- > 0) {
+                bool spent = false;
+                foreach (var attr in preferredOrder) {
+                    var abbrev = attrAbbrevs[attr];
+                    UB.Core.Actions.InvokeChatParser($"/attr {abbrev} 1");
+                    await System.Threading.Tasks.Task.Delay(300);
+                    long newXP = UB.Core.CharacterFilter.UnassignedXP;
+                    if (newXP < unassignedXP) {
+                        unassignedXP = newXP;
+                        spent = true;
+                        break;
+                    }
+                }
+                if (!spent) break;
+            }
+        }
+
+        private async void AttemptEnlightenment(bool manual)
+        {
+            try
+            {
+                Logger.WriteToChat("attemptingEnlighten");
+                
+                // Get current enlightenment level before attempt
+                var levelBeforeAttempt = GetCharacterEnlightenmentLevel();
+                Logger.WriteToChat($"[DEBUG] Current enlightenment level before attempt: {levelBeforeAttempt}");
+                
+                // Auto-spend XP before enlightenment
+                await AutoSpendXPBeforeEnlightenAsync();
+
+                // Jump to ensure we're outside before enlightenment
+                Logger.WriteToChat("[DEBUG] Jumping to ensure we're outside...");
+                UB.Jumper.SimpleJump(10);
+                
+                // Wait a moment for jump to complete
+                await System.Threading.Tasks.Task.Delay(2000);
+
+                // Set up direct confirmation request handling for enlightenment
+                Logger.WriteToChat("[DEBUG] Setting up direct confirmation request handling for enlightenment...");
+                UBHelper.ConfirmationRequest.ConfirmationRequestEvent += EnlightenmentConfirmationRequest;
+
+                if (RequireStationary.Value && IsCharacterMoving())
+                {
+                    if (manual || DebugMode.Value)
+                    {
+                        Logger.WriteToChat("Cannot enlighten: Character must not be moving");
                     }
                     return;
                 }
 
-                if (RequireOutside.Value && !IsCharacterOutside()) {
-                    if (manual || DebugMode.Value) {
-                        WriteToChat("Cannot enlighten: Character must be outside");
+                if (RequireOutside.Value && !IsCharacterOutside())
+                {
+                    if (manual || DebugMode.Value)
+                    {
+                        Logger.WriteToChat("Cannot enlighten: Character must be outside");
                     }
                     return;
                 }
 
-                if (!manual && (DateTime.Now - lastEnlightenAttempt).TotalSeconds < ENLIGHTEN_COOLDOWN_SECONDS) {
+                if (!manual && (DateTime.Now - lastEnlightenAttempt).TotalSeconds < ENLIGHTEN_COOLDOWN_SECONDS)
+                {
                     return;
                 }
 
@@ -823,30 +944,98 @@ namespace UtilityBelt.Tools {
                 lastEnlightenAttempt = DateTime.Now;
 
                 // Send the enlightenment command
+                Logger.WriteToChat("[DEBUG] Sending /enl command...");
                 UB.Core.Actions.InvokeChatParser("/enl");
 
-                var currentLevel = GetCharacterEnlightenmentLevel();
-                WriteToChat($"Attempting enlightenment from level {currentLevel}...");
+                Logger.WriteToChat($"Attempting enlightenment from level {levelBeforeAttempt}...");
 
-                if (DebugMode.Value) {
-                    WriteToChat($"[DEBUG] Enlightenment command sent at {DateTime.Now:HH:mm:ss}");
+                if (DebugMode.Value)
+                {
+                    Logger.WriteToChat($"[DEBUG] Enlightenment command sent at {DateTime.Now:HH:mm:ss}");
                 }
 
-                // Set a timeout to reset the attempting flag
-                Timer timeoutTimer = new Timer();
-                timeoutTimer.Interval = 10000; // 10 seconds
-                timeoutTimer.Tick += (s, e) => {
-                    timeoutTimer.Stop();
-                    timeoutTimer.Dispose();
-                    isAttemptingEnlighten = false;
-                };
-                timeoutTimer.Start();
-
+                // Start monitoring for enlightenment level change
+                Logger.WriteToChat("[DEBUG] About to start enlightenment level monitoring...");
+                StartEnlightenmentMonitoring(levelBeforeAttempt);
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 Logger.LogException(ex);
                 isAttemptingEnlighten = false;
             }
+        }
+
+        private void StartEnlightenmentMonitoring(int levelBeforeAttempt)
+        {
+            var targetLevel = levelBeforeAttempt + 1;
+            Logger.WriteToChat($"[DEBUG] Monitoring for enlightenment level change: {levelBeforeAttempt} -> {targetLevel}");
+            
+            // Create a timer to check for level change
+            Timer levelCheckTimer = new Timer();
+            levelCheckTimer.Interval = 1000; // Check every second
+            levelCheckTimer.Tick += (s, e) =>
+            {
+                try
+                {
+                    Logger.WriteToChat("[DEBUG] Level check timer fired");
+                    var currentLevel = GetCharacterEnlightenmentLevel();
+                    var timeSinceAttempt = (DateTime.Now - lastEnlightenAttempt).TotalSeconds;
+                    Logger.WriteToChat($"[DEBUG] Current enlightenment level: {currentLevel}, waiting for: {targetLevel}, time since attempt: {timeSinceAttempt:F1}s");
+                    
+                    if (currentLevel >= targetLevel)
+                    {
+                        Logger.WriteToChat($"[DEBUG] Enlightenment successful! Level changed from {levelBeforeAttempt} to {currentLevel}");
+                        levelCheckTimer.Stop();
+                        levelCheckTimer.Dispose();
+                        CleanupEnlightenmentAttempt();
+                    }
+                    else if (timeSinceAttempt > 30) // 30 second timeout
+                    {
+                        Logger.WriteToChat($"[DEBUG] Enlightenment monitoring timeout (30s), resetting flags. Final level: {currentLevel}");
+                        levelCheckTimer.Stop();
+                        levelCheckTimer.Dispose();
+                        CleanupEnlightenmentAttempt();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogException(ex);
+                    levelCheckTimer.Stop();
+                    levelCheckTimer.Dispose();
+                    CleanupEnlightenmentAttempt();
+                }
+            };
+            levelCheckTimer.Start();
+            Logger.WriteToChat("[DEBUG] Started enlightenment level monitoring");
+        }
+
+        private void EnlightenmentConfirmationRequest(object sender, UBHelper.ConfirmationRequest.ConfirmationRequestEventArgs e)
+        {
+            try
+            {
+                Logger.WriteToChat($"[DEBUG] Confirmation request received: {e.Confirm} - {e.Text}");
+                
+                // Check if this is an enlightenment confirmation dialog
+                if (e.Text.Contains("enlighten") || e.Text.Contains("Enlighten") || e.Text.Contains("confirm"))
+                {
+                    Logger.WriteToChat("[DEBUG] Enlightenment confirmation dialog detected, clicking Yes");
+                    e.ClickYes = true;
+                    CleanupEnlightenmentAttempt();
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex);
+                CleanupEnlightenmentAttempt();
+            }
+        }
+
+        private void CleanupEnlightenmentAttempt()
+        {
+            // Remove the confirmation request handler
+            UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= EnlightenmentConfirmationRequest;
+            isAttemptingEnlighten = false;
+            Logger.WriteToChat("[DEBUG] Enlightenment attempt cleanup completed");
         }
 
         private bool IsCharacterMoving() {
@@ -1026,35 +1215,35 @@ namespace UtilityBelt.Tools {
                     var materials = CalculateMaterialsNeeded(currentLevel, targetLevel);
                     int levelsToGain = Math.Max(0, targetLevel - currentLevel);
 
-                    WriteToChat($"Enlightenment {currentLevel} → {targetLevel} ({levelsToGain} levels):");
-                    WriteToChat($"  Tokens: {materials.TokensNeeded:N0}");
-                    WriteToChat($"  Medallions: {materials.MedallionsNeeded:N0}");
-                    WriteToChat($"  VoD Trophies: {materials.VoDTrophiesNeeded:N0}");
-                    WriteToChat($"  Yellow Powders: {materials.YellowPowdersNeeded:N0}");
-                    //WriteToChat($"  Coins: {materials.CoinsNeeded:N0}");
-                    WriteToChat($"  Luminance: {materials.LuminanceNeeded:N0}");// ({FormatLargeNumber(materials.LuminanceNeeded)})");
+                    Logger.WriteToChat($"Enlightenment {currentLevel} → {targetLevel} ({levelsToGain} levels):");
+                    Logger.WriteToChat($"  Tokens: {materials.TokensNeeded:N0}");
+                    Logger.WriteToChat($"  Medallions: {materials.MedallionsNeeded:N0}");
+                    Logger.WriteToChat($"  VoD Trophies: {materials.VoDTrophiesNeeded:N0}");
+                    Logger.WriteToChat($"  Yellow Powders: {materials.YellowPowdersNeeded:N0}");
+                    //Logger.WriteToChat($"  Coins: {materials.CoinsNeeded:N0}");
+                    Logger.WriteToChat($"  Luminance: {materials.LuminanceNeeded:N0}");// ({FormatLargeNumber(materials.LuminanceNeeded)})");
                 }
                 else {
                     // Open the calculator window
                     if (UB.LeaftideView != null) {
                         UB.LeaftideView.Show();
-                        WriteToChat("Opening enlightenment calculator");
+                        Logger.WriteToChat("Opening enlightenment calculator");
                     }
                     else {
-                        WriteToChat("Enlightenment calculator window not available");
+                        Logger.WriteToChat("Enlightenment calculator window not available");
                     }
                 }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                WriteToChat($"Error in enlightenment command: {ex.Message}");
+                Logger.WriteToChat($"Error in enlightenment command: {ex.Message}");
             }
         }
 
-        [CommandPattern("enlighten", @"^ *(?<Action>(now|status|toggle|enable|disable|check|test))$")]
+        [CommandPattern("enlighten", @"^ *(?<Action>(now|status|toggle|enable|disable|check|test|reset))$")]
         public void DoEnlightenCommand(string command, Match args) {
             if (!IsCompatibleServer()) {
-                WriteToChat("Auto-Enlighten functionality is only available on InfiniteLeaftide server");
+                Logger.WriteToChat("Auto-Enlighten functionality is only available on InfiniteLeaftide server");
                 return;
             }
 
@@ -1069,22 +1258,27 @@ namespace UtilityBelt.Tools {
                     break;
                 case "toggle":
                     AutoEnlightenEnabled.Value = !AutoEnlightenEnabled.Value;
-                    WriteToChat($"Auto-enlighten {(AutoEnlightenEnabled.Value ? "enabled" : "disabled")}");
+                    Logger.WriteToChat($"Auto-enlighten {(AutoEnlightenEnabled.Value ? "enabled" : "disabled")}");
                     break;
                 case "enable":
                     AutoEnlightenEnabled.Value = true;
-                    WriteToChat("Auto-enlighten enabled");
+                    Logger.WriteToChat("Auto-enlighten enabled");
                     break;
                 case "disable":
                     AutoEnlightenEnabled.Value = false;
-                    WriteToChat("Auto-enlighten disabled");
+                    Logger.WriteToChat("Auto-enlighten disabled");
                     break;
                 case "check":
                     CheckEnlightenmentRequirementsManual();
                     break;
                 case "test":
                     TestMode.Value = !TestMode.Value;
-                    WriteToChat($"Test mode {(TestMode.Value ? "enabled" : "disabled")} - {(TestMode.Value ? "will show what would happen without actually enlightening" : "will actually attempt enlightenment")}");
+                    Logger.WriteToChat($"Test mode {(TestMode.Value ? "enabled" : "disabled")} - {(TestMode.Value ? "will show what would happen without actually enlightening" : "will actually attempt enlightenment")}");
+                    break;
+                case "reset":
+                    isAttemptingEnlighten = false;
+                    lastEnlightenAttempt = DateTime.MinValue;
+                    Logger.WriteToChat("Enlightenment flags reset manually");
                     break;
             }
         }
@@ -1096,14 +1290,14 @@ namespace UtilityBelt.Tools {
             var materialsAvailable = GetAvailableMaterials();
             var hasRequirements = CheckMaterialRequirements(materialsNeeded, materialsAvailable);
 
-            WriteToChat($"=== Auto-Enlighten Status ===");
-            WriteToChat($"Auto-Enlighten: {AutoEnlightenEnabled.Value}");
-            WriteToChat($"Current Level: {currentLevel}");
-            WriteToChat($"Next Level: {nextLevel}");
-            WriteToChat($"Requirements Met: {(hasRequirements ? "YES" : "NO")}");
-            WriteToChat($"Check Interval: {CheckIntervalSeconds.Value}s");
-            WriteToChat($"Minimum Level: {MinimumLevel.Value}");
-            WriteToChat($"Last Attempt: {(lastEnlightenAttempt == DateTime.MinValue ? "Never" : $"{(DateTime.Now - lastEnlightenAttempt).TotalSeconds:F0}s ago")}");
+            Logger.WriteToChat($"=== Auto-Enlighten Status ===");
+            Logger.WriteToChat($"Auto-Enlighten: {AutoEnlightenEnabled.Value}");
+            Logger.WriteToChat($"Current Level: {currentLevel}");
+            Logger.WriteToChat($"Next Level: {nextLevel}");
+            Logger.WriteToChat($"Requirements Met: {(hasRequirements ? "YES" : "NO")}");
+            Logger.WriteToChat($"Check Interval: {CheckIntervalSeconds.Value}s");
+            Logger.WriteToChat($"Minimum Level: {MinimumLevel.Value}");
+            Logger.WriteToChat($"Last Attempt: {(lastEnlightenAttempt == DateTime.MinValue ? "Never" : $"{(DateTime.Now - lastEnlightenAttempt).TotalSeconds:F0}s ago")}");
         }
 
         private void CheckEnlightenmentRequirementsManual() {
@@ -1114,46 +1308,46 @@ namespace UtilityBelt.Tools {
                 var materialsAvailable = GetAvailableMaterials();
                 bool hasRequirements = CheckMaterialRequirements(materialsNeeded, materialsAvailable);
 
-                WriteToChat($"=== Enlightenment Check (Level {currentLevel} → {nextLevel}) ===");
-                WriteToChat($"Tokens needed: {materialsNeeded.TokensNeeded} (have: {materialsAvailable.TokensAvailable})");
-                WriteToChat($"Medallions needed: {materialsNeeded.MedallionsNeeded} (have: {materialsAvailable.MedallionsAvailable})");
+                Logger.WriteToChat($"=== Enlightenment Check (Level {currentLevel} → {nextLevel}) ===");
+                Logger.WriteToChat($"Tokens needed: {materialsNeeded.TokensNeeded} (have: {materialsAvailable.TokensAvailable})");
+                Logger.WriteToChat($"Medallions needed: {materialsNeeded.MedallionsNeeded} (have: {materialsAvailable.MedallionsAvailable})");
 
                 if (nextLevel >= 151) {
-                    WriteToChat($"VoD Trophies needed: {materialsNeeded.VoDTrophiesNeeded} (have: {materialsAvailable.VoDTrophiesAvailable})");
-                    WriteToChat($"Yellow Powders needed: {materialsNeeded.YellowPowdersNeeded} (have: {materialsAvailable.YellowPowdersAvailable})");
+                    Logger.WriteToChat($"VoD Trophies needed: {materialsNeeded.VoDTrophiesNeeded} (have: {materialsAvailable.VoDTrophiesAvailable})");
+                    Logger.WriteToChat($"Yellow Powders needed: {materialsNeeded.YellowPowdersNeeded} (have: {materialsAvailable.YellowPowdersAvailable})");
                     // Removed coins line - they're not actually needed, just helpful for conversion
                 }
 
-                WriteToChat($"Luminance needed: {FormatLargeNumber(materialsNeeded.LuminanceNeeded)} (have: {FormatLargeNumber(materialsAvailable.LuminanceAvailable)})");
-                WriteToChat($"Requirements met: {(hasRequirements ? "YES" : "NO")}");
+                Logger.WriteToChat($"Luminance needed: {FormatLargeNumber(materialsNeeded.LuminanceNeeded)} (have: {FormatLargeNumber(materialsAvailable.LuminanceAvailable)})");
+                Logger.WriteToChat($"Requirements met: {(hasRequirements ? "YES" : "NO")}");
 
                 if (!hasRequirements) {
-                    WriteToChat("Missing materials:");
+                    Logger.WriteToChat("Missing materials:");
                     if (materialsAvailable.TokensAvailable < materialsNeeded.TokensNeeded) {
                         int tokensShort = materialsNeeded.TokensNeeded - materialsAvailable.TokensAvailable;
-                        WriteToChat($"  - {tokensShort} more Enlightenment Tokens");
+                        Logger.WriteToChat($"  - {tokensShort} more Enlightenment Tokens");
 
                         // Add token conversion helper
                         int coinsAvailable = materialsAvailable.CoinsAvailable;
                         int tokensFromCoins = coinsAvailable / 20;
                         if (coinsAvailable >= 20) {
-                            WriteToChat($"    (You have {coinsAvailable:N0} coins = {tokensFromCoins} tokens available for conversion)");
+                            Logger.WriteToChat($"    (You have {coinsAvailable:N0} coins = {tokensFromCoins} tokens available for conversion)");
                         }
                     }
                     if (materialsAvailable.MedallionsAvailable < materialsNeeded.MedallionsNeeded)
-                        WriteToChat($"  - {materialsNeeded.MedallionsNeeded - materialsAvailable.MedallionsAvailable} more Medallions");
+                        Logger.WriteToChat($"  - {materialsNeeded.MedallionsNeeded - materialsAvailable.MedallionsAvailable} more Medallions");
                     if (materialsAvailable.VoDTrophiesAvailable < materialsNeeded.VoDTrophiesNeeded)
-                        WriteToChat($"  - {materialsNeeded.VoDTrophiesNeeded - materialsAvailable.VoDTrophiesAvailable} more VoD Trophies");
+                        Logger.WriteToChat($"  - {materialsNeeded.VoDTrophiesNeeded - materialsAvailable.VoDTrophiesAvailable} more VoD Trophies");
                     if (materialsAvailable.YellowPowdersAvailable < materialsNeeded.YellowPowdersNeeded)
-                        WriteToChat($"  - {materialsNeeded.YellowPowdersNeeded - materialsAvailable.YellowPowdersAvailable} more Yellow Powders");
+                        Logger.WriteToChat($"  - {materialsNeeded.YellowPowdersNeeded - materialsAvailable.YellowPowdersAvailable} more Yellow Powders");
                     // Removed coins missing line since they're not actually required
                     if (materialsAvailable.LuminanceAvailable < materialsNeeded.LuminanceNeeded)
-                        WriteToChat($"  - {FormatLargeNumber(materialsNeeded.LuminanceNeeded - materialsAvailable.LuminanceAvailable)} more Luminance");
+                        Logger.WriteToChat($"  - {FormatLargeNumber(materialsNeeded.LuminanceNeeded - materialsAvailable.LuminanceAvailable)} more Luminance");
                 }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                WriteToChat($"Error checking requirements: {ex.Message}");
+                Logger.WriteToChat($"Error checking requirements: {ex.Message}");
             }
         }
         #endregion

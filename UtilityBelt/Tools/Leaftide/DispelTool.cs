@@ -35,9 +35,8 @@ namespace UtilityBelt.Tools {
 
         // UI Controls
         private HudCheckBox UIDispelEnabled;
-        private HudButton UIAutoEnlightenEnable; // Add this for the main tab button
-        private HudStaticText UIDispelStatus;
         private HudButton UIDispelNow;
+        private HudStaticText UIDispelStatus;
         private HudList UIDebuffList;
         private HudTextBox UIDispelCooldown;
         private HudCheckBox UIAutoDispelVuln;
@@ -105,98 +104,107 @@ namespace UtilityBelt.Tools {
             Logger.WriteToChat($"Total: {beneficial} beneficial, {harmful} harmful, {total} total");
         }
 
-        [CommandPattern("dispel", @"^ *include *add +(?<spell>.+)$")]
-        public void DoDispelIncludeAdd(string command, Match args) {
-            if (!IsCompatibleServer()) {
-                WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
-                return;
-            }
+        [CommandPattern("dispel", @"^ *(?<subcmd>include add|include remove|include list|include clear|help|now|status|toggle|enable|disable)(?: +(?<arg>.+))?$")]
+        public void DoDispel(string command, Match args) {
+            var subcmd = args.Groups["subcmd"].Value.Trim().ToLower();
+            var arg = args.Groups["arg"].Success ? args.Groups["arg"].Value.Trim() : null;
 
-            var spellName = args.Groups["spell"].Value.Trim();
-            if (string.IsNullOrEmpty(spellName)) {
-                WriteToChat("Please specify a spell name to include");
-                return;
+            switch (subcmd) {
+                case "include add":
+                    if (!IsCompatibleServer()) {
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        return;
+                    }
+                    if (string.IsNullOrEmpty(arg)) {
+                        WriteToChat("Please specify a spell name to include");
+                        return;
+                    }
+                    if (!DispelInclusions.Value.Contains(arg)) {
+                        DispelInclusions.Value.Add(arg);
+                        WriteToChat($"Added '{arg}' to dispel inclusions (will always be dispelled)");
+                    } else {
+                        WriteToChat($"'{arg}' is already in inclusions list");
+                    }
+                    break;
+                case "include remove":
+                    if (!IsCompatibleServer()) {
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        return;
+                    }
+                    if (DispelInclusions.Value.Remove(arg)) {
+                        WriteToChat($"Removed '{arg}' from dispel inclusions");
+                    } else {
+                        WriteToChat($"'{arg}' was not found in inclusions list");
+                    }
+                    break;
+                case "include list":
+                    if (!IsCompatibleServer()) {
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        return;
+                    }
+                    WriteToChat("=== Dispel Inclusions (Always Dispel) ===");
+                    if (DispelInclusions.Value.Count == 0) {
+                        WriteToChat("No inclusions configured");
+                    } else {
+                        foreach (var inclusion in DispelInclusions.Value) {
+                            WriteToChat($"  - {inclusion}");
+                        }
+                    }
+                    break;
+                case "include clear":
+                    if (!IsCompatibleServer()) {
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        return;
+                    }
+                    DispelInclusions.Value.Clear();
+                    WriteToChat("Cleared all dispel inclusions");
+                    break;
+                case "help":
+                    if (!IsCompatibleServer()) {
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        return;
+                    }
+                    WriteToChat("=== Dispel Tool Commands ===");
+                    WriteToChat("/ub dispel now - Cast dispel immediately");
+                    WriteToChat("/ub dispel status - Show current status");
+                    WriteToChat("/ub dispel toggle|enable|disable - Control auto-dispel");
+                    WriteToChat("");
+                    WriteToChat("=== Inclusions (Always Dispel) ===");
+                    WriteToChat("/ub dispel include add <spell> - Add to always dispel list");
+                    WriteToChat("/ub dispel include remove <spell> - Remove from always dispel list");
+                    WriteToChat("/ub dispel include list - Show always dispel list");
+                    WriteToChat("/ub dispel include clear - Clear always dispel list");
+                    WriteToChat("");
+                    WriteToChat("=== Exclusions (Never Dispel) ===");
+                    WriteToChat("/ub dispel exclude add <spell> - Add to never dispel list");
+                    WriteToChat("/ub dispel exclude remove <spell> - Remove from never dispel list");
+                    WriteToChat("/ub dispel exclude list - Show never dispel list");
+                    WriteToChat("/ub dispel exclude clear - Clear never dispel list");
+                    WriteToChat("");
+                    WriteToChat("Note: Inclusions take priority over automatic detection and exclusions");
+                    break;
+                case "now":
+                    AttemptDispel(true);
+                    break;
+                case "status":
+                    ShowStatus();
+                    break;
+                case "toggle":
+                    AutoDispelEnabled.Value = !AutoDispelEnabled.Value;
+                    WriteToChat($"Auto-dispel {(AutoDispelEnabled.Value ? "enabled" : "disabled")}");
+                    break;
+                case "enable":
+                    AutoDispelEnabled.Value = true;
+                    WriteToChat("Auto-dispel enabled");
+                    break;
+                case "disable":
+                    AutoDispelEnabled.Value = false;
+                    WriteToChat("Auto-dispel disabled");
+                    break;
+                default:
+                    WriteToChat("Unknown dispel subcommand. Type '/ub dispel help' for usage.");
+                    break;
             }
-
-            if (!DispelInclusions.Value.Contains(spellName)) {
-                DispelInclusions.Value.Add(spellName);
-                WriteToChat($"Added '{spellName}' to dispel inclusions (will always be dispelled)");
-            }
-            else {
-                WriteToChat($"'{spellName}' is already in inclusions list");
-            }
-        }
-
-        [CommandPattern("dispel", @"^ *include *remove +(?<spell>.+)$")]
-        public void DoDispelIncludeRemove(string command, Match args) {
-            if (!IsCompatibleServer()) {
-                WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
-                return;
-            }
-
-            var spellName = args.Groups["spell"].Value.Trim();
-            if (DispelInclusions.Value.Remove(spellName)) {
-                WriteToChat($"Removed '{spellName}' from dispel inclusions");
-            }
-            else {
-                WriteToChat($"'{spellName}' was not found in inclusions list");
-            }
-        }
-
-        [CommandPattern("dispel", @"^ *include *list *$")]
-        public void DoDispelIncludeList(string command, Match args) {
-            if (!IsCompatibleServer()) {
-                WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
-                return;
-            }
-
-            WriteToChat("=== Dispel Inclusions (Always Dispel) ===");
-            if (DispelInclusions.Value.Count == 0) {
-                WriteToChat("No inclusions configured");
-            }
-            else {
-                foreach (var inclusion in DispelInclusions.Value) {
-                    WriteToChat($"  - {inclusion}");
-                }
-            }
-        }
-
-        [CommandPattern("dispel", @"^ *include *clear *$")]
-        public void DoDispelIncludeClear(string command, Match args) {
-            if (!IsCompatibleServer()) {
-                WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
-                return;
-            }
-
-            DispelInclusions.Value.Clear();
-            WriteToChat("Cleared all dispel inclusions");
-        }
-
-        [CommandPattern("dispel", @"^ *help *$")]
-        public void DoDispelHelp(string command, Match args) {
-            if (!IsCompatibleServer()) {
-                WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
-                return;
-            }
-
-            WriteToChat("=== Dispel Tool Commands ===");
-            WriteToChat("/ub dispel now - Cast dispel immediately");
-            WriteToChat("/ub dispel status - Show current status");
-            WriteToChat("/ub dispel toggle|enable|disable - Control auto-dispel");
-            WriteToChat("");
-            WriteToChat("=== Inclusions (Always Dispel) ===");
-            WriteToChat("/ub dispel include add <spell> - Add to always dispel list");
-            WriteToChat("/ub dispel include remove <spell> - Remove from always dispel list");
-            WriteToChat("/ub dispel include list - Show always dispel list");
-            WriteToChat("/ub dispel include clear - Clear always dispel list");
-            WriteToChat("");
-            WriteToChat("=== Exclusions (Never Dispel) ===");
-            WriteToChat("/ub dispel exclude add <spell> - Add to never dispel list");
-            WriteToChat("/ub dispel exclude remove <spell> - Remove from never dispel list");
-            WriteToChat("/ub dispel exclude list - Show never dispel list");
-            WriteToChat("/ub dispel exclude clear - Clear never dispel list");
-            WriteToChat("");
-            WriteToChat("Note: Inclusions take priority over automatic detection and exclusions");
         }
         #endregion
 
@@ -242,21 +250,6 @@ namespace UtilityBelt.Tools {
 
         [Summary("List of spell names or patterns to always dispel (case-insensitive). Takes priority over automatic detection and exclusions.")]
         public readonly CharacterState<ObservableCollection<string>> DispelInclusions = new CharacterState<ObservableCollection<string>>(new ObservableCollection<string>());
-
-        [Summary("Enable automatic enlightenment when requirements are met")]
-        public readonly Setting<bool> AutoEnlightenEnabled = new Setting<bool>(false);
-
-        [Summary("Minimum level to auto-enlighten (prevents accidental low-level enlightenment)")]
-        public readonly Setting<int> MinEnlightenLevel = new Setting<int>(150);
-
-        [Summary("Maximum level to auto-enlighten (0 = no limit)")]
-        public readonly Setting<int> MaxEnlightenLevel = new Setting<int>(200);
-
-        [Summary("Cooldown in seconds between enlightenment attempts")]
-        public readonly Setting<int> EnlightenCooldownSeconds = new Setting<int>(30);
-
-        [Summary("Auto-enlighten only when all required items are present")]
-        public readonly Setting<bool> RequireAllItems = new Setting<bool>(true);
         #endregion
 
 
@@ -279,15 +272,11 @@ namespace UtilityBelt.Tools {
             DispelExclusions.Changed += DispelExclusions_Changed;
             DispelInclusions.Changed += DispelInclusions_Changed;
 
-            // Hook up auto-enlighten setting
-            AutoEnlightenEnabled.Changed += AutoEnlightenEnabled_Changed;
-
             try {
                 // Initialize UI controls
                 UIDispelEnabled = (HudCheckBox)UB.LeaftideView.view["DispelEnabled"];
                 UIDispelStatus = (HudStaticText)UB.LeaftideView.view["DispelStatus"];
                 UIDispelNow = (HudButton)UB.LeaftideView.view["DispelNow"];
-                UIAutoEnlightenEnable = (HudButton)UB.LeaftideView.view["AutoEnlightenEnable"];
                 UIDebuffList = (HudList)UB.LeaftideView.view["DebuffList"];
                 UIDispelCooldown = (HudTextBox)UB.LeaftideView.view["DispelCooldown"];
                 UIAutoDispelVuln = (HudCheckBox)UB.LeaftideView.view["AutoDispelVuln"];
@@ -306,14 +295,6 @@ namespace UtilityBelt.Tools {
 
                 if (UIDispelNow != null) {
                     UIDispelNow.Hit += (s, e) => AttemptDispel(true);
-                }
-
-                if (UIAutoEnlightenEnable != null) {
-                    UIAutoEnlightenEnable.Hit += (s, e) => {
-                        AutoEnlightenEnabled.Value = !AutoEnlightenEnabled.Value;
-                        UpdateAutoEnlightenButton();
-                        WriteToChat($"Auto-Enlighten {(AutoEnlightenEnabled.Value ? "enabled" : "disabled")}");
-                    };
                 }
 
                 if (UIDispelCooldown != null) {
@@ -347,7 +328,6 @@ namespace UtilityBelt.Tools {
             // Update UI and visibility based on enabled state
             UpdateToolVisibility();
             UpdateUI();
-            UpdateAutoEnlightenButton();
 
             // Start timer if tool is already enabled (handles script restart while in-game)
             if (Enabled.Value) {
@@ -396,27 +376,6 @@ namespace UtilityBelt.Tools {
                 foreach (var inclusion in DispelInclusions.Value) {
                     Logger.WriteToChat($"[DEBUG] - Inclusion: {inclusion}");
                 }
-            }
-        }
-
-        private void AutoEnlightenEnabled_Changed(object sender, SettingChangedEventArgs e) {
-            UpdateAutoEnlightenButton();
-            if (AutoEnlightenEnabled.Value) {
-                WriteToChat("Auto-Enlighten enabled");
-            }
-            else {
-                WriteToChat("Auto-Enl    UpdateDebuffsList();\r\nighten disabled");
-            }
-        }
-
-        private void UpdateAutoEnlightenButton() {
-            try {
-                if (UIAutoEnlightenEnable != null) {
-                    UIAutoEnlightenEnable.Text = AutoEnlightenEnabled.Value ? "Auto-Enlighten: ON" : "Auto-Enlighten: OFF";
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
             }
         }
 
@@ -488,9 +447,7 @@ namespace UtilityBelt.Tools {
                 }
 
                 // Check for auto-enlightenment
-                if (AutoEnlightenEnabled.Value) {
-                    CheckForAutoEnlighten();
-                }
+                // Removed auto-enlightenment logic from DispelTool
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -569,10 +526,10 @@ namespace UtilityBelt.Tools {
                             AppliedTime = DateTime.Now.AddSeconds(-enchantment.Duration)
                         });
 
-                        Logger.WriteToChat($"[UpdateDebuffsList] *** HARMFUL: {spellName} (ID: {enchantment.SpellId})");
+                        //Logger.WriteToChat($"[UpdateDebuffsList] *** HARMFUL: {spellName} (ID: {enchantment.SpellId})");
                     }
                     else if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[UpdateDebuffsList] Beneficial: {spellName} (ID: {enchantment.SpellId})");
+                        //Logger.WriteToChat($"[UpdateDebuffsList] Beneficial: {spellName} (ID: {enchantment.SpellId})");
                     }
                 }
 
@@ -689,36 +646,22 @@ namespace UtilityBelt.Tools {
             try {
                 var spell = Lib.Spells.GetSpell(enchantment.SpellId);
                 if (spell != null) {
-                    // Always log for debugging
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Spell DB check for {name}: IsOffensive={spell.IsOffensive}, IsDebuff={spell.IsDebuff}");
-                    }
-
                     // If it's marked as offensive or a debuff, it's harmful
                     if (spell.IsOffensive || spell.IsDebuff) {
-                        Logger.WriteToChat($"[DEBUG] Spell DB says harmful: {name} (Offensive: {spell.IsOffensive}, Debuff: {spell.IsDebuff})");
                         return true;
                     }
 
                     // If we have spell data and it's not marked as harmful, trust that
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Spell DB says not harmful: {name}");
-                    }
                     return false;
                 }
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"[DEBUG] Error checking spell data for {name}: {ex.Message}");
+                // Silent error handling - spell data not available
             }
 
             // Only proceed with fallback detection if no spell data was found
-            Logger.WriteToChat($"[DEBUG] No spell data found for {name}, using fallback detection");
-
             // Fallback to known harmful spell list for edge cases
             if (KnownHarmfulSpells.Contains(name)) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Found in known harmful list: {name}");
-                }
                 return true;
             }
 
@@ -726,16 +669,10 @@ namespace UtilityBelt.Tools {
             foreach (var pattern in KnownHarmfulPatterns) {
                 // Use word boundary matching to avoid "vulnerability" matching "invulnerability"
                 if (Regex.IsMatch(lowerName, $@"\b{Regex.Escape(pattern.ToLower())}\b")) {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Matched harmful pattern '{pattern}': {name}");
-                    }
                     return true;
                 }
             }
 
-            if (UB.Plugin.Debug) {
-                Logger.WriteToChat($"[DEBUG] No harmful patterns matched for: {name}");
-            }
             return false;
         }
 
@@ -745,18 +682,7 @@ namespace UtilityBelt.Tools {
                 var spell = Lib.Spells.GetSpell(enchantment.SpellId);
 
                 if (spell == null) {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] No spell data found for ID: {enchantment.SpellId}");
-                    }
                     return false;
-                }
-
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Analyzing spell: {spell.Name}");
-                    Logger.WriteToChat($"[DEBUG] - IsDebuff: {spell.IsDebuff}");
-                    Logger.WriteToChat($"[DEBUG] - IsOffensive: {spell.IsOffensive}");
-                    Logger.WriteToChat($"[DEBUG] - Duration: {spell.Duration}");
-                    Logger.WriteToChat($"[DEBUG] - School: {spell.School.Name}");
                 }
 
                 // The IsDebuff property should tell us exactly what we need!
@@ -767,18 +693,13 @@ namespace UtilityBelt.Tools {
                 // Additional check: some harmful spells might not be flagged as debuffs
                 // but are offensive creature enchantments with duration
                 if (spell.IsOffensive && spell.School.Name == "Creature Enchantment" && spell.Duration > 0) {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Detected as offensive creature enchantment: {spell.Name}");
-                    }
                     return true;
                 }
 
                 return false;
             }
             catch (Exception ex) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Error analyzing spell properties: {ex.Message}");
-                }
+                // Silent error handling
                 return false;
             }
         }
@@ -855,36 +776,19 @@ namespace UtilityBelt.Tools {
         }
 
         private void CheckForAutoDispel() {
-            if (UB.Plugin.Debug) {
-                Logger.WriteToChat($"[DEBUG] CheckForAutoDispel: {currentDebuffs.Count} debuffs found");
-            }
-
             if (currentDebuffs.Count == 0) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] No debuffs to dispel");
-                }
                 return;
             }
 
             // Check cooldown
             var cooldownRemaining = DispelCooldownSeconds.Value - (DateTime.Now - lastDispelTime).TotalSeconds;
             if (cooldownRemaining > 0) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Dispel on cooldown: {cooldownRemaining:F1}s remaining");
-                }
                 return;
             }
 
             // Check if we're in the air
             if (AvoidDispelInAir.Value && IsCharacterInAir()) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Character in air, avoiding dispel");
-                }
                 return;
-            }
-
-            if (UB.Plugin.Debug) {
-                Logger.WriteToChat($"[DEBUG] All conditions met, attempting dispel");
             }
 
             // Attempt dispel
@@ -1109,47 +1013,13 @@ namespace UtilityBelt.Tools {
         }
 
         #region Commands
-        [CommandPattern("dispel", @"^ *(?<Action>(now|status|toggle|enable|disable))$")]
-        public void DoDispelCommand(string command, Match args) {
-            if (!IsCompatibleServer()) {
-                WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
-                return;
-            }
-
-            var action = args.Groups["Action"].Value.Trim().ToLower();
-
-            switch (action) {
-                case "now":
-                    AttemptDispel(true);
-                    break;
-                case "status":
-                    ShowStatus();
-                    break;
-                case "toggle":
-                    AutoDispelEnabled.Value = !AutoDispelEnabled.Value;
-                    WriteToChat($"Auto-dispel {(AutoDispelEnabled.Value ? "enabled" : "disabled")}");
-                    break;
-                case "enable":
-                    AutoDispelEnabled.Value = true;
-                    WriteToChat("Auto-dispel enabled");
-                    break;
-                case "disable":
-                    AutoDispelEnabled.Value = false;
-                    WriteToChat("Auto-dispel disabled");
-                    break;
-            }
-        }
-
         private void ShowStatus() {
             WriteToChat($"=== Dispel Tool Status ===");
             WriteToChat($"Tool Enabled: {Enabled.Value}");
             WriteToChat($"Auto-Dispel: {AutoDispelEnabled.Value}");
-            WriteToChat($"Auto-Enlighten: {AutoEnlightenEnabled.Value}");
             WriteToChat($"Current Debuffs: {currentDebuffs.Count}");
             WriteToChat($"Dispel Cooldown: {DispelCooldownSeconds.Value}s");
-            WriteToChat($"Enlighten Cooldown: {EnlightenCooldownSeconds.Value}s");
             WriteToChat($"Last Dispel: {(lastDispelTime == DateTime.MinValue ? "Never" : $"{(DateTime.Now - lastDispelTime).TotalSeconds:F0}s ago")}");
-            WriteToChat($"Last Enlighten: {(lastEnlightenTime == DateTime.MinValue ? "Never" : $"{(DateTime.Now - lastEnlightenTime).TotalSeconds:F0}s ago")}");
 
             if (currentDebuffs.Count > 0) {
                 WriteToChat("Active Debuffs:");
@@ -1167,157 +1037,9 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void CheckForAutoEnlighten() {
-            try {
-                var currentLevel = UB.Core.CharacterFilter.Level;
-
-                // Check level bounds
-                if (currentLevel < MinEnlightenLevel.Value) {
-                    return;
-                }
-
-                if (MaxEnlightenLevel.Value > 0 && currentLevel >= MaxEnlightenLevel.Value) {
-                    return;
-                }
-
-                // Check cooldown
-                var cooldownRemaining = EnlightenCooldownSeconds.Value - (DateTime.Now - lastEnlightenTime).TotalSeconds;
-                if (cooldownRemaining > 0) {
-                    return;
-                }
-
-                // Check if enlightenment is possible
-                if (CanEnlighten(currentLevel)) {
-                    AttemptEnlighten();
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private bool CanEnlighten(int currentLevel) {
-            try {
-                // Check if we have the required items for enlightenment
-                var hasToken = FindEnlightenmentToken() != null;
-                var hasMedallion = FindEnlightenmentMedallion() != null;
-
-                // For levels 150 and below, we might only need tokens or medallions
-                if (currentLevel <= 150) {
-                    return hasToken || hasMedallion;
-                }
-
-                // For levels 151+, we need medallions (which require tokens + trophies)
-                if (RequireAllItems.Value) {
-                    var hasTrophy = FindVoDTrophy() != null;
-                    var hasPowder = FindYellowPowder() != null;
-                    return hasToken && hasTrophy && hasPowder;
-                }
-                else {
-                    return hasMedallion;
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return false;
-            }
-        }
-
-        private void AttemptEnlighten() {
-            try {
-                var currentLevel = UB.Core.CharacterFilter.Level;
-
-                // Find appropriate enlightenment item
-                WorldObject enlightenItem = null;
-
-                if (currentLevel <= 150) {
-                    enlightenItem = FindEnlightenmentMedallion() ?? FindEnlightenmentToken();
-                }
-                else {
-                    enlightenItem = FindEnlightenmentMedallion();
-                }
-
-                if (enlightenItem == null) {
-                    WriteToChat("Auto-Enlighten: No suitable enlightenment item found");
-                    return;
-                }
-
-                // Use the item
-                UB.Core.Actions.UseItem(enlightenItem.Id, 0);
-                lastEnlightenTime = DateTime.Now;
-                enlightenAttemptCount++;
-
-                WriteToChat($"Auto-Enlighten: Used {enlightenItem.Name} at level {currentLevel}");
-
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                WriteToChat("Auto-Enlighten failed - error occurred");
-            }
-        }
-
-        private WorldObject FindEnlightenmentToken() {
-            try {
-                foreach (var item in UB.Core.WorldFilter.GetInventory()) {
-                    if (item.Name.ToLower().Contains("enlightenment token") ||
-                        item.Name.ToLower().Contains("token of enlightenment")) {
-                        return item;
-                    }
-                }
-                return null;
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return null;
-            }
-        }
-
-        private WorldObject FindEnlightenmentMedallion() {
-            try {
-                foreach (var item in UB.Core.WorldFilter.GetInventory()) {
-                    if (item.Name.ToLower().Contains("enlightenment medallion") ||
-                        item.Name.ToLower().Contains("medallion of enlightenment")) {
-                        return item;
-                    }
-                }
-                return null;
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return null;
-            }
-        }
-
-        private WorldObject FindVoDTrophy() {
-            try {
-                foreach (var item in UB.Core.WorldFilter.GetInventory()) {
-                    if (item.Name.ToLower().Contains("trophy") &&
-                        (item.Name.ToLower().Contains("vod") || item.Name.ToLower().Contains("void"))) {
-                        return item;
-                    }
-                }
-                return null;
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return null;
-            }
-        }
-
-        private WorldObject FindYellowPowder() {
-            try {
-                foreach (var item in UB.Core.WorldFilter.GetInventory()) {
-                    if (item.Name.ToLower().Contains("yellow") && item.Name.ToLower().Contains("powder")) {
-                        return item;
-                    }
-                }
-                return null;
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return null;
-            }
-        }
+        // Removed CheckForAutoEnlighten and CanEnlighten methods
+        // Removed AttemptEnlighten and FindEnlightenmentToken/Medallion methods
+        // Removed FindVoDTrophy and FindYellowPowder methods
         #endregion
 
         protected override void Dispose(bool disposing) {

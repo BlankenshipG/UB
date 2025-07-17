@@ -11,18 +11,24 @@ namespace UtilityBelt.Views {
         // Dictionary for button mappings (similar to MainView)
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
             { "AutoDispelEnable", "DispelTool.Enabled" },
-            { "AutoEnlightenEnable", "Enlightenment.AutoEnlightenEnabled" },
+            { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
             // Add more IL-specific buttons here as needed
         };
 
         public LeaftideView(UtilityBeltPlugin ub) : base(ub) {
             try {
-                Logger.Debug("Creating LeaftideView from XML...");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug("Creating LeaftideView from XML...");
+                }
                 CreateFromXMLResource("UtilityBelt.Views.LeaftideView.xml");
-                Logger.Debug("LeaftideView XML loaded successfully");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug("LeaftideView XML loaded successfully");
+                }
             }
             catch (Exception ex) {
-                Logger.Debug($"FAILED to load LeaftideView.xml: {ex.Message}");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug($"FAILED to load LeaftideView.xml: {ex.Message}");
+                }
                 Logger.LogException(ex);
                 throw;
             }
@@ -30,14 +36,20 @@ namespace UtilityBelt.Views {
 
         public void Init() {
             try {
-                Logger.Debug("LeaftideView.Init() starting...");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug("LeaftideView.Init() starting...");
+                }
 
                 if (view == null) {
-                    Logger.Debug("ERROR: LeaftideView.view is null!");
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug("ERROR: LeaftideView.view is null!");
+                    }
                     return;
                 }
 
-                Logger.Debug("Setting properties...");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug("Setting properties...");
+                }
                 view.UserResizeable = false;
                 view.Visible = false;
 
@@ -47,19 +59,27 @@ namespace UtilityBelt.Views {
                 // Try to set an icon - if this fails, XML icon will be used
                 try {
                     view.Icon = GetIcon();
-                    Logger.Debug("Icon set from resources");
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug("Icon set from GetIcon()");
+                    }
                 }
                 catch {
-                    Logger.Debug("Using default icon from XML");
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug("Using default icon from XML");
+                    }
                 }
 
                 // Set up toggle buttons (similar to MainView)
                 SetupToggleButtons();
 
-                Logger.Debug("LeaftideView.Init() completed successfully - ShowInBar = false");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug("LeaftideView.Init() completed successfully - ShowInBar = false");
+                }
             }
             catch (Exception ex) {
-                Logger.Debug($"LeaftideView.Init() FAILED: {ex.Message}");
+                if (UB.Plugin.Debug) {
+                    Logger.Debug($"LeaftideView.Init() FAILED: {ex.Message}");
+                }
                 Logger.LogException(ex);
             }
         }
@@ -216,16 +236,16 @@ namespace UtilityBelt.Views {
                 // Show LeaftideView in bar if any tool is enabled
                 bool anyToolEnabled = false;
 
-                // Check if DispelTool is enabled
-                try {
-                    var dispelSetting = GetSettingPropFromText("DispelTool.Enabled");
-                    if (dispelSetting != null && (bool)dispelSetting.Setting.GetValue()) {
-                        anyToolEnabled = true;
-                    }
-                }
-                catch (Exception ex) {
-                    Logger.Debug($"Error checking DispelTool.Enabled: {ex.Message}");
-                }
+                //// Check if DispelTool is enabled
+                //try {
+                //    var dispelSetting = GetSettingPropFromText("DispelTool.Enabled");
+                //    if (dispelSetting != null && (bool)dispelSetting.Setting.GetValue()) {
+                //        anyToolEnabled = true;
+                //    }
+                //}
+                //catch (Exception ex) {
+                //    Logger.Debug($"Error checking DispelTool.Enabled: {ex.Message}");
+                //}
 
                 // Add checks for other IL tools here as they're added
 

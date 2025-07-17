@@ -7,7 +7,7 @@
         <control progid="DecalControls.PushButton" name="AutoDispelEnable" left="8" top="8" width="110" height="24" text="Auto-Dispel"/>
 
         <!-- You can add more IL-specific toggle buttons here later -->
-        <control progid="DecalControls.PushButton" name="AutoEnlightenEnable" left="8" top="40" width="110" height="24" text="Auto-Enlighten: OFF"/>
+        <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="8" top="40" width="110" height="24" text="Auto-Enlighten"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton2" left="8" top="72" width="110" height="24" text="Future Feature"/>
 
         <!-- Second column -->

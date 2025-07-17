@@ -262,6 +262,7 @@ namespace UtilityBelt.Tools.Leaftide {
             uiUpdateTimer.AutoReset = true;
 
             Logger.WriteToChat("XP Calculator initialized. Use /xp all to populate current costs.");
+            UB.Core.RenderFrame += Core_RenderFrame;
         }
 
         private void InitializeAttributeData() {
@@ -447,6 +448,36 @@ namespace UtilityBelt.Tools.Leaftide {
                         e.Eat = true;
                     }
                 }
+
+                // --- New: Parse stat change chat messages ---
+                // Example: "Your base Strength is now 377!"
+                var match = Regex.Match(e.Text, @"Your base (\w+) is now (\d+)!", RegexOptions.IgnoreCase);
+                if (!match.Success) {
+                    // Example: "Your base Maximum Stamina is now 648!"
+                    match = Regex.Match(e.Text, @"Your base Maximum (\w+) is now (\d+)!", RegexOptions.IgnoreCase);
+                }
+                if (match.Success) {
+                    string attrName = match.Groups[1].Value.ToLower();
+                    int newValue = int.Parse(match.Groups[2].Value);
+                    PropertyAttribute attr = PropertyAttribute.Undef;
+                    switch (attrName) {
+                        case "strength": attr = PropertyAttribute.Strength; break;
+                        case "endurance": attr = PropertyAttribute.Endurance; break;
+                        case "coordination": attr = PropertyAttribute.Coordination; break;
+                        case "quickness": attr = PropertyAttribute.Quickness; break;
+                        case "focus": attr = PropertyAttribute.Focus; break;
+                        case "self": attr = PropertyAttribute.Self; break;
+                        case "health": attr = PropertyAttribute.Health; break;
+                        case "stamina": attr = PropertyAttribute.Stamina; break;
+                        case "mana": attr = PropertyAttribute.Mana; break;
+                    }
+                    if (attr != PropertyAttribute.Undef && attributeData.ContainsKey(attr)) {
+                        attributeData[attr].CurrentValue = newValue;
+                        attributeData[attr].LastUpdated = DateTime.Now; // Mark as updated by chat
+                        UpdateAttributeDisplay();
+                    }
+                }
+                // --- End new stat change parsing ---
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -455,7 +486,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
         private void ParseXPCostLine(string line) {
             try {
-                // Pattern: "[XP] Your XP cost for next 1 Strength level is: 5,535,144,505,950"
+                // Pattern: "[XP] Your XP cost for next 1 Strength level is: 5,535,144,505,95s0"
                 var pattern = @"\[XP\] Your XP cost for next 1 (\w+) level is: ([\d,]+)";
                 var match = Regex.Match(line, pattern);
 
@@ -504,6 +535,15 @@ namespace UtilityBelt.Tools.Leaftide {
             try {
                 if (UB.Core.CharacterFilter == null) return;
 
+                // Don't overwrite values that were recently updated by chat messages
+                if (attributeData.ContainsKey(attribute)) {
+                    var data = attributeData[attribute];
+                    // If the value was updated within the last 5 seconds, don't overwrite it
+                    if (data.LastUpdated > DateTime.Now.AddSeconds(-5)) {
+                        return;
+                    }
+                }
+
                 int currentValue = 0;
 
                 // Handle vital attributes differently from regular attributes
@@ -545,6 +585,7 @@ namespace UtilityBelt.Tools.Leaftide {
             try {
                 // Always auto-refresh XP data when the tab is opened
                 RefreshXPData();
+                // Load initial attribute values (but don't overwrite recently updated ones)
                 UpdateAllCurrentAttributeValues();
                 UpdateAttributeDisplay();
                 UpdateCurrentXP();
@@ -675,7 +716,7 @@ namespace UtilityBelt.Tools.Leaftide {
                     refreshTimer = new System.Threading.Timer(_ => {
                         try {
                             RefreshXPData();
-                            UpdateAllCurrentAttributeValues();
+                            // Don't call UpdateAllCurrentAttributeValues() here as it overwrites chat-updated values
                             UpdateAttributeDisplay();
                             UpdateCurrentXP();
                             UpdateLevelDisplay();
@@ -922,7 +963,7 @@ namespace UtilityBelt.Tools.Leaftide {
                 // Update current XP values immediately
                 UpdateCurrentXP();
 
-                // Update all current attribute values from character
+                // Load initial attribute values (but don't overwrite recently updated ones)
                 UpdateAllCurrentAttributeValues();
 
                 //WriteToChat("Refreshing XP data...");
@@ -993,6 +1034,10 @@ namespace UtilityBelt.Tools.Leaftide {
             }
         }
 
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            // No polling logic here anymore
+        }
+
         protected override void Dispose(bool disposing) {
             if (disposing) {
                 try {
@@ -1006,6 +1051,7 @@ namespace UtilityBelt.Tools.Leaftide {
                     if (UB.LeaftideView?.view != null) {
                         UB.LeaftideView.view.VisibleChanged -= LeaftideView_VisibleChanged;
                     }
+                    UB.Core.RenderFrame -= Core_RenderFrame;
                 }
                 catch (Exception ex) {
                     Logger.LogException(ex);

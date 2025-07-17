@@ -157,54 +157,19 @@ namespace UtilityBelt.Tools {
                 int softCap = GetSoftCap();
                 double incrementCost = BaseCost * (LinearPercent / 100.0);
 
-                //Logger.WriteToChat($"[GetCumulativeCost] Starting calculation for {Name}, level: {augLevel}, BaseCost: {BaseCost}, IncrementCost: {incrementCost:N0}, SoftCap: {softCap}");
-
                 for (int i = 1; i <= augLevel; i++) {
                     double individualLevelCost;
 
                     if (i < softCap) {
-                        // Individual level cost: BaseCost + (level-1) × IncrementCost
                         individualLevelCost = BaseCost + (i - 1) * incrementCost;
-                    }
-                    else if (i == softCap) {
-                        // At soft cap level, apply penalty
-                        if (Name.ToLower() == "item" && i == 1250) {
-                            // Use actual game data for Item level 1250
-                            individualLevelCost = 8_283_699_880;
-                        }
-                        else {
-                            // For other augmentations, apply 4x multiplier
-                            double normalCost = BaseCost + (i - 1) * incrementCost;
-                            individualLevelCost = normalCost * 4.0; // 4x multiplier at soft cap
-                        }
-                    }
-                    else {
-                        // Post soft cap: continue with normal increment from previous level
-                        double prevLevelCost = BaseCost + (i - 2) * incrementCost;
-                        if (i - 1 == softCap) {
-                            // Previous level was soft cap, so use soft cap cost as base
-                            if (Name.ToLower() == "item") {
-                                prevLevelCost = 8_283_699_880;
-                            }
-                            else {
-                                prevLevelCost = (BaseCost + (softCap - 1) * incrementCost) * 4.0;
-                            }
-                        }
-                        individualLevelCost = prevLevelCost + incrementCost;
+                    } else { // i >= softCap
+                        individualLevelCost = 4.0 * (BaseCost + (i - 1) * incrementCost);
                     }
 
                     totalCost += individualLevelCost;
-
-                    if (i % 100 == 0 || i == augLevel || i >= softCap - 5) {
-                        string status = i < softCap ? "NORMAL" : (i == softCap ? "SOFT CAP" : "POST-CAP");
-                        //Logger.WriteToChat($"Level {i}: Individual={individualLevelCost:N0}, Status={status}, Running Total={totalCost:N0}");
-                    }
                 }
 
-                //Logger.WriteToChat($"[GetCumulativeCost] Finished. Total Cumulative Cost = {totalCost:N0}");
-
                 if (totalCost < 0 || double.IsNaN(totalCost) || double.IsInfinity(totalCost)) {
-                    //Logger.WriteToChat("[GetCumulativeCost] ⚠️ Invalid totalCost detected. Returning 0.");
                     return 0;
                 }
 

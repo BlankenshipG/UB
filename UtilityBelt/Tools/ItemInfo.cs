@@ -708,6 +708,7 @@ namespace UtilityBelt.Tools {
                     if (mwo.CritDamResistRating > 0) { if (!first) sb.Append(", "); sb.Append("CDR " + mwo.CritDamResistRating); first = false; }
                     if (mwo.HealBoostRating > 0) { if (!first) sb.Append(", "); sb.Append("HB " + mwo.HealBoostRating); first = false; }
                     if (mwo.VitalityRating > 0) { if (!first) sb.Append(", "); sb.Append("V " + mwo.VitalityRating); first = false; }
+                    if (mwo.NetherResistRating > 0) { if (!first) sb.Append(", "); sb.Append("NR " + mwo.NetherResistRating); first = false; }
                     if (mwo.GearPkDamageRating > 0) { if (!first) sb.Append(", "); sb.Append("PKD " + mwo.GearPkDamageRating); first = false; }
                     if (mwo.GearPkDamageResistRating > 0) { if (!first) sb.Append(", "); sb.Append("PKDR " + mwo.GearPkDamageResistRating); first = false; }
                     sb.Append("]");
@@ -990,6 +991,7 @@ namespace UtilityBelt.Tools {
         public int CritDamResistRating => IntValues.ContainsKey(375) ? IntValues[375] : -1;
 
         public int HealBoostRating => IntValues.ContainsKey(376) ? IntValues[376] : -1;
+        public int NetherResistRating => IntValues.ContainsKey(377) ? IntValues[377] : -1;
 
         public int VitalityRating => IntValues.ContainsKey(379) ? IntValues[379] : -1;
 
@@ -1002,10 +1004,10 @@ namespace UtilityBelt.Tools {
         /// </summary>
         public int TotalRating {
             get {
-                if (DamRating == -1 && DamResistRating == -1 && CritRating == -1 && CritResistRating == -1 && CritDamRating == -1 && CritDamResistRating == -1 && HealBoostRating == -1 && VitalityRating == -1 && GearPkDamageRating == -1 && GearPkDamageResistRating == -1)
+                if (DamRating == -1 && DamResistRating == -1 && CritRating == -1 && CritResistRating == -1 && CritDamRating == -1 && CritDamResistRating == -1 && HealBoostRating == -1 && VitalityRating == -1 && NetherResistRating == -1 && GearPkDamageRating == -1 && GearPkDamageResistRating == -1)
                     return -1;
 
-                return Math.Max(DamRating, 0) + Math.Max(DamResistRating, 0) + Math.Max(CritRating, 0) + Math.Max(CritResistRating, 0) + Math.Max(CritDamRating, 0) + Math.Max(CritDamResistRating, 0) + Math.Max(HealBoostRating, 0) + Math.Max(VitalityRating, 0) + Math.Max(GearPkDamageRating, 0) + Math.Max(GearPkDamageResistRating, 0);
+                return Math.Max(DamRating, 0) + Math.Max(DamResistRating, 0) + Math.Max(CritRating, 0) + Math.Max(CritResistRating, 0) + Math.Max(CritDamRating, 0) + Math.Max(CritDamResistRating, 0) + Math.Max(HealBoostRating, 0) + Math.Max(VitalityRating, 0) + Math.Max(NetherResistRating, 0) + Math.Max(GearPkDamageRating, 0) + Math.Max(GearPkDamageResistRating, 0);
             }
         }
 

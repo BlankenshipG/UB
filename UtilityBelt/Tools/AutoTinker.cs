@@ -727,6 +727,10 @@ The Rend All button will automatically do the following:
                     return;
                 }
 
+                // Properly unregister event handlers to prevent duplicates
+                tinkerJobManager.TinkerListChanged -= TinkerList_Changed;
+                tinkerJobManager.TinkerListFinished -= TinkerList_Finished;
+                
                 tinkerJobManager.Stop();
                 isPopulating = true;
                 List<int> rescanItem = new List<int>();
@@ -921,6 +925,22 @@ The Rend All button will automatically do the following:
 
         private void UpdateTinkList(int tinkCount, WorldObject targetItem, WorldObject targetSalvage, double successChance) {
             try {
+                // Check for existing row with same item and salvage combination
+                for (int i = 0; i < AutoTinkerList.RowCount; i++) {
+                    var existingRow = AutoTinkerList[i];
+                    var existingItemIdText = ((HudStaticText)existingRow[5]).Text;
+                    var existingSalvageIdText = ((HudStaticText)existingRow[4]).Text;
+                    
+                    if (int.TryParse(existingItemIdText, out int existingItemId) && 
+                        int.TryParse(existingSalvageIdText, out int existingSalvageId)) {
+                        if (existingItemId == targetItem.Id && existingSalvageId == targetSalvage.Id) {
+                            // Row already exists, don't add duplicate
+                            Logger.Debug($"Skipping duplicate row for item {targetItem.Id} and salvage {targetSalvage.Id}");
+                            return;
+                        }
+                    }
+                }
+
                 HudList.HudListRowAccessor newTinkRow = AutoTinkerList.AddRow();
                 ((HudStaticText)newTinkRow[0]).Text = tinkCount.ToString();
                 ((HudStaticText)newTinkRow[1]).Text = Util.GetObjectName(targetItem.Id);
@@ -942,6 +962,22 @@ The Rend All button will automatically do the following:
 
         private void UpdateAutoImbueList(int tinkCount, WorldObject targetItem, WorldObject targetSalvage, double successChance) {
             try {
+                // Check for existing row with same item and salvage combination
+                for (int i = 0; i < AutoImbueList.RowCount; i++) {
+                    var existingRow = AutoImbueList[i];
+                    var existingItemIdText = ((HudStaticText)existingRow[5]).Text;
+                    var existingSalvageIdText = ((HudStaticText)existingRow[4]).Text;
+                    
+                    if (int.TryParse(existingItemIdText, out int existingItemId) && 
+                        int.TryParse(existingSalvageIdText, out int existingSalvageId)) {
+                        if (existingItemId == targetItem.Id && existingSalvageId == targetSalvage.Id) {
+                            // Row already exists, don't add duplicate
+                            Logger.Debug($"Skipping duplicate row for item {targetItem.Id} and salvage {targetSalvage.Id}");
+                            return;
+                        }
+                    }
+                }
+
                 HudList.HudListRowAccessor newTinkRow = AutoImbueList.AddRow();
                 ((HudStaticText)newTinkRow[0]).Text = tinkCount.ToString();
                 ((HudStaticText)newTinkRow[1]).Text = Util.GetObjectName(targetItem.Id);
@@ -977,11 +1013,13 @@ The Rend All button will automatically do the following:
                 var listRow = targetList[i];
                 var salvageIdText = ((HudStaticText)listRow[4]).Text;
 
-                if (int.TryParse(salvageIdText, out int salvageId) && salvageId == inputSalvageID) {
-                    for (int c = 0; c < targetList.ColumnCount - 1; c++) {
-                        ((HudStaticText)listRow[c]).TextColor = color;
+                if (int.TryParse(salvageIdText, out int salvageId)) {
+                    if (salvageId == inputSalvageID) {
+                        for (int c = 0; c < targetList.ColumnCount - 1; c++) {
+                            ((HudStaticText)listRow[c]).TextColor = color;
+                        }
+                        break;
                     }
-                    break;
                 }
             }
         }
