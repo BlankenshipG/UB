@@ -17,18 +17,12 @@ namespace UtilityBelt.Views {
 
         public LeaftideView(UtilityBeltPlugin ub) : base(ub) {
             try {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("Creating LeaftideView from XML...");
-                }
+                Logger.Debug("Creating LeaftideView from XML...");
                 CreateFromXMLResource("UtilityBelt.Views.LeaftideView.xml");
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("LeaftideView XML loaded successfully");
-                }
+                Logger.Debug("LeaftideView XML loaded successfully");
             }
             catch (Exception ex) {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug($"FAILED to load LeaftideView.xml: {ex.Message}");
-                }
+                Logger.Debug($"FAILED to load LeaftideView.xml: {ex.Message}");
                 Logger.LogException(ex);
                 throw;
             }
@@ -36,20 +30,14 @@ namespace UtilityBelt.Views {
 
         public void Init() {
             try {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("LeaftideView.Init() starting...");
-                }
+                Logger.Debug("LeaftideView.Init() starting...");
 
                 if (view == null) {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug("ERROR: LeaftideView.view is null!");
-                    }
+                    Logger.Debug("ERROR: LeaftideView.view is null!");
                     return;
                 }
 
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("Setting properties...");
-                }
+                Logger.Debug("Setting properties...");
                 view.UserResizeable = false;
                 view.Visible = false;
 
@@ -59,27 +47,19 @@ namespace UtilityBelt.Views {
                 // Try to set an icon - if this fails, XML icon will be used
                 try {
                     view.Icon = GetIcon();
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug("Icon set from GetIcon()");
-                    }
+                    Logger.Debug("Icon set from resources");
                 }
                 catch {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug("Using default icon from XML");
-                    }
+                    Logger.Debug("Using default icon from XML");
                 }
 
                 // Set up toggle buttons (similar to MainView)
                 SetupToggleButtons();
 
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("LeaftideView.Init() completed successfully - ShowInBar = false");
-                }
+                Logger.Debug("LeaftideView.Init() completed successfully - ShowInBar = false");
             }
             catch (Exception ex) {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug($"LeaftideView.Init() FAILED: {ex.Message}");
-                }
+                Logger.Debug($"LeaftideView.Init() FAILED: {ex.Message}");
                 Logger.LogException(ex);
             }
         }
