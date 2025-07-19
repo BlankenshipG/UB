@@ -247,9 +247,6 @@ namespace UtilityBelt.Tools {
                     Logger.WriteToChat($"[DEBUG] Status message during enlightenment: {e.Text}");
                 }
                 
-                // Debug logging for all status messages (temporarily)
-                Logger.WriteToChat($"[DEBUG] ALL Status message: {e.Text}");
-
                 // Check for enlightenment success
                 if (message.Contains("you have been enlightened") ||
                     message.Contains("enlightenment successful") ||
