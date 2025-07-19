@@ -414,7 +414,10 @@ namespace UtilityBelt.Tools {
                     D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
                     D3Ddevice.RenderState.FogDensity = 0.2f;
 
-                    RenderCurrentLandblock();
+                    // Only render landblock geometry if any of the landblock settings are enabled
+                    if (DrawEnvironmentWallsCeilings.Enabled.Value || DrawFloors.Enabled.Value || DrawStaticObjects.Enabled.Value) {
+                        RenderCurrentLandblock();
+                    }
                     RenderDynamicObjects();
                     RenderPlayer();
                 }

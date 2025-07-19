@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Windows.Forms;
 using UtilityBelt.Lib;
 using UtilityBelt.Service.Lib.Settings;
@@ -13,27 +15,21 @@ namespace UtilityBelt.Tools {
     ")]
     public class StatusHUD : ToolBase {
 
-        // Stat tracking
+        // Simple tracking
         private DateTime sessionStartTime = DateTime.Now;
         private long startingXP;
-
-        // Bank balance tracking - these represent the baseline when tracking started
-        private long baselineBankPyreals;
         private long baselineBankLuminance;
+        private long baselineBankPyreals;
         private int baselineBankEnlightenedCoins;
         private bool hasSetBankBaseline = false;
-        private bool disposedValue = false;
-        private DateTime lastStatusHUDUpdate = DateTime.MinValue;
-        private bool isRenderFrameHooked = false;
-        private bool statusHUDReady = false;
-        private DateTime pluginStartTime = DateTime.MinValue;
-        private const int STATUS_HUD_DELAY_MS = 5000; // 5 second delay
-        private bool statusHUDAvailable = false;
-        private DateTime lastStatusHUDCheck = DateTime.MinValue;
 
-        private Timer statsUpdateTimer = new Timer();
-        private Timer bankRefreshTimer = new Timer();
-        private DateTime lastBankRefresh = DateTime.MinValue;
+        // Simple timer
+        private System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
+        private int updateCounter = 0;
+
+        // Item to coin conversion tracking
+        private Dictionary<string, ItemConversion> itemConversions = new Dictionary<string, ItemConversion>();
+        private Dictionary<string, int> sessionItemCounts = new Dictionary<string, int>();
 
         #region Config
         [Summary("Enable UtilityBelt stat tracking in VTank StatusHUD")]
@@ -45,669 +41,444 @@ namespace UtilityBelt.Tools {
         [Summary("Show Luminance per hour tracking")]
         public readonly Setting<bool> ShowLumPerHour = new Setting<bool>(true);
 
-        [Summary("Show Enlightenment coins per hour tracking (from bank)")]
+        [Summary("Show Enlightened Coins per hour tracking")]
         public readonly Setting<bool> ShowCoinsPerHour = new Setting<bool>(true);
 
-        [Summary("Show Bank Pyreals per hour tracking")]
-        public readonly Setting<bool> ShowBankPyrealsPerHour = new Setting<bool>(true);
-
-        [Summary("Show Bank Luminance per hour tracking")]
-        public readonly Setting<bool> ShowBankLumPerHour = new Setting<bool>(false);
-
-        [Summary("Show Bank Enlightened Coins per hour tracking")]
-        public readonly Setting<bool> ShowBankCoinsPerHour = new Setting<bool>(false);
+        [Summary("Show Pyreals per hour tracking")]
+        public readonly Setting<bool> ShowPyrealsPerHour = new Setting<bool>(true);
 
         [Summary("Show session elapsed time")]
         public readonly Setting<bool> ShowElapsedTime = new Setting<bool>(true);
 
-        [Summary("Auto-refresh bank data periodically")]
-        public readonly Setting<bool> AutoRefreshBank = new Setting<bool>(true);
+        [Summary("Auto-reset session on login")]
+        public readonly Setting<bool> AutoResetOnLogin = new Setting<bool>(true);
 
-        [Summary("Bank refresh interval (minutes)")]
-        public readonly Setting<int> BankRefreshInterval = new Setting<int>(5);
+        [Summary("Show converted coins from items")]
+        public readonly Setting<bool> ShowConvertedCoins = new Setting<bool>(true);
 
-        [Summary("Update interval for stats (milliseconds)")]
-        public readonly Setting<int> UpdateInterval = new Setting<int>(5000);
+        [Summary("Debug chat message parsing")]
+        public readonly Setting<bool> DebugChatParsing = new Setting<bool>(true);
+        #endregion
+
+        #region Item Conversion Classes
+        public class ItemConversion {
+            public string ItemName { get; set; }
+            public int ItemsPerConversion { get; set; }
+            public int CoinsPerConversion { get; set; }
+            public double CoinsPerItem => (double)CoinsPerConversion / ItemsPerConversion;
+
+            public ItemConversion(string itemName, int itemsPerConversion, int coinsPerConversion) {
+                ItemName = itemName;
+                ItemsPerConversion = itemsPerConversion;
+                CoinsPerConversion = coinsPerConversion;
+            }
+        }
         #endregion
 
         #region Commands
-        #region /ub statushud
         [Summary("Control UtilityBelt stat tracking in VTank StatusHUD.")]
         [Usage("/ub statushud <action>")]
         [Example("/ub statushud toggle", "Toggle UtilityBelt stat tracking in StatusHUD")]
         [Example("/ub statushud reset", "Reset stat tracking session")]
         [Example("/ub statushud status", "Show current tracking status")]
-        [CommandPattern("statushud", @"^ *(?<Action>(toggle|reset|status|debug|update|setbaseline))$")]
+        [CommandPattern("statushud", @"^ *(?<Action>(toggle|reset|status|test|start|stop|enable|debug))$|^ *track +(?<ItemName>.+?) +(?<Count>\d+)$|^ *test +(?<ItemName>.+?) +(?<Count>\d+)$")]
         public void DoStatusHUD(string command, Match args) {
-            var action = args.Groups["Action"].Value.Trim().ToLower();
+            // Check if this is a track or test command
+            if (args.Groups["ItemName"].Success) {
+                try {
+                    var itemName = args.Groups["ItemName"].Value.Trim();
+                    var count = int.Parse(args.Groups["Count"].Value);
+                    
+                    if (command.Contains("test")) {
+                        // Test command - manually add items
+                        TrackItemCount(itemName, count);
+                        Logger.WriteToChat($"Test: Added {count} {itemName}");
+                    } else {
+                        // Track command
+                        TrackItemCount(itemName, count);
+                    }
+                }
+                catch {
+                    Logger.WriteToChat("Usage: /ub statushud track <itemname> <count>");
+                    Logger.WriteToChat("Usage: /ub statushud test <itemname> <count>");
+                    Logger.WriteToChat("Example: /ub statushud track \"Strawberry Jam Jar\" 100");
+                    Logger.WriteToChat("Example: /ub statushud test \"Strawberry Jam Jar\" 5");
+                }
+                return;
+            }
+
+            var action = args.Groups["Action"].Value.ToLower();
 
             switch (action) {
-                case "setbaseline":
-                    try {
-                        if (UB.BankBalances != null) {
-                            var bankData = UB.BankBalances.GetBankData();
-                            baselineBankPyreals = bankData.Pyreals;
-                            baselineBankLuminance = bankData.Luminance;
-                            baselineBankEnlightenedCoins = bankData.EnlightenedCoins;
-                            hasSetBankBaseline = true;
-
-                            Logger.WriteToChat($"Baseline manually set - P={baselineBankPyreals:N0}, L={baselineBankLuminance:N0}, C={baselineBankEnlightenedCoins}");
-                        }
-                        else {
-                            Logger.WriteToChat("Cannot set baseline - BankBalances not available");
-                        }
-                    }
-                    catch (Exception ex) {
-                        Logger.WriteToChat($"Error setting baseline: {ex.Message}");
-                    }
-                    break;
-                case "debug":
-                    if (Enabled.Value) {
-                        DebugBankCalculations();
-                    }
-                    else {
-                        Logger.WriteToChat("Stat tracking is not enabled");
-                    }
-                    break;
-                case "update":
-                    if (Enabled.Value) {
-                        if (CheckStatusHUDAvailability()) {
-                            InitializeAllEntries();
-                            UpdateStatusHUDEntries();
-                            Logger.WriteToChat("StatusHUD manually updated");
-                        }
-                        else {
-                            Logger.WriteToChat("StatusHUD not available");
-                        }
-                    }
-                    break;
                 case "toggle":
                     Enabled.Value = !Enabled.Value;
-
-                    if (Enabled.Value) {
-                        StartTracking();
-                        Logger.WriteToChat("UtilityBelt stat tracking enabled in StatusHUD");
-                    }
-                    else {
-                        StopTracking();
-                        Logger.WriteToChat("UtilityBelt stat tracking disabled in StatusHUD");
-                    }
+                    Logger.WriteToChat($"StatusHUD tracking {(Enabled.Value ? "enabled" : "disabled")}");
                     break;
 
                 case "reset":
-                    if (Enabled.Value) {
-                        ResetSession();
-                        Logger.WriteToChat("Stat tracking session reset");
-                    }
-                    else {
-                        Logger.WriteToChat("Stat tracking is not enabled");
-                    }
+                    ResetSession();
+                    Logger.WriteToChat("StatusHUD session reset");
                     break;
 
                 case "status":
-                    Logger.WriteToChat($"StatusHUD Available: {IsStatusHUDAvailable()}");
-                    if (Enabled.Value) {
-                        var elapsed = DateTime.Now - sessionStartTime;
-                        Logger.WriteToChat($"Tracking for {elapsed.Hours}h {elapsed.Minutes}m {elapsed.Seconds}s");
-                        ShowCurrentStats();
+                    ShowCurrentStats();
+                    break;
+
+                case "test":
+                    try {
+                        Logger.WriteToChat("Testing StatusHUD API...");
+                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Test", "Hello World!");
+                        Logger.WriteToChat("Test entry added - check StatusHUD");
                     }
-                    else {
-                        Logger.WriteToChat("Stat tracking is disabled");
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"StatusHUD test failed: {ex.Message}");
                     }
+                    break;
+
+                case "start":
+                    ResetSession();
+                    Enabled.Value = true;
+                    Logger.WriteToChat("Session started and tracking enabled");
+                    break;
+
+                case "stop":
+                    Enabled.Value = false;
+                    Logger.WriteToChat("Tracking stopped");
+                    break;
+
+                case "enable":
+                    Enabled.Value = true;
+                    ShowConvertedCoins.Value = true;
+                    DebugChatParsing.Value = true;
+                    Logger.WriteToChat("StatusHUD fully enabled with debug");
+                    break;
+
+                case "debug":
+                    DebugChatParsing.Value = !DebugChatParsing.Value;
+                    Logger.WriteToChat($"Chat debug {(DebugChatParsing.Value ? "enabled" : "disabled")}");
                     break;
             }
         }
         #endregion
-        #endregion
 
         public StatusHUD(UtilityBeltPlugin ub, string name) : base(ub, name) {
+            // Initialize item conversions
+            InitializeItemConversions();
+
+            // Register entries immediately
+            try {
+                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Session Time", "");
+                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "XP Per Hour", "");
+                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Lum Per Hour", "");
+                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Coins Per Hour", "");
+                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Pyreals Per Hour", "");
+                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Converted Coins/h", "");
+                Logger.WriteToChat("StatusHUD entries registered");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"StatusHUD registration failed: {ex.Message}");
+            }
+        }
+
+        private void InitializeItemConversions() {
+            // Add known item conversions
+            itemConversions["Strawberry Jam Jar"] = new ItemConversion("Strawberry Jam Jar", 100, 10);
+            itemConversions["Ancient Pyreal"] = new ItemConversion("Ancient Pyreal", 100, 43);
+            
+            // Add more conversions as you discover them
+            // itemConversions["Item Name"] = new ItemConversion("Item Name", itemsNeeded, coinsReceived);
+            
+            Logger.WriteToChat($"Initialized {itemConversions.Count} item conversions");
         }
 
         public override void Init() {
             base.Init();
 
-            UB.Core.PluginInitComplete += Core_PluginInitComplete;
-            UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete;
-            // Wait for StatusHUD to be ready before starting
-            UB.Core.CharacterFilter.LoginComplete += CharacterFilter_LoginComplete_StatusHUD;
+            // Auto-enable for InfiniteLeaftide
+            if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.Server == "InfiniteLeaftide") {
+                Enabled.Value = true;
+                Logger.WriteToChat("Auto-enabled for InfiniteLeaftide");
+            }
 
+            // Auto-reset on login if enabled
+            if (AutoResetOnLogin.Value) {
+                ResetSession();
+                Logger.WriteToChat("Session auto-reset on login");
+            }
 
-            // Initialize bank refresh timer
-            bankRefreshTimer.Tick += BankRefreshTimer_Tick;
-            bankRefreshTimer.Interval = BankRefreshInterval.Value * 60 * 1000; // Convert minutes to milliseconds
+            // Subscribe to chat messages for automatic item tracking
+            UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
 
-            UpdateInterval.Changed += (s, e) => {
-                // With RenderFrame, just force next update to be immediate
-                if (Enabled.Value) {
-                    lastStatusHUDUpdate = DateTime.MinValue;
-                }
-            };
+            // Set initial baselines and refresh bank data
+            RefreshBankData();
 
+            // Simple timer setup
+            updateTimer.Tick += UpdateTimer_Tick;
+            updateTimer.Interval = 5000; // 5 seconds
+            updateTimer.Start();
+
+            // Enable/disable timer based on setting
             Enabled.Changed += (s, e) => {
                 if (Enabled.Value) {
-                    // Check if we need to start immediately (already logged in)
-                    if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.LoginStatus == 0) {
-                        Logger.WriteToChat("Enabled changed - character logged in, starting immediately");
-                        System.Threading.Timer delayTimer = null;
-                        delayTimer = new System.Threading.Timer(_ => {
-                            try {
-                                StartTracking();
-                                delayTimer?.Dispose();
-                            }
-                            catch (Exception ex) {
-                                Logger.LogException(ex);
-                            }
-                        }, null, 1000, System.Threading.Timeout.Infinite);
-                    }
-                    else {
-                        Logger.WriteToChat("Enabled changed - waiting for login");
-                    }
-                }
-                else {
-                    StopTracking();
-                }
-            };
-
-            BankRefreshInterval.Changed += (s, e) => {
-                bankRefreshTimer.Stop();
-                bankRefreshTimer.Interval = BankRefreshInterval.Value * 60 * 1000;
-                if (Enabled.Value && AutoRefreshBank.Value) {
-                    bankRefreshTimer.Start();
-                }
-            };
-
-            AutoRefreshBank.Changed += (s, e) => {
-                if (AutoRefreshBank.Value && Enabled.Value) {
-                    bankRefreshTimer.Start();
-                }
-                else {
-                    bankRefreshTimer.Stop();
-                }
-            };
-
-            ShowXPPerHour.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
-                }
-            };
-            ShowLumPerHour.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
-                }
-            };
-            ShowCoinsPerHour.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
-                }
-            };
-            ShowBankPyrealsPerHour.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
-                }
-            };
-            ShowBankLumPerHour.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
-                }
-            };
-            ShowBankCoinsPerHour.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
-                }
-            };
-            ShowElapsedTime.Changed += (s, e) => {
-                if (Enabled.Value) {
-                    InitializeAllEntries();
-                    UpdateStatusHUDEntries();
+                    updateTimer.Start();
+                    Logger.WriteToChat("StatusHUD timer started");
+                } else {
+                    updateTimer.Stop();
+                    Logger.WriteToChat("StatusHUD timer stopped");
                 }
             };
         }
 
-        private bool CheckStatusHUDAvailability() {
+        private void Core_ChatBoxMessage(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
             try {
-                // Try to access the StatusModel type
-                var assembly = System.AppDomain.CurrentDomain.GetAssemblies()
-                    .FirstOrDefault(a => a.GetName().Name.Contains("VirindiHUD") || a.GetName().Name.Contains("Virindi"));
-
-                if (assembly == null) return false;
-
-                var statusModelType = assembly.GetType("VirindiHUDs.UIs.StatusModel");
-                if (statusModelType == null) return false;
-
-                var updateMethod = statusModelType.GetMethod("UpdateEntry",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-
-                return updateMethod != null;
-            }
-            catch {
-                return false;
-            }
-        }
-
-        private void CharacterFilter_LoginComplete_StatusHUD(object sender, EventArgs e) {
-            try {
-                // Don't do anything here - let the main login handler manage everything
-                // This prevents timing conflicts
-                Logger.WriteToChat("StatusHUD login event received - delegating to main handler");
+                // Debug: Log all chat messages if debug is enabled
+                if (DebugChatParsing.Value) {
+                    Logger.Debug($"Chat: {e.Text}");
+                }
+                
+                // Parse chat messages for automatic item tracking
+                ParseChatMessageForItems(e.Text);
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
+                Logger.Debug($"Chat message parsing error: {ex.Message}");
             }
         }
 
-        private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
-            try {
-                if (Enabled.Value) {
-                    Logger.WriteToChat("Login complete - starting StatusHUD tracking");
-
-                    // Only start if not already running (prevents double-start from PluginInitComplete)
-                    if (!isRenderFrameHooked) {
-                        System.Threading.Timer delayTimer = null;
-                        delayTimer = new System.Threading.Timer(_ => {
-                            try {
-                                StartTracking();
-                                delayTimer?.Dispose();
-                            }
-                            catch (Exception ex) {
-                                Logger.LogException(ex);
-                            }
-                        }, null, 6000, System.Threading.Timeout.Infinite);
-                    }
-                    else {
-                        Logger.WriteToChat("StatusHUD tracking already running");
-                    }
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void Core_PluginInitComplete(object sender, EventArgs e) {
-            Logger.WriteToChat("Core_PluginInitComplete");
-            try {
-                if (Enabled.Value) {
-                    // Check if character is already logged in (script restart scenario)
-                    if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.LoginStatus == 0) {
-                        Logger.WriteToChat("Character already logged in - starting StatusHUD tracking");
-
-                        // Use a delay to ensure StatusHUD is ready
-                        System.Threading.Timer delayTimer = null;
-                        delayTimer = new System.Threading.Timer(_ => {
-                            try {
-                                StartTracking();
-                                delayTimer?.Dispose();
-                            }
-                            catch (Exception ex) {
-                                Logger.LogException(ex);
-                            }
-                        }, null, 2000, System.Threading.Timeout.Infinite);
-                    }
-                    else {
-                        Logger.WriteToChat("Character not logged in - waiting for login event");
-                    }
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-
-        private void BankRefreshTimer_Tick(object sender, EventArgs e) {
-            try {
-                if (AutoRefreshBank.Value && UB.BankBalances != null) {
-                    // Call the bank refresh method
-                    UB.BankBalances.GetBankBalances();
-                    lastBankRefresh = DateTime.Now;
-                    Logger.WriteToChat($"Auto-refreshed bank data at {DateTime.Now:HH:mm:ss}");
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void StartTracking() {
-            try {
-                // Always reset state when starting tracking
-                ResetSession();
-                pluginStartTime = DateTime.Now;
-                statusHUDAvailable = false;
-                lastStatusHUDCheck = DateTime.MinValue;
-                statusHUDReady = true; // Mark as ready since we're past login delays
-
-                bankRefreshTimer.Stop();
-
-                // Unhook first to prevent double-hooking
-                if (isRenderFrameHooked) {
-                    UB.Core.RenderFrame -= Core_RenderFrame;
-                    isRenderFrameHooked = false;
-                }
-
-                // Now hook the render frame
-                UB.Core.RenderFrame += Core_RenderFrame;
-                isRenderFrameHooked = true;
-                lastStatusHUDUpdate = DateTime.MinValue;
-
-                bankRefreshTimer.Interval = BankRefreshInterval.Value * 60 * 1000;
-                if (AutoRefreshBank.Value) {
-                    bankRefreshTimer.Start();
-                }
-
-                Logger.WriteToChat("StatusHUD tracking started - initializing...");
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void InitializeAllEntries() {
-            try {
-                // Initialize ALL possible entries with empty strings like MagTools
-                // This registers them with StatusHUD immediately
-
-                if (ShowElapsedTime.Value) {
-                    UpdateEntry("Session Time", "");
-                }
-
-                if (ShowXPPerHour.Value) {
-                    UpdateEntry("XP Per Hour", "");
-                }
-
-                if (ShowLumPerHour.Value) {
-                    UpdateEntry("Lum Per Hour", "");
-                }
-
-                if (ShowCoinsPerHour.Value) {
-                    UpdateEntry("Coins Per Hour", "");
-                }
-
-                if (ShowBankPyrealsPerHour.Value) {
-                    UpdateEntry("Bank Pyreals/h", "");
-                }
-
-                if (ShowBankLumPerHour.Value) {
-                    UpdateEntry("Bank Lum/h", "");
-                }
-
-                if (ShowBankCoinsPerHour.Value) {
-                    UpdateEntry("Bank Coins/h", "");
-                }
-
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void StopTracking() {
-            try {
-                statsUpdateTimer.Stop();
-                bankRefreshTimer.Stop();
-                RemoveAllEntries();
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void ResetSession() {
-            try {
-                sessionStartTime = DateTime.Now;
-                Logger.WriteToChat($"Session reset - New start time: {sessionStartTime:HH:mm:ss}");
-
-                // Reset XP baseline
-                if (UB.Core.CharacterFilter != null) {
-                    startingXP = UB.Core.CharacterFilter.TotalXP;
-                    Logger.WriteToChat($"XP baseline set to: {startingXP:N0}");
-                }
-
-                // Reset bank baselines
-                if (UB.BankBalances != null) {
-                    var bankData = UB.BankBalances.GetBankData();
-                    baselineBankPyreals = bankData.Pyreals;
-                    baselineBankLuminance = bankData.Luminance;
-                    baselineBankEnlightenedCoins = bankData.EnlightenedCoins;
-                    hasSetBankBaseline = true;
-
-                    Logger.WriteToChat($"Bank baselines set - P={baselineBankPyreals:N0}, L={baselineBankLuminance:N0}, C={baselineBankEnlightenedCoins}");
-                }
-                else {
-                    hasSetBankBaseline = false;
-                    Logger.WriteToChat("Bank baselines not set - BankBalances unavailable");
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private int GetEnlightenmentCoinsCount() {
-            try {
-                // Get enlightenment coins from bank, not inventory
-                if (UB.BankBalances != null) {
-                    var bankData = UB.BankBalances.GetBankData();
-                    return bankData.EnlightenedCoins;
-                }
-                return 0;
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return 0;
-            }
-        }
-
-        private void UpdateStatusHUDEntries() {
+        private void UpdateTimer_Tick(object sender, EventArgs e) {
             try {
                 if (!Enabled.Value) return;
 
-                // Force re-initialize entries every update to ensure they're registered
-                // Remove this once we figure out the proper initialization timing
-                //InitializeAllEntries();
-                
+                updateCounter++;
+                var elapsed = DateTime.Now - sessionStartTime;
 
-                var currentTime = DateTime.Now;
-                var elapsed = currentTime - sessionStartTime;
-
-                // Debug session time calculation (remove this line once working)
-                Logger.Debug($"Session Time Debug - Start: {sessionStartTime:HH:mm:ss}, Current: {currentTime:HH:mm:ss}, Elapsed: {elapsed.TotalSeconds:F1}s");
-
-                // Always show elapsed time
-                if (ShowElapsedTime.Value) {
-                    var elapsedText = FormatElapsedTime(elapsed).ToString();
-                    UpdateEntry("Session Time", elapsedText);
+                // Refresh bank data every 30 seconds (every 6th tick at 5-second intervals)
+                if (updateCounter % 6 == 0) {
+                    RefreshBankData();
                 }
 
-                // Only do rate calculations if we have enough elapsed time
-                if (elapsed.TotalSeconds >= 1 && UB.Core.CharacterFilter != null) {
-                    var hoursElapsed = elapsed.TotalHours;
+                // Session Time
+                if (ShowElapsedTime.Value) {
+                    var elapsedText = FormatElapsedTime(elapsed);
+                    VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Session Time", elapsedText);
+                }
 
-                    // Calculate XP per hour
-                    if (ShowXPPerHour.Value) {
-                        var currentXP = UB.Core.CharacterFilter.TotalXP;
-                        var xpGained = currentXP - startingXP;
-                        var xpPerHour = xpGained / hoursElapsed;
+                // XP Per Hour
+                if (ShowXPPerHour.Value && elapsed.TotalSeconds >= 1) {
+                    var currentXP = UB.Core.CharacterFilter.TotalXP;
+                    var xpGained = currentXP - startingXP;
+                    var xpPerHour = xpGained / elapsed.TotalHours;
+                    var xpText = xpPerHour >= 0 ? FormatNumber(xpPerHour) + "/h" : "";
+                    VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "XP Per Hour", xpText);
+                }
 
-                        var xpText = xpPerHour > 0 ? FormatNumber(xpPerHour) + "/h" : "";
-                        UpdateEntry("XP Per Hour", xpText.ToString());
+                // Luminance Per Hour
+                if (ShowLumPerHour.Value && hasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        var lumGained = bankData.Luminance - baselineBankLuminance;
+                        var lumPerHour = lumGained / elapsed.TotalHours;
+                        var lumText = lumPerHour >= 0 ? FormatNumber(lumPerHour) + "/h" : "";
+                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Lum Per Hour", lumText);
                     }
+                }
 
-                    // Calculate Luminance per hour (from bank data)
-                    if (ShowLumPerHour.Value) {
-                        if (UB.BankBalances != null && hasSetBankBaseline) {
-                            var bankData = UB.BankBalances.GetBankData();
-                            var currentLum = bankData.Luminance;
-                            var lumGained = currentLum - baselineBankLuminance;
-                            var lumPerHour = lumGained / hoursElapsed;
-
-                            var lumText = lumPerHour > 0 ? FormatNumber(lumPerHour) + "/h" : "";
-                            UpdateEntry("Lum Per Hour", lumText.ToString());
-                        }
-                        else {
-                            UpdateEntry("Lum Per Hour", "");
-                        }
+                // Enlightened Coins Per Hour
+                if (ShowCoinsPerHour.Value && hasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        var coinsGained = bankData.EnlightenedCoins - baselineBankEnlightenedCoins;
+                        var coinsPerHour = coinsGained / elapsed.TotalHours;
+                        var coinsText = coinsPerHour >= 0 ? FormatNumber(coinsPerHour) + "/h" : "";
+                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Coins Per Hour", coinsText);
                     }
+                }
 
-                    // Calculate Enlightenment coins per hour (from bank data)
-                    if (ShowCoinsPerHour.Value) {
-                        if (UB.BankBalances != null && hasSetBankBaseline) {
-                            var bankData = UB.BankBalances.GetBankData();
-                            var currentCoins = bankData.EnlightenedCoins;
-                            var coinsGained = currentCoins - baselineBankEnlightenedCoins;
-                            var coinsPerHour = coinsGained / hoursElapsed;
-
-                            var coinsText = coinsPerHour > 0 ? FormatNumber(coinsPerHour) + "/h" : "";
-                            UpdateEntry("Coins Per Hour", coinsText.ToString());
-                        }
-                        else {
-                            UpdateEntry("Coins Per Hour", "");
-                        }
+                // Pyreals Per Hour
+                if (ShowPyrealsPerHour.Value && hasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        var pyrealsGained = bankData.Pyreals - baselineBankPyreals;
+                        var pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
+                        var pyrealsText = pyrealsPerHour >= 0 ? FormatNumber(pyrealsPerHour) + "/h" : "";
+                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Pyreals Per Hour", pyrealsText);
                     }
+                }
 
-                    // Calculate Bank Pyreals per hour
-                    if (ShowBankPyrealsPerHour.Value) {
-                        if (UB.BankBalances != null && hasSetBankBaseline) {
-                            var bankData = UB.BankBalances.GetBankData();
-                            var currentBankPyreals = bankData.Pyreals;
-                            var pyrealGained = currentBankPyreals - baselineBankPyreals;
-                            var pyrealPerHour = pyrealGained / hoursElapsed;
-
-                            var pyrealText = Math.Abs(pyrealGained) > 0 ? FormatNumber(pyrealPerHour) + "/h" : "";
-                            UpdateEntry("Bank Pyreals/h", pyrealText.ToString());
-                        }
-                        else {
-                            UpdateEntry("Bank Pyreals/h", "");
-                        }
-                    }
-
-                    // Calculate Bank Luminance per hour
-                    if (ShowBankLumPerHour.Value) {
-                        if (UB.BankBalances != null && hasSetBankBaseline) {
-                            var bankData = UB.BankBalances.GetBankData();
-                            var currentBankLum = bankData.Luminance;
-                            var bankLumGained = currentBankLum - baselineBankLuminance;
-                            var bankLumPerHour = bankLumGained / hoursElapsed;
-
-                            var bankLumText = bankLumGained != 0 ? FormatNumber(bankLumPerHour) + "/h" : "";
-                            UpdateEntry("Bank Lum/h", bankLumText.ToString());
-                        }
-                        else {
-                            UpdateEntry("Bank Lum/h", "");
-                        }
-                    }
-
-                    // Calculate Bank Enlightened Coins per hour
-                    if (ShowBankCoinsPerHour.Value) {
-                        if (UB.BankBalances != null && hasSetBankBaseline) {
-                            var bankData = UB.BankBalances.GetBankData();
-                            var currentBankCoins = bankData.EnlightenedCoins;
-                            var bankCoinsGained = currentBankCoins - baselineBankEnlightenedCoins;
-                            var bankCoinsPerHour = bankCoinsGained / hoursElapsed;
-
-                            var bankCoinsText = bankCoinsGained != 0 ? FormatNumber(bankCoinsPerHour) + "/h" : "";
-                            UpdateEntry("Bank Coins/h", bankCoinsText.ToString());
-                        }
-                        else {
-                            UpdateEntry("Bank Coins/h", "");
-                        }
-                    }
+                // Converted Coins Per Hour
+                if (ShowConvertedCoins.Value && elapsed.TotalSeconds >= 1) {
+                    var convertedCoins = CalculateConvertedCoins();
+                    var convertedCoinsPerHour = convertedCoins / elapsed.TotalHours;
+                    var convertedText = convertedCoinsPerHour >= 0 ? FormatNumber(convertedCoinsPerHour) + "/h" : "";
+                    VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Converted Coins/h", convertedText);
                 }
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
+                Logger.WriteToChat($"StatusHUD update error: {ex.Message}");
             }
         }
 
-        private void DebugBankCalculations() {
+        public void ResetSession() {
             try {
-                Logger.WriteToChat("=== BANK CALCULATIONS DEBUG ===");
+                sessionStartTime = DateTime.Now;
+                startingXP = UB.Core.CharacterFilter.TotalXP;
 
-                // Check all bank-related settings
-                Logger.WriteToChat($"ShowLumPerHour.Value: {ShowLumPerHour.Value}");
-                Logger.WriteToChat($"ShowCoinsPerHour.Value: {ShowCoinsPerHour.Value}");
-                Logger.WriteToChat($"ShowBankPyrealsPerHour.Value: {ShowBankPyrealsPerHour.Value}");
-                Logger.WriteToChat($"ShowBankLumPerHour.Value: {ShowBankLumPerHour.Value}");
-                Logger.WriteToChat($"ShowBankCoinsPerHour.Value: {ShowBankCoinsPerHour.Value}");
-
-                // Check BankBalances availability
-                Logger.WriteToChat($"UB.BankBalances != null: {UB.BankBalances != null}");
-
-                // Check baseline flag
-                Logger.WriteToChat($"hasSetBankBaseline: {hasSetBankBaseline}");
-
-                // Check elapsed time
-                var elapsed = DateTime.Now - sessionStartTime;
-                var hoursElapsed = elapsed.TotalHours;
-                Logger.WriteToChat($"Session started: {sessionStartTime:HH:mm:ss}");
-                Logger.WriteToChat($"Current time: {DateTime.Now:HH:mm:ss}");
-                Logger.WriteToChat($"Hours elapsed: {hoursElapsed:F4}");
-                Logger.WriteToChat($"Elapsed >= 1 second: {elapsed.TotalSeconds >= 1}");
+                // Reset item tracking
+                sessionItemCounts.Clear();
 
                 if (UB.BankBalances != null) {
-                    try {
-                        var bankData = UB.BankBalances.GetBankData();
-                        Logger.WriteToChat($"Bank data retrieved successfully");
-                        Logger.WriteToChat($"Current bank luminance: {bankData.Luminance:N0}");
-                        Logger.WriteToChat($"Current bank coins: {bankData.EnlightenedCoins}");
-                        Logger.WriteToChat($"Current bank pyreals: {bankData.Pyreals:N0}");
-
-                        Logger.WriteToChat($"Baseline bank luminance: {baselineBankLuminance:N0}");
-                        Logger.WriteToChat($"Baseline bank coins: {baselineBankEnlightenedCoins}");
-                        Logger.WriteToChat($"Baseline bank pyreals: {baselineBankPyreals:N0}");
-
-                        // Calculate gains
-                        var lumGained = bankData.Luminance - baselineBankLuminance;
-                        var coinsGained = bankData.EnlightenedCoins - baselineBankEnlightenedCoins;
-                        var pyrealsGained = bankData.Pyreals - baselineBankPyreals;
-
-                        Logger.WriteToChat($"Luminance gained: {lumGained:N0}");
-                        Logger.WriteToChat($"Coins gained: {coinsGained}");
-                        Logger.WriteToChat($"Pyreals gained: {pyrealsGained:N0}");
-
-                        if (hoursElapsed > 0) {
-                            var lumPerHour = lumGained / hoursElapsed;
-                            var coinsPerHour = coinsGained / hoursElapsed;
-                            var pyrealsPerHour = pyrealsGained / hoursElapsed;
-
-                            Logger.WriteToChat($"Luminance per hour: {lumPerHour:F2}");
-                            Logger.WriteToChat($"Coins per hour: {coinsPerHour:F2}");
-                            Logger.WriteToChat($"Pyreals per hour: {pyrealsPerHour:F2}");
-
-                            Logger.WriteToChat($"lumPerHour > 0: {lumPerHour > 0}");
-                            Logger.WriteToChat($"coinsPerHour > 0: {coinsPerHour > 0}");
-                            Logger.WriteToChat($"pyrealsPerHour > 0: {pyrealsPerHour > 0}");
-
-                            var lumText = lumPerHour > 0 ? FormatNumber(lumPerHour) + "/h" : "";
-                            var coinsText = coinsPerHour > 0 ? FormatNumber(coinsPerHour) + "/h" : "";
-                            var pyrealsText = Math.Abs(pyrealsGained) > 0 ? FormatNumber(pyrealsPerHour) + "/h" : "";
-
-                            Logger.WriteToChat($"Final lum text: '{lumText}'");
-                            Logger.WriteToChat($"Final coins text: '{coinsText}'");
-                            Logger.WriteToChat($"Final pyreals text: '{pyrealsText}'");
-                        }
-                        else {
-                            Logger.WriteToChat("Hours elapsed is 0 - cannot calculate rates");
-                        }
-                    }
-                    catch (Exception ex) {
-                        Logger.WriteToChat($"Error getting bank data: {ex.Message}");
-                    }
+                    var bankData = UB.BankBalances.GetBankData();
+                    baselineBankLuminance = bankData.Luminance;
+                    baselineBankPyreals = bankData.Pyreals;
+                    baselineBankEnlightenedCoins = bankData.EnlightenedCoins;
+                    hasSetBankBaseline = true;
+                    Logger.WriteToChat($"Session reset - XP: {startingXP:N0}, Lum: {baselineBankLuminance:N0}, Coins: {baselineBankEnlightenedCoins}, Pyreals: {baselineBankPyreals:N0}");
+                } else {
+                    hasSetBankBaseline = false;
+                    Logger.WriteToChat("Session reset - bank data unavailable");
                 }
-                else {
-                    Logger.WriteToChat("BankBalances is null - cannot get bank data");
-                }
-
-                Logger.WriteToChat("=== END BANK DEBUG ===");
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
+                Logger.WriteToChat($"Reset failed: {ex.Message}");
+            }
+        }
+
+        private void RefreshBankData() {
+            try {
+                if (UB.BankBalances != null) {
+                    UB.BankBalances.GetBankBalances();
+                    Logger.WriteToChat($"Bank data refresh requested (tick #{updateCounter})");
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"Bank refresh failed: {ex.Message}");
+            }
+        }
+
+        public void TrackItemCount(string itemName, int count) {
+            try {
+                if (itemConversions.ContainsKey(itemName)) {
+                    if (!sessionItemCounts.ContainsKey(itemName)) {
+                        sessionItemCounts[itemName] = 0;
+                    }
+                    sessionItemCounts[itemName] += count;
+                    Logger.Debug($"Auto-tracked {count} {itemName} (Total: {sessionItemCounts[itemName]})");
+                }
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Item tracking failed: {ex.Message}");
+            }
+        }
+
+        public void ParseChatMessageForItems(string message) {
+            try {
+                // Parse patterns like:
+                // "Strawberry Jam Golem gives you Strawberry Jam Jar."
+                // "Ancient Warrior gives you Ancient Pyreal."
+                // "You receive Strawberry Jam Jar from Strawberry Jam Golem."
+                var patterns = new[] {
+                    @"(\w+(?:\s+\w+)*)\s+gives\s+you\s+(\w+(?:\s+\w+)*)\.",
+                    @"(\w+(?:\s+\w+)*)\s+has\s+given\s+you\s+(\w+(?:\s+\w+)*)\.",
+                    @"You\s+receive\s+(\w+(?:\s+\w+)*)\s+from\s+(\w+(?:\s+\w+)*)\.",
+                    @"You\s+found\s+(\w+(?:\s+\w+)*)\.",
+                    @"(\w+(?:\s+\w+)*)\s+drops\s+(\w+(?:\s+\w+)*)\."
+                };
+
+                foreach (var pattern in patterns) {
+                    var match = Regex.Match(message, pattern, RegexOptions.IgnoreCase);
+                    if (match.Success) {
+                        string itemName;
+                        string source;
+                        
+                        // Handle different pattern groups
+                        if (pattern.Contains("You receive") || pattern.Contains("You found")) {
+                            itemName = match.Groups[1].Value.Trim();
+                            source = "Unknown";
+                        } else {
+                            itemName = match.Groups[2].Value.Trim();
+                            source = match.Groups[1].Value.Trim();
+                        }
+                        
+                        // Check if this item has a conversion rate defined
+                        if (itemConversions.ContainsKey(itemName)) {
+                            TrackItemCount(itemName, 1);
+                            Logger.WriteToChat($"Auto-tracked: {itemName} from {source}");
+                        }
+                        break;
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Chat parsing failed: {ex.Message}");
+            }
+        }
+
+        public void AddItemConversion(string itemName, int itemsPerConversion, int coinsPerConversion) {
+            itemConversions[itemName] = new ItemConversion(itemName, itemsPerConversion, coinsPerConversion);
+            Logger.WriteToChat($"Added conversion: {itemName} = {itemsPerConversion} items → {coinsPerConversion} coins");
+        }
+
+        public void RemoveItemConversion(string itemName) {
+            if (itemConversions.ContainsKey(itemName)) {
+                itemConversions.Remove(itemName);
+                Logger.WriteToChat($"Removed conversion for: {itemName}");
+            }
+            else {
+                Logger.WriteToChat($"No conversion found for: {itemName}");
+            }
+        }
+
+        private double CalculateConvertedCoins() {
+            double totalCoins = 0;
+            foreach (var kvp in sessionItemCounts) {
+                if (itemConversions.ContainsKey(kvp.Key)) {
+                    var conversion = itemConversions[kvp.Key];
+                    // Use double division to get fractional conversions
+                    var conversions = (double)kvp.Value / conversion.ItemsPerConversion;
+                    totalCoins += conversions * conversion.CoinsPerConversion;
+                }
+            }
+            return totalCoins;
+        }
+
+        public Dictionary<string, ItemConversion> GetItemConversions() {
+            return itemConversions;
+        }
+
+        public string GetTrackingSummary() {
+            try {
+                var summary = "Session Tracking Summary:\n\n";
+                
+                if (sessionItemCounts.Count == 0) {
+                    summary += "No items tracked yet.\n";
+                    summary += "Select an item and add count to start tracking.";
+                    return summary;
+                }
+
+                double totalCoins = 0;
+                foreach (var kvp in sessionItemCounts) {
+                    if (itemConversions.ContainsKey(kvp.Key)) {
+                        var conversion = itemConversions[kvp.Key];
+                        // Use double division to get fractional conversions
+                        var potentialCoins = ((double)kvp.Value / conversion.ItemsPerConversion) * conversion.CoinsPerConversion;
+                        totalCoins += potentialCoins;
+                        
+                        summary += $"{kvp.Key}: {kvp.Value} items\n";
+                        summary += $"  → {potentialCoins:F1} potential coins\n\n";
+                    }
+                }
+
+                summary += $"Total Potential Coins: {totalCoins:F1}\n";
+                
+                var elapsed = DateTime.Now - sessionStartTime;
+                if (elapsed.TotalHours > 0) {
+                    var coinsPerHour = totalCoins / elapsed.TotalHours;
+                    summary += $"Rate: {coinsPerHour:F1} coins/hour";
+                }
+
+                return summary;
+            }
+            catch (Exception ex) {
+                return $"Error generating summary: {ex.Message}";
             }
         }
 
@@ -741,178 +512,66 @@ namespace UtilityBelt.Tools {
         private void ShowCurrentStats() {
             try {
                 var elapsed = DateTime.Now - sessionStartTime;
-                var hoursElapsed = elapsed.TotalHours;
-
-                if (UB.Core.CharacterFilter != null && hoursElapsed > 0) {
+                Logger.WriteToChat($"Tracking for {FormatElapsedTime(elapsed)}");
+                
+                if (elapsed.TotalSeconds >= 1) {
                     var currentXP = UB.Core.CharacterFilter.TotalXP;
                     var xpGained = currentXP - startingXP;
-                    var xpPerHour = xpGained / hoursElapsed;
-
+                    var xpPerHour = xpGained / elapsed.TotalHours;
                     Logger.WriteToChat($"XP: {FormatNumber(xpGained)} gained ({FormatNumber(xpPerHour)}/h)");
 
-                    // Show bank stats
                     if (hasSetBankBaseline && UB.BankBalances != null) {
                         var bankData = UB.BankBalances.GetBankData();
-
                         var lumGained = bankData.Luminance - baselineBankLuminance;
-                        var lumPerHour = lumGained / hoursElapsed;
-
-                        var pyrealGained = bankData.Pyreals - baselineBankPyreals;
-                        var pyrealPerHour = pyrealGained / hoursElapsed;
+                        var lumPerHour = lumGained / elapsed.TotalHours;
+                        Logger.WriteToChat($"Lum: {FormatNumber(lumGained)} gained ({FormatNumber(lumPerHour)}/h)");
 
                         var coinsGained = bankData.EnlightenedCoins - baselineBankEnlightenedCoins;
-                        var coinsPerHour = coinsGained / hoursElapsed;
+                        var coinsPerHour = coinsGained / elapsed.TotalHours;
+                        Logger.WriteToChat($"Coins: {coinsGained} gained ({FormatNumber(coinsPerHour)}/h)");
 
-                        Logger.WriteToChat($"Bank Luminance: {FormatNumber(lumGained)} gained ({FormatNumber(lumPerHour)}/h)");
-                        Logger.WriteToChat($"Bank Pyreals: {FormatNumber(pyrealGained)} gained ({FormatNumber(pyrealPerHour)}/h)");
-                        Logger.WriteToChat($"Bank Coins: {coinsGained} gained ({FormatNumber(coinsPerHour)}/h)");
+                        var pyrealsGained = bankData.Pyreals - baselineBankPyreals;
+                        var pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
+                        Logger.WriteToChat($"Pyreals: {FormatNumber(pyrealsGained)} gained ({FormatNumber(pyrealsPerHour)}/h)");
+                    }
+
+                    // Show converted coins
+                    var convertedCoins = CalculateConvertedCoins();
+                    var convertedCoinsPerHour = convertedCoins / elapsed.TotalHours;
+                    Logger.WriteToChat($"Converted Coins: {convertedCoins:F1} ({FormatNumber(convertedCoinsPerHour)}/h)");
+
+                    // Show tracked items
+                    if (sessionItemCounts.Count > 0) {
+                        Logger.WriteToChat("Tracked Items:");
+                        foreach (var kvp in sessionItemCounts) {
+                            if (itemConversions.ContainsKey(kvp.Key)) {
+                                var conversion = itemConversions[kvp.Key];
+                                // Use double division to get fractional conversions
+                                var potentialCoins = ((double)kvp.Value / conversion.ItemsPerConversion) * conversion.CoinsPerConversion;
+                                Logger.WriteToChat($"  {kvp.Key}: {kvp.Value} items ({potentialCoins:F1} potential coins)");
+                            }
+                        }
                     }
                 }
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private bool IsStatusHUDAvailable() {
-            try {
-                var assembly = System.AppDomain.CurrentDomain.GetAssemblies()
-                    .FirstOrDefault(a => a.GetName().Name == "VirindiHUDs");
-                return assembly != null;
-            }
-            catch {
-                return false;
-            }
-        }
-
-        private void UpdateEntry(string entryName, string value) {
-            try {
-                if (!statusHUDAvailable) {
-                    return; // Silently fail if StatusHUD not ready
-                }
-
-                VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", entryName, value);
-            }
-            catch (Exception ex) {
-                // If we get an exception, mark StatusHUD as unavailable
-                statusHUDAvailable = false;
-                Logger.LogException(ex);
-            }
-        }
-
-        private void RemoveAllEntries() {
-            try {
-                UpdateEntry("Session Time", "");
-                UpdateEntry("XP Per Hour", "");
-                UpdateEntry("Lum Per Hour", "");
-                UpdateEntry("Coins Per Hour", "");
-                UpdateEntry("Bank Pyreals/h", "");
-                UpdateEntry("Bank Lum/h", "");
-                UpdateEntry("Bank Coins/h", "");
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
-
-        private void AddTestEntry() {
-            try {
-                UpdateEntry("Test Entry", "Hello from UB!");
-                Logger.WriteToChat("Test entry added to StatusHUD");
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                Logger.WriteToChat($"Error adding StatusHUD entry: {ex.Message}");
-            }
-        }
-
-        private void RemoveTestEntry() {
-            try {
-                UpdateEntry("Test Entry", "");
-                Logger.WriteToChat("Test entry removed from StatusHUD");
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                Logger.WriteToChat($"Error removing StatusHUD entry: {ex.Message}");
-            }
-        }
-
-        private void Core_RenderFrame(object sender, EventArgs e) {
-            try {
-                if (!Enabled.Value) {
-                    if (isRenderFrameHooked) {
-                        UB.Core.RenderFrame -= Core_RenderFrame;
-                        isRenderFrameHooked = false;
-                        statusHUDAvailable = false;
-                    }
-                    return;
-                }
-
-                var now = DateTime.Now;
-
-                // Try to initialize until it works (test by calling a dummy entry)
-                if (!statusHUDAvailable && (now - lastStatusHUDCheck).TotalMilliseconds >= 3000) {
-                    lastStatusHUDCheck = now;
-
-                    try {
-                        // Test if StatusHUD is ready by trying to set a test entry
-                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Test", "");
-
-                        // If that worked, StatusHUD is ready - do full initialization
-                        Logger.WriteToChat("StatusHUD ready detected - initializing all entries");
-                        InitializeAllEntries();
-                        UpdateStatusHUDEntries();
-                        statusHUDAvailable = true;
-
-                        // Clean up test entry
-                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Test", "");
-                    }
-                    catch (Exception ex) {
-                        // StatusHUD not ready yet - will try again in 3 seconds
-                        Logger.WriteToChat($"StatusHUD not ready yet, retrying in 3s: {ex.Message}");
-                    }
-                    return;
-                }
-
-                // Once initialized, do normal updates
-                if (statusHUDAvailable) {
-                    var timeSinceLastUpdate = now - lastStatusHUDUpdate;
-                    if (timeSinceLastUpdate.TotalMilliseconds >= UpdateInterval.Value) {
-                        lastStatusHUDUpdate = now;
-                        UpdateStatusHUDEntries();
-                    }
-                }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
+                Logger.WriteToChat($"Status error: {ex.Message}");
             }
         }
 
         protected override void Dispose(bool disposing) {
-            if (!disposedValue) {
-                if (disposing) {
-                    StopTracking();
-
-                    // Clean up bank refresh timer
-                    if (bankRefreshTimer != null) {
-                        bankRefreshTimer.Stop();
-                        bankRefreshTimer.Dispose();
-                    }
-
-                    // Ensure RenderFrame is unhooked
-                    if (isRenderFrameHooked) {
-                        UB.Core.RenderFrame -= Core_RenderFrame;
-                        isRenderFrameHooked = false;
-                    }
-
-                    UB.Core.PluginInitComplete -= Core_PluginInitComplete;
-                    UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
-                    UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete_StatusHUD;
-
-                    base.Dispose(disposing);
+            if (disposing) {
+                // Unsubscribe from chat messages
+                if (UB.Core != null) {
+                    UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
                 }
-                disposedValue = true;
+                
+                if (updateTimer != null) {
+                    updateTimer.Stop();
+                    updateTimer.Dispose();
+                }
             }
+            base.Dispose(disposing);
         }
     }
 }

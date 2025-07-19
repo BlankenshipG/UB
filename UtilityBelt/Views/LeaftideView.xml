@@ -8,7 +8,8 @@
 
         <!-- You can add more IL-specific toggle buttons here later -->
         <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="8" top="40" width="110" height="24" text="Auto-Enlighten"/>
-        <control progid="DecalControls.PushButton" name="PlaceholderButton2" left="8" top="72" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="StatusHUDReset" left="8" top="72" width="110" height="24" text="Reset StatusHUD"/>
+        <control progid="DecalControls.PushButton" name="StatusHUDTrack" left="8" top="104" width="110" height="24" text="Track Items"/>
 
         <!-- Second column -->
         <control progid="DecalControls.PushButton" name="PlaceholderButton3" left="144" top="8" width="110" height="24" text="Future Feature"/>
@@ -305,6 +306,96 @@
         <control progid="DecalControls.StaticText" name="TransactionInstructions" left="5" top="365" width="450" height="30" text="Transactions are automatically logged. Use transfer section to send currency. Commands: /ub bankclear" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>7</fontsize>
+        </control>
+      </control>
+    </page>
+    <!-- StatusHUD Tracking Tab -->
+    <page label="Tracking">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title -->
+        <control progid="DecalControls.StaticText" name="TrackingTitle" left="5" top="5" width="150" height="20" text="Item Conversion Tracking" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Add New Conversion Section -->
+        <control progid="DecalControls.StaticText" name="AddConversionLabel" left="5" top="30" width="120" height="16" text="Add New Conversion:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Item Name Input -->
+        <control progid="DecalControls.StaticText" name="ItemNameLabel" left="5" top="50" width="80" height="16" text="Item Name:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.Edit" name="ItemNameInput" left="5" top="70" width="150" height="20">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Conversion Details Input -->
+        <control progid="DecalControls.StaticText" name="ConversionItemsLabel" left="165" top="50" width="80" height="16" text="Items:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.Edit" name="ConversionItemsInput" left="165" top="70" width="60" height="20" text="100">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.StaticText" name="ConversionCoinsLabel" left="235" top="50" width="50" height="16" text="Coins:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.Edit" name="ConversionCoinsInput" left="235" top="70" width="60" height="20" text="10">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Add Conversion Button -->
+        <control progid="DecalControls.PushButton" name="AddConversionButton" left="305" top="70" width="100" height="20" text="Add Conversion">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Separator -->
+        <control progid="DecalControls.StaticText" name="Separator1" left="5" top="100" width="400" height="2" text=""/>
+        
+        <!-- Auto-Tracking Info -->
+        <control progid="DecalControls.StaticText" name="AutoTrackingInfo" left="5" top="110" width="400" height="40" text="Items are automatically tracked from chat messages when you receive them. No manual input needed!" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+        <!-- Conversion Rates List -->
+        <control progid="DecalControls.StaticText" name="ConversionRatesLabel" left="5" top="180" width="120" height="16" text="Current Conversion Rates:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <control progid="DecalControls.List" name="ConversionRatesList" left="5" top="200" width="400" height="80">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="ItemName" fixedwidth="200"/>
+          <column progid="DecalControls.TextColumn" name="ConversionRate" fixedwidth="100"/>
+          <column progid="DecalControls.TextColumn" name="CoinsPerItem" fixedwidth="100"/>
+        </control>
+
+        <!-- Remove Conversion Button -->
+        <control progid="DecalControls.PushButton" name="RemoveConversionButton" left="5" top="285" width="100" height="20" text="Remove Selected">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Session Summary -->
+        <control progid="DecalControls.StaticText" name="SessionSummary" left="5" top="290" width="400" height="80" text="Session tracking will appear here" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
         </control>
       </control>
     </page>
