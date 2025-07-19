@@ -350,7 +350,7 @@ namespace UtilityBelt.Tools {
             try {
                 if (UB.BankBalances != null) {
                     UB.BankBalances.GetBankBalances();
-                    Logger.WriteToChat($"Bank data refresh requested (tick #{updateCounter})");
+                    //Logger.WriteToChat($"Bank data refresh requested (tick #{updateCounter})");
                 }
             }
             catch (Exception ex) {
