@@ -255,7 +255,7 @@ namespace UtilityBelt.Tools {
                     jobs.ForEach(j => {
                         if (j == null) Logger.LogException("j is null");
                         if (DateTime.UtcNow > j.nextSpam) {
-                            if (!j.silent) Logger.WriteToChat($"Assessor waiting to ID {j.ids.Count} of {j.initialCount} items. This will take about {(j.ids.Count * ((float)assessDelay / 1000f)):n2} seconds.");
+                            if (!j.silent && j.ids.Count > 0) Logger.WriteToChat($"Assessor waiting to ID {j.ids.Count} of {j.initialCount} items. This will take about {(j.ids.Count * ((float)assessDelay / 1000f)):n2} seconds.");
                             j.nextSpam = DateTime.UtcNow + TimeSpan.FromSeconds(10);
                         }
                     });

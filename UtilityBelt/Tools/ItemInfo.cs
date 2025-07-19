@@ -391,11 +391,17 @@ namespace UtilityBelt.Tools {
                 sb.Append(", AC");
 
 
-            if (wo.Values((DoubleValueKey)136, 0) >= 1)
-                sb.Append(", CrushB (" + wo.Values((DoubleValueKey)136, 0) + ")");
+            if (wo.Values((DoubleValueKey)136, 0) > 0)
+                sb.Append(", CritMult (" + wo.Values((DoubleValueKey)136, 0) + ")");
 
-            if (wo.Values((DoubleValueKey)147, 0) >= 1)
-                sb.Append(", BS (" + wo.Values((DoubleValueKey)147, 0) + ")");
+            if (wo.Values((DoubleValueKey)147, 0) > 0)
+                sb.Append(", CritFreq (" + wo.Values((DoubleValueKey)147, 0) + ")");
+
+            if (wo.Values((LongValueKey)47, 0) == 4 && wo.Values((LongValueKey)353, 0) == 11)
+                sb.Append(", Cleaving");
+
+            if (wo.Values((LongValueKey)47, 0) == 1 && wo.Values((LongValueKey)353, 0) != 11)
+                sb.Append(", Cleaving");
 
 
 

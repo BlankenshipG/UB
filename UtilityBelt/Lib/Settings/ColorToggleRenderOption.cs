@@ -9,9 +9,11 @@ using UtilityBelt.Service.Lib.Settings;
 namespace UtilityBelt.Lib.Settings {
     public class ColorToggleRenderOption : ColorToggleOption {
         [Summary("Draw as wireframe")]
+        [Browsable(false)]
         public readonly Setting<bool> DrawWireFrame = new Setting<bool>(true);
 
         [Summary("Draw as solid")]
+        [Browsable(false)]
         public readonly Setting<bool> DrawSolid = new Setting<bool>(true);
 
         public ColorToggleRenderOption(bool enabled, int defaultColor, bool drawWireFrame, bool drawSolid) : base(enabled, defaultColor) {
