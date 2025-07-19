@@ -1,7 +1,7 @@
 using UtilityBelt.Service.Lib.Settings;
 
 namespace UtilityBelt.Lib.Settings {
-    public class OverlayPerformanceOptions {
+    public class OverlayPerformanceOptions : ISetting {
         [Summary("Enable frustum culling for performance")]
         public readonly Setting<bool> EnableFrustumCulling = new Setting<bool>(true);
 

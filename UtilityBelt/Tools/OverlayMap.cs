@@ -194,6 +194,49 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private bool IsObjectInFrustum(Vector3 objectPos) {
+            if (!PerformanceOptions.EnableFrustumCulling.Value) {
+                return true; // Skip frustum culling if disabled
+            }
+
+            try {
+                var viewTransform = Camera.GetD3DViewTransform();
+                
+                // For now, use a simplified frustum culling based on view transform only
+                // This is a basic implementation - we can enhance it later if needed
+                var cameraPos = GetCameraPosition();
+                if (cameraPos == null) {
+                    return true; // If we can't get camera position, render the object
+                }
+
+                // Simple distance-based culling as fallback for frustum
+                float distance = (float)Util.GetDistance(cameraPos.Value, objectPos);
+                return distance <= PerformanceOptions.MaxCullingDistance.Value * 2; // Use 2x distance for frustum
+            }
+            catch (Exception) {
+                return true; // If frustum calculation fails, render the object
+            }
+        }
+
+        private bool IsObjectInDistance(Vector3 objectPos) {
+            if (!PerformanceOptions.EnableDistanceCulling.Value) {
+                return true; // Skip distance culling if disabled
+            }
+
+            try {
+                var cameraPos = GetCameraPosition();
+                if (cameraPos == null) {
+                    return true; // If we can't get camera position, render the object
+                }
+
+                float distance = (float)Util.GetDistance(cameraPos.Value, objectPos);
+                return distance <= PerformanceOptions.MaxCullingDistance.Value;
+            }
+            catch (Exception) {
+                return true; // If distance calculation fails, render the object
+            }
+        }
+
         private Vector3 ConvertToWorldCoordinates(Vector3 objectPos) {
             try {
                 const float LANDBLOCK_SIZE = 192.0f;
@@ -235,28 +278,32 @@ namespace UtilityBelt.Tools {
 
             using (var wos = CoreManager.Current.WorldFilter.GetLandscape()) {
                 foreach (var wo in wos) {
-                    // For monsters, only track if they're in our current landblock or immediately adjacent
+                    var pos = PhysicsObject.GetPosition(wo.Id);
+                    if (pos == null) continue;
+
+                    // Convert to world coordinates for culling
+                    var worldPos = ConvertToWorldCoordinates(pos);
+                    
+                    // Apply culling checks
+                    if (!IsObjectInFrustum(worldPos) || !IsObjectInDistance(worldPos)) {
+                        continue; // Skip this object due to culling
+                    }
+
+                    // For monsters, apply additional landblock-based filtering for performance
                     if (wo.ObjectClass == ObjectClass.Monster) {
-                        var pos = PhysicsObject.GetPosition(wo.Id);
-                        if (pos != null) {
-                            int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
-                            int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
+                        int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
+                        int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
 
-                            int deltaLBX = Math.Abs(monsterLBX - currentLBX);
-                            int deltaLBY = Math.Abs(monsterLBY - currentLBY);
+                        int deltaLBX = Math.Abs(monsterLBX - currentLBX);
+                        int deltaLBY = Math.Abs(monsterLBY - currentLBY);
 
-                            // Only track monsters in current or immediately adjacent landblocks
-                            if (deltaLBX <= 1 && deltaLBY <= 1) {
-                                TryTrackObject(wo);
-                                // Logger.WriteToChat($"[OverlayMap] Tracking monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
-                            }
-                            else {
-                                // Logger.WriteToChat($"[OverlayMap] Skipping distant monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
-                            }
+                        // Only track monsters in current or immediately adjacent landblocks
+                        if (deltaLBX <= 1 && deltaLBY <= 1) {
+                            TryTrackObject(wo);
                         }
                     }
                     else {
-                        // Track all non-monsters normally
+                        // Track all non-monsters that pass culling
                         TryTrackObject(wo);
                     }
                 }
@@ -452,7 +499,11 @@ namespace UtilityBelt.Tools {
                 if (PerformanceOptions.ShowPerformanceMetrics.Value && (DateTime.UtcNow - perfLastReport).TotalSeconds >= 1) {
                     double avgMs = perfFrameSum / perfFrameCount;
                     double fps = perfFrameCount / (DateTime.UtcNow - perfLastReport).TotalSeconds;
-                    Logger.WriteToChat($"[OverlayMap] Avg Frame: {avgMs:F2} ms | FPS: {fps:F1}");
+                    var cullingInfo = "";
+                    if (PerformanceOptions.EnableFrustumCulling.Value || PerformanceOptions.EnableDistanceCulling.Value) {
+                        cullingInfo = $" | Culling: {(PerformanceOptions.EnableFrustumCulling.Value ? "Frustum" : "")}{(PerformanceOptions.EnableFrustumCulling.Value && PerformanceOptions.EnableDistanceCulling.Value ? "+" : "")}{(PerformanceOptions.EnableDistanceCulling.Value ? $"Dist({PerformanceOptions.MaxCullingDistance.Value}m)" : "")}";
+                    }
+                    Logger.WriteToChat($"[OverlayMap] Avg Frame: {avgMs:F2} ms | FPS: {fps:F1} | Objects: {_trackedObjects.Count}{cullingInfo}");
                     perfFrameSum = 0;
                     perfFrameCount = 0;
                     perfLastReport = DateTime.UtcNow;
@@ -495,7 +546,8 @@ namespace UtilityBelt.Tools {
             var monstersToRenderBubbles = new List<int>();
             var allMonstersInRange = new List<int>(); // Track all monsters that should show bubbles
 
-            if (DrawMonsterRangeBubbles.Enabled.Value && playerPos != null) {
+            if (DrawMonsterRangeBubbles.Enabled.Value && playerPos != null && ShouldUpdateMonsterGrouping()) {
+                lastMonsterGroupingUpdate = DateTime.UtcNow; // Update the timestamp
                 var monsters = _trackedObjects.Where(kv => kv.Value.ObjectClass == ObjectClass.Monster && UB.Core.Actions.IsValidObject(kv.Key)).ToList();
                 var filteredMonsters = new List<int>();
 
@@ -503,6 +555,12 @@ namespace UtilityBelt.Tools {
                     //Logger.WriteToChat(monster.Key.ToString());
                     var monsterPos = PhysicsObject.GetPosition(monster.Key);
                     if (monsterPos == null) continue;
+
+                    // Apply culling to monster range bubbles
+                    var worldPos = ConvertToWorldCoordinates(monsterPos);
+                    if (!IsObjectInFrustum(worldPos) || !IsObjectInDistance(worldPos)) {
+                        continue; // Skip this monster's range bubble due to culling
+                    }
 
                     // Check if player is outside the range (only show bubble if player is outside aggro range)
                     float distanceToPlayer = (float)Math.Sqrt(
@@ -615,6 +673,17 @@ namespace UtilityBelt.Tools {
                     continue;
 
                 var wo = UB.Core.WorldFilter[kv.Key];
+                if (wo == null) continue;
+
+                // Apply culling during rendering as well
+                var pos = PhysicsObject.GetPosition(kv.Key);
+                if (pos != null) {
+                    var worldPos = ConvertToWorldCoordinates(pos);
+                    if (!IsObjectInFrustum(worldPos) || !IsObjectInDistance(worldPos)) {
+                        continue; // Skip rendering this object due to culling
+                    }
+                }
+
                 // Logger.WriteToChat($"[OverlayMap] Processing object {kv.Key}: {wo?.Name} ({kv.Value.ObjectClass})");
 
                 IndexBuffer woIndexBuffer;
@@ -1170,6 +1239,17 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private DateTime lastMonsterGroupingUpdate = DateTime.MinValue;
+
+        private bool ShouldUpdateMonsterGrouping() {
+            if (!PerformanceOptions.EnableDistanceCulling.Value) {
+                return true; // Always update if distance culling is disabled
+            }
+
+            var interval = PerformanceOptions.MonsterGroupingUpdateIntervalMs.Value;
+            return (DateTime.UtcNow - lastMonsterGroupingUpdate).TotalMilliseconds >= interval;
+        }
+
         private void RenderBubbleLines(ColorToggleRenderOption setting, VertexBuffer vertexBuffer, IndexBuffer indexBuffer) {
             if (setting.Enabled.Value && indexBuffer != null && indexBuffer.SizeInBytes / sizeof(int) > 0) {
                 // Save current render states
@@ -1242,7 +1322,7 @@ namespace UtilityBelt.Tools {
 
             vertices = new CustomVertex.PositionColored[LoadedLandblockGeometry.Vertices.Count];
             int color;
-            for (var i =0; i < LoadedLandblockGeometry.Vertices.Count; i++) {
+            for (var i = 0; i < LoadedLandblockGeometry.Vertices.Count; i++) {
                 switch (LoadedLandblockGeometry.VerticesTypes[i]) {
                     case LandblockGeometry.GeometryType.Floor:
                         color = DrawFloors.Color;
@@ -1263,7 +1343,7 @@ namespace UtilityBelt.Tools {
             }
 
             vertexBuffer = new VertexBuffer(vertices[0].GetType(), vertices.Length, D3Ddevice, Usage.WriteOnly, CustomVertex.PositionColored.Format, Pool.Managed);
-            vertexBuffer.SetData(vertices,0,LockFlags.None);
+            vertexBuffer.SetData(vertices, 0, LockFlags.None);
 
             if (DrawFloors.Enabled) {
                 var walkableTriIndexes = new List<int>();
@@ -1274,7 +1354,7 @@ namespace UtilityBelt.Tools {
                 this.WalkableTriIndexes = walkableTriIndexes.ToArray();
                 if (WalkableTriIndexes.Length > 0) {
                     walkableTriIndexBuffer = new IndexBuffer(walkableTriIndexes[0].GetType(), walkableTriIndexes.Count, D3Ddevice, Usage.None, Pool.Managed);
-                    walkableTriIndexBuffer.SetData(this.WalkableTriIndexes,0,LockFlags.None);
+                    walkableTriIndexBuffer.SetData(this.WalkableTriIndexes, 0, LockFlags.None);
                 }
             }
 
@@ -1287,7 +1367,7 @@ namespace UtilityBelt.Tools {
                 this.OtherTriIndexes = otherTriIndexes.ToArray();
                 if (OtherTriIndexes.Length > 0) {
                     otherTriIndexBuffer = new IndexBuffer(otherTriIndexes[0].GetType(), otherTriIndexes.Count, D3Ddevice, Usage.None, Pool.Managed);
-                    otherTriIndexBuffer.SetData(this.OtherTriIndexes,0,LockFlags.None);
+                    otherTriIndexBuffer.SetData(this.OtherTriIndexes, 0, LockFlags.None);
                 }
             }
 
@@ -1300,7 +1380,7 @@ namespace UtilityBelt.Tools {
                 this.StaticTriIndexes = staticTriIndexes.ToArray();
                 if (StaticTriIndexes.Length > 0) {
                     staticTriIndexBuffer = new IndexBuffer(staticTriIndexes[0].GetType(), staticTriIndexes.Count, D3Ddevice, Usage.None, Pool.Managed);
-                    staticTriIndexBuffer.SetData(this.StaticTriIndexes,0,LockFlags.None);
+                    staticTriIndexBuffer.SetData(this.StaticTriIndexes, 0, LockFlags.None);
                 }
             }
 
@@ -1317,7 +1397,7 @@ namespace UtilityBelt.Tools {
             }
 
             playerVertexBuffer = new VertexBuffer(playerVertices[0].GetType(), playerVertices.Length, D3Ddevice, Usage.WriteOnly, CustomVertex.PositionColored.Format, Pool.Managed);
-            playerVertexBuffer.SetData(playerVertices,0,LockFlags.None);
+            playerVertexBuffer.SetData(playerVertices, 0, LockFlags.None);
 
             var playerTriIndexes = new List<int>();
             foreach (var triIndex in playerGeometry.Triangles) {
@@ -1326,7 +1406,7 @@ namespace UtilityBelt.Tools {
 
             if (playerTriIndexes.Count > 0) {
                 playerIndexBuffer = new IndexBuffer(playerTriIndexes[0].GetType(), playerTriIndexes.Count, D3Ddevice, Usage.None, Pool.Managed);
-                playerIndexBuffer.SetData(playerTriIndexes.ToArray(),0,LockFlags.None);
+                playerIndexBuffer.SetData(playerTriIndexes.ToArray(), 0, LockFlags.None);
             }
 
             // Create range bubble geometry if enabled
@@ -1417,7 +1497,8 @@ namespace UtilityBelt.Tools {
                 var worldPos = HudToWorldCoordinates(e.X, e.Y).Value; // Implement this
                 if (worldPos != null) {
                     Logger.WriteToChat($"Clicked location: {worldPos.X:0.00}, {worldPos.Y:0.00}, {worldPos.Z:0.00}");
-                } else {
+                }
+                else {
                     Logger.WriteToChat("Could not determine world coordinates for click.");
                 }
             }

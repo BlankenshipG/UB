@@ -22,6 +22,7 @@ namespace UtilityBelt.Tools {
         private long baselineBankPyreals;
         private int baselineBankEnlightenedCoins;
         private bool hasSetBankBaseline = false;
+        private long baselineTotalPyreals; // new field for total pyreals (bank + inventory)
 
         // Simple timer
         private System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
@@ -297,9 +298,11 @@ namespace UtilityBelt.Tools {
                 if (ShowPyrealsPerHour.Value && hasSetBankBaseline && elapsed.TotalSeconds >= 1) {
                     if (UB.BankBalances != null) {
                         var bankData = UB.BankBalances.GetBankData();
-                        var pyrealsGained = bankData.Pyreals - baselineBankPyreals;
+                        var currentTotalPyreals = bankData.Pyreals + GetInventoryPyreals();
+                        var pyrealsGained = currentTotalPyreals - baselineTotalPyreals;
                         var pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
-                        var pyrealsText = pyrealsPerHour >= 0 ? FormatNumber(pyrealsPerHour) + "/h" : "";
+                        var mmdsPerHour = pyrealsPerHour / 250000.0; // 1 MMD = 250,000 pyreals
+                        var pyrealsText = pyrealsPerHour >= 0 ? FormatNumber(pyrealsPerHour) + "/h = " + mmdsPerHour.ToString("F1") + " MMD/h" : "";
                         VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Pyreals Per Hour", pyrealsText);
                     }
                 }
@@ -330,8 +333,9 @@ namespace UtilityBelt.Tools {
                     baselineBankLuminance = bankData.Luminance;
                     baselineBankPyreals = bankData.Pyreals;
                     baselineBankEnlightenedCoins = bankData.EnlightenedCoins;
+                    baselineTotalPyreals = bankData.Pyreals + GetInventoryPyreals(); // set total pyreals baseline
                     hasSetBankBaseline = true;
-                    Logger.WriteToChat($"Session reset - XP: {startingXP:N0}, Lum: {baselineBankLuminance:N0}, Coins: {baselineBankEnlightenedCoins}, Pyreals: {baselineBankPyreals:N0}");
+                    Logger.WriteToChat($"Session reset - XP: {startingXP:N0}, Lum: {baselineBankLuminance:N0}, Coins: {baselineBankEnlightenedCoins}, Pyreals: {baselineBankPyreals:N0}, Total Pyreals: {baselineTotalPyreals:N0}");
                 } else {
                     hasSetBankBaseline = false;
                     Logger.WriteToChat("Session reset - bank data unavailable");
@@ -472,7 +476,8 @@ namespace UtilityBelt.Tools {
                 var elapsed = DateTime.Now - sessionStartTime;
                 if (elapsed.TotalHours > 0) {
                     var coinsPerHour = totalCoins / elapsed.TotalHours;
-                    summary += $"Rate: {coinsPerHour:F1} coins/hour";
+                    var mmdsPerHour = coinsPerHour / 250000.0; // 1 MMD = 250,000 pyreals
+                    summary += $"Rate: {coinsPerHour:F1} coins/hour ({mmdsPerHour:F2} MMD/h)";
                 }
 
                 return summary;
@@ -530,9 +535,11 @@ namespace UtilityBelt.Tools {
                         var coinsPerHour = coinsGained / elapsed.TotalHours;
                         Logger.WriteToChat($"Coins: {coinsGained} gained ({FormatNumber(coinsPerHour)}/h)");
 
-                        var pyrealsGained = bankData.Pyreals - baselineBankPyreals;
+                        var currentTotalPyreals = bankData.Pyreals + GetInventoryPyreals();
+                        var pyrealsGained = currentTotalPyreals - baselineTotalPyreals;
                         var pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
-                        Logger.WriteToChat($"Pyreals: {FormatNumber(pyrealsGained)} gained ({FormatNumber(pyrealsPerHour)}/h)");
+                        var mmdsPerHour = pyrealsPerHour / 250000.0; // 1 MMD = 250,000 pyreals
+                        Logger.WriteToChat($"Total Pyreals: {FormatNumber(currentTotalPyreals)} ({FormatNumber(pyrealsGained)} gained, {FormatNumber(pyrealsPerHour)}/h = {mmdsPerHour:F2} MMD/h)");
                     }
 
                     // Show converted coins
@@ -572,6 +579,21 @@ namespace UtilityBelt.Tools {
                 }
             }
             base.Dispose(disposing);
+        }
+
+        private long GetInventoryPyreals() {
+            long total = 0;
+            try {
+                var inv = new List<int>();
+                UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.AllItems);
+                foreach (int i in inv) {
+                    UBHelper.Weenie w = new UBHelper.Weenie(i);
+                    // Pyreal stack WCID is 273
+                    if (w.WCID == 273)
+                        total += w.StackCount;
+                }
+            } catch {}
+            return total;
         }
     }
 }

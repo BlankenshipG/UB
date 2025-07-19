@@ -14,6 +14,9 @@ namespace UtilityBelt.Views {
             { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
             // Add more IL-specific buttons here as needed
         };
+        
+        // Track selected row for removal in tracking tab
+        private int selectedConversionRow = -1;
 
         public LeaftideView(UtilityBeltPlugin ub) : base(ub) {
             try {
@@ -49,8 +52,9 @@ namespace UtilityBelt.Views {
                     view.Icon = GetIcon();
                     Logger.Debug("Icon set from resources");
                 }
-                catch {
-                    Logger.Debug("Using default icon from XML");
+                catch (Exception ex) {
+                    Logger.Debug($"Icon loading failed: {ex.Message} - Using default icon from XML");
+                    Logger.LogException(ex);
                 }
 
                 // Set up toggle buttons (similar to MainView)
@@ -251,13 +255,31 @@ namespace UtilityBelt.Views {
                     }
                 };
 
-                // Track selected row for removal
-                int selectedConversionRow = -1;
-                
-                // Add click handler to track selection
+                // Add click handler to track selection and highlight
                 conversionRatesList.Click += (s, row, col) => {
-                    selectedConversionRow = row;
-                    Logger.Debug($"Selected conversion row: {row}");
+                    try {
+                        // Clear previous selection highlight
+                        if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
+                            var previousRow = conversionRatesList[selectedConversionRow];
+                            ((VirindiViewService.Controls.HudStaticText)previousRow[0]).TextColor = System.Drawing.Color.White;
+                            ((VirindiViewService.Controls.HudStaticText)previousRow[1]).TextColor = System.Drawing.Color.White;
+                            ((VirindiViewService.Controls.HudStaticText)previousRow[2]).TextColor = System.Drawing.Color.White;
+                        }
+                        
+                        // Set new selection
+                        selectedConversionRow = row;
+                        
+                        // Highlight selected row
+                        var selectedRow = conversionRatesList[row];
+                        ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).TextColor = System.Drawing.Color.Yellow;
+                        ((VirindiViewService.Controls.HudStaticText)selectedRow[1]).TextColor = System.Drawing.Color.Yellow;
+                        ((VirindiViewService.Controls.HudStaticText)selectedRow[2]).TextColor = System.Drawing.Color.Yellow;
+                        
+                        Logger.Debug($"Selected conversion row: {row}");
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"Error highlighting row: {ex.Message}");
+                    }
                 };
                 
                 // Remove conversion button handler
@@ -305,15 +327,40 @@ namespace UtilityBelt.Views {
             try {
                 var conversionRatesList = (VirindiViewService.Controls.HudList)view["ConversionRatesList"];
                 if (conversionRatesList != null && UB.StatusHUD != null) {
+                    // Store current selection before clearing
+                    int currentSelectedRow = selectedConversionRow;
+                    string selectedItemName = "";
+                    
+                    if (currentSelectedRow >= 0 && currentSelectedRow < conversionRatesList.RowCount) {
+                        var selectedRow = conversionRatesList[currentSelectedRow];
+                        selectedItemName = ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).Text;
+                    }
+                    
                     conversionRatesList.ClearRows();
                     var conversions = UB.StatusHUD.GetItemConversions();
+                    
+                    int newSelectedRow = -1;
+                    int rowIndex = 0;
                     
                     foreach (var conversion in conversions) {
                         var row = conversionRatesList.AddRow();
                         ((VirindiViewService.Controls.HudStaticText)row[0]).Text = conversion.Key;
                         ((VirindiViewService.Controls.HudStaticText)row[1]).Text = $"{conversion.Value.ItemsPerConversion} → {conversion.Value.CoinsPerConversion} coins";
                         ((VirindiViewService.Controls.HudStaticText)row[2]).Text = $"{conversion.Value.CoinsPerItem:F2} coins/item";
+                        
+                        // Restore highlighting if this was the previously selected item
+                        if (conversion.Key == selectedItemName) {
+                            ((VirindiViewService.Controls.HudStaticText)row[0]).TextColor = System.Drawing.Color.Yellow;
+                            ((VirindiViewService.Controls.HudStaticText)row[1]).TextColor = System.Drawing.Color.Yellow;
+                            ((VirindiViewService.Controls.HudStaticText)row[2]).TextColor = System.Drawing.Color.Yellow;
+                            newSelectedRow = rowIndex;
+                        }
+                        
+                        rowIndex++;
                     }
+                    
+                    // Update the selected row index
+                    selectedConversionRow = newSelectedRow;
                 }
             }
             catch (Exception ex) {
@@ -463,10 +510,23 @@ namespace UtilityBelt.Views {
 
         public new void Dispose() {
             try {
-                base.Dispose();
+                // Unsubscribe from all event handlers
+                if (view != null) {
+                    // Note: ControlGroup doesn't support enumeration, so we can't iterate through controls
+                    // The base class Dispose will handle view disposal properly
+                    
+                    view.Dispose();
+                    view = null;
+                }
+                
+                // Clear collections
+                buttons?.Clear();
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
+            }
+            finally {
+                base.Dispose();
             }
         }
     }
