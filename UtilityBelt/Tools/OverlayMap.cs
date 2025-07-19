@@ -64,6 +64,9 @@ namespace UtilityBelt.Tools {
 
         [Summary("Performance and culling options")]
         public readonly OverlayPerformanceOptions PerformanceOptions = new OverlayPerformanceOptions();
+
+        [Summary("Gridline density for ground circles (4-16)")]
+        public readonly Setting<int> GridlineDensity = new Setting<int>(8);
         #endregion // Config
 
         // === Performance/Optimization Settings ===
@@ -763,7 +766,7 @@ namespace UtilityBelt.Tools {
 
         private void RenderTerrainConformingGroundCircle(Vector3 centerPos, float aggroRange) {
             // Create terrain-conforming ground circle geometry dynamically
-            int density = Math.Max(4, Math.Min(16, DrawMonsterRangeBubbles.GridlineDensity.Value));
+            int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
             float range = aggroRange;
             List<CustomVertex.PositionColored> vertices = new List<CustomVertex.PositionColored>();
             List<int> indices = new List<int>();
@@ -945,7 +948,7 @@ namespace UtilityBelt.Tools {
         }
 
         private void CreateSphereRangeBubbleGeometry() {
-            int density = Math.Max(4, Math.Min(16, DrawMonsterRangeBubbles.GridlineDensity.Value));
+            int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
             int latLines = density;
             int lonLines = density * 2;
 
@@ -1077,7 +1080,7 @@ namespace UtilityBelt.Tools {
         }
 
         private void CreateGroundCircleRangeBubbleGeometry() {
-            int density = Math.Max(4, Math.Min(16, DrawMonsterRangeBubbles.GridlineDensity.Value));
+            int density = Math.Max(4, Math.Min(16, GridlineDensity.Value));
             List<CustomVertex.PositionColored> vertices = new List<CustomVertex.PositionColored>();
             List<int> indices = new List<int>();
 
@@ -1376,7 +1379,7 @@ namespace UtilityBelt.Tools {
                 // Logger.WriteToChat($"DrawMonsterRangeBubbles Enabled: {DrawMonsterRangeBubbles.Enabled.Value}");
                 // Logger.WriteToChat($"DefaultMonsterRange: {DrawMonsterRangeBubbles.DefaultAggroRange.Value} meters");
                 // Logger.WriteToChat($"MonsterRangeDisplayType: {(DrawMonsterRangeBubbles.MonsterRangeDisplayType.Value == 0 ? "Sphere" : "Ground Circle")}");
-                // Logger.WriteToChat($"GridlineDensity: {DrawMonsterRangeBubbles.GridlineDensity.Value}");
+                // Logger.WriteToChat($"GridlineDensity: {GridlineDensity.Value}");
                 // Logger.WriteToChat($"Bubble Color: 0x{DrawMonsterRangeBubbles.Color:X8}");
                 // Logger.WriteToChat($"Wireframe: {DrawMonsterRangeBubbles.DrawWireFrame}");
                 // Logger.WriteToChat($"Solid: {DrawMonsterRangeBubbles.DrawSolid}");

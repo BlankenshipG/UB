@@ -17,6 +17,9 @@ namespace UtilityBelt.Lib.Settings {
         [Summary("Bubble detail level (segments per circle)")]
         public readonly Setting<int> BubbleDetailLevel = new Setting<int>(32);
 
+        [Summary("Hide monsters when within their aggro range")]
+        public readonly Setting<bool> HideMonstersWithinAggroRange = new Setting<bool>(false);
+
         public BubbleRenderOption(
             bool enabled,
             int defaultColor,
