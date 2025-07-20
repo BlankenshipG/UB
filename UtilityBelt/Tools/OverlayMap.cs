@@ -194,49 +194,6 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private bool IsObjectInFrustum(Vector3 objectPos) {
-            if (!PerformanceOptions.EnableFrustumCulling.Value) {
-                return true; // Skip frustum culling if disabled
-            }
-
-            try {
-                var viewTransform = Camera.GetD3DViewTransform();
-                
-                // For now, use a simplified frustum culling based on view transform only
-                // This is a basic implementation - we can enhance it later if needed
-                var cameraPos = GetCameraPosition();
-                if (cameraPos == null) {
-                    return true; // If we can't get camera position, render the object
-                }
-
-                // Simple distance-based culling as fallback for frustum
-                float distance = (float)Util.GetDistance(cameraPos.Value, objectPos);
-                return distance <= PerformanceOptions.MaxCullingDistance.Value * 2; // Use 2x distance for frustum
-            }
-            catch (Exception) {
-                return true; // If frustum calculation fails, render the object
-            }
-        }
-
-        private bool IsObjectInDistance(Vector3 objectPos) {
-            if (!PerformanceOptions.EnableDistanceCulling.Value) {
-                return true; // Skip distance culling if disabled
-            }
-
-            try {
-                var cameraPos = GetCameraPosition();
-                if (cameraPos == null) {
-                    return true; // If we can't get camera position, render the object
-                }
-
-                float distance = (float)Util.GetDistance(cameraPos.Value, objectPos);
-                return distance <= PerformanceOptions.MaxCullingDistance.Value;
-            }
-            catch (Exception) {
-                return true; // If distance calculation fails, render the object
-            }
-        }
-
         private Vector3 ConvertToWorldCoordinates(Vector3 objectPos) {
             try {
                 const float LANDBLOCK_SIZE = 192.0f;
@@ -278,32 +235,28 @@ namespace UtilityBelt.Tools {
 
             using (var wos = CoreManager.Current.WorldFilter.GetLandscape()) {
                 foreach (var wo in wos) {
-                    var pos = PhysicsObject.GetPosition(wo.Id);
-                    if (pos == null) continue;
-
-                    // Convert to world coordinates for culling
-                    var worldPos = ConvertToWorldCoordinates(pos);
-                    
-                    // Apply culling checks
-                    if (!IsObjectInFrustum(worldPos) || !IsObjectInDistance(worldPos)) {
-                        continue; // Skip this object due to culling
-                    }
-
-                    // For monsters, apply additional landblock-based filtering for performance
+                    // For monsters, only track if they're in our current landblock or immediately adjacent
                     if (wo.ObjectClass == ObjectClass.Monster) {
-                        int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
-                        int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
+                        var pos = PhysicsObject.GetPosition(wo.Id);
+                        if (pos != null) {
+                            int monsterLBX = (int)Math.Floor(pos.X / LANDBLOCK_SIZE);
+                            int monsterLBY = (int)Math.Floor(pos.Y / LANDBLOCK_SIZE);
 
-                        int deltaLBX = Math.Abs(monsterLBX - currentLBX);
-                        int deltaLBY = Math.Abs(monsterLBY - currentLBY);
+                            int deltaLBX = Math.Abs(monsterLBX - currentLBX);
+                            int deltaLBY = Math.Abs(monsterLBY - currentLBY);
 
-                        // Only track monsters in current or immediately adjacent landblocks
-                        if (deltaLBX <= 1 && deltaLBY <= 1) {
-                            TryTrackObject(wo);
+                            // Only track monsters in current or immediately adjacent landblocks
+                            if (deltaLBX <= 1 && deltaLBY <= 1) {
+                                TryTrackObject(wo);
+                                // Logger.WriteToChat($"[OverlayMap] Tracking monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
+                            }
+                            else {
+                                // Logger.WriteToChat($"[OverlayMap] Skipping distant monster {wo.Name} from LB({monsterLBX},{monsterLBY})");
+                            }
                         }
                     }
                     else {
-                        // Track all non-monsters that pass culling
+                        // Track all non-monsters normally
                         TryTrackObject(wo);
                     }
                 }
@@ -461,10 +414,7 @@ namespace UtilityBelt.Tools {
                     D3Ddevice.RenderState.FogColor = Color.FromArgb(255, 0, 20, 20);
                     D3Ddevice.RenderState.FogDensity = 0.2f;
 
-                    // Only render landblock geometry if any of the landblock settings are enabled
-                    if (DrawEnvironmentWallsCeilings.Enabled.Value || DrawFloors.Enabled.Value || DrawStaticObjects.Enabled.Value) {
-                        RenderCurrentLandblock();
-                    }
+                    RenderCurrentLandblock();
                     RenderDynamicObjects();
                     RenderPlayer();
                 }
@@ -499,11 +449,7 @@ namespace UtilityBelt.Tools {
                 if (PerformanceOptions.ShowPerformanceMetrics.Value && (DateTime.UtcNow - perfLastReport).TotalSeconds >= 1) {
                     double avgMs = perfFrameSum / perfFrameCount;
                     double fps = perfFrameCount / (DateTime.UtcNow - perfLastReport).TotalSeconds;
-                    var cullingInfo = "";
-                    if (PerformanceOptions.EnableFrustumCulling.Value || PerformanceOptions.EnableDistanceCulling.Value) {
-                        cullingInfo = $" | Culling: {(PerformanceOptions.EnableFrustumCulling.Value ? "Frustum" : "")}{(PerformanceOptions.EnableFrustumCulling.Value && PerformanceOptions.EnableDistanceCulling.Value ? "+" : "")}{(PerformanceOptions.EnableDistanceCulling.Value ? $"Dist({PerformanceOptions.MaxCullingDistance.Value}m)" : "")}";
-                    }
-                    Logger.WriteToChat($"[OverlayMap] Avg Frame: {avgMs:F2} ms | FPS: {fps:F1} | Objects: {_trackedObjects.Count}{cullingInfo}");
+                    Logger.WriteToChat($"[OverlayMap] Avg Frame: {avgMs:F2} ms | FPS: {fps:F1}");
                     perfFrameSum = 0;
                     perfFrameCount = 0;
                     perfLastReport = DateTime.UtcNow;
@@ -546,8 +492,7 @@ namespace UtilityBelt.Tools {
             var monstersToRenderBubbles = new List<int>();
             var allMonstersInRange = new List<int>(); // Track all monsters that should show bubbles
 
-            if (DrawMonsterRangeBubbles.Enabled.Value && playerPos != null && ShouldUpdateMonsterGrouping()) {
-                lastMonsterGroupingUpdate = DateTime.UtcNow; // Update the timestamp
+            if (DrawMonsterRangeBubbles.Enabled.Value && playerPos != null) {
                 var monsters = _trackedObjects.Where(kv => kv.Value.ObjectClass == ObjectClass.Monster && UB.Core.Actions.IsValidObject(kv.Key)).ToList();
                 var filteredMonsters = new List<int>();
 
@@ -555,12 +500,6 @@ namespace UtilityBelt.Tools {
                     //Logger.WriteToChat(monster.Key.ToString());
                     var monsterPos = PhysicsObject.GetPosition(monster.Key);
                     if (monsterPos == null) continue;
-
-                    // Apply culling to monster range bubbles
-                    var worldPos = ConvertToWorldCoordinates(monsterPos);
-                    if (!IsObjectInFrustum(worldPos) || !IsObjectInDistance(worldPos)) {
-                        continue; // Skip this monster's range bubble due to culling
-                    }
 
                     // Check if player is outside the range (only show bubble if player is outside aggro range)
                     float distanceToPlayer = (float)Math.Sqrt(
@@ -673,17 +612,6 @@ namespace UtilityBelt.Tools {
                     continue;
 
                 var wo = UB.Core.WorldFilter[kv.Key];
-                if (wo == null) continue;
-
-                // Apply culling during rendering as well
-                var pos = PhysicsObject.GetPosition(kv.Key);
-                if (pos != null) {
-                    var worldPos = ConvertToWorldCoordinates(pos);
-                    if (!IsObjectInFrustum(worldPos) || !IsObjectInDistance(worldPos)) {
-                        continue; // Skip rendering this object due to culling
-                    }
-                }
-
                 // Logger.WriteToChat($"[OverlayMap] Processing object {kv.Key}: {wo?.Name} ({kv.Value.ObjectClass})");
 
                 IndexBuffer woIndexBuffer;
@@ -1237,17 +1165,6 @@ namespace UtilityBelt.Tools {
                 }
                 groundCircleBubbleVertexBuffer.SetData(groundCircleBubbleVertices, 0, LockFlags.None);
             }
-        }
-
-        private DateTime lastMonsterGroupingUpdate = DateTime.MinValue;
-
-        private bool ShouldUpdateMonsterGrouping() {
-            if (!PerformanceOptions.EnableDistanceCulling.Value) {
-                return true; // Always update if distance culling is disabled
-            }
-
-            var interval = PerformanceOptions.MonsterGroupingUpdateIntervalMs.Value;
-            return (DateTime.UtcNow - lastMonsterGroupingUpdate).TotalMilliseconds >= interval;
         }
 
         private void RenderBubbleLines(ColorToggleRenderOption setting, VertexBuffer vertexBuffer, IndexBuffer indexBuffer) {
