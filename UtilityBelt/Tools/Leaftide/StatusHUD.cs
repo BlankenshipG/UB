@@ -6,6 +6,7 @@ using System.Threading;
 using System.Windows.Forms;
 using UtilityBelt.Lib;
 using UtilityBelt.Service.Lib.Settings;
+using System.Collections.ObjectModel;
 
 namespace UtilityBelt.Tools {
     [Name("StatusHUD")]
@@ -28,8 +29,11 @@ namespace UtilityBelt.Tools {
         private System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
         private int updateCounter = 0;
 
-        // Item to coin conversion tracking
-        private Dictionary<string, ItemConversion> itemConversions = new Dictionary<string, ItemConversion>();
+        // Item to coin conversion tracking (persisted)
+        public readonly Setting<ObservableCollection<ItemConversion>> ItemConversions = new Setting<ObservableCollection<ItemConversion>>(
+            new ObservableCollection<ItemConversion>());
+        // Helper for fast lookup
+        private Dictionary<string, ItemConversion> itemConversionsDict = new Dictionary<string, ItemConversion>();
         private Dictionary<string, int> sessionItemCounts = new Dictionary<string, int>();
 
         #region Config
@@ -62,12 +66,14 @@ namespace UtilityBelt.Tools {
         #endregion
 
         #region Item Conversion Classes
+        [Serializable]
         public class ItemConversion {
             public string ItemName { get; set; }
             public int ItemsPerConversion { get; set; }
             public int CoinsPerConversion { get; set; }
             public double CoinsPerItem => (double)CoinsPerConversion / ItemsPerConversion;
 
+            public ItemConversion() { }
             public ItemConversion(string itemName, int itemsPerConversion, int coinsPerConversion) {
                 ItemName = itemName;
                 ItemsPerConversion = itemsPerConversion;
@@ -182,14 +188,39 @@ namespace UtilityBelt.Tools {
         }
 
         private void InitializeItemConversions() {
-            // Add known item conversions
-            itemConversions["Strawberry Jam Jar"] = new ItemConversion("Strawberry Jam Jar", 100, 10);
-            itemConversions["Ancient Pyreal"] = new ItemConversion("Ancient Pyreal", 100, 43);
-            
-            // Add more conversions as you discover them
-            // itemConversions["Item Name"] = new ItemConversion("Item Name", itemsNeeded, coinsReceived);
-            
-            Logger.WriteToChat($"Initialized {itemConversions.Count} item conversions");
+            if (ItemConversions.Value.Count == 0) {
+                // Add known item conversions if none exist
+                ItemConversions.Value.Add(new ItemConversion("Strawberry Jam Jar", 100, 10));
+                ItemConversions.Value.Add(new ItemConversion("Ancient Pyreal", 100, 43));
+            }
+            BuildItemConversionsDict();
+            Logger.WriteToChat($"Initialized {ItemConversions.Value.Count} item conversions");
+        }
+
+        private void BuildItemConversionsDict() {
+            itemConversionsDict.Clear();
+            foreach (var conv in ItemConversions.Value) {
+                if (!string.IsNullOrWhiteSpace(conv.ItemName))
+                    itemConversionsDict[conv.ItemName] = conv;
+            }
+        }
+
+        // Only run updateTimer when enabled and UI is visible
+        private bool statusHudTimerRunning = false;
+        private void UpdateStatusHudTimer() {
+            if (Enabled.Value && (UB.LeaftideView?.IsVisible ?? false)) {
+                if (!statusHudTimerRunning) {
+                    updateTimer.Start();
+                    statusHudTimerRunning = true;
+                    Logger.WriteToChat("StatusHUD timer started (optimized)");
+                }
+            } else {
+                if (statusHudTimerRunning) {
+                    updateTimer.Stop();
+                    statusHudTimerRunning = false;
+                    Logger.WriteToChat("StatusHUD timer stopped (optimized)");
+                }
+            }
         }
 
         public override void Init() {
@@ -198,8 +229,14 @@ namespace UtilityBelt.Tools {
             // Auto-enable for InfiniteLeaftide
             if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.Server == "InfiniteLeaftide") {
                 Enabled.Value = true;
-                Logger.WriteToChat("Auto-enabled for InfiniteLeaftide");
             }
+
+            // Subscribe to UI visibility and enabled changes
+            Enabled.Changed += (s, e) => UpdateStatusHudTimer();
+            if (UB.LeaftideView != null) {
+                UB.LeaftideView.ViewVisibleChanged += (s, e) => UpdateStatusHudTimer();
+            }
+            UpdateStatusHudTimer();
 
             // Auto-reset on login if enabled
             if (AutoResetOnLogin.Value) {
@@ -246,11 +283,12 @@ namespace UtilityBelt.Tools {
         }
 
         private void UpdateTimer_Tick(object sender, EventArgs e) {
-            try {
-                if (!Enabled.Value) return;
-
-                updateCounter++;
-                var elapsed = DateTime.Now - sessionStartTime;
+            // Throttle: Only run if enabled and UI is visible
+            if (!Enabled.Value || !(UB.LeaftideView?.IsVisible ?? false)) return;
+            // Throttle: Only run expensive work every 5 seconds (already timer interval)
+            // If you have a lot of tracked items, consider batching or limiting per tick
+            updateCounter++;
+            var elapsed = DateTime.Now - sessionStartTime;
 
                 // Refresh bank data every 30 seconds (every 6th tick at 5-second intervals)
                 if (updateCounter % 6 == 0) {
@@ -360,7 +398,7 @@ namespace UtilityBelt.Tools {
 
         public void TrackItemCount(string itemName, int count) {
             try {
-                if (itemConversions.ContainsKey(itemName)) {
+                if (itemConversionsDict.ContainsKey(itemName)) {
                     if (!sessionItemCounts.ContainsKey(itemName)) {
                         sessionItemCounts[itemName] = 0;
                     }
@@ -403,7 +441,7 @@ namespace UtilityBelt.Tools {
                         }
                         
                         // Check if this item has a conversion rate defined
-                        if (itemConversions.ContainsKey(itemName)) {
+                        if (itemConversionsDict.ContainsKey(itemName)) {
                             TrackItemCount(itemName, 1);
                             Logger.WriteToChat($"Auto-tracked: {itemName} from {source}");
                         }
@@ -417,16 +455,21 @@ namespace UtilityBelt.Tools {
         }
 
         public void AddItemConversion(string itemName, int itemsPerConversion, int coinsPerConversion) {
-            itemConversions[itemName] = new ItemConversion(itemName, itemsPerConversion, coinsPerConversion);
+            // Remove existing if present
+            var existing = ItemConversions.Value.FirstOrDefault(x => x.ItemName == itemName);
+            if (existing != null) ItemConversions.Value.Remove(existing);
+            ItemConversions.Value.Add(new ItemConversion(itemName, itemsPerConversion, coinsPerConversion));
+            BuildItemConversionsDict();
             Logger.WriteToChat($"Added conversion: {itemName} = {itemsPerConversion} items → {coinsPerConversion} coins");
         }
 
         public void RemoveItemConversion(string itemName) {
-            if (itemConversions.ContainsKey(itemName)) {
-                itemConversions.Remove(itemName);
+            var existing = ItemConversions.Value.FirstOrDefault(x => x.ItemName == itemName);
+            if (existing != null) {
+                ItemConversions.Value.Remove(existing);
+                BuildItemConversionsDict();
                 Logger.WriteToChat($"Removed conversion for: {itemName}");
-            }
-            else {
+            } else {
                 Logger.WriteToChat($"No conversion found for: {itemName}");
             }
         }
@@ -434,8 +477,8 @@ namespace UtilityBelt.Tools {
         private double CalculateConvertedCoins() {
             double totalCoins = 0;
             foreach (var kvp in sessionItemCounts) {
-                if (itemConversions.ContainsKey(kvp.Key)) {
-                    var conversion = itemConversions[kvp.Key];
+                if (itemConversionsDict.ContainsKey(kvp.Key)) {
+                    var conversion = itemConversionsDict[kvp.Key];
                     // Use double division to get fractional conversions
                     var conversions = (double)kvp.Value / conversion.ItemsPerConversion;
                     totalCoins += conversions * conversion.CoinsPerConversion;
@@ -445,7 +488,7 @@ namespace UtilityBelt.Tools {
         }
 
         public Dictionary<string, ItemConversion> GetItemConversions() {
-            return itemConversions;
+            return new Dictionary<string, ItemConversion>(itemConversionsDict);
         }
 
         public string GetTrackingSummary() {
@@ -460,8 +503,8 @@ namespace UtilityBelt.Tools {
 
                 double totalCoins = 0;
                 foreach (var kvp in sessionItemCounts) {
-                    if (itemConversions.ContainsKey(kvp.Key)) {
-                        var conversion = itemConversions[kvp.Key];
+                    if (itemConversionsDict.ContainsKey(kvp.Key)) {
+                        var conversion = itemConversionsDict[kvp.Key];
                         // Use double division to get fractional conversions
                         var potentialCoins = ((double)kvp.Value / conversion.ItemsPerConversion) * conversion.CoinsPerConversion;
                         totalCoins += potentialCoins;
@@ -551,8 +594,8 @@ namespace UtilityBelt.Tools {
                     if (sessionItemCounts.Count > 0) {
                         Logger.WriteToChat("Tracked Items:");
                         foreach (var kvp in sessionItemCounts) {
-                            if (itemConversions.ContainsKey(kvp.Key)) {
-                                var conversion = itemConversions[kvp.Key];
+                            if (itemConversionsDict.ContainsKey(kvp.Key)) {
+                                var conversion = itemConversionsDict[kvp.Key];
                                 // Use double division to get fractional conversions
                                 var potentialCoins = ((double)kvp.Value / conversion.ItemsPerConversion) * conversion.CoinsPerConversion;
                                 Logger.WriteToChat($"  {kvp.Key}: {kvp.Value} items ({potentialCoins:F1} potential coins)");

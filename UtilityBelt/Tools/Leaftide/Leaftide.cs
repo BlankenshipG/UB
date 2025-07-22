@@ -6,6 +6,7 @@ using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Service.Lib.Settings;
 using UtilityBelt.Views;
+using System.Text.RegularExpressions;
 
 namespace UtilityBelt.Tools.Leaftide {
     [Name("Leaftide")]
@@ -21,6 +22,19 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("WindowVisible")]
         [Hotkey("WindowVisible", "Toggle Leaftide display")]
         public readonly Setting<bool> WindowVisible = new Setting<bool>(false);
+
+        [Summary("Enable auto chunking of Coalesced Aetheria")]
+        public readonly Setting<bool> AutoChunkAetheria = new Setting<bool>(false);
+
+        [Summary("Interval in ms for auto chunking (0 = as fast as possible)")]
+        public readonly Setting<int> AetheriaChunkIntervalMs = new Setting<int>(7000);
+
+        // Auto-Clap settings
+        [Summary("Enable auto-clap (combine items for enlightened coins)")]
+        public readonly Setting<bool> AutoClapEnabled = new Setting<bool>(false);
+
+        [Summary("Interval in ms for auto-clap (0 = as fast as possible)")]
+        public readonly Setting<int> AutoClapIntervalMs = new Setting<int>(7000);
         #endregion
 
         public Leaftide(UtilityBeltPlugin ub, string name) : base(ub, name) {
@@ -146,6 +160,14 @@ namespace UtilityBelt.Tools.Leaftide {
                 Logger.WriteToChat($"ERROR in Enabled_Changed: {ex.Message}");
                 Logger.LogException(ex);
             }
+        }
+
+        [CommandPattern("chunkstatus", @"^$")]
+        public void DoChunkStatus(string command, Match args) {
+            if (UB.LeaftideView != null)
+                UB.LeaftideView.DoChunkStatusCommand(command);
+            else
+                Logger.WriteToChat("[AetheriaChunk] LeaftideView is not initialized.");
         }
 
         protected override void Dispose(bool disposing) {

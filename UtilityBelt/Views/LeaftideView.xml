@@ -12,12 +12,12 @@
         <control progid="DecalControls.PushButton" name="StatusHUDTrack" left="8" top="104" width="110" height="24" text="Track Items"/>
 
         <!-- Second column -->
-        <control progid="DecalControls.PushButton" name="PlaceholderButton3" left="144" top="8" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="AetheriaChunkButton" left="144" top="8" width="110" height="24" text="Aetheria Chunk"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton4" left="144" top="40" width="110" height="24" text="Future Feature"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton5" left="144" top="72" width="110" height="24" text="Future Feature"/>
 
         <!-- Third column -->
-        <control progid="DecalControls.PushButton" name="PlaceholderButton6" left="280" top="8" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="AutoClapButton" left="280" top="8" width="110" height="24" text="Auto-Clap"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton7" left="280" top="40" width="110" height="24" text="Future Feature"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton8" left="280" top="72" width="110" height="24" text="Future Feature"/>
       </control>

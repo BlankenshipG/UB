@@ -245,6 +245,9 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         private System.Timers.Timer uiUpdateTimer;
+        private bool xpUiTimerRunning = false;
+        private bool renderFrameSubscribed = false;
+        private DateTime lastUiUpdate = DateTime.MinValue;
 
         public XPCalculator(UtilityBeltPlugin ub, string name) : base(ub, name) {
 
@@ -1003,6 +1006,8 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         private void UiUpdateTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e) {
+            if ((DateTime.Now - lastUiUpdate).TotalMilliseconds < 500) return;
+            lastUiUpdate = DateTime.Now;
             try {
                 // Only update when the XP Calculator tab is visible
                 if (UB.LeaftideView?.view?.Visible == true) {
@@ -1016,25 +1021,37 @@ namespace UtilityBelt.Tools.Leaftide {
             }
         }
 
-        private void LeaftideView_VisibleChanged(object sender, EventArgs e) {
-            try {
-                if (UB.LeaftideView.view.Visible) {
+        private void UpdateXPCalcTimers(bool tabVisible) {
+            if (tabVisible) {
+                if (!xpUiTimerRunning) {
                     uiUpdateTimer.Start();
-                    OnAttributeCalculatorOpened(); // This will auto-refresh if needed
-                    UpdateAttributeDisplay();
-                    UpdateCurrentXP();
-                    UpdateLevelDisplay();
+                    xpUiTimerRunning = true;
                 }
-                else {
+                if (!renderFrameSubscribed) {
+                    UB.Core.RenderFrame += Core_RenderFrame;
+                    renderFrameSubscribed = true;
+                }
+            } else {
+                if (xpUiTimerRunning) {
                     uiUpdateTimer.Stop();
+                    xpUiTimerRunning = false;
                 }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
+                if (renderFrameSubscribed) {
+                    UB.Core.RenderFrame -= Core_RenderFrame;
+                    renderFrameSubscribed = false;
+                }
             }
         }
 
+        // Call UpdateXPCalcTimers when the tab is shown/hidden
+        private void LeaftideView_VisibleChanged(object sender, EventArgs e) {
+            bool tabVisible = UB.LeaftideView?.view?.Visible == true && /* check if XP tab is selected */ true; // TODO: add actual tab check
+            UpdateXPCalcTimers(tabVisible);
+        }
+
         private void Core_RenderFrame(object sender, EventArgs e) {
+            if ((DateTime.Now - lastUiUpdate).TotalMilliseconds < 500) return;
+            lastUiUpdate = DateTime.Now;
             // No polling logic here anymore
         }
 
