@@ -744,8 +744,11 @@
         </control>
 
         <!-- Control Buttons - moved below totals -->
-        <control progid="DecalControls.PushButton" name="AugListRefresh" left="5" top="230" width="60" height="20" text="Refresh"/>
-        <control progid="DecalControls.StaticText" name="AugListRefreshLoading" left="5" top="230" width="60" height="20" justify="Center" text="Loading..." visible="false"/>
+        <control progid="DecalControls.PushButton" name="AugListRefreshCurrent" left="5" top="230" width="85" height="20" text="Refresh Current"/>
+        <control progid="DecalControls.StaticText" name="AugListRefreshCurrentLoading" left="5" top="230" width="85" height="20" justify="Center" text="Loading..." visible="false"/>
+
+        <!-- Control Buttons - moved below totals -->
+        <control progid="DecalControls.PushButton" name="AugListResetTarget" left="5" top="250" width="85" height="20" text="Reset Target"/>
 
 
         <!-- Copy Buttons -->
@@ -754,7 +757,7 @@
           <fontsize>8</fontsize>
         </control>
 
-        <control progid="DecalControls.PushButton" name="AugCopyIngameButton" left="245" top="230" width="85" height="20" text="Copy In-Game">
+        <control progid="DecalControls.PushButton" name="AugCopyIngameButton" left="150" top="250" width="85" height="20" text="Copy In-Game">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
@@ -788,6 +791,11 @@
             <fontsize>9</fontsize>
           </control>
           <control progid="DecalControls.Edit" name="EnlightTargetLevel" left="145" top="3" width="40" height="18" text="155">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="UIEnlightenRefreshButton" left="200" top="3" width="60" height="18" text="Refresh">
             <fontface>Tahoma</fontface>
             <fontsize>9</fontsize>
           </control>

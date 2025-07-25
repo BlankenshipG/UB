@@ -353,8 +353,9 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                if (!long.TryParse(amountText, out long amount) || amount <= 0) {
-                    UpdateBankTransferStatus("Error: Please enter a valid positive number", true);
+                long amount = ParseBankAmount(amountText);
+                if (amount <= 0) {
+                    UpdateBankTransferStatus("Error: Please enter a valid positive number (supports k/m/b/t)", true);
                     return;
                 }
 
@@ -768,11 +769,40 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        // Helper to parse bank amount with suffixes (k, m, b, t)
+        public static long ParseBankAmount(string input) {
+            if (string.IsNullOrWhiteSpace(input)) return 0;
+            input = input.Trim().ToLower();
+            var match = Regex.Match(input, @"^([\d,.]+)([kmbt]?)$");
+            if (!match.Success) return 0;
+            string numberPart = match.Groups[1].Value.Replace(",", "");
+            string suffix = match.Groups[2].Value;
+            if (!double.TryParse(numberPart, out double value)) return 0;
+            switch (suffix) {
+                case "k": value *= 1_000; break;
+                case "m": value *= 1_000_000; break;
+                case "b": value *= 1_000_000_000; break;
+                case "t": value *= 1_000_000_000_000; break;
+            }
+            return (long)value;
+        }
+
         private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
-                //if (e.Text == "/b" || e.Text == "@b") {
-                //    GetBankBalances();
-                //}
+                // Intercept /b t <type> <amount> <target> (optionally quoted target)
+                var match = Regex.Match(e.Text, @"^/b +t +([a-z]+) +([\d,.]+[kmbt]?) +((?:[^""\s]+)|""[^""]+"")", RegexOptions.IgnoreCase);
+                if (match.Success) {
+                    string type = match.Groups[1].Value;
+                    string amountRaw = match.Groups[2].Value;
+                    string target = match.Groups[3].Value;
+                    long amount = ParseBankAmount(amountRaw);
+                    if (amount > 0) {
+                        string newCmd = $"/b t {type} {amount} {target}";
+                        UB.Core.Actions.InvokeChatParser(newCmd);
+                        e.Eat = true;
+                        Logger.Debug($"Rewrote and invoked bank transfer command: {newCmd}");
+                    }
+                }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

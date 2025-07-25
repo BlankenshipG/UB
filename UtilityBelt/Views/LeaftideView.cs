@@ -39,6 +39,8 @@ namespace UtilityBelt.Views {
         private bool renderFrameSubscribed = false;
         private double lastChunkCheckTime = 0;
         private const int ChunkCheckIntervalMs = 500;
+        // Add a field to track last busy state
+        private int lastBusyState = 0;
 
         public LeaftideView(UtilityBeltPlugin ub) : base(ub) {
             try {
@@ -84,9 +86,9 @@ namespace UtilityBelt.Views {
 
                 // Subscribe/unsubscribe to RenderFrame for auto-chunk logic based on setting
                 UB.Leaftide.AutoChunkAetheria.Changed += (s, e) => {
-                    UpdateRenderFrameSubscription();
+                    // UpdateRenderFrameSubscription(); // Removed
                 };
-                UpdateRenderFrameSubscription();
+                // UpdateRenderFrameSubscription(); // Removed
 
                 Logger.Debug("LeaftideView.Init() completed successfully - ShowInBar = false");
             }
@@ -157,8 +159,13 @@ namespace UtilityBelt.Views {
         }
 
         private void SetupCustomButtons() {
+            Logger.WriteToChat("called SetupCustomButtons");
+                Logger.WriteToChat("Before calling SetupTrackingPage");
+
+                // Setup Tracking page controls
+                SetupTrackingPage();
             try {
-                // StatusHUD Reset Button
+                // StatusHUD Reset Buttons
                 var statusHUDResetButton = (HudButton)view["StatusHUDReset"];
                 if (statusHUDResetButton != null) {
                     statusHUDResetButton.Hit += (s, e) => {
@@ -210,44 +217,23 @@ namespace UtilityBelt.Views {
                     UpdateAetheriaChunkButton();
                     aetheriaChunkButton.Hit += (s, e) => {
                         UB.Leaftide.AutoChunkAetheria.Value = !UB.Leaftide.AutoChunkAetheria.Value;
-                        UpdateAutoChunkTimer();
                         UpdateAetheriaChunkButton();
                     };
                     Logger.Debug("Aetheria Chunk toggle button handler attached");
                     UB.Leaftide.AutoChunkAetheria.Changed += (s, e) => {
-                        UpdateAutoChunkTimer();
                         UpdateAetheriaChunkButton();
                     };
                 } else {
                     Logger.Debug("Aetheria Chunk button not found in view");
                 }
 
-                // Chunk interval input
-                var aetheriaChunkIntervalInput = (HudTextBox)view["AetheriaChunkIntervalInput"];
-                if (aetheriaChunkIntervalInput != null) {
-                    aetheriaChunkIntervalInput.Text = UB.Leaftide.AetheriaChunkIntervalMs.Value.ToString();
-                    aetheriaChunkIntervalInput.Change += (s, e) => {
-                        if (int.TryParse(aetheriaChunkIntervalInput.Text, out int ms) && ms >= 0) {
-                            UB.Leaftide.AetheriaChunkIntervalMs.Value = ms;
-                            UpdateAutoChunkTimer();
-                        }
-                    };
-                    UB.Leaftide.AetheriaChunkIntervalMs.Changed += (s, e) => {
-                        aetheriaChunkIntervalInput.Text = UB.Leaftide.AetheriaChunkIntervalMs.Value.ToString();
-                        UpdateAutoChunkTimer();
-                    };
-                }
-
-                // Setup timer for auto chunk
-                // autoChunkTimer = new System.Windows.Forms.Timer();
-                // autoChunkTimer.Interval = 7000; // 7 seconds
-                // autoChunkTimer.Tick += (s, e) => {
-                //     if (UB.Leaftide.AutoChunkAetheria.Value && !autoChunkImmediateMode) RunAetheriaChunkLogic();
-                // };
-                // UpdateAutoChunkTimer();
-
-                // Setup Tracking page controls
-                SetupTrackingPage();
+                // Remove all code related to aetheriaChunkIntervalInput and chunk interval input UI.
+                // This includes:
+                // - The line: var aetheriaChunkIntervalInput = (HudTextBox)view["AetheriaChunkIntervalInput"];
+                // - The if (aetheriaChunkIntervalInput != null) { ... } block
+                // - Any event handlers or references to UB.Leaftide.AetheriaChunkIntervalMs in the view
+                // - Any comments or code referencing chunk interval input in the view
+                // The chunk interval should only be set via settings in Leaftide.cs.
             }
             catch (Exception ex) {
                 Logger.Debug($"SetupCustomButtons FAILED: {ex.Message}");
@@ -256,139 +242,134 @@ namespace UtilityBelt.Views {
         }
 
         private void SetupTrackingPage() {
-            try {
-                // Get UI controls for adding conversions
-                var itemNameInput = (VirindiViewService.Controls.HudTextBox)view["ItemNameInput"];
-                var conversionItemsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionItemsInput"];
-                var conversionCoinsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionCoinsInput"];
-                var addConversionButton = (VirindiViewService.Controls.HudButton)view["AddConversionButton"];
+            Logger.WriteToChat("SetupTrackingPage called");
+            // Get UI controls for adding conversions
+            var itemNameInput = (VirindiViewService.Controls.HudTextBox)view["ItemNameInput"];
+            var conversionItemsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionItemsInput"];
+            var conversionCoinsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionCoinsInput"];
+            var addConversionButton = (VirindiViewService.Controls.HudButton)view["AddConversionButton"];
                 
-                // Get UI controls for display
-                var autoTrackingInfo = (VirindiViewService.Controls.HudStaticText)view["AutoTrackingInfo"];
+            // Get UI controls for display
+            var autoTrackingInfo = (VirindiViewService.Controls.HudStaticText)view["AutoTrackingInfo"];
                 
-                // Get display controls
-                var conversionRatesList = (VirindiViewService.Controls.HudList)view["ConversionRatesList"];
-                var removeConversionButton = (VirindiViewService.Controls.HudButton)view["RemoveConversionButton"];
-                var sessionSummary = (VirindiViewService.Controls.HudStaticText)view["SessionSummary"];
+            // Get display controls
+            var conversionRatesList = (VirindiViewService.Controls.HudList)view["ConversionRatesList"];
+            var removeConversionButton = (VirindiViewService.Controls.HudButton)view["RemoveConversionButton"];
+            var sessionSummary = (VirindiViewService.Controls.HudStaticText)view["SessionSummary"];
 
-                if (itemNameInput == null || conversionItemsInput == null || conversionCoinsInput == null || addConversionButton == null || 
-                    conversionRatesList == null || removeConversionButton == null || sessionSummary == null) {
-                    Logger.Debug("Some tracking UI controls not found");
-                    Logger.Debug($"Controls found: ItemNameInput={itemNameInput != null}, ItemsInput={conversionItemsInput != null}, CoinsInput={conversionCoinsInput != null}, AddButton={addConversionButton != null}, List={conversionRatesList != null}, RemoveButton={removeConversionButton != null}, Summary={sessionSummary != null}");
-                    return;
+            if (itemNameInput == null || conversionItemsInput == null || conversionCoinsInput == null || addConversionButton == null || 
+                conversionRatesList == null || removeConversionButton == null || sessionSummary == null) {
+                Logger.Debug("Some tracking UI controls not found in SetupTrackingPage");
+                Logger.Debug($"Controls found: ItemNameInput={itemNameInput != null}, ItemsInput={conversionItemsInput != null}, CoinsInput={conversionCoinsInput != null}, AddButton={addConversionButton != null}, List={conversionRatesList != null}, RemoveButton={removeConversionButton != null}, Summary={sessionSummary != null}");
+                return;
+            }
+
+            // Add conversion button handler
+            Logger.Debug("Setting up Add Conversion button handler");
+            addConversionButton.Hit += (s, e) => {
+                try {
+                    Logger.WriteToChat("Add conversion button clicked");
+                    
+                    var itemName = itemNameInput.Text?.Trim();
+                    var itemsText = conversionItemsInput.Text?.Trim();
+                    var coinsText = conversionCoinsInput.Text?.Trim();
+                    
+                    Logger.Debug($"Input values: Item='{itemName}', Items='{itemsText}', Coins='{coinsText}'");
+                    
+                    if (string.IsNullOrEmpty(itemName) || string.IsNullOrEmpty(itemsText) || string.IsNullOrEmpty(coinsText)) {
+                        Logger.WriteToChat("Please enter item name, items count, and coins reward");
+                        return;
+                    }
+                    
+                    if (int.TryParse(itemsText, out int items) && int.TryParse(coinsText, out int coins) && items > 0 && coins > 0) {
+                        Logger.Debug($"Parsed values: Items={items}, Coins={coins}");
+                        
+                        // Add to StatusHUD conversions
+                        if (UB.StatusHUD != null) {
+                            UB.StatusHUD.AddItemConversion(itemName, items, coins);
+                            Logger.WriteToChat($"Added conversion: {items} {itemName} = {coins} coins");
+                            
+                            // Clear inputs
+                            itemNameInput.Text = "";
+                            conversionItemsInput.Text = "100";
+                            conversionCoinsInput.Text = "10";
+                            
+                            // Refresh displays
+                            UpdateConversionRatesList();
+                        }
+                        else {
+                            Logger.WriteToChat("StatusHUD is not available");
+                        }
+                    }
+                    else {
+                        Logger.WriteToChat("Please enter valid positive numbers for items and coins");
+                    }
                 }
+                catch (Exception ex) {
+                    Logger.WriteToChat($"Failed to add conversion: {ex.Message}");
+                    Logger.Debug($"Exception details: {ex}");
+                }
+            };
 
-                // Add conversion button handler
-                Logger.Debug("Setting up Add Conversion button handler");
-                addConversionButton.Hit += (s, e) => {
-                    try {
-                        Logger.Debug("Add conversion button clicked");
+            // Add click handler to track selection and highlight
+            conversionRatesList.Click += (s, row, col) => {
+                try {
+                    // Clear previous selection highlight
+                    if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
+                        var previousRow = conversionRatesList[selectedConversionRow];
+                        ((VirindiViewService.Controls.HudStaticText)previousRow[0]).TextColor = System.Drawing.Color.White;
+                        ((VirindiViewService.Controls.HudStaticText)previousRow[1]).TextColor = System.Drawing.Color.White;
+                        ((VirindiViewService.Controls.HudStaticText)previousRow[2]).TextColor = System.Drawing.Color.White;
+                    }
+                    
+                    // Set new selection
+                    selectedConversionRow = row;
+                    
+                    // Highlight selected row
+                    var selectedRow = conversionRatesList[row];
+                    ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).TextColor = System.Drawing.Color.Yellow;
+                    ((VirindiViewService.Controls.HudStaticText)selectedRow[1]).TextColor = System.Drawing.Color.Yellow;
+                    ((VirindiViewService.Controls.HudStaticText)selectedRow[2]).TextColor = System.Drawing.Color.Yellow;
+                    
+                    Logger.Debug($"Selected conversion row: {row}");
+                }
+                catch (Exception ex) {
+                    Logger.Debug($"Error highlighting row: {ex.Message}");
+                }
+            };
+            
+            // Remove conversion button handler
+            removeConversionButton.Hit += (s, e) => {
+                try {
+                    Logger.Debug("Remove conversion button clicked");
+                    
+                    if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
+                        var selectedRow = conversionRatesList[selectedConversionRow];
+                        var itemName = ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).Text;
                         
-                        var itemName = itemNameInput.Text?.Trim();
-                        var itemsText = conversionItemsInput.Text?.Trim();
-                        var coinsText = conversionCoinsInput.Text?.Trim();
-                        
-                        Logger.Debug($"Input values: Item='{itemName}', Items='{itemsText}', Coins='{coinsText}'");
-                        
-                        if (string.IsNullOrEmpty(itemName) || string.IsNullOrEmpty(itemsText) || string.IsNullOrEmpty(coinsText)) {
-                            Logger.WriteToChat("Please enter item name, items count, and coins reward");
-                            return;
-                        }
-                        
-                        if (int.TryParse(itemsText, out int items) && int.TryParse(coinsText, out int coins) && items > 0 && coins > 0) {
-                            Logger.Debug($"Parsed values: Items={items}, Coins={coins}");
+                        if (UB.StatusHUD != null) {
+                            UB.StatusHUD.RemoveItemConversion(itemName);
+                            Logger.WriteToChat($"Removed conversion for: {itemName}");
                             
-                            // Add to StatusHUD conversions
-                            if (UB.StatusHUD != null) {
-                                UB.StatusHUD.AddItemConversion(itemName, items, coins);
-                                Logger.WriteToChat($"Added conversion: {items} {itemName} = {coins} coins");
-                                
-                                // Clear inputs
-                                itemNameInput.Text = "";
-                                conversionItemsInput.Text = "100";
-                                conversionCoinsInput.Text = "10";
-                                
-                                // Refresh displays
-                                UpdateConversionRatesList();
-                            }
-                            else {
-                                Logger.WriteToChat("StatusHUD is not available");
-                            }
-                        }
-                        else {
-                            Logger.WriteToChat("Please enter valid positive numbers for items and coins");
+                            // Reset selection and refresh displays
+                            selectedConversionRow = -1;
+                            UpdateConversionRatesList();
                         }
                     }
-                    catch (Exception ex) {
-                        Logger.WriteToChat($"Failed to add conversion: {ex.Message}");
-                        Logger.Debug($"Exception details: {ex}");
+                    else {
+                        Logger.WriteToChat("Please select an item from the list to remove");
                     }
-                };
+                }
+                catch (Exception ex) {
+                    Logger.WriteToChat($"Failed to remove conversion: {ex.Message}");
+                    Logger.Debug($"Exception details: {ex}");
+                }
+            };
 
-                // Add click handler to track selection and highlight
-                conversionRatesList.Click += (s, row, col) => {
-                    try {
-                        // Clear previous selection highlight
-                        if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
-                            var previousRow = conversionRatesList[selectedConversionRow];
-                            ((VirindiViewService.Controls.HudStaticText)previousRow[0]).TextColor = System.Drawing.Color.White;
-                            ((VirindiViewService.Controls.HudStaticText)previousRow[1]).TextColor = System.Drawing.Color.White;
-                            ((VirindiViewService.Controls.HudStaticText)previousRow[2]).TextColor = System.Drawing.Color.White;
-                        }
-                        
-                        // Set new selection
-                        selectedConversionRow = row;
-                        
-                        // Highlight selected row
-                        var selectedRow = conversionRatesList[row];
-                        ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).TextColor = System.Drawing.Color.Yellow;
-                        ((VirindiViewService.Controls.HudStaticText)selectedRow[1]).TextColor = System.Drawing.Color.Yellow;
-                        ((VirindiViewService.Controls.HudStaticText)selectedRow[2]).TextColor = System.Drawing.Color.Yellow;
-                        
-                        Logger.Debug($"Selected conversion row: {row}");
-                    }
-                    catch (Exception ex) {
-                        Logger.Debug($"Error highlighting row: {ex.Message}");
-                    }
-                };
-                
-                // Remove conversion button handler
-                removeConversionButton.Hit += (s, e) => {
-                    try {
-                        Logger.Debug("Remove conversion button clicked");
-                        
-                        if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
-                            var selectedRow = conversionRatesList[selectedConversionRow];
-                            var itemName = ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).Text;
-                            
-                            if (UB.StatusHUD != null) {
-                                UB.StatusHUD.RemoveItemConversion(itemName);
-                                Logger.WriteToChat($"Removed conversion for: {itemName}");
-                                
-                                // Reset selection and refresh displays
-                                selectedConversionRow = -1;
-                                UpdateConversionRatesList();
-                            }
-                        }
-                        else {
-                            Logger.WriteToChat("Please select an item from the list to remove");
-                        }
-                    }
-                    catch (Exception ex) {
-                        Logger.WriteToChat($"Failed to remove conversion: {ex.Message}");
-                        Logger.Debug($"Exception details: {ex}");
-                    }
-                };
-
-                // Initial population and updates
-                UpdateConversionRatesList();
-                UpdateTrackingSummary();
-                Logger.Debug("Tracking page setup completed");
-            }
-            catch (Exception ex) {
-                Logger.Debug($"SetupTrackingPage FAILED: {ex.Message}");
-                Logger.LogException(ex);
-            }
+            // Initial population and updates
+            UpdateConversionRatesList();
+            UpdateTrackingSummary();
+            Logger.Debug("Tracking page setup completed");
         }
 
 
@@ -479,17 +460,24 @@ namespace UtilityBelt.Views {
                 return UB.State.Get(setting);
         }
 
+        public event EventHandler ViewVisibleChanged;
+
         public void Show() {
             if (view != null) {
                 view.Visible = true;
+                UpdateConversionRatesList(); // Ensure conversions list is always up to date
+                ViewVisibleChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
         public void Hide() {
             if (view != null) {
                 view.Visible = false;
+                ViewVisibleChanged?.Invoke(this, EventArgs.Empty);
             }
         }
+
+        
 
         public void ShowInBar() {
             try {
@@ -574,6 +562,18 @@ namespace UtilityBelt.Views {
             }
         }
 
+        private void UpdateAetheriaChunkButton() {
+            if (aetheriaChunkButton == null) return;
+            aetheriaChunkButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
+            if (UB.Leaftide.AutoChunkAetheria.Value) {
+                aetheriaChunkButton.Text = "Aetheria Chunk";
+                aetheriaChunkButton.OverlayImage = 0x060069A1; // Green checkmark
+            } else {
+                aetheriaChunkButton.Text = "Aetheria Chunk";
+                aetheriaChunkButton.OverlayImage = 0x060011F8; // Red X
+            }
+        }
+
         internal override ACImage GetIcon() {
             return GetIcon("UtilityBelt.Resources.icons.infiniteleaftide.png");
         }
@@ -588,12 +588,7 @@ namespace UtilityBelt.Views {
                     view = null;
                 }
                 // Unsubscribe from RenderFrame if needed
-                if (renderFrameSubscribed) {
-                    UB.Core.RenderFrame -= Core_RenderFrame_AutoChunk;
-                    renderFrameSubscribed = false;
-                }
-                // Clear collections
-                buttons?.Clear();
+                // renderFrameSubscribed = false; // Removed
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -603,226 +598,5 @@ namespace UtilityBelt.Views {
             }
         }
 
-        private void UpdateAutoChunkTimer() {
-            int interval = UB.Leaftide.AetheriaChunkIntervalMs.Value;
-            if (UB.Leaftide.AutoChunkAetheria.Value) {
-                if (interval > 0) {
-                    autoChunkImmediateMode = false;
-                    // autoChunkTimer.Interval = interval;
-                    // if (!autoChunkTimer.Enabled) autoChunkTimer.Start();
-                    // Use RenderFrame for interval logic
-                } else {
-                    // Immediate mode: stop timer, start immediate loop
-                    autoChunkImmediateMode = true;
-                    // if (autoChunkTimer.Enabled) autoChunkTimer.Stop();
-                    // RunImmediateChunkLoop();
-                    // Immediate mode handled in RenderFrame
-
-                }
-            } else {
-                autoChunkImmediateMode = false;
-                // if (autoChunkTimer.Enabled) autoChunkTimer.Stop();
-            }
-        }
-
-        private void UpdateRenderFrameSubscription() {
-            if (UB.Leaftide.AutoChunkAetheria.Value && !renderFrameSubscribed) {
-                UB.Core.RenderFrame += Core_RenderFrame_AutoChunk;
-                renderFrameSubscribed = true;
-                Logger.Debug("Subscribed to RenderFrame for Aetheria chunking");
-            } else if (!UB.Leaftide.AutoChunkAetheria.Value && renderFrameSubscribed) {
-                UB.Core.RenderFrame -= Core_RenderFrame_AutoChunk;
-                renderFrameSubscribed = false;
-                Logger.Debug("Unsubscribed from RenderFrame for Aetheria chunking");
-            }
-        }
-
-        private void Core_RenderFrame_AutoChunk(object sender, EventArgs e) {
-            // Throttle chunk logic to every 500ms
-            double now = Environment.TickCount;
-            if (now - lastChunkCheckTime < ChunkCheckIntervalMs) return;
-            lastChunkCheckTime = now;
-
-            string currentMode = UB.Core.Actions.CombatMode.ToString().ToLower();
-            // Detect entering combat
-            if (lastCombatMode == "peace" && currentMode != "peace") {
-                Logger.Debug($"[AetheriaChunk] Transition: peace -> {currentMode}");
-                if (waitingForChunkResult) {
-                    Logger.WriteToChat("[AetheriaChunk] Entered combat while waiting for chunk result. Resetting waitingForChunkResult.");
-                    Logger.Debug("Entered combat while waiting for chunk result. Resetting waitingForChunkResult.");
-                    waitingForChunkResult = false;
-                    chunkInterruptedByCombat = true;
-                } else {
-                    chunkInterruptedByCombat = false;
-                }
-            }
-            // Detect returning to peace
-            if (lastCombatMode != "peace" && currentMode == "peace") {
-                Logger.Debug($"[AetheriaChunk] Transition: {lastCombatMode} -> peace");
-                if (chunkInterruptedByCombat) {
-                    Logger.WriteToChat("[AetheriaChunk] Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
-                    Logger.Debug("Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
-                    chunkInterruptedByCombat = false;
-                } else {
-                    Logger.Debug("Returned to peace, but no chunk was interrupted.");
-                }
-            }
-            if (lastCombatMode != currentMode) {
-                Logger.Debug($"Combat mode changed: {lastCombatMode} -> {currentMode}");
-            }
-            lastCombatMode = currentMode;
-
-            // Failsafe: if waitingForChunkResult is stuck for too long, force reset
-            if (waitingForChunkResult && (Environment.TickCount - waitingSince > WaitingFailsafeMs)) {
-                Logger.WriteToChat($"[AetheriaChunk] Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
-                Logger.Debug($"Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
-                waitingForChunkResult = false;
-                chunkInterruptedByCombat = false;
-            }
-            // Timeout: if waitingForChunkResult is true for more than 5 seconds, reset
-            if (waitingForChunkResult && (Environment.TickCount - waitingSince > 5000)) {
-                Logger.WriteToChat("[AetheriaChunk] Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
-                Logger.Debug("Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
-                waitingForChunkResult = false;
-                chunkInterruptedByCombat = false;
-            }
-
-            if (!UB.Leaftide.AutoChunkAetheria.Value) return;
-            int interval = UB.Leaftide.AetheriaChunkIntervalMs.Value;
-            if (interval > 0) {
-                // Interval mode
-                autoChunkImmediateMode = false;
-                double intervalNow = Environment.TickCount;
-                if (intervalNow - lastChunkTime >= interval) {
-                    if (!waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                        var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-                        var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
-                        var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < 3);
-                        if (hammer == null || eligibleAetheria == null) {
-                            string skipReason = $"[AetheriaChunk] Skipping: hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}";
-                            if (lastSkipReason != skipReason || Environment.TickCount - lastSkipLogTime > 1000) {
-                                Logger.Debug(skipReason);
-                                lastSkipReason = skipReason;
-                                lastSkipLogTime = Environment.TickCount;
-                            }
-                        } else {
-                            bool didChunk = RunAetheriaChunkLogic(hammer, eligibleAetheria);
-                            if (didChunk) {
-                                waitingForChunkResult = true;
-                                waitingSince = Environment.TickCount;
-                                Logger.Debug("waitingForChunkResult set to true (interval mode)");
-                            }
-                        }
-                    } else {
-                        string skipReason = null;
-                        if (waitingForChunkResult) skipReason = "[AetheriaChunk] Skipping: waitingForChunkResult is true";
-                        else if (UB.Core.Actions.BusyState != 0) skipReason = $"[AetheriaChunk] Skipping: BusyState={UB.Core.Actions.BusyState}";
-                        if (skipReason != null && (lastSkipReason != skipReason || Environment.TickCount - lastSkipLogTime > 1000)) {
-                            Logger.Debug(skipReason);
-                            lastSkipReason = skipReason;
-                            lastSkipLogTime = Environment.TickCount;
-                        }
-                    }
-                    lastChunkTime = intervalNow;
-                }
-            } else {
-                // Immediate mode
-                autoChunkImmediateMode = true;
-                if (!waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                    var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-                    var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
-                    var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < 3);
-                    if (hammer == null || eligibleAetheria == null) {
-                        string skipReason = $"[AetheriaChunk] Skipping: hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}";
-                        if (lastSkipReason != skipReason || Environment.TickCount - lastSkipLogTime > 1000) {
-                            Logger.Debug(skipReason);
-                            lastSkipReason = skipReason;
-                            lastSkipLogTime = Environment.TickCount;
-                        }
-                    } else {
-                        bool didChunk = RunAetheriaChunkLogic(hammer, eligibleAetheria);
-                        if (didChunk) {
-                            waitingForChunkResult = true;
-                            waitingSince = Environment.TickCount;
-                            Logger.Debug("waitingForChunkResult set to true (immediate mode)");
-                        }
-                    }
-                } else {
-                    string skipReason = null;
-                    if (waitingForChunkResult) skipReason = "[AetheriaChunk] Skipping: waitingForChunkResult is true";
-                    else if (UB.Core.Actions.BusyState != 0) skipReason = $"[AetheriaChunk] Skipping: BusyState={UB.Core.Actions.BusyState}";
-                    if (skipReason != null && (lastSkipReason != skipReason || Environment.TickCount - lastSkipLogTime > 1000)) {
-                        Logger.Debug(skipReason);
-                        lastSkipReason = skipReason;
-                        lastSkipLogTime = Environment.TickCount;
-                    }
-                }
-            }
-        }
-
-        private bool RunAetheriaChunkLogic(WorldObject hammer, WorldObject aetheria) {
-            try {
-                // Check if auto-chunking is still enabled
-                if (!UB.Leaftide.AutoChunkAetheria.Value) {
-                    Logger.Debug("[AetheriaChunk] Skipped: AutoChunkAetheria is disabled.");
-                    return false;
-                }
-                // Check peace mode using UB.Core.Actions.CombatMode
-                if (UB.Core.Actions.CombatMode.ToString().ToLower() != "peace") {
-                    Logger.Debug("[AetheriaChunk] Skipped: Not in peace mode.");
-                    return false;
-                }
-                if (hammer == null) {
-                    Logger.Debug("[AetheriaChunk] Skipped: No Lugian Aetheria Hammer found.");
-                    return false;
-                }
-                if (aetheria == null || aetheria.ObjectClass != ObjectClass.Gem || aetheria.Values((LongValueKey)319, 0) >= 3) {
-                    //Logger.WriteToChat("[AetheriaChunk] Skipped: No eligible Coalesced Aetheria found.");
-                    return false;
-                }
-
-                Logger.WriteToChat($"[AetheriaChunk] Hammer: {hammer.Name} (ID: {hammer.Id})");
-                Logger.WriteToChat($"[AetheriaChunk] Aetheria: {aetheria.Name} (ID: {aetheria.Id}, ObjectClass: {aetheria.ObjectClass}, Level: {aetheria.Values((LongValueKey)319, 0)})");
-                Logger.WriteToChat($"[AetheriaChunk] BusyState before: {UB.Core.Actions.BusyState}");
-                UB.Core.Actions.SelectItem(aetheria.Id);
-                UB.Core.Actions.UseItem(hammer.Id, 1, aetheria.Id);
-                Logger.WriteToChat($"[AetheriaChunk] BusyState after: {UB.Core.Actions.BusyState}");
-                return true;
-            } catch (Exception ex) { Logger.Debug($"[AetheriaChunk] Exception: {ex.Message}"); return false; }
-        }
-
-        private void UpdateAetheriaChunkButton() {
-            if (aetheriaChunkButton == null) return;
-            aetheriaChunkButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
-            if (UB.Leaftide.AutoChunkAetheria.Value) {
-                aetheriaChunkButton.Text = "Aetheria Chunk";
-                aetheriaChunkButton.OverlayImage = 0x060069A1; // Green checkmark
-            } else {
-                aetheriaChunkButton.Text = "Aetheria Chunk";
-                aetheriaChunkButton.OverlayImage = 0x060011F8; // Red X
-            }
-        }
-
-        private void Core_ChatBoxMessage_AetheriaChunk(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
-            // Look for the chunk success message
-            if (e.Text != null && e.Text.Contains("Counter: Item Count:")) {
-                if (waitingForChunkResult) {
-                    Logger.WriteToChat("[AetheriaChunk] Chat: Resetting waitingForChunkResult on chunk success message.");
-                    Logger.Debug("Chat: Resetting waitingForChunkResult on chunk success message.");
-                    waitingForChunkResult = false;
-                    // In immediate mode, will trigger again on next RenderFrame if not busy
-                } else {
-                    Logger.Debug("Chat: waitingForChunkResult was already false on chunk success message.");
-                }
-            }
-        }
-
-        // Add command to output chunking state
-        public void DoChunkStatusCommand(string command) {
-            var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
-            var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < 3);
-            Logger.WriteToChat($"[AetheriaChunk] waitingForChunkResult={waitingForChunkResult}, autoChunkImmediateMode={autoChunkImmediateMode}, lastCombatMode={lastCombatMode}, chunkInterruptedByCombat={chunkInterruptedByCombat}, BusyState={UB.Core.Actions.BusyState}, hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}");
-        }
     }
 }

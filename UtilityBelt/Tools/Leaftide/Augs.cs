@@ -27,8 +27,8 @@ namespace UtilityBelt.Tools {
 
         DateTime lastHeartbeat = DateTime.MinValue;
 
-        HudButton UIAugListRefresh;
-        HudStaticText UIAugListRefreshLoading;
+        HudButton UIAugListRefreshCurrent;
+        HudStaticText UIAugListRefreshCurrentLoading;
 
         // Controls for UI
         Dictionary<string, HudTextBox> UIAugCurrentControls = new Dictionary<string, HudTextBox>();
@@ -46,8 +46,9 @@ namespace UtilityBelt.Tools {
         HudButton UIAugCopyDiscordButton;
         HudButton UIAugCopyIngameButton;
 
-        Timer augRedrawTimer = new Timer();
+        // Remove augRedrawTimer and all related logic
         Dictionary<string, AugmentationData> augmentations = new Dictionary<string, AugmentationData>();
+        private bool isSubscribedToEvents = false;
 
         #region Config
 
@@ -267,11 +268,11 @@ namespace UtilityBelt.Tools {
 
                 Logger.Debug("Initializing Augs UI controls...");
 
-                UIAugListRefresh = (HudButton)leaftideView["AugListRefresh"];
-                UIAugListRefreshLoading = (HudStaticText)leaftideView["AugListRefreshLoading"];
+                UIAugListRefreshCurrent = (HudButton)leaftideView["AugListRefreshCurrent"];
+                UIAugListRefreshCurrentLoading = (HudStaticText)leaftideView["AugListRefreshCurrentLoading"];
 
-                if (UIAugListRefresh == null) {
-                    Logger.Debug("ERROR: AugListRefresh button not found!");
+                if (UIAugListRefreshCurrent == null) {
+                    Logger.Debug("ERROR: AugListRefreshCurrent button not found!");
                     return;
                 }
 
@@ -332,7 +333,7 @@ namespace UtilityBelt.Tools {
                     Logger.Debug($"ERROR getting AugCopyIngameButton: {ex.Message}");
                 }
 
-                UIAugListRefresh.Hit += (s, e) => {
+                UIAugListRefreshCurrent.Hit += (s, e) => {
                     Logger.Debug("Refresh button clicked!");
                     GetAugmentationList();
                     ResetTargetsToCurrentValues();
@@ -358,9 +359,6 @@ namespace UtilityBelt.Tools {
                 if (UB.LeaftideView?.view != null) {
                     UB.LeaftideView.view.VisibleChanged += LeaftideView_VisibleChanged;
                 }
-
-                augRedrawTimer.Tick += AugRedrawTimer_Tick;
-                augRedrawTimer.Interval = 1000;
 
                 Logger.Debug("Augs UI initialized successfully!");
 
@@ -511,6 +509,7 @@ namespace UtilityBelt.Tools {
         }
 
         private string FormatAugDataForDiscord() {
+            //Logger.WriteToChat("FormatAugDataForDiscord");
             var totalCurrent = augmentations.Values.Sum(a => a.Current);
             var totalTarget = augmentations.Values.Sum(a => a.Target);
             var totalIncrease = augmentations.Values.Sum(a => a.Increase);
@@ -604,6 +603,7 @@ namespace UtilityBelt.Tools {
 
         private void UpdateAugDisplay(string augType) {
             try {
+                //Logger.WriteToChat("UpdateAugDisplay");
                 var key = augType.ToLower();
                 if (!augmentations.ContainsKey(key) || !UIAugCurrentControls.ContainsKey(augType)) {
                     Logger.Debug($"[UpdateAugDisplay] Cannot update display for '{augType}' – missing data or controls.");
@@ -674,6 +674,7 @@ namespace UtilityBelt.Tools {
 
         private void UpdateTotals() {
             try {
+                //Logger.WriteToChat("Update Totals");
                 if (UIAugTotalCurrent == null) return; // Controls not initialized yet
 
                 long totalLumCost = 0;
@@ -750,9 +751,9 @@ namespace UtilityBelt.Tools {
             UB.Core.RenderFrame += Core_RenderFrame;
             lastHeartbeat = DateTime.UtcNow;
 
-            if (UIAugListRefresh != null && UIAugListRefreshLoading != null) {
-                UIAugListRefresh.Visible = false;
-                UIAugListRefreshLoading.Visible = true;
+            if (UIAugListRefreshCurrent != null && UIAugListRefreshCurrentLoading != null) {
+                UIAugListRefreshCurrent.Visible = false;
+                UIAugListRefreshCurrentLoading.Visible = true;
             }
 
             try {
@@ -845,9 +846,9 @@ namespace UtilityBelt.Tools {
                     GettingAugmentations = false;
                     UB.Core.RenderFrame -= Core_RenderFrame;
 
-                    if (UIAugListRefresh != null && UIAugListRefreshLoading != null) {
-                        UIAugListRefresh.Visible = true;
-                        UIAugListRefreshLoading.Visible = false;
+                    if (UIAugListRefreshCurrent != null && UIAugListRefreshCurrentLoading != null) {
+                        UIAugListRefreshCurrent.Visible = true;
+                        UIAugListRefreshCurrentLoading.Visible = false;
                     }
 
                     Logger.Debug($"Augmentation data updated.");
@@ -864,9 +865,9 @@ namespace UtilityBelt.Tools {
                     GettingAugmentations = false;
                     UB.Core.RenderFrame -= Core_RenderFrame;
 
-                    if (UIAugListRefresh != null && UIAugListRefreshLoading != null) {
-                        UIAugListRefresh.Visible = true;
-                        UIAugListRefreshLoading.Visible = false;
+                    if (UIAugListRefreshCurrent != null && UIAugListRefreshCurrentLoading != null) {
+                        UIAugListRefreshCurrent.Visible = true;
+                        UIAugListRefreshCurrentLoading.Visible = false;
                     }
                 }
             }
@@ -912,22 +913,10 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void AugRedrawTimer_Tick(object sender, EventArgs e) {
-            try {
-                if (UB.LeaftideView?.view?.Visible == true) {
-                    // Only update totals, do not refresh
-                    UpdateTotals();
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
-
-        private bool isSubscribedToEvents = false;
-
         private void LeaftideView_VisibleChanged(object sender, EventArgs e) {
             try {
                 if (UB.LeaftideView.view.Visible) {
-                    Logger.Debug("Augs UI opened - refreshing data");
+                    Logger.WriteToChat("Augs UI opened - refreshing data");
 
                     if (!isSubscribedToEvents) {
                         UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
@@ -939,7 +928,7 @@ namespace UtilityBelt.Tools {
                     GetAugmentationList();
 
                     // Start timer for periodic updates
-                    augRedrawTimer.Start();
+                    // augRedrawTimer.Start(); // Removed
                 }
                 else {
                     Logger.Debug("Augs UI closed");
@@ -952,7 +941,7 @@ namespace UtilityBelt.Tools {
                         Logger.Debug("Unsubscribed from chat events");
                     }
 
-                    augRedrawTimer.Stop();
+                    // augRedrawTimer.Stop(); // Removed
                 }
             }
             catch (Exception ex) {
@@ -991,10 +980,8 @@ namespace UtilityBelt.Tools {
                         UB.LeaftideView.view.VisibleChanged -= LeaftideView_VisibleChanged;
                     }
 
-                    if (augRedrawTimer != null) {
-                        augRedrawTimer.Stop();
-                        augRedrawTimer.Dispose();
-                    }
+                    // augRedrawTimer.Stop(); // Removed
+                    // augRedrawTimer.Dispose(); // Removed
 
                     base.Dispose(disposing);
                 }

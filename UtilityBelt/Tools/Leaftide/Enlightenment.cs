@@ -39,6 +39,8 @@ namespace UtilityBelt.Tools {
         // Status and Helper
         HudStaticText UIStatusBadge;
         HudStaticText UIHelper;
+        // Add a field for the refresh button
+        HudButton UIEnlightenRefreshButton;
         #endregion
 
 
@@ -49,6 +51,7 @@ namespace UtilityBelt.Tools {
         private DateTime lastEnlightenAttempt = DateTime.MinValue;
         private bool isAttemptingEnlighten = false;
         private const int ENLIGHTEN_COOLDOWN_SECONDS = 60;
+        private bool isManualCalculation = false;
 
         #region Config
         [Summary("Automatically recalculate when values change")]
@@ -172,7 +175,8 @@ namespace UtilityBelt.Tools {
             // Update button text if UI is available
             try {
                 if (UB.LeaftideView?.view != null) {
-                    var autoEnlightenButton = (HudButton)UB.LeaftideView.view["AutoEnlightenEnabled"];
+                    HudButton autoEnlightenButton = null;
+                    try { autoEnlightenButton = (HudButton)UB.LeaftideView.view["AutoEnlightenEnabled"]; } catch { Logger.Debug("AutoEnlightenEnabled control missing"); }
                     if (autoEnlightenButton != null) {
                         UpdateAutoEnlightenButtonText(autoEnlightenButton);
                     }
@@ -299,18 +303,28 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("Initializing Compact Smart Enlightenment UI...");
 
                 // Input controls
-                UICurrentLevel = (HudTextBox)leaftideView["EnlightCurrentLevel"];
-                UITargetLevel = (HudTextBox)leaftideView["EnlightTargetLevel"];
-                UICalculateButton = (HudButton)leaftideView["EnlightCalculateButton"];
-                UILevelsInfo = (HudStaticText)leaftideView["EnlightLevelsInfo"];
+                try { UICurrentLevel = (HudTextBox)leaftideView["EnlightCurrentLevel"]; } catch { UICurrentLevel = null; Logger.Debug("EnlightCurrentLevel control missing"); }
+                try { UITargetLevel = (HudTextBox)leaftideView["EnlightTargetLevel"]; } catch { UITargetLevel = null; Logger.Debug("EnlightTargetLevel control missing"); }
+                try { UICalculateButton = (HudButton)leaftideView["EnlightCalculateButton"]; } catch { UICalculateButton = null; Logger.Debug("EnlightCalculateButton control missing"); }
+                try { UILevelsInfo = (HudStaticText)leaftideView["EnlightLevelsInfo"]; } catch { UILevelsInfo = null; Logger.Debug("EnlightLevelsInfo control missing"); }
 
                 // Main enlightenment list
-                UIEnlightenmentList = (HudList)leaftideView["EnlightList"];
-                UIEnlightenmentList.Click += UIEnlightenmentList_Click;
+                try { UIEnlightenmentList = (HudList)leaftideView["EnlightList"]; } catch { UIEnlightenmentList = null; Logger.Debug("EnlightList control missing"); }
+                if (UIEnlightenmentList != null)
+                    UIEnlightenmentList.Click += UIEnlightenmentList_Click;
 
                 // Status and Helper
-                UIStatusBadge = (HudStaticText)leaftideView["EnlightStatusBadge"];
-                UIHelper = (HudStaticText)leaftideView["EnlightHelper"]; ;
+                try { UIStatusBadge = (HudStaticText)leaftideView["EnlightStatusBadge"]; } catch { UIStatusBadge = null; Logger.Debug("EnlightStatusBadge control missing"); }
+                try { UIHelper = (HudStaticText)leaftideView["EnlightHelper"]; } catch { UIHelper = null; Logger.Debug("EnlightHelper control missing"); }
+
+                // Add a field for the refresh button
+                try { UIEnlightenRefreshButton = (HudButton)leaftideView["UIEnlightenRefreshButton"]; } catch { UIEnlightenRefreshButton = null; Logger.Debug("UIEnlightenRefreshButton control missing"); }
+                if (UIEnlightenRefreshButton != null) {
+                    UIEnlightenRefreshButton.Hit += (s, e) => {
+                        SetDefaultValues();
+                        Logger.WriteToChat("Enlightenment levels refreshed from character data.");
+                    };
+                }
 
                 // Set default values
                 SetDefaultValues();
@@ -319,12 +333,13 @@ namespace UtilityBelt.Tools {
                 if (UICalculateButton != null) {
                     UICalculateButton.Hit += (s, e) => {
                         Logger.Debug("Calculate button clicked!");
-                        PerformCalculation();
+                        PerformCalculation(true);
                     };
                 }
 
                 // Wire up Auto-Enlighten button (existing code)
-                var autoEnlightenButton = (HudButton)leaftideView["AutoEnlightenEnable"];
+                HudButton autoEnlightenButton = null;
+                try { autoEnlightenButton = (HudButton)leaftideView["AutoEnlightenEnable"]; } catch { Logger.Debug("AutoEnlightenEnable control missing"); }
                 if (autoEnlightenButton != null) {
                     autoEnlightenButton.Hit += (s, e) => {
                         Logger.WriteToChat("[DEBUG] AutoEnlighten button clicked. Current value: " + AutoEnlightenEnabled.Value);
@@ -335,15 +350,15 @@ namespace UtilityBelt.Tools {
                 }
 
                 // Set up auto-calculate (always enable for better UX)
-                SetupAutoCalculate();
+                // SetupAutoCalculate(); // Removed as per instructions
 
                 // Set up event handlers (existing code)
                 if (UB.LeaftideView?.view != null) {
                     UB.LeaftideView.view.VisibleChanged += LeaftideView_VisibleChanged;
                 }
 
-                calculatorRedrawTimer.Tick += CalculatorRedrawTimer_Tick;
-                calculatorRedrawTimer.Interval = 1000;
+                // calculatorRedrawTimer.Tick += CalculatorRedrawTimer_Tick; // Removed as per instructions
+                // calculatorRedrawTimer.Interval = 1000; // Removed as per instructions
 
                 Logger.Debug("Compact Smart Enlightenment UI initialized successfully!");
 
@@ -367,15 +382,7 @@ namespace UtilityBelt.Tools {
 
                     // Convert long to int (enlightenment levels shouldn't exceed int range)
                     int enlightenmentLevel = (int)enlValue;
-
-                    if (enlightenmentLevel > 0) {
-                        Logger.Debug($"Character enlightenment level: {enlightenmentLevel}");
-                        return enlightenmentLevel;
-                    }
-                    else {
-                        Logger.Debug("Character enlightenment level is 0 or not found");
-                        return 150; // Default for unenlightened or newly enlightened characters
-                    }
+                    return enlightenmentLevel;
                 }
                 else {
                     Logger.Debug("Could not access character WorldObject");
@@ -401,15 +408,11 @@ namespace UtilityBelt.Tools {
             try {
                 // Get character's current enlightenment level
                 int currentEnlightenmentLevel = GetCharacterEnlightenmentLevel();
-
+                if (currentEnlightenmentLevel <= 0) currentEnlightenmentLevel = 0;
                 if (UICurrentLevel != null) UICurrentLevel.Text = currentEnlightenmentLevel.ToString();
                 if (UITargetLevel != null) UITargetLevel.Text = (currentEnlightenmentLevel + 5).ToString(); // Default to +5 levels
-
                 Logger.Debug($"Set default enlightenment levels: Current={currentEnlightenmentLevel}, Target={currentEnlightenmentLevel + 5}");
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
+            } catch (Exception ex) { Logger.LogException(ex); }
         }
 
         private void SetupAutoCalculate() {
@@ -437,11 +440,14 @@ namespace UtilityBelt.Tools {
         }
 
 
-        private void PerformCalculation() {
+        private void PerformCalculation(bool manual = false) {
+            isManualCalculation = manual;
             try {
                 // Parse input values
-                if (!int.TryParse(UICurrentLevel?.Text ?? "0", out int currentLevel)) currentLevel = 0;
-                if (!int.TryParse(UITargetLevel?.Text ?? "0", out int targetLevel)) targetLevel = 0;
+                int currentLevel = 0;
+                int targetLevel = 0;
+                if (!int.TryParse(UICurrentLevel?.Text, out currentLevel) || currentLevel < 0) currentLevel = 0;
+                if (!int.TryParse(UITargetLevel?.Text, out targetLevel) || targetLevel < 0) targetLevel = 0;
 
                 // Calculate levels to gain
                 int levelsToGain = Math.Max(0, targetLevel - currentLevel);
@@ -463,18 +469,29 @@ namespace UtilityBelt.Tools {
                 // Populate the enlightenment requirements list
                 PopulateEnlightenmentList(currentLevel, targetLevel, materialsAvailable, greenColor, redColor);
 
-                Logger.Debug($"=== Enlightenment List Calculation Complete ===");
-                Logger.Debug($"Range: {currentLevel}→{targetLevel}, Levels: {levelsToGain}");
-
-                // Force helper update even if list is empty
-                if (UIHelper != null && levelsToGain == 0) {
-                    UIHelper.Text = "💡 Enter different levels to see requirements";
+                // Build and display a summary of the total cost
+                if (UIHelper != null) {
+                    if (levelsToGain > 0) {
+                        var summary = $"Summary for {currentLevel} → {targetLevel} ({levelsToGain} levels): ";
+                        var parts = new List<string>();
+                        if (userRequirements.TokensNeeded > 0) parts.Add($"{userRequirements.TokensNeeded} Tokens");
+                        if (userRequirements.MedallionsNeeded > 0) parts.Add($"{userRequirements.MedallionsNeeded} Medallions");
+                        if (userRequirements.VoDTrophiesNeeded > 0) parts.Add($"{userRequirements.VoDTrophiesNeeded} Trophies");
+                        if (userRequirements.YellowPowdersNeeded > 0) parts.Add($"{userRequirements.YellowPowdersNeeded} Powders");
+                        if (userRequirements.LuminanceNeeded > 0) parts.Add($"{FormatLargeNumber(userRequirements.LuminanceNeeded)} Luminance");
+                        UIHelper.Text = summary + string.Join(", ", parts);
+                    } else {
+                        UIHelper.Text = "💡 Enter different levels to see requirements";
+                    }
                 }
 
-            }
-            catch (Exception ex) {
+                Logger.Debug($"=== Enlightenment List Calculation Complete ===");
+                Logger.Debug($"Range: {currentLevel}→{targetLevel}, Levels: {levelsToGain}");
+            } catch (Exception ex) {
                 Logger.Debug($"ERROR in PerformCalculation: {ex.Message}");
                 Logger.LogException(ex);
+            } finally {
+                isManualCalculation = false;
             }
         }
 
@@ -845,22 +862,24 @@ namespace UtilityBelt.Tools {
         }
 
         private bool CheckMaterialRequirements(MaterialRequirements needed, MaterialRequirements available) {
-            Logger.WriteToChat($"[DEBUG] CheckMaterialRequirements:");
-            Logger.WriteToChat($"  Tokens: needed={needed.TokensNeeded}, available={available.TokensAvailable}");
-            Logger.WriteToChat($"  Medallions: needed={needed.MedallionsNeeded}, available={available.MedallionsAvailable}");
-            Logger.WriteToChat($"  VoD Trophies: needed={needed.VoDTrophiesNeeded}, available={available.VoDTrophiesAvailable}");
-            Logger.WriteToChat($"  Yellow Powders: needed={needed.YellowPowdersNeeded}, available={available.YellowPowdersAvailable}");
-            Logger.WriteToChat($"  Luminance: needed={needed.LuminanceNeeded}, available={available.LuminanceAvailable}");
-            Logger.WriteToChat($"  Coins: needed={needed.CoinsNeeded}, available={available.CoinsAvailable}");
-            bool hasRequirements =
+            bool result =
                 available.TokensAvailable >= needed.TokensNeeded &&
                 available.MedallionsAvailable >= needed.MedallionsNeeded &&
                 available.VoDTrophiesAvailable >= needed.VoDTrophiesNeeded &&
                 available.YellowPowdersAvailable >= needed.YellowPowdersNeeded &&
                 available.LuminanceAvailable >= needed.LuminanceNeeded &&
                 available.CoinsAvailable >= needed.CoinsNeeded;
-            Logger.WriteToChat($"[DEBUG] CheckMaterialRequirements result: {hasRequirements}");
-            return hasRequirements;
+            if (isManualCalculation) {
+                Logger.Debug($"[DEBUG] CheckMaterialRequirements:");
+                Logger.Debug($"  Tokens: needed={needed.TokensNeeded}, available={available.TokensAvailable}");
+                Logger.Debug($"  Medallions: needed={needed.MedallionsNeeded}, available={available.MedallionsAvailable}");
+                Logger.Debug($"  VoD Trophies: needed={needed.VoDTrophiesNeeded}, available={available.VoDTrophiesAvailable}");
+                Logger.Debug($"  Yellow Powders: needed={needed.YellowPowdersNeeded}, available={available.YellowPowdersAvailable}");
+                Logger.Debug($"  Luminance: needed={needed.LuminanceNeeded}, available={available.LuminanceAvailable}");
+                Logger.Debug($"  Coins: needed={needed.CoinsNeeded}, available={available.CoinsAvailable}");
+                Logger.Debug($"[DEBUG] CheckMaterialRequirements result: {result}");
+            }
+            return result;
         }
 
         // Helper to auto-spend XP before enlightenment
@@ -1172,9 +1191,9 @@ namespace UtilityBelt.Tools {
 
         private void CalculatorRedrawTimer_Tick(object sender, EventArgs e) {
             try {
-                if (UB.LeaftideView?.view?.Visible == true && AutoCalculate.Value) {
-                    PerformCalculation();
-                }
+                // if (UB.LeaftideView?.view?.Visible == true && AutoCalculate.Value) { // Removed as per instructions
+                //     PerformCalculation();
+                // }
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -1182,11 +1201,11 @@ namespace UtilityBelt.Tools {
         private void LeaftideView_VisibleChanged(object sender, EventArgs e) {
             try {
                 if (UB.LeaftideView.view.Visible) {
-                    calculatorRedrawTimer.Start();
-                    PerformCalculation(); // Refresh when window becomes visible
+                    // calculatorRedrawTimer.Start(); // Removed as per instructions
+                    // PerformCalculation(); // Refresh when window becomes visible
                 }
                 else {
-                    calculatorRedrawTimer.Stop();
+                    // calculatorRedrawTimer.Stop(); // Removed as per instructions
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }

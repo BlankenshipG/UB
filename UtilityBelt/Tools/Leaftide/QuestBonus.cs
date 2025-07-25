@@ -386,8 +386,8 @@ namespace UtilityBelt.Tools {
                 trimmed.All(c => c == '-'))
                 return false;
 
-            // Quest bonus flags typically contain only alphanumeric characters, underscores, and hyphens
-            return Regex.IsMatch(trimmed, @"^[a-zA-Z0-9_\-!]+$");
+            // Allow @, ?, (, ) in quest bonus flag lines
+            return Regex.IsMatch(trimmed, @"^[a-zA-Z0-9_\-!@\(\)?]+$");
         }
 
         private void Core_RenderFrame(object sender, EventArgs e) {

@@ -25,9 +25,20 @@ namespace UtilityBelt.Lib.ItemInfoHelper {
 
             DataRow[] result = weaponMods.Select("Skill = " + skill + " AND Mastery = " + worldObject.Values((LongValueKey)353, 0)
                 + " AND WieldReq = " + worldObject.Values(LongValueKey.WieldReqValue, 0) + " AND MultiStrike = " + multiStrike);
-            if (result.Length > 0)
-                maxProp = (double)result[0][$"{weaponProperty}"];
-            return maxProp;
+            if (result.Length > 0) {
+                var value = result[0][$"{weaponProperty}"];
+                if (value == DBNull.Value || value == null)
+                    return 0;
+                if (value is double d)
+                    return d;
+                if (value is int i)
+                    return (double)i;
+                double parsed;
+                if (double.TryParse(value.ToString(), out parsed))
+                    return parsed;
+                return 0;
+            }
+            return 0;
         }
         #endregion
 

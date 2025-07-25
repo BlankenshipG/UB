@@ -780,7 +780,7 @@ namespace UtilityBelt.Lib.Tinker {
             if (ServerConfiguration.IsLeaftideServer) {
                 // On InfiniteLeaftide, check if this specific salvage type is already applied
                 if (salvageType != -1) {
-                    bool hasSpecificImbue = HasSpecificLeaftideImbue(wo, salvageType);
+                    bool hasSpecificImbue = LeaftideImbueHelper.HasSpecificLeaftideImbue(wo, salvageType);
                     notAlreadyImbued = !hasSpecificImbue;
                     Logger.WriteToChat($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} - SalvageType: {salvageType}, HasSpecificImbue: {hasSpecificImbue}, NotAlreadyImbued: {notAlreadyImbued}");
                 }
@@ -801,24 +801,6 @@ namespace UtilityBelt.Lib.Tinker {
             }
 
             return canBeImbued;
-        }
-
-        private bool HasSpecificLeaftideImbue(WorldObject wo, int salvageType) {
-            // Check for specific Leaftide imbues based on salvage material type
-            Logger.Debug("Checking" + salvageType.ToString()); 
-            switch (salvageType) {
-                case Constants.WHITE_QUARTZ_MATERIAL_ID: // White Quartz = Cleaving
-                    return wo.Values((LongValueKey)292, 0) > 0;
-                case Constants.TURQUOISE_MATERIAL_ID: // Turquoise = Crushing Blow (crit multiplier)
-                                                      // Check if crit multiplier is above base weapon value
-                    return wo.Values((DoubleValueKey)136, 0) > GetBaseCritMultiplier(wo);
-                case Constants.YELLOW_GARNET_MATERIAL_ID: // Yellow Garnet = Biting Strike (crit frequency)
-                                                          // Check if crit frequency is above base weapon value
-                    return wo.Values((DoubleValueKey)147, 0) > GetBaseCritFrequency(wo);
-                default:
-                    // For standard imbue salvages, use normal imbue check
-                    return wo.Values((LongValueKey)21, 0) >= 1; // Assuming Imbued is key 21 - you'll need to verify this number
-            }
         }
 
         private double GetBaseCritMultiplier(WorldObject wo) {
@@ -882,5 +864,29 @@ namespace UtilityBelt.Lib.Tinker {
             // Implementation placeholder - method appears unused in original
         }
         #endregion
+    }
+
+    public static class LeaftideImbueHelper {
+        public const int WHITE_QUARTZ_MATERIAL_ID = 46;  // White Quartz = Cleaving
+        public const int YELLOW_GARNET_MATERIAL_ID = 48; // Yellow Garnet = Biting Strike (crit frequency)
+        public const int TURQUOISE_MATERIAL_ID = 44;     // Turquoise = Crushing Blow (crit multiplier)
+
+        public static bool HasSpecificLeaftideImbue(WorldObject wo, int salvageType) {
+            switch (salvageType) {
+                case WHITE_QUARTZ_MATERIAL_ID: // White Quartz = Cleaving
+                    bool isTwoHandedCleaving = wo.Values(LongValueKey.WieldReqAttribute, 0) == (int)Skills.TwoHandedCombat && wo.Values((LongValueKey)47, 0) != 2;
+                    int cleaving = (int)wo.Values((LongValueKey)292, 0);
+                    if (isTwoHandedCleaving) {
+                        return !(isTwoHandedCleaving && cleaving < 4);
+                    }
+                    return !(cleaving < 2);
+                case TURQUOISE_MATERIAL_ID: // Turquoise = Crushing Blow (crit multiplier)
+                    return wo.Values((DoubleValueKey)136, 0) > 2.0;
+                case YELLOW_GARNET_MATERIAL_ID: // Yellow Garnet = Biting Strike (crit frequency)
+                    return wo.Values((DoubleValueKey)147, 0) > 0.1;
+                default:
+                    return wo.Values((LongValueKey)21, 0) >= 1;
+            }
+        }
     }
 }

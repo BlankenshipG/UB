@@ -36,6 +36,10 @@ namespace UtilityBelt.Tools {
         private Dictionary<string, ItemConversion> itemConversionsDict = new Dictionary<string, ItemConversion>();
         private Dictionary<string, int> sessionItemCounts = new Dictionary<string, int>();
 
+        // Add at the top of the class (fields)
+        private List<(DateTime time, long lum)> lumHistory = new List<(DateTime, long)>();
+        private const int RollingWindowMinutes = 5;
+
         #region Config
         [Summary("Enable UtilityBelt stat tracking in VTank StatusHUD")]
         public readonly Setting<bool> Enabled = new Setting<bool>(false);
@@ -198,6 +202,10 @@ namespace UtilityBelt.Tools {
         }
 
         private void BuildItemConversionsDict() {
+            Logger.WriteToChat($"BuildItemConversionsDict called. ItemConversions.Value count: {ItemConversions.Value.Count}");
+            foreach (var conv in ItemConversions.Value) {
+                Logger.WriteToChat($"  Conversion: {conv.ItemName} - {conv.ItemsPerConversion} items -> {conv.CoinsPerConversion} coins");
+            }
             itemConversionsDict.Clear();
             foreach (var conv in ItemConversions.Value) {
                 if (!string.IsNullOrWhiteSpace(conv.ItemName))
@@ -208,7 +216,7 @@ namespace UtilityBelt.Tools {
         // Only run updateTimer when enabled and UI is visible
         private bool statusHudTimerRunning = false;
         private void UpdateStatusHudTimer() {
-            if (Enabled.Value && (UB.LeaftideView?.IsVisible ?? false)) {
+            if (Enabled.Value) {
                 if (!statusHudTimerRunning) {
                     updateTimer.Start();
                     statusHudTimerRunning = true;
@@ -283,12 +291,13 @@ namespace UtilityBelt.Tools {
         }
 
         private void UpdateTimer_Tick(object sender, EventArgs e) {
-            // Throttle: Only run if enabled and UI is visible
-            if (!Enabled.Value || !(UB.LeaftideView?.IsVisible ?? false)) return;
-            // Throttle: Only run expensive work every 5 seconds (already timer interval)
-            // If you have a lot of tracked items, consider batching or limiting per tick
-            updateCounter++;
-            var elapsed = DateTime.Now - sessionStartTime;
+            try {
+                // Only run if enabled
+                if (!Enabled.Value) return;
+                // Throttle: Only run expensive work every 5 seconds (already timer interval)
+                // If you have a lot of tracked items, consider batching or limiting per tick
+                updateCounter++;
+                var elapsed = DateTime.Now - sessionStartTime;
 
                 // Refresh bank data every 30 seconds (every 6th tick at 5-second intervals)
                 if (updateCounter % 6 == 0) {
@@ -316,8 +325,11 @@ namespace UtilityBelt.Tools {
                         var bankData = UB.BankBalances.GetBankData();
                         var lumGained = bankData.Luminance - baselineBankLuminance;
                         var lumPerHour = lumGained / elapsed.TotalHours;
+                        UpdateLumHistory(bankData.Luminance);
+                        var rollingLumPerHour = GetRollingLumPerHour();
                         var lumText = lumPerHour >= 0 ? FormatNumber(lumPerHour) + "/h" : "";
-                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Lum Per Hour", lumText);
+                        var rollingText = rollingLumPerHour >= 0 ? FormatNumber(rollingLumPerHour) + "/h (5m avg)" : "";
+                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Lum Per Hour", lumText + (rollingText != "" ? " | " + rollingText : ""));
                     }
                 }
 
@@ -637,6 +649,23 @@ namespace UtilityBelt.Tools {
                 }
             } catch {}
             return total;
+        }
+
+        private void UpdateLumHistory(long currentLum) {
+            var now = DateTime.Now;
+            lumHistory.Add((now, currentLum));
+            // Remove old entries
+            lumHistory.RemoveAll(entry => (now - entry.time).TotalMinutes > RollingWindowMinutes);
+        }
+
+        private double GetRollingLumPerHour() {
+            if (lumHistory.Count < 2) return 0;
+            var oldest = lumHistory.First();
+            var newest = lumHistory.Last();
+            var lumGained = newest.lum - oldest.lum;
+            var hours = (newest.time - oldest.time).TotalHours;
+            if (hours <= 0) return 0;
+            return lumGained / hours;
         }
     }
 }

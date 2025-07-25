@@ -277,6 +277,32 @@ namespace UtilityBelt.Tools {
                         var w = new UBHelper.Weenie(item_id);
                         if (w.InInventory) {
                             LogError($"Bugged Item: 0x{w.Id:X8} {w.Name}");
+                            // Log full server response
+                            Logger.WriteToChat($"[Assessor] Server response for {w.Name} (ID: 0x{w.Id:X8}):");
+                            var msgType = e.Message.GetType();
+                            var getKeysMethod = msgType.GetMethod("GetKeys");
+                            if (getKeysMethod != null) {
+                                var keys = (IEnumerable<string>)getKeysMethod.Invoke(e.Message, null);
+                                foreach (string key in keys) {
+                                    Logger.WriteToChat($"  {key}: {e.Message[key]}");
+                                }
+                            } else {
+                                // Fallback: log all public properties and fields
+                                foreach (var prop in msgType.GetProperties()) {
+                                    try { Logger.WriteToChat($"  {prop.Name}: {prop.GetValue(e.Message)}"); } catch { }
+                                }
+                                foreach (var field in msgType.GetFields()) {
+                                    try { Logger.WriteToChat($"  {field.Name}: {field.GetValue(e.Message)}"); } catch { }
+                                }
+                            }
+                            // Log all item properties and fields using reflection
+                            Logger.WriteToChat($"[Assessor] Property Dump for {w.Name} (ID: 0x{w.Id:X8})");
+                            foreach (var prop in w.GetType().GetProperties()) {
+                                try { Logger.WriteToChat($"  {prop.Name} = {prop.GetValue(w)}"); } catch { }
+                            }
+                            foreach (var field in w.GetType().GetFields()) {
+                                try { Logger.WriteToChat($"  {field.Name} = {field.GetValue(w)}"); } catch { }
+                            }
                             w.Delete();
                         }
                     }

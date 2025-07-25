@@ -339,6 +339,15 @@ namespace UtilityBelt.Tools {
 
             if (wo.ObjectClass is ObjectClass.MissileWeapon or ObjectClass.MeleeWeapon or ObjectClass.WandStaffOrb) {
                 AppendWeaponDamageTypeAndMastery(sb);
+                // Leaftide imbue count
+                int leaftideCount = 0;
+                int leaftideMax = 3;
+                if (wo.ObjectClass == ObjectClass.MissileWeapon || wo.ObjectClass == ObjectClass.WandStaffOrb)
+                    leaftideMax = 2;
+                if (UtilityBelt.Lib.Tinker.LeaftideImbueHelper.HasSpecificLeaftideImbue(wo, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.WHITE_QUARTZ_MATERIAL_ID)) leaftideCount++;
+                if (UtilityBelt.Lib.Tinker.LeaftideImbueHelper.HasSpecificLeaftideImbue(wo, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TURQUOISE_MATERIAL_ID)) leaftideCount++;
+                if (UtilityBelt.Lib.Tinker.LeaftideImbueHelper.HasSpecificLeaftideImbue(wo, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.YELLOW_GARNET_MATERIAL_ID)) leaftideCount++;
+                sb.Append($", ILT imbues: ({leaftideCount}/{leaftideMax})");
             }
 
             int set = wo.Values((LongValueKey)265, 0);
