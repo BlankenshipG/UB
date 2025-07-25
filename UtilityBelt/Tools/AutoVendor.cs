@@ -894,6 +894,9 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     // Check if we're waiting for sell delay between batches
                     if (waitingForSellDelay) {
                         if (DateTime.UtcNow - lastSellTransactionTime < TimeSpan.FromSeconds(TimeoutBetweenTransactionsSeconds)) {
+                            // Keep both timers fresh during batch delays to prevent premature timeouts
+                            lastEvent = DateTime.UtcNow;
+                            bailTimer = DateTime.UtcNow;
                             return; // Still waiting for delay
                         }
                         waitingForSellDelay = false;
@@ -998,6 +1001,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     processingSellBatches = remainingSellItems.Count > 0;
                     
                     if (processingSellBatches) {
+                        // Refresh bailTimer when starting batch processing to prevent timeout during long batch sequences
+                        bailTimer = DateTime.UtcNow;
                         LogDebug($"Starting sell batching with {remainingSellItems.Count} total items, max {MaxItemsPerTransaction} per batch");
                     }
                 }
