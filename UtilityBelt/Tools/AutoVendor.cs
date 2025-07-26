@@ -928,7 +928,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 }
 
                 // Use dynamic timeout for lastEvent - longer during batch delays
-                var eventTimeoutMs = waitingForSellDelay ? (TimeoutBetweenTransactionsSeconds * 1000 + 25000) : 25000
+                var eventTimeoutMs = waitingForSellDelay ? (TimeoutBetweenTransactionsSeconds * 1000 + 25000) : 25000;
                 
                 if (DateTime.UtcNow - lastEvent >= TimeSpan.FromMilliseconds(eventTimeoutMs)) {
                     if (lastEvent != DateTime.MinValue) // minvalue was not set, so it expired naturally:
