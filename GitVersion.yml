@@ -1,42 +1,40 @@
-﻿mode: ContinuousDeployment
+﻿next-version: 2.0.9
+mode: ContinuousDeployment
 tag-prefix: 'v'
 branches:
   main:
     regex: ^master$|^main$
     mode: ContinuousDeployment
-    label: beta
+    tag: 'beta'
     increment: Patch
-    prevent-increment:
-      of-merged-branch: true
+    prevent-increment-of-merged-branch-version: true
     track-merge-target: false
     source-branches: [ 'release' ]
     tracks-release-branches: false
     is-release-branch: true
-    is-main-branch: true
+    is-mainline: true
     pre-release-weight: 55000
   release:
-    regex: ^release[\/\-].*
+    regex: ^release$
     mode: ContinuousDelivery
-    label: ''
+    tag: ''
     increment: Patch
-    prevent-increment:
-      of-merged-branch: true
+    prevent-increment-of-merged-branch-version: true
     track-merge-target: false
-    source-branches: [ 'main' ]
+    source-branches: [ 'develop', 'main', 'master', 'support', 'release' ]
     tracks-release-branches: true
     is-release-branch: true
-    is-main-branch: false
+    is-mainline: false
     pre-release-weight: 30000
   releasecandidate:
     regex: ^releases/
     mode: ContinuousDeployment
-    label: rc
+    tag: 'rc'
     increment: None
-    prevent-increment:
-      of-merged-branch: true
+    prevent-increment-of-merged-branch-version: true
     track-merge-target: false
-    source-branches: [ 'main', 'release' ]
+    source-branches: [ 'develop', 'main', 'master', 'support', 'release' ]
     tracks-release-branches: true
     is-release-branch: true
-    is-main-branch: false
+    is-mainline: false
     pre-release-weight: 30000
