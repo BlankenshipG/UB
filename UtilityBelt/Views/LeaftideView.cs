@@ -16,6 +16,8 @@ namespace UtilityBelt.Views {
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
             { "AutoDispelEnable", "DispelTool.Enabled" },
             { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
+            { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
+            { "AutoClapButton", "Leaftide.AutoClapEnabled" },
             // Add more IL-specific buttons here as needed
         };
         
@@ -41,6 +43,7 @@ namespace UtilityBelt.Views {
         private const int ChunkCheckIntervalMs = 500;
         // Add a field to track last busy state
         private int lastBusyState = 0;
+        private HudButton autoClapButton;
 
         public LeaftideView(UtilityBeltPlugin ub) : base(ub) {
             try {
@@ -210,30 +213,7 @@ namespace UtilityBelt.Views {
                 else {
                     Logger.Debug("StatusHUD track button not found in view");
                 }
-
-                // Aetheria Chunk Button as toggle
-                aetheriaChunkButton = (HudButton)view["AetheriaChunkButton"];
-                if (aetheriaChunkButton != null) {
-                    UpdateAetheriaChunkButton();
-                    aetheriaChunkButton.Hit += (s, e) => {
-                        UB.Leaftide.AutoChunkAetheria.Value = !UB.Leaftide.AutoChunkAetheria.Value;
-                        UpdateAetheriaChunkButton();
-                    };
-                    Logger.Debug("Aetheria Chunk toggle button handler attached");
-                    UB.Leaftide.AutoChunkAetheria.Changed += (s, e) => {
-                        UpdateAetheriaChunkButton();
-                    };
-                } else {
-                    Logger.Debug("Aetheria Chunk button not found in view");
-                }
-
-                // Remove all code related to aetheriaChunkIntervalInput and chunk interval input UI.
-                // This includes:
-                // - The line: var aetheriaChunkIntervalInput = (HudTextBox)view["AetheriaChunkIntervalInput"];
-                // - The if (aetheriaChunkIntervalInput != null) { ... } block
-                // - Any event handlers or references to UB.Leaftide.AetheriaChunkIntervalMs in the view
-                // - Any comments or code referencing chunk interval input in the view
-                // The chunk interval should only be set via settings in Leaftide.cs.
+                // Remove all code related to aetheriaChunkButton and autoClapButton setup here (now handled by SetupToggleButtons)
             }
             catch (Exception ex) {
                 Logger.Debug($"SetupCustomButtons FAILED: {ex.Message}");
@@ -559,18 +539,6 @@ namespace UtilityBelt.Views {
             catch (Exception ex) {
                 Logger.Debug($"UpdateToolVisibility FAILED: {ex.Message}");
                 Logger.LogException(ex);
-            }
-        }
-
-        private void UpdateAetheriaChunkButton() {
-            if (aetheriaChunkButton == null) return;
-            aetheriaChunkButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
-            if (UB.Leaftide.AutoChunkAetheria.Value) {
-                aetheriaChunkButton.Text = "Aetheria Chunk";
-                aetheriaChunkButton.OverlayImage = 0x060069A1; // Green checkmark
-            } else {
-                aetheriaChunkButton.Text = "Aetheria Chunk";
-                aetheriaChunkButton.OverlayImage = 0x060011F8; // Red X
             }
         }
 
