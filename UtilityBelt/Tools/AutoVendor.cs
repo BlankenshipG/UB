@@ -543,7 +543,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 lastSellTransactionTime = DateTime.UtcNow;
                 waitingForSellDelay = true;
                 LogDebug($"Sell transaction complete, starting {TimeoutBetweenTransactionsSeconds} second delay before next batch");
-                lastEvent = DateTime.UtcNow.AddSeconds();
+                lastEvent = DateTime.UtcNow;
                 RefreshBailTimer();
                 return;
             }
@@ -562,8 +562,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             bailTimer = DateTime.UtcNow;
             // Set timeout for current batch only, not all remaining batches
             if (processingSellBatches && remainingSellItems.Count > 0) {
-                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(TimeoutBetweenTransactionsSeconds  + 90); // Current batch timeout + 30s buffer
-                LogDebug($"Dynamic timeout set for {TimeoutBetweenTransactionsSeconds} seconds (single batch timeout)");
+                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(TimeoutBetweenTransactionsSeconds + 20); // Current batch timeout + 30s buffer
+                LogDebug($"Dynamic timeout set for {TimeoutBetweenTransactionsSeconds + 20} seconds (single batch timeout)");
             } else {
                 dynamicBailTimeout = DateTime.UtcNow.AddSeconds(120); // Standard timeout when not batching
             }
@@ -928,7 +928,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 }
 
                 // Use dynamic timeout for lastEvent - longer during batch delays
-                var eventTimeoutMs = waitingForSellDelay ? (TimeoutBetweenTransactionsSeconds * 1000 + 90000) : 15000;
+                var eventTimeoutMs = waitingForSellDelay ? (TimeoutBetweenTransactionsSeconds * 1000 + 15000) : 15000;
                 
                 if (DateTime.UtcNow - lastEvent >= TimeSpan.FromMilliseconds(eventTimeoutMs)) {
                     if (lastEvent != DateTime.MinValue) // minvalue was not set, so it expired naturally:
