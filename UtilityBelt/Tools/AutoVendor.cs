@@ -103,6 +103,12 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         private bool waitingForSellDelay = false;
         private List<WorldObject> remainingSellItems = new List<WorldObject>();
         private bool processingSellBatches = false;
+        
+        // Dynamic timeout calculation for batching
+        private DateTime dynamicBailTimeout = DateTime.MinValue;
+        private TimeSpan lastDelayStartTime = TimeSpan.Zero;
+        private int totalBatchCount = 0;
+        private int currentBatchNumber = 0;
 
         private int expectedPyreals = 0;
         private readonly Dictionary<int, int> myPyreals = new Dictionary<int, int>();
@@ -536,7 +542,29 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             }
             else
                 lastEvent = DateTime.UtcNow;
+            RefreshBailTimer();
+        }
+
+        private void RefreshBailTimer() {
             bailTimer = DateTime.UtcNow;
+            // Update dynamic timeout when processing batches
+            if (processingSellBatches && remainingSellItems.Count > 0) {
+                var remainingBatches = Math.Ceiling((double)remainingSellItems.Count / MaxItemsPerTransaction);
+                var additionalTime = remainingBatches * TimeoutBetweenTransactionsSeconds;
+                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(120 + additionalTime); // Base 120 seconds + batch delays
+                LogDebug($"Dynamic timeout set for {120 + additionalTime} seconds ({remainingBatches} batches remaining)");
+            } else {
+                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(120); // Standard timeout when not batching
+            }
+        }
+
+        private bool IsTimedOut() {
+            // Use dynamic timeout if we're in batch processing mode
+            if (processingSellBatches && dynamicBailTimeout != DateTime.MinValue) {
+                return DateTime.UtcNow > dynamicBailTimeout;
+            }
+            // Otherwise use standard 60-second timeout
+            return DateTime.UtcNow - bailTimer > TimeSpan.FromSeconds(60);
         }
         private void EchoFilter_ClientDispatch(object sender, NetworkMessageEventArgs e) {
             try {
@@ -844,7 +872,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         }
         public void Core_RenderFrame(object sender, EventArgs e) {
             try {
-                if (DateTime.UtcNow - bailTimer > TimeSpan.FromSeconds(60)) {
+                if (IsTimedOut()) {
                     WriteToChat("bail, Timeout expired");
                     Stop();
                 }
@@ -1001,8 +1029,8 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     processingSellBatches = remainingSellItems.Count > 0;
                     
                     if (processingSellBatches) {
-                        // Refresh bailTimer when starting batch processing to prevent timeout during long batch sequences
-                        bailTimer = DateTime.UtcNow;
+                        // Refresh bailTimer and set dynamic timeout when starting batch processing
+                        RefreshBailTimer();
                         LogDebug($"Starting sell batching with {remainingSellItems.Count} total items, max {MaxItemsPerTransaction} per batch");
                     }
                 }
