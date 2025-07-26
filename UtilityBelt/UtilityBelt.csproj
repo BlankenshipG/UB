@@ -835,7 +835,7 @@
     <PackageReference Include="Antlr4" Version="4.6.6" />
     <PackageReference Include="Antlr4.CodeGenerator" Version="4.6.6" />
     <PackageReference Include="Antlr4.Runtime" Version="4.6.6" />
-    <PackageReference Include="GitVersion.MsBuild" Version="5.11.1">
+    <PackageReference Include="GitVersion.MsBuild" Version="6.3.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
