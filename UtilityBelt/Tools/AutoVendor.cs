@@ -543,7 +543,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 lastSellTransactionTime = DateTime.UtcNow;
                 waitingForSellDelay = true;
                 LogDebug($"Sell transaction complete, starting {TimeoutBetweenTransactionsSeconds} second delay before next batch");
-                lastEvent = DateTime.UtcNow;
+                lastEvent = DateTime.UtcNow.AddSeconds();
                 RefreshBailTimer();
                 return;
             }
@@ -562,10 +562,10 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
             bailTimer = DateTime.UtcNow;
             // Set timeout for current batch only, not all remaining batches
             if (processingSellBatches && remainingSellItems.Count > 0) {
-                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(TimeoutBetweenTransactionsSeconds + 45); // Current batch timeout + 30s buffer
+                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(TimeoutBetweenTransactionsSeconds  + 90); // Current batch timeout + 30s buffer
                 LogDebug($"Dynamic timeout set for {TimeoutBetweenTransactionsSeconds} seconds (single batch timeout)");
             } else {
-                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(0); // Standard timeout when not batching
+                dynamicBailTimeout = DateTime.UtcNow.AddSeconds(120); // Standard timeout when not batching
             }
         }
 
