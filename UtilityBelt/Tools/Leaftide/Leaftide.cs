@@ -81,13 +81,13 @@ namespace UtilityBelt.Tools.Leaftide {
                     initTimer.Stop();
                     initTimer.Dispose();
                     try {
-                        Logger.WriteToChat($"Leaftide tool initializing with Enabled={Enabled.Value}, WindowVisible={WindowVisible.Value}");
+                        Logger.Debug($"Leaftide tool initializing with Enabled={Enabled.Value}, WindowVisible={WindowVisible.Value}");
                         UpdateViewState();
                         AutoChunkAetheria.Changed += (s, e) => UpdateRenderFrameSubscription();
                         UpdateRenderFrameSubscription();
                     }
                     catch (Exception ex) {
-                        Logger.WriteToChat($"Error in delayed inits: {ex.Message}");
+                        Logger.Debug($"Error in delayed inits: {ex.Message}");
                         Logger.LogException(ex);
                     }
                 };
@@ -100,37 +100,37 @@ namespace UtilityBelt.Tools.Leaftide {
 
         private void UpdateViewState() {
             try {
-                Logger.WriteToChat($"UpdateViewState called: Enabled={Enabled.Value}, WindowVisible={WindowVisible.Value}");
+                Logger.Debug($"UpdateViewState called: Enabled={Enabled.Value}, WindowVisible={WindowVisible.Value}");
 
                 if (UB?.LeaftideView != null) {
                     if (Enabled.Value) {
                         // Tool is enabled - show in bar and handle window visibility
-                        //Logger.WriteToChat("Leaftide enabled - showing in bar");
+                        //Logger.Debug("Leaftide enabled - showing in bar");
                         UB.LeaftideView.ShowInBar();
 
                         // Show window if WindowVisible is true
                         if (WindowVisible.Value) {
-                            //Logger.WriteToChat("Showing Leaftide window");
+                            //Logger.Debug("Showing Leaftide window");
                             UB.LeaftideView.Show();
                         }
                         else {
-                            //Logger.WriteToChat("Hiding Leaftide window (but keeping in bar)");
+                            //Logger.Debug("Hiding Leaftide window (but keeping in bar)");
                             UB.LeaftideView.Hide();
                         }
                     }
                     else {
                         // Tool is disabled - hide from bar completely (no icon slot)
-                        //Logger.WriteToChat("Leaftide disabled - hiding from bar completely");
+                        //Logger.Debug("Leaftide disabled - hiding from bar completely");
                         UB.LeaftideView.HideFromBar();
                         UB.LeaftideView.Hide();
                     }
                 }
                 else {
-                    Logger.WriteToChat("UB.LeaftideView is null in UpdateViewState");
+                    Logger.Debug("UB.LeaftideView is null in UpdateViewState");
                 }
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"Error in UpdateViewState: {ex.Message}");
+                Logger.Debug($"Error in UpdateViewState: {ex.Message}");
                 Logger.LogException(ex);
             }
         }
@@ -153,11 +153,11 @@ namespace UtilityBelt.Tools.Leaftide {
 
         private void Enabled_Changed(object sender, SettingChangedEventArgs e) {
             try {
-                Logger.WriteToChat($"Leaftide Enabled changed to: {Enabled.Value}");
+                Logger.Debug($"Leaftide Enabled changed to: {Enabled.Value}");
 
                 if (Enabled.Value) {
                     // Tool was enabled - show in bar and open window
-                    Logger.WriteToChat("Leaftide tool was enabled - creating bar icon and opening window");
+                    Logger.Debug("Leaftide tool was enabled - creating bar icon and opening window");
 
                     // Set WindowVisible to true so the window openss
                     //WindowVisible.Value = true;
@@ -167,23 +167,23 @@ namespace UtilityBelt.Tools.Leaftide {
                 }
                 else {
                     // Tool was disabled - remove from bar completely (removes icon slot)
-                    Logger.WriteToChat("Leaftide tool was disabled - removing bar icon completely");
+                    Logger.Debug("Leaftide tool was disabled - removing bar icon completely");
                     if (UB?.LeaftideView != null) {
                         UB.LeaftideView.HideFromBar();
                         UB.LeaftideView.Hide();
-                        Logger.WriteToChat("Successfully removed Leaftide from bar");
+                        Logger.Debug("Successfully removed Leaftide from bar");
                     }
                     else {
-                        Logger.WriteToChat("ERROR: UB.LeaftideView is null when trying to hide");
+                        Logger.Debug("ERROR: UB.LeaftideView is null when trying to hide");
                     }
 
                     // Set WindowVisible to false when disabled
-                    Logger.WriteToChat("Setting WindowVisible to false");
+                    Logger.Debug("Setting WindowVisible to false");
                     WindowVisible.Value = false;
                 }
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"ERROR in Enabled_Changed: {ex.Message}");
+                Logger.Debug($"ERROR in Enabled_Changed: {ex.Message}");
                 Logger.LogException(ex);
             }
         }
@@ -198,12 +198,12 @@ namespace UtilityBelt.Tools.Leaftide {
                 UB.Core.RenderFrame += Core_RenderFrame_AutoActions;
                 UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
                 renderFrameSubscribed = true;
-                Logger.WriteToChat("[Leaftide] Subscribed to RenderFrame and ChatBoxMessage");
+                Logger.Debug("[Leaftide] Subscribed to RenderFrame and ChatBoxMessage");
             } else if (!(AutoChunkAetheria.Value || AutoClapEnabled.Value) && renderFrameSubscribed) {
                 UB.Core.RenderFrame -= Core_RenderFrame_AutoActions;
                 UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
                 renderFrameSubscribed = false;
-                Logger.WriteToChat("[Leaftide] Unsubscribed from RenderFrame and ChatBoxMessage");
+                Logger.Debug("[Leaftide] Unsubscribed from RenderFrame and ChatBoxMessage");
             }
         }
 
@@ -219,16 +219,16 @@ namespace UtilityBelt.Tools.Leaftide {
                 int busyState = UB.Core.Actions.BusyState;
                 if (lastCombatMode != currentMode) {
                     lastCombatMode = currentMode;
-                    Logger.WriteToChat($"[AutoChunk] Combat mode changed: {lastCombatMode} -> {currentMode}");
+                    Logger.Debug($"[AutoChunk] Combat mode changed: {lastCombatMode} -> {currentMode}");
                 }
                 if (lastBusyState != busyState) {
-                    Logger.WriteToChat($"[AutoChunk] BusyState changed: {lastBusyState} -> {busyState}");
+                    Logger.Debug($"[AutoChunk] BusyState changed: {lastBusyState} -> {busyState}");
                 }
                 lastBusyState = busyState;
                 if (lastCombatMode == "peace" && currentMode != "peace") {
-                    Logger.WriteToChat($"[AutoChunk] Transition: peace -> {currentMode}");
+                    Logger.Debug($"[AutoChunk] Transition: peace -> {currentMode}");
                     if (waitingForChunkResult) {
-                        Logger.WriteToChat("[AutoChunk] Entered combat while waiting for chunk result. Resetting waitingForChunkResult.");
+                        Logger.Debug("[AutoChunk] Entered combat while waiting for chunk result. Resetting waitingForChunkResult.");
                         waitingForChunkResult = false;
                         chunkInterruptedByCombat = true;
                     } else {
@@ -238,7 +238,7 @@ namespace UtilityBelt.Tools.Leaftide {
                 if (lastCombatMode != "peace" && currentMode == "peace") {
                     Logger.Debug($"[AutoChunk] Transition: {lastCombatMode} -> peace");
                     if (chunkInterruptedByCombat) {
-                        Logger.WriteToChat("[AutoChunk] Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
+                        Logger.Debug("[AutoChunk] Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
                         Logger.Debug("Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
                         chunkInterruptedByCombat = false;
                     } else {
@@ -246,13 +246,13 @@ namespace UtilityBelt.Tools.Leaftide {
                     }
                 }
                 if (waitingForChunkResult && (DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond - waitingSince > WaitingFailsafeMs)) {
-                    Logger.WriteToChat($"[AutoChunk] Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
+                    Logger.Debug($"[AutoChunk] Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
                     Logger.Debug($"Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
                     waitingForChunkResult = false;
                     chunkInterruptedByCombat = false;
                 }
                 if (waitingForChunkResult && (DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond - waitingSince > 5000)) {
-                    Logger.WriteToChat("[AutoChunk] Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
+                    Logger.Debug("[AutoChunk] Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
                     Logger.Debug("Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
                     waitingForChunkResult = false;
                     chunkInterruptedByCombat = false;
@@ -262,67 +262,67 @@ namespace UtilityBelt.Tools.Leaftide {
                     autoChunkImmediateMode = false;
                     long intervalNow = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
                     if (lastChunkTime == 0) lastChunkTime = intervalNow;
-                    Logger.WriteToChat($"[AutoChunk] intervalNow={intervalNow}, lastChunkTime={lastChunkTime}, interval={interval}, diff={intervalNow - lastChunkTime}");
+                    Logger.Debug($"[AutoChunk] intervalNow={intervalNow}, lastChunkTime={lastChunkTime}, interval={interval}, diff={intervalNow - lastChunkTime}");
                     if (intervalNow - lastChunkTime >= interval) {
-                        Logger.WriteToChat($"[AutoChunk] Top of chunk attempt: waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
+                        Logger.Debug($"[AutoChunk] Top of chunk attempt: waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
                         if (!waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                            Logger.WriteToChat("[AutoChunk] Attempting chunk (interval mode)");
+                            Logger.Debug("[AutoChunk] Attempting chunk (interval mode)");
                             var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
                             var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
                             var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
-                            Logger.WriteToChat($"[AutoChunk] hammer={(hammer != null ? hammer.Name + " (" + hammer.Id + ")" : "null")}, eligibleAetheria={(eligibleAetheria != null ? eligibleAetheria.Name + " (" + eligibleAetheria.Id + ")" : "null")}, eligibleAetheriaLevel={(eligibleAetheria != null ? eligibleAetheria.Values((LongValueKey)319, 0).ToString() : "n/a")}, ChunkUnderLevel={ChunkUnderLevel}");
+                            Logger.Debug($"[AutoChunk] hammer={(hammer != null ? hammer.Name + " (" + hammer.Id + ")" : "null")}, eligibleAetheria={(eligibleAetheria != null ? eligibleAetheria.Name + " (" + eligibleAetheria.Id + ")" : "null")}, eligibleAetheriaLevel={(eligibleAetheria != null ? eligibleAetheria.Values((LongValueKey)319, 0).ToString() : "n/a")}, ChunkUnderLevel={ChunkUnderLevel}");
                             if (hammer == null || eligibleAetheria == null) {
                                 string skipReason = $"[AutoChunk] Skipping: hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}";
                                 if (lastSkipReason != skipReason || DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond - lastSkipLogTime > 1000) {
-                                    Logger.WriteToChat(skipReason);
+                                    Logger.Debug(skipReason);
                                     Logger.Debug(skipReason);
                                     lastSkipReason = skipReason;
                                     lastSkipLogTime = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
                                 }
                             } else {
-                                Logger.WriteToChat("[AutoChunk] Calling RunAutoChunkLogic...");
+                                Logger.Debug("[AutoChunk] Calling RunAutoChunkLogic...");
                                 bool didChunk = RunAutoChunkLogic(hammer, eligibleAetheria);
-                                Logger.WriteToChat($"[AutoChunk] RunAutoChunkLogic returned: {didChunk}");
+                                Logger.Debug($"[AutoChunk] RunAutoChunkLogic returned: {didChunk}");
                                 if (didChunk) {
                                     waitingForChunkResult = true;
                                     waitingSince = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
                                     lastChunkTime = intervalNow; // Only update when chunking is actually attempted
-                                    Logger.WriteToChat("[AutoChunk] waitingForChunkResult set to true, waitingSince updated, lastChunkTime updated");
+                                    Logger.Debug("[AutoChunk] waitingForChunkResult set to true, waitingSince updated, lastChunkTime updated");
                                 }
                             }
                         } else {
-                            Logger.WriteToChat($"[AutoChunk] Skipped chunk (interval mode): waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
+                            Logger.Debug($"[AutoChunk] Skipped chunk (interval mode): waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
                         }
                     }
                 } else {
                     // Immediate mode: try every frame if not waiting and not busy
-                    Logger.WriteToChat($"[AutoChunk] (Immediate mode) Top of chunk attempt: waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
+                    Logger.Debug($"[AutoChunk] (Immediate mode) Top of chunk attempt: waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
                     if (!waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                        Logger.WriteToChat("[AutoChunk] Attempting chunk (immediate mode)");
+                        Logger.Debug("[AutoChunk] Attempting chunk (immediate mode)");
                         var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
                         var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
                         var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
-                        Logger.WriteToChat($"[AutoChunk] hammer={(hammer != null ? hammer.Name + " (" + hammer.Id + ")" : "null")}, eligibleAetheria={(eligibleAetheria != null ? eligibleAetheria.Name + " (" + eligibleAetheria.Id + ")" : "null")}, eligibleAetheriaLevel={(eligibleAetheria != null ? eligibleAetheria.Values((LongValueKey)319, 0).ToString() : "n/a")}, ChunkUnderLevel={ChunkUnderLevel}");
+                        Logger.Debug($"[AutoChunk] hammer={(hammer != null ? hammer.Name + " (" + hammer.Id + ")" : "null")}, eligibleAetheria={(eligibleAetheria != null ? eligibleAetheria.Name + " (" + eligibleAetheria.Id + ")" : "null")}, eligibleAetheriaLevel={(eligibleAetheria != null ? eligibleAetheria.Values((LongValueKey)319, 0).ToString() : "n/a")}, ChunkUnderLevel={ChunkUnderLevel}");
                         if (hammer == null || eligibleAetheria == null) {
                             string skipReason = $"[AutoChunk] Skipping: hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}";
                             if (lastSkipReason != skipReason || (now - lastSkipLogTime > 1000)) {
-                                Logger.WriteToChat(skipReason);
+                                Logger.Debug(skipReason);
                                 Logger.Debug(skipReason);
                                 lastSkipReason = skipReason;
                                 lastSkipLogTime = now;
                             }
                         } else {
-                            Logger.WriteToChat("[AutoChunk] Calling RunAutoChunkLogic (immediate mode)...");
+                            Logger.Debug("[AutoChunk] Calling RunAutoChunkLogic (immediate mode)...");
                             bool didChunk = RunAutoChunkLogic(hammer, eligibleAetheria);
-                            Logger.WriteToChat($"[AutoChunk] RunAutoChunkLogic returned: {didChunk}");
+                            Logger.Debug($"[AutoChunk] RunAutoChunkLogic returned: {didChunk}");
                             if (didChunk) {
                                 waitingForChunkResult = true;
                                 waitingSince = now;
-                                Logger.WriteToChat("[AutoChunk] waitingForChunkResult set to true, waitingSince updated (immediate mode)");
+                                Logger.Debug("[AutoChunk] waitingForChunkResult set to true, waitingSince updated (immediate mode)");
                             }
                         }
                     } else {
-                        Logger.WriteToChat($"[AutoChunk] Skipped chunk (immediate mode): waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
+                        Logger.Debug($"[AutoChunk] Skipped chunk (immediate mode): waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
                     }
                 }
             }
@@ -363,12 +363,12 @@ namespace UtilityBelt.Tools.Leaftide {
                 if (aetheria == null || aetheria.ObjectClass != ObjectClass.Gem || aetheria.Values((LongValueKey)319, 0) >= ChunkUnderLevel) {
                     return false;
                 }
-                Logger.WriteToChat($"[AutoChunk] Hammer: {hammer.Name} (ID: {hammer.Id})");
-                Logger.WriteToChat($"[AutoChunk] Aetheria: {aetheria.Name} (ID: {aetheria.Id}, ObjectClass: {aetheria.ObjectClass}, Level: {aetheria.Values((LongValueKey)319, 0)})");
-                Logger.WriteToChat($"[AutoChunk] BusyState before: {UB.Core.Actions.BusyState}");
+                Logger.Debug($"[AutoChunk] Hammer: {hammer.Name} (ID: {hammer.Id})");
+                Logger.Debug($"[AutoChunk] Aetheria: {aetheria.Name} (ID: {aetheria.Id}, ObjectClass: {aetheria.ObjectClass}, Level: {aetheria.Values((LongValueKey)319, 0)})");
+                Logger.Debug($"[AutoChunk] BusyState before: {UB.Core.Actions.BusyState}");
                 UB.Core.Actions.SelectItem(aetheria.Id);
                 UB.Core.Actions.UseItem(hammer.Id, 1, aetheria.Id);
-                Logger.WriteToChat($"[AutoChunk] BusyState after: {UB.Core.Actions.BusyState}");
+                Logger.Debug($"[AutoChunk] BusyState after: {UB.Core.Actions.BusyState}");
                 return true;
             } catch (Exception ex) { Logger.Debug($"[AutoChunk] Exception: {ex.Message}"); return false; }
         }
@@ -377,7 +377,7 @@ namespace UtilityBelt.Tools.Leaftide {
             try {
                 if (waitingForChunkResult && e.Text != null && e.Text.Contains("You smash the aetheria with the hammer.")) {
                     waitingForChunkResult = false;
-                    Logger.WriteToChat("[AutoChunk] Success message detected, ready for next chunk.");
+                    Logger.Debug("[AutoChunk] Success message detected, ready for next chunk.");
                 }
             } catch { }
         }
@@ -387,7 +387,7 @@ namespace UtilityBelt.Tools.Leaftide {
             var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
             var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
             var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
-            Logger.WriteToChat($"[AutoChunk] waitingForChunkResult={waitingForChunkResult}, autoChunkImmediateMode={autoChunkImmediateMode}, lastCombatMode={lastCombatMode}, chunkInterruptedByCombat={chunkInterruptedByCombat}, BusyState={UB.Core.Actions.BusyState}, hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null} renderFrameSubscribed status={renderFrameSubscribed}");
+            Logger.Debug($"[AutoChunk] waitingForChunkResult={waitingForChunkResult}, autoChunkImmediateMode={autoChunkImmediateMode}, lastCombatMode={lastCombatMode}, chunkInterruptedByCombat={chunkInterruptedByCombat}, BusyState={UB.Core.Actions.BusyState}, hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null} renderFrameSubscribed status={renderFrameSubscribed}");
         }
 
         protected override void Dispose(bool disposing) {

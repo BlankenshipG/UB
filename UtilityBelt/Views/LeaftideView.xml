@@ -819,17 +819,17 @@
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="50" top="2" width="120" height="14" text="Requirements" justify="Left">
+          <control progid="DecalControls.StaticText" left="50" top="2" width="60" height="14" text="Tokens" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="175" top="2" width="120" height="14" text="Available" justify="Left">
+          <control progid="DecalControls.StaticText" left="115" top="2" width="80" height="14" text="Medallions" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="300" top="2" width="40" height="14" text="Ready" justify="Left">
+          <control progid="DecalControls.StaticText" left="200" top="2" width="120" height="14" text="Luminance" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
@@ -837,36 +837,37 @@
         </control>
 
         <!-- Enlightenment Requirements List -->
-        <control progid="DecalControls.List" name="EnlightList" left="10" top="82" width="450" height="150">
+        <control progid="DecalControls.List" name="EnlightList" left="10" top="82" width="300" height="100">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
           <column progid="DecalControls.TextColumn" name="Level" fixedwidth="45"/>
-          <column progid="DecalControls.TextColumn" name="Requirements" fixedwidth="125"/>
-          <column progid="DecalControls.TextColumn" name="Available" fixedwidth="125"/>
-          <column progid="DecalControls.TextColumn" name="Status" fixedwidth="45"/>
+          <column progid="DecalControls.TextColumn" name="Tokens" fixedwidth="60"/>
+          <column progid="DecalControls.TextColumn" name="Medallions" fixedwidth="80"/>
+          <column progid="DecalControls.TextColumn" name="Luminance" fixedwidth="120"/>
         </control>
 
-        <!-- Status and Helper Section -->
-        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="250" width="450" height="100">
-          <control progid="DecalControls.StaticText" name="EnlightStatusBadge" left="10" top="18" width="120" height="16" text="Enter levels above" justify="Left">
-            <fontface>Tahoma</fontface>
-            <fontsize>9</fontsize>
-            <fontstyle>1</fontstyle>
-            <textcolor>-8355712</textcolor>
-          </control>
-
-          <control progid="DecalControls.StaticText" name="EnlightHelper" left="10" top="0" width="440" height="16" text="💡 Click a level in the list to set it as your target" justify="Left">
+        <!-- Right Side Panel for Summary -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="320" top="82" width="170" height="100">
+          <control progid="DecalControls.StaticText" name="EnlightHelper" left="0" top="0" width="170" height="100" text="💡 Click a level in the list to set it as your target" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <textcolor>-8355712</textcolor>
           </control>
+        </control>
+
+        <!-- Status Badge - moved below table -->
+        <control progid="DecalControls.StaticText" name="EnlightStatusBadge" left="10" top="190" width="120" height="16" text="Enter levels above" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+          <textcolor>-8355712</textcolor>
+        </control>
           
         <!-- Instructions -->
-          <control progid="DecalControls.StaticText" left="10" top="40" width="450" height="50" text="T=Tokens, M=Medallions, L=Luminance. For levels 151+: 1 Medallion requires 1 Token + 1 VoD Trophy + 1 Yellow Powder. Use '/ub enlightenment' command for detailed calculations." justify="Left">
-            <fontface>Tahoma</fontface>
-            <fontsize>7</fontsize>
-            <textcolor>-8355712</textcolor>
-          </control>
+        <control progid="DecalControls.StaticText" left="10" top="210" width="450" height="50" text="T=Tokens, M=Medallions, L=Luminance. For levels 151+: 1 Medallion requires 1 Token + 1 VoD Trophy + 1 Yellow Powder. Use '/ub enlightenment' command for detailed calculations." justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>7</fontsize>
+          <textcolor>-8355712</textcolor>
         </control>
 
       </control>

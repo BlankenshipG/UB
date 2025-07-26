@@ -533,19 +533,22 @@ namespace UtilityBelt.Tools {
                     // Column 0: Level
                     ((HudStaticText)row[0]).Text = level.ToString();
 
-                    // Column 1: Requirements summary
-                    string reqText = BuildRequirementsText(level, levelRequirements);
-                    ((HudStaticText)row[1]).Text = reqText;
+                    // Column 1: Tokens required
+                    ((HudStaticText)row[1]).Text = levelRequirements.TokensNeeded.ToString();
 
-                    // Column 2: Materials remaining vs needed (before this level)
-                    string availText = BuildAvailableText(levelRequirements, remainingMaterials);
-                    ((HudStaticText)row[2]).Text = availText;
+                    // Column 2: Medallions required
+                    ((HudStaticText)row[2]).Text = levelRequirements.MedallionsNeeded.ToString();
 
-                    // Column 3: Status - can we do this level with remaining materials?
-                    bool hasRequirements = CheckMaterialRequirements(levelRequirements, remainingMaterials);
-                    ((HudStaticText)row[3]).Text = hasRequirements ? "Yes" : "No";
+                    // Column 3: Luminance required
+                    ((HudStaticText)row[3]).Text = FormatLargeNumber(levelRequirements.LuminanceNeeded);
 
-                    // Set colors based on requirements
+                    // Can we afford this level?
+                    bool hasRequirements =
+                        remainingMaterials.TokensAvailable >= levelRequirements.TokensNeeded &&
+                        remainingMaterials.MedallionsAvailable >= levelRequirements.MedallionsNeeded &&
+                        remainingMaterials.LuminanceAvailable >= levelRequirements.LuminanceNeeded;
+
+                    // Set row color
                     var rowColor = hasRequirements ? green : red;
                     for (int col = 0; col < 4; col++) {
                         ((HudStaticText)row[col]).TextColor = rowColor;
@@ -555,7 +558,9 @@ namespace UtilityBelt.Tools {
 
                     // Consume materials for this level if we can do it
                     if (hasRequirements) {
-                        ConsumeMaterialsForLevel(remainingMaterials, levelRequirements);
+                        remainingMaterials.TokensAvailable -= levelRequirements.TokensNeeded;
+                        remainingMaterials.MedallionsAvailable -= levelRequirements.MedallionsNeeded;
+                        remainingMaterials.LuminanceAvailable -= levelRequirements.LuminanceNeeded;
                     }
                 }
 
