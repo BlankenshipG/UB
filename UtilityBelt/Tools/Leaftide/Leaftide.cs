@@ -33,6 +33,8 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("Interval in ms for auto chunking (0 = as fast as possible)")]
         public readonly Setting<int> AutoChunkIntervalMs = new Setting<int>(7000);
 
+        [Summary("Timeout in ms for waiting for chunk result (default: 10000)")]
+        public readonly Setting<int> AutoChunkTimeoutMs = new Setting<int>(10000);
 
         [Summary("This is the level aetheria you want to chunk under.")]
         public readonly Setting<int> ChunkUnderLevel = new Setting<int>(4);
@@ -45,21 +47,13 @@ namespace UtilityBelt.Tools.Leaftide {
         public readonly Setting<int> AutoClapIntervalMs = new Setting<int>(7000);
         #endregion
 
-        // === Aetheria Auto-Chunking Logic (moved from LeaftideView) ===
-        private bool autoChunkImmediateMode = false;
+        // Simplified Auto-Chunk variables
         private bool waitingForChunkResult = false;
-        private double lastChunkTime = 0;
-        private string lastCombatMode = "peace";
-        private double waitingSince = 0;
-        private const double WaitingFailsafeMs = 15000; // 15 seconds
-        private bool chunkInterruptedByCombat = false;
-        private string lastSkipReason = null;
-        private double lastSkipLogTime = 0;
+        private DateTime lastChunkTime = DateTime.MinValue;
+        private DateTime lastClapTime = DateTime.MinValue;
         private bool renderFrameSubscribed = false;
-        private double lastChunkCheckTime = 0;
-        private const int ChunkCheckIntervalMs = 500;
-        private int lastBusyState = 0;
-        private double lastClapTime = 0; // For AutoClap interval management
+        private int retryCount = 0;
+        private const int MaxRetries = 3;
 
         public Leaftide(UtilityBeltPlugin ub, string name) : base(ub, name) {
         }
@@ -190,16 +184,50 @@ namespace UtilityBelt.Tools.Leaftide {
 
         [CommandPattern("chunkstatus", @"^$")]
         public void DoChunkStatus(string command, Match args) {
-            this.DoChunkStatusCommand();
+            DoChunkStatusCommand();
+        }
+
+        [CommandPattern("chunkdebug", @"^$")]
+        public void DoChunkDebug(string command, Match args) {
+            long timeWaiting = waitingForChunkResult ? (long)(DateTime.Now - lastChunkTime).TotalMilliseconds : 0;
+            
+            Logger.WriteToChat($"[AutoChunk] Debug Info:");
+            Logger.WriteToChat($"  Enabled: {AutoChunkAetheria.Value}");
+            Logger.WriteToChat($"  Interval: {AutoChunkIntervalMs.Value}ms");
+            Logger.WriteToChat($"  Timeout: {AutoChunkTimeoutMs.Value}ms");
+            Logger.WriteToChat($"  Waiting for result: {waitingForChunkResult}");
+            Logger.WriteToChat($"  Time waiting: {timeWaiting}ms");
+            Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
+            Logger.WriteToChat($"  Combat mode: {UB.Core.Actions.CombatMode}");
+            Logger.WriteToChat($"  Retry count: {retryCount}/{MaxRetries}");
+            
+            var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
+            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
+            var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
+            
+            Logger.WriteToChat($"  Hammer found: {hammer != null}");
+            Logger.WriteToChat($"  Eligible aetheria found: {eligibleAetheria != null}");
+            if (eligibleAetheria != null) {
+                Logger.WriteToChat($"  Aetheria level: {eligibleAetheria.Values((LongValueKey)319, 0)}");
+            }
+                }
+
+        [CommandPattern("chunkreset", @"^$")]
+        public void DoChunkReset(string command, Match args) {
+            waitingForChunkResult = false;
+            retryCount = 0;
+            lastChunkTime = DateTime.Now;
+            Logger.WriteToChat("[AutoChunk] Manually reset - ready to chunk again");
         }
 
         private void UpdateRenderFrameSubscription() {
-            if ((AutoChunkAetheria.Value || AutoClapEnabled.Value) && !renderFrameSubscribed) {
+            bool shouldSubscribe = AutoChunkAetheria.Value || AutoClapEnabled.Value;
+            if (shouldSubscribe && !renderFrameSubscribed) {
                 UB.Core.RenderFrame += Core_RenderFrame_AutoActions;
                 UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
                 renderFrameSubscribed = true;
                 Logger.Debug("[Leaftide] Subscribed to RenderFrame and ChatBoxMessage");
-            } else if (!(AutoChunkAetheria.Value || AutoClapEnabled.Value) && renderFrameSubscribed) {
+            } else if (!shouldSubscribe && renderFrameSubscribed) {
                 UB.Core.RenderFrame -= Core_RenderFrame_AutoActions;
                 UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
                 renderFrameSubscribed = false;
@@ -208,178 +236,104 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         private void Core_RenderFrame_AutoActions(object sender, EventArgs e) {
-            long now = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
-            if (lastChunkCheckTime == 0) lastChunkCheckTime = now;
-            if (now - lastChunkCheckTime < ChunkCheckIntervalMs) return;
-            lastChunkCheckTime = now;
-
-            // --- AutoChunk logic (unchanged, but moved from old handler) ---
-            if (AutoChunkAetheria.Value) {
-                string currentMode = UB.Core.Actions.CombatMode.ToString().ToLower();
-                int busyState = UB.Core.Actions.BusyState;
-                if (lastCombatMode != currentMode) {
-                    lastCombatMode = currentMode;
-                    Logger.Debug($"[AutoChunk] Combat mode changed: {lastCombatMode} -> {currentMode}");
-                }
-                if (lastBusyState != busyState) {
-                    Logger.Debug($"[AutoChunk] BusyState changed: {lastBusyState} -> {busyState}");
-                }
-                lastBusyState = busyState;
-                if (lastCombatMode == "peace" && currentMode != "peace") {
-                    Logger.Debug($"[AutoChunk] Transition: peace -> {currentMode}");
-                    if (waitingForChunkResult) {
-                        Logger.Debug("[AutoChunk] Entered combat while waiting for chunk result. Resetting waitingForChunkResult.");
-                        waitingForChunkResult = false;
-                        chunkInterruptedByCombat = true;
+            // Auto-Chunk Logic - Add timeout fallback with retry
+            if (waitingForChunkResult) {
+                double timeSinceChunk = (DateTime.Now - lastChunkTime).TotalMilliseconds;
+                Logger.Debug($"[AutoChunk] Waiting for result: {timeSinceChunk:F0}ms / {AutoChunkTimeoutMs.Value}ms timeout");
+                
+                if (timeSinceChunk > AutoChunkTimeoutMs.Value) {
+                    Logger.Debug($"[AutoChunk] Timeout after {AutoChunkTimeoutMs.Value}ms, retry {retryCount + 1}/{MaxRetries}");
+                    waitingForChunkResult = false;
+                    
+                    // Retry if we haven't exceeded max retries
+                    if (retryCount < MaxRetries) {
+                        retryCount++;
+                        Logger.Debug($"[AutoChunk] Retrying chunk attempt {retryCount}/{MaxRetries}");
+                        // Don't reset lastChunkTime so it retries immediately
                     } else {
-                        chunkInterruptedByCombat = false;
+                        Logger.Debug("[AutoChunk] Max retries exceeded, waiting for next interval");
+                        retryCount = 0;
+                        lastChunkTime = DateTime.Now; // Reset for next interval
                     }
                 }
-                if (lastCombatMode != "peace" && currentMode == "peace") {
-                    Logger.Debug($"[AutoChunk] Transition: {lastCombatMode} -> peace");
-                    if (chunkInterruptedByCombat) {
-                        Logger.Debug("[AutoChunk] Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
-                        Logger.Debug("Returned to peace after chunk was interrupted by combat. Ready to resume chunking.");
-                        chunkInterruptedByCombat = false;
-                    } else {
-                        Logger.Debug("Returned to peace, but no chunk was interrupted.");
-                    }
-                }
-                if (waitingForChunkResult && (DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond - waitingSince > WaitingFailsafeMs)) {
-                    Logger.Debug($"[AutoChunk] Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
-                    Logger.Debug($"Failsafe: waitingForChunkResult stuck for over 15s, forcing reset.");
-                    waitingForChunkResult = false;
-                    chunkInterruptedByCombat = false;
-                }
-                if (waitingForChunkResult && (DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond - waitingSince > 5000)) {
-                    Logger.Debug("[AutoChunk] Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
-                    Logger.Debug("Timeout: Resetting waitingForChunkResult after 5s (RenderFrame).");
-                    waitingForChunkResult = false;
-                    chunkInterruptedByCombat = false;
-                }
+            }
+            
+            if (AutoChunkAetheria.Value && !waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
                 int interval = AutoChunkIntervalMs.Value;
-                if (interval > 0) {
-                    autoChunkImmediateMode = false;
-                    long intervalNow = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
-                    if (lastChunkTime == 0) lastChunkTime = intervalNow;
-                    Logger.Debug($"[AutoChunk] intervalNow={intervalNow}, lastChunkTime={lastChunkTime}, interval={interval}, diff={intervalNow - lastChunkTime}");
-                    if (intervalNow - lastChunkTime >= interval) {
-                        Logger.Debug($"[AutoChunk] Top of chunk attempt: waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
-                        if (!waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                            Logger.Debug("[AutoChunk] Attempting chunk (interval mode)");
-                            var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-                            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
-                            var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
-                            Logger.Debug($"[AutoChunk] hammer={(hammer != null ? hammer.Name + " (" + hammer.Id + ")" : "null")}, eligibleAetheria={(eligibleAetheria != null ? eligibleAetheria.Name + " (" + eligibleAetheria.Id + ")" : "null")}, eligibleAetheriaLevel={(eligibleAetheria != null ? eligibleAetheria.Values((LongValueKey)319, 0).ToString() : "n/a")}, ChunkUnderLevel={ChunkUnderLevel}");
-                            if (hammer == null || eligibleAetheria == null) {
-                                string skipReason = $"[AutoChunk] Skipping: hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}";
-                                if (lastSkipReason != skipReason || DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond - lastSkipLogTime > 1000) {
-                                    Logger.Debug(skipReason);
-                                    Logger.Debug(skipReason);
-                                    lastSkipReason = skipReason;
-                                    lastSkipLogTime = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
-                                }
-                            } else {
-                                Logger.Debug("[AutoChunk] Calling RunAutoChunkLogic...");
-                                bool didChunk = RunAutoChunkLogic(hammer, eligibleAetheria);
-                                Logger.Debug($"[AutoChunk] RunAutoChunkLogic returned: {didChunk}");
-                                if (didChunk) {
-                                    waitingForChunkResult = true;
-                                    waitingSince = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
-                                    lastChunkTime = intervalNow; // Only update when chunking is actually attempted
-                                    Logger.Debug("[AutoChunk] waitingForChunkResult set to true, waitingSince updated, lastChunkTime updated");
-                                }
-                            }
-                        } else {
-                            Logger.Debug($"[AutoChunk] Skipped chunk (interval mode): waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
-                        }
+                bool shouldChunk = interval == 0 || (DateTime.Now - lastChunkTime).TotalMilliseconds >= interval;
+                
+                if (shouldChunk) {
+                    var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
+                    var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
+                    if (UB.Assessor.NeedsInventoryData(allAetheria.Select(a => a.Id))) {
+                        Logger.Debug("[AutoChunk] Waiting for aetheria data to load (assessor)");
+                        return;
                     }
-                } else {
-                    // Immediate mode: try every frame if not waiting and not busy
-                    Logger.Debug($"[AutoChunk] (Immediate mode) Top of chunk attempt: waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
-                    if (!waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                        Logger.Debug("[AutoChunk] Attempting chunk (immediate mode)");
-                        var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-                        var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
-                        var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
-                        Logger.Debug($"[AutoChunk] hammer={(hammer != null ? hammer.Name + " (" + hammer.Id + ")" : "null")}, eligibleAetheria={(eligibleAetheria != null ? eligibleAetheria.Name + " (" + eligibleAetheria.Id + ")" : "null")}, eligibleAetheriaLevel={(eligibleAetheria != null ? eligibleAetheria.Values((LongValueKey)319, 0).ToString() : "n/a")}, ChunkUnderLevel={ChunkUnderLevel}");
-                        if (hammer == null || eligibleAetheria == null) {
-                            string skipReason = $"[AutoChunk] Skipping: hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null}";
-                            if (lastSkipReason != skipReason || (now - lastSkipLogTime > 1000)) {
-                                Logger.Debug(skipReason);
-                                Logger.Debug(skipReason);
-                                lastSkipReason = skipReason;
-                                lastSkipLogTime = now;
-                            }
-                        } else {
-                            Logger.Debug("[AutoChunk] Calling RunAutoChunkLogic (immediate mode)...");
-                            bool didChunk = RunAutoChunkLogic(hammer, eligibleAetheria);
-                            Logger.Debug($"[AutoChunk] RunAutoChunkLogic returned: {didChunk}");
-                            if (didChunk) {
-                                waitingForChunkResult = true;
-                                waitingSince = now;
-                                Logger.Debug("[AutoChunk] waitingForChunkResult set to true, waitingSince updated (immediate mode)");
-                            }
-                        }
-                    } else {
-                        Logger.Debug($"[AutoChunk] Skipped chunk (immediate mode): waitingForChunkResult={waitingForChunkResult}, BusyState={UB.Core.Actions.BusyState}");
+                    Logger.Debug($"[AutoChunk] ChunkUnderLevel setting: {ChunkUnderLevel}");
+                    foreach (var aeth in allAetheria) {
+                        var lvl = aeth.Values((LongValueKey)319, 0);
+                        Logger.Debug($"[AutoChunk] Found aetheria: {aeth.Name} (ID: {aeth.Id}), Level: {lvl}");
+                        if (lvl == 0)
+                            Logger.Debug($"[AutoChunk] WARNING: Aetheria {aeth.Id} has level 0 (data not loaded yet?)");
+                        if (lvl >= ChunkUnderLevel)
+                            Logger.Debug($"[AutoChunk] Skipping aetheria {aeth.Id} (level {lvl}) - too high");
+                    }
+                    var eligibleAetheria = allAetheria
+                        .Where(a => a.ObjectClass == ObjectClass.Gem)
+                        .Select(a => new { Obj = a, Level = a.Values((LongValueKey)319, 0) })
+                        .Where(x => x.Level > 0 && x.Level < ChunkUnderLevel)
+                        .Select(x => x.Obj)
+                        .FirstOrDefault();
+                    if (eligibleAetheria != null) {
+                        Logger.Debug($"[AutoChunk] Eligible aetheria selected for chunking: {eligibleAetheria.Name} (ID: {eligibleAetheria.Id}), Level: {eligibleAetheria.Values((LongValueKey)319, 0)}");
+                    }
+                    if (hammer != null && eligibleAetheria != null) {
+                        UB.Core.Actions.SelectItem(eligibleAetheria.Id);
+                        UB.Core.Actions.UseItem(hammer.Id, 1, eligibleAetheria.Id);
+                        waitingForChunkResult = true;
+                        lastChunkTime = DateTime.Now;
+                        Logger.Debug($"[AutoChunk] Attempting chunk (retry {retryCount + 1}/{MaxRetries})");
                     }
                 }
             }
-            // --- AutoClap logic ---
-            if (AutoClapEnabled.Value) {
-                int clapInterval = AutoClapIntervalMs.Value;
-                long nowClap = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
-                if (nowClap - lastClapTime >= clapInterval) {
-                    if (UB.Core.Actions.BusyState == 0) {
-                        var inv = UB.Core.WorldFilter.GetInventory();
-                        bool hasRed = inv.Any(i => i.Name == "Red Coalesced Aetheria" || i.Name == "Red Aetheria Chunk");
-                        bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
-                        bool hasBlue = inv.Any(i => i.Name == "Blue Coalesced Aetheria" || i.Name == "Blue Aetheria Chunk");
-                        bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
-                        if ((hasRed && hasEmpTrinket) || (hasBlue && hasFalaTrinket)) {
-                            UB.Core.Actions.InvokeChatParser("/clap all");
-                            lastClapTime = nowClap;
-                        }
-                    }
-                }
-            }
-        }
 
-        private bool RunAutoChunkLogic(WorldObject hammer, WorldObject aetheria) {
-            try {
-                if (!AutoChunkAetheria.Value) {
-                    Logger.Debug("[AutoChunk] Skipped: AutoChunkAetheria is disabled.");
-                    return false;
+            // Auto-Clap Logic
+            if (AutoClapEnabled.Value && UB.Core.Actions.BusyState == 0) {
+                int clapInterval = AutoClapIntervalMs.Value;
+                bool shouldClap = clapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
+                
+                if (shouldClap) {
+                    var inv = UB.Core.WorldFilter.GetInventory();
+                    bool hasRed = inv.Any(i => i.Name == "Red Coalesced Aetheria" || i.Name == "Red Aetheria Chunk");
+                    bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
+                    bool hasBlue = inv.Any(i => i.Name == "Blue Coalesced Aetheria" || i.Name == "Blue Aetheria Chunk");
+                    bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
+                    
+                    if ((hasRed && hasEmpTrinket) || (hasBlue && hasFalaTrinket)) {
+                        UB.Core.Actions.InvokeChatParser("/clap all");
+                        lastClapTime = DateTime.Now;
+                    }
                 }
-                if (UB.Core.Actions.CombatMode.ToString().ToLower() != "peace") {
-                    Logger.Debug("[AutoChunk] Skipped: Not in peace mode.");
-                    return false;
-                }
-                if (hammer == null) {
-                    Logger.Debug("[AutoChunk] Skipped: No Lugian Aetheria Hammer found.");
-                    return false;
-                }
-                if (aetheria == null || aetheria.ObjectClass != ObjectClass.Gem || aetheria.Values((LongValueKey)319, 0) >= ChunkUnderLevel) {
-                    return false;
-                }
-                Logger.Debug($"[AutoChunk] Hammer: {hammer.Name} (ID: {hammer.Id})");
-                Logger.Debug($"[AutoChunk] Aetheria: {aetheria.Name} (ID: {aetheria.Id}, ObjectClass: {aetheria.ObjectClass}, Level: {aetheria.Values((LongValueKey)319, 0)})");
-                Logger.Debug($"[AutoChunk] BusyState before: {UB.Core.Actions.BusyState}");
-                UB.Core.Actions.SelectItem(aetheria.Id);
-                UB.Core.Actions.UseItem(hammer.Id, 1, aetheria.Id);
-                Logger.Debug($"[AutoChunk] BusyState after: {UB.Core.Actions.BusyState}");
-                return true;
-            } catch (Exception ex) { Logger.Debug($"[AutoChunk] Exception: {ex.Message}"); return false; }
+            }
         }
 
         private void Core_ChatBoxMessage(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
-            try {
-                if (waitingForChunkResult && e.Text != null && e.Text.Contains("You smash the aetheria with the hammer.")) {
+            if (waitingForChunkResult && e.Text != null) {
+                // Debug: Log all messages when waiting for chunk result
+                Logger.Debug($"[AutoChunk] Received message while waiting: {e.Text}");
+                
+                // Simple success/failure detection
+                if (e.Text.Contains("You smash the aetheria with the hammer.") ||
+                    e.Text.Contains("The two artifacts link together effortlessly.") ||
+                    e.Text.Contains("You successfully chunk the aetheria.") ||
+                    e.Text.Contains("You fail to chunk the aetheria.") ||
+                    e.Text.Contains("The aetheria is too powerful to chunk.") ||
+                    e.Text.Contains("You cannot chunk this aetheria.")) {
                     waitingForChunkResult = false;
-                    Logger.Debug("[AutoChunk] Success message detected, ready for next chunk.");
+                    retryCount = 0; // Reset retry count on success/failure
+                    Logger.Debug("[AutoChunk] Success/failure message detected, resetting waitingForChunkResult and retry count");
                 }
-            } catch { }
+            }
         }
 
         // Optionally, add a public method to output chunking state for debugging
@@ -387,7 +341,14 @@ namespace UtilityBelt.Tools.Leaftide {
             var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
             var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
             var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
-            Logger.Debug($"[AutoChunk] waitingForChunkResult={waitingForChunkResult}, autoChunkImmediateMode={autoChunkImmediateMode}, lastCombatMode={lastCombatMode}, chunkInterruptedByCombat={chunkInterruptedByCombat}, BusyState={UB.Core.Actions.BusyState}, hammer found={hammer != null}, eligibleAetheria found={eligibleAetheria != null} renderFrameSubscribed status={renderFrameSubscribed}");
+            
+            Logger.WriteToChat($"[AutoChunk] Status:");
+            Logger.WriteToChat($"  Waiting for result: {waitingForChunkResult}");
+            Logger.WriteToChat($"  Last chunk time: {lastChunkTime}");
+            Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
+            Logger.WriteToChat($"  Hammer found: {hammer != null}");
+            Logger.WriteToChat($"  Eligible aetheria found: {eligibleAetheria != null}");
+            Logger.WriteToChat($"  RenderFrame subscribed: {renderFrameSubscribed}");
         }
 
         protected override void Dispose(bool disposing) {
