@@ -501,21 +501,38 @@ namespace UtilityBelt.Tools {
                     var spellName = GetEnchantmentName(enchantment);
                     bool isHarmful = false;
 
-                    // Use the same logic as DoListAll - check spell database first
-                    var spell = Lib.Spells.GetSpell(enchantment.SpellId);
-                    if (spell != null) {
-                        // First check if it's explicitly beneficial to avoid false positives
-                        spellName = GetEnchantmentName(enchantment);
-                        if (IsBeneficialSpell(spellName)) {
-                            isHarmful = false;
+                    // Check inclusions FIRST (takes priority over everything)
+                    if (IsIncludedSpell(spellName)) {
+                        if (UB.Plugin.Debug) {
+                            Logger.WriteToChat($"[DEBUG] Spell included by user setting (FORCE DISPEL): {spellName}");
                         }
-                        else if (spell.IsOffensive || spell.IsDebuff) {
-                            isHarmful = true;
-                        }
+                        isHarmful = true;
                     }
                     else {
-                        // Only use IsHarmfulDebuff fallback if no spell data exists
-                        isHarmful = IsHarmfulDebuff(enchantment);
+                        // Use the same logic as DoListAll - check spell database first
+                        var spell = Lib.Spells.GetSpell(enchantment.SpellId);
+                        if (spell != null) {
+                            // First check if it's explicitly beneficial to avoid false positives
+                            spellName = GetEnchantmentName(enchantment);
+                            if (IsBeneficialSpell(spellName)) {
+                                isHarmful = false;
+                            }
+                            else if (spell.IsOffensive || spell.IsDebuff) {
+                                isHarmful = true;
+                            }
+                        }
+                        else {
+                            // Only use IsHarmfulDebuff fallback if no spell data exists
+                            isHarmful = IsHarmfulDebuff(enchantment);
+                        }
+
+                        // Check exclusions AFTER determining if it's harmful (regardless of spell data)
+                        if (isHarmful && IsExcludedSpell(spellName)) {
+                            if (UB.Plugin.Debug) {
+                                Logger.WriteToChat($"[DEBUG] Spell excluded by user setting: {spellName}");
+                            }
+                            isHarmful = false; // Override to not harmful
+                        }
                     }
 
                     if (isHarmful) {
