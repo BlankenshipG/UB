@@ -10,6 +10,7 @@ using UtilityBelt.Lib.Settings;
 using VirindiViewService.Controls;
 using UtilityBelt.Service.Lib.Settings;
 using UtilityBelt.Lib.Expressions;
+using System.Linq;
 
 namespace UtilityBelt.Tools {
     [Name("AutoSalvage")]
@@ -57,6 +58,78 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
         [CommandPattern("autosalvage", @"^(?<Force>force)?$")]
         public void DoAutoSalvage(string command, Match args) {
             Start(!string.IsNullOrEmpty(args.Groups["Force"].Value));
+        }
+
+        [Summary("Debug AutoSalvage pack filtering")]
+        [Usage("/ub autosalvagedebug")]
+        [Example("/ub autosalvagedebug", "Shows debug info about pack filtering")]
+        [CommandPattern("autosalvagedebug", @"^$")]
+        public void DoAutoSalvageDebug(string command, Match args) {
+            Logger.WriteToChat("[AutoSalvage] Debug Information:");
+            Logger.WriteToChat($"  OnlyFromMainPack: {OnlyFromMainPack.Value}");
+            Logger.WriteToChat($"  Character ID: {UB.Core.CharacterFilter.Id}");
+            
+            int mainPackCount = 0;
+            int sidePackCount = 0;
+            int totalItems = 0;
+            
+            using (var inventory = UB.Core.WorldFilter.GetInventory()) {
+                foreach (var item in inventory) {
+                    totalItems++;
+                    if (item.Container == UB.Core.CharacterFilter.Id) {
+                        mainPackCount++;
+                    } else {
+                        sidePackCount++;
+                        Logger.WriteToChat($"  Side pack item: {item.Name} (Container: {item.Container})");
+                    }
+                }
+            }
+            
+            Logger.WriteToChat($"  Total items: {totalItems}");
+            Logger.WriteToChat($"  Main pack items: {mainPackCount}");
+            Logger.WriteToChat($"  Side pack items: {sidePackCount}");
+            
+            if (OnlyFromMainPack.Value) {
+                Logger.WriteToChat("  Mode: Main pack only");
+            } else {
+                Logger.WriteToChat("  Mode: All packs (main + side)");
+            }
+        }
+
+        [Summary("Force reload inventory and show salvageable items")]
+        [Usage("/ub autosalvagereload")]
+        [Example("/ub autosalvagereload", "Forces a reload of inventory and shows what can be salvaged")]
+        [CommandPattern("autosalvagereload", @"^$")]
+        public void DoAutoSalvageReload(string command, Match args) {
+            Logger.WriteToChat("[AutoSalvage] Forcing inventory reload...");
+            
+            // Clear any cached data
+            Reset();
+            
+            // Reload inventory with debug output
+            LoadInventory();
+            
+            Logger.WriteToChat($"[AutoSalvage] Found {inventoryItems.Count} items for salvage consideration");
+            
+            if (inventoryItems.Count > 0) {
+                Logger.WriteToChat("[AutoSalvage] Items found:");
+                foreach (var itemId in inventoryItems.Take(10)) { // Show first 10 items
+                    try {
+                        var item = UB.Core.WorldFilter[itemId];
+                        if (item != null) {
+                            Logger.WriteToChat($"  - {item.Name} (ID: {itemId})");
+                        }
+                    } catch (Exception ex) {
+                        Logger.Debug($"Error getting item {itemId}: {ex.Message}");
+                    }
+                }
+                
+                if (inventoryItems.Count > 10) {
+                    Logger.WriteToChat($"  ... and {inventoryItems.Count - 10} more items");
+                }
+            } else {
+                Logger.WriteToChat("[AutoSalvage] No salvageable items found");
+            }
         }
         #endregion
 
@@ -201,37 +274,66 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
         }
 
         public void LoadInventory() {
+            Logger.Debug("[AutoSalvage] LoadInventory called - scanning for salvageable items");
+            
             using (var inventory = UB.Core.WorldFilter.GetInventory()) {
 
-                // prefilter inventory if we are only selling from the main pack
-                if (OnlyFromMainPack == true) {
+                // Only filter inventory if we are ONLY salvaging from main pack
+                if (OnlyFromMainPack.Value == true) {
                     inventory.SetFilter(new ByContainerFilter(UB.Core.CharacterFilter.Id));
+                    Logger.Debug("[AutoSalvage] Filtering to main pack only");
+                } else {
+                    Logger.Debug("[AutoSalvage] Including all packs (main + side packs)");
                 }
 
+                int totalItems = 0;
+                int salvageableItems = 0;
+                
                 foreach (var item in inventory) {
-                    if (!AllowedToSalvageItem(item)) continue;
+                    totalItems++;
+                    
+                    if (!AllowedToSalvageItem(item)) {
+                        Logger.Debug($"[AutoSalvage] Skipping item {item.Name} - not allowed to salvage");
+                        continue;
+                    }
 
                     inventoryItems.Add(item.Id);
+                    salvageableItems++;
+                    Logger.Debug($"[AutoSalvage] Added item to salvage list: {item.Name} (Container: {item.Container}, MainPack: {UB.Core.CharacterFilter.Id})");
                 }
+                
+                Logger.Debug($"[AutoSalvage] Inventory scan complete: {totalItems} total items, {salvageableItems} salvageable items");
             }
 
+            Logger.Debug($"[AutoSalvage] Loaded {inventoryItems.Count} items for salvage consideration");
             UB.Assessor.RequestAll(inventoryItems);
         }
 
         private bool AllowedToSalvageItem(WorldObject item) {
-            if (!Util.IsItemSafeToGetRidOf(item)) return false;
-
-            // dont put in bags of salvage
-            if (item.ObjectClass == ObjectClass.Salvage) return false;
-
-            // only things with a material
-            if (item.Values(LongValueKey.Material, 0) <= 0) return false;
-
-            // bail if we are only salvaging from main pack and this isnt in there
-            if (OnlyFromMainPack == true && item.Container != UB.Core.CharacterFilter.Id) {
+            if (!Util.IsItemSafeToGetRidOf(item)) {
+                Logger.Debug($"[AutoSalvage] Item {item.Name} rejected - not safe to get rid of");
                 return false;
             }
 
+            // dont put in bags of salvage
+            if (item.ObjectClass == ObjectClass.Salvage) {
+                Logger.Debug($"[AutoSalvage] Item {item.Name} rejected - is salvage");
+                return false;
+            }
+
+            // only things with a material
+            if (item.Values(LongValueKey.Material, 0) <= 0) {
+                Logger.Debug($"[AutoSalvage] Item {item.Name} rejected - no material value");
+                return false;
+            }
+
+            // Only check container if we are specifically limiting to main pack
+            if (OnlyFromMainPack.Value == true && item.Container != UB.Core.CharacterFilter.Id) {
+                Logger.Debug($"[AutoSalvage] Skipping item {item.Name} - not in main pack (Container: {item.Container})");
+                return false;
+            }
+
+            Logger.Debug($"[AutoSalvage] Item {item.Name} is allowed to salvage");
             return true;
         }
 
