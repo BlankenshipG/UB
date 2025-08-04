@@ -1,0 +1,779 @@
+using System;
+using VirindiViewService.Controls;
+using UtilityBelt.Lib;
+using VirindiViewService;
+using System.Collections.Generic;
+using System.Drawing;
+using UtilityBelt.Service.Lib.Settings;
+using System.Linq;
+using ObjectClass = Decal.Adapter.Wrappers.ObjectClass;
+using Decal.Adapter.Wrappers;
+using UtilityBelt.Lib.Expressions;
+
+namespace UtilityBelt.Views {
+    public class MiniRemoteView : BaseView {
+        // Dictionary for button mappings
+        private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
+            { "AutoDispelButton", "DispelTool.Enabled" },
+            { "AutoDuleHealerButton", "DuleHealer.Enabled" },
+            { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
+            { "AutoClapButton", "Leaftide.AutoClapEnabled" },
+            { "AutoEnlightenButton", "Enlightenment.AutoEnlightenEnabled" },
+            { "TBDButton", "SurgingStrength.Enabled" } // Connected to SurgingStrength tool
+        };
+
+        // Statistics display controls - Column 1: Pyreals/hr, XP/hr, Lum/hr
+        private HudStaticText PyrealsText;
+        private HudStaticText XPText;
+        private HudStaticText LumText;
+        
+        // Statistics display controls - Column 2: Coins/hr, Converted Coins/hr, Session Time
+        private HudStaticText CoinText;
+        private HudStaticText ConvertedCoinsText;
+        private HudStaticText SessionTimeText;
+        private HudStaticText BankText;
+        private HudStaticText BankLumText;
+        private HudStaticText BankLKText;
+        private HudStaticText BankMKText;
+        private HudStaticText BankCoinText;
+        private HudStaticText BankWEText;
+        private System.Windows.Forms.Timer updateStatsTimer;
+
+        public MiniRemoteView(UtilityBeltPlugin ub) : base(ub) {
+            CreateFromXMLResource("UtilityBelt.Views.MiniRemoteView.xml");
+        }
+
+        public void Init() {
+            if (view == null) {
+                return;
+            }
+
+            view.UserResizeable = false;
+            view.Visible = false;
+            view.ShowInBar = false;
+
+            try {
+                view.Icon = GetIcon();
+            }
+            catch (Exception ex) {
+                // Use default icon from XML
+            }
+
+            SetupToggleButtons();
+            SetupCustomButtons();
+            SetupStatistics();
+        }
+
+        private void SetupToggleButtons() {
+            foreach (var kv in buttons) {
+                try {
+                    var hudButton = (HudButton)view[kv.Key];
+                    if (hudButton == null) {
+                        continue;
+                    }
+
+                    var setting = GetSettingPropFromText(kv.Value);
+                    if (setting == null) {
+                        continue;
+                    }
+
+                    // Set initial button text
+                    hudButton.Text = GetButtonText(kv.Key);
+                    
+                    UpdateButton(kv);
+
+                    var buttonKey = kv.Key;
+                    var settingValue = kv.Value;
+                    var capturedSetting = setting;
+
+                    capturedSetting.Setting.Changed += (s, e) => {
+                        try {
+                            UpdateButton(new KeyValuePair<string, string>(buttonKey, settingValue));
+                        }
+                        catch (Exception ex) { Logger.LogException(ex); }
+                    };
+
+                    hudButton.Hit += (s, e) => {
+                        try {
+                            capturedSetting.Setting.SetValue(!(bool)capturedSetting.Setting.GetValue());
+                            if (!UB.Plugin.Debug) {
+                                Logger.WriteToChat(capturedSetting.Setting.FullDisplayValue());
+                            }
+                        }
+                        catch (Exception ex) { Logger.LogException(ex); }
+                    };
+                }
+                catch (Exception ex) {
+                    Logger.LogException(ex);
+                }
+            }
+        }
+
+        private void SetupStatistics() {
+            try {
+                // Initialize statistics text controls
+                try { XPText = (HudStaticText)view["XPText"]; } catch { XPText = null; }
+                try { LumText = (HudStaticText)view["LumText"]; } catch { LumText = null; }
+                try { CoinText = (HudStaticText)view["CoinText"]; } catch { CoinText = null; }
+                try { PyrealsText = (HudStaticText)view["PyrealsText"]; } catch { PyrealsText = null; }
+                try { XPText = (HudStaticText)view["XPText"]; } catch { XPText = null; }
+                try { LumText = (HudStaticText)view["LumText"]; } catch { LumText = null; }
+                
+                // Initialize Column 2 controls
+                try { CoinText = (HudStaticText)view["CoinText"]; } catch { CoinText = null; }
+                try { ConvertedCoinsText = (HudStaticText)view["ConvertedCoinsText"]; } catch { ConvertedCoinsText = null; }
+                try { SessionTimeText = (HudStaticText)view["SessionTimeText"]; } catch { SessionTimeText = null; }
+                try { BankText = (HudStaticText)view["BankText"]; } catch { BankText = null; }
+                try { BankLumText = (HudStaticText)view["BankLumText"]; } catch { BankLumText = null; }
+                try { BankLKText = (HudStaticText)view["BankLKText"]; } catch { BankLKText = null; }
+                try { BankMKText = (HudStaticText)view["BankMKText"]; } catch { BankMKText = null; }
+                try { BankCoinText = (HudStaticText)view["BankCoinText"]; } catch { BankCoinText = null; }
+                try { BankWEText = (HudStaticText)view["BankWEText"]; } catch { BankWEText = null; }
+
+                // Initialize and start the update timer for statistics
+                updateStatsTimer = new System.Windows.Forms.Timer();
+                updateStatsTimer.Interval = 1000; // Update every 1 second
+                updateStatsTimer.Tick += UpdateStatsTimer_Tick;
+                updateStatsTimer.Start();
+
+                // Initial update
+                UpdateStats();
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateStatsTimer_Tick(object sender, EventArgs e) {
+            UpdateStats();
+        }
+
+        private void UpdateStats() {
+            try {
+                // Get per-hour statistics from StatusHUD if available
+                var elapsed = DateTime.Now - (UB.StatusHUD?.SessionStartTime ?? DateTime.Now);
+                
+                // Debug logging
+                if (UB.StatusHUD != null) {
+                    Logger.Debug($"StatusHUD available - HasSetBankBaseline: {UB.StatusHUD.HasSetBankBaseline}, Elapsed: {elapsed.TotalSeconds:F1}s");
+                    Logger.Debug($"StatusHUD SessionStartTime: {UB.StatusHUD.SessionStartTime}, StartingXP: {UB.StatusHUD.StartingXP}");
+                } else {
+                    Logger.Debug("StatusHUD is null");
+                }
+                
+                if (XPText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        var currentXP = UB.Core.CharacterFilter.TotalXP;
+                        var xpGained = currentXP - UB.StatusHUD.StartingXP;
+                        var xpPerHour = xpGained / elapsed.TotalHours;
+                        XPText.Text = $"XP: {FormatPerHour(xpPerHour)}";
+                        Logger.Debug($"XP per hour: {FormatPerHour(xpPerHour)} (gained: {xpGained}, elapsed: {elapsed.TotalSeconds:F1}s)");
+                    } else {
+                        var currentXP = UB.Core.CharacterFilter.TotalXP;
+                        XPText.Text = $"XP: {currentXP:N0}";
+                        Logger.Debug($"XP total: {currentXP:N0} (StatusHUD: {UB.StatusHUD != null}, HasBaseline: {UB.StatusHUD?.HasSetBankBaseline}, Elapsed: {elapsed.TotalSeconds:F1}s)");
+                    }
+                }
+                if (LumText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        long currentLum = 0;
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            currentLum = bankData.Luminance;
+                            var lumGained = currentLum - UB.StatusHUD.BaselineBankLuminance;
+                            var lumPerHour = lumGained / elapsed.TotalHours;
+                            LumText.Text = $"L: {FormatPerHour(lumPerHour)}";
+                            Logger.Debug($"Lum per hour: {FormatPerHour(lumPerHour)} (gained: {lumGained}, elapsed: {elapsed.TotalSeconds:F1}s)");
+                        } else {
+                            LumText.Text = $"L: 0";
+                            Logger.Debug("Bank data unavailable for Lum");
+                        }
+                    } else {
+                        long currentLum = 0;
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            currentLum = bankData.Luminance;
+                        }
+                        LumText.Text = $"L: {currentLum:N0}";
+                        Logger.Debug($"Lum total: {currentLum:N0}");
+                    }
+                }
+                if (CoinText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        int currentCoins = 0;
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            currentCoins = bankData.EnlightenedCoins;
+                            var coinsGained = currentCoins - UB.StatusHUD.BaselineBankEnlightenedCoins;
+                            var coinsPerHour = coinsGained / elapsed.TotalHours;
+                            CoinText.Text = $"C: {FormatPerHour(coinsPerHour)}";
+                            Logger.Debug($"Coins per hour: {FormatPerHour(coinsPerHour)} (gained: {coinsGained}, elapsed: {elapsed.TotalSeconds:F1}s)");
+                        } else {
+                            CoinText.Text = $"C: 0";
+                            Logger.Debug("Bank data unavailable for Coins");
+                        }
+                    } else {
+                        int currentCoins = 0;
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            currentCoins = bankData.EnlightenedCoins;
+                        }
+                        CoinText.Text = $"C: {currentCoins:N0}";
+                        Logger.Debug($"Coins total: {currentCoins:N0}");
+                    }
+                }
+                
+                // Session Time
+                if (SessionTimeText != null) {
+                    if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
+                        var sessionTime = FormatElapsedTime(elapsed);
+                        SessionTimeText.Text = $"Time: {sessionTime}";
+                    } else {
+                        SessionTimeText.Text = "Time: 0s";
+                    }
+                }
+                
+                // Converted Coins Per Hour
+                if (ConvertedCoinsText != null) {
+                    if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
+                        var convertedCoins = UB.StatusHUD.GetConvertedCoins();
+                        var convertedCoinsPerHour = convertedCoins / elapsed.TotalHours;
+                        ConvertedCoinsText.Text = $"Conv: {FormatPerHour(convertedCoinsPerHour)}";
+                    } else {
+                        ConvertedCoinsText.Text = "Conv: 0/h";
+                    }
+                }
+                
+                // Pyreals Per Hour
+                if (PyrealsText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            var currentTotalPyreals = bankData.Pyreals + GetInventoryPyreals();
+                            var pyrealsGained = currentTotalPyreals - UB.StatusHUD.BaselineTotalPyreals;
+                            var pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
+                            PyrealsText.Text = $"Pyr: {FormatPerHour(pyrealsPerHour)}";
+                        } else {
+                            PyrealsText.Text = "Pyr: 0/h";
+                        }
+                    } else {
+                        PyrealsText.Text = "Pyr: 0/h";
+                    }
+                }
+                
+                // Update Column 1: Pyreals/hr, XP/hr, Lum/hr
+                if (PyrealsText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            var currentTotalPyreals = bankData.Pyreals + GetInventoryPyreals();
+                            var pyrealsGained = currentTotalPyreals - UB.StatusHUD.BaselineTotalPyreals;
+                            var pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
+                            PyrealsText.Text = $"Pyr: {FormatPerHour(pyrealsPerHour)}";
+                        } else {
+                            PyrealsText.Text = "Pyr: 0/h";
+                        }
+                    } else {
+                        PyrealsText.Text = "Pyr: 0/h";
+                    }
+                }
+                
+                if (XPText != null) {
+                    if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
+                        var currentXP = UB.Core.CharacterFilter.TotalXP;
+                        var xpGained = currentXP - UB.StatusHUD.StartingXP;
+                        var xpPerHour = xpGained / elapsed.TotalHours;
+                        XPText.Text = $"XP: {FormatPerHour(xpPerHour)}";
+                    } else {
+                        XPText.Text = "XP: 0/h";
+                    }
+                }
+                
+                if (LumText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            var lumGained = bankData.Luminance - UB.StatusHUD.BaselineBankLuminance;
+                            var lumPerHour = lumGained / elapsed.TotalHours;
+                            LumText.Text = $"Lum: {FormatPerHour(lumPerHour)}";
+                        } else {
+                            LumText.Text = "Lum: 0/h";
+                        }
+                    } else {
+                        LumText.Text = "Lum: 0/h";
+                    }
+                }
+                
+                // Update Column 2: Coins/hr, Converted Coins/hr, Session Time
+                if (CoinText != null) {
+                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                        if (UB.BankBalances != null) {
+                            var bankData = UB.BankBalances.GetBankData();
+                            var coinsGained = bankData.EnlightenedCoins - UB.StatusHUD.BaselineBankEnlightenedCoins;
+                            var coinsPerHour = coinsGained / elapsed.TotalHours;
+                            CoinText.Text = $"Coins: {FormatPerHour(coinsPerHour)}";
+                        } else {
+                            CoinText.Text = "Coins: 0/h";
+                        }
+                    } else {
+                        CoinText.Text = "Coins: 0/h";
+                    }
+                }
+                
+                if (ConvertedCoinsText != null) {
+                    if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
+                        var convertedCoins = UB.StatusHUD.GetConvertedCoins();
+                        var convertedCoinsPerHour = convertedCoins / elapsed.TotalHours;
+                        ConvertedCoinsText.Text = $"Conv: {FormatPerHour(convertedCoinsPerHour)}";
+                    } else {
+                        ConvertedCoinsText.Text = "Conv: 0/h";
+                    }
+                }
+                
+                if (SessionTimeText != null) {
+                    if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
+                        var sessionTime = FormatElapsedTime(elapsed);
+                        SessionTimeText.Text = $"Time: {sessionTime}";
+                    } else {
+                        SessionTimeText.Text = "Time: 0s";
+                    }
+                }
+                
+                // Update bank balance fields
+                if (BankText != null) {
+                    long bankPyreals = 0;
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        bankPyreals = bankData.Pyreals;
+                    }
+                    BankText.Text = $"P: {FormatNumber(bankPyreals)}";
+                }
+                if (BankLumText != null) {
+                    long bankLum = 0;
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        bankLum = bankData.Luminance;
+                    }
+                    BankLumText.Text = $"Lum: {FormatNumber(bankLum)}";
+                }
+                if (BankLKText != null) {
+                    int bankLK = 0;
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        bankLK = bankData.LegendaryKeys;
+                    }
+                    BankLKText.Text = $"LK: {FormatNumber(bankLK)}";
+                }
+                if (BankMKText != null) {
+                    int bankMK = 0;
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        bankMK = bankData.MythicalKeys;
+                    }
+                    BankMKText.Text = $"MK: {FormatNumber(bankMK)}";
+                }
+                if (BankCoinText != null) {
+                    int bankCoins = 0;
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        bankCoins = bankData.EnlightenedCoins;
+                    }
+                    BankCoinText.Text = $"EC: {FormatNumber(bankCoins)}";
+                }
+                if (BankWEText != null) {
+                    int bankWE = 0;
+                    if (UB.BankBalances != null) {
+                        var bankData = UB.BankBalances.GetBankData();
+                        bankWE = bankData.WeaklyEnlightenedCoins;
+                    }
+                    BankWEText.Text = $"WE: {FormatNumber(bankWE)}";
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void SetupCustomButtons() {
+            try {
+                // StatusHUD Reset Button
+                var statusHUDResetButton = (HudButton)view["StatusHUDResetButton"];
+                if (statusHUDResetButton != null) {
+                    statusHUDResetButton.Hit += (s, e) => {
+                        try {
+                            if (UB.StatusHUD != null) {
+                                UB.StatusHUD.ResetSession();
+                                Logger.WriteToChat("StatusHUD session reset via button");
+                            }
+                            else {
+                                Logger.WriteToChat("StatusHUD tool not found");
+                            }
+                        }
+                        catch (Exception ex) {
+                            Logger.WriteToChat($"StatusHUD reset failed: {ex.Message}");
+                        }
+                    };
+                }
+
+
+
+
+
+                // Report Button
+                var reportButton = (HudButton)view["ReportButton"];
+                if (reportButton != null) {
+                    reportButton.Hit += (s, e) => {
+                        try {
+                            GenerateReport();
+                        }
+                        catch (Exception ex) {
+                            Logger.WriteToChat($"Report generation failed: {ex.Message}");
+                        }
+                    };
+                }
+
+                // Copy Bank Button
+                var copyBankButton = (HudButton)view["CopyBankButton"];
+                if (copyBankButton != null) {
+                    copyBankButton.Hit += (s, e) => {
+                        try {
+                            CopyBankBalances();
+                        }
+                        catch (Exception ex) {
+                            Logger.WriteToChat($"Copy bank failed: {ex.Message}");
+                        }
+                    };
+                }
+
+                // Copy All Button
+                var copyAllButton = (HudButton)view["CopyAllButton"];
+                if (copyAllButton != null) {
+                    copyAllButton.Hit += (s, e) => {
+                        try {
+                            CopyAllBalances();
+                        }
+                        catch (Exception ex) {
+                            Logger.WriteToChat($"Copy all failed: {ex.Message}");
+                        }
+                    };
+                }
+
+                // Portal Gem Buttons
+                SetupPortalGemButton(view, "PortalGemEFacButton", "Enlightened Facility Hub Portal Gem");
+                SetupPortalGemButton(view, "PortalGemFacButton", "Facility Hub Portal Gem");
+                SetupPortalGemButton(view, "PortalGemAMButton", "Abandoned Mines Portal Sending Gem");
+                SetupPortalGemButton(view, "PortalGemTNButton", "Infinite Town Network Portal Gem");
+                SetupPortalGemButton(view, "PortalGemVODButton", "Valley of Death Encampment Gem");
+                SetupPortalGemButton(view, "PortalGemMPButton", "Marketplace Recall Gem");
+                SetupPortalGemButton(view, "PortalGemPRButton", "Portal Recall Gem");
+                SetupPortalGemButton(view, "PortalGem1PRButton", "Primary Portal Recall Gem");
+                SetupPortalGemButton(view, "PortalGem2PRButton", "Secondary Portal Recall Gem");
+                SetupPortalGemButton(view, "PortalGemLSRButton", "Lifestone Recall Portal Gem");
+                SetupPortalGemButton(view, "PortalGemLSSButton", "Lifestone Sending Gem");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateButton(KeyValuePair<string, string> kv) {
+            try {
+                var hudButton = (HudButton)view[kv.Key];
+                if (hudButton == null)
+                    return;
+
+                // Set overlay image based on enabled/disabled state
+                hudButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
+                if ((bool)GetSettingPropFromText(kv.Value).Setting.GetValue()) {
+                    hudButton.OverlayImage = 0x060069A1; // Green checkmark
+                }
+                else {
+                    hudButton.OverlayImage = 0x060011F8; // Red X
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private string GetButtonText(string buttonKey) {
+            switch (buttonKey) {
+                case "AutoDispelButton":
+                    return "Dispel";
+                case "AutoDuleHealerButton":
+                    return "Dule";
+                case "AutoChunkButton":
+                    return "Chunk";
+                case "AutoClapButton":
+                    return "Clap";
+                case "AutoEnlightenButton":
+                    return "Enlight";
+                case "StatusHUDResetButton":
+                    return "ResetXP";
+                case "TBDButton":
+                    return "Sur Str";
+                case "OpenSettingsButton":
+                    return "Settings";
+                default:
+                    return buttonKey;
+            }
+        }
+
+        private OptionResult GetSettingPropFromText(string setting) {
+            if (setting.StartsWith("Global."))
+                return UBLoader.FilterCore.SettingsGlobal.Get(setting);
+            else if (UB.Settings.Exists(setting))
+                return UB.Settings.Get(setting);
+            else
+                return UB.State.Get(setting);
+        }
+
+        public event EventHandler ViewVisibleChanged;
+
+        public void Show() {
+            if (view != null) {
+                view.Visible = true;
+                view.ShowInBar = true;
+                ViewVisibleChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public void Hide() {
+            if (view != null) {
+                view.Visible = false;
+                view.ShowInBar = false;
+                ViewVisibleChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public bool IsVisible => view?.Visible ?? false;
+
+        public void ToggleVisibility() {
+            if (view != null) {
+                if (view.Visible) {
+                    Hide();
+                }
+                else {
+                    Show();
+                }
+            }
+        }
+
+        internal override ACImage GetIcon() {
+            return GetIcon("UtilityBelt.Resources.icons.arrow.png");
+        }
+
+        private string FormatPerHour(double value) {
+            if (value < 0) return "0/h";
+            if (value >= 1000000000000) {
+                return (value / 1000000000000).ToString("N1") + "t/h";
+            }
+            else if (value >= 1000000000) {
+                return (value / 1000000000).ToString("N1") + "b/h";
+            }
+            else if (value >= 1000000) {
+                return (value / 1000000).ToString("N1") + "m/h";
+            }
+            else if (value >= 1000) {
+                return (value / 1000).ToString("N1") + "k/h";
+            }
+            else {
+                return value.ToString("N0") + "/h";
+            }
+        }
+
+        private string FormatNumber(double value) {
+            if (value < 0) return "0";
+            if (value >= 1000000000000) {
+                return (value / 1000000000000).ToString("N1") + "t";
+            }
+            else if (value >= 1000000000) {
+                return (value / 1000000000).ToString("N1") + "b";
+            }
+            else if (value >= 1000000) {
+                return (value / 1000000).ToString("N1") + "m";
+            }
+            else if (value >= 1000) {
+                return (value / 1000).ToString("N1") + "k";
+            }
+            else {
+                return value.ToString("N0");
+            }
+        }
+
+        private string FormatElapsedTime(TimeSpan elapsed) {
+            if (elapsed.TotalDays >= 1) {
+                return $"{elapsed.Days}d {elapsed.Hours}h {elapsed.Minutes}m";
+            }
+            else if (elapsed.TotalHours >= 1) {
+                return $"{elapsed.Hours}h {elapsed.Minutes}m";
+            }
+            else if (elapsed.TotalMinutes >= 1) {
+                return $"{elapsed.Minutes}m {elapsed.Seconds}s";
+            }
+            else {
+                return $"{elapsed.Seconds}s";
+            }
+        }
+
+        private long GetInventoryPyreals() {
+            long total = 0;
+            try {
+                var inv = new List<int>();
+                UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.AllItems);
+                foreach (int i in inv) {
+                    UBHelper.Weenie w = new UBHelper.Weenie(i);
+                    // Pyreal stack WCID is 273
+                    if (w.WCID == 273)
+                        total += w.StackCount;
+                }
+            } catch {}
+            return total;
+        }
+
+        private void GenerateReport() {
+            try {
+                if (UB.StatusHUD == null || !UB.StatusHUD.HasSetBankBaseline) {
+                    Logger.WriteToChat("No active session. Use /ub statushud reset to start tracking.");
+                    return;
+                }
+
+                var elapsed = DateTime.Now - UB.StatusHUD.SessionStartTime;
+                if (elapsed.TotalSeconds < 1) {
+                    Logger.WriteToChat("Session too short to generate report.");
+                    return;
+                }
+
+                // Calculate all per-hour stats
+                var currentXP = UB.Core.CharacterFilter.TotalXP;
+                var xpGained = currentXP - UB.StatusHUD.StartingXP;
+                var xpPerHour = xpGained / elapsed.TotalHours;
+
+                var lumGained = 0L;
+                var lumPerHour = 0.0;
+                var coinsGained = 0;
+                var coinsPerHour = 0.0;
+                var pyrealsGained = 0L;
+                var pyrealsPerHour = 0.0;
+                var convertedCoins = 0.0;
+                var convertedCoinsPerHour = 0.0;
+
+                if (UB.BankBalances != null) {
+                    var bankData = UB.BankBalances.GetBankData();
+                    lumGained = bankData.Luminance - UB.StatusHUD.BaselineBankLuminance;
+                    lumPerHour = lumGained / elapsed.TotalHours;
+                    coinsGained = bankData.EnlightenedCoins - UB.StatusHUD.BaselineBankEnlightenedCoins;
+                    coinsPerHour = coinsGained / elapsed.TotalHours;
+                    
+                    var currentTotalPyreals = bankData.Pyreals + GetInventoryPyreals();
+                    pyrealsGained = currentTotalPyreals - UB.StatusHUD.BaselineTotalPyreals;
+                    pyrealsPerHour = pyrealsGained / elapsed.TotalHours;
+                }
+
+                convertedCoins = UB.StatusHUD.GetConvertedCoins();
+                convertedCoinsPerHour = convertedCoins / elapsed.TotalHours;
+
+                var report = $"Session Report ({FormatElapsedTime(elapsed)}): XP: {FormatPerHour(xpPerHour)}, Lum: {FormatPerHour(lumPerHour)}, Coins: {FormatPerHour(coinsPerHour)}, Pyr: {FormatPerHour(pyrealsPerHour)}, Conv: {FormatPerHour(convertedCoinsPerHour)}";
+                
+                Logger.WriteToChat($"[VR] {report}");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"Report generation failed: {ex.Message}");
+            }
+        }
+
+        private long GetXPForLevel(int level) {
+            // Simple XP calculation - you might want to use a more accurate formula
+            return (long)(Math.Pow(level, 3) * 1000000);
+        }
+
+        private void CopyBankBalances() {
+            try {
+                if (UB.BankBalances != null) {
+                    var bankData = UB.BankBalances.GetBankData();
+                    var clipboardText = $"P: {FormatNumber(bankData.Pyreals)}, Lum: {FormatNumber(bankData.Luminance)}, LK: {FormatNumber(bankData.LegendaryKeys)}, MK: {FormatNumber(bankData.MythicalKeys)}, EC: {FormatNumber(bankData.EnlightenedCoins)}, WE: {FormatNumber(bankData.WeaklyEnlightenedCoins)}";
+                    System.Windows.Forms.Clipboard.SetText(clipboardText);
+                    Logger.WriteToChat("Bank balances copied to clipboard");
+                } else {
+                    Logger.WriteToChat("Bank data unavailable");
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"Copy bank balances failed: {ex.Message}");
+            }
+        }
+
+        private void CopyAllBalances() {
+            try {
+                var clipboardText = "";
+                
+                // Add bank balances
+                if (UB.BankBalances != null) {
+                    var bankData = UB.BankBalances.GetBankData();
+                    clipboardText += $"Bank - P: {FormatNumber(bankData.Pyreals)}, Lum: {FormatNumber(bankData.Luminance)}, LK: {FormatNumber(bankData.LegendaryKeys)}, MK: {FormatNumber(bankData.MythicalKeys)}, EC: {FormatNumber(bankData.EnlightenedCoins)}, WE: {FormatNumber(bankData.WeaklyEnlightenedCoins)}";
+                }
+                
+                // Add inventory pyreals
+                var inventoryPyreals = GetInventoryPyreals();
+                clipboardText += $"\nInventory - P: {FormatNumber(inventoryPyreals)}";
+                
+                // Add total pyreals
+                if (UB.BankBalances != null) {
+                    var bankData = UB.BankBalances.GetBankData();
+                    var totalPyreals = bankData.Pyreals + inventoryPyreals;
+                    clipboardText += $"\nTotal - P: {FormatNumber(totalPyreals)}";
+                }
+                
+                System.Windows.Forms.Clipboard.SetText(clipboardText);
+                Logger.WriteToChat("All balances copied to clipboard");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"Copy all balances failed: {ex.Message}");
+            }
+        }
+
+        private void SetupPortalGemButton(VirindiViewService.HudView view, string buttonName, string gemName) {
+            try {
+                var button = (HudButton)view[buttonName];
+                if (button != null) {
+                    button.Hit += (s, e) => {
+                        try {
+                            UsePortalGem(gemName);
+                        }
+                        catch (Exception ex) {
+                            Logger.WriteToChat($"Portal gem use failed: {ex.Message}");
+                        }
+                    };
+                }
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Failed to setup portal gem button {buttonName}: {ex.Message}");
+            }
+        }
+
+        private void UsePortalGem(string gemName) {
+            try {
+                // Find the portal gem in inventory
+                var gem = Util.FindObjectByName(gemName, Util.WOSearchFlags.Inventory, false, null);
+                if (gem != null) {
+                    Logger.WriteToChat($"Using {gemName}");
+                    UB.Core.Actions.UseItem(gem.Id, 0);
+                } else {
+                    Logger.WriteToChat($"Portal gem '{gemName}' not found in inventory");
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"Failed to use portal gem {gemName}: {ex.Message}");
+            }
+        }
+
+        public new void Dispose() {
+            if (updateStatsTimer != null) {
+                updateStatsTimer.Stop();
+                updateStatsTimer.Dispose();
+                updateStatsTimer = null;
+            }
+            base.Dispose();
+        }
+    }
+} 
