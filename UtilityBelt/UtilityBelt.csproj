@@ -125,6 +125,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\icons\infiniteleaftide.png" />
     <EmbeddedResource Include="Views\LeaftideView.xml" />
+    <EmbeddedResource Include="Views\MiniRemoteView.xml" />
     <EmbeddedResource Include="Views\MainView.xml">
       <SubType>Designer</SubType>
     </EmbeddedResource>
