@@ -78,6 +78,7 @@ namespace UtilityBelt.Tools {
         private Device D3Ddevice { get => UtilityBeltPlugin.Instance.D3Ddevice; }
         private bool isRunning = false;
         private bool forceReload = false;
+        private bool deviceLost = false;
 
         public int[] OtherTriIndexes { get; private set; }
         public int[] StaticTriIndexes { get; private set; }
@@ -349,23 +350,56 @@ namespace UtilityBelt.Tools {
                 if (OnlyDrawWhenVideoPatched.Value && !UB.Plugin.VideoPatch)
                     return;
 
-                // Add device validation
                 if (D3Ddevice == null || D3Ddevice.Disposed) {
+                    deviceLost = true;
                     return;
                 }
 
-                // Check for device lost
+                // Check device cooperative level
                 try {
-                    bool deviceReady = D3Ddevice.CheckCooperativeLevel();
-                    if (!deviceReady) {
-                        // Device lost, skip rendering
+                    var result = D3Ddevice.CheckCooperativeLevel();
+                    if (!result) {
+                        // Device is lost or not reset
+                        deviceLost = true;
+                        DestroyBuffers();
+                        return;
+                    }
+                } catch (DeviceLostException) {
+                    deviceLost = true;
+                    DestroyBuffers();
+                    return;
+                } catch (DeviceNotResetException) {
+                    deviceLost = true;
+                    DestroyBuffers();
+                    try {
+                        D3Ddevice.Reset(D3Ddevice.PresentationParameters);
+                        MakeBuffers();
+                        deviceLost = false;
+                    } catch {
+                        // Still not ready, skip rendering
+                        return;
+                    }
+                    // After successful reset, continue
+                } catch {
+                    deviceLost = true;
+                    DestroyBuffers();
+                    return;
+                }
+
+                if (deviceLost) {
+                    // Try to reset if possible
+                    try {
+                        D3Ddevice.Reset(D3Ddevice.PresentationParameters);
+                        MakeBuffers();
+                        deviceLost = false;
+                    } catch {
+                        // Still not ready, skip rendering
                         return;
                     }
                 }
-                catch {
-                    // Device issues, skip rendering
-                    return;
-                }
+
+                // Only render if device is not lost
+                if (deviceLost) return;
 
                 D3Ddevice.Transform.View = Camera.GetD3DViewTransform();
 
@@ -436,12 +470,7 @@ namespace UtilityBelt.Tools {
                     D3Ddevice.RenderState.FogColor = previousFogColor;
                     D3Ddevice.RenderState.FogDensity = previousFogDensity;
                 }
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                // Force reload on render errors
-                forceReload = true;
-            }
+            } catch (Exception ex) { Logger.LogException(ex); }
             finally {
                 perfStopwatch.Stop();
                 perfFrameSum += perfStopwatch.Elapsed.TotalMilliseconds;
