@@ -503,6 +503,16 @@ namespace UtilityBelt.Tools {
             return new Dictionary<string, ItemConversion>(itemConversionsDict);
         }
 
+        // Public properties for MiniRemote integration
+        public DateTime SessionStartTime => sessionStartTime;
+        public long StartingXP => startingXP;
+        public long BaselineBankLuminance => baselineBankLuminance;
+        public int BaselineBankEnlightenedCoins => baselineBankEnlightenedCoins;
+        public bool HasSetBankBaseline => hasSetBankBaseline;
+        public long BaselineTotalPyreals => baselineTotalPyreals;
+        public double GetConvertedCoins() => CalculateConvertedCoins();
+        public double GetRollingXPPerHour() => 0; // Placeholder - implement if needed
+
         public string GetTrackingSummary() {
             try {
                 var summary = "Session Tracking Summary:\n\n";

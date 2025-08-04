@@ -15,6 +15,7 @@ namespace UtilityBelt.Views {
         // Dictionary for button mappings (similar to MainView)
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
             { "AutoDispelEnable", "DispelTool.Enabled" },
+            { "AutoDuleHealerEnable", "DuleHealer.Enabled" },
             { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
             { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
             { "AutoClapButton", "Leaftide.AutoClapEnabled" },

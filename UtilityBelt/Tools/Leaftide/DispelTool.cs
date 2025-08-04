@@ -273,17 +273,21 @@ namespace UtilityBelt.Tools {
             DispelInclusions.Changed += DispelInclusions_Changed;
 
             try {
-                // Initialize UI controls
-                try { UIDispelEnabled = (HudCheckBox)UB.LeaftideView.view["DispelEnabled"]; } catch { UIDispelEnabled = null; }
-                try { UIDispelStatus = (HudStaticText)UB.LeaftideView.view["DispelStatus"]; } catch { UIDispelStatus = null; }
-                try { UIDispelNow = (HudButton)UB.LeaftideView.view["DispelNow"]; } catch { UIDispelNow = null; }
-                try { UIDebuffList = (HudList)UB.LeaftideView.view["DebuffList"]; } catch { UIDebuffList = null; }
-                try { UIDispelCooldown = (HudTextBox)UB.LeaftideView.view["DispelCooldown"]; } catch { UIDispelCooldown = null; }
-                try { UIAutoDispelVuln = (HudCheckBox)UB.LeaftideView.view["AutoDispelVuln"]; } catch { UIAutoDispelVuln = null; }
-                try { UIAutoDispelImperil = (HudCheckBox)UB.LeaftideView.view["AutoDispelImperil"]; } catch { UIAutoDispelImperil = null; }
-                try { UIAutoDispelWeakness = (HudCheckBox)UB.LeaftideView.view["AutoDispelWeakness"]; } catch { UIAutoDispelWeakness = null; }
-                try { UIAutoDispelSlowness = (HudCheckBox)UB.LeaftideView.view["AutoDispelSlowness"]; } catch { UIAutoDispelSlowness = null; }
-                try { UIAutoDispelBane = (HudCheckBox)UB.LeaftideView.view["AutoDispelBane"]; } catch { UIAutoDispelBane = null; }
+                // Initialize UI controls - only if LeaftideView exists
+                if (UB.LeaftideView != null && UB.LeaftideView.view != null) {
+                    try { UIDispelEnabled = (HudCheckBox)UB.LeaftideView.view["DispelEnabled"]; } catch { UIDispelEnabled = null; }
+                    try { UIDispelStatus = (HudStaticText)UB.LeaftideView.view["DispelStatus"]; } catch { UIDispelStatus = null; }
+                    try { UIDispelNow = (HudButton)UB.LeaftideView.view["DispelNow"]; } catch { UIDispelNow = null; }
+                    try { UIDebuffList = (HudList)UB.LeaftideView.view["DebuffList"]; } catch { UIDebuffList = null; }
+                    try { UIDispelCooldown = (HudTextBox)UB.LeaftideView.view["DispelCooldown"]; } catch { UIDispelCooldown = null; }
+                    try { UIAutoDispelVuln = (HudCheckBox)UB.LeaftideView.view["AutoDispelVuln"]; } catch { UIAutoDispelVuln = null; }
+                    try { UIAutoDispelImperil = (HudCheckBox)UB.LeaftideView.view["AutoDispelImperil"]; } catch { UIAutoDispelImperil = null; }
+                    try { UIAutoDispelWeakness = (HudCheckBox)UB.LeaftideView.view["AutoDispelWeakness"]; } catch { UIAutoDispelWeakness = null; }
+                    try { UIAutoDispelSlowness = (HudCheckBox)UB.LeaftideView.view["AutoDispelSlowness"]; } catch { UIAutoDispelSlowness = null; }
+                    try { UIAutoDispelBane = (HudCheckBox)UB.LeaftideView.view["AutoDispelBane"]; } catch { UIAutoDispelBane = null; }
+                } else {
+                    WriteToChat("DispelTool: LeaftideView not available - UI controls disabled");
+                }
 
                 // Wire up event handlers
                 if (UIDispelEnabled != null) {

@@ -207,7 +207,10 @@ namespace UtilityBelt {
         public BankBalances BankBalances;
         public XPCalculator XPCalculator;
         public DispelTool DispelTool;
+        public DuleHealer DuleHealer;
         public StatusHUD StatusHUD;
+        public SurgingStrength SurgingStrength;
+        public MiniRemote MiniRemote;
         #endregion
 
         public UtilityBeltPlugin() {
@@ -315,7 +318,6 @@ namespace UtilityBelt {
             InitCommands();
             InitHotkeys();
             InitExpressions();
-            InitTools();
 
             MainView.Init();
             ItemGiverView.Init();
@@ -324,6 +326,9 @@ namespace UtilityBelt {
             if (LeaftideView != null) {
                 LeaftideView.Init();
             }
+
+            // Initialize tools AFTER views are ready
+            InitTools();
 
             Logger.Debug($"UB Initialized {DateTime.UtcNow} v{Util.GetVersion(true)}.");
 
@@ -340,91 +345,6 @@ namespace UtilityBelt {
             UBLoader.FilterCore.SettingsGlobal.Changed += FilterSettings_Changed;
         }
 
-        private void InitSettings() {
-            var defaultSettingsPath = System.IO.Path.Combine(Util.AssemblyDirectory, "settings.default.json");
-            var statePath = System.IO.Path.Combine(Util.GetCharacterDirectory(), "state.json");
-
-            var binder = new SettingsBinder();
-
-            State = new Settings(this, statePath, p => p.SettingType == SettingType.State, null, "State");
-            State.Load();
-
-            Settings = new Settings(this, Plugin.SettingsProfilePath, p => p.SettingType == SettingType.Profile, defaultSettingsPath, "Settings");
-            Settings.Load();
-
-            ClientUISettings = new Settings(Client.ClientUI, Client.ClientUIProfilePath, p => p.SettingType == SettingType.ClientUI, null, "ClientUI");
-            ClientUISettings.Load();
-
-            PlayerOptionsSettings = new Settings(PlayerOptions.PlayerOption, PlayerOptions.CharacterOptionsProfilePath, p => p.SettingType == SettingType.CharacterSettings, null, "PlayerOptions");
-            PlayerOptionsSettings.Load();
-
-            AliasSettings = new Settings(Aliases, Aliases.AliasesProfilePath, p => p.SettingType == SettingType.Alias, null, "Aliases");
-            AliasSettings.Load();
-
-            GameEventsSettings = new Settings(GameEvents, GameEvents.GameEventsProfilePath, p => p.SettingType == SettingType.GameEvent, null, "GameEvents");
-            GameEventsSettings.Load();
-        }
-
-        private void State_Changed(object sender, SettingChangedEventArgs e) {
-            if (State.ShouldSave || (State.IsLoaded && State.IsLoading))
-                Logger.Debug(e.Setting.FullDisplayValue());
-        }
-
-        private void FilterSettings_Changed(object sender, SettingChangedEventArgs e) {
-            if (UBLoader.FilterCore.SettingsGlobal.ShouldSave || (UBLoader.FilterCore.SettingsGlobal.IsLoaded && UBLoader.FilterCore.SettingsGlobal.IsLoading))
-                Logger.Debug(e.Setting.FullDisplayValue());
-        }
-
-        private void Settings_Changed(object sender, SettingChangedEventArgs e) {
-            if (Settings.ShouldSave || (Settings.IsLoaded && Settings.IsLoading))
-                Logger.Debug(e.Setting.FullDisplayValue());
-        }
-
-        /// <summary>
-        /// Called once all tools and settings have been loaded, this calls Init() on each tool.
-        /// </summary>
-        private void InitTools() {
-            foreach (var tool in LoadedTools) {
-                try {
-                    tool.Init();
-                }
-                catch (Exception ex) { Logger.LogException(ex); }
-            }
-        }
-
-        /// <summary>
-        ///  Called once on CharacterFiler_Login (or on a hot reload), this will iterate over all properties in the
-        ///  class and automatically populate properties that inherit from ToolBase with a newly created instance.
-        /// </summary>
-        public void LoadTools() {
-            var toolInfos = GetToolInfos();
-            Logger.Debug($"Loading {toolInfos.Count()} tools...");
-
-            foreach (var toolInfo in toolInfos) {
-                try {
-                    var nameAttrs = toolInfo.FieldType.GetCustomAttributes(typeof(NameAttribute), true);
-                    if (nameAttrs.Length == 1) {
-                        var tool = Activator.CreateInstance(toolInfo.FieldType, new object[] {
-                    this,
-                    ((NameAttribute)nameAttrs[0]).Name
-                });
-                        toolInfo.SetValue(this, tool);
-                        LoadedTools.Add((ToolBase)tool);
-                        //Logger.WriteToChat($"Loaded tool: {((NameAttribute)nameAttrs[0]).Name}");
-                    }
-                }
-                catch (Exception ex) {
-                    Logger.WriteToChat($"FAILED to load tool: {toolInfo.FieldType.Name} - {ex.Message}");
-                    Logger.LogException(ex);
-                }
-            }
-            Logger.Debug("Tool loading complete");
-        }
-
-        #region Command Handling
-        /// <summary>
-        /// Looks through all the loaded tools and initializes all defined commands
-        /// </summary>
         private void InitCommands() {
             var toolInfos = GetToolInfos();
 
@@ -526,7 +446,6 @@ namespace UtilityBelt {
 
             Logger.WriteToChat(help.ToString().Replace("\r", ""));
         }
-        #endregion
 
         #region Expressions
         /// <summary>
@@ -649,6 +568,90 @@ namespace UtilityBelt {
             }
         }
         #endregion
+
+        private void InitSettings() {
+            var defaultSettingsPath = System.IO.Path.Combine(Util.AssemblyDirectory, "settings.default.json");
+            var statePath = System.IO.Path.Combine(Util.GetCharacterDirectory(), "state.json");
+
+            var binder = new SettingsBinder();
+
+            State = new Settings(this, statePath, p => p.SettingType == SettingType.State, null, "State");
+            State.Load();
+
+            Settings = new Settings(this, Plugin.SettingsProfilePath, p => p.SettingType == SettingType.Profile, defaultSettingsPath, "Settings");
+            Settings.Load();
+
+            ClientUISettings = new Settings(Client.ClientUI, Client.ClientUIProfilePath, p => p.SettingType == SettingType.ClientUI, null, "ClientUI");
+            ClientUISettings.Load();
+
+            PlayerOptionsSettings = new Settings(PlayerOptions.PlayerOption, PlayerOptions.CharacterOptionsProfilePath, p => p.SettingType == SettingType.CharacterSettings, null, "PlayerOptions");
+            PlayerOptionsSettings.Load();
+
+            AliasSettings = new Settings(Aliases, Aliases.AliasesProfilePath, p => p.SettingType == SettingType.Alias, null, "Aliases");
+            AliasSettings.Load();
+
+            GameEventsSettings = new Settings(GameEvents, GameEvents.GameEventsProfilePath, p => p.SettingType == SettingType.GameEvent, null, "GameEvents");
+            GameEventsSettings.Load();
+        }
+
+        private void State_Changed(object sender, SettingChangedEventArgs e) {
+            if (State.ShouldSave || (State.IsLoaded && State.IsLoading))
+                Logger.Debug(e.Setting.FullDisplayValue());
+        }
+
+        private void FilterSettings_Changed(object sender, SettingChangedEventArgs e) {
+            if (UBLoader.FilterCore.SettingsGlobal.ShouldSave || (UBLoader.FilterCore.SettingsGlobal.IsLoaded && UBLoader.FilterCore.SettingsGlobal.IsLoading))
+                Logger.Debug(e.Setting.FullDisplayValue());
+        }
+
+        private void Settings_Changed(object sender, SettingChangedEventArgs e) {
+            if (Settings.ShouldSave || (Settings.IsLoaded && Settings.IsLoading))
+                Logger.Debug(e.Setting.FullDisplayValue());
+        }
+
+        /// <summary>
+        /// Called once all tools and settings have been loaded, this calls Init() on each tool.
+        /// </summary>
+        private void InitTools() {
+            foreach (var tool in LoadedTools) {
+                try {
+                    tool.Init();
+                }
+                catch (Exception ex) { Logger.LogException(ex); }
+            }
+        }
+
+        /// <summary>
+        ///  Called once on CharacterFiler_Login (or on a hot reload), this will iterate over all properties in the
+        ///  class and automatically populate properties that inherit from ToolBase with a newly created instance.
+        /// </summary>
+        public void LoadTools() {
+            var toolInfos = GetToolInfos();
+            Logger.Debug($"Loading {toolInfos.Count()} tools...");
+
+            foreach (var toolInfo in toolInfos) {
+                try {
+                    var nameAttrs = toolInfo.FieldType.GetCustomAttributes(typeof(NameAttribute), true);
+                    if (nameAttrs.Length == 1) {
+                        var tool = Activator.CreateInstance(toolInfo.FieldType, new object[] {
+                    this,
+                    ((NameAttribute)nameAttrs[0]).Name
+                });
+                        toolInfo.SetValue(this, tool);
+                        LoadedTools.Add((ToolBase)tool);
+                        //Logger.WriteToChat($"Loaded tool: {((NameAttribute)nameAttrs[0]).Name}");
+                    }
+                }
+                catch (Exception ex) {
+                    Logger.WriteToChat($"FAILED to load tool: {toolInfo.FieldType.Name} - {ex.Message}");
+                    Logger.LogException(ex);
+                }
+            }
+
+            Logger.Debug("Tool loading complete");
+        }
+
+
 
         /// <summary>
         /// Called once during plugin shutdown

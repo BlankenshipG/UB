@@ -6,8 +6,11 @@
         <!-- Auto-Dispel Toggle Button -->
         <control progid="DecalControls.PushButton" name="AutoDispelEnable" left="8" top="8" width="110" height="24" text="Auto-Dispel"/>
 
+        <!-- Auto-Dule Healer Toggle Button -->
+        <control progid="DecalControls.PushButton" name="AutoDuleHealerEnable" left="8" top="40" width="110" height="24" text="Auto-Dule Healer"/>
+
         <!-- You can add more IL-specific toggle buttons here later -->
-        <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="8" top="40" width="110" height="24" text="Auto-Enlighten"/>
+        <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="8" top="72" width="110" height="24" text="Auto-Enlighten"/>
         <control progid="DecalControls.PushButton" name="StatusHUDReset" left="8" top="72" width="110" height="24" text="Reset StatusHUD"/>
         <control progid="DecalControls.PushButton" name="StatusHUDTrack" left="8" top="104" width="110" height="24" text="Track Items"/>
 
@@ -867,6 +870,112 @@
         <control progid="DecalControls.StaticText" left="10" top="210" width="450" height="50" text="T=Tokens, M=Medallions, L=Luminance. For levels 151+: 1 Medallion requires 1 Token + 1 VoD Trophy + 1 Yellow Powder. Use '/ub enlightenment' command for detailed calculations." justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>7</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+      </control>
+    </page>
+
+    <!-- Dule Healer Tab -->
+    <page label="Dule">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title -->
+        <control progid="DecalControls.StaticText" name="DuleHealerTitle" left="5" top="5" width="150" height="20" text="Dule Healer Settings" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Enable Checkbox -->
+        <control progid="DecalControls.CheckBox" name="DuleHealerEnabled" left="10" top="30" width="120" height="20" text="Enable Auto-Healing">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Manual Heal Button -->
+        <control progid="DecalControls.PushButton" name="DuleHealerNow" left="140" top="30" width="80" height="20" text="Heal Now">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Settings Row 1 -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="60" width="450" height="25">
+          <control progid="DecalControls.StaticText" left="0" top="5" width="100" height="16" text="Health Threshold:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="DuleHealerHealthThreshold" left="105" top="3" width="40" height="18" text="80">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" left="150" top="5" width="20" height="16" text="%" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+
+          <control progid="DecalControls.StaticText" left="180" top="5" width="80" height="16" text="Cooldown:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="DuleHealerCooldown" left="265" top="3" width="40" height="18" text="30">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" left="310" top="5" width="20" height="16" text="s" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+        </control>
+
+        <!-- Settings Row 2 -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="85" width="450" height="25">
+          <control progid="DecalControls.StaticText" left="0" top="5" width="100" height="16" text="Pet Timeout:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="DuleHealerPetTimeout" left="105" top="3" width="40" height="18" text="30">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" left="150" top="5" width="20" height="16" text="s" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+        </control>
+
+        <!-- Settings Row 3 -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="110" width="450" height="25">
+          <control progid="DecalControls.StaticText" left="0" top="5" width="100" height="16" text="Pet Detection:" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.Edit" name="DuleHealerPetRange" left="105" top="3" width="40" height="18" text="50">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+          <control progid="DecalControls.StaticText" left="150" top="5" width="20" height="16" text="units" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+        </control>
+
+        <!-- Auto Despawn Checkbox -->
+        <control progid="DecalControls.CheckBox" name="DuleHealerAutoDespawn" left="10" top="140" width="150" height="20" text="Auto Despawn Pet">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Status Display -->
+        <control progid="DecalControls.StaticText" name="DuleHealerStatus" left="10" top="170" width="450" height="16" text="Status: Disabled" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
+        <!-- Instructions -->
+        <control progid="DecalControls.StaticText" left="10" top="200" width="450" height="60" text="The Dule Healer automatically uses 'Dule in a Box' to summon a healing pet when your health drops below the threshold. The pet will heal you and can be automatically despawned and respawned for continuous healing. Use '/ub dulehealer help' for commands." justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
           <textcolor>-8355712</textcolor>
         </control>
 
