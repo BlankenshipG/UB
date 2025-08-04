@@ -315,7 +315,7 @@ namespace UtilityBelt.Tools {
             try {
                 // Test: Log any message containing "dule" to verify handler is working
                 if (e.Text.ToLower().Contains("dule")) {
-                    Logger.WriteToChat($"[DEBUG] StatusMessage handler working - found 'dule' in: {e.Text}");
+                    Logger.Debug($"[DEBUG] StatusMessage handler working - found 'dule' in: {e.Text}");
                 }
 
                 // Monitor for healing messages from Dule
@@ -329,7 +329,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("points of your health")) {
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Dule heal message detected in StatusMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] Dule heal message detected in StatusMessage: {e.Text}");
                     }
 
                     // Mark that healing is completed
@@ -339,7 +339,7 @@ namespace UtilityBelt.Tools {
                     // If auto-despawn is enabled, schedule despawn and respawn
                     if (AutoDespawnPet.Value) {
                         if (UB.Plugin.Debug) {
-                            Logger.WriteToChat("[DEBUG] Scheduling pet despawn and respawn");
+                            Logger.Debug("[DEBUG] Scheduling pet despawn and respawn");
                         }
                         SchedulePetDespawnAndRespawn();
                     }
@@ -348,7 +348,7 @@ namespace UtilityBelt.Tools {
                         petIsOut = true;
                         healAttemptCount = 0;
                         if (UB.Plugin.Debug) {
-                            Logger.WriteToChat("[DEBUG] Auto-despawn disabled, keeping pet out");
+                            Logger.Debug("[DEBUG] Auto-despawn disabled, keeping pet out");
                         }
                     }
 
@@ -364,7 +364,7 @@ namespace UtilityBelt.Tools {
             try {
                 // Test: Log any message containing "dule" to verify handler is working
                 if (e.Text.ToLower().Contains("dule")) {
-                    Logger.WriteToChat($"[DEBUG] ChatBoxMessage handler working - found 'dule' in: {e.Text}");
+                    Logger.Debug($"[DEBUG] ChatBoxMessage handler working - found 'dule' in: {e.Text}");
                 }
 
                 // Monitor for healing messages from Dule
@@ -378,7 +378,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("points of your health")) {
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Dule heal message detected in ChatBoxMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] Dule heal message detected in ChatBoxMessage: {e.Text}");
                     }
 
                     // Mark that healing is completed
@@ -388,7 +388,7 @@ namespace UtilityBelt.Tools {
                     // If auto-despawn is enabled, schedule despawn and respawn
                     if (AutoDespawnPet.Value) {
                         if (UB.Plugin.Debug) {
-                            Logger.WriteToChat("[DEBUG] Scheduling pet despawn and respawn");
+                            Logger.Debug("[DEBUG] Scheduling pet despawn and respawn");
                         }
                         SchedulePetDespawnAndRespawn();
                     }
@@ -397,7 +397,7 @@ namespace UtilityBelt.Tools {
                         petIsOut = true;
                         healAttemptCount = 0;
                         if (UB.Plugin.Debug) {
-                            Logger.WriteToChat("[DEBUG] Auto-despawn disabled, keeping pet out");
+                            Logger.Debug("[DEBUG] Auto-despawn disabled, keeping pet out");
                         }
                     }
 
@@ -435,7 +435,7 @@ namespace UtilityBelt.Tools {
                     petIsOut = false;
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat("[DEBUG] Despawning Dule pet");
+                        Logger.Debug("[DEBUG] Despawning Dule pet");
                     }
 
                     // Schedule respawn after delay
@@ -449,9 +449,9 @@ namespace UtilityBelt.Tools {
                     respawnTimer.Start();
                 }
                 else {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat("[DEBUG] Could not find Dule in a Box for despawn");
-                    }
+                                    if (UB.Plugin.Debug) {
+                    Logger.Debug("[DEBUG] Could not find Dule in a Box for despawn");
+                }
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
@@ -474,14 +474,14 @@ namespace UtilityBelt.Tools {
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.Now; // Track when pet was spawned
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat("[DEBUG] Respawning Dule pet");
-                    }
+                                    if (UB.Plugin.Debug) {
+                    Logger.Debug("[DEBUG] Respawning Dule pet");
+                }
                 }
                 else {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat("[DEBUG] Could not find Dule in a Box for respawn");
-                    }
+                                    if (UB.Plugin.Debug) {
+                    Logger.Debug("[DEBUG] Could not find Dule in a Box for respawn");
+                }
                     // Reset state even if we can't respawn
                     petIsOut = false;
                     healInProgress = false;
@@ -508,16 +508,16 @@ namespace UtilityBelt.Tools {
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.MinValue;
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat("[DEBUG] Pet force despawned due to timeout");
-                    }
+                                    if (UB.Plugin.Debug) {
+                    Logger.Debug("[DEBUG] Pet force despawned due to timeout");
+                }
                     
                     UpdateStatusText("Pet auto-put away (timeout)");
                 }
                 else {
-                    if (UB.Plugin.Debug) {
-                        Logger.WriteToChat("[DEBUG] Could not find Dule in a Box for force despawn");
-                    }
+                                    if (UB.Plugin.Debug) {
+                    Logger.Debug("[DEBUG] Could not find Dule in a Box for force despawn");
+                }
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
@@ -850,14 +850,14 @@ namespace UtilityBelt.Tools {
                     // Look for Dule in a Box
                     if (itemName.Contains("dule") && itemName.Contains("box")) {
                         if (UB.Plugin.Debug) {
-                            Logger.WriteToChat($"[DEBUG] Found Dule in a Box: {item.Name} (ID: {item.Id})");
+                            Logger.Debug($"[DEBUG] Found Dule in a Box: {item.Name} (ID: {item.Id})");
                         }
                         return item;
                     }
                 }
 
                 if (UB.Plugin.Debug) {
-                    Logger.WriteToChat("[DEBUG] No Dule in a Box found in inventory");
+                    Logger.Debug("[DEBUG] No Dule in a Box found in inventory");
                 }
                 return null;
             }

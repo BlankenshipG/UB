@@ -248,7 +248,7 @@ namespace UtilityBelt.Tools {
             try {
                 // Test: Log any message containing "surging" to verify handler is working
                 if (e.Text.ToLower().Contains("surging")) {
-                    Logger.WriteToChat($"[DEBUG] StatusMessage handler working - found 'surging' in: {e.Text}");
+                    Logger.Debug($"[DEBUG] StatusMessage handler working - found 'surging' in: {e.Text}");
                 }
 
                 // Monitor for spell use messages
@@ -261,7 +261,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("on yourself")) {
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Surging Strength spell message detected in StatusMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] Surging Strength spell message detected in StatusMessage: {e.Text}");
                     }
 
                     // Mark that spell use is completed
@@ -277,7 +277,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("has expired")) {
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Surging Strength expiration detected in StatusMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] Surging Strength expiration detected in StatusMessage: {e.Text}");
                     }
 
                     // Reset cooldown when spell expires so we can cast again immediately
@@ -294,7 +294,7 @@ namespace UtilityBelt.Tools {
             try {
                 // Test: Log any message containing "surging" to verify handler is working
                 if (e.Text.ToLower().Contains("surging")) {
-                    Logger.WriteToChat($"[DEBUG] ChatBoxMessage handler working - found 'surging' in: {e.Text}");
+                    Logger.Debug($"[DEBUG] ChatBoxMessage handler working - found 'surging' in: {e.Text}");
                 }
 
                 // Monitor for spell use messages
@@ -307,7 +307,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("on yourself")) {
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Surging Strength spell message detected in ChatBoxMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] Surging Strength spell message detected in ChatBoxMessage: {e.Text}");
                     }
 
                     // Mark that spell use is completed
@@ -323,7 +323,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("has expired")) {
                     
                     if (UB.Plugin.Debug) {
-                        Logger.WriteToChat($"[DEBUG] Surging Strength expiration detected in ChatBoxMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] Surging Strength expiration detected in ChatBoxMessage: {e.Text}");
                     }
 
                     // Reset cooldown when spell expires so we can cast again immediately
@@ -497,7 +497,7 @@ namespace UtilityBelt.Tools {
                     Logger.WriteToChat($"Manual Surging Strength cast - Attempt {useAttemptCount}");
                 }
                 else {
-                    Logger.WriteToChat($"Auto-cast triggered - Attempt {useAttemptCount}");
+                    Logger.Debug($"Auto-cast triggered - Attempt {useAttemptCount}");
                 }
 
                 // Schedule a check to see if the spell use worked
@@ -590,14 +590,14 @@ namespace UtilityBelt.Tools {
                     // Look for Empowered Volcanic Ember
                     if (itemName.Contains("empowered") && itemName.Contains("volcanic") && itemName.Contains("ember")) {
                         if (UB.Plugin.Debug) {
-                            Logger.WriteToChat($"[DEBUG] Found Empowered Volcanic Ember: {item.Name} (ID: {item.Id})");
+                            Logger.Debug($"[DEBUG] Found Empowered Volcanic Ember: {item.Name} (ID: {item.Id})");
                         }
                         return item;
                     }
                 }
 
                 if (UB.Plugin.Debug) {
-                    Logger.WriteToChat("[DEBUG] No Empowered Volcanic Ember found in inventory");
+                    Logger.Debug("[DEBUG] No Empowered Volcanic Ember found in inventory");
                 }
                 return null;
             }
