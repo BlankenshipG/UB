@@ -43,7 +43,7 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("Enable auto-clap (combine items for enlightened coins)")]
         public readonly Setting<bool> AutoClapEnabled = new Setting<bool>(false);
 
-        [Summary("Interval in ms for auto-clap (0 = as fast as possible)")]
+        [Summary("Interval in ms for auto-clap (0 = as fast as possible, minimum 1000ms)")]
         public readonly Setting<int> AutoClapIntervalMs = new Setting<int>(7000);
         #endregion
 
@@ -52,7 +52,6 @@ namespace UtilityBelt.Tools.Leaftide {
         private DateTime lastChunkTime = DateTime.MinValue;
         private DateTime lastClapTime = DateTime.MinValue;
         private bool renderFrameSubscribed = false;
-        private bool settingsSubscribed = false;
         private int retryCount = 0;
         private const int MaxRetries = 3;
 
@@ -78,15 +77,7 @@ namespace UtilityBelt.Tools.Leaftide {
                     try {
                         Logger.Debug($"Leaftide tool initializing with Enabled={Enabled.Value}, WindowVisible={WindowVisible.Value}");
                         UpdateViewState();
-                        
-                        // Only subscribe to settings changes once
-                        if (!settingsSubscribed) {
-                            AutoChunkAetheria.Changed += (s, e) => UpdateRenderFrameSubscription();
-                            AutoClapEnabled.Changed += (s, e) => UpdateRenderFrameSubscription();
-                            settingsSubscribed = true;
-                            Logger.Debug("[Leaftide] Subscribed to AutoChunkAetheria and AutoClapEnabled settings");
-                        }
-                        
+                        AutoChunkAetheria.Changed += (s, e) => UpdateRenderFrameSubscription();
                         UpdateRenderFrameSubscription();
                     }
                     catch (Exception ex) {
@@ -229,6 +220,40 @@ namespace UtilityBelt.Tools.Leaftide {
             Logger.WriteToChat("[AutoChunk] Manually reset - ready to chunk again");
         }
 
+        [CommandPattern("clapstatus", @"^$")]
+        public void DoClapStatus(string command, Match args) {
+            var inv = UB.Core.WorldFilter.GetInventory();
+            bool hasRed = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3);
+            bool hasBlue = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3);
+            bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
+            bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
+            
+            // Show all aetheria levels for debugging
+            var redAetheria = inv.Where(i => i.Name == "Coalesced Aetheria" && i.Type == 42636).ToList();
+            var blueAetheria = inv.Where(i => i.Name == "Coalesced Aetheria" && i.Type == 42635).ToList();
+            
+            Logger.WriteToChat($"[AutoClap] Status:");
+            Logger.WriteToChat($"  Enabled: {AutoClapEnabled.Value}");
+            Logger.WriteToChat($"  Interval: {AutoClapIntervalMs.Value}ms (min 1000ms)");
+            Logger.WriteToChat($"  Last clap: {lastClapTime}");
+            Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
+            Logger.WriteToChat($"  Red Aetheria (≤3): {hasRed} ({redAetheria.Count} total)");
+            Logger.WriteToChat($"  Blue Aetheria (≤3): {hasBlue} ({blueAetheria.Count} total)");
+            Logger.WriteToChat($"  Empyrean Trinket: {hasEmpTrinket}");
+            Logger.WriteToChat($"  Falatacot Trinket: {hasFalaTrinket}");
+            Logger.WriteToChat($"  Can clap: {((hasRed && hasEmpTrinket) || (hasBlue && hasFalaTrinket))}");
+            
+            // Show aetheria levels
+            if (redAetheria.Any()) {
+                var levels = redAetheria.Select(a => a.Values((LongValueKey)319, 0)).OrderBy(l => l);
+                Logger.WriteToChat($"  Red Aetheria levels: {string.Join(", ", levels)}");
+            }
+            if (blueAetheria.Any()) {
+                var levels = blueAetheria.Select(a => a.Values((LongValueKey)319, 0)).OrderBy(l => l);
+                Logger.WriteToChat($"  Blue Aetheria levels: {string.Join(", ", levels)}");
+            }
+        }
+
         private void UpdateRenderFrameSubscription() {
             bool shouldSubscribe = AutoChunkAetheria.Value || AutoClapEnabled.Value;
             if (shouldSubscribe && !renderFrameSubscribed) {
@@ -308,17 +333,27 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Auto-Clap Logic
             if (AutoClapEnabled.Value && UB.Core.Actions.BusyState == 0) {
-                int clapInterval = AutoClapIntervalMs.Value;
-                bool shouldClap = clapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
+                int clapInterval = Math.Max(AutoClapIntervalMs.Value, 1000); // Minimum 1 second to prevent spam
+                bool shouldClap = (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
                 
                 if (shouldClap) {
                     var inv = UB.Core.WorldFilter.GetInventory();
-                    bool hasRed = inv.Any(i => i.Name == "Red Coalesced Aetheria" || i.Name == "Red Aetheria Chunk");
+                    
+                    // Check for Red Coalesced Aetheria (Type 42636) - level 3 and below only
+                    bool hasRed = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3);
                     bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
-                    bool hasBlue = inv.Any(i => i.Name == "Blue Coalesced Aetheria" || i.Name == "Blue Aetheria Chunk");
+                    
+                    // Check for Blue Coalesced Aetheria (Type 42635) - level 3 and below only
+                    bool hasBlue = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3);
                     bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
                     
+                    // Debug logging
+                    if (hasRed || hasBlue) {
+                        Logger.Debug($"[AutoClap] Found Red: {hasRed}, Blue: {hasBlue}, EmpTrinket: {hasEmpTrinket}, FalaTrinket: {hasFalaTrinket}");
+                    }
+                    
                     if ((hasRed && hasEmpTrinket) || (hasBlue && hasFalaTrinket)) {
+                        Logger.Debug("[AutoClap] Executing /clap all");
                         UB.Core.Actions.InvokeChatParser("/clap all");
                         lastClapTime = DateTime.Now;
                     }
@@ -372,11 +407,6 @@ namespace UtilityBelt.Tools.Leaftide {
                     if (AutoChunkAetheria != null) {
                         AutoChunkAetheria.Changed -= (s, e) => UpdateRenderFrameSubscription();
                     }
-                    if (AutoClapEnabled != null) {
-                        AutoClapEnabled.Changed -= (s, e) => UpdateRenderFrameSubscription();
-                    }
-                    // Reset subscription flags
-                    settingsSubscribed = false;
                     // Properly unsubscribe from RenderFrame if subscribed
                     if (renderFrameSubscribed) {
                         UB.Core.RenderFrame -= Core_RenderFrame_AutoActions;
