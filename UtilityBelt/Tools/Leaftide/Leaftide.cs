@@ -52,6 +52,7 @@ namespace UtilityBelt.Tools.Leaftide {
         private DateTime lastChunkTime = DateTime.MinValue;
         private DateTime lastClapTime = DateTime.MinValue;
         private bool renderFrameSubscribed = false;
+        private bool settingsSubscribed = false;
         private int retryCount = 0;
         private const int MaxRetries = 3;
 
@@ -77,7 +78,15 @@ namespace UtilityBelt.Tools.Leaftide {
                     try {
                         Logger.Debug($"Leaftide tool initializing with Enabled={Enabled.Value}, WindowVisible={WindowVisible.Value}");
                         UpdateViewState();
-                        AutoChunkAetheria.Changed += (s, e) => UpdateRenderFrameSubscription();
+                        
+                        // Only subscribe to settings changes once
+                        if (!settingsSubscribed) {
+                            AutoChunkAetheria.Changed += (s, e) => UpdateRenderFrameSubscription();
+                            AutoClapEnabled.Changed += (s, e) => UpdateRenderFrameSubscription();
+                            settingsSubscribed = true;
+                            Logger.Debug("[Leaftide] Subscribed to AutoChunkAetheria and AutoClapEnabled settings");
+                        }
+                        
                         UpdateRenderFrameSubscription();
                     }
                     catch (Exception ex) {
@@ -363,6 +372,11 @@ namespace UtilityBelt.Tools.Leaftide {
                     if (AutoChunkAetheria != null) {
                         AutoChunkAetheria.Changed -= (s, e) => UpdateRenderFrameSubscription();
                     }
+                    if (AutoClapEnabled != null) {
+                        AutoClapEnabled.Changed -= (s, e) => UpdateRenderFrameSubscription();
+                    }
+                    // Reset subscription flags
+                    settingsSubscribed = false;
                     // Properly unsubscribe from RenderFrame if subscribed
                     if (renderFrameSubscribed) {
                         UB.Core.RenderFrame -= Core_RenderFrame_AutoActions;

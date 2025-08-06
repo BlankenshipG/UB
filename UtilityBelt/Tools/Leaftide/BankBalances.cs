@@ -790,7 +790,7 @@ namespace UtilityBelt.Tools {
         private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
             try {
                 // Intercept /b t <type> <amount> <target> (optionally quoted target)
-                var match = Regex.Match(e.Text, @"^/b +t +([a-z]+) +([\d,.]+[kmbt]?) +((?:[^""\s]+)|""[^""]+"")", RegexOptions.IgnoreCase);
+                var match = Regex.Match(e.Text, @"^/b +t +([a-z]+) +([\d,.]+[kmbt]?) +(.+)$", RegexOptions.IgnoreCase);
                 if (match.Success) {
                     string type = match.Groups[1].Value;
                     string amountRaw = match.Groups[2].Value;

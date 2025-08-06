@@ -396,7 +396,7 @@ namespace UtilityBelt.Tools {
                 return;
             }
             if (GotFirstQuestBonus) {
-                if (DateTime.UtcNow - lastHeartbeat > TimeSpan.FromSeconds(3)) {
+                if (DateTime.UtcNow - lastHeartbeat > TimeSpan.FromSeconds(5)) {
                     GettingQuestBonuses = false;
                     UB.Core.RenderFrame -= Core_RenderFrame;
                     UIQuestBonusListRefresh.Visible = true;
