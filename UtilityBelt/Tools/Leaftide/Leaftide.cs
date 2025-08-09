@@ -343,7 +343,7 @@ namespace UtilityBelt.Tools.Leaftide {
                     bool hasRed = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3);
                     bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
                     
-                    // Check for Blue Coalesced Aetheria (Type 42635) - level 3 and below only
+                    // Check for Blue Coalesced Aetheria (Type 42635) - level 3s and below only
                     bool hasBlue = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3);
                     bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
                     

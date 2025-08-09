@@ -43,7 +43,7 @@ namespace UtilityBelt.Tools {
 
         #region Config
         [Summary("Loads Quests from server on login")]
-        public readonly Setting<bool> AutoRequest = new Setting<bool>(true);
+        public readonly Setting<bool> AutoRequest = new Setting<bool>(false);
         #endregion
 
         #region Commands
