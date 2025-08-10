@@ -189,6 +189,14 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
 
+                            // Set server-specific defaults
+                if (UB.WorldName == "InfiniteLeaftide") {
+                    // For InfiniteLeaftide server, default AutoRequest to false
+                    if (AutoRequest.IsDefault) {
+                        AutoRequest.Value = false;
+                    }
+                }
+
             UIQuestBonusListFilter = (HudTextBox)UB.LeaftideView.view["QuestBonusListFilter"];
             UIQuestBonusListRefresh = (HudButton)UB.LeaftideView.view["QuestBonusListRefresh"];
             UIQuestBonusListRefreshLoading = (HudStaticText)UB.LeaftideView.view["QuestBonusListRefreshLoading"];

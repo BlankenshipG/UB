@@ -17,6 +17,10 @@
     <UpdateVersionProperties>True</UpdateVersionProperties>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <PostBuildEvent>powershell.exe -ExecutionPolicy Bypass -File "$(ProjectDir)post-build.ps1" -Configuration "$(Configuration)" -Platform "$(Platform)" -ProjectDir "$(ProjectDir)" -TargetDir "$(TargetDir)" -TargetName "$(TargetName)" -TargetExt "$(TargetExt)"</PostBuildEvent>
+  </PropertyGroup>
+
   <ItemGroup>
     <None Remove="Resources\icons\infiniteleaftide.png" />
     <None Remove="Views\LeaftideView.xml" />
