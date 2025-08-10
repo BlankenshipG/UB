@@ -333,9 +333,8 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Auto-Clap Logic
             if (AutoClapEnabled.Value && UB.Core.Actions.BusyState == 0) {
-                //Logger.WriteToChat("auto-clap");
-                int clapInterval = Math.Max(AutoClapIntervalMs.Value, 1000); // Minimum 1 second to prevent spam
-                bool shouldClap = (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
+                int clapInterval = Math.Max(AutoClapIntervalMs.Value, 1000);
+                bool shouldClap = clapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
                 
                 if (shouldClap) {
                     var inv = UB.Core.WorldFilter.GetInventory();
@@ -390,6 +389,7 @@ namespace UtilityBelt.Tools.Leaftide {
             Logger.WriteToChat($"[AutoChunk] Status:");
             Logger.WriteToChat($"  Waiting for result: {waitingForChunkResult}");
             Logger.WriteToChat($"  Last chunk time: {lastChunkTime}");
+            Logger.WriteToChat($"  Last clap time: {lastClapTime}");
             Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
             Logger.WriteToChat($"  Hammer found: {hammer != null}");
             Logger.WriteToChat($"  Eligible aetheria found: {eligibleAetheria != null}");
