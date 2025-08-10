@@ -8,6 +8,26 @@ param(
 )
 
 Write-Host "Post-build script started for $Configuration configuration" -ForegroundColor Green
+Write-Host "Parameters received:" -ForegroundColor Cyan
+Write-Host "  Configuration: '$Configuration'" -ForegroundColor Cyan
+Write-Host "  Platform: '$Platform'" -ForegroundColor Cyan
+Write-Host "  ProjectDir: '$ProjectDir'" -ForegroundColor Cyan
+Write-Host "  TargetDir: '$TargetDir'" -ForegroundColor Cyan
+Write-Host "  TargetName: '$TargetName'" -ForegroundColor Cyan
+Write-Host "  TargetExt: '$TargetExt'" -ForegroundColor Cyan
+
+# Validate required parameters
+if ([string]::IsNullOrEmpty($ProjectDir)) {
+    Write-Host "ERROR: ProjectDir parameter is empty or null" -ForegroundColor Red
+    Write-Host "This usually means MSBuild variables are not being passed correctly" -ForegroundColor Red
+    exit 1
+}
+
+if ([string]::IsNullOrEmpty($TargetDir)) {
+    Write-Host "ERROR: TargetDir parameter is empty or null" -ForegroundColor Red
+    Write-Host "This usually means MSBuild variables are not being passed correctly" -ForegroundColor Red
+    exit 1
+}
 
 # Set paths
 $ProjectRoot = Split-Path -Parent $ProjectDir
@@ -23,20 +43,42 @@ if (!(Test-Path $InstallerOutput)) {
 # Check if NSIS is available
 $NSISPath = Get-Command "makensis.exe" -ErrorAction SilentlyContinue
 if (!$NSISPath) {
-    Write-Host "NSIS not found in PATH. Trying to find it in common locations..." -ForegroundColor Yellow
+    Write-Host "NSIS not found in PATH. Trying to find it in NuGet packages..." -ForegroundColor Yellow
     
-    # Try to find NSIS in common installation paths
-    $NSISPaths = @(
-        "${env:ProgramFiles}\NSIS\makensis.exe",
-        "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
-        "$env:USERPROFILE\AppData\Local\Programs\NSIS\makensis.exe"
-    )
+    # Try to find NSIS in NuGet packages first
+    $NuGetPackagesPath = "$env:USERPROFILE\.nuget\packages\nsis-tool"
+    if (Test-Path $NuGetPackagesPath) {
+        $NSISVersions = Get-ChildItem -Path $NuGetPackagesPath -Directory | Sort-Object Name -Descending
+        foreach ($version in $NSISVersions) {
+            $NSISPath = Join-Path $version.FullName "tools\makensis.exe"
+            if (Test-Path $NSISPath) {
+                Write-Host "Found NSIS in NuGet package at: $NSISPath" -ForegroundColor Green
+                break
+            }
+            # Also try the Bin subdirectory
+            $NSISPath = Join-Path $version.FullName "tools\Bin\makensis.exe"
+            if (Test-Path $NSISPath) {
+                Write-Host "Found NSIS in NuGet package at: $NSISPath" -ForegroundColor Green
+                break
+            }
+        }
+    }
     
-    foreach ($path in $NSISPaths) {
-        if (Test-Path $path) {
-            $NSISPath = $path
-            Write-Host "Found NSIS at: $NSISPath" -ForegroundColor Green
-            break
+    # If still not found, try common installation paths
+    if (!$NSISPath) {
+        Write-Host "NSIS not found in NuGet packages. Trying common installation paths..." -ForegroundColor Yellow
+        $NSISPaths = @(
+            "${env:ProgramFiles}\NSIS\makensis.exe",
+            "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+            "$env:USERPROFILE\AppData\Local\Programs\NSIS\makensis.exe"
+        )
+        
+        foreach ($path in $NSISPaths) {
+            if (Test-Path $path) {
+                $NSISPath = $path
+                Write-Host "Found NSIS at: $NSISPath" -ForegroundColor Green
+                break
+            }
         }
     }
 }
@@ -119,4 +161,4 @@ catch {
     exit 1
 }
 
-Write-Host "Post-build script completed successfully" -ForegroundColor Green 
+Write-Host "Post-build script completed successfully" -ForegroundColor Green

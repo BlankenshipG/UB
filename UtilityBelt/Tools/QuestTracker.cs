@@ -43,7 +43,7 @@ namespace UtilityBelt.Tools {
 
         #region Config
         [Summary("Loads Quests from server on login")]
-        public readonly Setting<bool> AutoRequest = new Setting<bool>(false);
+        public readonly Setting<bool> AutoRequest = new Setting<bool>(true);
         #endregion
 
         #region Commands
@@ -188,6 +188,14 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             base.Init();
+
+
+            if (UB.WorldName == "InfiniteLeaftide") {
+                // For new ILT users that do not have a setting set, default to false.  This was causing some issues.
+                if (AutoRequest.IsDefault) {
+                    AutoRequest.Value = false;
+                }
+            }
 
             UIQuestsListFilter = (HudTextBox)UB.MainView.view["QuestsListFilter"];
             UIQuestListNotebook = (HudTabView)UB.MainView.view["QuestListNotebook"];

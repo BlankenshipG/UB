@@ -189,9 +189,8 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
 
-                            // Set server-specific defaults
                 if (UB.WorldName == "InfiniteLeaftide") {
-                    // For InfiniteLeaftide server, default AutoRequest to false
+                    // For new ILT users that do not have a setting set, default to false.  This was causing some issues.
                     if (AutoRequest.IsDefault) {
                         AutoRequest.Value = false;
                     }
