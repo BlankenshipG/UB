@@ -333,7 +333,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Auto-Clap Logic
             if (AutoClapEnabled.Value && UB.Core.Actions.BusyState == 0) {
-                Logger.WriteToChat("auto-clap");
+                //Logger.WriteToChat("auto-clap");
                 int clapInterval = Math.Max(AutoClapIntervalMs.Value, 1000); // Minimum 1 second to prevent spam
                 bool shouldClap = (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
                 
