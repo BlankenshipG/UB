@@ -292,71 +292,81 @@ namespace UtilityBelt.Tools.Leaftide {
                 }
             }
             
-            if (AutoChunkAetheria.Value && !waitingForChunkResult && UB.Core.Actions.BusyState == 0) {
-                int interval = AutoChunkIntervalMs.Value;
-                bool shouldChunk = interval == 0 || (DateTime.Now - lastChunkTime).TotalMilliseconds >= interval;
-                
-                if (shouldChunk) {
-                    var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-                    var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
-                    if (UB.Assessor.NeedsInventoryData(allAetheria.Select(a => a.Id))) {
-                        Logger.Debug("[AutoChunk] Waiting for aetheria data to load (assessor)");
-                        return;
-                    }
-                    Logger.Debug($"[AutoChunk] ChunkUnderLevel setting: {ChunkUnderLevel}");
-                    foreach (var aeth in allAetheria) {
-                        var lvl = aeth.Values((LongValueKey)319, 0);
-                        Logger.Debug($"[AutoChunk] Found aetheria: {aeth.Name} (ID: {aeth.Id}), Level: {lvl}");
-                        if (lvl == 0)
-                            Logger.Debug($"[AutoChunk] WARNING: Aetheria {aeth.Id} has level 0 (data not loaded yet?)");
-                        if (lvl >= ChunkUnderLevel)
-                            Logger.Debug($"[AutoChunk] Skipping aetheria {aeth.Id} (level {lvl}) - too high");
-                    }
-                    var eligibleAetheria = allAetheria
-                        .Where(a => a.ObjectClass == ObjectClass.Gem)
-                        .Select(a => new { Obj = a, Level = a.Values((LongValueKey)319, 0) })
-                        .Where(x => x.Level > 0 && x.Level < ChunkUnderLevel)
-                        .Select(x => x.Obj)
-                        .FirstOrDefault();
-                    if (eligibleAetheria != null) {
-                        Logger.Debug($"[AutoChunk] Eligible aetheria selected for chunking: {eligibleAetheria.Name} (ID: {eligibleAetheria.Id}), Level: {eligibleAetheria.Values((LongValueKey)319, 0)}");
-                    }
-                    if (hammer != null && eligibleAetheria != null) {
-                        UB.Core.Actions.SelectItem(eligibleAetheria.Id);
-                        UB.Core.Actions.UseItem(hammer.Id, 1, eligibleAetheria.Id);
-                        waitingForChunkResult = true;
-                        lastChunkTime = DateTime.Now;
-                        Logger.Debug($"[AutoChunk] Attempting chunk (retry {retryCount + 1}/{MaxRetries})");
-                    }
-                }
-            }
-
-            // Auto-Clap Logic
-            if (AutoClapEnabled.Value && UB.Core.Actions.BusyState == 0) {
+            // Only proceed if not busy and at least one auto-action is enabled
+            if (UB.Core.Actions.BusyState != 0) return;
+            if (!AutoChunkAetheria.Value && !AutoClapEnabled.Value) return;
+            
+            // Single inventory scan for efficiency
+            var inv = UB.Core.WorldFilter.GetInventory();
+            bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
+            bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
+            bool hasClappingMaterials = hasEmpTrinket || hasFalaTrinket;
+            
+            // Priority 1: Auto-Clap (when materials available)
+            if (AutoClapEnabled.Value) {
                 int clapInterval = Math.Max(AutoClapIntervalMs.Value, 1000);
                 bool shouldClap = clapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
                 
                 if (shouldClap) {
-                    var inv = UB.Core.WorldFilter.GetInventory();
-                    
                     // Check for Red Coalesced Aetheria (Type 42636) - level 3 and below only
                     bool hasRed = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3);
-                    bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
-                    
-                    // Check for Blue Coalesced Aetheria (Type 42635) - level 3s and below only
                     bool hasBlue = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3);
-                    bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
                     
-                    // Debug logging
-                    if (hasRed || hasBlue) {
-                        Logger.Debug($"[AutoClap] Found Red: {hasRed}, Blue: {hasBlue}, EmpTrinket: {hasEmpTrinket}, FalaTrinket: {hasFalaTrinket}");
-                    }
+                    // Only clap if we have both aetheria AND the required trinkets
+                    bool canClapRed = hasRed && hasEmpTrinket;
+                    bool canClapBlue = hasBlue && hasFalaTrinket;
                     
-                    if ((hasRed && hasEmpTrinket) || (hasBlue && hasFalaTrinket)) {
-                        Logger.Debug("[AutoClap] Executing /clap all");
+                    if (canClapRed || canClapBlue) {
+                        Logger.Debug("[AutoClap] Materials available, executing /clap all");
                         UB.Core.Actions.InvokeChatParser("/clap all");
                         lastClapTime = DateTime.Now;
+                        return; // Exit early since clapping was successful
                     }
+                }
+            }
+            
+            // Priority 2: Auto-Chunk (only when clapping not possible and in peace mode)
+            if (AutoChunkAetheria.Value && !waitingForChunkResult) {
+                // Only check for clapping materials if clap is enabled
+                bool shouldSkipChunking = AutoClapEnabled.Value && hasClappingMaterials;
+                
+                if (!shouldSkipChunking) {
+                    // Check if we're in peace mode (CombatMode == Peace and BusyState == 0)
+                    bool inPeaceMode = UB.Core.Actions.CombatMode == CombatState.Peace;
+                    
+                    if (inPeaceMode) {
+                        int interval = AutoChunkIntervalMs.Value;
+                        bool shouldChunk = interval == 0 || (DateTime.Now - lastChunkTime).TotalMilliseconds >= interval;
+                        
+                        if (shouldChunk) {
+                            var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
+                            var allAetheria = inv.Where(item => item.Name == "Coalesced Aetheria");
+                            
+                            if (UB.Assessor.NeedsInventoryData(allAetheria.Select(a => a.Id))) {
+                                Logger.Debug("[AutoChunk] Waiting for aetheria data to load (assessor)");
+                                return;
+                            }
+                            
+                            var eligibleAetheria = allAetheria
+                                .Where(a => a.ObjectClass == ObjectClass.Gem)
+                                .Select(a => new { Obj = a, Level = a.Values((LongValueKey)319, 0) })
+                                .Where(x => x.Level > 0 && x.Level < ChunkUnderLevel)
+                                .Select(x => x.Obj)
+                                .FirstOrDefault();
+                                
+                            if (hammer != null && eligibleAetheria != null) {
+                                UB.Core.Actions.SelectItem(eligibleAetheria.Id);
+                                UB.Core.Actions.UseItem(hammer.Id, 1, eligibleAetheria.Id);
+                                waitingForChunkResult = true;
+                                lastChunkTime = DateTime.Now;
+                                Logger.Debug($"[AutoChunk] Attempting chunk (retry {retryCount + 1}/{MaxRetries})");
+                            }
+                        }
+                    } else {
+                        Logger.Debug("[AutoChunk] Skipping chunk - not in peace mode (required for safety)");
+                    }
+                } else {
+                    Logger.Debug("[AutoChunk] Skipping chunk - clapping materials available (clapping takes priority)");
                 }
             }
         }
