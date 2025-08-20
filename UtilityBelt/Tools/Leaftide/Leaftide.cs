@@ -416,11 +416,9 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Only proceed if not busy and at least one auto-action is enabled
             if (UB.Core.Actions.BusyState != 0) {
-                Logger.WriteToChat("busy state not 0");
                 return;
             }
             if (!AutoChunkAetheria.Value && !AutoClapEnabled.Value) {
-                Logger.WriteToChat("neither enabled");
                 return;
             }
 
