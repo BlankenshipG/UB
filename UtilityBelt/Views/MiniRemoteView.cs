@@ -559,9 +559,6 @@ namespace UtilityBelt.Views {
             }
         }
 
-        internal override ACImage GetIcon() {
-            return GetIcon("UtilityBelt.Resources.icons.arrow.png");
-        }
 
         private string FormatPerHour(double value) {
             if (value < 0) return "0/h";
@@ -767,6 +764,9 @@ namespace UtilityBelt.Views {
             }
         }
 
+        internal override ACImage GetIcon() {
+            return GetIcon("UtilityBelt.Resources.icons.mini_remote.png");
+        }
         public new void Dispose() {
             if (updateStatsTimer != null) {
                 updateStatsTimer.Stop();

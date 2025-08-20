@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <None Remove="Resources\icons\infiniteleaftide.png" />
+    <None Remove="Resources\icons\mini_remote.png" />
     <None Remove="Views\LeaftideView.xml" />
   </ItemGroup>
 
@@ -124,6 +125,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\icons\infiniteleaftide.png" />
+    <EmbeddedResource Include="Resources\icons\mini_remote.png" />
     <EmbeddedResource Include="Views\LeaftideView.xml" />
     <EmbeddedResource Include="Views\MiniRemoteView.xml" />
     <EmbeddedResource Include="Views\MainView.xml">

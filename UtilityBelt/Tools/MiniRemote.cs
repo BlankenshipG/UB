@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
 using UtilityBelt.Service.Lib.Settings;
 using UtilityBelt.Views;
+using VirindiViewService;
 
 namespace UtilityBelt.Tools {
     [Name("MiniRemote")]
@@ -12,18 +13,21 @@ namespace UtilityBelt.Tools {
     
     Features:
     - Real-time per-hour statistics display
-    - Quick toggle buttons for common tools
+    - Quick toggle buttons for portal gem usage
     - Compact, always-on-top interface
     - Easy access to main settings")]
     public class MiniRemote : ToolBase {
-        // Settings
-        public readonly Setting<bool> Enabled;
+
+        #region Settings
+        [Summary("Enabled")]
+        [Hotkey("Leaftide", "Toggle Leaftide display")]
+        public readonly Setting<bool> Enabled = new Setting<bool>(true);
+        #endregion
 
         // View
         private MiniRemoteView view;
 
         public MiniRemote(UtilityBeltPlugin ub, string name) : base(ub, name) {
-            Enabled = new Setting<bool>(false);
         }
 
         public override void Init() {
@@ -106,5 +110,7 @@ namespace UtilityBelt.Tools {
             }
         }
         #endregion
+
+
     }
 } 
