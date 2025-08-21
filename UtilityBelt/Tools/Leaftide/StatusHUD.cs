@@ -300,7 +300,7 @@ namespace UtilityBelt.Tools {
                 var elapsed = DateTime.Now - sessionStartTime;
 
                 // Refresh bank data every 30 seconds (every 6th tick at 5-second intervals)
-                if (updateCounter % 6 == 0) {
+                if (updateCounter % 12 == 0) {
                     RefreshBankData();
                 }
 

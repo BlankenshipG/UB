@@ -32,7 +32,13 @@ namespace UtilityBelt.Tools.Leaftide {
         public readonly Setting<bool> AutoChunkAetheria = new Setting<bool>(false);
 
         [Summary("Interval in ms for auto chunking (0 = as fast as possible)")]
-        public readonly Setting<int> CheckIntervalMs = new Setting<int>(5000);
+        public readonly Setting<int> CheckChunkIntervalMs = new Setting<int>(2000);
+
+        [Summary("Enable auto clap aetheria/trinkets to create coins")]
+        public readonly Setting<bool> AutoClap = new Setting<bool>(false);
+
+        [Summary("Interval in ms for auto clapping (15 minute minimum to not overload server)")]
+        public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(15 * 60 * 1000);
 
         [Summary("Timeout in ms for waiting for chunk result (default: 10000)")]
         public readonly Setting<int> TimeoutMs = new Setting<int>(10000);
@@ -307,7 +313,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
             Logger.WriteToChat($"[AutoChunk] Debug Info:");
             Logger.WriteToChat($"  Enabled: {AutoChunkAetheria.Value}");
-            Logger.WriteToChat($"  Interval: {CheckIntervalMs.Value}ms");
+            Logger.WriteToChat($"  Interval: {CheckChunkIntervalMs.Value}ms");
             Logger.WriteToChat($"  Timeout: {TimeoutMs.Value}ms");
             Logger.WriteToChat($"  Waiting for result: {waitingForChunkResult}");
             Logger.WriteToChat($"  Time waiting: {timeWaiting}ms");
@@ -351,7 +357,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
             Logger.WriteToChat($"[AutoClap] Status:");
             Logger.WriteToChat($"  Enabled: {AutoClapEnabled.Value}");
-            Logger.WriteToChat($"  Interval: {CheckIntervalMs.Value}ms (min 1000ms)");
+            Logger.WriteToChat($"  Interval: {CheckClapIntervalMs.Value}ms");
             Logger.WriteToChat($"  Last clap: {lastClapTime}");
             Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
             Logger.WriteToChat($"  Red Aetheria (≤3): {hasRed} ({redAetheria.Count} total)");
@@ -399,6 +405,7 @@ namespace UtilityBelt.Tools.Leaftide {
                     Logger.Debug($"[AutoChunk] Timeout after {TimeoutMs.Value}ms, retry {retryCount + 1}/{MaxRetries}");
                     waitingForChunkResult = false;
 
+
                     // Retry if we haven't exceeded max retries
                     if (retryCount < MaxRetries) {
                         retryCount++;
@@ -425,7 +432,7 @@ namespace UtilityBelt.Tools.Leaftide {
             // Priority 1: Auto-Clap (when materials available)
             if (AutoClapEnabled.Value && canClap) {
                 if (lastClapTime == DateTime.MinValue) lastClapTime = DateTime.Now;
-                int clapInterval = Math.Max(CheckIntervalMs.Value, 1000);
+                int clapInterval = Math.Max(CheckClapIntervalMs.Value, (30 * 60 * 1000));
                 bool shouldClap = clapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
 
                 if (shouldClap) {
@@ -440,7 +447,7 @@ namespace UtilityBelt.Tools.Leaftide {
                 if (lastChunkTime == DateTime.MinValue) lastChunkTime = DateTime.Now;
                 // Check if we're in peace mode (CombatMode == Peace)
                 bool inPeaceMode = UB.Core.Actions.CombatMode == CombatState.Peace;
-                int chunkInterval = Math.Max(CheckIntervalMs.Value, 1000);
+                int chunkInterval = Math.Max(CheckChunkIntervalMs.Value, 1000);
                 bool shouldChunk = chunkInterval == 0 || (DateTime.Now - lastChunkTime).TotalMilliseconds >= chunkInterval;
 
                 if (shouldChunk) {
