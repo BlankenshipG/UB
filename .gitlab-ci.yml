@@ -13,6 +13,7 @@ build:
     - cat gitversion.env | grep -P "^GV_(AssemblySemVer|MajorMinorPatch|NuGetVersionV2|PreReleaseTag|InformationalVersion|Sha)" > build.env
     - cat build.env
     - source build.env
+    - dotnet tool install --global GitVersion.Tool
     - changelog=$(cat changelog/v${GV_MajorMinorPatch}.md changelog/vNext.md 2>/dev/null) || true
     - echo -e "Version:\n${GV_NuGetVersionV2}\nChange Log:\n${changelog}"
     - dotnet build -c Release -p:PackageReleaseNotes="\"${changelog}\""
