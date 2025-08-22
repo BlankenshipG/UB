@@ -149,10 +149,10 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         public readonly Setting<int> TriesTime = new Setting<int>(5000);
 
         [Summary("Maximum items to sell per transaction")]
-        public readonly Setting<int> MaxItemsPerTransaction = new Setting<int>(24);
+        public readonly Setting<int> MaxItemsPerTransaction = new Setting<int>(99);
 
         [Summary("Timeout between sell transactions in seconds")]
-        public readonly Setting<int> TimeoutBetweenTransactionsSeconds = new Setting<int>(65);
+        public readonly Setting<int> TimeoutBetweenTransactionsSeconds = new Setting<int>(0);
         #endregion
 
         #region Commands
