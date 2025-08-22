@@ -3,11 +3,14 @@ using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using Decal.Filters;
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.IO.Ports;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using UtilityBelt.Lib;
+using UtilityBelt.Lib.Constants;
 using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Service.Lib.Settings;
@@ -34,17 +37,21 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("Interval in ms for auto chunking (0 = as fast as possible)")]
         public readonly Setting<int> CheckChunkIntervalMs = new Setting<int>(2000);
 
+        [Summary("This is the level aetheria you want to chunk under.")]
+        public readonly Setting<int> ChunkUnderLevel = new Setting<int>(4);
+
         [Summary("Enable auto clap aetheria/trinkets to create coins")]
         public readonly Setting<bool> AutoClap = new Setting<bool>(false);
 
-        [Summary("Interval in ms for auto clapping (15 minute minimum to not overload server)")]
-        public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(15 * 60 * 1000);
+        [Summary("Interval in ms for auto clapping (30 minute minimum to not overload server)")]
+        public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(30 * 60 * 1000);
+
+        [Summary("Enable auto clap aetheria/trinkets to create coins")]
+        public readonly Setting<bool> AutoChunkCorrupted = new Setting<bool>(false);
 
         [Summary("Timeout in ms for waiting for chunk result (default: 10000)")]
         public readonly Setting<int> TimeoutMs = new Setting<int>(10000);
         
-        [Summary("This is the level aetheria you want to chunk under.")]
-        public readonly Setting<int> ChunkUnderLevel = new Setting<int>(4);
 
         // Auto-Clap settings
         [Summary("Enable auto-clap (combine items for enlightened coins)")]
@@ -54,15 +61,26 @@ namespace UtilityBelt.Tools.Leaftide {
 
         // Simplified Auto-Chunk variables
         private bool waitingForChunkResult = false;
-        private DateTime lastChunkTime = DateTime.MinValue;
-        private DateTime lastClapTime = DateTime.MinValue;
+        private DateTime lastChunkTime = DateTime.Now;
+        private DateTime lastCorruptedChunkTime = DateTime.Now; // Separate timing for corrupted weapons
+        private DateTime lastClapTime = DateTime.Now;
+        private int lastClapInterval = 0; // Store the actual interval used for clapping
+        private DateTime lastPeaceModeLogTime = DateTime.Now; // Throttle peace mode logging
         private bool renderFrameSubscribed = false;
         private int retryCount = 0;
         private const int MaxRetries = 3;
+        
+        // Item tracking queues - reduce inventory scans
+        private List<WorldObject> clappableItems = new List<WorldObject>();
+        private List<WorldObject> chunkableAetheria = new List<WorldObject>();
+        private List<WorldObject> chunkableCorruptedWeapons = new List<WorldObject>();
+        private DateTime lastInventoryScan = DateTime.MinValue;
+        private const int INVENTORY_SCAN_COOLDOWN_MS = 5000; // Only scan inventory every 5 seconds max
 
         // Performance optimization: State management and event subscription
         private bool canClap = false;
         private bool canChunk = false;
+        private bool canChunkCorrupted = false;
         //private bool needsInventoryRescan = true; // Start true to scan on first run
         private bool isInventoryEventSubscribed = false;
 
@@ -78,6 +96,9 @@ namespace UtilityBelt.Tools.Leaftide {
 
                 // Listen for tool enable/disable
                 Enabled.Changed += Enabled_Changed;
+                
+                // Initialize queues with current inventory
+                InitializeQueues();
 
                 // Set initial state - delay to ensure view is ready
                 var initTimer = new System.Windows.Forms.Timer();
@@ -145,67 +166,286 @@ namespace UtilityBelt.Tools.Leaftide {
 
         private void OnInventoryItemAdded(object sender, CreateObjectEventArgs e) {
             if (IsRelevantItem(e.New)) {
-                UpdateActionFlags();
-                Logger.Debug($"[Leaftide] Relevant item added: {e.New.Name}");
+                AddToClappableQueue(e.New);
+                AddToChunkableQueue(e.New);
+                Logger.Debug($"[Leaftide] Relevant item added to queues: {e.New.Name}");
             }
         }
 
         private void OnInventoryItemRemoved(object sender, ReleaseObjectEventArgs e) {
             if (IsRelevantItem(e.Released)) {
-                UpdateActionFlags();
-                Logger.Debug($"[Leaftide] Relevant item removed: {e.Released.Name}");
+                RemoveFromQueues(e.Released.Id);
+                Logger.Debug($"[Leaftide] Relevant item removed from queues: {e.Released.Name}");
             }
         }
 
         private void OnInventoryItemChanged(object sender, ChangeObjectEventArgs e) {
             if (IsRelevantItem(e.Changed)) {
-                UpdateActionFlags();
-                Logger.Debug($"[Leaftide] Relevant item changed: {e.Changed.Name}");
+                // Re-add to ensure we have the latest data
+                RemoveFromQueues(e.Changed.Id);
+                AddToClappableQueue(e.Changed);
+                AddToChunkableQueue(e.Changed);
+                Logger.Debug($"[Leaftide] Relevant item updated in queues: {e.Changed.Name}");
             }
         }
 
         private bool IsRelevantItem(WorldObject obj) {
             if (obj == null) return false;
 
-            // Check if this is an aetheria or trinket
+            // Check if this is an aetheria, trinket, aetheria chunks, or corrupted weapon
             return obj.Name == "Coalesced Aetheria" ||
                    obj.Name == "Ancient Empyrean Trinket" ||
-                   obj.Name == "Ancient Falatacot Trinket";
+                   obj.Name == "Ancient Falatacot Trinket" ||
+                   obj.Name == "Red Aetheria Chunk" ||
+                   obj.Name == "Blue Aetheria Chunk" ||
+                   (obj.Name.IndexOf("Corrupted", StringComparison.OrdinalIgnoreCase) >= 0 && 
+                    (obj.ObjectClass == ObjectClass.MissileWeapon || obj.ObjectClass == ObjectClass.MeleeWeapon));
+        }
+
+        private void AddToClappableQueue(WorldObject obj) {
+            if (obj.Name == "Coalesced Aetheria" || 
+                obj.Name == "Ancient Empyrean Trinket" || 
+                obj.Name == "Ancient Falatacot Trinket" ||
+                obj.Name == "Red Aetheria Chunk" ||
+                obj.Name == "Blue Aetheria Chunk") {
+                
+                if (!clappableItems.Any(i => i.Id == obj.Id)) {
+                    clappableItems.Add(obj);
+                    Logger.Debug($"[Leaftide] Added to clappable queue: {obj.Name} (ID: {obj.Id})");
+                    // Update action flags immediately when adding new items
+                    UpdateActionFlags();
+                }
+            }
+        }
+        
+        private void AddToChunkableQueue(WorldObject obj) {
+            if (obj.Name == "Coalesced Aetheria") {
+                if (!chunkableAetheria.Any(i => i.Id == obj.Id)) {
+                    chunkableAetheria.Add(obj);
+                    Logger.Debug($"[Leaftide] Added to aetheria chunk queue: {obj.Name} (ID: {obj.Id})");
+                    // Update action flags immediately when adding new items
+                    UpdateActionFlags();
+                }
+            } else if (obj.Name.IndexOf("Corrupted", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                       (obj.ObjectClass == ObjectClass.MissileWeapon || obj.ObjectClass == ObjectClass.MeleeWeapon)) {
+                if (!chunkableCorruptedWeapons.Any(i => i.Id == obj.Id)) {
+                    chunkableCorruptedWeapons.Add(obj);
+                    Logger.Debug($"[Leaftide] Added to corrupted weapon chunk queue: {obj.Name} (ID: {obj.Id})");
+                    // Update action flags immediately when adding new items
+                    UpdateActionFlags();
+                }
+            }
+        }
+        
+        private void RemoveFromQueues(int objectId) {
+            clappableItems.RemoveAll(i => i.Id == objectId);
+            chunkableAetheria.RemoveAll(i => i.Id == objectId);
+            chunkableCorruptedWeapons.RemoveAll(i => i.Id == objectId);
+        }
+        
+        private void InitializeQueues() {
+            try {
+                var inv = UB.Core.WorldFilter.GetInventory();
+                
+                foreach (var item in inv) {
+                    AddToClappableQueue(item);
+                    AddToChunkableQueue(item);
+                }
+                
+                Logger.Debug($"[Leaftide] Queues initialized - Clappable: {clappableItems.Count}, Aetheria: {chunkableAetheria.Count}, Corrupted: {chunkableCorruptedWeapons.Count}");
+            }
+            catch (Exception ex) {
+                Logger.Debug($"[Leaftide] Error initializing queues: {ex.Message}");
+            }
+        }
+        
+        private void ValidateQueues() {
+            // Remove items that no longer exist in inventory
+            var inv = UB.Core.WorldFilter.GetInventory();
+            var validIds = inv.Select(i => i.Id).ToHashSet();
+            
+            clappableItems.RemoveAll(i => !validIds.Contains(i.Id));
+            chunkableAetheria.RemoveAll(i => !validIds.Contains(i.Id));
+            chunkableCorruptedWeapons.RemoveAll(i => !validIds.Contains(i.Id));
+            
+            // Clean up corrupted weapons queue - remove any non-weapon items that might have been added before the fix
+            chunkableCorruptedWeapons.RemoveAll(i => 
+                i.ObjectClass != ObjectClass.MissileWeapon && i.ObjectClass != ObjectClass.MeleeWeapon);
+            
+            // Re-validate items that now have ID data
+            RevalidateItemsWithNewData();
+        }
+        
+        private void RevalidateItemsWithNewData() {
+            bool needsActionFlagUpdate = false;
+            
+            // Check aetheria that now have ID data
+            var aetheriaToRevalidate = chunkableAetheria.Where(i => !i.HasIdData).ToList();
+            foreach (var item in aetheriaToRevalidate) {
+                if (item.HasIdData) {
+                    Logger.Debug($"[Leaftide] {item.Name} now has ID data, re-validating");
+                    needsActionFlagUpdate = true;
+                } else {
+                    // Request data for items that still don't have it
+                    Logger.Debug($"[Leaftide] Requesting ID data for {item.Name}");
+                    UB.Assessor.Request(item.Id);
+                }
+            }
+            
+            // Check corrupted weapons that now have ID data
+            var weaponsToRevalidate = chunkableCorruptedWeapons.Where(i => !i.HasIdData).ToList();
+            foreach (var item in weaponsToRevalidate) {
+                if (item.HasIdData) {
+                    Logger.Debug($"[Leaftide] {item.Name} now has ID data, re-validating");
+                    needsActionFlagUpdate = true;
+                } else {
+                    // Request data for items that still don't have it
+                    Logger.Debug($"[Leaftide] Requesting ID data for {item.Name}");
+                    UB.Assessor.Request(item.Id);
+                }
+            }
+            
+            // If any items got new data, update action flags immediately
+            if (needsActionFlagUpdate) {
+                Logger.Debug("[Leaftide] Items with new data detected, updating action flags");
+                UpdateActionFlags();
+            }
+        }
+        
+        private bool IsValidCorruptedWep(WorldObject obj) {
+            try {
+                Logger.Debug($"[Leaftide] IsValidCorruptedWep called for: {obj.Name}");
+                
+                // Must be a corrupted weapon
+                if (obj.Name.IndexOf("Corrupted", StringComparison.OrdinalIgnoreCase) < 0) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - not a corrupted weapon");
+                    return false;
+                }
+                
+                // Must be a weapon
+                if (obj.ObjectClass != ObjectClass.MissileWeapon && obj.ObjectClass != ObjectClass.MeleeWeapon) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - not a weapon (ObjectClass: {obj.ObjectClass})");
+                    return false;
+                }
+                
+                // Must have salvage workmanship > 0
+                if (obj.Values(DoubleValueKey.SalvageWorkmanship, 0) <= 0) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - no salvage workmanship");
+                    return false;
+                }
+                
+                // Check cleaving logic based on whether it's naturally cleaving or not
+                int attackType = obj.Values((LongValueKey)47, 0);
+                int cleavingLevel = obj.Values((LongValueKey)292, 0);
+                int wieldReq = obj.Values(LongValueKey.WieldReqAttribute, 0);
+                
+                // Check if it's a two-handed weapon that is NOT naturally cleaving
+                bool isTwoHandedCleaving = wieldReq == (int)Skills.TwoHandedCombat && attackType != 2;
+                
+                Logger.Debug($"[Leaftide] {obj.Name} - WieldReq: {wieldReq}, TwoHandedCombat: {(int)Skills.TwoHandedCombat}, AttackType: {attackType}, isTwoHandedCleaving: {isTwoHandedCleaving}");
+                
+                // If it's a two-handed cleaving weapon and cleaving > 2, reject
+                if (isTwoHandedCleaving && cleavingLevel > 2) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - two-handed cleaving weapon with cleaving > 2");
+                    return false;
+                }
+                
+                // If it's a two-handed non-cleaving weapon and cleaving > 1, reject
+                if (!isTwoHandedCleaving && cleavingLevel > 1) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - non-two-handed-cleaving weapon with cleaving > 1");
+                    return false;
+                }
+                
+                // Log the weapon details for debugging
+                Logger.Debug($"[Leaftide] Weapon validation: {obj.Name} - AttackType: {attackType}, Cleaving: {cleavingLevel}, WieldReq: {wieldReq}, Is2HNonCleaving: {isTwoHandedCleaving}");
+                
+                Logger.Debug($"[Leaftide] Valid corrupted weapon found: {obj.Name} (AttackType: {attackType}, Cleaving: {cleavingLevel}, WieldReq: {wieldReq})");
+                return true;
+            }
+            catch (Exception ex) {
+                Logger.Debug($"[Leaftide] Error validating corrupted weapon {obj.Name}: {ex.Message}");
+                return false;
+            }
         }
 
         private void UpdateActionFlags() {
             try {
-                bool hasEmpTrinket = false;
-                bool hasFalaTrinket = false;
+                Logger.Debug($"[Leaftide] UpdateActionFlags called at {DateTime.Now:HH:mm:ss.fff}");
+                
+                // Only scan inventory if cooldown has passed or queues are empty
+                if ((DateTime.Now - lastInventoryScan).TotalMilliseconds >= INVENTORY_SCAN_COOLDOWN_MS || 
+                    !clappableItems.Any() || !chunkableAetheria.Any()) {
+                    
+                    ValidateQueues();
+                    lastInventoryScan = DateTime.Now;
+                    Logger.Debug($"[Leaftide] Inventory scan performed - queues validated");
+                }
+                
+                Logger.Debug($"[Leaftide] Starting action flag logic - clappableItems count: {clappableItems.Count}");
+                
+                // Use queues instead of scanning inventory
+                bool hasEmpTrinket = clappableItems.Any(i => i.Name == "Ancient Empyrean Trinket");
+                bool hasFalaTrinket = clappableItems.Any(i => i.Name == "Ancient Falatacot Trinket");
+
+                // Initialize aetheria flags
                 bool hasRedAetheria = false;
                 bool hasBlueAetheria = false;
 
-                var inv = UB.Core.WorldFilter.GetInventory();
-
-                hasEmpTrinket = Util.GetItemCountInInventoryByName("Ancient Empyrean Trinket") > 0;
-                hasFalaTrinket = Util.GetItemCountInInventoryByName("Ancient Falatacot Trinket") > 0;
-
-
-                foreach (var item in inv) {
-                        if (item.Name == "Coalesced Aetheria") {
-                            if (item.HasIdData) {
-                                hasRedAetheria = item.Type == 42636 && item.Values((LongValueKey)319, 0) <= 3;
-                                hasBlueAetheria = item.Type == 42635 && item.Values((LongValueKey)319, 0) <= 3;
-                            }
-                            else {
-                                Logger.Debug("Requesting info for " + item.Name.ToString());
-                                UB.Assessor.Request(item.Id);
-                            }
+                // Check for both raw aetheria and aetheria chunks in the clappable items queue
+                foreach (var item in clappableItems) {
+                    if (item.Name == "Coalesced Aetheria" && item.HasIdData) {
+                        if (item.Type == 42636 && item.Values((LongValueKey)319, 0) <= 3) {
+                            hasRedAetheria = true;
                         }
-                        canClap = (hasEmpTrinket && hasRedAetheria) || (hasFalaTrinket && hasBlueAetheria);
-                        if (canClap) break;
+                        if (item.Type == 42635 && item.Values((LongValueKey)319, 0) <= 3) {
+                            hasBlueAetheria = true;
+                        }
                     }
+                    else if (item.Name == "Red Aetheria Chunk") {
+                        hasRedAetheria = true;
+                    }
+                    else if (item.Name == "Blue Aetheria Chunk") {
+                        hasBlueAetheria = true;
+                    }
+                }
+                
+                // Check if we have materials AND enough time has passed since last clap
+                bool hasMaterials = (hasEmpTrinket && hasRedAetheria) || (hasFalaTrinket && hasBlueAetheria);
+                bool timeHasPassed = lastClapTime == DateTime.MinValue || 
+                    (lastClapInterval > 0 && (DateTime.Now - lastClapTime).TotalMilliseconds >= lastClapInterval);
+                
+                canClap = hasMaterials && timeHasPassed;
+                
+                // Debug the clapping logic
+                Logger.Debug($"[Leaftide] Clapping logic debug:");
+                Logger.Debug($"[Leaftide]   hasEmpTrinket: {hasEmpTrinket}");
+                Logger.Debug($"[Leaftide]   hasFalaTrinket: {hasFalaTrinket}");
+                Logger.Debug($"[Leaftide]   hasRedAetheria: {hasRedAetheria}");
+                Logger.Debug($"[Leaftide]   hasBlueAetheria: {hasBlueAetheria}");
+                Logger.Debug($"[Leaftide]   hasMaterials: {hasMaterials}");
+                Logger.Debug($"[Leaftide]   lastClapTime: {lastClapTime}");
+                Logger.Debug($"[Leaftide]   lastClapInterval: {lastClapInterval}");
+                Logger.Debug($"[Leaftide]   timeHasPassed: {timeHasPassed}");
+                Logger.Debug($"[Leaftide]   canClap: {canClap}");
 
-                // Update chunk flag (only basic info needed - no assessment)
-                bool hasAnyAetheria = inv.Any(i => i.Name == "Coalesced Aetheria");
+                // Update chunk flag using queues instead of scanning inventory
+                bool hasAnyAetheria = chunkableAetheria.Any();
+                Logger.Debug($"[Leaftide] About to validate corrupted weapons from queue...");
+                bool hasAnyCorruptedWep = chunkableCorruptedWeapons.Any(i => IsValidCorruptedWep(i));
+                Logger.Debug($"[Leaftide] Finished validating corrupted weapons from queue, result: {hasAnyCorruptedWep}");
+
                 canChunk = hasAnyAetheria && (!AutoClapEnabled.Value || !canClap); // Only chunk if we can't/won't clap
+                canChunkCorrupted = hasAnyCorruptedWep && AutoChunkCorrupted.Value;
+                
+                // Always log corrupted weapon detection status
+                Logger.Debug($"[Leaftide] AutoChunkCorrupted setting: {AutoChunkCorrupted.Value}");
+                Logger.Debug($"[Leaftide] hasAnyCorruptedWep: {hasAnyCorruptedWep}");
+                Logger.Debug($"[Leaftide] canChunkCorrupted: {canChunkCorrupted}");
 
-                Logger.Debug($"[Leaftide] Action flags updated: canClap={canClap}, canChunk={canChunk}");
+                Logger.Debug($"[Leaftide] Action flags updated: canClap={canClap}, canChunk={canChunk}, canChunkCorrupted={canChunkCorrupted}");
+                
+                // Debug queue status
+                Logger.Debug($"[Leaftide] Queue status - Clappable: {clappableItems.Count}, Aetheria: {chunkableAetheria.Count}, Corrupted: {chunkableCorruptedWeapons.Count}");
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"Error updating action flags: {ex.Message}");
@@ -343,38 +583,124 @@ namespace UtilityBelt.Tools.Leaftide {
             Logger.WriteToChat("[AutoChunk] Manually reset - ready to chunk again");
         }
 
+        [CommandPattern("queuestatus", @"^$")]
+        public void DoQueueStatus(string command, Match args) {
+            // Simple queue status - removed verbose logging
+            Logger.WriteToChat($"[Leaftide] Queue Status:");
+            Logger.WriteToChat($"  Clappable Items: {clappableItems.Count}");
+            Logger.WriteToChat($"  Chunkable Aetheria: {chunkableAetheria.Count}");
+            Logger.WriteToChat($"  Chunkable Corrupted Weapons: {chunkableCorruptedWeapons.Count}");
+            
+            // Show details of items in each queue
+            if (clappableItems.Any()) {
+                Logger.WriteToChat($"  Clappable Items Details:");
+                foreach (var item in clappableItems) {
+                    Logger.WriteToChat($"    - {item.Name} (ID: {item.Id})");
+                }
+            }
+            
+            if (chunkableAetheria.Any()) {
+                Logger.WriteToChat($"  Chunkable Aetheria Details:");
+                foreach (var item in chunkableAetheria) {
+                    if (item.HasIdData) {
+                        var level = item.Values((LongValueKey)319, 0);
+                        var type = item.Type == 42636 ? "Red" : item.Type == 42635 ? "Blue" : "Unknown";
+                        Logger.WriteToChat($"    - {item.Name} ({type}, Level: {level})");
+                    } else {
+                        Logger.WriteToChat($"    - {item.Name} (No ID data yet)");
+                    }
+                }
+            }
+            
+            if (chunkableCorruptedWeapons.Any()) {
+                Logger.WriteToChat($"  Corrupted Weapons Details:");
+                foreach (var item in chunkableCorruptedWeapons) {
+                    if (item.HasIdData) {
+                        var attackType = item.Values((LongValueKey)47, 0);
+                        var cleaving = item.Values((LongValueKey)292, 0);
+                        var wieldReq = item.Values(LongValueKey.WieldReqAttribute, 0);
+                        Logger.WriteToChat($"    - {item.Name} (AttackType: {attackType}, Cleaving: {cleaving}, WieldReq: {wieldReq})");
+                    } else {
+                        Logger.WriteToChat($"    - {item.Name} (No ID data yet)");
+                    }
+                }
+            }
+            
+            // Show current action flags
+            Logger.WriteToChat($"  Current Status:");
+            Logger.WriteToChat($"    canClap: {canClap}");
+            Logger.WriteToChat($"    canChunk: {canChunk}");
+            Logger.WriteToChat($"    canChunkCorrupted: {canChunkCorrupted}");
+            
+            // Show last scan time
+            Logger.WriteToChat($"  Last Inventory Scan: {lastInventoryScan:HH:mm:ss}");
+            Logger.WriteToChat($"  Scan Cooldown: {INVENTORY_SCAN_COOLDOWN_MS/1000}s");
+
+        }
+
+        [CommandPattern("revalidate", @"^$")]
+        public void DoRevalidate(string command, Match args) {
+            Logger.WriteToChat("[Leaftide] Manually triggering re-validation...");
+            RevalidateItemsWithNewData();
+            Logger.WriteToChat("[Leaftide] Re-validation complete!");
+        }
+
         [CommandPattern("clapstatus", @"^$")]
         public void DoClapStatus(string command, Match args) {
-            var inv = UB.Core.WorldFilter.GetInventory();
-            bool hasRed = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3);
-            bool hasBlue = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3);
-            bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
-            bool hasFalaTrinket = inv.Any(i => i.Name == "Ancient Falatacot Trinket");
-
-            // Show all aetheria levels for debugging
-            var redAetheria = inv.Where(i => i.Name == "Coalesced Aetheria" && i.Type == 42636).ToList();
-            var blueAetheria = inv.Where(i => i.Name == "Coalesced Aetheria" && i.Type == 42635).ToList();
+            // Use the same logic as UpdateActionFlags for consistency
+            bool hasEmpTrinket = clappableItems.Any(i => i.Name == "Ancient Empyrean Trinket");
+            bool hasFalaTrinket = clappableItems.Any(i => i.Name == "Ancient Falatacot Trinket");
+            
+            bool hasRedAetheria = false;
+            bool hasBlueAetheria = false;
+            
+            // Check for both raw aetheria and aetheria chunks
+            foreach (var item in clappableItems) {
+                if (item.Name == "Coalesced Aetheria" && item.HasIdData) {
+                    if (item.Type == 42636 && item.Values((LongValueKey)319, 0) <= 3) {
+                        hasRedAetheria = true;
+                    }
+                    if (item.Type == 42635 && item.Values((LongValueKey)319, 0) <= 3) {
+                        hasBlueAetheria = true;
+                    }
+                }
+                else if (item.Name == "Red Aetheria Chunk") {
+                    hasRedAetheria = true;
+                }
+                else if (item.Name == "Blue Aetheria Chunk") {
+                    hasBlueAetheria = true;
+                }
+            }
 
             Logger.WriteToChat($"[AutoClap] Status:");
             Logger.WriteToChat($"  Enabled: {AutoClapEnabled.Value}");
             Logger.WriteToChat($"  Interval: {CheckClapIntervalMs.Value}ms");
             Logger.WriteToChat($"  Last clap: {lastClapTime}");
             Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
-            Logger.WriteToChat($"  Red Aetheria (≤3): {hasRed} ({redAetheria.Count} total)");
-            Logger.WriteToChat($"  Blue Aetheria (≤3): {hasBlue} ({blueAetheria.Count} total)");
+            Logger.WriteToChat($"  Red Aetheria/Chunks: {hasRedAetheria}");
+            Logger.WriteToChat($"  Blue Aetheria/Chunks: {hasBlueAetheria}");
             Logger.WriteToChat($"  Empyrean Trinket: {hasEmpTrinket}");
             Logger.WriteToChat($"  Falatacot Trinket: {hasFalaTrinket}");
-            Logger.WriteToChat($"  Can clap: {((hasRed && hasEmpTrinket) || (hasBlue && hasFalaTrinket))}");
+            Logger.WriteToChat($"  Can clap: {((hasRedAetheria && hasEmpTrinket) || (hasBlueAetheria && hasFalaTrinket))}");
 
-            // Show aetheria levels
-            if (redAetheria.Any()) {
-                var levels = redAetheria.Select(a => a.Values((LongValueKey)319, 0)).OrderBy(l => l);
-                Logger.WriteToChat($"  Red Aetheria levels: {string.Join(", ", levels)}");
+            // Calculate and show time until next autoclap
+            if (AutoClapEnabled.Value && lastClapTime != DateTime.MinValue && lastClapInterval > 0) {
+                var timeSinceLastClap = DateTime.Now - lastClapTime;
+                var timeRemaining = TimeSpan.FromMilliseconds(lastClapInterval) - timeSinceLastClap;
+                
+                if (timeRemaining.TotalMilliseconds > 0) {
+                    var minutes = (int)timeRemaining.TotalMinutes;
+                    var seconds = (int)(timeRemaining.TotalSeconds % 60);
+                    Logger.WriteToChat($"  Next autoclap in: {minutes}m {seconds}s (actual interval: {lastClapInterval/1000}s)");
+                } else {
+                    Logger.WriteToChat($"  Ready for autoclap now!");
+                }
+            } else if (AutoClapEnabled.Value && lastClapTime == DateTime.MinValue) {
+                Logger.WriteToChat($"  Autoclap enabled but never run yet");
             }
-            if (blueAetheria.Any()) {
-                var levels = blueAetheria.Select(a => a.Values((LongValueKey)319, 0)).OrderBy(l => l);
-                Logger.WriteToChat($"  Blue Aetheria levels: {string.Join(", ", levels)}");
-            }
+
+            // Show queue counts for debugging
+            Logger.WriteToChat($"  Queue counts - Clappable: {clappableItems.Count}, Aetheria: {chunkableAetheria.Count}, Corrupted: {chunkableCorruptedWeapons.Count}");
         }
 
         private void UpdateRenderFrameSubscription() {
@@ -432,8 +758,15 @@ namespace UtilityBelt.Tools.Leaftide {
             // Priority 1: Auto-Clap (when materials available)
             if (AutoClapEnabled.Value && canClap) {
                 if (lastClapTime == DateTime.MinValue) lastClapTime = DateTime.Now;
-                int clapInterval = Math.Max(CheckClapIntervalMs.Value, (30 * 60 * 1000));
-                bool shouldClap = clapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= clapInterval;
+                
+                // Only calculate the interval if we haven't already calculated one for this cycle
+                if (lastClapInterval == 0) {
+                    int baseInterval = Math.Max(CheckClapIntervalMs.Value, (30 * 60 * 1000));
+                    int randomOffset = new Random().Next(-120000, 120001); // ±120 seconds in milliseconds
+                    lastClapInterval = baseInterval + randomOffset; // Store the actual interval used
+                }
+                
+                bool shouldClap = lastClapInterval == 0 || (DateTime.Now - lastClapTime).TotalMilliseconds >= lastClapInterval;
 
                 if (shouldClap) {
                     TryClap();
@@ -456,8 +789,37 @@ namespace UtilityBelt.Tools.Leaftide {
                         lastChunkTime = DateTime.Now;  // Only update when chunk actually happens
                     }
                     else {
-                        Logger.Debug("[AutoChunk] Skipping chunk - not in peace mode (required for safety)");
+                        // Throttle peace mode logging to avoid spam
+                        if ((DateTime.Now - lastPeaceModeLogTime).TotalSeconds >= 5) {
+                            Logger.Debug("[AutoChunk] Skipping chunk - not in peace mode (required for safety)");
+                            lastPeaceModeLogTime = DateTime.Now;
+                        }
                         // Don't update lastChunkTime when skipping
+                    }
+                }
+            }
+
+
+            // Priority 3: Auto-Chunk Corrupted Weapons (separate timing from regular chunking)
+            if (AutoChunkCorrupted.Value && canChunkCorrupted && !waitingForChunkResult) {
+                if (lastCorruptedChunkTime == DateTime.MinValue) lastCorruptedChunkTime = DateTime.Now;
+                // Check if we're in peace mode (CombatMode == Peace)
+                bool inPeaceMode = UB.Core.Actions.CombatMode == CombatState.Peace;
+                int chunkInterval = Math.Max(CheckChunkIntervalMs.Value, 1000);
+                bool shouldChunk = chunkInterval == 0 || (DateTime.Now - lastCorruptedChunkTime).TotalMilliseconds >= chunkInterval;
+
+                if (shouldChunk) {
+                    if (inPeaceMode) {
+                        TryChunkCorrupted();
+                        lastCorruptedChunkTime = DateTime.Now;  // Only update when chunk actually happens
+                    }
+                    else {
+                        // Throttle peace mode logging to avoid spam
+                        if ((DateTime.Now - lastPeaceModeLogTime).TotalSeconds >= 5) {
+                            Logger.Debug("[AutoChunk] Skipping chunk - not in peace mode (required for safety)");
+                            lastPeaceModeLogTime = DateTime.Now;
+                        }
+                        // Don't update lastCorruptedChunkTime when skipping
                     }
                 }
             }
@@ -484,6 +846,7 @@ namespace UtilityBelt.Tools.Leaftide {
                     Logger.Debug("[AutoClap] Materials available, executing /clap all");
                     UB.Core.Actions.InvokeChatParser("/clap all");
                     lastClapTime = DateTime.Now;
+                    lastClapInterval = 0; // Reset interval so next cycle calculates a new random offset
                 }
                 else {
                     // Update flags since clapping conditions changed
@@ -499,7 +862,7 @@ namespace UtilityBelt.Tools.Leaftide {
             try {
                 // Only now do we need to assess aetheria levels for chunking
                 var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-                var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
+                var allAetheria = chunkableAetheria; // Use queue instead of scanning inventory
 
                 if (UB.Assessor.NeedsInventoryData(allAetheria.Select(a => a.Id))) {
                     Logger.Debug("[AutoChunk] Waiting for aetheria data to load (assessor)");
@@ -516,6 +879,30 @@ namespace UtilityBelt.Tools.Leaftide {
                 if (hammer != null && eligibleAetheria != null) {
                     UB.Core.Actions.SelectItem(eligibleAetheria.Id);
                     UB.Core.Actions.UseItem(hammer.Id, 1, eligibleAetheria.Id);
+                    waitingForChunkResult = true;
+                    lastChunkTime = DateTime.Now;
+                    Logger.Debug($"[AutoChunk] Attempting chunk (retry {retryCount + 1}/{MaxRetries})");
+                }
+                else {
+                    // Update flags since chunking conditions changed   
+                    UpdateActionFlags();
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"Error in TryChunk: {ex.Message}");
+            }
+        }
+
+        private void TryChunkCorrupted() {
+            try {
+                // Only now do we need to assess aetheria levels for chunking
+                var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
+
+                var corruptedWep = chunkableCorruptedWeapons.FirstOrDefault(); // Use queue instead of scanning inventory
+                
+                if (hammer != null && corruptedWep != null) {
+                    UB.Core.Actions.SelectItem(corruptedWep.Id);
+                    UB.Core.Actions.UseItem(hammer.Id, 1, corruptedWep.Id);
                     waitingForChunkResult = true;
                     lastChunkTime = DateTime.Now;
                     Logger.Debug($"[AutoChunk] Attempting chunk (retry {retryCount + 1}/{MaxRetries})");
