@@ -66,6 +66,7 @@ namespace UtilityBelt.Tools {
         public readonly Setting<bool> ShowConvertedCoins = new Setting<bool>(true);
 
         [Summary("Debug chat message parsing")]
+        [Description("Note: Debug output is now controlled by Leaftide's debug mode setting")]
         public readonly Setting<bool> DebugChatParsing = new Setting<bool>(true);
         #endregion
 
@@ -100,16 +101,13 @@ namespace UtilityBelt.Tools {
                     var itemName = args.Groups["ItemName"].Value.Trim();
                     var count = int.Parse(args.Groups["Count"].Value);
                     
-                    if (command.Contains("test")) {
-                        // Test command - manually add items
+                    if (args.Groups[0].Value.Contains("test")) {
                         TrackItemCount(itemName, count);
                         Logger.WriteToChat($"Test: Added {count} {itemName}");
                     } else {
-                        // Track command
-                        TrackItemCount(itemName, count);
+                        AddItemConversion(itemName, count, 1); // Default 1:1 conversion
                     }
-                }
-                catch {
+                } catch (Exception ex) {
                     Logger.WriteToChat("Usage: /ub statushud track <itemname> <count>");
                     Logger.WriteToChat("Usage: /ub statushud test <itemname> <count>");
                     Logger.WriteToChat("Example: /ub statushud track \"Strawberry Jam Jar\" 100");
@@ -119,54 +117,43 @@ namespace UtilityBelt.Tools {
             }
 
             var action = args.Groups["Action"].Value.ToLower();
-
             switch (action) {
                 case "toggle":
                     Enabled.Value = !Enabled.Value;
                     Logger.WriteToChat($"StatusHUD tracking {(Enabled.Value ? "enabled" : "disabled")}");
                     break;
-
                 case "reset":
                     ResetSession();
                     Logger.WriteToChat("StatusHUD session reset");
                     break;
-
                 case "status":
                     ShowCurrentStats();
                     break;
-
                 case "test":
                     try {
+                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Test", "StatusHUD Working!");
                         Logger.WriteToChat("Testing StatusHUD API...");
-                        VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Test", "Hello World!");
                         Logger.WriteToChat("Test entry added - check StatusHUD");
-                    }
-                    catch (Exception ex) {
+                    } catch (Exception ex) {
                         Logger.WriteToChat($"StatusHUD test failed: {ex.Message}");
                     }
                     break;
-
                 case "start":
-                    ResetSession();
                     Enabled.Value = true;
                     Logger.WriteToChat("Session started and tracking enabled");
                     break;
-
                 case "stop":
                     Enabled.Value = false;
                     Logger.WriteToChat("Tracking stopped");
                     break;
-
                 case "enable":
                     Enabled.Value = true;
-                    ShowConvertedCoins.Value = true;
-                    DebugChatParsing.Value = true;
                     Logger.WriteToChat("StatusHUD fully enabled with debug");
                     break;
-
                 case "debug":
-                    DebugChatParsing.Value = !DebugChatParsing.Value;
                     Logger.WriteToChat($"Chat debug {(DebugChatParsing.Value ? "enabled" : "disabled")}");
+                    Logger.WriteToChat($"Leaftide debug mode: {(IsLeaftideDebugEnabled() ? "enabled" : "disabled")}");
+                    Logger.WriteToChat("Note: StatusHUD debug output is controlled by Leaftide's debug mode");
                     break;
             }
         }
@@ -277,8 +264,8 @@ namespace UtilityBelt.Tools {
 
         private void Core_ChatBoxMessage(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
             try {
-                // Debug: Log all chat messages if debug is enabled
-                if (DebugChatParsing.Value) {
+                // Debug: Log all chat messages if debug is enabled AND Leaftide debug mode is on
+                if (DebugChatParsing.Value && IsLeaftideDebugEnabled()) {
                     Logger.Debug($"Chat: {e.Text}");
                 }
                 
@@ -286,7 +273,9 @@ namespace UtilityBelt.Tools {
                 ParseChatMessageForItems(e.Text);
             }
             catch (Exception ex) {
-                Logger.Debug($"Chat message parsing error: {ex.Message}");
+                if (IsLeaftideDebugEnabled()) {
+                    Logger.Debug($"Chat message parsing error: {ex.Message}");
+                }
             }
         }
 
@@ -415,11 +404,15 @@ namespace UtilityBelt.Tools {
                         sessionItemCounts[itemName] = 0;
                     }
                     sessionItemCounts[itemName] += count;
-                    Logger.Debug($"Auto-tracked {count} {itemName} (Total: {sessionItemCounts[itemName]})");
+                    if (IsLeaftideDebugEnabled()) {
+                        Logger.Debug($"Auto-tracked {count} {itemName} (Total: {sessionItemCounts[itemName]})");
+                    }
                 }
             }
             catch (Exception ex) {
-                Logger.Debug($"Item tracking failed: {ex.Message}");
+                if (IsLeaftideDebugEnabled()) {
+                    Logger.Debug($"Item tracking failed: {ex.Message}");
+                }
             }
         }
 
@@ -462,7 +455,9 @@ namespace UtilityBelt.Tools {
                 }
             }
             catch (Exception ex) {
-                Logger.Debug($"Chat parsing failed: {ex.Message}");
+                if (IsLeaftideDebugEnabled()) {
+                    Logger.Debug($"Chat parsing failed: {ex.Message}");
+                }
             }
         }
 
@@ -676,6 +671,33 @@ namespace UtilityBelt.Tools {
             var hours = (newest.time - oldest.time).TotalHours;
             if (hours <= 0) return 0;
             return lumGained / hours;
+        }
+
+        /// <summary>
+        /// Checks if Leaftide's debug mode is enabled to control debug logging verbosity
+        /// </summary>
+        private bool IsLeaftideDebugEnabled() {
+            try {
+                // Try to get the Leaftide tool instance and check its debug mode
+                var leaftideTool = UB.Tools.FirstOrDefault(t => t.GetType().Name == "Leaftide");
+                if (leaftideTool != null) {
+                    // Use reflection to get the DebugMode setting value
+                    var debugModeProperty = leaftideTool.GetType().GetProperty("DebugMode");
+                    if (debugModeProperty != null) {
+                        var debugModeSetting = debugModeProperty.GetValue(leaftideTool);
+                        if (debugModeSetting != null) {
+                            var valueProperty = debugModeSetting.GetType().GetProperty("Value");
+                            if (valueProperty != null) {
+                                return (bool)valueProperty.GetValue(debugModeSetting);
+                            }
+                        }
+                    }
+                }
+                return false; // Default to false if we can't determine
+            }
+            catch {
+                return false; // Default to false on any error
+            }
         }
     }
 }

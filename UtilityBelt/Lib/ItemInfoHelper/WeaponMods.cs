@@ -23,7 +23,7 @@ namespace UtilityBelt.Lib.ItemInfoHelper {
             table.Columns.Add("MaxElementalDmgVsMonsters", typeof(double));
 
             // Wield requirements for standard weapons
-            var wieldReqs = new[] { 0, 250, 300, 325, 350, 370, 400, 420, 430, 500, 525, 550, 575 };
+            var wieldReqs = new[] { 0, 250, 300, 325, 350, 370, 400, 420, 430, 500, 525, 550, 575, 650, 725, 800 };
 
             // Missile weapons have different wield requirements
             var missileWieldReqs = new[] { 0, 250, 270, 290, 315, 335, 360, 375, 385, 500 };
@@ -35,41 +35,41 @@ namespace UtilityBelt.Lib.ItemInfoHelper {
             var weaponConfigs = new[]
             {
                 // Heavy Weaponry (44)
-                new { Skill = 44, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 26, 33, 40, 47, 54, 61, 68, 71, 74, 90, 94, 98, 102 }, Variance = 0.90 }, // axe
-                new { Skill = 44, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 24, 31, 38, 45, 51, 58, 65, 68, 71, 87, 91, 95, 99 }, Variance = 0.47 }, // dagger
-                new { Skill = 44, Mastery = 6, MultiStrike = 1, DamageValues = new[] { 13, 16, 20, 23, 26, 30, 33, 36, 38, 51, 54, 57, 59 }, Variance = 0.40 }, // msdagger
-                new { Skill = 44, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 22, 29, 36, 43, 49, 56, 63, 66, 69, 85, 89, 93, 95 }, Variance = 0.30 }, // mace
-                new { Skill = 44, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 25, 32, 39, 46, 52, 59, 66, 69, 72, 88, 92, 96, 100 }, Variance = 0.59 }, // spear
-                new { Skill = 44, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 24, 31, 38, 45, 51, 58, 65, 68, 71, 87, 91, 95, 98 }, Variance = 0.47 }, // sword
-                new { Skill = 44, Mastery = 2, MultiStrike = 1, DamageValues = new[] { 13, 16, 19, 23, 26, 30, 33, 36, 38, 52, 55, 58, 60 }, Variance = 0.40 }, // mssword
-                new { Skill = 44, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 23, 30, 36, 43, 50, 56, 63, 66, 70, 75, 79, 83, 86 }, Variance = 0.38 }, // staff
-                new { Skill = 44, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 20, 26, 31, 37, 43, 48, 54, 56, 59, 75, 79, 81, 83 }, Variance = 0.44 }, // ua
+                new { Skill = 44, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 26, 33, 40, 47, 54, 61, 68, 71, 74, 90, 94, 98, 102, 133, 145, 157 }, Variance = 0.90 }, // axe
+                new { Skill = 44, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 24, 31, 38, 45, 51, 58, 65, 68, 71, 87, 91, 95,  99, 129, 141, 153 }, Variance = 0.47 }, // dagger
+                new { Skill = 44, Mastery = 6, MultiStrike = 1, DamageValues = new[] { 13, 16, 20, 23, 26, 30, 33, 36, 38, 51, 54, 57,  59,  68,  72,  76 }, Variance = 0.40 }, // msdagger
+                new { Skill = 44, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 22, 29, 36, 43, 49, 56, 63, 66, 69, 85, 89, 93,  95, 124, 136, 148 }, Variance = 0.30 }, // mace
+                new { Skill = 44, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 25, 32, 39, 46, 52, 59, 66, 69, 72, 88, 92, 96, 100, 130, 142, 154 }, Variance = 0.59 }, // spear
+                new { Skill = 44, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 24, 31, 38, 45, 51, 58, 65, 68, 71, 87, 91, 95,  98, 128, 140, 152 }, Variance = 0.47 }, // sword
+                new { Skill = 44, Mastery = 2, MultiStrike = 1, DamageValues = new[] { 12, 16, 19, 23, 26, 30, 33, 36, 38, 52, 55, 58,  60,  69,  73,  77 }, Variance = 0.40 }, // mssword
+                new { Skill = 44, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 23, 30, 36, 43, 50, 56, 63, 66, 70, 75, 79, 83,  86, 112, 124, 136 }, Variance = 0.38 }, // staff
+                new { Skill = 44, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 20, 26, 31, 37, 43, 48, 54, 56, 59, 75, 79, 81,  83, 108, 120, 132 }, Variance = 0.44 }, // ua
 
                 // Light Weaponry (45)
-                new { Skill = 45, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 22, 28, 33, 39, 44, 50, 55, 57, 61, 77, 81, 85, 89 }, Variance = 0.80 }, // axe
-                new { Skill = 45, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 18, 24, 29, 35, 40, 46, 51, 54, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // dagger
-                new { Skill = 45, Mastery = 6, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 27, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // msdagger
-                new { Skill = 45, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 19, 24, 29, 35, 40, 45, 50, 53, 57, 72, 75, 79, 83 }, Variance = 0.23 }, // mace
-                new { Skill = 45, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 21, 26, 32, 37, 43, 48, 53, 56, 60, 76, 80, 84, 88 }, Variance = 0.65 }, // spear
-                new { Skill = 45, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 20, 25, 31, 36, 41, 47, 52, 55, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // sword
-                new { Skill = 45, Mastery = 2, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 25, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // mssword
-                new { Skill = 45, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 19, 24, 30, 35, 40, 46, 51, 54, 57, 73, 77, 81, 85 }, Variance = 0.325 }, // staff
-                new { Skill = 45, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 17, 22, 26, 31, 35, 40, 44, 46, 48, 64, 68, 72, 76 }, Variance = 0.43 }, // ua
+                new { Skill = 45, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 22, 28, 33, 39, 44, 50, 55, 58, 61, 77, 81, 85, 89, 116, 128, 140 }, Variance = 0.80 }, // axe
+                new { Skill = 45, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 18, 24, 29, 35, 40, 46, 51, 54, 58, 74, 78, 82, 86, 112, 124, 136 }, Variance = 0.42 }, // dagger
+                new { Skill = 45, Mastery = 6, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 27, 28, 44, 48, 52, 56,  64,  68,  72 }, Variance = 0.24 }, // msdagger
+                new { Skill = 45, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 19, 24, 29, 35, 40, 45, 50, 53, 57, 72, 75, 79, 83, 108, 120, 132 }, Variance = 0.23 }, // mace
+                new { Skill = 45, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 21, 26, 32, 37, 43, 48, 53, 56, 60, 76, 80, 84, 88, 114, 126, 138 }, Variance = 0.65 }, // spear
+                new { Skill = 45, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 20, 25, 31, 36, 41, 47, 52, 55, 58, 74, 78, 82, 86, 112, 124, 136 }, Variance = 0.42 }, // sword
+                new { Skill = 45, Mastery = 2, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 25, 28, 44, 48, 52, 56,  64,  68,  72 }, Variance = 0.24 }, // mssword
+                new { Skill = 45, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 19, 24, 30, 35, 40, 46, 51, 54, 57, 73, 77, 81, 85, 111, 123, 135 }, Variance = 0.325 }, // staff
+                new { Skill = 45, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 17, 22, 26, 31, 35, 40, 44, 46, 48, 64, 68, 72, 76,  99, 111, 123 }, Variance = 0.43 }, // ua
 
                 // Finesse Weaponry (46) - Same as Light
-                new { Skill = 46, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 22, 28, 33, 39, 44, 50, 55, 57, 61, 77, 81, 85, 89 }, Variance = 0.80 }, // axe
-                new { Skill = 46, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 18, 24, 29, 35, 40, 46, 51, 54, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // dagger
-                new { Skill = 46, Mastery = 6, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 27, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // msdagger
-                new { Skill = 46, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 19, 24, 29, 35, 40, 45, 50, 53, 57, 72, 75, 79, 83 }, Variance = 0.23 }, // mace
-                new { Skill = 46, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 21, 26, 32, 37, 43, 48, 53, 56, 60, 76, 80, 84, 88 }, Variance = 0.65 }, // spear
-                new { Skill = 46, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 20, 25, 31, 36, 41, 47, 52, 55, 58, 74, 78, 82, 86 }, Variance = 0.42 }, // sword
-                new { Skill = 46, Mastery = 2, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 25, 28, 44, 48, 52, 56 }, Variance = 0.24 }, // mssword
-                new { Skill = 46, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 19, 24, 30, 35, 40, 46, 51, 54, 57, 73, 77, 81, 85 }, Variance = 0.325 }, // staff
-                new { Skill = 46, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 17, 22, 26, 31, 35, 40, 44, 46, 48, 64, 68, 72, 76 }, Variance = 0.43 }, // ua
+                new { Skill = 46, Mastery = 3, MultiStrike = 0, DamageValues = new[] { 22, 28, 33, 39, 44, 50, 55, 58, 61, 77, 81, 85, 89, 116, 128, 140 }, Variance = 0.80 }, // axe
+                new { Skill = 46, Mastery = 6, MultiStrike = 0, DamageValues = new[] { 18, 24, 29, 35, 40, 46, 51, 54, 58, 74, 78, 82, 86, 112, 124, 136 }, Variance = 0.42 }, // dagger
+                new { Skill = 46, Mastery = 6, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 27, 28, 44, 48, 52, 56,  64,  68,  72 }, Variance = 0.24 }, // msdagger
+                new { Skill = 46, Mastery = 4, MultiStrike = 0, DamageValues = new[] { 19, 24, 29, 35, 40, 45, 50, 53, 57, 72, 75, 79, 83, 108, 120, 132 }, Variance = 0.23 }, // mace
+                new { Skill = 46, Mastery = 5, MultiStrike = 0, DamageValues = new[] { 21, 26, 32, 37, 43, 48, 53, 56, 60, 76, 80, 84, 88, 114, 126, 138 }, Variance = 0.65 }, // spear
+                new { Skill = 46, Mastery = 2, MultiStrike = 0, DamageValues = new[] { 20, 25, 31, 36, 41, 47, 52, 55, 58, 74, 78, 82, 86, 112, 124, 136 }, Variance = 0.42 }, // sword
+                new { Skill = 46, Mastery = 2, MultiStrike = 1, DamageValues = new[] {  7, 10, 13, 16, 18, 21, 24, 25, 28, 44, 48, 52, 56,  64,  68,  72 }, Variance = 0.24 }, // mssword
+                new { Skill = 46, Mastery = 7, MultiStrike = 0, DamageValues = new[] { 19, 24, 30, 35, 40, 46, 51, 54, 57, 73, 77, 81, 85, 111, 123, 135 }, Variance = 0.325 }, // staff
+                new { Skill = 46, Mastery = 1, MultiStrike = 0, DamageValues = new[] { 17, 22, 26, 31, 35, 40, 44, 46, 48, 64, 68, 72, 76,  99, 111, 123 }, Variance = 0.43 }, // ua
 
                 // Two Handed (41)
-                new { Skill = 41, Mastery = 11, MultiStrike = 1, DamageValues = new[] { 13, 17, 22, 26, 30, 35, 39, 42, 45, 61, 65, 69, 73 }, Variance = 0.30 }, // cleaver
-                new { Skill = 41, Mastery = 11, MultiStrike = 0, DamageValues = new[] { 14, 19, 23, 28, 33, 37, 42, 45, 48, 64, 68, 72, 76 }, Variance = 0.35 }, // spear
+                new { Skill = 41, Mastery = 11, MultiStrike = 1, DamageValues = new[] { 13, 17, 22, 26, 30, 35, 39, 42, 45, 61, 65, 69, 73, 95, 107, 119 }, Variance = 0.30 }, // cleaver
+                new { Skill = 41, Mastery = 11, MultiStrike = 0, DamageValues = new[] { 14, 19, 23, 28, 33, 37, 42, 45, 48, 64, 68, 72, 76, 99, 111, 123 }, Variance = 0.35 }, // spear
             };
 
             // Generate standard weapon rows
@@ -82,12 +82,12 @@ namespace UtilityBelt.Lib.ItemInfoHelper {
             // Missile weapons - using MaxDmgMod and MaxElementalDmgVsMonsters
             var missileConfigs = new[]
             {
-                new { Skill = 47, Mastery = 8, DmgModValues = new[] { 110, 120, 130, 140, 140, 140, 140, 140, 140, 140, 175, 175, 175 },
-                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27 } }, // bow
-                new { Skill = 47, Mastery = 9, DmgModValues = new[] { 140, 150, 155, 165, 165, 165, 165, 165, 165, 165, 200, 200, 200 },
-                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27 } }, // xbow
-                new { Skill = 47, Mastery = 10, DmgModValues = new[] { 130, 140, 150, 160, 160, 160, 160, 160, 160, 160, 195, 195, 195 },
-                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27 } }, // thrown
+                new { Skill = 47, Mastery = 8, DmgModValues = new[] { 110, 110, 120, 130, 140, 140, 140, 140, 140, 175, 175, 175, 258, 258, 258 },
+                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27, 27, 27 } }, // bow
+                new { Skill = 47, Mastery = 9, DmgModValues = new[] { 140, 140, 150, 155, 165, 165, 165, 165, 165, 200, 200, 200, 290, 290, 290 },
+                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27, 27, 27 } }, // xbow
+                new { Skill = 47, Mastery = 10, DmgModValues = new[] { 130, 130, 140, 150, 160, 160, 160, 160, 160, 195, 195, 195, 284, 284, 284 },
+                      ElemDmgValues = new[] { 0, 0, 0, 0, 5, 9, 16, 19, 22, 21, 23, 25, 27, 27, 27 } }, // thrown
             };
 
             foreach (var config in missileConfigs) {

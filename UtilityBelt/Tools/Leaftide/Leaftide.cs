@@ -5,10 +5,12 @@ using Decal.Filters;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Threading;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Constants;
 using UtilityBelt.Lib.Dungeon;
@@ -23,39 +25,42 @@ namespace UtilityBelt.Tools.Leaftide {
     public class Leaftide : ToolBase {
 
         #region Settings
-        [Summary("Enabled")]
-        [Hotkey("Leaftide", "Toggle Leaftide display")]
+
+        [Summary("Enable/disable the Leaftide tool")]
         public readonly Setting<bool> Enabled = new Setting<bool>(true);
 
-        [Summary("WindowVisible")]
+        [Summary("Show/hide the Leaftide window")]
         [Hotkey("WindowVisible", "Toggle Leaftide display")]
         public readonly Setting<bool> WindowVisible = new Setting<bool>(false);
 
-        [Summary("Enable auto chunking of Coalesced Aetheria")]
+        // Auto-Chunk Aetheria Settings
+        [Summary("Enable automatic chunking of Coalesced Aetheria")]
         public readonly Setting<bool> AutoChunkAetheria = new Setting<bool>(false);
 
-        [Summary("Interval in ms for auto chunking (0 = as fast as possible)")]
+        [Summary("Interval in milliseconds between chunk attempts (0 = as fast as possible)")]
         public readonly Setting<int> CheckChunkIntervalMs = new Setting<int>(2000);
 
-        [Summary("This is the level aetheria you want to chunk under.")]
+        [Summary("Maximum aetheria level to chunk (aetheria above this level will be skipped)")]
         public readonly Setting<int> ChunkUnderLevel = new Setting<int>(4);
 
-        [Summary("Enable auto clap aetheria/trinkets to create coins")]
-        public readonly Setting<bool> AutoClap = new Setting<bool>(false);
-
-        [Summary("Interval in ms for auto clapping (30 minute minimum to not overload server)")]
-        public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(30 * 60 * 1000);
-
-        [Summary("Enable auto clap aetheria/trinkets to create coins")]
+        // Auto-Chunk Corrupted Weapons Settings
+        [Summary("Enable automatic chunking of corrupted weapons based on loot profile rules")]
+        [Description("Note: Requires a loot profile rule named exactly 'Chunk Corrupted' in your currently loaded VTank loot profile")]
         public readonly Setting<bool> AutoChunkCorrupted = new Setting<bool>(false);
 
-        [Summary("Timeout in ms for waiting for chunk result (default: 10000)")]
-        public readonly Setting<int> TimeoutMs = new Setting<int>(10000);
-        
-
-        // Auto-Clap settings
-        [Summary("Enable auto-clap (combine items for enlightened coins)")]
+        // Auto-Clap Settings
+        [Summary("Enable automatic clapping of aetheria/trinkets to create enlightened coins")]
         public readonly Setting<bool> AutoClapEnabled = new Setting<bool>(false);
+
+        [Summary("Minimum interval in milliseconds between clap attempts (30 minute minimum recommended)")]
+        public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(30 * 60 * 1000);
+
+        // General Settings
+        [Summary("Timeout in milliseconds for waiting for chunk/clap results")]
+        public readonly Setting<int> TimeoutMs = new Setting<int>(10000);
+
+        [Summary("Enable debug logging for troubleshooting")]
+        public readonly Setting<bool> DebugMode = new Setting<bool>(false);
 
         #endregion
 
@@ -70,12 +75,16 @@ namespace UtilityBelt.Tools.Leaftide {
         private int retryCount = 0;
         private const int MaxRetries = 3;
         
+        // Add clap result tracking
+        private bool waitingForClapResult = false;
+        private DateTime clapAttemptTime = DateTime.MinValue;
+        
         // Item tracking queues - reduce inventory scans
         private List<WorldObject> clappableItems = new List<WorldObject>();
         private List<WorldObject> chunkableAetheria = new List<WorldObject>();
         private List<WorldObject> chunkableCorruptedWeapons = new List<WorldObject>();
         private DateTime lastInventoryScan = DateTime.MinValue;
-        private const int INVENTORY_SCAN_COOLDOWN_MS = 5000; // Only scan inventory every 5 seconds max
+        private const int INVENTORY_SCAN_COOLDOWN_MS = 60000; // Only scan inventory every 60 seconds max
 
         // Performance optimization: State management and event subscription
         private bool canClap = false;
@@ -272,6 +281,13 @@ namespace UtilityBelt.Tools.Leaftide {
             chunkableCorruptedWeapons.RemoveAll(i => 
                 i.ObjectClass != ObjectClass.MissileWeapon && i.ObjectClass != ObjectClass.MeleeWeapon);
             
+            // Re-validate corrupted weapons against loot profile rules
+            var weaponsToRemove = chunkableCorruptedWeapons.Where(i => !ShouldChunkCorruptedWeapon(i)).ToList();
+            foreach (var weapon in weaponsToRemove) {
+                Logger.Debug($"[Leaftide] Removing corrupted weapon from chunk queue (loot profile rule changed): {weapon.Name}");
+                chunkableCorruptedWeapons.Remove(weapon);
+            }
+            
             // Re-validate items that now have ID data
             RevalidateItemsWithNewData();
         }
@@ -368,6 +384,31 @@ namespace UtilityBelt.Tools.Leaftide {
             }
         }
 
+        private bool ShouldChunkCorruptedWeapon(WorldObject obj) {
+            try {
+                // First check if item has complete data
+                if (!obj.HasIdData) {
+                    Logger.Debug($"[Leaftide] {obj.Name} doesn't have complete data yet, requesting...");
+                    UB.Assessor.Request(obj.Id);
+                    return false; // Can't make decision without data
+                }
+
+                // Use the currently loaded VTank loot profile (like AutoSalvage does)
+                var result = uTank2.PluginCore.PC.FLootPluginClassifyImmediate(obj.Id);
+                
+                // Only chunk if the rule name is exactly "Chunk Corrupted"
+                bool shouldChunk = result.RuleName == "Chunk Corrupted";
+                
+                Logger.Debug($"[Leaftide] {obj.Name} loot decision: {result.RuleName} -> Should chunk: {shouldChunk}");
+                
+                return shouldChunk;
+            }
+            catch (Exception ex) {
+                Logger.Debug($"[Leaftide] Error checking loot profile for {obj.Name}: {ex.Message}");
+                return false; // Default to not chunking on error
+            }
+        }
+
         private void UpdateActionFlags() {
             try {
                 Logger.Debug($"[Leaftide] UpdateActionFlags called at {DateTime.Now:HH:mm:ss.fff}");
@@ -411,8 +452,9 @@ namespace UtilityBelt.Tools.Leaftide {
                 
                 // Check if we have materials AND enough time has passed since last clap
                 bool hasMaterials = (hasEmpTrinket && hasRedAetheria) || (hasFalaTrinket && hasBlueAetheria);
-                bool timeHasPassed = lastClapTime == DateTime.MinValue || 
-                    (lastClapInterval > 0 && (DateTime.Now - lastClapTime).TotalMilliseconds >= lastClapInterval);
+                
+                // Use centralized clap timing logic
+                bool timeHasPassed = ShouldAllowClapping();
                 
                 canClap = hasMaterials && timeHasPassed;
                 
@@ -676,6 +718,11 @@ namespace UtilityBelt.Tools.Leaftide {
             Logger.WriteToChat($"  Enabled: {AutoClapEnabled.Value}");
             Logger.WriteToChat($"  Interval: {CheckClapIntervalMs.Value}ms");
             Logger.WriteToChat($"  Last clap: {lastClapTime}");
+            Logger.WriteToChat($"  Waiting for result: {waitingForClapResult}");
+            if (waitingForClapResult) {
+                Logger.WriteToChat($"  Clap attempt time: {clapAttemptTime}");
+                Logger.WriteToChat($"  Time since attempt: {(DateTime.Now - clapAttemptTime).TotalSeconds:F1}s");
+            }
             Logger.WriteToChat($"  BusyState: {UB.Core.Actions.BusyState}");
             Logger.WriteToChat($"  Red Aetheria/Chunks: {hasRedAetheria}");
             Logger.WriteToChat($"  Blue Aetheria/Chunks: {hasBlueAetheria}");
@@ -688,7 +735,7 @@ namespace UtilityBelt.Tools.Leaftide {
                 var timeSinceLastClap = DateTime.Now - lastClapTime;
                 var timeRemaining = TimeSpan.FromMilliseconds(lastClapInterval) - timeSinceLastClap;
                 
-                if (timeRemaining.TotalMilliseconds > 0) {
+                if (timeRemaining.TotalSeconds > 0) {
                     var minutes = (int)timeRemaining.TotalMinutes;
                     var seconds = (int)(timeRemaining.TotalSeconds % 60);
                     Logger.WriteToChat($"  Next autoclap in: {minutes}m {seconds}s (actual interval: {lastClapInterval/1000}s)");
@@ -698,6 +745,10 @@ namespace UtilityBelt.Tools.Leaftide {
             } else if (AutoClapEnabled.Value && lastClapTime == DateTime.MinValue) {
                 Logger.WriteToChat($"  Autoclap enabled but never run yet");
             }
+            
+            // Use centralized timing logic for consistency
+            bool canClapNow = ShouldAllowClapping();
+            Logger.WriteToChat($"  Can clap now: {canClapNow}");
 
             // Show queue counts for debugging
             Logger.WriteToChat($"  Queue counts - Clappable: {clappableItems.Count}, Aetheria: {chunkableAetheria.Count}, Corrupted: {chunkableCorruptedWeapons.Count}");
@@ -745,6 +796,18 @@ namespace UtilityBelt.Tools.Leaftide {
                     }
                 }
                 return; // Don't do anything else while waiting for chunk result
+            }
+
+            // Add clap timeout handling
+            if (waitingForClapResult) {
+                double timeSinceClapAttempt = (DateTime.Now - clapAttemptTime).TotalMilliseconds;
+                if (timeSinceClapAttempt > 10000) { // 10 second timeout for clapping
+                    Logger.Debug("[AutoClap] Timeout after 10s, assuming clap failed or succeeded silently");
+                    waitingForClapResult = false;
+                    lastClapTime = DateTime.MinValue; // Allow immediate retry
+                    UpdateActionFlags(); // Re-evaluate what's possible
+                }
+                return; // Don't do anything else while waiting for clap result
             }
 
             // Only proceed if not busy and at least one auto-action is enabled
@@ -830,9 +893,11 @@ namespace UtilityBelt.Tools.Leaftide {
                 // Only now do we need to check aetheria levels for clapping (assessment required)
                 var inv = UB.Core.WorldFilter.GetInventory();
 
-                // Check for Red Coalesced Aetheria (Type 42636) - level 3 and below only
-                bool hasRed = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3);
-                bool hasBlue = inv.Any(i => i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3);
+                // Check for both raw Coalesced Aetheria AND aetheria chunks
+                bool hasRed = inv.Any(i => (i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3) ||
+                                           i.Name == "Red Aetheria Chunk");
+                bool hasBlue = inv.Any(i => (i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3) ||
+                                            i.Name == "Blue Aetheria Chunk");
 
                 // Check trinkets again (basic info, no assessment)
                 bool hasEmpTrinket = inv.Any(i => i.Name == "Ancient Empyrean Trinket");
@@ -844,9 +909,11 @@ namespace UtilityBelt.Tools.Leaftide {
 
                 if (canClapRed || canClapBlue) {
                     Logger.Debug("[AutoClap] Materials available, executing /clap all");
+                    waitingForClapResult = true;
+                    clapAttemptTime = DateTime.Now;
                     UB.Core.Actions.InvokeChatParser("/clap all");
-                    lastClapTime = DateTime.Now;
-                    lastClapInterval = 0; // Reset interval so next cycle calculates a new random offset
+                    // Don't set lastClapTime yet - wait for success confirmation
+                    //lastClapInterval = 0; // Reset interval so next cycle calculates a new random offset
                 }
                 else {
                     // Update flags since clapping conditions changed
@@ -901,11 +968,18 @@ namespace UtilityBelt.Tools.Leaftide {
                 var corruptedWep = chunkableCorruptedWeapons.FirstOrDefault(); // Use queue instead of scanning inventory
                 
                 if (hammer != null && corruptedWep != null) {
-                    UB.Core.Actions.SelectItem(corruptedWep.Id);
-                    UB.Core.Actions.UseItem(hammer.Id, 1, corruptedWep.Id);
-                    waitingForChunkResult = true;
-                    lastChunkTime = DateTime.Now;
-                    Logger.Debug($"[AutoChunk] Attempting chunk (retry {retryCount + 1}/{MaxRetries})");
+                    // Double-check loot profile rule before chunking
+                    if (ShouldChunkCorruptedWeapon(corruptedWep)) {
+                        UB.Core.Actions.SelectItem(corruptedWep.Id);
+                        UB.Core.Actions.UseItem(hammer.Id, 1, corruptedWep.Id);
+                        waitingForChunkResult = true;
+                        lastChunkTime = DateTime.Now;
+                        Logger.Debug($"[AutoChunk] Attempting corrupted weapon chunk (retry {retryCount + 1}/{MaxRetries}): {corruptedWep.Name}");
+                    } else {
+                        Logger.Debug($"[Leaftide] Corrupted weapon no longer matches loot profile rule, removing from queue: {corruptedWep.Name}");
+                        chunkableCorruptedWeapons.Remove(corruptedWep);
+                        UpdateActionFlags();
+                    }
                 }
                 else {
                     // Update flags since chunking conditions changed   
@@ -919,7 +993,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
         private void Core_ChatBoxMessage(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
             if (waitingForChunkResult && e.Text != null) {
-                // Simple success/failure detection
+                // Simple success/failure detection for aetheria chunking
                 if (e.Text.Contains("You smash the aetheria with the hammer.") ||
                     e.Text.Contains("The two artifacts link together effortlessly.") ||
                     e.Text.Contains("You successfully chunk the aetheria.") ||
@@ -929,8 +1003,70 @@ namespace UtilityBelt.Tools.Leaftide {
                     waitingForChunkResult = false;
                     retryCount = 0; // Reset retry count on success/failure
                     UpdateActionFlags();
-                    Logger.Debug("[AutoChunk] Success/failure message detected, resetting waitingForChunkResult and retry count");
+                    Logger.Debug("[AutoChunk] Aetheria success/failure message detected, resetting waitingForChunkResult and retry count");
                 }
+                
+                // Success/failure detection for corrupted weapon chunking
+                if (e.Text.Contains("The corrupted weapon is crushed into a fine powder.") ||
+                    e.Text.Contains("You smash the corrupted weapon with the hammer.") ||
+                    e.Text.Contains("The corrupted weapon shatters into fragments.") ||
+                    e.Text.Contains("You fail to chunk the corrupted weapon.") ||
+                    e.Text.Contains("The corrupted weapon is too powerful to chunk.") ||
+                    e.Text.Contains("You cannot chunk this corrupted weapon.")) {
+                    waitingForChunkResult = false;
+                    retryCount = 0; // Reset retry count on success/failure
+                    UpdateActionFlags();
+                    Logger.Debug("[AutoChunk] Corrupted weapon success/failure message detected, resetting waitingForChunkResult and retry count");
+                }
+            }
+            
+            // Add clap result detection
+            if (waitingForClapResult && e.Text != null && (
+                e.Text.Contains("enlightened coin") || 
+                e.Text.Contains("Weakly Enlightened Coins") ||
+                e.Text.Contains("Enlightened Coins") ||
+                e.Text.Contains("Deposited") && e.Text.Contains("Enlightened Coins") ||
+                e.Text.Contains("Deposited") && e.Text.Contains("Weakly Enlightened Coins") ||
+                e.Text.Contains("clap") && e.Text.Contains("success") ||
+                e.Text.Contains("combine") && e.Text.Contains("success") ||
+                e.Text.Contains("Deposited") && e.Text.Contains("Total cost") ||
+                e.Text.Contains("Deposited") && e.Text.Contains("pyreals"))) {
+                // Clap was successful, reset state and allow chunking
+                waitingForClapResult = false;
+                lastClapTime = DateTime.Now; // Mark as successful clap
+                lastClapInterval = 0; // Reset interval for next cycle
+                
+                // Refresh queues after successful clap since materials were consumed
+                Logger.Debug("[AutoClap] Success message detected, refreshing queues after successful clap");
+                // Use a timer to refresh queues after a short delay to ensure inventory is updated
+                System.Threading.Timer refreshTimer = null;
+                refreshTimer = new System.Threading.Timer(_ => {
+                    InitializeQueues(); // Re-scan inventory and rebuild queues
+                    UpdateActionFlags(); // Re-evaluate what's possible
+                    refreshTimer?.Dispose();
+                }, null, 1000, System.Threading.Timeout.Infinite); // 1 second delay
+            }
+            else if (waitingForClapResult && e.Text != null && (
+                e.Text.Contains("items refuse to combine") || 
+                e.Text.Contains("don't have the right materials") || 
+                e.Text.Contains("cannot combine") ||
+                e.Text.Contains("clap") && e.Text.Contains("fail") ||
+                e.Text.Contains("combine") && e.Text.Contains("fail") ||
+                e.Text.Contains("materials") && e.Text.Contains("insufficient") ||
+                e.Text.Contains("not enough") && e.Text.Contains("materials"))) {
+                // Clap failed, reset state and allow immediate retry
+                waitingForClapResult = false;
+                lastClapTime = DateTime.MinValue; // Allow immediate retry
+                
+                // Refresh queues after failed clap to ensure accurate state
+                Logger.Debug("[AutoClap] Failure message detected, refreshing queues and allowing immediate retry");
+                // Use a timer to refresh queues after a short delay to ensure inventory is updated
+                System.Threading.Timer refreshTimer = null;
+                refreshTimer = new System.Threading.Timer(_ => {
+                    InitializeQueues(); // Re-scan inventory and rebuild queues
+                    UpdateActionFlags(); // Re-evaluate what's possible
+                    refreshTimer?.Dispose();
+                }, null, 1000, System.Threading.Timeout.Infinite); // 1 second delay
             }
         }
 
@@ -951,6 +1087,51 @@ namespace UtilityBelt.Tools.Leaftide {
             Logger.WriteToChat($"  Inventory events subscribed: {isInventoryEventSubscribed}");
             Logger.WriteToChat($"  canClap: {canClap}");
             Logger.WriteToChat($"  canChunk: {canChunk}");
+        }
+
+        [CommandPattern("refreshqueues", @"^$")]
+        public void DoRefreshQueues(string command, Match args) {
+            Logger.WriteToChat("[Leaftide] Manually refreshing queues...");
+            InitializeQueues();
+            UpdateActionFlags();
+            Logger.WriteToChat("[Leaftide] Queue refresh complete!");
+        }
+
+        [CommandPattern("lootprofilestatus", @"^$")]
+        public void DoLootProfileStatus(string command, Match args) {
+            Logger.WriteToChat("[Leaftide] Corrupted Weapon Loot Profile Status:");
+            Logger.WriteToChat($"  AutoChunkCorrupted Enabled: {AutoChunkCorrupted.Value}");
+            Logger.WriteToChat($"  Corrupted Weapons in Queue: {chunkableCorruptedWeapons.Count}");
+            Logger.WriteToChat($"  Note: Uses currently loaded VTank loot profile");
+            Logger.WriteToChat($"  Rule required: 'Chunk Corrupted'");
+        }
+
+        [CommandPattern("debug", @"^(?<enable>on|off)$")]
+        public void DoDebug(string command, Match args) {
+            bool enable = args.Groups["enable"].Value.ToLower() == "on";
+            DebugMode.Value = enable;
+            if (enable) {
+                Logger.WriteToChat("[Leaftide] Debug mode enabled - detailed logging will be shown");
+                Logger.WriteToChat("[Leaftide] Use '/debug off' to disable");
+            } else {
+                Logger.WriteToChat("[Leaftide] Debug mode disabled");
+            }
+        }
+
+        // Add centralized clap timing logic
+        private bool ShouldAllowClapping() {
+            if (lastClapTime == DateTime.MinValue) return true;
+            
+            // Calculate interval if not already set
+            if (lastClapInterval == 0) {
+                int baseInterval = Math.Max(CheckClapIntervalMs.Value, (5 * 60 * 1000));
+                int randomOffset = new Random().Next(-120000, 120001); // ±120 seconds in milliseconds
+                lastClapInterval = baseInterval + randomOffset;
+                Logger.Debug($"[Leaftide] Calculated clap interval: {lastClapInterval}ms (base: {baseInterval}ms, random: {randomOffset}ms)");
+            }
+            
+            bool timeHasPassed = (DateTime.Now - lastClapTime).TotalMilliseconds >= lastClapInterval;
+            return timeHasPassed;
         }
 
         protected override void Dispose(bool disposing) {

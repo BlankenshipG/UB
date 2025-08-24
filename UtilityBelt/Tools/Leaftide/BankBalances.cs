@@ -812,7 +812,11 @@ namespace UtilityBelt.Tools {
             try {
                 UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
 
-                // Add a small delay to ensure UBLoader is ready
+                // Add random stagger to prevent login spikes (2-8 second range)
+                int baseDelay = 2000; // 2 second base delay
+                int randomStagger = new Random().Next(0, 6001); // 0-6 seconds additional
+                int totalDelay = baseDelay + randomStagger;
+                
                 System.Threading.Timer delayTimer = null;
                 delayTimer = new System.Threading.Timer(_ => {
                     try {
@@ -822,7 +826,7 @@ namespace UtilityBelt.Tools {
                     catch (Exception ex) {
                         Logger.LogException(ex);
                     }
-                }, null, 2000, System.Threading.Timeout.Infinite); // 2 second delay
+                }, null, totalDelay, System.Threading.Timeout.Infinite);
             }
             catch (Exception ex) {
                 // Don't log here - might cause the same issue
