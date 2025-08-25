@@ -62,21 +62,21 @@
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="AutoChunkButton" left="315" top="3" width="70" height="18" text="Chunk" justify="Right">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-    <control progid="DecalControls.PushButton" name="AutoClapButton" left="390" top="3" width="70" height="18" text="Clap" justify="Right">
+    <control progid="DecalControls.PushButton" name="TBDButton" left="315" top="3" width="70" height="18" text="Sur Str" justify="Right">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
 
     <!-- Quick Actions Row 2 -->
-    <control progid="DecalControls.PushButton" name="AutoEnlightenButton" left="165" top="30" width="70" height="18" text="Enlight" justify="Right">
+    <control progid="DecalControls.PushButton" name="AutoChunkButton" left="165" top="30" width="70" height="18" text="Ch Aeth" justify="Right">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="TBDButton" left="240" top="30" width="70" height="18" text="Sur Str" justify="Right">
+    <control progid="DecalControls.PushButton" name="AutoChunkCorruptedButton" left="240" top="30" width="70" height="18" text="Ch Cor" justify="Right">
+      <fontface>Tahoma</fontface>
+      <fontsize>7</fontsize>
+    </control>
+    <control progid="DecalControls.PushButton" name="AutoClapButton" left="315" top="30" width="70" height="18" text="Clap" justify="Right">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>

@@ -66,7 +66,6 @@ namespace UtilityBelt.Tools {
         public readonly Setting<bool> ShowConvertedCoins = new Setting<bool>(true);
 
         [Summary("Debug chat message parsing")]
-        [Description("Note: Debug output is now controlled by Leaftide's debug mode setting")]
         public readonly Setting<bool> DebugChatParsing = new Setting<bool>(true);
         #endregion
 
@@ -678,22 +677,7 @@ namespace UtilityBelt.Tools {
         /// </summary>
         private bool IsLeaftideDebugEnabled() {
             try {
-                // Try to get the Leaftide tool instance and check its debug mode
-                var leaftideTool = UB.Tools.FirstOrDefault(t => t.GetType().Name == "Leaftide");
-                if (leaftideTool != null) {
-                    // Use reflection to get the DebugMode setting value
-                    var debugModeProperty = leaftideTool.GetType().GetProperty("DebugMode");
-                    if (debugModeProperty != null) {
-                        var debugModeSetting = debugModeProperty.GetValue(leaftideTool);
-                        if (debugModeSetting != null) {
-                            var valueProperty = debugModeSetting.GetType().GetProperty("Value");
-                            if (valueProperty != null) {
-                                return (bool)valueProperty.GetValue(debugModeSetting);
-                            }
-                        }
-                    }
-                }
-                return false; // Default to false if we can't determine
+                return UB.Leaftide.DebugMode.Value;
             }
             catch {
                 return false; // Default to false on any error

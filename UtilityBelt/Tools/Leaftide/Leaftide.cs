@@ -44,8 +44,7 @@ namespace UtilityBelt.Tools.Leaftide {
         public readonly Setting<int> ChunkUnderLevel = new Setting<int>(4);
 
         // Auto-Chunk Corrupted Weapons Settings
-        [Summary("Enable automatic chunking of corrupted weapons based on loot profile rules")]
-        [Description("Note: Requires a loot profile rule named exactly 'Chunk Corrupted' in your currently loaded VTank loot profile")]
+        [Summary("Enable automatic chunking of corrupted weapons based on loaded vtank loot profile rules. Will chunk anything matching rule named 'Chunk Corrupted'")]
         public readonly Setting<bool> AutoChunkCorrupted = new Setting<bool>(false);
 
         // Auto-Clap Settings

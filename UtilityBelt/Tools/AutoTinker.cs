@@ -449,6 +449,10 @@ The Rend All button will automatically do the following:
             tinkerJobManager.ScanInventory();
 
             new Assessor.Job(UB.Assessor, ref itemsToId, (_) => { }, () => {
+                // Unregister event handlers to prevent duplicates
+                tinkerJobManager.AutoImbueListFinished -= AutoImbueList_Finished;
+                tinkerJobManager.AutoImbueListChanged -= AutoImbueList_Changed;
+                
                 tinkerJobManager.AutoImbueListFinished += AutoImbueList_Finished;
                 tinkerJobManager.AutoImbueListChanged += AutoImbueList_Changed;
                 WriteToChat("done scanning");
@@ -499,6 +503,10 @@ The Rend All button will automatically do the following:
             tinkerJobManager.ScanInventory();
 
             new Assessor.Job(UB.Assessor, ref itemsToId, (_) => { }, () => {
+                // Unregister event handlers to prevent duplicates
+                tinkerJobManager.AutoImbueListFinished -= AutoImbueList_Finished;
+                tinkerJobManager.AutoImbueListChanged -= AutoImbueList_Changed;
+                
                 tinkerJobManager.AutoImbueListFinished += AutoImbueList_Finished;
                 tinkerJobManager.AutoImbueListChanged += AutoImbueList_Changed;
                 tinkerJobManager.CreatePossibleMaterialList(null, true);

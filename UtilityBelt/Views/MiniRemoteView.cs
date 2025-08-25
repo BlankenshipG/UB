@@ -16,10 +16,10 @@ namespace UtilityBelt.Views {
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
             { "AutoDispelButton", "DispelTool.Enabled" },
             { "AutoDuleHealerButton", "DuleHealer.Enabled" },
+            { "TBDButton", "SurgingStrength.Enabled" }, // Connected to SurgingStrength tool
             { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
-            { "AutoClapButton", "Leaftide.AutoClapEnabled" },
-            { "AutoEnlightenButton", "Enlightenment.AutoEnlightenEnabled" },
-            { "TBDButton", "SurgingStrength.Enabled" } // Connected to SurgingStrength tool
+            { "AutoChunkCorruptedButton", "Leaftide.AutoChunkCorrupted" },
+            { "AutoClapButton", "Leaftide.AutoClapEnabled" }
         };
 
         // Statistics display controls - Column 1: Pyreals/hr, XP/hr, Lum/hr
@@ -45,23 +45,39 @@ namespace UtilityBelt.Views {
 
         public void Init() {
             if (view == null) {
+                Logger.WriteToChat("MiniRemote: Failed to create view");
                 return;
             }
 
-            view.UserResizeable = false;
-            view.Visible = false;
-            view.ShowInBar = false;
-
             try {
-                view.Icon = GetIcon();
+                // Make window resizable and movable
+                view.UserResizeable = true;
+                view.Visible = false;
+                view.ShowInBar = false;
+
+                // Set initial size and position
+                view.Width = 660;
+                view.Height = 120;
+                view.Location = new Point(100, 100);
+
+                try {
+                    view.Icon = GetIcon();
+                }
+                catch (Exception ex) {
+                    Logger.Debug($"MiniRemote: Could not set icon: {ex.Message}");
+                    // Use default icon from XML
+                }
+
+                SetupToggleButtons();
+                SetupCustomButtons();
+                SetupStatistics();
+                
+                Logger.Debug("MiniRemote: View initialized successfully");
             }
             catch (Exception ex) {
-                // Use default icon from XML
+                Logger.WriteToChat($"MiniRemote: Error initializing view: {ex.Message}");
+                Logger.LogException(ex);
             }
-
-            SetupToggleButtons();
-            SetupCustomButtons();
-            SetupStatistics();
         }
 
         private void SetupToggleButtons() {
@@ -69,16 +85,23 @@ namespace UtilityBelt.Views {
                 try {
                     var hudButton = (HudButton)view[kv.Key];
                     if (hudButton == null) {
+                        Logger.Debug($"MiniRemote: Button {kv.Key} not found in view");
                         continue;
                     }
 
                     var setting = GetSettingPropFromText(kv.Value);
                     if (setting == null) {
+                        // Tool not available - disable button and show warning
+                        hudButton.Text = GetButtonText(kv.Key);
+                        hudButton.Visible = false;
+                        hudButton.OverlayImage = 0x060011F8; // Red X
+                        Logger.Debug($"MiniRemote: Tool setting {kv.Value} not found - button {kv.Key} disabled");
                         continue;
                     }
 
                     // Set initial button text
                     hudButton.Text = GetButtonText(kv.Key);
+                    hudButton.Visible = true;
                     
                     UpdateButton(kv);
 
@@ -90,7 +113,10 @@ namespace UtilityBelt.Views {
                         try {
                             UpdateButton(new KeyValuePair<string, string>(buttonKey, settingValue));
                         }
-                        catch (Exception ex) { Logger.LogException(ex); }
+                        catch (Exception ex) { 
+                            Logger.LogException(ex);
+                            Logger.Debug($"MiniRemote: Error updating button {buttonKey}: {ex.Message}");
+                        }
                     };
 
                     hudButton.Hit += (s, e) => {
@@ -100,11 +126,15 @@ namespace UtilityBelt.Views {
                                 Logger.WriteToChat(capturedSetting.Setting.FullDisplayValue());
                             }
                         }
-                        catch (Exception ex) { Logger.LogException(ex); }
+                        catch (Exception ex) { 
+                            Logger.LogException(ex);
+                            Logger.WriteToChat($"MiniRemote: Failed to toggle {buttonKey}: {ex.Message}");
+                        }
                     };
                 }
                 catch (Exception ex) {
                     Logger.LogException(ex);
+                    Logger.WriteToChat($"MiniRemote: Error setting up button {kv.Key}: {ex.Message}");
                 }
             }
         }
@@ -116,19 +146,25 @@ namespace UtilityBelt.Views {
                 try { LumText = (HudStaticText)view["LumText"]; } catch { LumText = null; }
                 try { CoinText = (HudStaticText)view["CoinText"]; } catch { CoinText = null; }
                 try { PyrealsText = (HudStaticText)view["PyrealsText"]; } catch { PyrealsText = null; }
-                try { XPText = (HudStaticText)view["XPText"]; } catch { XPText = null; }
-                try { LumText = (HudStaticText)view["LumText"]; } catch { LumText = null; }
-                
-                // Initialize Column 2 controls
-                try { CoinText = (HudStaticText)view["CoinText"]; } catch { CoinText = null; }
                 try { ConvertedCoinsText = (HudStaticText)view["ConvertedCoinsText"]; } catch { ConvertedCoinsText = null; }
                 try { SessionTimeText = (HudStaticText)view["SessionTimeText"]; } catch { SessionTimeText = null; }
+                
+                // Initialize bank balance controls
                 try { BankText = (HudStaticText)view["BankText"]; } catch { BankText = null; }
                 try { BankLumText = (HudStaticText)view["BankLumText"]; } catch { BankLumText = null; }
                 try { BankLKText = (HudStaticText)view["BankLKText"]; } catch { BankLKText = null; }
                 try { BankMKText = (HudStaticText)view["BankMKText"]; } catch { BankMKText = null; }
                 try { BankCoinText = (HudStaticText)view["BankCoinText"]; } catch { BankCoinText = null; }
                 try { BankWEText = (HudStaticText)view["BankWEText"]; } catch { BankWEText = null; }
+
+                // Check if StatusHUD is available
+                if (UB.StatusHUD == null) {
+                    Logger.WriteToChat("MiniRemote: StatusHUD not available - statistics will show basic values");
+                    // Set fallback text for all statistics
+                    SetFallbackStatistics();
+                } else {
+                    Logger.Debug("MiniRemote: StatusHUD available - full statistics enabled");
+                }
 
                 // Initialize and start the update timer for statistics
                 updateStatsTimer = new System.Windows.Forms.Timer();
@@ -138,6 +174,23 @@ namespace UtilityBelt.Views {
 
                 // Initial update
                 UpdateStats();
+                
+                Logger.Debug("MiniRemote: Statistics setup completed");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"MiniRemote: Error setting up statistics: {ex.Message}");
+            }
+        }
+
+        private void SetFallbackStatistics() {
+            try {
+                if (XPText != null) XPText.Text = "XP: StatusHUD Required";
+                if (LumText != null) LumText.Text = "Lum: StatusHUD Required";
+                if (CoinText != null) CoinText.Text = "Coins: StatusHUD Required";
+                if (PyrealsText != null) PyrealsText.Text = "Pyr: StatusHUD Required";
+                if (ConvertedCoinsText != null) ConvertedCoinsText.Text = "Conv: StatusHUD Required";
+                if (SessionTimeText != null) SessionTimeText.Text = "Time: StatusHUD Required";
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -502,16 +555,16 @@ namespace UtilityBelt.Views {
                     return "Dispel";
                 case "AutoDuleHealerButton":
                     return "Dule";
-                case "AutoChunkButton":
-                    return "Chunk";
-                case "AutoClapButton":
-                    return "Clap";
-                case "AutoEnlightenButton":
-                    return "Enlight";
-                case "StatusHUDResetButton":
-                    return "ResetXP";
                 case "TBDButton":
                     return "Sur Str";
+                case "AutoChunkButton":
+                    return "Ch Aeth";
+                case "AutoChunkCorruptedButton":
+                    return "Ch Cor";
+                case "AutoClapButton":
+                    return "Clap";
+                case "StatusHUDResetButton":
+                    return "ResetXP";
                 case "OpenSettingsButton":
                     return "Settings";
                 default:

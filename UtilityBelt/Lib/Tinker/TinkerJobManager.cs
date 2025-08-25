@@ -180,12 +180,12 @@ namespace UtilityBelt.Lib.Tinker {
             }
 
             foreach (var kvp in damageTypeCounts.OrderBy(x => x.Key)) {
-                Logger.WriteToChat($"  Damage Type {kvp.Key}: {kvp.Value} items");
+                //Logger.WriteToChat($"  Damage Type {kvp.Key}: {kvp.Value} items");
                 foreach (var itemName in damageTypeItems[kvp.Key].Take(3)) {
-                    Logger.WriteToChat($"    - {itemName}");
+                //    Logger.WriteToChat($"    - {itemName}");
                 }
                 if (damageTypeItems[kvp.Key].Count > 3) {
-                    Logger.WriteToChat($"    - ... and {damageTypeItems[kvp.Key].Count - 3} more");
+                //    Logger.WriteToChat($"    - ... and {damageTypeItems[kvp.Key].Count - 3} more");
                 }
             }
         }
@@ -210,9 +210,9 @@ namespace UtilityBelt.Lib.Tinker {
             imbueCount = 0;
             TinkerableItemDict = dict;
 
-            Logger.WriteToChat($"AutoTinker Debug: CreateTinkerableItemsList called with {dict.Count} items, multi={multi}");
+            //Logger.WriteToChat($"AutoTinker Debug: CreateTinkerableItemsList called with {dict.Count} items, multi={multi}");
             if (!multi) {
-                Logger.WriteToChat($"AutoTinker Debug: Single mode - dmgType='{dmgType}', salType='{salType}'");
+            //    Logger.WriteToChat($"AutoTinker Debug: Single mode - dmgType='{dmgType}', salType='{salType}'");
             }
 
             if (multi) {
@@ -222,7 +222,7 @@ namespace UtilityBelt.Lib.Tinker {
                 ProcessSpecificDamageType(dmgType, salType);
             }
 
-            Logger.WriteToChat($"AutoTinker Debug: Finished processing, created {jobs.Count} jobs");
+            //Logger.WriteToChat($"AutoTinker Debug: Finished processing, created {jobs.Count} jobs");
             AutoImbueListFinished?.Invoke(this, EventArgs.Empty);
         }
 
@@ -292,7 +292,7 @@ namespace UtilityBelt.Lib.Tinker {
 
         public void WriteSalvageToBeApplied() {
             foreach (var sal in salvageToBeApplied) {
-                Logger.WriteToChat(sal.ToString());
+            //    Logger.WriteToChat(sal.ToString());
             }
         }
 
@@ -440,7 +440,7 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void ProcessAllDamageTypes(string salType) {
-            Logger.WriteToChat($"AutoTinker Debug: Processing all damage types with salvage '{salType}'");
+            //Logger.WriteToChat($"AutoTinker Debug: Processing all damage types with salvage '{salType}'");
 
             // Get the material ID for the selected salvage type
             int materialId = -1;
@@ -448,17 +448,17 @@ namespace UtilityBelt.Lib.Tinker {
                 materialId = Util.FileService.MaterialTable.GetByName(salType).Id;
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
                 return;
             }
 
             List<ObjectClass> allowedObjectClasses;
             try {
                 allowedObjectClasses = TinkerType.IsImbuePossible(materialId);
-                Logger.WriteToChat($"AutoTinker Debug: Allowed object classes for {salType}: {string.Join(", ", allowedObjectClasses)}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Allowed object classes for {salType}: {string.Join(", ", allowedObjectClasses)}");
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to get allowed classes for '{salType}': {ex.Message}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Failed to get allowed classes for '{salType}': {ex.Message}");
                 return;
             }
 
@@ -479,17 +479,17 @@ namespace UtilityBelt.Lib.Tinker {
 
                 if (isObjectClassAllowed) {
                     itemsMatched++;
-                    Logger.WriteToChat($"AutoTinker Debug: MATCH - {Util.GetObjectName(item.Key)} matches criteria");
+                //    Logger.WriteToChat($"AutoTinker Debug: MATCH - {Util.GetObjectName(item.Key)} matches criteria");
                     BuildSalvageToBeApplied(worldObject, salType, "imbue", 1);
                     BuildTinkerList(worldObject, 0, "imbue", 1);
                 }
             }
 
-            Logger.WriteToChat($"AutoTinker Debug: Summary - Processed: {itemsProcessed}, CanBeImbued: {itemsCanBeImbued}, Matched: {itemsMatched}");
+            //Logger.WriteToChat($"AutoTinker Debug: Summary - Processed: {itemsProcessed}, CanBeImbued: {itemsCanBeImbued}, Matched: {itemsMatched}");
         }
 
         private void ProcessSpecificDamageType(string dmgType, string salType) {
-            Logger.WriteToChat($"AutoTinker Debug: Processing dmgType='{dmgType}', salType='{salType}'");
+            //Logger.WriteToChat($"AutoTinker Debug: Processing dmgType='{dmgType}', salType='{salType}'");
 
             // Show what damage types are actually in inventory
             DebugDamageTypes();
@@ -503,10 +503,10 @@ namespace UtilityBelt.Lib.Tinker {
             uint dmgTypeID;
             try {
                 dmgTypeID = (uint)Enum.Parse(typeof(DamageTypes), dmgType.Trim());
-                Logger.WriteToChat($"AutoTinker Debug: Parsed damage type ID = {dmgTypeID}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Parsed damage type ID = {dmgTypeID}");
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to parse damage type '{dmgType}': {ex.Message}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Failed to parse damage type '{dmgType}': {ex.Message}");
                 return;
             }
 
@@ -516,17 +516,17 @@ namespace UtilityBelt.Lib.Tinker {
                 salvageMaterialId = Util.FileService.MaterialTable.GetByName(salType).Id;
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
                 return;
             }
 
             List<ObjectClass> allowedObjectClasses;
             try {
                 allowedObjectClasses = TinkerType.IsImbuePossible(salvageMaterialId);
-                Logger.WriteToChat($"AutoTinker Debug: Allowed object classes for {salType}: {string.Join(", ", allowedObjectClasses)}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Allowed object classes for {salType}: {string.Join(", ", allowedObjectClasses)}");
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to get allowed classes for '{salType}': {ex.Message}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Failed to get allowed classes for '{salType}': {ex.Message}");
                 return;
             }
 
@@ -539,7 +539,7 @@ namespace UtilityBelt.Lib.Tinker {
                 materialId = Util.FileService.MaterialTable.GetByName(salType).Id;
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
+            //    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
                 return;
             }
 
@@ -552,7 +552,7 @@ namespace UtilityBelt.Lib.Tinker {
                     salvageMaterialId = Util.FileService.MaterialTable.GetByName(salType).Id;
                 }
                 catch (Exception ex) {
-                    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
+                //    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
                     continue;
                 }
 
@@ -572,7 +572,7 @@ namespace UtilityBelt.Lib.Tinker {
 
                 if (isDamageTypeMatch && isObjectClassAllowed) {
                     itemsMatched++;
-                    Logger.WriteToChat($"AutoTinker Debug: MATCH - {Util.GetObjectName(item.Key)} matches criteria");
+                //    Logger.WriteToChat($"AutoTinker Debug: MATCH - {Util.GetObjectName(item.Key)} matches criteria");
                     BuildSalvageToBeApplied(worldObject, salType, "imbue", 1);
                     BuildTinkerList(worldObject, 0, "imbue", 1);
                 }
@@ -581,7 +581,7 @@ namespace UtilityBelt.Lib.Tinker {
                 }
             }
 
-            Logger.WriteToChat($"AutoTinker Debug: Summary - Processed: {itemsProcessed}, CanBeImbued: {itemsCanBeImbued}, Matched: {itemsMatched}");
+            //Logger.WriteToChat($"AutoTinker Debug: Summary - Processed: {itemsProcessed}, CanBeImbued: {itemsCanBeImbued}, Matched: {itemsMatched}");
         }
 
         private void ProcessAllSalvageTypes(string dmgType) {
@@ -696,13 +696,13 @@ namespace UtilityBelt.Lib.Tinker {
                     materialId = Util.FileService.MaterialTable.GetByName(salType).Id;
                 }
                 catch (Exception ex) {
-                    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
+                //    Logger.WriteToChat($"AutoTinker Debug: Failed to get material ID for '{salType}': {ex.Message}");
                 }
             }
 
             int nextSal = GetNextSalvageBag(materialId > 0 ? materialId : 0);
             if (nextSal == 0) {
-                Logger.WriteToChat("no salvage matches... quitting");
+                //Logger.WriteToChat("no salvage matches... quitting");
                 return;
             }
             salvageToBeApplied.Add(CoreManager.Current.WorldFilter[nextSal].Values(LongValueKey.Material));
@@ -722,7 +722,7 @@ namespace UtilityBelt.Lib.Tinker {
                 else {
                     nextSal = GetNextSalvageBag();
                     if (nextSal == 0) {
-                        Logger.WriteToChat("no salvage matches... quitting");
+                    //    Logger.WriteToChat("no salvage matches... quitting");
                         break;
                     }
                     salvageToBeApplied.Add(CoreManager.Current.WorldFilter[nextSal].Values(LongValueKey.Material));
@@ -782,10 +782,10 @@ namespace UtilityBelt.Lib.Tinker {
                 if (salvageType != -1) {
                     bool hasSpecificImbue = LeaftideImbueHelper.HasSpecificLeaftideImbue(wo, salvageType);
                     notAlreadyImbued = !hasSpecificImbue;
-                    Logger.WriteToChat($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} - SalvageType: {salvageType}, HasSpecificImbue: {hasSpecificImbue}, NotAlreadyImbued: {notAlreadyImbued}");
+                //    Logger.WriteToChat($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} - SalvageType: {salvageType}, HasSpecificImbue: {hasSpecificImbue}, NotAlreadyImbued: {notAlreadyImbued}");
                 }
                 else {
-                    Logger.WriteToChat($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} - SalvageType is -1, allowing imbue");
+                //    Logger.WriteToChat($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} - SalvageType is -1, allowing imbue");
                     // Allow imbues in general on Leaftide as long as not max tinkered
                     notAlreadyImbued = true;
                 }

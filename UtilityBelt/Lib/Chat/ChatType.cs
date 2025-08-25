@@ -57,6 +57,7 @@ namespace UtilityBelt.Lib.Chat {
         Debuff,
         NpcTells,
         VendorTells,
+        BankedLuminance,
         Unknown
     }
 }

@@ -9,6 +9,9 @@ using System.Linq; // Added for FirstOrDefault
 using ObjectClass = Decal.Adapter.Wrappers.ObjectClass;
 using Decal.Adapter.Wrappers; // For LongValueKey
 using UtilityBelt.Lib.Expressions; // For ExpressionWorldObject
+using System.Threading; // Added for Timer
+using Decal.Interop.Filters;
+using UtilityBelt.Tools.Leaftide; // For eAttributeID
 
 namespace UtilityBelt.Views {
     public class LeaftideView : BaseView {
@@ -87,6 +90,9 @@ namespace UtilityBelt.Views {
 
                 // Set up toggle buttons (similar to MainView)
                 SetupToggleButtons();
+
+                // Setup XP Calculator functionality
+                SetupXPCalculator();
 
                 // Subscribe/unsubscribe to RenderFrame for auto-chunk logic based on setting
                 UB.Leaftide.AutoChunkAetheria.Changed += (s, e) => {
@@ -223,136 +229,1135 @@ namespace UtilityBelt.Views {
         }
 
         private void SetupTrackingPage() {
-            Logger.WriteToChat("SetupTrackingPage called");
-            // Get UI controls for adding conversions
-            var itemNameInput = (VirindiViewService.Controls.HudTextBox)view["ItemNameInput"];
-            var conversionItemsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionItemsInput"];
-            var conversionCoinsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionCoinsInput"];
-            var addConversionButton = (VirindiViewService.Controls.HudButton)view["AddConversionButton"];
-                
-            // Get UI controls for display
-            var autoTrackingInfo = (VirindiViewService.Controls.HudStaticText)view["AutoTrackingInfo"];
-                
-            // Get display controls
-            var conversionRatesList = (VirindiViewService.Controls.HudList)view["ConversionRatesList"];
-            var removeConversionButton = (VirindiViewService.Controls.HudButton)view["RemoveConversionButton"];
-            var sessionSummary = (VirindiViewService.Controls.HudStaticText)view["SessionSummary"];
+            try {
+                Logger.WriteToChat("SetupTrackingPage called");
+                // Setup Tracking page controls
+                var questBonusListFilter = (HudTextBox)view["QuestBonusListFilter"];
+                var questBonusList = (HudList)view["QuestBonusList"];
+                var questBonusListRefresh = (HudButton)view["QuestBonusListRefresh"];
+                var questBonusListExport = (HudButton)view["QuestBonusListExport"];
+                var questBonusListRefreshLoading = (HudStaticText)view["QuestBonusListRefreshLoading"];
 
-            if (itemNameInput == null || conversionItemsInput == null || conversionCoinsInput == null || addConversionButton == null || 
-                conversionRatesList == null || removeConversionButton == null || sessionSummary == null) {
-                Logger.Debug("Some tracking UI controls not found in SetupTrackingPage");
-                Logger.Debug($"Controls found: ItemNameInput={itemNameInput != null}, ItemsInput={conversionItemsInput != null}, CoinsInput={conversionCoinsInput != null}, AddButton={addConversionButton != null}, List={conversionRatesList != null}, RemoveButton={removeConversionButton != null}, Summary={sessionSummary != null}");
-                return;
+                if (questBonusListFilter != null) {
+                    questBonusListFilter.Change += (s, e) => {
+                        try {
+                            // FilterQuestBonusList(); // TODO: Implement this method
+                            Logger.WriteToChat("Quest Bonus List filter not yet implemented");
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+
+                if (questBonusListRefresh != null) {
+                    questBonusListRefresh.Hit += (s, e) => {
+                        try {
+                            // RefreshQuestBonusList(); // TODO: Implement this method
+                            Logger.WriteToChat("Quest Bonus List refresh not yet implemented");
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+
+                if (questBonusListExport != null) {
+                    questBonusListExport.Hit += (s, e) => {
+                        try {
+                            // ExportQuestBonusList(); // TODO: Implement this method
+                            Logger.WriteToChat("Quest Bonus List export not yet implemented");
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+
+                Logger.Debug("Tracking page setup completed");
             }
-
-            // Add conversion button handler
-            Logger.Debug("Setting up Add Conversion button handler");
-            addConversionButton.Hit += (s, e) => {
-                try {
-                    Logger.WriteToChat("Add conversion button clicked");
-                    
-                    var itemName = itemNameInput.Text?.Trim();
-                    var itemsText = conversionItemsInput.Text?.Trim();
-                    var coinsText = conversionCoinsInput.Text?.Trim();
-                    
-                    Logger.Debug($"Input values: Item='{itemName}', Items='{itemsText}', Coins='{coinsText}'");
-                    
-                    if (string.IsNullOrEmpty(itemName) || string.IsNullOrEmpty(itemsText) || string.IsNullOrEmpty(coinsText)) {
-                        Logger.WriteToChat("Please enter item name, items count, and coins reward");
-                        return;
-                    }
-                    
-                    if (int.TryParse(itemsText, out int items) && int.TryParse(coinsText, out int coins) && items > 0 && coins > 0) {
-                        Logger.Debug($"Parsed values: Items={items}, Coins={coins}");
-                        
-                        // Add to StatusHUD conversions
-                        if (UB.StatusHUD != null) {
-                            UB.StatusHUD.AddItemConversion(itemName, items, coins);
-                            Logger.WriteToChat($"Added conversion: {items} {itemName} = {coins} coins");
-                            
-                            // Clear inputs
-                            itemNameInput.Text = "";
-                            conversionItemsInput.Text = "100";
-                            conversionCoinsInput.Text = "10";
-                            
-                            // Refresh displays
-                            UpdateConversionRatesList();
-                        }
-                        else {
-                            Logger.WriteToChat("StatusHUD is not available");
-                        }
-                    }
-                    else {
-                        Logger.WriteToChat("Please enter valid positive numbers for items and coins");
-                    }
-                }
-                catch (Exception ex) {
-                    Logger.WriteToChat($"Failed to add conversion: {ex.Message}");
-                    Logger.Debug($"Exception details: {ex}");
-                }
-            };
-
-            // Add click handler to track selection and highlight
-            conversionRatesList.Click += (s, row, col) => {
-                try {
-                    // Clear previous selection highlight
-                    if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
-                        var previousRow = conversionRatesList[selectedConversionRow];
-                        ((VirindiViewService.Controls.HudStaticText)previousRow[0]).TextColor = System.Drawing.Color.White;
-                        ((VirindiViewService.Controls.HudStaticText)previousRow[1]).TextColor = System.Drawing.Color.White;
-                        ((VirindiViewService.Controls.HudStaticText)previousRow[2]).TextColor = System.Drawing.Color.White;
-                    }
-                    
-                    // Set new selection
-                    selectedConversionRow = row;
-                    
-                    // Highlight selected row
-                    var selectedRow = conversionRatesList[row];
-                    ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).TextColor = System.Drawing.Color.Yellow;
-                    ((VirindiViewService.Controls.HudStaticText)selectedRow[1]).TextColor = System.Drawing.Color.Yellow;
-                    ((VirindiViewService.Controls.HudStaticText)selectedRow[2]).TextColor = System.Drawing.Color.Yellow;
-                    
-                    Logger.Debug($"Selected conversion row: {row}");
-                }
-                catch (Exception ex) {
-                    Logger.Debug($"Error highlighting row: {ex.Message}");
-                }
-            };
-            
-            // Remove conversion button handler
-            removeConversionButton.Hit += (s, e) => {
-                try {
-                    Logger.Debug("Remove conversion button clicked");
-                    
-                    if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
-                        var selectedRow = conversionRatesList[selectedConversionRow];
-                        var itemName = ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).Text;
-                        
-                        if (UB.StatusHUD != null) {
-                            UB.StatusHUD.RemoveItemConversion(itemName);
-                            Logger.WriteToChat($"Removed conversion for: {itemName}");
-                            
-                            // Reset selection and refresh displays
-                            selectedConversionRow = -1;
-                            UpdateConversionRatesList();
-                        }
-                    }
-                    else {
-                        Logger.WriteToChat("Please select an item from the list to remove");
-                    }
-                }
-                catch (Exception ex) {
-                    Logger.WriteToChat($"Failed to remove conversion: {ex.Message}");
-                    Logger.Debug($"Exception details: {ex}");
-                }
-            };
-
-            // Initial population and updates
-            UpdateConversionRatesList();
-            UpdateTrackingSummary();
-            Logger.Debug("Tracking page setup completed");
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
         }
 
+        private void SetupXPCalculator() {
+            try {
+                Logger.Debug("Setting up XP Calculator...");
+                
+                // Get XP Calculator controls
+                var xpRefreshButton = (HudButton)view["XPRefreshButton"];
+                var xpCalculateLevelButton = (HudButton)view["XPCalculateLevelButton"];
+                var xpTargetLevelInput = (HudTextBox)view["XPTargetLevelInput"];
+                
+                // Get attribute display controls
+                var xpStrengthDisplay = (HudStaticText)view["XPStrengthDisplay"];
+                var xpEnduranceDisplay = (HudStaticText)view["XPEnduranceDisplay"];
+                var xpCoordinationDisplay = (HudStaticText)view["XPCoordinationDisplay"];
+                var xpQuicknessDisplay = (HudStaticText)view["XPQuicknessDisplay"];
+                var xpFocusDisplay = (HudStaticText)view["XPFocusDisplay"];
+                var xpSelfDisplay = (HudStaticText)view["XPSelfDisplay"];
+                
+                // Get vital display controls
+                var xpHealthDisplay = (HudStaticText)view["XPHealthDisplay"];
+                var xpStaminaDisplay = (HudStaticText)view["XPStaminaDisplay"];
+                var xpManaDisplay = (HudStaticText)view["XPManaDisplay"];
+                
+                // Get other XP display controls
+                var xpCurrentLevel = (HudStaticText)view["XPCurrentLevel"];
+                var xpCurrentXPDisplay = (HudStaticText)view["XPCurrentXPDisplay"];
+                var xpUnassigned = (HudStaticText)view["XPUnassigned"];
+                var xpToTargetLevel = (HudStaticText)view["XPToTargetLevel"];
+                var xpLastUpdated = (HudStaticText)view["XPLastUpdated"];
+                var xpLevelBreakdown = (HudList)view["XPLevelBreakdown"];
+                
+                // Setup XP Refresh Button
+                if (xpRefreshButton != null) {
+                    xpRefreshButton.Hit += (s, e) => {
+                        try {
+                            RefreshXPCalculator();
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup XP Calculate Level Button
+                if (xpCalculateLevelButton != null) {
+                    xpCalculateLevelButton.Hit += (s, e) => {
+                        try {
+                            CalculateXPToLevel();
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup attribute +1/+10 buttons
+                SetupAttributeButtons();
+                
+                // Initial XP refresh
+                RefreshXPCalculator();
+                
+                Logger.Debug("XP Calculator setup completed");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error setting up XP Calculator: {ex.Message}");
+            }
+        }
+
+        private void SetupAttributeButtons() {
+            try {
+                // Setup Strength buttons
+                var xpStrengthPlus1 = (HudButton)view["XPStrengthPlus1"];
+                var xpStrengthPlus10 = (HudButton)view["XPStrengthPlus10"];
+                
+                if (xpStrengthPlus1 != null) {
+                    xpStrengthPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Strength", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpStrengthPlus10 != null) {
+                    xpStrengthPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Strength", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup Endurance buttons
+                var xpEndurancePlus1 = (HudButton)view["XPEndurancePlus1"];
+                var xpEndurancePlus10 = (HudButton)view["XPEndurancePlus10"];
+                
+                if (xpEndurancePlus1 != null) {
+                    xpEndurancePlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Endurance", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpEndurancePlus10 != null) {
+                    xpEndurancePlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Endurance", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup Coordination buttons
+                var xpCoordinationPlus1 = (HudButton)view["XPCoordinationPlus1"];
+                var xpCoordinationPlus10 = (HudButton)view["XPCoordinationPlus10"];
+                
+                if (xpCoordinationPlus1 != null) {
+                    xpCoordinationPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Coordination", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpCoordinationPlus10 != null) {
+                    xpCoordinationPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Coordination", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup Quickness buttons
+                var xpQuicknessPlus1 = (HudButton)view["XPQuicknessPlus1"];
+                var xpQuicknessPlus10 = (HudButton)view["XPQuicknessPlus10"];
+                
+                if (xpQuicknessPlus1 != null) {
+                    xpQuicknessPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Quickness", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpQuicknessPlus10 != null) {
+                    xpQuicknessPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Quickness", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup Focus buttons
+                var xpFocusPlus1 = (HudButton)view["XPFocusPlus1"];
+                var xpFocusPlus10 = (HudButton)view["XPFocusPlus10"];
+                
+                if (xpFocusPlus1 != null) {
+                    xpFocusPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Focus", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpFocusPlus10 != null) {
+                    xpFocusPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Focus", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup Self buttons
+                var xpSelfPlus1 = (HudButton)view["XPSelfPlus1"];
+                var xpSelfPlus10 = (HudButton)view["XPSelfPlus10"];
+                
+                if (xpSelfPlus1 != null) {
+                    xpSelfPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Self", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpSelfPlus10 != null) {
+                    xpSelfPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnAttribute("Self", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup Vital buttons
+                var xpHealthPlus1 = (HudButton)view["XPHealthPlus1"];
+                var xpHealthPlus10 = (HudButton)view["XPHealthPlus10"];
+                
+                if (xpHealthPlus1 != null) {
+                    xpHealthPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnVital("MaxHealth", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpHealthPlus10 != null) {
+                    xpHealthPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnVital("MaxHealth", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                var xpStaminaPlus1 = (HudButton)view["XPStaminaPlus1"];
+                var xpStaminaPlus10 = (HudButton)view["XPStaminaPlus10"];
+                
+                if (xpStaminaPlus1 != null) {
+                    xpStaminaPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnVital("MaxStamina", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpStaminaPlus10 != null) {
+                    xpStaminaPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnVital("MaxStamina", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                var xpManaPlus1 = (HudButton)view["XPManaPlus1"];
+                var xpManaPlus10 = (HudButton)view["XPManaPlus10"];
+                
+                if (xpManaPlus1 != null) {
+                    xpManaPlus1.Hit += (s, e) => {
+                        try {
+                            UseXPOnVital("MaxMana", 1);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                if (xpManaPlus10 != null) {
+                    xpManaPlus10.Hit += (s, e) => {
+                        try {
+                            UseXPOnVital("MaxMana", 10);
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                Logger.Debug("Attribute buttons setup completed");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error setting up attribute buttons: {ex.Message}");
+            }
+        }
+
+        private DateTime lastXPRefresh = DateTime.MinValue;
+        private readonly TimeSpan XP_REFRESH_COOLDOWN = TimeSpan.FromSeconds(2);
+
+        private void RefreshXPCalculator() {
+            try {
+                // Prevent too frequent refreshes
+                if (DateTime.Now - lastXPRefresh < XP_REFRESH_COOLDOWN) {
+                    Logger.Debug($"XP Calculator refresh skipped - too soon since last refresh");
+                    return;
+                }
+                
+                Logger.Debug("Refreshing XP Calculator...");
+                lastXPRefresh = DateTime.Now;
+                
+                // Get character data
+                var character = UB.Core.CharacterFilter;
+                if (character == null) {
+                    Logger.WriteToChat("Character data not available");
+                    return;
+                }
+                
+                // Check if character data is fully loaded
+                if (character.LoginStatus < 3) {
+                    Logger.Debug($"Character not fully logged in. LoginStatus: {character.LoginStatus}");
+                    return;
+                }
+                
+                Logger.Debug($"Character data: Name={character.Name}, Level={character.Level}, TotalXP={character.TotalXP}");
+                
+                // Check if character data is valid
+                if (character.Level <= 0 || character.TotalXP <= 0) {
+                    Logger.Debug($"Character data appears invalid - Level: {character.Level}, TotalXP: {character.TotalXP}");
+                    
+                    // Schedule a retry if this is the first attempt
+                    if (DateTime.Now - lastXPRefresh < TimeSpan.FromSeconds(5)) {
+                        Logger.Debug("Scheduling retry in 2 seconds...");
+                        System.Threading.Timer timer = null;
+                        timer = new System.Threading.Timer((_) => {
+                            try {
+                                RefreshXPCalculator();
+                                timer?.Dispose();
+                            }
+                            catch (Exception ex) {
+                                Logger.LogException(ex);
+                            }
+                        }, null, 2000, Timeout.Infinite);
+                    }
+                    return;
+                }
+                
+                // Show loading state first
+                ShowXPLoadingState();
+                
+                // Refresh XP data from XPCalculator
+                if (UB.XPCalculator != null) {
+                    UB.XPCalculator.RefreshXPData();
+                    
+                    // Wait for XP data to be collected, then update displays
+                    System.Threading.Timer updateTimer = null;
+                    updateTimer = new System.Threading.Timer((_) => {
+                        try {
+                            UpdateXPDisplaysAfterDataCollection();
+                            updateTimer?.Dispose();
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    }, null, 3000, Timeout.Infinite); // Wait 3 seconds for XP data collection
+                } else {
+                    // Fallback if XPCalculator not available
+                    UpdateXPDisplaysAfterDataCollection();
+                }
+                
+                Logger.Debug("XP Calculator refresh initiated - waiting for data collection...");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error refreshing XP Calculator: {ex.Message}");
+            }
+        }
+
+        private void UpdateXPBasicInfo(CharacterFilter character) {
+            try {
+                // Current Level
+                var xpCurrentLevel = (HudStaticText)view["XPCurrentLevel"];
+                if (xpCurrentLevel != null) {
+                    xpCurrentLevel.Text = $"Current Level: {character.Level}";
+                }
+                
+                // Total XP
+                var xpCurrentXPDisplay = (HudStaticText)view["XPCurrentXPDisplay"];
+                if (xpCurrentXPDisplay != null) {
+                    xpCurrentXPDisplay.Text = $"Total XP: {character.TotalXP:N0}";
+                }
+                
+                // Unassigned XP - get from XPCalculator if available
+                var xpUnassigned = (HudStaticText)view["XPUnassigned"];
+                if (xpUnassigned != null) {
+                    if (UB.XPCalculator != null) {
+                        var (level, totalXP, unassignedXP) = UB.XPCalculator.GetCurrentXPData();
+                        if (unassignedXP > 0) {
+                            xpUnassigned.Text = $"Unassigned XP: {XPCalculator.FormatXPInBillions(unassignedXP)}";
+                        } else {
+                            xpUnassigned.Text = $"Total XP: {character.TotalXP:N0}";
+                        }
+                    } else {
+                        xpUnassigned.Text = $"Total XP: {character.TotalXP:N0}";
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateAttributeDisplays(CharacterFilter character) {
+            try {
+                Logger.Debug($"UpdateAttributeDisplays called with character: {character?.Name}, Level: {character?.Level}, TotalXP: {character?.TotalXP}");
+                
+                // Strength
+                var xpStrengthDisplay = (HudStaticText)view["XPStrengthDisplay"];
+                if (xpStrengthDisplay != null) {
+                    try {
+                        // Try EffectiveAttribute first, fallback to Underlying.Attribute
+                        int strength;
+                        try {
+                            strength = character.EffectiveAttribute[CharFilterAttributeType.Strength];
+                        }
+                        catch {
+                            // Fallback to underlying attribute
+                            strength = (int)character.Underlying.Attribute[Decal.Interop.Filters.eAttributeID.eAttrStrength].Base;
+                        }
+                        Logger.Debug($"Strength value: {strength}");
+                        xpStrengthDisplay.Text = $"Strength ({strength})";
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"Error getting Strength: {ex.Message}");
+                        xpStrengthDisplay.Text = "Strength (Error)";
+                    }
+                }
+                
+                // Endurance
+                var xpEnduranceDisplay = (HudStaticText)view["XPEnduranceDisplay"];
+                if (xpEnduranceDisplay != null) {
+                    try {
+                        var endurance = character.EffectiveAttribute[CharFilterAttributeType.Endurance];
+                        Logger.Debug($"Endurance value: {endurance}");
+                        xpEnduranceDisplay.Text = $"Endurance ({endurance})";
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"Error getting Endurance: {ex.Message}");
+                        xpEnduranceDisplay.Text = "Endurance (Error)";
+                    }
+                }
+                
+                // Coordination
+                var xpCoordinationDisplay = (HudStaticText)view["XPCoordinationDisplay"];
+                if (xpCoordinationDisplay != null) {
+                    var coordination = character.EffectiveAttribute[CharFilterAttributeType.Coordination];
+                    xpCoordinationDisplay.Text = $"Coordination ({coordination})";
+                }
+                
+                // Quickness
+                var xpQuicknessDisplay = (HudStaticText)view["XPQuicknessDisplay"];
+                if (xpQuicknessDisplay != null) {
+                    var quickness = character.EffectiveAttribute[CharFilterAttributeType.Quickness];
+                    xpQuicknessDisplay.Text = $"Quickness ({quickness})";
+                }
+                
+                // Focus
+                var xpFocusDisplay = (HudStaticText)view["XPFocusDisplay"];
+                if (xpFocusDisplay != null) {
+                    var focus = character.EffectiveAttribute[CharFilterAttributeType.Focus];
+                    xpFocusDisplay.Text = $"Focus ({focus})";
+                }
+                
+                // Self
+                var xpSelfDisplay = (HudStaticText)view["XPSelfDisplay"];
+                if (xpSelfDisplay != null) {
+                    var self = character.EffectiveAttribute[CharFilterAttributeType.Self];
+                    xpSelfDisplay.Text = $"Self ({self})";
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateVitalDisplays(CharacterFilter character) {
+            try {
+                // Max Health
+                var xpHealthDisplay = (HudStaticText)view["XPHealthDisplay"];
+                if (xpHealthDisplay != null) {
+                    var maxHealth = character.Vitals[CharFilterVitalType.Health].Base;
+                    xpHealthDisplay.Text = $"MaxHealth ({maxHealth})";
+                }
+                
+                // Max Stamina
+                var xpStaminaDisplay = (HudStaticText)view["XPStaminaDisplay"];
+                if (xpStaminaDisplay != null) {
+                    var maxStamina = character.Vitals[CharFilterVitalType.Stamina].Base;
+                    xpStaminaDisplay.Text = $"MaxStamina ({maxStamina})";
+                }
+                
+                // Max Mana
+                var xpManaDisplay = (HudStaticText)view["XPManaDisplay"];
+                if (xpManaDisplay != null) {
+                    var maxMana = character.Vitals[CharFilterVitalType.Mana].Base;
+                    xpManaDisplay.Text = $"MaxMana ({maxMana})";
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Update attribute displays with XP costs from XPCalculator
+        /// </summary>
+        private void UpdateAttributeDisplaysWithXPCosts() {
+            try {
+                if (UB.XPCalculator?.AttributeData == null) {
+                    Logger.Debug("XPCalculator data not available");
+                    ShowNoXPDataMessage();
+                    return;
+                }
+
+                var xpData = UB.XPCalculator.AttributeData;
+                var (level, totalXP, unassignedXP) = UB.XPCalculator.GetCurrentXPData();
+
+                // Check if we have any XP cost data
+                bool hasXPData = xpData.Values.Any(data => data.NextLevelCost > 0);
+                if (!hasXPData) {
+                    Logger.Debug("No XP cost data available yet");
+                    ShowNoXPDataMessage();
+                    return;
+                }
+
+                // Update Strength display and button
+                UpdateAttributeDisplayWithCost("XPStrengthDisplay", "XPStrengthPlus1", "XPStrengthPlus10", 
+                    XPCalculator.PropertyAttribute.Strength, xpData, unassignedXP);
+
+                // Update Endurance display and button
+                UpdateAttributeDisplayWithCost("XPEnduranceDisplay", "XPEndurancePlus1", "XPEndurancePlus10", 
+                    XPCalculator.PropertyAttribute.Endurance, xpData, unassignedXP);
+
+                // Update Coordination display and button
+                UpdateAttributeDisplayWithCost("XPCoordinationDisplay", "XPCoordinationPlus1", "XPCoordinationPlus10", 
+                    XPCalculator.PropertyAttribute.Coordination, xpData, unassignedXP);
+
+                // Update Quickness display and button
+                UpdateAttributeDisplayWithCost("XPQuicknessDisplay", "XPQuicknessPlus1", "XPQuicknessPlus10", 
+                    XPCalculator.PropertyAttribute.Quickness, xpData, unassignedXP);
+
+                // Update Focus display and button
+                UpdateAttributeDisplayWithCost("XPFocusDisplay", "XPFocusPlus1", "XPFocusPlus10", 
+                    XPCalculator.PropertyAttribute.Focus, xpData, unassignedXP);
+
+                // Update Self display and button
+                UpdateAttributeDisplayWithCost("XPSelfDisplay", "XPSelfPlus1", "XPSelfPlus10", 
+                    XPCalculator.PropertyAttribute.Self, xpData, unassignedXP);
+
+                Logger.Debug("Attribute displays with XP costs updated");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error updating attribute displays with XP costs: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Update vital displays with XP costs from XPCalculator
+        /// </summary>
+        private void UpdateVitalDisplaysWithXPCosts() {
+            try {
+                if (UB.XPCalculator?.AttributeData == null) {
+                    Logger.Debug("XPCalculator data not available");
+                    return;
+                }
+
+                var xpData = UB.XPCalculator.AttributeData;
+                var (level, totalXP, unassignedXP) = UB.XPCalculator.GetCurrentXPData();
+
+                // Check if we have any XP cost data
+                bool hasXPData = xpData.Values.Any(data => data.NextLevelCost > 0);
+                if (!hasXPData) {
+                    Logger.Debug("No XP cost data available yet");
+                    return;
+                }
+
+                // Update Health display and button
+                UpdateAttributeDisplayWithCost("XPHealthDisplay", "XPHealthPlus1", "XPHealthPlus10", 
+                    XPCalculator.PropertyAttribute.Health, xpData, unassignedXP);
+
+                // Update Stamina display and button
+                UpdateAttributeDisplayWithCost("XPStaminaDisplay", "XPStaminaPlus1", "XPStaminaPlus10", 
+                    XPCalculator.PropertyAttribute.Stamina, xpData, unassignedXP);
+
+                // Update Mana display and button
+                UpdateAttributeDisplayWithCost("XPManaDisplay", "XPManaPlus1", "XPManaPlus10", 
+                    XPCalculator.PropertyAttribute.Mana, xpData, unassignedXP);
+
+                Logger.Debug("Vital displays with XP costs updated");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error updating vital displays with XP costs: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Helper method to update a single attribute display and its buttons with XP costs
+        /// </summary>
+        private void UpdateAttributeDisplayWithCost(string displayName, string plus1ButtonName, string plus10ButtonName, 
+            XPCalculator.PropertyAttribute attribute, Dictionary<XPCalculator.PropertyAttribute, XPCalculator.AttributeXPData> xpData, long unassignedXP) {
+            try {
+                if (!xpData.ContainsKey(attribute)) return;
+
+                var data = xpData[attribute];
+                var character = UB.Core.CharacterFilter;
+                
+                // Get current attribute value from character data if XPCalculator data is missing
+                int currentValue = data.CurrentValue;
+                if (currentValue <= 0 && character != null) {
+                    currentValue = GetCurrentAttributeValueFromCharacter(attribute, character);
+                    // Update the XPCalculator data with the current value
+                    if (currentValue > 0) {
+                        data.CurrentValue = currentValue;
+                    }
+                }
+                
+                // Update the display text
+                var display = (HudStaticText)view[displayName];
+                if (display != null) {
+                    display.Text = $"{data.Name} ({currentValue})";
+                }
+
+                // Update +1 button
+                var plus1Button = (HudButton)view[plus1ButtonName];
+                if (plus1Button != null) {
+                    if (data.NextLevelCost > 0) {
+                        plus1Button.Text = $" {XPCalculator.FormatXPInBillions(data.NextLevelCost)}";
+                        
+                        // Show red if can't afford
+                        if (data.NextLevelCost > unassignedXP) {
+                            plus1Button.Image = 0x06003357; // Red image
+                        } else {
+                            //plus1Button.Image = 0; // No image
+                        }
+                    } else {
+                        plus1Button.Text = "(?)";
+                        //plus1Button.Image = 0;
+                    }
+                }
+
+                // Update +10 button
+                var plus10Button = (HudButton)view[plus10ButtonName];
+                if (plus10Button != null) {
+                    if (data.NextLevelCost > 0) {
+                        // Estimate cost for 10 levels (rough calculation)
+                        long costFor10 = EstimateMultiLevelCost(data.NextLevelCost, 10);
+                        plus10Button.Text = $" {XPCalculator.FormatXPInBillions(costFor10)}";
+                        
+                        // Show red if can't afford
+                        if (costFor10 > unassignedXP) {
+                            plus10Button.Image = 0x06003357; // Red image
+                        } else {
+                            //plus10Button.Image = 0; // No image
+                        }
+                    } else {
+                        plus10Button.Text = "(?)";
+                        //plus10Button.Image = 0;
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Estimate cost for multiple levels based on single level cost
+        /// </summary>
+        private long EstimateMultiLevelCost(long singleLevelCost, int levels) {
+            try {
+                if (levels == 1) return singleLevelCost;
+                
+                // Rough estimation: each level costs about 7.7% more than the previous
+                const double AttributeXpMod = 0.077;
+                long totalCost = 0;
+                long currentLevelCost = singleLevelCost;
+
+                for (int i = 0; i < levels; i++) {
+                    totalCost += currentLevelCost;
+                    currentLevelCost = (long)(currentLevelCost * (1 + AttributeXpMod));
+                }
+
+                return totalCost;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                // Fallback to simple multiplication
+                return singleLevelCost * levels;
+            }
+        }
+
+        /// <summary>
+        /// Convert attribute name to XPCalculator.PropertyAttribute enum
+        /// </summary>
+        private XPCalculator.PropertyAttribute GetAttributeFromName(string attributeName) {
+            switch (attributeName.ToLower()) {
+                case "strength": return XPCalculator.PropertyAttribute.Strength;
+                case "endurance": return XPCalculator.PropertyAttribute.Endurance;
+                case "coordination": return XPCalculator.PropertyAttribute.Coordination;
+                case "quickness": return XPCalculator.PropertyAttribute.Quickness;
+                case "focus": return XPCalculator.PropertyAttribute.Focus;
+                case "self": return XPCalculator.PropertyAttribute.Self;
+                case "maxhealth": return XPCalculator.PropertyAttribute.Health;
+                case "maxstamina": return XPCalculator.PropertyAttribute.Stamina;
+                case "maxmana": return XPCalculator.PropertyAttribute.Mana;
+                default: return XPCalculator.PropertyAttribute.Undef;
+            }
+        }
+
+        /// <summary>
+        /// Show loading state for XP data collection
+        /// </summary>
+        private void ShowXPLoadingState() {
+            try {
+                // Show loading message
+                var xpLastUpdated = (HudStaticText)view["XPLastUpdated"];
+                if (xpLastUpdated != null) {
+                    xpLastUpdated.Text = "Collecting XP data...";
+                }
+
+                // Show loading state on all buttons
+                ShowLoadingStateOnButtons();
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Show loading state on all attribute buttons
+        /// </summary>
+        private void ShowLoadingStateOnButtons() {
+            try {
+                var buttonNames = new[] {
+                    "XPStrengthPlus1", "XPStrengthPlus10",
+                    "XPEndurancePlus1", "XPEndurancePlus10",
+                    "XPCoordinationPlus1", "XPCoordinationPlus10",
+                    "XPQuicknessPlus1", "XPQuicknessPlus10",
+                    "XPFocusPlus1", "XPFocusPlus10",
+                    "XPSelfPlus1", "XPSelfPlus10",
+                    "XPHealthPlus1", "XPHealthPlus10",
+                    "XPStaminaPlus1", "XPStaminaPlus10",
+                    "XPManaPlus1", "XPManaPlus10"
+                };
+
+                foreach (var buttonName in buttonNames) {
+                    var button = (HudButton)view[buttonName];
+                    if (button != null) {
+                        button.Text = "Loading...";
+                        //button.Image = 0; // No image
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Update XP displays after data collection is complete
+        /// </summary>
+        private void UpdateXPDisplaysAfterDataCollection() {
+            try {
+                Logger.Debug("Updating XP displays after data collection...");
+                
+                var character = UB.Core.CharacterFilter;
+                if (character == null) {
+                    Logger.WriteToChat("Character data not available");
+                    return;
+                }
+
+                // Update basic XP info
+                UpdateXPBasicInfo(character);
+                
+                // Update attribute displays with XP costs
+                UpdateAttributeDisplaysWithXPCosts();
+                
+                // Update vital displays with XP costs
+                UpdateVitalDisplaysWithXPCosts();
+                
+                // Update last updated timestamp
+                var xpLastUpdated = (HudStaticText)view["XPLastUpdated"];
+                if (xpLastUpdated != null) {
+                    xpLastUpdated.Text = $"Last Updated: {DateTime.Now:HH:mm:ss}";
+                }
+                
+                Logger.Debug("XP displays updated after data collection");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error updating XP displays: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Get current attribute value from character data
+        /// </summary>
+        private int GetCurrentAttributeValueFromCharacter(XPCalculator.PropertyAttribute attribute, CharacterFilter character) {
+            try {
+                // Handle vital attributes differently from regular attributes
+                if (attribute == XPCalculator.PropertyAttribute.Health || attribute == XPCalculator.PropertyAttribute.Stamina || attribute == XPCalculator.PropertyAttribute.Mana) {
+                    switch (attribute) {
+                        case XPCalculator.PropertyAttribute.Health:
+                            return (int)character.Vitals[CharFilterVitalType.Health].Base;
+                        case XPCalculator.PropertyAttribute.Stamina:
+                            return (int)character.Vitals[CharFilterVitalType.Stamina].Base;
+                        case XPCalculator.PropertyAttribute.Mana:
+                            return (int)character.Vitals[CharFilterVitalType.Mana].Base;
+                    }
+                }
+                else {
+                    // Handle regular attributes (Strength, Endurance, etc.)
+                    var attributeId = (int)attribute;
+                    var characterAttribute = character.Underlying.Attribute[(Decal.Interop.Filters.eAttributeID)attributeId];
+                    return (int)characterAttribute.Base;
+                }
+                
+                return 0;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// Show message when no XP data is available
+        /// </summary>
+        private void ShowNoXPDataMessage() {
+            try {
+                // Show message in last updated field
+                var xpLastUpdated = (HudStaticText)view["XPLastUpdated"];
+                if (xpLastUpdated != null) {
+                    xpLastUpdated.Text = "No XP data - click Refresh to collect";
+                }
+
+                // Show message on all buttons
+                var buttonNames = new[] {
+                    "XPStrengthPlus1", "XPStrengthPlus10",
+                    "XPEndurancePlus1", "XPEndurancePlus10",
+                    "XPCoordinationPlus1", "XPCoordinationPlus10",
+                    "XPQuicknessPlus1", "XPQuicknessPlus10",
+                    "XPFocusPlus1", "XPFocusPlus10",
+                    "XPSelfPlus1", "XPSelfPlus10",
+                    "XPHealthPlus1", "XPHealthPlus10",
+                    "XPStaminaPlus1", "XPStaminaPlus10",
+                    "XPManaPlus1", "XPManaPlus10"
+                };
+
+                foreach (var buttonName in buttonNames) {
+                    var button = (HudButton)view[buttonName];
+                    if (button != null) {
+                        button.Text = "No Data";
+                        //button.Image = 0; // No image
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void CalculateXPToLevel() {
+            try {
+                var xpTargetLevelInput = (HudTextBox)view["XPTargetLevelInput"];
+                var xpToTargetLevel = (HudStaticText)view["XPToTargetLevel"];
+                
+                if (xpTargetLevelInput == null || xpToTargetLevel == null) {
+                    Logger.WriteToChat("XP Calculator controls not found");
+                    return;
+                }
+                
+                if (!int.TryParse(xpTargetLevelInput.Text, out int targetLevel)) {
+                    Logger.WriteToChat("Please enter a valid target level");
+                    return;
+                }
+                
+                var character = UB.Core.CharacterFilter;
+                if (character == null) {
+                    Logger.WriteToChat("Character data not available");
+                    return;
+                }
+                
+                var currentLevel = character.Level;
+                if (targetLevel <= currentLevel) {
+                    xpToTargetLevel.Text = $"XP needed: Already at or above level {targetLevel}";
+                    return;
+                }
+                
+                // Calculate XP needed for target level
+                var xpNeeded = CalculateXPForLevel(targetLevel) - character.TotalXP;
+                xpToTargetLevel.Text = $"XP needed: {xpNeeded:N0}";
+                
+                // Update level breakdown
+                UpdateLevelBreakdown(currentLevel, targetLevel);
+                
+                Logger.WriteToChat($"XP needed for level {targetLevel}: {xpNeeded:N0}");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error calculating XP to level: {ex.Message}");
+            }
+        }
+
+        private long CalculateXPForLevel(int level) {
+            // Simple XP calculation - you might want to use a more accurate formula
+            return (long)(Math.Pow(level, 3) * 1000000);
+        }
+
+        private void UpdateLevelBreakdown(int currentLevel, int targetLevel) {
+            try {
+                var xpLevelBreakdown = (HudList)view["XPLevelBreakdown"];
+                if (xpLevelBreakdown == null) return;
+                
+                xpLevelBreakdown.ClearRows();
+                
+                for (int level = currentLevel + 1; level <= targetLevel; level++) {
+                    var row = xpLevelBreakdown.AddRow();
+                    var xpForLevel = CalculateXPForLevel(level);
+                    ((HudStaticText)row[0]).Text = $"Level {level}: {xpForLevel:N0} XP";
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UseXPOnAttribute(string attributeName, int levels) {
+            try {
+                var character = UB.Core.CharacterFilter;
+                if (character == null) {
+                    Logger.WriteToChat("Character data not available");
+                    return;
+                }
+                
+                // Get real XP cost from XPCalculator
+                long xpCost = 0;
+                if (UB.XPCalculator?.AttributeData != null) {
+                    var attribute = GetAttributeFromName(attributeName);
+                    if (attribute != XPCalculator.PropertyAttribute.Undef && UB.XPCalculator.AttributeData.ContainsKey(attribute)) {
+                        var data = UB.XPCalculator.AttributeData[attribute];
+                        if (levels == 1) {
+                            xpCost = data.NextLevelCost;
+                        } else {
+                            xpCost = EstimateMultiLevelCost(data.NextLevelCost, levels);
+                        }
+                    }
+                }
+                
+                // Fallback to estimated cost if XPCalculator data not available
+                if (xpCost <= 0) {
+                    xpCost = CalculateAttributeXPCost(levels);
+                }
+                
+                // Check if we have enough unassigned XP
+                var (level, totalXP, unassignedXP) = UB.XPCalculator?.GetCurrentXPData() ?? (0, 0, 0);
+                if (unassignedXP > 0 && xpCost > unassignedXP) {
+                    Logger.WriteToChat($"Not enough unassigned XP. Need {XPCalculator.FormatXPInBillions(xpCost)}, have {XPCalculator.FormatXPInBillions(unassignedXP)}");
+                    return;
+                }
+                
+                // Use the XP command
+                var command = $"/xp {attributeName} {levels}";
+                UB.Core.Actions.InvokeChatParser(command);
+                
+                Logger.WriteToChat($"Using {XPCalculator.FormatXPInBillions(xpCost)} XP on {attributeName} +{levels}");
+                
+                // Refresh display after a short delay
+                System.Threading.Timer timer = null;
+                timer = new System.Threading.Timer((_) => {
+                    try {
+                        RefreshXPCalculator();
+                        timer?.Dispose();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                }, null, 1000, Timeout.Infinite);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error using XP on {attributeName}: {ex.Message}");
+            }
+        }
+
+        private void UseXPOnVital(string vitalName, int levels) {
+            try {
+                var character = UB.Core.CharacterFilter;
+                if (character == null) {
+                    Logger.WriteToChat("Character data not available");
+                    return;
+                }
+                
+                // Get real XP cost from XPCalculator
+                long xpCost = 0;
+                if (UB.XPCalculator?.AttributeData != null) {
+                    var attribute = GetAttributeFromName(vitalName);
+                    if (attribute != XPCalculator.PropertyAttribute.Undef && UB.XPCalculator.AttributeData.ContainsKey(attribute)) {
+                        var data = UB.XPCalculator.AttributeData[attribute];
+                        if (levels == 1) {
+                            xpCost = data.NextLevelCost;
+                        } else {
+                            xpCost = EstimateMultiLevelCost(data.NextLevelCost, levels);
+                        }
+                    }
+                }
+                
+                // Fallback to estimated cost if XPCalculator data not available
+                if (xpCost <= 0) {
+                    xpCost = CalculateVitalXPCost(levels);
+                }
+                
+                // Check if we have enough unassigned XP
+                var (level, totalXP, unassignedXP) = UB.XPCalculator?.GetCurrentXPData() ?? (0, 0, 0);
+                if (unassignedXP > 0 && xpCost > unassignedXP) {
+                    Logger.WriteToChat($"Not enough unassigned XP. Need {XPCalculator.FormatXPInBillions(xpCost)}, have {XPCalculator.FormatXPInBillions(unassignedXP)}");
+                    return;
+                }
+                
+                // Use the XP command
+                var command = $"/xp {vitalName} {levels}";
+                UB.Core.Actions.InvokeChatParser(command);
+                
+                Logger.WriteToChat($"Using {XPCalculator.FormatXPInBillions(xpCost)} XP on {vitalName} +{levels}");
+                
+                // Refresh display after a short delay
+                System.Threading.Timer timer = null;
+                timer = new System.Threading.Timer((_) => {
+                    try {
+                        RefreshXPCalculator();
+                        timer?.Dispose();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                }, null, 1000, Timeout.Infinite);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error using XP on {vitalName}: {ex.Message}");
+            }
+        }
+
+        private long CalculateAttributeXPCost(int levels) {
+            // Simple XP cost calculation for attributes
+            return levels * 1000000; // 1M XP per level
+        }
+
+        private long CalculateVitalXPCost(int levels) {
+            // Simple XP cost calculation for vitals
+            return levels * 500000; // 500K XP per level
+        }
 
 
         private void UpdateConversionRatesList() {

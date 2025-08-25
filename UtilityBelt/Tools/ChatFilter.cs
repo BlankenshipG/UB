@@ -48,7 +48,7 @@ Choose specific filters to hide chat line messages.
         public readonly AttackOnTargetOption AttackOnTarget = new AttackOnTargetOption(false, false, false, false, false);
 
         [Summary("Misc")]
-        public readonly MiscOption Misc = new MiscOption(false, false, false, false, false, false);
+        public readonly MiscOption Misc = new MiscOption(false, false, false, false, false, false, false);
 
         [Summary("YouCast")]
         public readonly YouCastOption YouCast = new YouCastOption(false, false, false, false, false, false, false, false);

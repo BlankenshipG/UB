@@ -26,17 +26,21 @@ namespace UtilityBelt.Lib.Settings.Chat {
         [Summary("Spell has expired")]
         public readonly Setting<bool> SpellExpired = new Setting<bool>();
 
-        public MiscOption(bool burnedComps, bool aetheriaSurge, bool cloak, bool dirtyFighting, bool salvage, bool spellExpired) {
+        [Summary("You've banked X Luminance messages")]
+        public readonly Setting<bool> BankedLuminance = new Setting<bool>();
+
+        public MiscOption(bool burnedComps, bool aetheriaSurge, bool cloak, bool dirtyFighting, bool salvage, bool spellExpired, bool bankedLuminance) {
             BurnedComps.Value = burnedComps;
             AetheriaSurge.Value = aetheriaSurge;
             Cloak.Value = cloak;
             DirtyFighting.Value = dirtyFighting;
             Salvage.Value = salvage;
             SpellExpired.Value = spellExpired;
+            BankedLuminance.Value = bankedLuminance;
         }
 
         new public string ToString() {
-            return $"BurnedComps:{BurnedComps}, AetheriaSurge:{AetheriaSurge}, Cloak:{Cloak}, DirtyFighting:{DirtyFighting}, Salvage:{Salvage}, SpellExpired:{SpellExpired}";
+            return $"BurnedComps:{BurnedComps}, AetheriaSurge:{AetheriaSurge}, Cloak:{Cloak}, DirtyFighting:{DirtyFighting}, Salvage:{Salvage}, SpellExpired:{SpellExpired}, BankedLuminance:{BankedLuminance}";
             //return $"Enabled:{HealKit}";
         }
 

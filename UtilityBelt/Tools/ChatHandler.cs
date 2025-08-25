@@ -71,6 +71,7 @@ namespace UtilityBelt.Tools {
         Regex SpellExpiredRegex = new Regex(@".* has expired\.$", RegexOptions.Compiled);
         Regex CloakRegex = new Regex(@"^The cloak of.*$", RegexOptions.Compiled);
         Regex SalvageRegex = new Regex(@"^You obtain \d+ .* using your knowledge of Salvaging\.$", RegexOptions.Compiled);
+        Regex BankedLuminanceRegex = new Regex(@"^You've banked \d+,?\d* Luminance\.$", RegexOptions.Compiled);
 
         //You cast spells
         Regex YouSayRegex = new Regex(@"^You say, ""(?<spell>.*)""$", RegexOptions.Compiled);
@@ -366,6 +367,9 @@ namespace UtilityBelt.Tools {
             }
             else if (SalvageRegex.IsMatch(message)) {
                 chatType = ChatType.Salvage;
+            }
+            else if (BankedLuminanceRegex.IsMatch(message)) {
+                chatType = ChatType.BankedLuminance;
             }
             else if (PeriodicHealingRegex.IsMatch(message)) {
                 chatType = ChatType.PeriodicHealing;
