@@ -6,6 +6,7 @@ using UtilityBelt.Views;
 using VirindiViewService;
 using System.Drawing;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace UtilityBelt.Tools {
     [Name("MiniRemote")]
@@ -23,7 +24,6 @@ namespace UtilityBelt.Tools {
 
         #region Settings
         [Summary("Enabled")]
-        [Hotkey("MiniRemote", "Toggle MiniRemote display")]
         public readonly Setting<bool> Enabled = new Setting<bool>(true);
 
         [Summary("Window X Position")]
@@ -47,6 +47,21 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             try {
+                // Clean up existing view if it exists (for hot reloads)
+                if (view != null) {
+                    try {
+                        Logger.Debug($"{Name}: Cleaning up existing view for hot reload");
+                        if (view.view != null) {
+                            view.view.Moved -= View_Moved;
+                        }
+                        view.Dispose();
+                        view = null;
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"{Name}: Error cleaning up existing view: {ex.Message}");
+                    }
+                }
+
                 view = new MiniRemoteView(UB);
                 view.Init();
 
@@ -70,6 +85,8 @@ namespace UtilityBelt.Tools {
                 if (Enabled.Value) {
                     view.Show();
                 }
+
+                Logger.Debug($"{Name}: Initialization complete. View created: {view != null}, View visible: {view?.IsVisible}, Underlying view visible: {view?.view?.Visible}");
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"{Name}: Error initializing MiniRemote: {ex.Message}");
@@ -118,6 +135,8 @@ namespace UtilityBelt.Tools {
             if (!disposedValue) {
                 if (disposing) {
                     try {
+                        Logger.Debug($"{Name}: Disposing MiniRemote tool...");
+                        
                         // Save final position before disposing
                         if (view?.view != null) {
                             WindowX.Value = view.view.Location.X;
@@ -131,10 +150,17 @@ namespace UtilityBelt.Tools {
                             view.view.Moved -= View_Moved;
                         }
                         
-                        view?.Dispose();
+                        // Clean up view
+                        if (view != null) {
+                            view.Dispose();
+                            view = null;
+                        }
+                        
+                        Logger.Debug($"{Name}: MiniRemote tool disposed successfully");
                     }
                     catch (Exception ex) {
                         Logger.LogException(ex);
+                        Logger.WriteToChat($"{Name}: Error during disposal: {ex.Message}");
                     }
                 }
                 disposedValue = true;
@@ -144,13 +170,14 @@ namespace UtilityBelt.Tools {
 
         #region Commands
         [Summary("Opens the MiniRemote interface")]
-        [Usage("/ub miniremote [show|hide|toggle|resetpos|status]")]
+        [Usage("/ub miniremote [show|hide|toggle|resetpos|status|settings]")]
         [Example("/ub miniremote show", "Shows the MiniRemote interface")]
         [Example("/ub miniremote hide", "Hides the MiniRemote interface")]
         [Example("/ub miniremote toggle", "Toggles the MiniRemote interface visibility")]
         [Example("/ub miniremote resetpos", "Resets MiniRemote window to default position")]
         [Example("/ub miniremote status", "Shows MiniRemote status and tool dependencies")]
-        [CommandPattern("miniremote", @"^(show|hide|toggle|resetpos|status)$")]
+        [Example("/ub miniremote settings", "Opens the main UtilityBelt settings window")]
+        [CommandPattern("miniremote", @"^(show|hide|toggle|resetpos|status|settings)$")]
         public void DoMiniRemote(string command, Match args) {
             try {
                 var action = args.Groups[1].Value.ToLower();
@@ -166,11 +193,10 @@ namespace UtilityBelt.Tools {
                         Logger.WriteToChat($"{Name}: MiniRemote hidden");
                         break;
                     case "toggle":
-                        view?.ToggleVisibility();
-                        if (view?.IsVisible == true) {
-                            RestoreWindowPosition();
-                        }
-                        Logger.WriteToChat($"{Name}: MiniRemote toggled to {(view?.IsVisible == true ? "visible" : "hidden")}");
+                        Logger.Debug($"{Name}: Toggle command. Current Enabled.Value: {Enabled.Value}");
+                        Enabled.Value = !Enabled.Value;
+                        Logger.Debug($"{Name}: Toggle command changed Enabled.Value to: {Enabled.Value}");
+                        Logger.WriteToChat($"{Name}: MiniRemote toggled to {Enabled.Value}");
                         break;
                     case "resetpos":
                         ResetWindowPosition();
@@ -179,10 +205,24 @@ namespace UtilityBelt.Tools {
                     case "status":
                         ShowStatus();
                         break;
+                    case "settings":
+                        OpenSettings();
+                        break;
                 }
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"{Name}: Error in command: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+
+        private void OpenSettings() {
+            try {
+                UB.MainView.view.Visible = true;
+                Logger.WriteToChat($"{Name}: Settings opened");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"{Name}: Error opening settings: {ex.Message}");
                 Logger.LogException(ex);
             }
         }
@@ -230,21 +270,6 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) {
                 Logger.LogException(ex);
                 Logger.WriteToChat($"{Name}: Error showing status: {ex.Message}");
-            }
-        }
-
-        [Summary("Opens the main settings window")]
-        [Usage("/ub miniremote settings")]
-        [Example("/ub miniremote settings", "Opens the main UtilityBelt settings window")]
-        [CommandPattern("miniremote", @"^settings$")]
-        public void OpenSettings(string command, Match args) {
-            try {
-                UB.MainView.view.Visible = true;
-                Logger.WriteToChat($"{Name}: Settings opened");
-            }
-            catch (Exception ex) {
-                Logger.WriteToChat($"{Name}: Error opening settings: {ex.Message}");
-                Logger.LogException(ex);
             }
         }
         #endregion

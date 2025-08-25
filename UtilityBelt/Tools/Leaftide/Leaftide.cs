@@ -127,6 +127,13 @@ namespace UtilityBelt.Tools.Leaftide {
                     }
                 };
                 initTimer.Start();
+
+
+                // Initialize XP Calculator after Leaftide is fully active
+                Logger.Debug("MainView: Initializing XP Calculator after Leaftide activation...");
+                UB.XPCalculator.InitAfterLeaftide();
+                
+
             }
             catch (Exception ex) {
                 Logger.LogException(ex);

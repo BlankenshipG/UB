@@ -61,17 +61,62 @@ namespace UtilityBelt.Views {
                 };
 
         public MainView(UtilityBeltPlugin ub) : base(ub) {
-            CreateFromXMLResource("UtilityBelt.Views.MainView.xml");
+            try {
+                CreateFromXMLResource("UtilityBelt.Views.MainView.xml");
+                if (view == null) {
+                    Logger.WriteToChat("ERROR: MainView XML resource failed to create view");
+                }
+                else {
+                    Logger.WriteToChat("MainView: XML resource loaded successfully");
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"ERROR: MainView XML loading failed: {ex.Message}");
+                Logger.LogException(ex);
+            }
         }
 
         public void Init() {
             try {
+                // Critical safety checks first
+                if (view == null) {
+                    Logger.WriteToChat("ERROR: MainView.view is null - XML failed to load");
+                    return;
+                }
+
+                if (UB == null) {
+                    Logger.WriteToChat("ERROR: UB is null in MainView.Init()");
+                    return;
+                }
+
+                if (UB.Plugin == null) {
+                    Logger.WriteToChat("ERROR: UB.Plugin is null in MainView.Init()");
+                    return;
+                }
+
+                // Check window position settings exist
+                if (UB.Plugin.WindowPositionX == null) {
+                    Logger.WriteToChat("ERROR: UB.Plugin.WindowPositionX is null");
+                    return;
+                }
+
+                if (UB.Plugin.WindowPositionY == null) {
+                    Logger.WriteToChat("ERROR: UB.Plugin.WindowPositionY is null");
+                    return;
+                }
+
+                Logger.Debug("MainView: All safety checks passed, setting window location...");
+
                 view.Location = new Point(
-                    UB.Plugin.WindowPositionX,
-                    UB.Plugin.WindowPositionY
+                    UB.Plugin.WindowPositionX.Value,
+                    UB.Plugin.WindowPositionY.Value
                 );
 
+                Logger.Debug("MainView: Window location set, creating timer...");
+
                 timer = new Timer(2000);
+
+                Logger.Debug("MainView: Timer created, setting up timer elapsed event...");
 
                 timer.Elapsed += (s, e) => {
                     UB.Plugin.WindowPositionX.Value = view.Location.X;
@@ -79,53 +124,187 @@ namespace UtilityBelt.Views {
                     timer.Stop();
                 };
 
+                Logger.Debug("MainView: Timer elapsed event set, setting up view moved event...");
+
                 view.Moved += (s, e) => {
                     if (timer.Enabled) timer.Stop();
                     timer.Start();
                 };
 
+                Logger.Debug("MainView: View moved event set, setting up position changed events...");
+
                 UB.Plugin.WindowPositionX.Changed += WindowPosition_Changed;
+
+                Logger.Debug("MainView: WindowPositionX Changed event set...");
+
                 UB.Plugin.WindowPositionY.Changed += WindowPosition_Changed;
 
+                Logger.Debug("MainView: WindowPositionY Changed event set, getting UI controls...");
+
+                Logger.Debug("MainView: Getting CheckForUpdate button...");
                 CheckForUpdate = (HudButton)view["CheckForUpdate"];
+
+                Logger.Debug("MainView: Getting ExportPCap button...");
                 ExportPCap = (HudButton)view["ExportPCap"];
+
+                Logger.Debug("MainView: Getting Settings button...");
                 SettingsButton = (HudButton)view["Settings"];
+
+                Logger.Debug("MainView: Getting SettingsProfilesCombo...");
                 SettingsProfilesCombo = (HudCombo)view["SettingsProfilesCombo"];
+
+                Logger.Debug("MainView: Getting SettingsProfileCopyTo button...");
                 SettingsProfileCopyTo = (HudButton)view["SettingsProfileCopyTo"];
+
+                Logger.Debug("MainView: Getting SettingsProfileReset button...");
                 SettingsProfileReset = (HudButton)view["SettingsProfileReset"];
 
+                Logger.Debug("MainView: Getting AliasesProfilesCombo...");
                 AliasesProfilesCombo = (HudCombo)view["AliasesProfilesCombo"];
+
+                Logger.Debug("MainView: Getting AliasesProfileCopyTo button...");
                 AliasesProfileCopyTo = (HudButton)view["AliasesProfileCopyTo"];
+
+                Logger.Debug("MainView: Getting AliasesProfileReset button...");
                 AliasesProfileReset = (HudButton)view["AliasesProfileReset"];
 
+                Logger.Debug("MainView: Getting GameEventsProfilesCombo...");
                 GameEventsProfilesCombo = (HudCombo)view["GameEventsProfilesCombo"];
+
+                Logger.Debug("MainView: Getting GameEventsProfileCopyTo button...");
                 GameEventsProfileCopyTo = (HudButton)view["GameEventsProfileCopyTo"];
+
+                Logger.Debug("MainView: Getting GameEventsProfileReset button...");
                 GameEventsProfileReset = (HudButton)view["GameEventsProfileReset"];
 
-                SettingsProfilesCombo.Change += SettingsProfilesCombo_Change;
-                SettingsProfileCopyTo.Hit += SettingsProfileCopyTo_Hit;
-                SettingsProfileReset.Hit += SettingsProfileReset_Hit;
+                Logger.Debug("MainView: All UI controls retrieved successfully...");
 
-                AliasesProfilesCombo.Change += AliasesProfilesCombo_Change;
-                AliasesProfileCopyTo.Hit += AliasesProfileCopyTo_Hit;
-                AliasesProfileReset.Hit += AliasesProfileReset_Hit;
+                Logger.Debug("MainView: Setting up event handlers...");
 
-                GameEventsProfilesCombo.Change += GameEventsProfilesCombo_Change;
-                GameEventsProfileCopyTo.Hit += GameEventsProfileCopyTo_Hit;
-                GameEventsProfileReset.Hit += GameEventsProfileReset_Hit;
+                if (SettingsProfilesCombo != null) {
+                    SettingsProfilesCombo.Change += SettingsProfilesCombo_Change;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: SettingsProfilesCombo is null!");
+                }
 
-                CheckForUpdate.Hit += CheckForUpdate_Hit;
-                ExportPCap.Hit += ExportPCap_Hit;
-                SettingsButton.Hit += SettingsButton_Hit;
+                if (SettingsProfileCopyTo != null) {
+                    SettingsProfileCopyTo.Hit += SettingsProfileCopyTo_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: SettingsProfileCopyTo is null!");
+                }
+
+                if (SettingsProfileReset != null) {
+                    SettingsProfileReset.Hit += SettingsProfileReset_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: SettingsProfileReset is null!");
+                }
+
+                if (AliasesProfilesCombo != null) {
+                    AliasesProfilesCombo.Change += AliasesProfilesCombo_Change;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: AliasesProfilesCombo is null!");
+                }
+
+                if (AliasesProfileCopyTo != null) {
+                    AliasesProfileCopyTo.Hit += AliasesProfileCopyTo_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: AliasesProfileCopyTo is null!");
+                }
+
+                if (AliasesProfileReset != null) {
+                    AliasesProfileReset.Hit += AliasesProfileReset_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: AliasesProfileReset is null!");
+                }
+
+                if (GameEventsProfilesCombo != null) {
+                    GameEventsProfilesCombo.Change += GameEventsProfilesCombo_Change;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: GameEventsProfilesCombo is null!");
+                }
+
+                if (GameEventsProfileCopyTo != null) {
+                    GameEventsProfileCopyTo.Hit += GameEventsProfileCopyTo_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: GameEventsProfileCopyTo is null!");
+                }
+
+                if (GameEventsProfileReset != null) {
+                    GameEventsProfileReset.Hit += GameEventsProfileReset_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: GameEventsProfileReset is null!");
+                }
+
+                if (CheckForUpdate != null) {
+                    CheckForUpdate.Hit += CheckForUpdate_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: CheckForUpdate is null!");
+                }
+
+                if (ExportPCap != null) {
+                    ExportPCap.Hit += ExportPCap_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: ExportPCap is null!");
+                }
+
+                if (SettingsButton != null) {
+                    SettingsButton.Hit += SettingsButton_Hit;
+                }
+                else {
+                    Logger.WriteToChat("ERROR: SettingsButton is null!");
+                }
+
+                Logger.Debug("MainView: Event handlers setup complete...");
+
+                Logger.Debug("MainView: Setting up Changed event handlers...");
 
                 UB.Plugin.PCap.Changed += PCap_Changed;
+                Logger.Debug("MainView: PCap.Changed event set...");
+
                 UB.Plugin.SettingsProfile.Changed += SettingsProfile_Changed;
+                Logger.Debug("MainView: SettingsProfile.Changed event set...");
+
                 UB.Aliases.Profile.Changed += AliasesProfile_Changed;
+                Logger.Debug("MainView: Aliases.Profile.Changed event set...");
+
                 UB.GameEvents.Profile.Changed += GameEventsProfile_Changed;
+                Logger.Debug("MainView: GameEvents.Profile.Changed event set...");
+
+                Logger.Debug("MainView: Starting buttons dictionary processing...");
+
+
+                // Null check critical UI elements
+                if (CheckForUpdate == null) {
+                    Logger.WriteToChat("ERROR: CheckForUpdate button not found in MainView XML");
+                    return;
+                }
+                if (ExportPCap == null) {
+                    Logger.WriteToChat("ERROR: ExportPCap button not found in MainView XML");
+                    return;
+                }
+                if (SettingsButton == null) {
+                    Logger.WriteToChat("ERROR: Settings button not found in MainView XML");
+                    return;
+                }
+                if (SettingsProfilesCombo == null) {
+                    Logger.WriteToChat("ERROR: SettingsProfilesCombo not found in MainView XML");
+                    return;
+                }
 
                 foreach (var kv in buttons) {
                     try {
-                        //Logger.WriteToChat($"Processing button: {kv.Key} -> {kv.Value}");
+                        Logger.Debug($"Processing button: {kv.Key} -> {kv.Value}");
 
                         var hudButton = (HudButton)view[kv.Key];
                         if (hudButton == null) {
@@ -133,11 +312,15 @@ namespace UtilityBelt.Views {
                             continue;
                         }
 
+                        Logger.Debug($"Button {kv.Key} found, getting setting...");
+
                         var setting = GetSettingPropFromText(kv.Value);
                         if (setting == null) {
                             Logger.WriteToChat($"ERROR: Setting {kv.Value} not found!");
                             continue;
                         }
+
+                        Logger.Debug($"Setting {kv.Value} found successfully");
 
                         //Logger.WriteToChat($"SUCCESS: {kv.Key} button and setting found");
                         UpdateButton(kv);
@@ -170,12 +353,31 @@ namespace UtilityBelt.Views {
                     }
                 }
 
+                Logger.Debug("MainView: Buttons processing complete, setting ExportPCap visibility...");
                 ExportPCap.Visible = UB.Plugin.PCap;
+
+                Logger.Debug("MainView: ExportPCap visibility set, populating Settings profiles...");
                 PopulateProfiles(Tools.Plugin.SettingsProfileExtension, SettingsProfilesCombo, UB.Plugin.SettingsProfile);
-                PopulateProfiles(Tools.Client.ClientUIProfileExtension, UB.Client.ClientUIProfilesCombo, UB.Client.UIProfile);
+
+                Logger.Debug("MainView: Settings profiles populated, skipping ClientUI profiles for now (will be populated after Client UI initialization)...");
+
+                Logger.Debug("MainView: Populating Aliases profiles...");
                 PopulateProfiles(Tools.Aliases.AliasesProfileExtension, AliasesProfilesCombo, UB.Aliases.Profile);
+
+                Logger.Debug("MainView: Aliases profiles populated, populating GameEvents profiles...");
                 PopulateProfiles(Tools.GameEvents.GameEventsProfileExtension, GameEventsProfilesCombo, UB.GameEvents.Profile);
+
+                Logger.Debug("MainView: GameEvents profiles populated, setting up file watcher...");
                 SetupFileWatcher();
+
+                Logger.Debug("MainView: File watcher setup complete, MainView initialization finished!");
+                
+                // Initialize Client UI controls now that MainView is ready
+                if (UB.Client != null) {
+                    Logger.Debug("MainView: Initializing Client UI controls...");
+                    UB.Client.InitUI();
+                }
+                
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"MainView Init FAILED: {ex.Message}");
@@ -216,7 +418,7 @@ namespace UtilityBelt.Views {
 
         private void WindowPosition_Changed(object sender, SettingChangedEventArgs e) {
             if (!timer.Enabled)
-                view.Location = new Point(UB.Plugin.WindowPositionX, UB.Plugin.WindowPositionY);
+                view.Location = new Point(UB.Plugin.WindowPositionX.Value, UB.Plugin.WindowPositionY.Value);
         }
 
         private void CheckForUpdate_Hit(object sender, EventArgs e) {
@@ -295,7 +497,12 @@ namespace UtilityBelt.Views {
 
         private void ProfilesWatcher_Changed(object sender, FileSystemEventArgs e) {
             PopulateProfiles(Tools.Plugin.SettingsProfileExtension, SettingsProfilesCombo, UB.Plugin.SettingsProfile);
-            PopulateProfiles(Tools.Client.ClientUIProfileExtension, UB.Client.ClientUIProfilesCombo, UB.Client.UIProfile);
+            
+            // Only populate ClientUI profiles if the combo is ready
+            if (UB.Client?.ClientUIProfilesCombo != null) {
+                PopulateProfiles(Tools.Client.ClientUIProfileExtension, UB.Client.ClientUIProfilesCombo, UB.Client.UIProfile);
+            }
+            
             PopulateProfiles(Tools.Aliases.AliasesProfileExtension, AliasesProfilesCombo, UB.Aliases.Profile);
             PopulateProfiles(Tools.GameEvents.GameEventsProfileExtension, GameEventsProfilesCombo, UB.GameEvents.Profile);
         }

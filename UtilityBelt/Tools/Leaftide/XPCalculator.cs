@@ -44,6 +44,7 @@ namespace UtilityBelt.Tools.Leaftide {
         // Data storage
         private Dictionary<PropertyAttribute, AttributeXPData> attributeData = new Dictionary<PropertyAttribute, AttributeXPData>();
         private bool isToolTriggeredXP = false;
+        private bool hasBeenInitialized = false;
 
         /// <summary>
         /// Public access to attribute data for LeaftideView
@@ -51,10 +52,27 @@ namespace UtilityBelt.Tools.Leaftide {
         public Dictionary<PropertyAttribute, AttributeXPData> AttributeData => attributeData;
 
         /// <summary>
+        /// Debug method to check current state
+        /// </summary>
+        public void DebugState() {
+            Logger.WriteToChat($"XP Calculator Debug State:");
+            Logger.WriteToChat($"  - hasBeenInitialized: {hasBeenInitialized}");
+            Logger.WriteToChat($"  - isToolTriggeredXP: {isToolTriggeredXP}");
+            Logger.WriteToChat($"  - CharacterFilter exists: {UB.Core.CharacterFilter != null}");
+            Logger.WriteToChat($"  - Server: {UB.Core.CharacterFilter?.Server ?? "null"}");
+            Logger.WriteToChat($"  - ChatBoxMessage event: Event handler registered");
+        }
+
+        /// <summary>
         /// Refresh XP data by triggering /xp all command
         /// </summary>
         public void RefreshXPData() {
             try {
+                // Prevent multiple simultaneous calls
+                if (isToolTriggeredXP) {
+                    return;
+                }
+                
                 // Set flag to indicate this XP command was triggered by the tool
                 isToolTriggeredXP = true;
 
@@ -64,13 +82,17 @@ namespace UtilityBelt.Tools.Leaftide {
                 // Reset the flag after a delay to handle all incoming XP messages
                 System.Threading.Timer resetTimer = null;
                 resetTimer = new System.Threading.Timer(_ => {
-                    isToolTriggeredXP = false;
-                    resetTimer?.Dispose();
+                    try {
+                        isToolTriggeredXP = false;
+                        resetTimer?.Dispose();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
                 }, null, 5000, System.Threading.Timeout.Infinite); // Reset after 5 seconds
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                Logger.WriteToChat($"Error refreshing XP data: {ex.Message}");
             }
         }
 
@@ -142,8 +164,30 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Re-enable chat message processing for attribute raising and XP cost parsing
             UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
+        }
 
-            Logger.WriteToChat("XP Calculator initialized (data processing only). Use /xp all to populate current costs.");
+        /// <summary>
+        /// Initialize XP Calculator after Leaftide is fully active
+        /// </summary>
+        public void InitAfterLeaftide() {
+            try {
+                // Prevent duplicate initialization
+                if (hasBeenInitialized) {
+                    return;
+                }
+                
+                // Check if we're on a Leaftide server
+                if (UB.Core.CharacterFilter?.Server?.ToLowerInvariant().Contains("leaftide") == true) {
+                    // Trigger initial XP data collection
+                    RefreshXPData();
+                    
+                    // Mark as initialized
+                    hasBeenInitialized = true;
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
         }
 
         private void InitializeAttributeData() {
@@ -191,13 +235,17 @@ namespace UtilityBelt.Tools.Leaftide {
 
         private void Core_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
-                // Always process XP data when the UI is visible
-                if (UB.LeaftideView?.view?.Visible == true && e.Text.StartsWith("[XP] Your XP cost for next")) {
-                    ParseXPCostLine(e.Text);
-
-                    // Only eat the output if the tool triggered it
+                // Handle XP cost messages
+                if (e.Text.StartsWith("[XP] Your XP cost for next")) {
+                    // Always process XP data when the tool triggered it
                     if (isToolTriggeredXP) {
+                        ParseXPCostLine(e.Text);
                         e.Eat = true;
+                    } else {
+                        // Only process data when UI is visible for manual XP commands
+                        if (UB.LeaftideView?.view?.Visible == true) {
+                            ParseXPCostLine(e.Text);
+                        }
                     }
                 }
 
@@ -369,6 +417,17 @@ namespace UtilityBelt.Tools.Leaftide {
                 default: return null;
             }
         }
+
+        #region Commands
+        #region /ub xpdebug
+        [Summary("Debug XP Calculator state")]
+        [Usage("/ub xpdebug")]
+        [CommandPattern("xpdebug", @"^$")]
+        public void DoXPDebug(string _, Match _2) {
+            DebugState();
+        }
+        #endregion
+        #endregion Commands
 
 
 

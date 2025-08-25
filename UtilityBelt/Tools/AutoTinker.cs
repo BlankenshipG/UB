@@ -262,18 +262,18 @@ The Rend All button will automatically do the following:
                 if (serverName.ToLowerInvariant().Contains("leaftide")) {
                     ServerConfiguration.CurrentServer = ServerConfiguration.ServerType.InfiniteLeaftide;
                     UseLeaftideRules.Value = true;
-                    Logger.WriteToChat("AutoTinker: Detected Leaftide server - enabling Leaftide rules");
+                    Logger.Debug("AutoTinker: Detected Leaftide server - enabling Leaftide rules");
                 }
 
                 if (UseLeaftideRules.Value) {
                     ServerConfiguration.CurrentServer = ServerConfiguration.ServerType.InfiniteLeaftide;
                 }
 
-                Logger.WriteToChat($"AutoTinker: Using {ServerConfiguration.CurrentServer} server rules");
+                Logger.Debug($"AutoTinker: Using {ServerConfiguration.CurrentServer} server rules");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                Logger.WriteToChat("AutoTinker: Using Normal server rules (detection failed)");
+                Logger.Debug("AutoTinker: Using Normal server rules (detection failed)");
             }
         }
 

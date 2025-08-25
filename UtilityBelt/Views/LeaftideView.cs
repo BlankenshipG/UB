@@ -169,8 +169,8 @@ namespace UtilityBelt.Views {
         }
 
         private void SetupCustomButtons() {
-            Logger.WriteToChat("called SetupCustomButtons");
-                Logger.WriteToChat("Before calling SetupTrackingPage");
+            Logger.Debug("called SetupCustomButtons");
+                Logger.Debug("Before calling SetupTrackingPage");
 
                 // Setup Tracking page controls
                 SetupTrackingPage();
@@ -183,7 +183,7 @@ namespace UtilityBelt.Views {
                             // Call the StatusHUD reset function directly
                             if (UB.StatusHUD != null) {
                                 UB.StatusHUD.ResetSession();
-                                Logger.WriteToChat("StatusHUD session reset via button");
+                                Logger.Debug("StatusHUD session reset via button");
                             }
                             else {
                                 Logger.WriteToChat("StatusHUD tool not found");
@@ -230,7 +230,7 @@ namespace UtilityBelt.Views {
 
         private void SetupTrackingPage() {
             try {
-                Logger.WriteToChat("SetupTrackingPage called");
+                Logger.Debug("SetupTrackingPage called");
                 // Setup Tracking page controls
                 var questBonusListFilter = (HudTextBox)view["QuestBonusListFilter"];
                 var questBonusList = (HudList)view["QuestBonusList"];

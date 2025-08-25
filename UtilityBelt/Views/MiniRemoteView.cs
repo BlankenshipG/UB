@@ -456,7 +456,7 @@ namespace UtilityBelt.Views {
                         try {
                             if (UB.StatusHUD != null) {
                                 UB.StatusHUD.ResetSession();
-                                Logger.WriteToChat("StatusHUD session reset via button");
+                                Logger.Debug("StatusHUD session reset via button");
                             }
                             else {
                                 Logger.WriteToChat("StatusHUD tool not found");

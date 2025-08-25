@@ -631,6 +631,13 @@ namespace UtilityBelt {
 
             foreach (var toolInfo in toolInfos) {
                 try {
+                    // Check if tool already exists in the field
+                    var existingTool = toolInfo.GetValue(this) as ToolBase;
+                    if (existingTool != null) {
+                        Logger.Debug($"Tool {toolInfo.Name} already exists, skipping...");
+                        continue;
+                    }
+
                     var nameAttrs = toolInfo.FieldType.GetCustomAttributes(typeof(NameAttribute), true);
                     if (nameAttrs.Length == 1) {
                         var tool = Activator.CreateInstance(toolInfo.FieldType, new object[] {
@@ -639,7 +646,7 @@ namespace UtilityBelt {
                 });
                         toolInfo.SetValue(this, tool);
                         LoadedTools.Add((ToolBase)tool);
-                        //Logger.WriteToChat($"Loaded tool: {((NameAttribute)nameAttrs[0]).Name}");
+                        Logger.Debug($"Loaded tool: {((NameAttribute)nameAttrs[0]).Name}");
                     }
                 }
                 catch (Exception ex) {

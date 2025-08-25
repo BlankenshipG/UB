@@ -22,6 +22,7 @@ namespace UtilityBelt.Tools {
         private HudButton ClientUIProfileCopyTo;
         private HudButton ClientUIProfileReset;
         private HudButton ClientUIProfileImport;
+        private bool hasBeenInitialized = false;
 
         /// <summary>
         /// The default character client ui path
@@ -391,27 +392,70 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             base.Init();
-            ClientUIProfilesCombo = (HudCombo)UB.MainView.view["ClientUIProfilesCombo"];
-            ClientUIProfileCopyTo = (HudButton)UB.MainView.view["ClientUIProfileCopyTo"];
-            ClientUIProfileReset = (HudButton)UB.MainView.view["ClientUIProfileReset"];
-            ClientUIProfileImport = (HudButton)UB.MainView.view["ClientUIProfileImport"];
-
-            ClientUIProfilesCombo.Change += ClientUIProfilesCombo_Change;
-            ClientUIProfileCopyTo.Hit += ClientUIProfileCopyTo_Hit;
-            ClientUIProfileReset.Hit += ClientUIProfileReset_Hit;
-            ClientUIProfileImport.Hit += ClientUIProfileImport_Hit;
-
+            
+            // UI initialization will be called by MainView after it's fully ready
+            // No need to call InitUI() here as it can cause duplication
+            
             UIProfile.Changed += SelectedClientUIProfile_Changed;
-
             UB.ClientUISettings.Changed += ClientUI_Changed;
+        }
 
-            UB.MainView.PopulateProfiles(ClientUIProfileExtension, ClientUIProfilesCombo, UIProfile);
-            RestoreClientUI();
+        /// <summary>
+        /// Initialize UI controls after MainView is ready
+        /// </summary>
+        public void InitUI() {
+            // Prevent duplicate initialization
+            if (hasBeenInitialized) {
+                Logger.Debug("Client: InitUI already called, skipping duplicate initialization...");
+                return;
+            }
+            
+            if (UB.MainView?.view == null) {
+                Logger.WriteToChat("WARNING: MainView not ready for Client UI initialization");
+                return;
+            }
+
+            try {
+                ClientUIProfilesCombo = (HudCombo)UB.MainView.view["ClientUIProfilesCombo"];
+                ClientUIProfileCopyTo = (HudButton)UB.MainView.view["ClientUIProfileCopyTo"];
+                ClientUIProfileReset = (HudButton)UB.MainView.view["ClientUIProfileReset"];
+                ClientUIProfileImport = (HudButton)UB.MainView.view["ClientUIProfileImport"];
+
+                if (ClientUIProfilesCombo != null) {
+                    ClientUIProfilesCombo.Change += ClientUIProfilesCombo_Change;
+                }
+                if (ClientUIProfileCopyTo != null) {
+                    ClientUIProfileCopyTo.Hit += ClientUIProfileCopyTo_Hit;
+                }
+                if (ClientUIProfileReset != null) {
+                    ClientUIProfileReset.Hit += ClientUIProfileReset_Hit;
+                }
+                if (ClientUIProfileImport != null) {
+                    ClientUIProfileImport.Hit += ClientUIProfileImport_Hit;
+                }
+
+                // Populate profiles and restore UI
+                if (ClientUIProfilesCombo != null) {
+                    UB.MainView.PopulateProfiles(ClientUIProfileExtension, ClientUIProfilesCombo, UIProfile);
+                }
+                RestoreClientUI();
+                
+                Logger.WriteToChat("Client UI controls initialized successfully");
+                
+                // Mark as initialized
+                hasBeenInitialized = true;
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"ERROR initializing Client UI controls: {ex.Message}");
+                Logger.LogException(ex);
+            }
         }
 
         private void SelectedClientUIProfile_Changed(object sender, SettingChangedEventArgs e) {
             UB.ClientUISettings.SettingsPath = ClientUIProfilePath;
-            UB.MainView.PopulateProfiles(ClientUIProfileExtension, ClientUIProfilesCombo, UIProfile);
+            if (ClientUIProfilesCombo != null) {
+                UB.MainView.PopulateProfiles(ClientUIProfileExtension, ClientUIProfilesCombo, UIProfile);
+            }
         }
 
         private void ClientUI_Changed(object sender, SettingChangedEventArgs e) {
@@ -450,7 +494,9 @@ namespace UtilityBelt.Tools {
         }
 
         private void ClientUIProfilesCombo_Change(object sender, EventArgs e) {
-            UIProfile.Value = ((HudStaticText)ClientUIProfilesCombo[ClientUIProfilesCombo.Current]).Text;
+            if (ClientUIProfilesCombo != null) {
+                UIProfile.Value = ((HudStaticText)ClientUIProfilesCombo[ClientUIProfilesCombo.Current]).Text;
+            }
         }
 
         private void ClientUIProfileImport_Hit(object sender, EventArgs e) {
@@ -473,9 +519,18 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {
                 if (disposing) {
-                    ClientUIProfilesCombo.Change -= ClientUIProfilesCombo_Change;
-                    ClientUIProfileCopyTo.Hit -= ClientUIProfileCopyTo_Hit;
-                    ClientUIProfileReset.Hit -= ClientUIProfileReset_Hit;
+                    if (ClientUIProfilesCombo != null) {
+                        ClientUIProfilesCombo.Change -= ClientUIProfilesCombo_Change;
+                    }
+                    if (ClientUIProfileCopyTo != null) {
+                        ClientUIProfileCopyTo.Hit -= ClientUIProfileCopyTo_Hit;
+                    }
+                    if (ClientUIProfileReset != null) {
+                        ClientUIProfileReset.Hit -= ClientUIProfileReset_Hit;
+                    }
+                    if (ClientUIProfileImport != null) {
+                        ClientUIProfileImport.Hit -= ClientUIProfileImport_Hit;
+                    }
                     UIProfile.Changed -= SelectedClientUIProfile_Changed;
                 }
                 disposedValue = true;

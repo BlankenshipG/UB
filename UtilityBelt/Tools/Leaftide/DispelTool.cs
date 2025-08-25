@@ -336,7 +336,7 @@ namespace UtilityBelt.Tools {
             // Start timer if tool is already enabled (handles script restart while in-game)
             if (Enabled.Value) {
                 dispelMonitorTimer.Start();
-                WriteToChat("Dispel Tool enabled (restored from settings)");
+                Logger.Debug("Dispel Tool enabled (restored from settings)");
             }
         }
 
@@ -357,7 +357,7 @@ namespace UtilityBelt.Tools {
             if (Enabled.Value) {
                 // Start monitoring when enabled
                 dispelMonitorTimer.Start();
-                WriteToChat("Dispel Tool enabled");
+                Logger.Debug("Dispel Tool enabled");
             }
             else {
                 // Stop monitoring when disabled

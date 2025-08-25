@@ -123,7 +123,7 @@ namespace UtilityBelt.Tools {
                     break;
                 case "reset":
                     ResetSession();
-                    Logger.WriteToChat("StatusHUD session reset");
+                    Logger.Debug("StatusHUD session reset");
                     break;
                 case "status":
                     ShowCurrentStats();
@@ -170,7 +170,7 @@ namespace UtilityBelt.Tools {
                 VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Coins Per Hour", "");
                 VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Pyreals Per Hour", "");
                 VirindiHUDs.UIs.StatusModel.UpdateEntry("UtilityBelt", "Converted Coins/h", "");
-                Logger.WriteToChat("StatusHUD entries registered");
+                Logger.Debug("StatusHUD entries registered");
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"StatusHUD registration failed: {ex.Message}");
@@ -184,13 +184,13 @@ namespace UtilityBelt.Tools {
                 ItemConversions.Value.Add(new ItemConversion("Ancient Pyreal", 100, 43));
             }
             BuildItemConversionsDict();
-            Logger.WriteToChat($"Initialized {ItemConversions.Value.Count} item conversions");
+            Logger.Debug($"Initialized {ItemConversions.Value.Count} item conversions");
         }
 
         private void BuildItemConversionsDict() {
-            Logger.WriteToChat($"BuildItemConversionsDict called. ItemConversions.Value count: {ItemConversions.Value.Count}");
+            Logger.Debug($"BuildItemConversionsDict called. ItemConversions.Value count: {ItemConversions.Value.Count}");
             foreach (var conv in ItemConversions.Value) {
-                Logger.WriteToChat($"  Conversion: {conv.ItemName} - {conv.ItemsPerConversion} items -> {conv.CoinsPerConversion} coins");
+                Logger.Debug($"  Conversion: {conv.ItemName} - {conv.ItemsPerConversion} items -> {conv.CoinsPerConversion} coins");
             }
             itemConversionsDict.Clear();
             foreach (var conv in ItemConversions.Value) {
@@ -206,7 +206,7 @@ namespace UtilityBelt.Tools {
                 if (!statusHudTimerRunning) {
                     updateTimer.Start();
                     statusHudTimerRunning = true;
-                    Logger.WriteToChat("StatusHUD timer started (optimized)");
+                    Logger.Debug("StatusHUD timer started (optimized)");
                 }
             } else {
                 if (statusHudTimerRunning) {
@@ -235,7 +235,7 @@ namespace UtilityBelt.Tools {
             // Auto-reset on login if enabled
             if (AutoResetOnLogin.Value) {
                 ResetSession();
-                Logger.WriteToChat("Session auto-reset on login");
+                Logger.Debug("Session auto-reset on login");
             }
 
             // Subscribe to chat messages for automatic item tracking
@@ -253,7 +253,7 @@ namespace UtilityBelt.Tools {
             Enabled.Changed += (s, e) => {
                 if (Enabled.Value) {
                     updateTimer.Start();
-                    Logger.WriteToChat("StatusHUD timer started");
+                    Logger.Debug("StatusHUD timer started");
                 } else {
                     updateTimer.Stop();
                     Logger.WriteToChat("StatusHUD timer stopped");
@@ -373,7 +373,7 @@ namespace UtilityBelt.Tools {
                     baselineBankEnlightenedCoins = bankData.EnlightenedCoins;
                     baselineTotalPyreals = bankData.Pyreals + GetInventoryPyreals(); // set total pyreals baseline
                     hasSetBankBaseline = true;
-                    Logger.WriteToChat($"Session reset - XP: {startingXP:N0}, Lum: {baselineBankLuminance:N0}, Coins: {baselineBankEnlightenedCoins}, Pyreals: {baselineBankPyreals:N0}, Total Pyreals: {baselineTotalPyreals:N0}");
+                    Logger.Debug($"Session reset - XP: {startingXP:N0}, Lum: {baselineBankLuminance:N0}, Coins: {baselineBankEnlightenedCoins}, Pyreals: {baselineBankPyreals:N0}, Total Pyreals: {baselineTotalPyreals:N0}");
                 } else {
                     hasSetBankBaseline = false;
                     Logger.WriteToChat("Session reset - bank data unavailable");

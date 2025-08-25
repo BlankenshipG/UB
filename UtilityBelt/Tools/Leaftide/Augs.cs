@@ -77,7 +77,7 @@ namespace UtilityBelt.Tools {
             { "Duration", new AugmentCostModel { BaseCost = 400_000, LinearPercent = 120 } },
             { "Melee",    new AugmentCostModel { BaseCost = 750_000, LinearPercent = 140 } },
             { "Missile",  new AugmentCostModel { BaseCost = 750_000, LinearPercent = 140 } },
-            { "Specialization", new AugmentCostModel { BaseCost = 300_000_000, LinearPercent = 200 } },
+            { "Specialization", new AugmentCostModel { BaseCost = 3_000_000, LinearPercent = 200 } },
             { "Summon",   new AugmentCostModel { BaseCost = 500_000, LinearPercent = 125 } },
         };
         #endregion
