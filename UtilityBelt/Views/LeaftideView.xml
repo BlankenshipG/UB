@@ -7,7 +7,7 @@
         <control progid="DecalControls.PushButton" name="AutoDispelEnable" left="8" top="8" width="110" height="24" text="Auto-Dispel"/>
 
         <!-- Auto-Dule Healer Toggle Button -->
-        <control progid="DecalControls.PushButton" name="AutoDuleHealerEnable" left="8" top="40" width="110" height="24" text="Auto-Dule Healer"/>
+        <control progid="DecalControls.PushButton" name="AutoDuleHealerEnable" left="8" top="40" width="110" height="24" text="Auto-Healing Buddy"/>
 
         <!-- You can add more IL-specific toggle buttons here later -->
         <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="8" top="72" width="110" height="24" text="Auto-Enlighten"/>
@@ -16,7 +16,7 @@
 
         <!-- Second column -->
         <control progid="DecalControls.PushButton" name="AutoChunkButton" left="144" top="8" width="110" height="24" text="Auto-Chunk"/>
-        <control progid="DecalControls.PushButton" name="PlaceholderButton4" left="144" top="40" width="110" height="24" text="Future Feature"/>
+        <control progid="DecalControls.PushButton" name="SurgingStrengthEnabled" left="144" top="40" width="110" height="24" text="Surging Strength"/>
         <control progid="DecalControls.PushButton" name="PlaceholderButton5" left="144" top="72" width="110" height="24" text="Future Feature"/>
 
         <!-- Third column -->
@@ -40,6 +40,57 @@
         <control progid="DecalControls.PushButton" name="QuestBonusListRefresh" left="8" top="205" width="80" height="20" text="Refresh"/>
         <control progid="DecalControls.StaticText" name="QuestBonusListRefreshLoading" left="8" top="205" width="80" height="20" justify="Center" text="Please Wait..." visible="false"/>
         <control progid="DecalControls.PushButton" name="QuestBonusListExport" left="95" top="205" width="60" height="20" text="Export"/>
+      </control>
+    </page>
+
+    <!-- Surging Strength Tab -->
+    <page label="Sur Str">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title -->
+        <control progid="DecalControls.StaticText" name="SurgingStrengthTitle" left="5" top="5" width="150" height="20" text="Surging Strength Tool" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Enable/Disable Checkbox -->
+        <control progid="DecalControls.CheckBox" name="SurgingStrengthEnabled" left="5" top="30" width="120" height="20" text="Enable Surging Strength">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Stay Active Checkbox -->
+        <control progid="DecalControls.CheckBox" name="SurgingStrengthStayActive" left="5" top="55" width="120" height="20" text="Stay Active Mode">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Cooldown Setting -->
+        <control progid="DecalControls.StaticText" name="SurgingStrengthCooldownLabel" left="5" top="85" width="80" height="16" text="Cooldown (s):" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.Edit" name="SurgingStrengthCooldown" left="90" top="85" width="50" height="16" text="15"/>
+
+        <!-- Manual Cast Button -->
+        <control progid="DecalControls.PushButton" name="SurgingStrengthNow" left="5" top="115" width="100" height="24" text="Cast Now">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <!-- Status Display -->
+        <control progid="DecalControls.StaticText" name="SurgingStrengthStatus" left="5" top="150" width="200" height="16" text="Status: Disabled" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+
+        <!-- Help Text -->
+        <control progid="DecalControls.StaticText" name="SurgingStrengthHelp" left="5" top="180" width="300" height="40" text="Stay Active: Casts immediately when spell expires&#13;&#10;Disabled: Waits for full cooldown between casts" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>7</fontsize>
+          <textcolor>-16711681</textcolor>
+        </control>
       </control>
     </page>
 
@@ -414,7 +465,7 @@
           <textcolor>-8355712</textcolor>
         </control>
 
-        <control progid="DecalControls.StaticText" name="XPCurrentXPDisplay" left="10" top="28" width="150" height="16" text="Total XP: Unknown" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPCurrentXPDisplay" left="10" top="28" width="200" height="16" text="Total XP: Unknown" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <textcolor>-8355712</textcolor>
@@ -880,7 +931,7 @@
     <page label="Dule">
       <control progid="DecalControls.FixedLayout" clipped="">
         <!-- Title -->
-        <control progid="DecalControls.StaticText" name="DuleHealerTitle" left="5" top="5" width="150" height="20" text="Dule Healer Settings" justify="Left">
+        <control progid="DecalControls.StaticText" name="DuleHealerTitle" left="5" top="5" width="150" height="20" text="Healing Buddy Settings" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>10</fontsize>
           <fontstyle>1</fontstyle>
@@ -973,10 +1024,10 @@
         </control>
 
         <!-- Instructions -->
-        <control progid="DecalControls.StaticText" left="10" top="200" width="450" height="60" text="The Dule Healer automatically uses 'Dule in a Box' to summon a healing pet when your health drops below the threshold. The pet will heal you and can be automatically despawned and respawned for continuous healing. Use '/ub dulehealer help' for commands." justify="Left">
+        <control progid="DecalControls.StaticText" name="DuleHealerHelp" left="10" top="200" width="450" height="60" text="The Healing Buddy automatically uses healing pets (Dule or Healing Buddy) to summon a healing pet when your health drops below the threshold. The pet will heal you and can be automatically despawned and respawned for continuous healing. Use '/ub healingbuddy help' for commands." justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
-          <textcolor>-8355712</textcolor>
+          <textcolor>-16711681</textcolor>
         </control>
 
       </control>

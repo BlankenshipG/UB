@@ -13,14 +13,15 @@ using Decal.Adapter.Wrappers;
 using System.Collections.ObjectModel;
 
 namespace UtilityBelt.Tools {
-    [Name("DuleHealer")]
-    [Summary("Automatically uses Dule in a Box pet for healing when health is low.")]
+    [Name("HealingBuddy")]
+    [Summary("Automatically uses healing pets (Dule or Healing Buddy) when health is low.")]
     [FullDescription(@"
-    Monitors character health and automatically uses Dule in a Box pet for healing.
+    Monitors character health and automatically uses healing pets for healing.
+    Supports both 'Dule in a Box' and 'Healing Buddy' pets.
     The pet will heal the character and then be despawned and respawned for the next use.
-    Provides configurable settings for health thresholds and timing controls.
+    Provides configurable settings for health thresholds, timing controls, and pet selection.
     ")]
-    public class DuleHealer : ToolBase {
+    public class HealingBuddy : ToolBase {
         private Timer healMonitorTimer = new Timer();
         private DateTime lastHealTime = DateTime.MinValue;
         private DateTime lastPetUseTime = DateTime.MinValue;
@@ -37,40 +38,46 @@ namespace UtilityBelt.Tools {
         private Timer petTimeoutTimer = new Timer();
 
         // UI Controls
-        private HudCheckBox UIDuleHealerEnabled;
-        private HudButton UIDuleHealerNow;
-        private HudStaticText UIDuleHealerStatus;
-        private HudTextBox UIDuleHealerCooldown;
-        private HudTextBox UIDuleHealerHealthThreshold;
-        private HudTextBox UIDuleHealerPetTimeout;
-        private HudTextBox UIDuleHealerPetRange;
-        private HudCheckBox UIDuleHealerAutoDespawn;
+        private HudCheckBox UIHealingBuddyEnabled;
+        private HudButton UIHealingBuddyNow;
+        private HudStaticText UIHealingBuddyStatus;
+        private HudTextBox UIHealingBuddyCooldown;
+        private HudTextBox UIHealingBuddyHealthThreshold;
+        private HudTextBox UIHealingBuddyPetTimeout;
+        private HudTextBox UIHealingBuddyPetRange;
+        private HudCheckBox UIHealingBuddyAutoDespawn;
 
-        public DuleHealer(UtilityBeltPlugin ub, string name) : base(ub, name) {
+        public HealingBuddy(UtilityBeltPlugin ub, string name) : base(ub, name) {
         }
 
         #region Tool Integration
         [Summary("Enable the Dule Healer Tool and show in toolbar")]
         public readonly Setting<bool> Enabled = new Setting<bool>(false);
 
-        [Summary("Dule Healer commands")]
-        [Usage("/ub dulehealer [now|status|help|reset]")]
-        [Example("/ub dulehealer now", "Uses Dule in a Box immediately")]
-        [Example("/ub dulehealer status", "Shows current status and health")]
-        [Example("/ub dulehealer reset", "Resets stuck state")]
-        [CommandPattern("dulehealer", @"^ *(?<subcmd>now|status|help|reset)(?: +(?<arg>.+))?$")]
-        public void DoDuleHealer(string command, Match args) {
+        [Summary("Healing Buddy commands")]
+        [Usage("/ub healingbuddy [now|status|help|reset|pettype]")]
+        [Example("/ub healingbuddy now", "Uses healing pet immediately")]
+        [Example("/ub healingbuddy status", "Shows current status and health")]
+        [Example("/ub healingbuddy reset", "Resets stuck state")]
+        [Example("/ub healingbuddy pettype [dule|healingbuddy]", "Sets or shows pet type")]
+        [CommandPattern("healingbuddy", @"^ *(?<subcmd>now|status|help|reset|pettype)(?: +(?<arg>.+))?$")]
+        public void DoHealingBuddy(string command, Match args) {
             var subcmd = args.Groups["subcmd"].Value.Trim().ToLower();
             var arg = args.Groups["arg"].Success ? args.Groups["arg"].Value.Trim() : null;
 
-            Logger.Debug($"DuleHealer command: '{subcmd}' with arg: '{arg}'");
+            Logger.Debug($"HealingBuddy command: '{subcmd}' with arg: '{arg}'");
 
             switch (subcmd) {
                 case "help":
-                    WriteToChat("=== Dule Healer Commands ===");
-                    WriteToChat("/ub dulehealer now - Use Dule in a Box immediately");
-                    WriteToChat("/ub dulehealer status - Show current status and health");
-                    WriteToChat("/ub dulehealer reset - Reset stuck state");
+                    WriteToChat("=== Healing Buddy Commands ===");
+                    WriteToChat("/ub healingbuddy now - Use healing pet immediately");
+                    WriteToChat("/ub healingbuddy status - Show current status and health");
+                    WriteToChat("/ub healingbuddy reset - Reset stuck state");
+                    WriteToChat("/ub healingbuddy pettype [dule|healingbuddy] - Set or show pet type");
+                    WriteToChat("");
+                    WriteToChat("Pet Types:");
+                    WriteToChat("  dule - Use 'Dule in a Box' pet");
+                    WriteToChat("  healingbuddy - Use 'Healing Buddy' pet");
                     break;
                 case "now":
                     Logger.Debug("Executing manual heal...");
@@ -89,8 +96,22 @@ namespace UtilityBelt.Tools {
                     lastPetActionTime = DateTime.MinValue;
                     Logger.Debug("State reset complete");
                     break;
+                case "pettype":
+                    if (string.IsNullOrEmpty(arg)) {
+                        WriteToChat($"Current pet type: {PetType.Value}");
+                        WriteToChat("Available types: dule, healingbuddy");
+                    } else {
+                        var newPetType = arg.ToLower();
+                        if (newPetType == "dule" || newPetType == "healingbuddy") {
+                            PetType.Value = newPetType;
+                            WriteToChat($"Pet type set to: {PetType.Value}");
+                        } else {
+                            WriteToChat("Invalid pet type. Use 'dule' or 'healingbuddy'");
+                        }
+                    }
+                    break;
                 default:
-                    WriteToChat($"Unknown dulehealer subcommand: '{subcmd}'. Type '/ub dulehealer help' for usage.");
+                    WriteToChat($"Unknown healingbuddy subcommand: '{subcmd}'. Type '/ub healingbuddy help' for usage.");
                     break;
             }
         }
@@ -117,16 +138,19 @@ namespace UtilityBelt.Tools {
 
         [Summary("Range in units to detect pet (default: 50)")]
         public readonly Setting<int> PetDetectionRange = new Setting<int>(50);
+
+        [Summary("Pet Type - Choose between Dule or Healing Buddy")]
+        public readonly Setting<string> PetType = new Setting<string>("Dule");
         #endregion
 
         public override void Init() {
             base.Init();
 
-            Logger.Debug("DuleHealer: Initializing...");
+            Logger.Debug("HealingBuddy: Initializing...");
 
             // Check if we're on a compatible server
             if (!IsCompatibleServer()) {
-                Logger.WriteToChat("DuleHealer: Not available on this server");
+                Logger.WriteToChat("HealingBuddy: Not available on this server");
                 return;
             }
 
@@ -136,72 +160,72 @@ namespace UtilityBelt.Tools {
             try {
                 // Initialize UI controls - only if LeaftideView exists
                 if (UB.LeaftideView != null && UB.LeaftideView.view != null) {
-                    try { UIDuleHealerEnabled = (HudCheckBox)UB.LeaftideView.view["DuleHealerEnabled"]; } catch { UIDuleHealerEnabled = null; }
-                    try { UIDuleHealerStatus = (HudStaticText)UB.LeaftideView.view["DuleHealerStatus"]; } catch { UIDuleHealerStatus = null; }
-                    try { UIDuleHealerNow = (HudButton)UB.LeaftideView.view["DuleHealerNow"]; } catch { UIDuleHealerNow = null; }
-                    try { UIDuleHealerCooldown = (HudTextBox)UB.LeaftideView.view["DuleHealerCooldown"]; } catch { UIDuleHealerCooldown = null; }
-                    try { UIDuleHealerHealthThreshold = (HudTextBox)UB.LeaftideView.view["DuleHealerHealthThreshold"]; } catch { UIDuleHealerHealthThreshold = null; }
-                    try { UIDuleHealerPetTimeout = (HudTextBox)UB.LeaftideView.view["DuleHealerPetTimeout"]; } catch { UIDuleHealerPetTimeout = null; }
-                    try { UIDuleHealerPetRange = (HudTextBox)UB.LeaftideView.view["DuleHealerPetRange"]; } catch { UIDuleHealerPetRange = null; }
-                    try { UIDuleHealerAutoDespawn = (HudCheckBox)UB.LeaftideView.view["DuleHealerAutoDespawn"]; } catch { UIDuleHealerAutoDespawn = null; }
+                    try { UIHealingBuddyEnabled = (HudCheckBox)UB.LeaftideView.view["DuleHealerEnabled"]; } catch { UIHealingBuddyEnabled = null; }
+                    try { UIHealingBuddyStatus = (HudStaticText)UB.LeaftideView.view["DuleHealerStatus"]; } catch { UIHealingBuddyStatus = null; }
+                    try { UIHealingBuddyNow = (HudButton)UB.LeaftideView.view["DuleHealerNow"]; } catch { UIHealingBuddyNow = null; }
+                    try { UIHealingBuddyCooldown = (HudTextBox)UB.LeaftideView.view["DuleHealerCooldown"]; } catch { UIHealingBuddyCooldown = null; }
+                    try { UIHealingBuddyHealthThreshold = (HudTextBox)UB.LeaftideView.view["DuleHealerHealthThreshold"]; } catch { UIHealingBuddyHealthThreshold = null; }
+                    try { UIHealingBuddyPetTimeout = (HudTextBox)UB.LeaftideView.view["DuleHealerPetTimeout"]; } catch { UIHealingBuddyPetTimeout = null; }
+                    try { UIHealingBuddyPetRange = (HudTextBox)UB.LeaftideView.view["DuleHealerPetRange"]; } catch { UIHealingBuddyPetRange = null; }
+                    try { UIHealingBuddyAutoDespawn = (HudCheckBox)UB.LeaftideView.view["DuleHealerAutoDespawn"]; } catch { UIHealingBuddyAutoDespawn = null; }
                     
                     // Debug logging for UI controls
-                    Logger.Debug($"DuleHealer: UI Controls - Enabled: {UIDuleHealerEnabled != null}, Status: {UIDuleHealerStatus != null}, Now: {UIDuleHealerNow != null}, Cooldown: {UIDuleHealerCooldown != null}, Health: {UIDuleHealerHealthThreshold != null}, Timeout: {UIDuleHealerPetTimeout != null}, AutoDespawn: {UIDuleHealerAutoDespawn != null}");
+                    Logger.Debug($"HealingBuddy: UI Controls - Enabled: {UIHealingBuddyEnabled != null}, Status: {UIHealingBuddyStatus != null}, Now: {UIHealingBuddyNow != null}, Cooldown: {UIHealingBuddyCooldown != null}, Health: {UIHealingBuddyHealthThreshold != null}, Timeout: {UIHealingBuddyPetTimeout != null}, AutoDespawn: {UIHealingBuddyAutoDespawn != null}");
                 } else {
-                    Logger.Debug("DuleHealer: LeaftideView not available - UI controls disabled");
+                    Logger.Debug("HealingBuddy: LeaftideView not available - UI controls disabled");
                 }
 
                 // Wire up event handlers
-                if (UIDuleHealerEnabled != null) {
-                    UIDuleHealerEnabled.Change += (s, e) => {
-                        Enabled.Value = UIDuleHealerEnabled.Checked;
+                if (UIHealingBuddyEnabled != null) {
+                    UIHealingBuddyEnabled.Change += (s, e) => {
+                        Enabled.Value = UIHealingBuddyEnabled.Checked;
                         UpdateUI();
                     };
                 }
 
-                if (UIDuleHealerNow != null) {
-                    UIDuleHealerNow.Hit += (s, e) => AttemptHeal(true);
+                if (UIHealingBuddyNow != null) {
+                    UIHealingBuddyNow.Hit += (s, e) => AttemptHeal(true);
                 }
 
-                if (UIDuleHealerCooldown != null) {
-                    UIDuleHealerCooldown.LostFocus += (s, e) => {
-                        if (int.TryParse(UIDuleHealerCooldown.Text, out int cooldown)) {
+                if (UIHealingBuddyCooldown != null) {
+                    UIHealingBuddyCooldown.LostFocus += (s, e) => {
+                        if (int.TryParse(UIHealingBuddyCooldown.Text, out int cooldown)) {
                             HealCooldownSeconds.Value = Math.Max(5, cooldown);
                         }
                         UpdateUI();
                     };
                 }
 
-                if (UIDuleHealerHealthThreshold != null) {
-                    UIDuleHealerHealthThreshold.LostFocus += (s, e) => {
-                        if (int.TryParse(UIDuleHealerHealthThreshold.Text, out int threshold)) {
+                if (UIHealingBuddyHealthThreshold != null) {
+                    UIHealingBuddyHealthThreshold.LostFocus += (s, e) => {
+                        if (int.TryParse(UIHealingBuddyHealthThreshold.Text, out int threshold)) {
                             HealthThresholdPercent.Value = Math.Max(1, Math.Min(100, threshold));
                         }
                         UpdateUI();
                     };
                 }
 
-                if (UIDuleHealerPetTimeout != null) {
-                    UIDuleHealerPetTimeout.LostFocus += (s, e) => {
-                        if (int.TryParse(UIDuleHealerPetTimeout.Text, out int timeout)) {
+                if (UIHealingBuddyPetTimeout != null) {
+                    UIHealingBuddyPetTimeout.LostFocus += (s, e) => {
+                        if (int.TryParse(UIHealingBuddyPetTimeout.Text, out int timeout)) {
                             PetTimeoutSeconds.Value = Math.Max(5, timeout);
                         }
                         UpdateUI();
                     };
                 }
 
-                if (UIDuleHealerPetRange != null) {
-                    UIDuleHealerPetRange.LostFocus += (s, e) => {
-                        if (int.TryParse(UIDuleHealerPetRange.Text, out int range)) {
+                if (UIHealingBuddyPetRange != null) {
+                    UIHealingBuddyPetRange.LostFocus += (s, e) => {
+                        if (int.TryParse(UIHealingBuddyPetRange.Text, out int range)) {
                             PetDetectionRange.Value = Math.Max(10, range); // Ensure a minimum range
                         }
                         UpdateUI();
                     };
                 }
 
-                if (UIDuleHealerAutoDespawn != null) {
-                    UIDuleHealerAutoDespawn.Change += (s, e) => {
-                        AutoDespawnPet.Value = UIDuleHealerAutoDespawn.Checked;
+                if (UIHealingBuddyAutoDespawn != null) {
+                    UIHealingBuddyAutoDespawn.Change += (s, e) => {
+                        AutoDespawnPet.Value = UIHealingBuddyAutoDespawn.Checked;
                         UpdateUI();
                     };
                 }
@@ -223,7 +247,7 @@ namespace UtilityBelt.Tools {
             UB.Core.ChatBoxMessage += ChatBoxMessage_Handler;
 
             // Test event registration
-            Logger.Debug("DuleHealer: Chat event handlers registered");
+            Logger.Debug("HealingBuddy: Chat event handlers registered");
 
             // Update UI and visibility based on enabled state
             UpdateToolVisibility();
@@ -232,29 +256,29 @@ namespace UtilityBelt.Tools {
             // Start timer if tool is already enabled (handles script restart while in-game)
             if (Enabled.Value) {
                 healMonitorTimer.Start();
-                Logger.Debug("DuleHealer: Timer started");
+                Logger.Debug("HealingBuddy: Timer started");
             }
 
             // Reset state on startup
             CheckPetStatusOnStart();
 
-            Logger.Debug("DuleHealer: Initialization complete");
+            Logger.Debug("HealingBuddy: Initialization complete");
         }
 
 
 
         private void Enabled_Changed(object sender, SettingChangedEventArgs e) {
-            Logger.Debug($"DuleHealer: Enabled changed to {Enabled.Value}");
+            Logger.Debug($"HealingBuddy: Enabled changed to {Enabled.Value}");
             UpdateToolVisibility();
             if (Enabled.Value) {
                 // Start monitoring when enabled
                 healMonitorTimer.Start();
-                Logger.Debug("Dule Healer enabled");
+                Logger.Debug("HealingBuddy enabled");
             }
             else {
                 // Stop monitoring when disabled
                 healMonitorTimer.Stop();
-                Logger.Debug("Dule Healer disabled");
+                Logger.Debug("HealingBuddy disabled");
             }
         }
 
@@ -313,23 +337,34 @@ namespace UtilityBelt.Tools {
 
         private void CharacterFilter_StatusMessage(object sender, StatusMessageEventArgs e) {
             try {
-                // Test: Log any message containing "dule" to verify handler is working
-                if (e.Text.ToLower().Contains("dule")) {
-                    Logger.Debug($"[DEBUG] StatusMessage handler working - found 'dule' in: {e.Text}");
+                // Test: Log any message containing the current pet type to verify handler is working
+                var petTypeLower = PetType.Value.ToLower();
+                if (e.Text.ToLower().Contains(petTypeLower)) {
+                    Logger.Debug($"[DEBUG] StatusMessage handler working - found '{petTypeLower}' in: {e.Text}");
                 }
 
-                // Monitor for healing messages from Dule
+                // Monitor for healing messages from pets
                 var message = e.Text.ToLower();
 
-                // Look for the specific Dule heal message pattern
-                // Format: "Reawakener's Shade of Dule casts Incantation of Heal Other and restores X points of your health."
-                if (message.Contains("shade of dule") && 
-                    message.Contains("casts incantation of heal other") && 
-                    message.Contains("restores") && 
-                    message.Contains("points of your health")) {
-                    
+                // Look for healing messages from either pet type
+                bool isHealMessage = false;
+                if (PetType.Value.ToLower() == "dule") {
+                    // Format: "Reawakener's Shade of Dule casts Incantation of Heal Other and restores X points of your health."
+                    isHealMessage = message.Contains("shade of dule") && 
+                                   message.Contains("casts incantation of heal other") && 
+                                   message.Contains("restores") && 
+                                   message.Contains("points of your health");
+                } else if (PetType.Value.ToLower() == "healingbuddy") {
+                    // Format: "Healing Buddy casts Incantation of Heal Other and restores X points of your health."
+                    isHealMessage = message.Contains("healing buddy") && 
+                                   message.Contains("casts incantation of heal other") && 
+                                   message.Contains("restores") && 
+                                   message.Contains("points of your health");
+                }
+                
+                if (isHealMessage) {
                     if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Dule heal message detected in StatusMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] {PetType.Value} heal message detected in StatusMessage: {e.Text}");
                     }
 
                     // Mark that healing is completed
@@ -362,23 +397,34 @@ namespace UtilityBelt.Tools {
 
         private void ChatBoxMessage_Handler(object sender, ChatTextInterceptEventArgs e) {
             try {
-                // Test: Log any message containing "dule" to verify handler is working
-                if (e.Text.ToLower().Contains("dule")) {
-                    Logger.Debug($"[DEBUG] ChatBoxMessage handler working - found 'dule' in: {e.Text}");
+                // Test: Log any message containing the current pet type to verify handler is working
+                var petTypeLower = PetType.Value.ToLower();
+                if (e.Text.ToLower().Contains(petTypeLower)) {
+                    Logger.Debug($"[DEBUG] ChatBoxMessage handler working - found '{petTypeLower}' in: {e.Text}");
                 }
 
-                // Monitor for healing messages from Dule
+                // Monitor for healing messages from pets
                 var message = e.Text.ToLower();
 
-                // Look for the specific Dule heal message pattern
-                // Format: "Reawakener's Shade of Dule casts Incantation of Heal Other and restores X points of your health."
-                if (message.Contains("shade of dule") && 
-                    message.Contains("casts incantation of heal other") && 
-                    message.Contains("restores") && 
-                    message.Contains("points of your health")) {
-                    
+                // Look for healing messages from either pet type
+                bool isHealMessage = false;
+                if (PetType.Value.ToLower() == "dule") {
+                    // Format: "Reawakener's Shade of Dule casts Incantation of Heal Other and restores X points of your health."
+                    isHealMessage = message.Contains("shade of dule") && 
+                                   message.Contains("casts incantation of heal other") && 
+                                   message.Contains("restores") && 
+                                   message.Contains("points of your health");
+                } else if (PetType.Value.ToLower() == "healingbuddy") {
+                    // Format: "Healing Buddy casts Incantation of Heal Other and restores X points of your health."
+                    isHealMessage = message.Contains("healing buddy") && 
+                                   message.Contains("casts incantation of heal other") && 
+                                   message.Contains("restores") && 
+                                   message.Contains("points of your health");
+                }
+                
+                if (isHealMessage) {
                     if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Dule heal message detected in ChatBoxMessage: {e.Text}");
+                        Logger.Debug($"[DEBUG] {PetType.Value} heal message detected in ChatBoxMessage: {e.Text}");
                     }
 
                     // Mark that healing is completed
@@ -429,7 +475,7 @@ namespace UtilityBelt.Tools {
         private void DespawnPet() {
             try {
                 // Find and use Dule in a Box to despawn the pet
-                var duleBox = FindDuleInBox();
+                var duleBox = FindHealingPet();
                 if (duleBox != null) {
                     UB.Core.Actions.UseItem(duleBox.Id, 0);
                     petIsOut = false;
@@ -449,9 +495,9 @@ namespace UtilityBelt.Tools {
                     respawnTimer.Start();
                 }
                 else {
-                                    if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] Could not find Dule in a Box for despawn");
-                }
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug($"[DEBUG] Could not find {PetType.Value} pet for despawn");
+                    }
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
@@ -466,7 +512,7 @@ namespace UtilityBelt.Tools {
         private void RespawnPet() {
             try {
                 // Find and use Dule in a Box to spawn the pet
-                var duleBox = FindDuleInBox();
+                var duleBox = FindHealingPet();
                 if (duleBox != null) {
                     UB.Core.Actions.UseItem(duleBox.Id, 0);
                     petIsOut = true;
@@ -474,14 +520,14 @@ namespace UtilityBelt.Tools {
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.Now; // Track when pet was spawned
                     
-                                    if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] Respawning Dule pet");
-                }
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug($"[DEBUG] Respawning {PetType.Value} pet");
+                    }
                 }
                 else {
-                                    if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] Could not find Dule in a Box for respawn");
-                }
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug($"[DEBUG] Could not find {PetType.Value} pet for respawn");
+                    }
                     // Reset state even if we can't respawn
                     petIsOut = false;
                     healInProgress = false;
@@ -500,7 +546,7 @@ namespace UtilityBelt.Tools {
                 }
                 
                 // Find and use Dule in a Box to despawn the pet
-                var duleBox = FindDuleInBox();
+                var duleBox = FindHealingPet();
                 if (duleBox != null) {
                     UB.Core.Actions.UseItem(duleBox.Id, 0);
                     petIsOut = false;
@@ -508,16 +554,16 @@ namespace UtilityBelt.Tools {
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.MinValue;
                     
-                                    if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] Pet force despawned due to timeout");
-                }
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug("[DEBUG] Pet force despawned due to timeout");
+                    }
                     
                     UpdateStatusText("Pet auto-put away (timeout)");
                 }
                 else {
-                                    if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] Could not find Dule in a Box for force despawn");
-                }
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug($"[DEBUG] Could not find Dule in a Box for force despawn");
+                    }
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
@@ -641,9 +687,9 @@ namespace UtilityBelt.Tools {
                 
                 if (maxHealth > 0) {
                     var percent = (int)((currentHealth * 100) / maxHealth);
-                                    if (UB.Plugin.Debug) {
-                    Logger.Debug($"GetCurrentHealthPercent - Current: {currentHealth}, Max: {maxHealth}, Percent: {percent}%");
-                }
+                    if (UB.Plugin.Debug) {
+                        Logger.Debug($"GetCurrentHealthPercent - Current: {currentHealth}, Max: {maxHealth}, Percent: {percent}%");
+                    }
                     return percent;
                 }
                 return 100; // Default to 100% if we can't get health info
@@ -706,30 +752,30 @@ namespace UtilityBelt.Tools {
                     return;
                 }
 
-                // Find Dule in a Box in inventory
-                Logger.Debug("Searching for Dule in a Box...");
-                var duleBox = FindDuleInBox();
-                if (duleBox == null) {
-                    Logger.Debug("No Dule in a Box found in inventory");
-                    UpdateStatusText("No Dule in a Box found");
-                    Logger.WriteToChat("Heal failed: No Dule in a Box found in inventory");
+                // Find healing pet in inventory
+                Logger.Debug($"Searching for {PetType.Value} pet...");
+                var healingPet = FindHealingPet();
+                if (healingPet == null) {
+                    Logger.Debug($"No {PetType.Value} pet found in inventory");
+                    UpdateStatusText($"No {PetType.Value} pet found");
+                    Logger.WriteToChat($"Heal failed: No {PetType.Value} pet found in inventory");
                     healAttemptCount = 0;
                     return;
                 }
 
-                Logger.Debug($"Found Dule in a Box: {duleBox.Name} (ID: {duleBox.Id})");
+                Logger.Debug($"Found {PetType.Value} pet: {healingPet.Name} (ID: {healingPet.Id})");
 
                 // Track attempt timing
-                lastPetUseTime = DateTime.Now;
+                lastPetActionTime = DateTime.Now;
                 healAttemptCount++;
 
                 // Log before using the item
-                Logger.Debug($"About to use Dule in a Box (ID: {duleBox.Id}) - Attempt {healAttemptCount}");
+                Logger.Debug($"About to use {PetType.Value} pet (ID: {healingPet.Id}) - Attempt {healAttemptCount}");
                 Logger.Debug($"Current busy state before use: {UB.Core.Actions.BusyState}");
                 
-                // Use the Dule in a Box
-                Logger.Debug($"Calling UB.Core.Actions.UseItem({duleBox.Id}, 0)");
-                UB.Core.Actions.UseItem(duleBox.Id, 0);
+                // Use the healing pet
+                Logger.Debug($"Calling UB.Core.Actions.UseItem({healingPet.Id}, 0)");
+                UB.Core.Actions.UseItem(healingPet.Id, 0);
                 
                 // Log after using the item
                 Logger.Debug("UseItem call completed");
@@ -748,9 +794,9 @@ namespace UtilityBelt.Tools {
                     Logger.Debug($"State updated - PetOut: {petIsOut}, HealInProgress: {healInProgress}, SpawnTime: {petSpawnTime}");
                 }
 
-                UpdateStatusText($"Dule summoned! (Attempt {healAttemptCount})");
+                UpdateStatusText($"{PetType.Value} summoned! (Attempt {healAttemptCount})");
                 if (manual) {
-                    Logger.WriteToChat($"Manual Dule summon - Attempt {healAttemptCount}");
+                    Logger.WriteToChat($"Manual {PetType.Value} summon - Attempt {healAttemptCount}");
                 }
                 else {
                     Logger.WriteToChat($"Auto-heal triggered at {GetCurrentHealthPercent()}% health - Attempt {healAttemptCount}");
@@ -818,7 +864,7 @@ namespace UtilityBelt.Tools {
                         healInProgress = false;
                         UpdateStatusText("Heal failed");
                         if (healAttemptCount >= MAX_HEAL_RETRIES) {
-                            Logger.Debug($"Heal failed after {MAX_HEAL_RETRIES} attempts. Check your Dule in a Box.");
+                            Logger.Debug($"Heal failed after {MAX_HEAL_RETRIES} attempts. Check your {PetType.Value} pet.");
                         }
                     }
                 }
@@ -838,32 +884,42 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private WorldObject FindDuleInBox() {
+        private WorldObject FindHealingPet() {
             try {
-                Logger.Debug("Searching inventory for Dule in a Box...");
+                var petType = PetType.Value.ToLower();
+                Logger.Debug($"Searching inventory for {petType} pet...");
                 var inventory = UB.Core.WorldFilter.GetInventory();
                 Logger.Debug($"Inventory count: {inventory.Count}");
                 
                 foreach (var item in inventory) {
                     var itemName = item.Name?.ToLower() ?? "";
 
-                    // Look for Dule in a Box
-                    if (itemName.Contains("dule") && itemName.Contains("box")) {
-                        if (UB.Plugin.Debug) {
-                            Logger.Debug($"[DEBUG] Found Dule in a Box: {item.Name} (ID: {item.Id})");
+                    // Look for the selected pet type
+                    if (petType == "dule") {
+                        if (itemName.Contains("dule") && itemName.Contains("box")) {
+                            if (UB.Plugin.Debug) {
+                                Logger.Debug($"[DEBUG] Found Dule in a Box: {item.Name} (ID: {item.Id})");
+                            }
+                            return item;
                         }
-                        return item;
+                    } else if (petType == "healingbuddy") {
+                        if (itemName.Contains("healing") && itemName.Contains("buddy")) {
+                            if (UB.Plugin.Debug) {
+                                Logger.Debug($"[DEBUG] Found Healing Buddy: {item.Name} (ID: {item.Id})");
+                            }
+                            return item;
+                        }
                     }
                 }
 
                 if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] No Dule in a Box found in inventory");
+                    Logger.Debug($"[DEBUG] No {petType} pet found in inventory");
                 }
                 return null;
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                Logger.Debug($"Exception in FindDuleInBox: {ex.Message}");
+                Logger.Debug($"Exception in FindHealingPet: {ex.Message}");
                 return null;
             }
         }
@@ -873,27 +929,36 @@ namespace UtilityBelt.Tools {
                 // Look for the pet in the world around the player within a reasonable range
                 // The pet has ObjectClass = Npc (37), not Monster
                 var petRange = PetDetectionRange.Value; // Use the configurable range
+                var petType = PetType.Value.ToLower();
                 
                 foreach (var obj in UB.Core.WorldFilter.GetByObjectClass(ObjectClass.Npc)) {
                     var name = obj.Name?.ToLower() ?? "";
-                    if (name.Contains("shade of dule") || name.Contains("dule")) {
+                    bool isCorrectPet = false;
+                    
+                    if (petType == "dule") {
+                        isCorrectPet = name.Contains("shade of dule") || name.Contains("dule");
+                    } else if (petType == "healingbuddy") {
+                        isCorrectPet = name.Contains("healing buddy") || name.Contains("buddy");
+                    }
+                    
+                    if (isCorrectPet) {
                         // Check if pet is within range
                         var distance = GetDistance(obj);
                         if (distance <= petRange) {
                             if (UB.Plugin.Debug) {
-                                Logger.Debug($"Found pet in world: {obj.Name} (ID: {obj.Id}) at distance {distance:F1}");
+                                Logger.Debug($"Found {petType} pet in world: {obj.Name} (ID: {obj.Id}) at distance {distance:F1}");
                             }
                             return true;
                         } else {
                             if (UB.Plugin.Debug) {
-                                Logger.Debug($"Found pet but out of range: {obj.Name} at distance {distance:F1} (max: {petRange})");
+                                Logger.Debug($"Found {petType} pet but out of range: {obj.Name} at distance {distance:F1} (max: {petRange})");
                             }
                         }
                     }
                 }
                 
                 if (UB.Plugin.Debug) {
-                    Logger.Debug("No pet found in world within range");
+                    Logger.Debug($"No {petType} pet found in world within range");
                 }
                 return false;
             }
@@ -1024,34 +1089,34 @@ namespace UtilityBelt.Tools {
                     Logger.Debug($"UpdateUI called - Enabled: {Enabled.Value}, Cooldown: {HealCooldownSeconds.Value}, Health: {HealthThresholdPercent.Value}, AutoDespawn: {AutoDespawnPet.Value}");
                 }
 
-                if (UIDuleHealerEnabled != null) {
-                    UIDuleHealerEnabled.Checked = Enabled.Value;
-                    if (UB.Plugin.Debug) Logger.Debug("Updated UIDuleHealerEnabled");
+                if (UIHealingBuddyEnabled != null) {
+                    UIHealingBuddyEnabled.Checked = Enabled.Value;
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyEnabled");
                 }
 
-                if (UIDuleHealerCooldown != null) {
-                    UIDuleHealerCooldown.Text = HealCooldownSeconds.Value.ToString();
-                    if (UB.Plugin.Debug) Logger.Debug("Updated UIDuleHealerCooldown");
+                if (UIHealingBuddyCooldown != null) {
+                    UIHealingBuddyCooldown.Text = HealCooldownSeconds.Value.ToString();
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyCooldown");
                 }
 
-                if (UIDuleHealerHealthThreshold != null) {
-                    UIDuleHealerHealthThreshold.Text = HealthThresholdPercent.Value.ToString();
-                    if (UB.Plugin.Debug) Logger.Debug("Updated UIDuleHealerHealthThreshold");
+                if (UIHealingBuddyHealthThreshold != null) {
+                    UIHealingBuddyHealthThreshold.Text = HealthThresholdPercent.Value.ToString();
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyHealthThreshold");
                 }
 
-                if (UIDuleHealerPetTimeout != null) {
-                    UIDuleHealerPetTimeout.Text = PetTimeoutSeconds.Value.ToString();
-                    if (UB.Plugin.Debug) Logger.Debug("Updated UIDuleHealerPetTimeout");
+                if (UIHealingBuddyPetTimeout != null) {
+                    UIHealingBuddyPetTimeout.Text = PetTimeoutSeconds.Value.ToString();
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyPetTimeout");
                 }
 
-                if (UIDuleHealerPetRange != null) {
-                    UIDuleHealerPetRange.Text = PetDetectionRange.Value.ToString();
-                    if (UB.Plugin.Debug) Logger.Debug("Updated UIDuleHealerPetRange");
+                if (UIHealingBuddyPetRange != null) {
+                    UIHealingBuddyPetRange.Text = PetDetectionRange.Value.ToString();
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyPetRange");
                 }
 
-                if (UIDuleHealerAutoDespawn != null) {
-                    UIDuleHealerAutoDespawn.Checked = AutoDespawnPet.Value;
-                    if (UB.Plugin.Debug) Logger.Debug("Updated UIDuleHealerAutoDespawn");
+                if (UIHealingBuddyAutoDespawn != null) {
+                    UIHealingBuddyAutoDespawn.Checked = AutoDespawnPet.Value;
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyAutoDespawn");
                 }
 
                 UpdateStatusText();
@@ -1063,9 +1128,9 @@ namespace UtilityBelt.Tools {
 
         private void UpdateStatusText(string customText = null) {
             try {
-                if (UIDuleHealerStatus != null) {
+                if (UIHealingBuddyStatus != null) {
                     if (!string.IsNullOrEmpty(customText)) {
-                        UIDuleHealerStatus.Text = customText;
+                        UIHealingBuddyStatus.Text = customText;
                         if (UB.Plugin.Debug) Logger.Debug($"Updated status with custom text: {customText}");
                     }
                     else if (Enabled.Value) {
@@ -1073,25 +1138,25 @@ namespace UtilityBelt.Tools {
                         var healthPercent = GetCurrentHealthPercent();
                         
                         if (cooldownRemaining > 0) {
-                            UIDuleHealerStatus.Text = $"Ready in {cooldownRemaining:F0}s ({healthPercent}% health)";
+                            UIHealingBuddyStatus.Text = $"Ready in {cooldownRemaining:F0}s ({healthPercent}% health)";
                             if (UB.Plugin.Debug) Logger.Debug($"Updated status: Ready in {cooldownRemaining:F0}s ({healthPercent}% health)");
                         }
                         else if (petIsOut) {
-                            UIDuleHealerStatus.Text = $"Pet out ({healthPercent}% health)";
+                            UIHealingBuddyStatus.Text = $"Pet out ({healthPercent}% health)";
                             if (UB.Plugin.Debug) Logger.Debug($"Updated status: Pet out ({healthPercent}% health)");
                         }
                         else {
-                            UIDuleHealerStatus.Text = $"Monitoring ({healthPercent}% health)";
+                            UIHealingBuddyStatus.Text = $"Monitoring ({healthPercent}% health)";
                             if (UB.Plugin.Debug) Logger.Debug($"Updated status: Monitoring ({healthPercent}% health)");
                         }
                     }
                     else {
-                        UIDuleHealerStatus.Text = "Disabled";
+                        UIHealingBuddyStatus.Text = "Disabled";
                         if (UB.Plugin.Debug) Logger.Debug("Updated status: Disabled");
                     }
                 }
                 else if (UB.Plugin.Debug) {
-                    Logger.Debug("UIDuleHealerStatus is null - cannot update status");
+                    Logger.Debug("UIHealingBuddyStatus is null - cannot update status");
                 }
             }
             catch (Exception ex) {
@@ -1101,37 +1166,33 @@ namespace UtilityBelt.Tools {
 
         #region Commands
         private void ShowStatus() {
-            WriteToChat($"=== Dule Healer Status ===");
+            WriteToChat($"=== Healing Buddy Status ===");
             WriteToChat($"Tool Enabled: {Enabled.Value}");
-            
-            var healthPercent = GetCurrentHealthPercent();
-            WriteToChat($"Current Health: {healthPercent}%");
-            Logger.Debug($"Health details - Current: {GetCurrentHealthRaw()}, Max: {GetMaxHealthRaw()}");
-            
+            WriteToChat($"Pet Type: {PetType.Value}");
             WriteToChat($"Health Threshold: {HealthThresholdPercent.Value}%");
             WriteToChat($"Heal Cooldown: {HealCooldownSeconds.Value}s");
+            WriteToChat($"Auto Despawn: {AutoDespawnPet.Value}");
+            WriteToChat($"Pet Timeout: {PetTimeoutSeconds.Value}s");
+            WriteToChat($"Pet Detection Range: {PetDetectionRange.Value}");
             WriteToChat($"Last Heal: {(lastHealTime == DateTime.MinValue ? "Never" : $"{(DateTime.Now - lastHealTime).TotalSeconds:F0}s ago")}");
-            WriteToChat($"Pet Status: {(petIsOut ? "Out" : "Not Out")}");
+            WriteToChat($"Pet Is Out: {petIsOut}");
             WriteToChat($"Heal In Progress: {healInProgress}");
             WriteToChat($"Heal Attempt Count: {healAttemptCount}");
-            WriteToChat($"Auto-Despawn: {AutoDespawnPet.Value}");
-            WriteToChat($"Pet Timeout: {PetTimeoutSeconds.Value}s");
-            WriteToChat($"Pet Detection Range: {PetDetectionRange.Value} units");
             
-            // Show pet timeout info
-            if (petIsOut && petSpawnTime != DateTime.MinValue) {
-                var timeSinceSpawn = (DateTime.Now - petSpawnTime).TotalSeconds;
-                WriteToChat($"Pet out for: {timeSinceSpawn:F1}s (timeout: {PetTimeoutSeconds.Value}s)");
-            }
+            // Check current health
+            var currentHealth = GetCurrentHealthRaw();
+            var maxHealth = GetMaxHealthRaw();
+            var healthPercent = maxHealth > 0 ? (currentHealth * 100.0 / maxHealth) : 0;
+            WriteToChat($"Current Health: {currentHealth}/{maxHealth} ({healthPercent:F1}%)");
             
             // Check if character is busy
             var isBusy = IsCharacterBusy();
             WriteToChat($"Character Busy: {isBusy}");
             Logger.Debug($"Combat Mode: {UB.Core.Actions.CombatMode}, Busy State: {UB.Core.Actions.BusyState}");
             
-            // Check for Dule in a Box
-            var duleBox = FindDuleInBox();
-            WriteToChat($"Dule in a Box Found: {(duleBox != null ? $"Yes (ID: {duleBox.Id})" : "No")}");
+            // Check for healing pet
+            var healingPet = FindHealingPet();
+            WriteToChat($"{PetType.Value} Pet Found: {(healingPet != null ? $"Yes (ID: {healingPet.Id})" : "No")}");
         }
         #endregion
 

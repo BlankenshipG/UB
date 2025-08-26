@@ -15,14 +15,15 @@ using UtilityBelt.Tools.Leaftide; // For eAttributeID
 
 namespace UtilityBelt.Views {
     public class LeaftideView : BaseView {
-        // Dictionary for button mappings (similar to MainView)
+        // Dictionary for button mappings
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
-            { "AutoDispelEnable", "DispelTool.Enabled" },
-            { "AutoDuleHealerEnable", "DuleHealer.Enabled" },
-            { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
-            { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
-            { "AutoClapButton", "Leaftide.AutoClapEnabled" },
-            // Add more IL-specific buttons here as needed
+            { "AutoDuleHealerEnable", "HealingBuddy.Enabled" },
+            { "SurgingStrengthEnabled", "SurgingStrength.Enabled" },
+            { "SurgingStrengthStayActive", "SurgingStrength.StayActive" },
+            { "SurgingStrengthCooldown", "SurgingStrength.UseCooldownSeconds" },
+            { "SurgingStrengthNow", "SurgingStrength.Enabled" },
+            { "SurgingStrengthStatus", "SurgingStrength.Enabled" },
+            { "SurgingStrengthHelp", "SurgingStrength.Enabled" }
         };
         
         // Track selected row for removal in tracking tab
@@ -1267,8 +1268,41 @@ namespace UtilityBelt.Views {
                     return;
                 }
                 
-                // Use the XP command
-                var command = $"/xp {attributeName} {levels}";
+                // Use the XP command with correct server abbreviations
+                string command;
+                switch (attributeName.ToLower()) {
+                    case "strength":
+                        command = $"/attr str {levels}";
+                        break;
+                    case "endurance":
+                        command = $"/attr end {levels}";
+                        break;
+                    case "coordination":
+                        command = $"/attr coo {levels}";
+                        break;
+                    case "quickness":
+                        command = $"/attr qui {levels}";
+                        break;
+                    case "focus":
+                        command = $"/attr foc {levels}";
+                        break;
+                    case "self":
+                        command = $"/attr sel {levels}";
+                        break;
+                    case "maxhealth":
+                        command = $"/attr hea {levels}";
+                        break;
+                    case "maxstamina":
+                        command = $"/attr sta {levels}";
+                        break;
+                    case "maxmana":
+                        command = $"/attr man {levels}";
+                        break;
+                    default:
+                        Logger.WriteToChat($"Unknown attribute: {attributeName}");
+                        return;
+                }
+                
                 UB.Core.Actions.InvokeChatParser(command);
                 
                 Logger.WriteToChat($"Using {XPCalculator.FormatXPInBillions(xpCost)} XP on {attributeName} +{levels}");
@@ -1325,8 +1359,23 @@ namespace UtilityBelt.Views {
                     return;
                 }
                 
-                // Use the XP command
-                var command = $"/xp {vitalName} {levels}";
+                // Use the XP command with correct server abbreviations
+                string command;
+                switch (vitalName.ToLower()) {
+                    case "maxhealth":
+                        command = $"/attr hea {levels}";
+                        break;
+                    case "maxstamina":
+                        command = $"/attr sta {levels}";
+                        break;
+                    case "maxmana":
+                        command = $"/attr man {levels}";
+                        break;
+                    default:
+                        Logger.WriteToChat($"Unknown vital: {vitalName}");
+                        return;
+                }
+                
                 UB.Core.Actions.InvokeChatParser(command);
                 
                 Logger.WriteToChat($"Using {XPCalculator.FormatXPInBillions(xpCost)} XP on {vitalName} +{levels}");

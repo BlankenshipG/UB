@@ -33,7 +33,7 @@ namespace UtilityBelt.Tools {
         public readonly Setting<int> WindowY = new Setting<int>(100);
 
         [Summary("Window Width")]
-        public readonly Setting<int> WindowWidth = new Setting<int>(660);
+        public readonly Setting<int> WindowWidth = new Setting<int>(75);
 
         [Summary("Window Height")]
         public readonly Setting<int> WindowHeight = new Setting<int>(120);
@@ -41,6 +41,11 @@ namespace UtilityBelt.Tools {
 
         // View
         private MiniRemoteView view;
+        
+        // Timer for checking window changes (since Moved event isn't working)
+        private System.Windows.Forms.Timer windowCheckTimer;
+        private Point lastKnownLocation;
+        private Size lastKnownSize;
 
         public MiniRemote(UtilityBeltPlugin ub, string name) : base(ub, name) {
         }
@@ -50,7 +55,26 @@ namespace UtilityBelt.Tools {
                 // Clean up existing view if it exists (for hot reloads)
                 if (view != null) {
                     try {
-                        Logger.Debug($"{Name}: Cleaning up existing view for hot reload");
+                        Logger.WriteToChat($"{Name}: HOT RELOAD - Cleaning up existing view");
+                        
+                        // Save current position and size before cleanup (for hot reload)
+                        if (view.view != null) {
+                            var currentX = view.view.Location.X;
+                            var currentY = view.view.Location.Y;
+                            var currentWidth = view.view.Width;
+                            var currentHeight = view.view.Height;
+                            
+                            Logger.WriteToChat($"{Name}: HOT RELOAD - Current window state: X={currentX}, Y={currentY}, W={currentWidth}, H={currentHeight}");
+                            Logger.WriteToChat($"{Name}: HOT RELOAD - Previous saved state: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                            
+                            WindowX.Value = currentX;
+                            WindowY.Value = currentY;
+                            WindowWidth.Value = currentWidth;
+                            WindowHeight.Value = currentHeight;
+                            
+                            Logger.WriteToChat($"{Name}: HOT RELOAD - Saved new state: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                        }
+                        
                         if (view.view != null) {
                             view.view.Moved -= View_Moved;
                         }
@@ -58,19 +82,52 @@ namespace UtilityBelt.Tools {
                         view = null;
                     }
                     catch (Exception ex) {
-                        Logger.Debug($"{Name}: Error cleaning up existing view: {ex.Message}");
+                        Logger.WriteToChat($"{Name}: HOT RELOAD - Error cleaning up existing view: {ex.Message}");
                     }
                 }
 
                 view = new MiniRemoteView(UB);
                 view.Init();
 
+                Logger.WriteToChat($"{Name}: INIT - View created and initialized, about to restore window position");
+
                 // Restore window position and size
                 RestoreWindowPosition();
 
+                Logger.WriteToChat($"{Name}: INIT - Window position restored, setting up Moved event handler");
+
                 // Setup position change tracking using Moved event
                 if (view != null && view.view != null) {
-                    view.view.Moved += View_Moved;
+                    Logger.WriteToChat($"{Name}: INIT - Setting up event handlers for window changes");
+                    
+                    // Initialize last known position and size
+                    lastKnownLocation = view.view.Location;
+                    lastKnownSize = new Size(view.view.Width, view.view.Height);
+                    Logger.WriteToChat($"{Name}: INIT - Initial position: {lastKnownLocation}, size: {lastKnownSize}");
+                    
+                    // Try to connect to the Moved event
+                    try {
+                        view.view.Moved += View_Moved;
+                        Logger.WriteToChat($"{Name}: INIT - Moved event handler connected successfully");
+                    }
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"{Name}: INIT - Failed to connect Moved event: {ex.Message}");
+                    }
+                    
+                    // Also try to connect to other potential events
+                    try {
+                        if (view.view.GetType().GetEvent("Resized") != null) {
+                            Logger.WriteToChat($"{Name}: INIT - Resized event is available");
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"{Name}: INIT - Error checking Resized event: {ex.Message}");
+                    }
+                    
+                    Logger.WriteToChat($"{Name}: INIT - Available events on view: {string.Join(", ", view.view.GetType().GetEvents().Select(e => e.Name))}");
+                    
+                    // Setup timer-based window change detection (fallback since events aren't working)
+                    SetupWindowChangeTimer();
                 }
 
                 Enabled.Changed += (s, e) => {
@@ -97,6 +154,9 @@ namespace UtilityBelt.Tools {
         private void RestoreWindowPosition() {
             try {
                 if (view?.view != null) {
+                    Logger.WriteToChat($"{Name}: RESTORE - About to restore window position and size");
+                    Logger.WriteToChat($"{Name}: RESTORE - Saved values: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                    
                     // Restore position
                     view.view.Location = new Point(WindowX.Value, WindowY.Value);
                     
@@ -104,30 +164,83 @@ namespace UtilityBelt.Tools {
                     view.view.Width = WindowWidth.Value;
                     view.view.Height = WindowHeight.Value;
                     
-                    Logger.Debug($"{Name}: Window position restored to ({WindowX.Value}, {WindowY.Value}), size ({WindowWidth.Value}, {WindowHeight.Value})");
+                    Logger.WriteToChat($"{Name}: RESTORE - Window position restored to ({WindowX.Value}, {WindowY.Value}), size ({WindowWidth.Value}, {WindowHeight.Value})");
+                    Logger.WriteToChat($"{Name}: RESTORE - Actual window state after restore: X={view.view.Location.X}, Y={view.view.Location.Y}, W={view.view.Width}, H={view.view.Height}");
                 }
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
+                Logger.WriteToChat($"{Name}: RESTORE - Error restoring window position: {ex.Message}");
             }
         }
 
         private void View_Moved(object sender, EventArgs e) {
+            Logger.WriteToChat($"{Name}: MOVED - Event fired! Sender: {sender?.GetType().Name}, EventArgs: {e?.GetType().Name}");
+            
             try {
                 if (view?.view != null) {
+                    var newX = view.view.Location.X;
+                    var newY = view.view.Location.Y;
+                    var newWidth = view.view.Width;
+                    var newHeight = view.view.Height;
+                    
+                    Logger.WriteToChat($"{Name}: MOVED - Window moved/resized to: X={newX}, Y={newY}, W={newWidth}, H={newHeight}");
+                    Logger.WriteToChat($"{Name}: MOVED - Previous saved state: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                    
                     // Save position
-                    WindowX.Value = view.view.Location.X;
-                    WindowY.Value = view.view.Location.Y;
+                    WindowX.Value = newX;
+                    WindowY.Value = newY;
                     
                     // Save size
-                    WindowWidth.Value = view.view.Width;
-                    WindowHeight.Value = view.view.Height;
+                    WindowWidth.Value = newWidth;
+                    WindowHeight.Value = newHeight;
                     
-                    Logger.Debug($"{Name}: Position and size saved to ({WindowX.Value}, {WindowY.Value}), size ({WindowWidth.Value}, {WindowHeight.Value})");
+                    Logger.WriteToChat($"{Name}: MOVED - New state saved: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
                 }
             }
             catch (Exception ex) {
-                Logger.LogException(ex);
+                Logger.WriteToChat($"{Name}: MOVED - Error saving position: {ex.Message}");
+            }
+        }
+
+        private void SetupWindowChangeTimer() {
+            try {
+                windowCheckTimer = new System.Windows.Forms.Timer();
+                windowCheckTimer.Interval = 500; // Check every 500ms
+                windowCheckTimer.Tick += WindowCheckTimer_Tick;
+                windowCheckTimer.Start();
+                Logger.WriteToChat($"{Name}: INIT - Window change timer started (500ms interval)");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"{Name}: INIT - Failed to setup window change timer: {ex.Message}");
+            }
+        }
+
+        private void WindowCheckTimer_Tick(object sender, EventArgs e) {
+            try {
+                if (view?.view != null) {
+                    var currentLocation = view.view.Location;
+                    var currentSize = new Size(view.view.Width, view.view.Height);
+                    
+                    // Check if position or size has changed
+                    if (currentLocation != lastKnownLocation || currentSize != lastKnownSize) {
+                        Logger.WriteToChat($"{Name}: TIMER - Window changed! Old: {lastKnownLocation}, {lastKnownSize} -> New: {currentLocation}, {currentSize}");
+                        
+                        // Save the new values
+                        WindowX.Value = currentLocation.X;
+                        WindowY.Value = currentLocation.Y;
+                        WindowWidth.Value = currentSize.Width;
+                        WindowHeight.Value = currentSize.Height;
+                        
+                        Logger.WriteToChat($"{Name}: TIMER - New values saved: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                        
+                        // Update our tracking variables
+                        lastKnownLocation = currentLocation;
+                        lastKnownSize = currentSize;
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"{Name}: TIMER - Error checking window changes: {ex.Message}");
             }
         }
 
@@ -136,6 +249,13 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     try {
                         Logger.Debug($"{Name}: Disposing MiniRemote tool...");
+                        
+                        // Stop and dispose the window check timer
+                        if (windowCheckTimer != null) {
+                            windowCheckTimer.Stop();
+                            windowCheckTimer.Dispose();
+                            windowCheckTimer = null;
+                        }
                         
                         // Save final position before disposing
                         if (view?.view != null) {
@@ -231,7 +351,7 @@ namespace UtilityBelt.Tools {
             try {
                 WindowX.Value = 100;
                 WindowY.Value = 100;
-                WindowWidth.Value = 660;
+                WindowWidth.Value = 75;
                 WindowHeight.Value = 120;
                 
                 if (view?.view != null) {
@@ -260,7 +380,9 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat($"    BankBalances: {(UB.BankBalances != null ? "Available" : "Missing")}");
                 Logger.WriteToChat($"    Leaftide: {(UB.Leaftide != null ? "Available" : "Missing")}");
                 Logger.WriteToChat($"    AutoDispel: {(UB.DispelTool != null ? "Available" : "Missing")}");
-                Logger.WriteToChat($"    DuleHealer: {(UB.DuleHealer != null ? "Available" : "Missing")}");
+                Logger.WriteToChat($"    SurgingStrength: {(UB.SurgingStrength != null ? "Available" : "Missing")}");
+                Logger.WriteToChat($"    HealingBuddy: {(UB.HealingBuddy != null ? "Available" : "Missing")}");
+                Logger.WriteToChat($"    XPCalculator: {(UB.XPCalculator != null ? "Available" : "Missing")}");
                 
                 if (view?.view != null) {
                     Logger.WriteToChat($"  Current Window Position: ({view.view.Location.X}, {view.view.Location.Y})");

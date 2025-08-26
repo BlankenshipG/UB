@@ -15,17 +15,18 @@ namespace UtilityBelt.Views {
         // Dictionary for button mappings
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
             { "AutoDispelButton", "DispelTool.Enabled" },
-            { "AutoDuleHealerButton", "DuleHealer.Enabled" },
-            { "TBDButton", "SurgingStrength.Enabled" }, // Connected to SurgingStrength tool
+            { "SurgingStrengthButton", "SurgingStrength.Enabled" }, // Connected to SurgingStrength tool
             { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
             { "AutoChunkCorruptedButton", "Leaftide.AutoChunkCorrupted" },
-            { "AutoClapButton", "Leaftide.AutoClapEnabled" }
+            { "AutoClapButton", "Leaftide.AutoClapEnabled" },
+            { "HealBudButton", "HealingBuddy.Enabled" } // Connected to HealingBuddy tool
         };
 
         // Statistics display controls - Column 1: Pyreals/hr, XP/hr, Lum/hr
         private HudStaticText PyrealsText;
         private HudStaticText XPText;
         private HudStaticText LumText;
+        private HudStaticText Lum5Text;
         
         // Statistics display controls - Column 2: Coins/hr, Converted Coins/hr, Session Time
         private HudStaticText CoinText;
@@ -38,6 +39,10 @@ namespace UtilityBelt.Views {
         private HudStaticText BankCoinText;
         private HudStaticText BankWEText;
         private System.Windows.Forms.Timer updateStatsTimer;
+
+        // Lum history tracking for 5-minute rolling average (like StatusHUD)
+        private List<(DateTime time, long lum)> lumHistory = new List<(DateTime, long)>();
+        private const int RollingWindowMinutes = 5;
 
         public MiniRemoteView(UtilityBeltPlugin ub) : base(ub) {
             CreateFromXMLResource("UtilityBelt.Views.MiniRemoteView.xml");
@@ -144,6 +149,7 @@ namespace UtilityBelt.Views {
                 // Initialize statistics text controls
                 try { XPText = (HudStaticText)view["XPText"]; } catch { XPText = null; }
                 try { LumText = (HudStaticText)view["LumText"]; } catch { LumText = null; }
+                try { Lum5Text = (HudStaticText)view["Lum5Text"]; } catch { Lum5Text = null; }
                 try { CoinText = (HudStaticText)view["CoinText"]; } catch { CoinText = null; }
                 try { PyrealsText = (HudStaticText)view["PyrealsText"]; } catch { PyrealsText = null; }
                 try { ConvertedCoinsText = (HudStaticText)view["ConvertedCoinsText"]; } catch { ConvertedCoinsText = null; }
@@ -187,6 +193,7 @@ namespace UtilityBelt.Views {
             try {
                 if (XPText != null) XPText.Text = "XP: StatusHUD Required";
                 if (LumText != null) LumText.Text = "Lum: StatusHUD Required";
+                if (Lum5Text != null) Lum5Text.Text = "Lum5: StatusHUD Required";
                 if (CoinText != null) CoinText.Text = "Coins: StatusHUD Required";
                 if (PyrealsText != null) PyrealsText.Text = "Pyr: StatusHUD Required";
                 if (ConvertedCoinsText != null) ConvertedCoinsText.Text = "Conv: StatusHUD Required";
@@ -237,9 +244,23 @@ namespace UtilityBelt.Views {
                             var lumPerHour = lumGained / elapsed.TotalHours;
                             LumText.Text = $"L: {FormatPerHour(lumPerHour)}";
                             Logger.Debug($"Lum per hour: {FormatPerHour(lumPerHour)} (gained: {lumGained}, elapsed: {elapsed.TotalSeconds:F1}s)");
+                            
+                            // Update Lum5Text with rolling 5-minute average (like StatusHUD)
+                            UpdateLumHistory(currentLum);
+                            var rollingLumPerHour = GetRollingLumPerHour();
+                            if (Lum5Text != null) {
+                                if (rollingLumPerHour >= 0) {
+                                    Lum5Text.Text = $"Lum5: {FormatPerHour(rollingLumPerHour)}";
+                                } else {
+                                    Lum5Text.Text = "Lum5: 0/h";
+                                }
+                            }
                         } else {
                             LumText.Text = $"L: 0";
                             Logger.Debug("Bank data unavailable for Lum");
+                            if (Lum5Text != null) {
+                                Lum5Text.Text = "Lum5: 0/h";
+                            }
                         }
                     } else {
                         long currentLum = 0;
@@ -249,6 +270,9 @@ namespace UtilityBelt.Views {
                         }
                         LumText.Text = $"L: {currentLum:N0}";
                         Logger.Debug($"Lum total: {currentLum:N0}");
+                        if (Lum5Text != null) {
+                            Lum5Text.Text = "Lum5: 0/h";
+                        }
                     }
                 }
                 if (CoinText != null) {
@@ -514,8 +538,8 @@ namespace UtilityBelt.Views {
                 // Portal Gem Buttons
                 SetupPortalGemButton(view, "PortalGemEFacButton", "Enlightened Facility Hub Portal Gem");
                 SetupPortalGemButton(view, "PortalGemFacButton", "Facility Hub Portal Gem");
-                SetupPortalGemButton(view, "PortalGemAMButton", "Abandoned Mines Portal Sending Gem");
-                SetupPortalGemButton(view, "PortalGemTNButton", "Infinite Town Network Portal Gem");
+                SetupPortalGemButton(view, "PortalGemAMButton", "Sub Portal Gem"); // Updated name
+                SetupPortalGemButton(view, "PortalGemTNButton", "Town Network Portal Gem");
                 SetupPortalGemButton(view, "PortalGemVODButton", "Valley of Death Encampment Gem");
                 SetupPortalGemButton(view, "PortalGemMPButton", "Marketplace Recall Gem");
                 SetupPortalGemButton(view, "PortalGemPRButton", "Portal Recall Gem");
@@ -523,6 +547,9 @@ namespace UtilityBelt.Views {
                 SetupPortalGemButton(view, "PortalGem2PRButton", "Secondary Portal Recall Gem");
                 SetupPortalGemButton(view, "PortalGemLSRButton", "Lifestone Recall Portal Gem");
                 SetupPortalGemButton(view, "PortalGemLSSButton", "Lifestone Sending Gem");
+                SetupPortalGemButton(view, "PortalGemTLButton", "Thaelaryn Lassel Recall Gem");
+                SetupPortalGemButton(view, "PortalGemWWButton", "Wicked Wares Gem");
+                SetupPortalGemButton(view, "PortalGemTN2Button", "Town Network Sending Gem");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -553,9 +580,7 @@ namespace UtilityBelt.Views {
             switch (buttonKey) {
                 case "AutoDispelButton":
                     return "Dispel";
-                case "AutoDuleHealerButton":
-                    return "Dule";
-                case "TBDButton":
+                case "SurgingStrengthButton":
                     return "Sur Str";
                 case "AutoChunkButton":
                     return "Ch Aeth";
@@ -563,6 +588,8 @@ namespace UtilityBelt.Views {
                     return "Ch Cor";
                 case "AutoClapButton":
                     return "Clap";
+                case "HealBudButton":
+                    return "HealBud";
                 case "StatusHUDResetButton":
                     return "ResetXP";
                 case "OpenSettingsButton":
@@ -803,7 +830,7 @@ namespace UtilityBelt.Views {
 
         private void UsePortalGem(string gemName) {
             try {
-                // Find the portal gem in inventory
+                // Find the portal gem in inventorysss
                 var gem = Util.FindObjectByName(gemName, Util.WOSearchFlags.Inventory, false, null);
                 if (gem != null) {
                     Logger.WriteToChat($"Using {gemName}");
@@ -827,6 +854,26 @@ namespace UtilityBelt.Views {
                 updateStatsTimer = null;
             }
             base.Dispose();
+        }
+
+        private void UpdateLumHistory(long currentLum) {
+            lumHistory.Add((DateTime.Now, currentLum));
+            // Keep only the last RollingWindowMinutes worth osf data
+            lumHistory.RemoveAll(item => DateTime.Now - item.time > TimeSpan.FromMinutes(RollingWindowMinutes));
+        }
+
+        private double GetRollingLumPerHour() {
+            if (lumHistory.Count < 2) return 0;
+
+            var oldest = lumHistory.First();
+            var newest = lumHistory.Last();
+            var lumGained = newest.lum - oldest.lum;
+            var timeSpan = newest.time - oldest.time;
+            var hours = timeSpan.TotalHours;
+            
+            if (hours <= 0) return 0; // Avoid division by zero
+            
+            return lumGained / hours;
         }
     }
 } 

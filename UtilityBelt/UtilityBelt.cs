@@ -207,9 +207,9 @@ namespace UtilityBelt {
         public BankBalances BankBalances;
         public XPCalculator XPCalculator;
         public DispelTool DispelTool;
-        public DuleHealer DuleHealer;
         public StatusHUD StatusHUD;
         public SurgingStrength SurgingStrength;
+        public HealingBuddy HealingBuddy;
         public MiniRemote MiniRemote;
         #endregion
 

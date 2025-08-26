@@ -36,6 +36,7 @@ namespace UtilityBelt.Tools {
         private HudButton UISurgingStrengthNow;
         private HudStaticText UISurgingStrengthStatus;
         private HudTextBox UISurgingStrengthCooldown;
+        private HudCheckBox UISurgingStrengthStayActive;
 
         public SurgingStrength(UtilityBeltPlugin ub, string name) : base(ub, name) {
         }
@@ -45,11 +46,12 @@ namespace UtilityBelt.Tools {
         public readonly Setting<bool> Enabled = new Setting<bool>(false);
 
         [Summary("Surging Strength commands")]
-        [Usage("/ub surgingstrength [now|status|help|reset]")]
+        [Usage("/ub surgingstrength [now|status|help|reset|stayactive]")]
         [Example("/ub surgingstrength now", "Uses Empowered Volcanic Ember immediately")]
         [Example("/ub surgingstrength status", "Shows current status")]
         [Example("/ub surgingstrength reset", "Resets stuck state")]
-        [CommandPattern("surgingstrength", @"^ *(?<subcmd>now|status|help|reset)(?: +(?<arg>.+))?$")]
+        [Example("/ub surgingstrength stayactive", "Toggles Stay Active mode")]
+        [CommandPattern("surgingstrength", @"^ *(?<subcmd>now|status|help|reset|stayactive)(?: +(?<arg>.+))?$")]
         public void DoSurgingStrength(string command, Match args) {
             var subcmd = args.Groups["subcmd"].Value.Trim().ToLower();
             var arg = args.Groups["arg"].Success ? args.Groups["arg"].Value.Trim() : null;
@@ -62,6 +64,11 @@ namespace UtilityBelt.Tools {
                     WriteToChat("/ub surgingstrength now - Use Empowered Volcanic Ember immediately");
                     WriteToChat("/ub surgingstrength status - Show current status");
                     WriteToChat("/ub surgingstrength reset - Reset stuck state");
+                    WriteToChat("/ub surgingstrength stayactive - Toggle Stay Active mode");
+                    WriteToChat("");
+                    WriteToChat("Stay Active Mode:");
+                    WriteToChat("  ENABLED: Casts immediately when spell expires (5s minimum)");
+                    WriteToChat("  DISABLED: Waits for full cooldown between casts");
                     break;
                 case "now":
                     Logger.Debug("Executing manual spell use...");
@@ -79,6 +86,16 @@ namespace UtilityBelt.Tools {
                     lastSpellActionTime = DateTime.MinValue;
                     Logger.Debug("State reset complete");
                     break;
+                case "stayactive":
+                    StayActive.Value = !StayActive.Value;
+                    Logger.Debug($"Stay Active toggled to: {StayActive.Value}");
+                    WriteToChat($"Stay Active mode: {(StayActive.Value ? "ENABLED" : "DISABLED")}");
+                    if (StayActive.Value) {
+                        WriteToChat("Tool will now cast immediately when spell expires (5s minimum spam prevention)");
+                    } else {
+                        WriteToChat($"Tool will now wait for full {UseCooldownSeconds.Value}s cooldown between casts");
+                    }
+                    break;
                 default:
                     WriteToChat($"Unknown surgingstrength subcommand: '{subcmd}'. Type '/ub surgingstrength help' for usage.");
                     break;
@@ -88,10 +105,13 @@ namespace UtilityBelt.Tools {
 
         #region Settings
         [Summary("Cooldown in seconds between spell use attempts")]
-        public readonly Setting<int> UseCooldownSeconds = new Setting<int>(30);
+        public readonly Setting<int> UseCooldownSeconds = new Setting<int>(15);
 
         [Summary("Minimum time in seconds to allow spell use (prevents spam)")]
         public readonly Setting<int> MinUseTimeSeconds = new Setting<int>(5);
+
+        [Summary("Stay Active - Cast immediately when spell expires instead of waiting for cooldown")]
+        public readonly Setting<bool> StayActive = new Setting<bool>(true);
         #endregion
 
         public override void Init() {
@@ -115,9 +135,10 @@ namespace UtilityBelt.Tools {
                     try { UISurgingStrengthStatus = (HudStaticText)UB.LeaftideView.view["SurgingStrengthStatus"]; } catch { UISurgingStrengthStatus = null; }
                     try { UISurgingStrengthNow = (HudButton)UB.LeaftideView.view["SurgingStrengthNow"]; } catch { UISurgingStrengthNow = null; }
                     try { UISurgingStrengthCooldown = (HudTextBox)UB.LeaftideView.view["SurgingStrengthCooldown"]; } catch { UISurgingStrengthCooldown = null; }
+                    try { UISurgingStrengthStayActive = (HudCheckBox)UB.LeaftideView.view["SurgingStrengthStayActive"]; } catch { UISurgingStrengthStayActive = null; }
                     
                     // Debug logging for UI controls
-                    Logger.Debug($"SurgingStrength: UI Controls - Enabled: {UISurgingStrengthEnabled != null}, Status: {UISurgingStrengthStatus != null}, Now: {UISurgingStrengthNow != null}, Cooldown: {UISurgingStrengthCooldown != null}");
+                    Logger.Debug($"SurgingStrength: UI Controls - Enabled: {UISurgingStrengthEnabled != null}, Status: {UISurgingStrengthStatus != null}, Now: {UISurgingStrengthNow != null}, Cooldown: {UISurgingStrengthCooldown != null}, StayActive: {UISurgingStrengthStayActive != null}");
                 } else {
                     Logger.Debug("SurgingStrength: LeaftideView not available - UI controls disabled");
                 }
@@ -139,6 +160,13 @@ namespace UtilityBelt.Tools {
                         if (int.TryParse(UISurgingStrengthCooldown.Text, out int cooldown)) {
                             UseCooldownSeconds.Value = Math.Max(5, cooldown);
                         }
+                        UpdateUI();
+                    };
+                }
+
+                if (UISurgingStrengthStayActive != null) {
+                    UISurgingStrengthStayActive.Change += (s, e) => {
+                        StayActive.Value = UISurgingStrengthStayActive.Checked;
                         UpdateUI();
                     };
                 }
@@ -244,6 +272,28 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private void CheckForAutoUse() {
+            try {
+                if (!Enabled.Value) return;
+
+                // If StayActive is enabled, we only check the minimum time to prevent spam
+                // If StayActive is disabled, we check the full cooldown
+                var timeSinceLastUse = (DateTime.Now - lastUseTime).TotalSeconds;
+                var requiredWaitTime = StayActive.Value ? MinUseTimeSeconds.Value : UseCooldownSeconds.Value;
+                
+                if (timeSinceLastUse >= requiredWaitTime) {
+                    // Check if character is not busy and spell is not in progress
+                    if (!IsCharacterBusy() && !spellInProgress) {
+                        Logger.Debug($"Auto-use triggered - {timeSinceLastUse:F1}s since last use, required wait: {requiredWaitTime}s (StayActive: {StayActive.Value})");
+                        AttemptUseSpell(false);
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
         private void CharacterFilter_StatusMessage(object sender, StatusMessageEventArgs e) {
             try {
                 // Test: Log any message containing "surging" to verify handler is working
@@ -334,69 +384,6 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) {
                 Logger.LogException(ex);
             }
-        }
-
-        private void CheckForAutoUse() {
-            if (UB.Plugin.Debug) {
-                Logger.Debug($"CheckForAutoUse - SpellInProgress: {spellInProgress}");
-            }
-
-            // Check for stuck state: spell in progress
-            if (spellInProgress) {
-                var timeSinceLastSpellAction = (DateTime.Now - lastSpellActionTime).TotalSeconds;
-                if (timeSinceLastSpellAction > 2) { // 2 second timeout for stuck state
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"Stuck state detected - spell in progress for {timeSinceLastSpellAction:F1}s, resetting");
-                    }
-                    spellInProgress = false;
-                    useAttemptCount = 0;
-                    // Continue with spell use attempt below
-                } else {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug("Skipping auto-use - spell in progress (waiting for timeout)");
-                    }
-                    return;
-                }
-            }
-
-            // Don't use if we're already using
-            if (spellInProgress) {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("Skipping auto-use - spell in progress");
-                }
-                return;
-            }
-
-            // Check cooldown
-            var cooldownRemaining = UseCooldownSeconds.Value - (DateTime.Now - lastUseTime).TotalSeconds;
-            if (cooldownRemaining > 0) {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug($"Skipping auto-use - cooldown remaining: {cooldownRemaining:F1}s");
-                }
-                return;
-            }
-
-            // Check if we're busy (casting spells, etc.) - but allow in combat
-            if (IsCharacterBusy()) {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("Skipping auto-use - character is busy (casting/moving)");
-                }
-                return;
-            }
-
-            // Check if Surging Strength is already active
-            if (IsSurgingStrengthActive()) {
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("Skipping auto-use - Surging Strength already active");
-                }
-                return;
-            }
-
-            // All checks passed, attempt to use spell
-            if (UB.Plugin.Debug) {
-                Logger.Debug("All checks passed, attempting to use Surging Strength");
-            }
-            AttemptUseSpell(false);
         }
 
         private bool IsCharacterBusy() {
@@ -662,6 +649,11 @@ namespace UtilityBelt.Tools {
                     if (UB.Plugin.Debug) Logger.Debug("Updated UISurgingStrengthCooldown");
                 }
 
+                if (UISurgingStrengthStayActive != null) {
+                    UISurgingStrengthStayActive.Checked = StayActive.Value;
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UISurgingStrengthStayActive");
+                }
+
                 UpdateStatusText();
             }
             catch (Exception ex) {
@@ -680,12 +672,14 @@ namespace UtilityBelt.Tools {
                         var cooldownRemaining = Math.Max(0, UseCooldownSeconds.Value - (DateTime.Now - lastUseTime).TotalSeconds);
                         
                         if (cooldownRemaining > 0) {
-                            UISurgingStrengthStatus.Text = $"Ready in {cooldownRemaining:F0}s";
-                            if (UB.Plugin.Debug) Logger.Debug($"Updated status: Ready in {cooldownRemaining:F0}s");
+                            var modeText = StayActive.Value ? " (Stay Active)" : " (Cooldown)";
+                            UISurgingStrengthStatus.Text = $"Ready in {cooldownRemaining:F0}s{modeText}";
+                            if (UB.Plugin.Debug) Logger.Debug($"Updated status: Ready in {cooldownRemaining:F0}s{modeText}");
                         }
                         else {
-                            UISurgingStrengthStatus.Text = "Monitoring";
-                            if (UB.Plugin.Debug) Logger.Debug("Updated status: Monitoring");
+                            var modeText = StayActive.Value ? " (Stay Active)" : " (Cooldown)";
+                            UISurgingStrengthStatus.Text = $"Monitoring{modeText}";
+                            if (UB.Plugin.Debug) Logger.Debug($"Updated status: Monitoring{modeText}");
                         }
                     }
                     else {
@@ -706,8 +700,16 @@ namespace UtilityBelt.Tools {
         private void ShowStatus() {
             WriteToChat($"=== Surging Strength Status ===");
             WriteToChat($"Tool Enabled: {Enabled.Value}");
+            WriteToChat($"Stay Active: {StayActive.Value}");
             
-            WriteToChat($"Use Cooldown: {UseCooldownSeconds.Value}s");
+            if (StayActive.Value) {
+                WriteToChat($"Use Cooldown: {MinUseTimeSeconds.Value}s (minimum spam prevention)");
+                WriteToChat($"Note: Will cast immediately when spell expires");
+            } else {
+                WriteToChat($"Use Cooldown: {UseCooldownSeconds.Value}s (full cooldown)");
+                WriteToChat($"Note: Will wait for full cooldown between casts");
+            }
+            
             WriteToChat($"Last Use: {(lastUseTime == DateTime.MinValue ? "Never" : $"{(DateTime.Now - lastUseTime).TotalSeconds:F0}s ago")}");
             WriteToChat($"Spell In Progress: {spellInProgress}");
             WriteToChat($"Use Attempt Count: {useAttemptCount}");
