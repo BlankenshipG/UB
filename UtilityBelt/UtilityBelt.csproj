@@ -128,6 +128,7 @@
     <EmbeddedResource Include="Resources\icons\mini_remote.png" />
     <EmbeddedResource Include="Views\LeaftideView.xml" />
     <EmbeddedResource Include="Views\MiniRemoteView.xml" />
+    <EmbeddedResource Include="Views\MiniRemoteViewH.xml" />
     <EmbeddedResource Include="Views\MainView.xml">
       <SubType>Designer</SubType>
     </EmbeddedResource>

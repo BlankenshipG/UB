@@ -17,13 +17,15 @@ namespace UtilityBelt.Views {
     public class LeaftideView : BaseView {
         // Dictionary for button mappings
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
+            { "AutoDispelEnable", "DispelTool.Enabled" },
             { "AutoDuleHealerEnable", "HealingBuddy.Enabled" },
+            { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
+            { "StatusHUDReset", "StatusHUD.Enabled" },
+            { "StatusHUDTrack", "StatusHUD.Enabled" },
+            { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
             { "SurgingStrengthEnabled", "SurgingStrength.Enabled" },
-            { "SurgingStrengthStayActive", "SurgingStrength.StayActive" },
-            { "SurgingStrengthCooldown", "SurgingStrength.UseCooldownSeconds" },
-            { "SurgingStrengthNow", "SurgingStrength.Enabled" },
-            { "SurgingStrengthStatus", "SurgingStrength.Enabled" },
-            { "SurgingStrengthHelp", "SurgingStrength.Enabled" }
+            { "AutoChunkCorruptedButton", "Leaftide.AutoChunkCorrupted" },
+            { "AutoClapButton", "Leaftide.AutoClapEnabled" }
         };
         
         // Track selected row for removal in tracking tab
@@ -935,15 +937,15 @@ namespace UtilityBelt.Views {
                     if (data.NextLevelCost > 0) {
                         plus1Button.Text = $" {XPCalculator.FormatXPInBillions(data.NextLevelCost)}";
                         
-                        // Show red if can't afford
+                        // Show red if can't afford, clear image if can afford
                         if (data.NextLevelCost > unassignedXP) {
-                            plus1Button.Image = 0x06003357; // Red image
+                            plus1Button.Image = 0x06003357; // Red image - cannot afford
                         } else {
-                            //plus1Button.Image = 0; // No image
+                            plus1Button.Image = 0; // Clear image - can afford
                         }
                     } else {
                         plus1Button.Text = "(?)";
-                        //plus1Button.Image = 0;
+                        plus1Button.Image = 0; // Clear image for unknown cost
                     }
                 }
 
@@ -955,15 +957,15 @@ namespace UtilityBelt.Views {
                         long costFor10 = EstimateMultiLevelCost(data.NextLevelCost, 10);
                         plus10Button.Text = $" {XPCalculator.FormatXPInBillions(costFor10)}";
                         
-                        // Show red if can't afford
+                        // Show red if can't afford, clear image if can afford
                         if (costFor10 > unassignedXP) {
-                            plus10Button.Image = 0x06003357; // Red image
+                            plus10Button.Image = 0x06003357; // Red image - cannot afford
                         } else {
-                            //plus10Button.Image = 0; // No image
+                            plus10Button.Image = 0; // Clear image - can afford
                         }
                     } else {
                         plus10Button.Text = "(?)";
-                        //plus10Button.Image = 0;
+                        plus10Button.Image = 0; // Clear image for unknown cost
                     }
                 }
             }
@@ -1470,18 +1472,32 @@ namespace UtilityBelt.Views {
         private void UpdateButton(KeyValuePair<string, string> kv) {
             try {
                 var hudButton = (HudButton)view[kv.Key];
-                if (hudButton == null)
+                if (hudButton == null) {
+                    Logger.Debug($"UpdateButton: Button {kv.Key} not found in view");
                     return;
+                }
+
+                var setting = GetSettingPropFromText(kv.Value);
+                if (setting == null) {
+                    Logger.Debug($"UpdateButton: Setting {kv.Value} not found for button {kv.Key}");
+                    return;
+                }
+
+                var settingValue = (bool)setting.Setting.GetValue();
+                Logger.Debug($"UpdateButton: {kv.Key} -> {kv.Value} = {settingValue}");
 
                 hudButton.OverlayImageRectangle = new Rectangle(3, 4, 16, 16);
-                if ((bool)GetSettingPropFromText(kv.Value).Setting.GetValue()) {
+                if (settingValue) {
                     hudButton.OverlayImage = 0x060069A1; // Green checkmark
+                    Logger.Debug($"UpdateButton: Set {kv.Key} to green checkmark");
                 }
                 else {
                     hudButton.OverlayImage = 0x060011F8; // Red X
+                    Logger.Debug($"UpdateButton: Set {kv.Key} to red X");
                 }
             }
             catch (Exception ex) {
+                Logger.Debug($"UpdateButton ERROR for {kv.Key}: {ex.Message}");
                 Logger.LogException(ex);
             }
         }

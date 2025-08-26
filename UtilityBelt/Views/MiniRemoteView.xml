@@ -1,46 +1,47 @@
 <?xml version="1.0"?>
-<view icon="100" title="Mini Remote" width="75" height="520">
+<view icon="100" title="Mini Remote" width="75" height="400">
   <control progid="DecalControls.FixedLayout" clipped="">
+    
+    <!-- ===== LAYOUT TOGGLE BUTTON ===== -->
+    <control progid="DecalControls.PushButton" name="LayoutToggleButton" left="2" top="2" width="20" height="12" text="V/H">
+      <fontface>Tahoma</fontface>
+      <fontsize>7</fontsize>
+    </control>
     
     <!-- ===== PER-HOUR STATISTICS SECTION ===== -->
     <!-- Stack all stats vertically -->
-    <control progid="DecalControls.StaticText" name="PyrealsText" left="5" top="10" width="110" height="12" text="Pyr: 0/h" justify="Left">
+    
+    <control progid="DecalControls.StaticText" name="XPText" left="5" top="25" width="110" height="14" text="XP: 0/h" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
     </control>
     
-    <control progid="DecalControls.StaticText" name="XPText" left="5" top="25" width="110" height="12" text="XP: 0/h" justify="Left">
-      <fontface>Tahoma</fontface>
-      <fontsize>8</fontsize>
-      <textcolor>-16711681</textcolor>
-    </control>
-    
-    <control progid="DecalControls.StaticText" name="LumText" left="5" top="40" width="110" height="12" text="Lum: 0/h" justify="Left">
+    <control progid="DecalControls.StaticText" name="LumText" left="5" top="40" width="110" height="14" text="Lum: 0/h" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
     </control>
 
-    <control progid="DecalControls.StaticText" name="Lum5Text" left="5" top="55" width="110" height="12" text="Lum5: 0/h" justify="Left">
+    <control progid="DecalControls.StaticText" name="Lum5Text" left="5" top="55" width="110" height="14" text="Lum5: 0/h" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
     </control>
 
-    <control progid="DecalControls.StaticText" name="CoinText" left="5" top="70" width="110" height="12" text="Coins: 0/h" justify="Left">
+    <control progid="DecalControls.StaticText" name="CoinText" left="5" top="70" width="110" height="14" text="Coins: 0/h" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
     </control>
     
-    <control progid="DecalControls.StaticText" name="ConvertedCoinsText" left="5" top="85" width="110" height="12" text="Conv: 0/h" justify="Left">
+    <control progid="DecalControls.StaticText" name="ConvertedCoinsText" left="5" top="85" width="110" height="14" text="Conv: 0/h" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
     </control>
     
-    <control progid="DecalControls.StaticText" name="SessionTimeText" left="5" top="100" width="110" height="12" text="Time: 0s" justify="Left">
+    <control progid="DecalControls.StaticText" name="SessionTimeText" left="5" top="100" width="110" height="14" text="Time: 0s" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
@@ -58,105 +59,73 @@
       <fontsize>7</fontsize>
     </control>
 
-    <!-- ===== QUICK ACTIONS SECTION (BELOW STATS) ===== -->
-    <!-- Stack the action buttons vertically -->
-    <control progid="DecalControls.PushButton" name="AutoDispelButton" left="5" top="175" width="70" height="18" text="Dispel" justify="Center">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-    
-    <control progid="DecalControls.PushButton" name="HealBudButton" left="5" top="198" width="70" height="18" text="HealBud" justify="Center">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-    
-    <control progid="DecalControls.PushButton" name="SurgingStrengthButton" left="5" top="221" width="70" height="18" text="Sur Str" justify="Center">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-
-    <control progid="DecalControls.PushButton" name="AutoChunkButton" left="5" top="244" width="70" height="18" text="Ch Aeth" justify="Center">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-    
-    <control progid="DecalControls.PushButton" name="AutoChunkCorruptedButton" left="5" top="267" width="70" height="18" text="Ch Cor" justify="Center">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-    
-    <control progid="DecalControls.PushButton" name="AutoClapButton" left="5" top="290" width="70" height="18" text="Clap" justify="Center">
-      <fontface>Tahoma</fontface>
-      <fontsize>7</fontsize>
-    </control>
-
     <!-- ===== PORTAL GEM BUTTONS (2 COLUMNS ONLY) ===== -->
     <!-- Row 1: Sub, TN -->
-    <control progid="DecalControls.PushButton" name="PortalGemAMButton" left="5" top="320" width="32" height="18" text="Sub" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemAMButton" left="5" top="175" width="32" height="18" text="Sub" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGemTNButton" left="42" top="320" width="32" height="18" text="TN" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemTNButton" left="42" top="175" width="32" height="18" text="TN" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
     
     <!-- Row 2: VOD, MP -->
-    <control progid="DecalControls.PushButton" name="PortalGemVODButton" left="5" top="343" width="32" height="18" text="VOD" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemVODButton" left="5" top="198" width="32" height="18" text="VOD" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGemMPButton" left="42" top="343" width="32" height="18" text="MP" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemMPButton" left="42" top="198" width="32" height="18" text="MP" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
     
     <!-- Row 3: EFac, Fac -->
-    <control progid="DecalControls.PushButton" name="PortalGemEFacButton" left="5" top="366" width="32" height="18" text="EFac" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemEFacButton" left="5" top="221" width="32" height="18" text="EFac" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGemFacButton" left="42" top="366" width="32" height="18" text="Fac" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemFacButton" left="42" top="221" width="32" height="18" text="Fac" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
     
     <!-- Row 4: PR, 1PR -->
-    <control progid="DecalControls.PushButton" name="PortalGemPRButton" left="5" top="389" width="32" height="18" text="PR" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemPRButton" left="5" top="244" width="32" height="18" text="PR" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGem1PRButton" left="42" top="389" width="32" height="18" text="1PR" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGem1PRButton" left="42" top="244" width="32" height="18" text="1PR" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
     
     <!-- Row 5: 2PR, LSR -->
-    <control progid="DecalControls.PushButton" name="PortalGem2PRButton" left="5" top="412" width="32" height="18" text="2PR" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGem2PRButton" left="5" top="267" width="32" height="18" text="2PR" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGemLSRButton" left="42" top="412" width="32" height="18" text="LSR" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemLSRButton" left="42" top="267" width="32" height="18" text="LSR" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
     
     <!-- Row 6: LSS, TL -->
-    <control progid="DecalControls.PushButton" name="PortalGemLSSButton" left="5" top="435" width="32" height="18" text="LSS" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemLSSButton" left="5" top="290" width="32" height="18" text="LSS" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGemTLButton" left="42" top="435" width="32" height="18" text="TL" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemTLButton" left="42" top="290" width="32" height="18" text="TL" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
     
     <!-- Row 7: WW, TN2 -->
-    <control progid="DecalControls.PushButton" name="PortalGemWWButton" left="5" top="458" width="32" height="18" text="WW" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemWWButton" left="5" top="313" width="32" height="18" text="WW" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
-    <control progid="DecalControls.PushButton" name="PortalGemTN2Button" left="42" top="458" width="32" height="18" text="TN2" justify="Center">
+    <control progid="DecalControls.PushButton" name="PortalGemTN2Button" left="42" top="313" width="32" height="18" text="TN2" justify="Center">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>

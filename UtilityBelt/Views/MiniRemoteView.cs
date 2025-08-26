@@ -12,14 +12,9 @@ using UtilityBelt.Lib.Expressions;
 
 namespace UtilityBelt.Views {
     public class MiniRemoteView : BaseView {
-        // Dictionary for button mappings
+        // Dictionary for button mappings (only portal gem buttons remain)
         private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
-            { "AutoDispelButton", "DispelTool.Enabled" },
-            { "SurgingStrengthButton", "SurgingStrength.Enabled" }, // Connected to SurgingStrength tool
-            { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
-            { "AutoChunkCorruptedButton", "Leaftide.AutoChunkCorrupted" },
-            { "AutoClapButton", "Leaftide.AutoClapEnabled" },
-            { "HealBudButton", "HealingBuddy.Enabled" } // Connected to HealingBuddy tool
+            // Portal gem buttons are handled separately in SetupCustomButtons()
         };
 
         // Statistics display controls - Column 1: Pyreals/hr, XP/hr, Lum/hr
@@ -49,38 +44,54 @@ namespace UtilityBelt.Views {
         }
 
         public void Init() {
-            if (view == null) {
-                Logger.WriteToChat("MiniRemote: Failed to create view");
-                return;
-            }
-
             try {
-                // Make window resizable and movable
-                view.UserResizeable = true;
-                view.Visible = false;
-                view.ShowInBar = false;
-
-                // Set initial size and position
-                view.Width = 660;
-                view.Height = 120;
-                view.Location = new Point(100, 100);
+                Logger.WriteToChat("MiniRemote: Init() called - starting view initialization");
+                
+                if (view == null) {
+                    Logger.WriteToChat("MiniRemote: ERROR - view is null!");
+                    return;
+                }
 
                 try {
-                    view.Icon = GetIcon();
+                    Logger.WriteToChat("MiniRemote: View exists, setting up properties");
+                    
+                    // Make window resizable and movable
+                    view.UserResizeable = true;
+                    view.Visible = false;
+                    view.ShowInBar = false;
+
+                    // Set initial size and position
+                    view.Width = 660;
+                    view.Height = 120;
+                    view.Location = new Point(100, 100);
+
+                    try {
+                        view.Icon = GetIcon();
+                        Logger.WriteToChat("MiniRemote: Icon set successfully");
+                    }
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"MiniRemote: Could not set icon: {ex.Message}");
+                        // Use default icon from XML
+                    }
+
+                    Logger.WriteToChat("MiniRemote: About to call SetupToggleButtons()");
+                    SetupToggleButtons();
+                    
+                    Logger.WriteToChat("MiniRemote: About to call SetupCustomButtons()");
+                    SetupCustomButtons();
+                    
+                    Logger.WriteToChat("MiniRemote: About to call SetupStatistics()");
+                    SetupStatistics();
+                    
+                    Logger.WriteToChat("MiniRemote: View initialized successfully");
                 }
                 catch (Exception ex) {
-                    Logger.Debug($"MiniRemote: Could not set icon: {ex.Message}");
-                    // Use default icon from XML
+                    Logger.WriteToChat($"MiniRemote: Error initializing view: {ex.Message}");
+                    Logger.LogException(ex);
                 }
-
-                SetupToggleButtons();
-                SetupCustomButtons();
-                SetupStatistics();
-                
-                Logger.Debug("MiniRemote: View initialized successfully");
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"MiniRemote: Error initializing view: {ex.Message}");
+                Logger.WriteToChat($"MiniRemote: Error in Init(): {ex.Message}");
                 Logger.LogException(ex);
             }
         }
@@ -90,24 +101,17 @@ namespace UtilityBelt.Views {
                 try {
                     var hudButton = (HudButton)view[kv.Key];
                     if (hudButton == null) {
-                        Logger.Debug($"MiniRemote: Button {kv.Key} not found in view");
                         continue;
                     }
 
                     var setting = GetSettingPropFromText(kv.Value);
                     if (setting == null) {
-                        // Tool not available - disable button and show warning
-                        hudButton.Text = GetButtonText(kv.Key);
-                        hudButton.Visible = false;
-                        hudButton.OverlayImage = 0x060011F8; // Red X
-                        Logger.Debug($"MiniRemote: Tool setting {kv.Value} not found - button {kv.Key} disabled");
                         continue;
                     }
 
                     // Set initial button text
                     hudButton.Text = GetButtonText(kv.Key);
-                    hudButton.Visible = true;
-                    
+
                     UpdateButton(kv);
 
                     var buttonKey = kv.Key;
@@ -118,10 +122,7 @@ namespace UtilityBelt.Views {
                         try {
                             UpdateButton(new KeyValuePair<string, string>(buttonKey, settingValue));
                         }
-                        catch (Exception ex) { 
-                            Logger.LogException(ex);
-                            Logger.Debug($"MiniRemote: Error updating button {buttonKey}: {ex.Message}");
-                        }
+                        catch (Exception ex) { Logger.LogException(ex); }
                     };
 
                     hudButton.Hit += (s, e) => {
@@ -131,18 +132,15 @@ namespace UtilityBelt.Views {
                                 Logger.WriteToChat(capturedSetting.Setting.FullDisplayValue());
                             }
                         }
-                        catch (Exception ex) { 
-                            Logger.LogException(ex);
-                            Logger.WriteToChat($"MiniRemote: Failed to toggle {buttonKey}: {ex.Message}");
-                        }
+                        catch (Exception ex) { Logger.LogException(ex); }
                     };
                 }
                 catch (Exception ex) {
                     Logger.LogException(ex);
-                    Logger.WriteToChat($"MiniRemote: Error setting up button {kv.Key}: {ex.Message}");
                 }
             }
         }
+
 
         private void SetupStatistics() {
             try {
@@ -473,14 +471,40 @@ namespace UtilityBelt.Views {
 
         private void SetupCustomButtons() {
             try {
+                Logger.WriteToChat("SetupCustomButtons: Starting setup of custom buttons");
+                
+                // Debug: List all available controls in the view
+                try {
+                    var allControls = new List<string>();
+                    // Try to access some known controls to see what's available
+                    var testControls = new[] { "StatusHUDResetButton", "PortalGemEFacButton", "PortalGemAMButton", "PortalGemTNButton" };
+                    foreach (var controlName in testControls) {
+                        try {
+                            var control = view[controlName];
+                            if (control != null) {
+                                allControls.Add($"{controlName} (found)");
+                            } else {
+                                allControls.Add($"{controlName} (null)");
+                            }
+                        } catch (Exception ex) {
+                            allControls.Add($"{controlName} (error: {ex.Message})");
+                        }
+                    }
+                    Logger.WriteToChat($"SetupCustomButtons: Control availability test: {string.Join(", ", allControls)}");
+                } catch (Exception ex) {
+                    Logger.WriteToChat($"SetupCustomButtons: Could not test controls: {ex.Message}");
+                }
+                
                 // StatusHUD Reset Button
                 var statusHUDResetButton = (HudButton)view["StatusHUDResetButton"];
                 if (statusHUDResetButton != null) {
+                    Logger.WriteToChat("SetupCustomButtons: Found StatusHUDResetButton, setting up click handler");
                     statusHUDResetButton.Hit += (s, e) => {
                         try {
+                            // Call the StatusHUD reset function directly
                             if (UB.StatusHUD != null) {
                                 UB.StatusHUD.ResetSession();
-                                Logger.Debug("StatusHUD session reset via button");
+                                Logger.WriteToChat("StatusHUD session reset via button");
                             }
                             else {
                                 Logger.WriteToChat("StatusHUD tool not found");
@@ -490,15 +514,16 @@ namespace UtilityBelt.Views {
                             Logger.WriteToChat($"StatusHUD reset failed: {ex.Message}");
                         }
                     };
+                    Logger.WriteToChat("StatusHUD reset button handler attached");
                 }
-
-
-
-
+                else {
+                    Logger.WriteToChat("SetupCustomButtons: StatusHUD reset button not found in view");
+                }
 
                 // Report Button
                 var reportButton = (HudButton)view["ReportButton"];
                 if (reportButton != null) {
+                    Logger.WriteToChat("SetupCustomButtons: Found ReportButton, setting up click handler");
                     reportButton.Hit += (s, e) => {
                         try {
                             GenerateReport();
@@ -507,39 +532,41 @@ namespace UtilityBelt.Views {
                             Logger.WriteToChat($"Report generation failed: {ex.Message}");
                         }
                     };
+                    Logger.WriteToChat("Report button handler attached");
+                }
+                else {
+                    Logger.WriteToChat("SetupCustomButtons: Report button not found in view");
                 }
 
-                // Copy Bank Button
-                var copyBankButton = (HudButton)view["CopyBankButton"];
-                if (copyBankButton != null) {
-                    copyBankButton.Hit += (s, e) => {
+                // Layout Toggle Button
+                var layoutToggleButton = (HudButton)view["LayoutToggleButton"];
+                if (layoutToggleButton != null) {
+                    Logger.WriteToChat("SetupCustomButtons: Found LayoutToggleButton, setting up click handler");
+                    layoutToggleButton.Hit += (s, e) => {
                         try {
-                            CopyBankBalances();
+                            if (UB.MiniRemote != null) {
+                                UB.MiniRemote.ToggleLayout();
+                            } else {
+                                Logger.WriteToChat("MiniRemote tool not found");
+                            }
                         }
                         catch (Exception ex) {
-                            Logger.WriteToChat($"Copy bank failed: {ex.Message}");
+                            Logger.WriteToChat($"Layout toggle failed: {ex.Message}");
                         }
                     };
+                    Logger.WriteToChat("Layout toggle button handler attached");
                 }
-
-                // Copy All Button
-                var copyAllButton = (HudButton)view["CopyAllButton"];
-                if (copyAllButton != null) {
-                    copyAllButton.Hit += (s, e) => {
-                        try {
-                            CopyAllBalances();
-                        }
-                        catch (Exception ex) {
-                            Logger.WriteToChat($"Copy all failed: {ex.Message}");
-                        }
-                    };
+                else {
+                    Logger.WriteToChat("SetupCustomButtons: Layout toggle button not found in view");
                 }
-
+                
+                Logger.WriteToChat("SetupCustomButtons: About to setup portal gem buttons");
+                
                 // Portal Gem Buttons
                 SetupPortalGemButton(view, "PortalGemEFacButton", "Enlightened Facility Hub Portal Gem");
                 SetupPortalGemButton(view, "PortalGemFacButton", "Facility Hub Portal Gem");
-                SetupPortalGemButton(view, "PortalGemAMButton", "Sub Portal Gem"); // Updated name
-                SetupPortalGemButton(view, "PortalGemTNButton", "Town Network Portal Gem");
+                SetupPortalGemButton(view, "PortalGemAMButton", "Abandoned Mines Portal Sending Gem");
+                SetupPortalGemButton(view, "PortalGemTNButton", "Infinite Town Network Portal Gem");
                 SetupPortalGemButton(view, "PortalGemVODButton", "Valley of Death Encampment Gem");
                 SetupPortalGemButton(view, "PortalGemMPButton", "Marketplace Recall Gem");
                 SetupPortalGemButton(view, "PortalGemPRButton", "Portal Recall Gem");
@@ -547,11 +574,14 @@ namespace UtilityBelt.Views {
                 SetupPortalGemButton(view, "PortalGem2PRButton", "Secondary Portal Recall Gem");
                 SetupPortalGemButton(view, "PortalGemLSRButton", "Lifestone Recall Portal Gem");
                 SetupPortalGemButton(view, "PortalGemLSSButton", "Lifestone Sending Gem");
-                SetupPortalGemButton(view, "PortalGemTLButton", "Thaelaryn Lassel Recall Gem");
-                SetupPortalGemButton(view, "PortalGemWWButton", "Wicked Wares Gem");
-                SetupPortalGemButton(view, "PortalGemTN2Button", "Town Network Sending Gem");
+                SetupPortalGemButton(view, "PortalGemTLButton", "Thaelaryn Lassel");
+                SetupPortalGemButton(view, "PortalGemWWButton", "Wicked Wares");
+                SetupPortalGemButton(view, "PortalGemTN2Button", "Town Network Sending");
+                
+                Logger.WriteToChat("SetupCustomButtons: Portal gem buttons setup complete");
             }
             catch (Exception ex) {
+                Logger.WriteToChat($"SetupCustomButtons FAILED: {ex.Message}");
                 Logger.LogException(ex);
             }
         }
@@ -578,18 +608,6 @@ namespace UtilityBelt.Views {
 
         private string GetButtonText(string buttonKey) {
             switch (buttonKey) {
-                case "AutoDispelButton":
-                    return "Dispel";
-                case "SurgingStrengthButton":
-                    return "Sur Str";
-                case "AutoChunkButton":
-                    return "Ch Aeth";
-                case "AutoChunkCorruptedButton":
-                    return "Ch Cor";
-                case "AutoClapButton":
-                    return "Clap";
-                case "HealBudButton":
-                    return "HealBud";
                 case "StatusHUDResetButton":
                     return "ResetXP";
                 case "OpenSettingsButton":
@@ -811,36 +829,53 @@ namespace UtilityBelt.Views {
 
         private void SetupPortalGemButton(VirindiViewService.HudView view, string buttonName, string gemName) {
             try {
+                Logger.WriteToChat($"SetupPortalGemButton: Setting up {buttonName} for gem '{gemName}'");
+                
+                // Try to access the button - if it doesn't exist, this will throw an exception
                 var button = (HudButton)view[buttonName];
                 if (button != null) {
+                    Logger.WriteToChat($"SetupPortalGemButton: Found button {buttonName}, attaching click handler");
+                    
                     button.Hit += (s, e) => {
                         try {
+                            Logger.WriteToChat($"SetupPortalGemButton: Button {buttonName} clicked! Calling UsePortalGem('{gemName}')");
                             UsePortalGem(gemName);
                         }
                         catch (Exception ex) {
                             Logger.WriteToChat($"Portal gem use failed: {ex.Message}");
+                            Logger.LogException(ex);
                         }
                     };
+                    
+                    Logger.WriteToChat($"SetupPortalGemButton: Successfully attached click handler to {buttonName}");
+                } else {
+                    Logger.WriteToChat($"SetupPortalGemButton: Button {buttonName} is null after casting");
                 }
             }
             catch (Exception ex) {
-                Logger.Debug($"Failed to setup portal gem button {buttonName}: {ex.Message}");
+                Logger.WriteToChat($"SetupPortalGemButton: Failed to setup portal gem button {buttonName}: {ex.Message}");
+                // Don't log the full exception here to avoid spam, just the message
             }
         }
 
         private void UsePortalGem(string gemName) {
             try {
-                // Find the portal gem in inventorysss
+                Logger.Debug($"UsePortalGem: Looking for '{gemName}' in inventory");
+                
+                // Find the portal gem in inventory
                 var gem = Util.FindObjectByName(gemName, Util.WOSearchFlags.Inventory, false, null);
                 if (gem != null) {
-                    Logger.WriteToChat($"Using {gemName}");
+                    Logger.WriteToChat($"Using {gemName} (ID: {gem.Id})");
                     UB.Core.Actions.UseItem(gem.Id, 0);
                 } else {
                     Logger.WriteToChat($"Portal gem '{gemName}' not found in inventory");
+                    Logger.Debug($"UsePortalGem: No item found matching '{gemName}'");
+                    
                 }
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"Failed to use portal gem {gemName}: {ex.Message}");
+                Logger.LogException(ex);
             }
         }
 
@@ -874,6 +909,16 @@ namespace UtilityBelt.Views {
             if (hours <= 0) return 0; // Avoid division by zero
             
             return lumGained / hours;
+        }
+
+        public void SwitchToHorizontalLayout() {
+            // This method is no longer used - we now use separate view instances
+            // Keeping for compatibility but it does nothing
+        }
+        
+        public void SwitchToVerticalLayout() {
+            // This method is no longer used - we now use separate view instances
+            // Keeping for compatibility but it does nothing
         }
     }
 } 

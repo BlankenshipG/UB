@@ -26,21 +26,32 @@ namespace UtilityBelt.Tools {
         [Summary("Enabled")]
         public readonly Setting<bool> Enabled = new Setting<bool>(true);
 
-        [Summary("Window X Position")]
-        public readonly Setting<int> WindowX = new Setting<int>(100);
-
-        [Summary("Window Y Position")]
-        public readonly Setting<int> WindowY = new Setting<int>(100);
-
-        [Summary("Window Width")]
-        public readonly Setting<int> WindowWidth = new Setting<int>(75);
-
-        [Summary("Window Height")]
-        public readonly Setting<int> WindowHeight = new Setting<int>(120);
+        // Layout mode setting
+        public Setting<bool> IsHorizontalLayout = new Setting<bool>(false);
+        
+        // Vertical layout window persistence settings
+        public Setting<int> VerticalWindowX = new Setting<int>(100);
+        public Setting<int> VerticalWindowY = new Setting<int>(100);
+        public Setting<int> VerticalWindowWidth = new Setting<int>(75);
+        public Setting<int> VerticalWindowHeight = new Setting<int>(400);
+        
+        // Horizontal layout window persistence settings
+        public Setting<int> HorizontalWindowX = new Setting<int>(100);
+        public Setting<int> HorizontalWindowY = new Setting<int>(100);
+        public Setting<int> HorizontalWindowWidth = new Setting<int>(400);
+        public Setting<int> HorizontalWindowHeight = new Setting<int>(60);
+        
+        // Legacy settings for backward compatibility (will be migrated)
+        public Setting<int> WindowX = new Setting<int>(100);
+        public Setting<int> WindowY = new Setting<int>(100);
+        public Setting<int> WindowWidth = new Setting<int>(75);
+        public Setting<int> WindowHeight = new Setting<int>(400);
         #endregion
 
         // View
-        private MiniRemoteView view;
+        private MiniRemoteView verticalView;
+        private MiniRemoteViewH horizontalView;
+        private MiniRemoteView currentView;
         
         // Timer for checking window changes (since Moved event isn't working)
         private System.Windows.Forms.Timer windowCheckTimer;
@@ -52,42 +63,76 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             try {
+                // Migrate legacy settings if needed
+                MigrateLegacySettings();
+                
                 // Clean up existing view if it exists (for hot reloads)
-                if (view != null) {
+                if (currentView != null) {
                     try {
                         Logger.WriteToChat($"{Name}: HOT RELOAD - Cleaning up existing view");
                         
                         // Save current position and size before cleanup (for hot reload)
-                        if (view.view != null) {
-                            var currentX = view.view.Location.X;
-                            var currentY = view.view.Location.Y;
-                            var currentWidth = view.view.Width;
-                            var currentHeight = view.view.Height;
+                        if (currentView != null) {
+                            var currentX = currentView.view.Location.X;
+                            var currentY = currentView.view.Location.Y;
+                            var currentWidth = currentView.view.Width;
+                            var currentHeight = currentView.view.Height;
                             
                             Logger.WriteToChat($"{Name}: HOT RELOAD - Current window state: X={currentX}, Y={currentY}, W={currentWidth}, H={currentHeight}");
-                            Logger.WriteToChat($"{Name}: HOT RELOAD - Previous saved state: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
                             
-                            WindowX.Value = currentX;
-                            WindowY.Value = currentY;
-                            WindowWidth.Value = currentWidth;
-                            WindowHeight.Value = currentHeight;
-                            
-                            Logger.WriteToChat($"{Name}: HOT RELOAD - Saved new state: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                            // Save to the appropriate layout-specific settings
+                            if (IsHorizontalLayout.Value) {
+                                Logger.WriteToChat($"{Name}: HOT RELOAD - Previous horizontal state: X={HorizontalWindowX.Value}, Y={HorizontalWindowY.Value}, W={HorizontalWindowWidth.Value}, H={HorizontalWindowHeight.Value}");
+                                HorizontalWindowX.Value = currentX;
+                                HorizontalWindowY.Value = currentY;
+                                HorizontalWindowWidth.Value = currentWidth;
+                                HorizontalWindowHeight.Value = currentHeight;
+                                Logger.WriteToChat($"{Name}: HOT RELOAD - Saved new horizontal state: X={HorizontalWindowX.Value}, Y={HorizontalWindowY.Value}, W={HorizontalWindowWidth.Value}, H={HorizontalWindowHeight.Value}");
+                            } else {
+                                Logger.WriteToChat($"{Name}: HOT RELOAD - Previous vertical state: X={VerticalWindowX.Value}, Y={VerticalWindowY.Value}, W={VerticalWindowWidth.Value}, H={VerticalWindowHeight.Value}");
+                                VerticalWindowX.Value = currentX;
+                                VerticalWindowY.Value = currentY;
+                                VerticalWindowWidth.Value = currentWidth;
+                                VerticalWindowHeight.Value = currentHeight;
+                                Logger.WriteToChat($"{Name}: HOT RELOAD - Saved new vertical state: X={VerticalWindowX.Value}, Y={VerticalWindowY.Value}, W={VerticalWindowWidth.Value}, H={VerticalWindowHeight.Value}");
+                            }
                         }
                         
-                        if (view.view != null) {
-                            view.view.Moved -= View_Moved;
+                        if (currentView != null) {
+                            currentView.view.Moved -= View_Moved;
                         }
-                        view.Dispose();
-                        view = null;
+                        currentView.Dispose();
+                        currentView = null;
                     }
                     catch (Exception ex) {
                         Logger.WriteToChat($"{Name}: HOT RELOAD - Error cleaning up existing view: {ex.Message}");
                     }
                 }
 
-                view = new MiniRemoteView(UB);
-                view.Init();
+                // Create both views
+                verticalView = new MiniRemoteView(UB);
+                horizontalView = new MiniRemoteViewH(UB);
+
+                // Initialize both views
+                verticalView.Init();
+                horizontalView.Init();
+                
+                // Set the current view based on the saved layout mode
+                currentView = IsHorizontalLayout.Value ? horizontalView : verticalView;
+
+                Logger.WriteToChat($"{Name}: INIT - Both views created and initialized, current view set to {(IsHorizontalLayout.Value ? "horizontal" : "vertical")}");
+
+                // Set appropriate default dimensions if this is the first time or if dimensions are at defaults
+                if (IsHorizontalLayout.Value) {
+                    Logger.WriteToChat($"{Name}: INIT - Using horizontal layout dimensions: {HorizontalWindowWidth.Value}x{HorizontalWindowHeight.Value}");
+                } else {
+                    Logger.WriteToChat($"{Name}: INIT - Using vertical layout dimensions: {VerticalWindowWidth.Value}x{VerticalWindowHeight.Value}");
+                }
+
+                // Apply the saved layout mode if it's horizontal
+                if (IsHorizontalLayout.Value) {
+                    // Horizontal view is already set as currentView
+                }
 
                 Logger.WriteToChat($"{Name}: INIT - View created and initialized, about to restore window position");
 
@@ -97,17 +142,17 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat($"{Name}: INIT - Window position restored, setting up Moved event handler");
 
                 // Setup position change tracking using Moved event
-                if (view != null && view.view != null) {
+                if (currentView != null && currentView.view != null) {
                     Logger.WriteToChat($"{Name}: INIT - Setting up event handlers for window changes");
                     
                     // Initialize last known position and size
-                    lastKnownLocation = view.view.Location;
-                    lastKnownSize = new Size(view.view.Width, view.view.Height);
+                    lastKnownLocation = currentView.view.Location;
+                    lastKnownSize = new Size(currentView.view.Width, currentView.view.Height);
                     Logger.WriteToChat($"{Name}: INIT - Initial position: {lastKnownLocation}, size: {lastKnownSize}");
                     
                     // Try to connect to the Moved event
                     try {
-                        view.view.Moved += View_Moved;
+                        currentView.view.Moved += View_Moved;
                         Logger.WriteToChat($"{Name}: INIT - Moved event handler connected successfully");
                     }
                     catch (Exception ex) {
@@ -116,7 +161,7 @@ namespace UtilityBelt.Tools {
                     
                     // Also try to connect to other potential events
                     try {
-                        if (view.view.GetType().GetEvent("Resized") != null) {
+                        if (currentView.view.GetType().GetEvent("Resized") != null) {
                             Logger.WriteToChat($"{Name}: INIT - Resized event is available");
                         }
                     }
@@ -124,7 +169,7 @@ namespace UtilityBelt.Tools {
                         Logger.WriteToChat($"{Name}: INIT - Error checking Resized event: {ex.Message}");
                     }
                     
-                    Logger.WriteToChat($"{Name}: INIT - Available events on view: {string.Join(", ", view.view.GetType().GetEvents().Select(e => e.Name))}");
+                    Logger.WriteToChat($"{Name}: INIT - Available events on view: {string.Join(", ", currentView.view.GetType().GetEvents().Select(e => e.Name))}");
                     
                     // Setup timer-based window change detection (fallback since events aren't working)
                     SetupWindowChangeTimer();
@@ -132,18 +177,18 @@ namespace UtilityBelt.Tools {
 
                 Enabled.Changed += (s, e) => {
                     if (Enabled.Value) {
-                        view.Show();
+                        currentView.Show();
                         RestoreWindowPosition(); // Ensure position is restored when enabled
                     } else {
-                        view.Hide();
+                        currentView.Hide();
                     }
                 };
 
                 if (Enabled.Value) {
-                    view.Show();
+                    currentView.Show();
                 }
 
-                Logger.Debug($"{Name}: Initialization complete. View created: {view != null}, View visible: {view?.IsVisible}, Underlying view visible: {view?.view?.Visible}");
+                Logger.Debug($"{Name}: Initialization complete. View created: {currentView != null}, View visible: {currentView?.IsVisible}, Underlying view visible: {currentView?.view?.Visible}");
             }
             catch (Exception ex) {
                 Logger.WriteToChat($"{Name}: Error initializing MiniRemote: {ex.Message}");
@@ -153,23 +198,39 @@ namespace UtilityBelt.Tools {
 
         private void RestoreWindowPosition() {
             try {
-                if (view?.view != null) {
-                    Logger.WriteToChat($"{Name}: RESTORE - About to restore window position and size");
-                    Logger.WriteToChat($"{Name}: RESTORE - Saved values: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
-                    
-                    // Restore position
-                    view.view.Location = new Point(WindowX.Value, WindowY.Value);
-                    
-                    // Restore size - set width and height separately
-                    view.view.Width = WindowWidth.Value;
-                    view.view.Height = WindowHeight.Value;
-                    
-                    Logger.WriteToChat($"{Name}: RESTORE - Window position restored to ({WindowX.Value}, {WindowY.Value}), size ({WindowWidth.Value}, {WindowHeight.Value})");
-                    Logger.WriteToChat($"{Name}: RESTORE - Actual window state after restore: X={view.view.Location.X}, Y={view.view.Location.Y}, W={view.view.Width}, H={view.view.Height}");
+                Logger.WriteToChat("MiniRemote: RESTORE - About to restore window position and size");
+                
+                if (currentView?.view == null) return;
+                
+                // Get the appropriate settings based on current layout
+                int x, y, width, height;
+                if (IsHorizontalLayout.Value) {
+                    x = HorizontalWindowX.Value;
+                    y = HorizontalWindowY.Value;
+                    width = HorizontalWindowWidth.Value;
+                    height = HorizontalWindowHeight.Value;
+                    Logger.WriteToChat($"MiniRemote: RESTORE - Using horizontal layout settings: {width}x{height} at ({x}, {y})");
+                } else {
+                    x = VerticalWindowX.Value;
+                    y = VerticalWindowY.Value;
+                    width = VerticalWindowWidth.Value;
+                    height = VerticalWindowHeight.Value;
+                    Logger.WriteToChat($"MiniRemote: RESTORE - Using vertical layout settings: {width}x{height} at ({x}, {y})");
                 }
+                
+                Logger.WriteToChat($"MiniRemote: RESTORE - Saved values: X={x}, Y={y}, W={width}, H={height}");
+                
+                currentView.view.Location = new Point(x, y);
+                currentView.view.Width = width;
+                currentView.view.Height = height;
+                
+                Logger.WriteToChat($"MiniRemote: RESTORE - Window position restored to ({x}, {y}), size ({width}, {height})");
+                
+                Logger.WriteToChat($"MiniRemote: RESTORE - Actual window state after restore: X={currentView.view.Location.X}, Y={currentView.view.Location.Y}, W={currentView.view.Width}, H={currentView.view.Height}");
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"{Name}: RESTORE - Error restoring window position: {ex.Message}");
+                Logger.WriteToChat($"MiniRemote: Failed to restore window position: {ex.Message}");
+                Logger.LogException(ex);
             }
         }
 
@@ -177,24 +238,34 @@ namespace UtilityBelt.Tools {
             Logger.WriteToChat($"{Name}: MOVED - Event fired! Sender: {sender?.GetType().Name}, EventArgs: {e?.GetType().Name}");
             
             try {
-                if (view?.view != null) {
-                    var newX = view.view.Location.X;
-                    var newY = view.view.Location.Y;
-                    var newWidth = view.view.Width;
-                    var newHeight = view.view.Height;
+                if (currentView?.view != null) {
+                    var newX = currentView.view.Location.X;
+                    var newY = currentView.view.Location.Y;
+                    var newWidth = currentView.view.Width;
+                    var newHeight = currentView.view.Height;
                     
                     Logger.WriteToChat($"{Name}: MOVED - Window moved/resized to: X={newX}, Y={newY}, W={newWidth}, H={newHeight}");
-                    Logger.WriteToChat($"{Name}: MOVED - Previous saved state: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
                     
-                    // Save position
-                    WindowX.Value = newX;
-                    WindowY.Value = newY;
-                    
-                    // Save size
-                    WindowWidth.Value = newWidth;
-                    WindowHeight.Value = newHeight;
-                    
-                    Logger.WriteToChat($"{Name}: MOVED - New state saved: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                    // Save to the appropriate layout-specific settings
+                    if (IsHorizontalLayout.Value) {
+                        Logger.WriteToChat($"{Name}: MOVED - Previous horizontal state: X={HorizontalWindowX.Value}, Y={HorizontalWindowY.Value}, W={HorizontalWindowWidth.Value}, H={HorizontalWindowHeight.Value}");
+                        
+                        HorizontalWindowX.Value = newX;
+                        HorizontalWindowY.Value = newY;
+                        HorizontalWindowWidth.Value = newWidth;
+                        HorizontalWindowHeight.Value = newHeight;
+                        
+                        Logger.WriteToChat($"{Name}: MOVED - New horizontal state saved: X={HorizontalWindowX.Value}, Y={HorizontalWindowY.Value}, W={HorizontalWindowWidth.Value}, H={HorizontalWindowHeight.Value}");
+                    } else {
+                        Logger.WriteToChat($"{Name}: MOVED - Previous vertical state: X={VerticalWindowX.Value}, Y={VerticalWindowY.Value}, W={VerticalWindowWidth.Value}, H={VerticalWindowHeight.Value}");
+                        
+                        VerticalWindowX.Value = newX;
+                        VerticalWindowY.Value = newY;
+                        VerticalWindowWidth.Value = newWidth;
+                        VerticalWindowHeight.Value = newHeight;
+                        
+                        Logger.WriteToChat($"{Name}: MOVED - New vertical state saved: X={VerticalWindowX.Value}, Y={VerticalWindowY.Value}, W={VerticalWindowWidth.Value}, H={VerticalWindowHeight.Value}");
+                    }
                 }
             }
             catch (Exception ex) {
@@ -208,30 +279,37 @@ namespace UtilityBelt.Tools {
                 windowCheckTimer.Interval = 500; // Check every 500ms
                 windowCheckTimer.Tick += WindowCheckTimer_Tick;
                 windowCheckTimer.Start();
-                Logger.WriteToChat($"{Name}: INIT - Window change timer started (500ms interval)");
+                //Logger.WriteToChat($"{Name}: INIT - Window change timer started (500ms interval)");
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"{Name}: INIT - Failed to setup window change timer: {ex.Message}");
+                //Logger.WriteToChat($"{Name}: INIT - Failed to setup window change timer: {ex.Message}");
             }
         }
 
         private void WindowCheckTimer_Tick(object sender, EventArgs e) {
             try {
-                if (view?.view != null) {
-                    var currentLocation = view.view.Location;
-                    var currentSize = new Size(view.view.Width, view.view.Height);
+                if (currentView?.view != null) {
+                    var currentLocation = currentView.view.Location;
+                    var currentSize = new Size(currentView.view.Width, currentView.view.Height);
                     
                     // Check if position or size has changed
                     if (currentLocation != lastKnownLocation || currentSize != lastKnownSize) {
-                        Logger.WriteToChat($"{Name}: TIMER - Window changed! Old: {lastKnownLocation}, {lastKnownSize} -> New: {currentLocation}, {currentSize}");
+                        //Logger.WriteToChat($"{Name}: TIMER - Window changed! Old: {lastKnownLocation}, {lastKnownSize} -> New: {currentLocation}, {currentSize}");
                         
-                        // Save the new values
-                        WindowX.Value = currentLocation.X;
-                        WindowY.Value = currentLocation.Y;
-                        WindowWidth.Value = currentSize.Width;
-                        WindowHeight.Value = currentSize.Height;
+                        // Save to the appropriate layout-specific settings
+                        if (IsHorizontalLayout.Value) {
+                            HorizontalWindowX.Value = currentLocation.X;
+                            HorizontalWindowY.Value = currentLocation.Y;
+                            HorizontalWindowWidth.Value = currentSize.Width;
+                            HorizontalWindowHeight.Value = currentSize.Height;
+                        } else {
+                            VerticalWindowX.Value = currentLocation.X;
+                            VerticalWindowY.Value = currentLocation.Y;
+                            VerticalWindowWidth.Value = currentSize.Width;
+                            VerticalWindowHeight.Value = currentSize.Height;
+                        }
                         
-                        Logger.WriteToChat($"{Name}: TIMER - New values saved: X={WindowX.Value}, Y={WindowY.Value}, W={WindowWidth.Value}, H={WindowHeight.Value}");
+                        //Logger.WriteToChat($"{Name}: TIMER - New values saved to {(IsHorizontalLayout.Value ? "horizontal" : "vertical")} layout settings");
                         
                         // Update our tracking variables
                         lastKnownLocation = currentLocation;
@@ -258,23 +336,35 @@ namespace UtilityBelt.Tools {
                         }
                         
                         // Save final position before disposing
-                        if (view?.view != null) {
-                            WindowX.Value = view.view.Location.X;
-                            WindowY.Value = view.view.Location.Y;
-                            WindowWidth.Value = view.view.Width;
-                            WindowHeight.Value = view.view.Height;
+                        if (currentView?.view != null) {
+                            if (IsHorizontalLayout.Value) {
+                                HorizontalWindowX.Value = currentView.view.Location.X;
+                                HorizontalWindowY.Value = currentView.view.Location.Y;
+                                HorizontalWindowWidth.Value = currentView.view.Width;
+                                HorizontalWindowHeight.Value = currentView.view.Height;
+                            } else {
+                                VerticalWindowX.Value = currentView.view.Location.X;
+                                VerticalWindowY.Value = currentView.view.Location.Y;
+                                VerticalWindowWidth.Value = currentView.view.Width;
+                                VerticalWindowHeight.Value = currentView.view.Height;
+                            }
                         }
                         
                         // Clean up event handlers
-                        if (view?.view != null) {
-                            view.view.Moved -= View_Moved;
+                        if (currentView?.view != null) {
+                            currentView.view.Moved -= View_Moved;
                         }
                         
-                        // Clean up view
-                        if (view != null) {
-                            view.Dispose();
-                            view = null;
+                        // Clean up views
+                        if (verticalView != null) {
+                            verticalView.Dispose();
+                            verticalView = null;
                         }
+                        if (horizontalView != null) {
+                            horizontalView.Dispose();
+                            horizontalView = null;
+                        }
+                        currentView = null;
                         
                         Logger.Debug($"{Name}: MiniRemote tool disposed successfully");
                     }
@@ -290,26 +380,27 @@ namespace UtilityBelt.Tools {
 
         #region Commands
         [Summary("Opens the MiniRemote interface")]
-        [Usage("/ub miniremote [show|hide|toggle|resetpos|status|settings]")]
+        [Usage("/ub miniremote [show|hide|toggle|resetpos|status|settings|layout]")]
         [Example("/ub miniremote show", "Shows the MiniRemote interface")]
         [Example("/ub miniremote hide", "Hides the MiniRemote interface")]
         [Example("/ub miniremote toggle", "Toggles the MiniRemote interface visibility")]
         [Example("/ub miniremote resetpos", "Resets MiniRemote window to default position")]
         [Example("/ub miniremote status", "Shows MiniRemote status and tool dependencies")]
         [Example("/ub miniremote settings", "Opens the main UtilityBelt settings window")]
-        [CommandPattern("miniremote", @"^(show|hide|toggle|resetpos|status|settings)$")]
+        [Example("/ub miniremote layout", "Toggles between vertical and horizontal layouts")]
+        [CommandPattern("miniremote", @"^(show|hide|toggle|resetpos|status|settings|layout)$")]
         public void DoMiniRemote(string command, Match args) {
             try {
                 var action = args.Groups[1].Value.ToLower();
 
                 switch (action) {
                     case "show":
-                        view?.Show();
+                        currentView?.Show();
                         RestoreWindowPosition();
                         Logger.WriteToChat($"{Name}: MiniRemote shown");
                         break;
                     case "hide":
-                        view?.Hide();
+                        currentView?.Hide();
                         Logger.WriteToChat($"{Name}: MiniRemote hidden");
                         break;
                     case "toggle":
@@ -327,6 +418,9 @@ namespace UtilityBelt.Tools {
                         break;
                     case "settings":
                         OpenSettings();
+                        break;
+                    case "layout":
+                        ToggleLayout();
                         break;
                 }
             }
@@ -349,16 +443,32 @@ namespace UtilityBelt.Tools {
 
         private void ResetWindowPosition() {
             try {
-                WindowX.Value = 100;
-                WindowY.Value = 100;
-                WindowWidth.Value = 75;
-                WindowHeight.Value = 120;
-                
-                if (view?.view != null) {
-                    view.view.Location = new Point(WindowX.Value, WindowY.Value);
-                    view.view.Width = WindowWidth.Value;
-                    view.view.Height = WindowHeight.Value;
+                // Set default dimensions based on current layout mode
+                if (IsHorizontalLayout.Value) {
+                    HorizontalWindowWidth.Value = 400;
+                    HorizontalWindowHeight.Value = 60;
+                    HorizontalWindowX.Value = 100;
+                    HorizontalWindowY.Value = 100;
+                } else {
+                    VerticalWindowWidth.Value = 75;
+                    VerticalWindowHeight.Value = 400;
+                    VerticalWindowX.Value = 100;
+                    VerticalWindowY.Value = 100;
                 }
+                
+                if (currentView?.view != null) {
+                    if (IsHorizontalLayout.Value) {
+                        currentView.view.Location = new Point(HorizontalWindowX.Value, HorizontalWindowY.Value);
+                        currentView.view.Width = HorizontalWindowWidth.Value;
+                        currentView.view.Height = HorizontalWindowHeight.Value;
+                    } else {
+                        currentView.view.Location = new Point(VerticalWindowX.Value, VerticalWindowY.Value);
+                        currentView.view.Width = VerticalWindowWidth.Value;
+                        currentView.view.Height = VerticalWindowHeight.Value;
+                    }
+                }
+                
+                Logger.WriteToChat($"{Name}: Window position reset to default {(IsHorizontalLayout.Value ? "horizontal" : "vertical")} layout: {(IsHorizontalLayout.Value ? HorizontalWindowWidth.Value : VerticalWindowWidth.Value)}x{(IsHorizontalLayout.Value ? HorizontalWindowHeight.Value : VerticalWindowHeight.Value)} at ({(IsHorizontalLayout.Value ? HorizontalWindowX.Value : VerticalWindowX.Value)}, {(IsHorizontalLayout.Value ? HorizontalWindowY.Value : VerticalWindowY.Value)})");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -369,10 +479,20 @@ namespace UtilityBelt.Tools {
             try {
                 Logger.WriteToChat($"{Name}: Status Report");
                 Logger.WriteToChat($"  Enabled: {Enabled.Value}");
-                Logger.WriteToChat($"  View Created: {view != null}");
-                Logger.WriteToChat($"  View Visible: {view?.IsVisible ?? false}");
-                Logger.WriteToChat($"  Window Position: ({WindowX.Value}, {WindowY.Value})");
-                Logger.WriteToChat($"  Window Size: {WindowWidth.Value} x {WindowHeight.Value}");
+                Logger.WriteToChat($"  Layout Mode: {(IsHorizontalLayout.Value ? "Horizontal" : "Vertical")}");
+                Logger.WriteToChat($"  View Created: {currentView != null}");
+                Logger.WriteToChat($"  View Visible: {currentView?.IsVisible ?? false}");
+                
+                // Show layout-specific settings
+                if (IsHorizontalLayout.Value) {
+                    Logger.WriteToChat($"  Horizontal Layout Settings:");
+                    Logger.WriteToChat($"    Position: ({HorizontalWindowX.Value}, {HorizontalWindowY.Value})");
+                    Logger.WriteToChat($"    Size: {HorizontalWindowWidth.Value} x {HorizontalWindowHeight.Value}");
+                } else {
+                    Logger.WriteToChat($"  Vertical Layout Settings:");
+                    Logger.WriteToChat($"    Position: ({VerticalWindowX.Value}, {VerticalWindowY.Value})");
+                    Logger.WriteToChat($"    Size: {VerticalWindowWidth.Value} x {VerticalWindowHeight.Value}");
+                }
                 
                 // Check tool dependencies
                 Logger.WriteToChat($"  Tool Dependencies:");
@@ -384,14 +504,158 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat($"    HealingBuddy: {(UB.HealingBuddy != null ? "Available" : "Missing")}");
                 Logger.WriteToChat($"    XPCalculator: {(UB.XPCalculator != null ? "Available" : "Missing")}");
                 
-                if (view?.view != null) {
-                    Logger.WriteToChat($"  Current Window Position: ({view.view.Location.X}, {view.view.Location.Y})");
-                    Logger.WriteToChat($"  Current Window Size: {view.view.Width} x {view.view.Height}");
+                if (currentView?.view != null) {
+                    Logger.WriteToChat($"  Current Window Position: ({currentView.view.Location.X}, {currentView.view.Location.Y})");
+                    Logger.WriteToChat($"  Current Window Size: {currentView.view.Width} x {currentView.view.Height}");
                 }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
                 Logger.WriteToChat($"{Name}: Error showing status: {ex.Message}");
+            }
+        }
+
+        public void ToggleLayout() {
+            try {
+                Logger.WriteToChat("MiniRemote: Toggling layout mode...");
+                
+                // Toggle the layout mode
+                IsHorizontalLayout.SetValue(!IsHorizontalLayout.Value);
+                
+                // Apply the new layout
+                ApplyLayout(IsHorizontalLayout.Value);
+                
+                // Save the new layout preference
+                Logger.WriteToChat($"MiniRemote: Layout changed to {(IsHorizontalLayout.Value ? "Horizontal" : "Vertical")} mode");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"MiniRemote: Failed to toggle layout: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+        
+        private void ApplyLayout(bool isHorizontal) {
+            try {
+                Logger.WriteToChat($"MiniRemote: ApplyLayout called with isHorizontal={isHorizontal}");
+                
+                if (currentView == null) {
+                    Logger.WriteToChat("MiniRemote: ApplyLayout - currentView is null, cannot proceed");
+                    return;
+                }
+                
+                Logger.WriteToChat($"MiniRemote: ApplyLayout - Current view state: IsVisible={currentView.IsVisible}, view.Visible={currentView.view?.Visible}");
+                
+                // Save current position and size to the layout that's about to be hidden
+                var currentX = currentView.view.Location.X;
+                var currentY = currentView.view.Location.Y;
+                var currentWidth = currentView.view.Width;
+                var currentHeight = currentView.view.Height;
+                
+                // Save to the layout that's currently active (opposite of what we're switching to)
+                if (!isHorizontal) {
+                    // Switching to vertical, so save current state to horizontal settings
+                    HorizontalWindowX.Value = currentX;
+                    HorizontalWindowY.Value = currentY;
+                    HorizontalWindowWidth.Value = currentWidth;
+                    HorizontalWindowHeight.Value = currentHeight;
+                    Logger.WriteToChat($"MiniRemote: ApplyLayout - Saved horizontal state before switching: X={currentX}, Y={currentY}, W={currentWidth}, H={currentHeight}");
+                } else {
+                    // Switching to horizontal, so save current state to vertical settings
+                    VerticalWindowX.Value = currentX;
+                    VerticalWindowY.Value = currentY;
+                    VerticalWindowWidth.Value = currentWidth;
+                    VerticalWindowHeight.Value = currentHeight;
+                    Logger.WriteToChat($"MiniRemote: ApplyLayout - Saved vertical state before switching: X={currentX}, Y={currentY}, W={currentWidth}, H={currentHeight}");
+                }
+                
+                // Hide the current view
+                Logger.WriteToChat("MiniRemote: ApplyLayout - Hiding current view");
+                currentView.Hide();
+                
+                Logger.WriteToChat($"MiniRemote: ApplyLayout - View hidden. IsVisible={currentView.IsVisible}, view.Visible={currentView.view?.Visible}");
+
+                // Switch to the appropriate view
+                if (isHorizontal) {
+                    Logger.WriteToChat("MiniRemote: ApplyLayout - Switching to horizontal view");
+                    currentView = horizontalView;
+                } else {
+                    Logger.WriteToChat("MiniRemote: ApplyLayout - Switching to vertical view");
+                    currentView = verticalView;
+                }
+                
+                Logger.WriteToChat($"MiniRemote: ApplyLayout - View switched. New view state: IsVisible={currentView.IsVisible}, view.Visible={currentView.view?.Visible}");
+
+                // Get the settings for the new layout
+                int newX, newY, newWidth, newHeight;
+                if (isHorizontal) {
+                    newX = HorizontalWindowX.Value;
+                    newY = HorizontalWindowY.Value;
+                    newWidth = HorizontalWindowWidth.Value;
+                    newHeight = HorizontalWindowHeight.Value;
+                    Logger.WriteToChat($"MiniRemote: ApplyLayout - Using horizontal settings: {newWidth}x{newHeight} at ({newX}, {newY})");
+                } else {
+                    newX = VerticalWindowX.Value;
+                    newY = VerticalWindowY.Value;
+                    newWidth = VerticalWindowWidth.Value;
+                    newHeight = VerticalWindowHeight.Value;
+                    Logger.WriteToChat($"MiniRemote: ApplyLayout - Using vertical settings: {newWidth}x{newHeight} at ({newX}, {newY})");
+                }
+
+                // Restore window position for the new layout
+                Logger.WriteToChat($"MiniRemote: ApplyLayout - Restoring window position to ({newX}, {newY}) size ({newWidth}, {newHeight})");
+                currentView.view.Location = new Point(newX, newY);
+                currentView.view.Width = newWidth;
+                currentView.view.Height = newHeight;
+                
+                Logger.WriteToChat($"MiniRemote: ApplyLayout - Window position restored. Actual: ({currentView.view.Location.X}, {currentView.view.Location.Y}) size ({currentView.view.Width}, {currentView.view.Height})");
+                
+                // Show the view with new layout
+                Logger.WriteToChat("MiniRemote: ApplyLayout - Showing view with new layout");
+                currentView.Show();
+                
+                Logger.WriteToChat($"MiniRemote: ApplyLayout - View shown. Final state: IsVisible={currentView.IsVisible}, view.Visible={currentView.view?.Visible}");
+                
+                Logger.WriteToChat($"MiniRemote: Layout applied successfully - Size: {currentView.view.Width}x{currentView.view.Height}");
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"MiniRemote: Failed to apply layout: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+        
+        private void MigrateLegacySettings() {
+            try {
+                // Check if we need to migrate from legacy settings
+                if (WindowWidth.Value != 75 || WindowHeight.Value != 400) {
+                    Logger.WriteToChat($"{Name}: MIGRATION - Migrating legacy window settings to layout-specific settings");
+                    
+                    // If the legacy settings don't match defaults, they were customized
+                    if (IsHorizontalLayout.Value) {
+                        // Legacy settings were for horizontal layout
+                        HorizontalWindowX.Value = WindowX.Value;
+                        HorizontalWindowY.Value = WindowY.Value;
+                        HorizontalWindowWidth.Value = WindowWidth.Value;
+                        HorizontalWindowHeight.Value = WindowHeight.Value;
+                        Logger.WriteToChat($"{Name}: MIGRATION - Migrated horizontal layout settings: {HorizontalWindowWidth.Value}x{HorizontalWindowHeight.Value} at ({HorizontalWindowX.Value}, {HorizontalWindowY.Value})");
+                    } else {
+                        // Legacy settings were for vertical layout
+                        VerticalWindowX.Value = WindowX.Value;
+                        VerticalWindowY.Value = WindowY.Value;
+                        VerticalWindowWidth.Value = WindowWidth.Value;
+                        VerticalWindowHeight.Value = WindowHeight.Value;
+                        Logger.WriteToChat($"{Name}: MIGRATION - Migrated vertical layout settings: {VerticalWindowWidth.Value}x{VerticalWindowHeight.Value} at ({VerticalWindowX.Value}, {VerticalWindowY.Value})");
+                    }
+                    
+                    // Reset legacy settings to defaults
+                    WindowX.Value = 100;
+                    WindowY.Value = 100;
+                    WindowWidth.Value = 75;
+                    WindowHeight.Value = 400;
+                    Logger.WriteToChat($"{Name}: MIGRATION - Legacy settings reset to defaults");
+                }
+            }
+            catch (Exception ex) {
+                Logger.WriteToChat($"{Name}: MIGRATION - Error during migration: {ex.Message}");
             }
         }
         #endregion

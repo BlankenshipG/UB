@@ -139,7 +139,7 @@ namespace UtilityBelt.Tools {
         [Summary("Range in units to detect pet (default: 50)")]
         public readonly Setting<int> PetDetectionRange = new Setting<int>(50);
 
-        [Summary("Pet Type - Choose between Dule or Healing Buddy")]
+        [Summary("Pet Type - Enter 'dule' or 'healingbuddy'")]
         public readonly Setting<string> PetType = new Setting<string>("Dule");
         #endregion
 

@@ -761,7 +761,7 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         private void UpdateRenderFrameSubscription() {
-            bool shouldSubscribe = AutoChunkAetheria.Value || AutoClapEnabled.Value;
+            bool shouldSubscribe = AutoChunkAetheria.Value || AutoClapEnabled.Value || AutoChunkCorrupted.Value;
             if (shouldSubscribe && !renderFrameSubscribed) {
                 UB.Core.RenderFrame += Core_RenderFrame_AutoActions;
                 UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
