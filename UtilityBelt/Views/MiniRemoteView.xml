@@ -130,5 +130,18 @@
       <fontsize>7</fontsize>
     </control>
 
+    <!-- ===== BANK BALANCES SECTION ===== -->
+    <control progid="DecalControls.StaticText" name="BankLumText" left="5" top="340" width="70" height="14" text="Lum: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankCoinText" left="5" top="355" width="70" height="14" text="Coin: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+
   </control>
 </view> 

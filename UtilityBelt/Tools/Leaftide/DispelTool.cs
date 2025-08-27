@@ -432,9 +432,6 @@ namespace UtilityBelt.Tools {
         }
 
         private void DispelMonitorTimer_Tick(object sender, EventArgs e) {
-            if (UB.Plugin.Debug) {
-                Logger.WriteToChat($"[DEBUG] Timer tick - AutoDispel: {AutoDispelEnabled.Value}, Enabled: {Enabled.Value}");
-            }
 
             if (!AutoDispelEnabled.Value || !Enabled.Value) return;
 

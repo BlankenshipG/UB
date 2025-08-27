@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<view icon="100" title="Mini Remote H" width="400" height="60">
+<view icon="100" title="Mini Remote H" width="400" height="90">
   <control progid="DecalControls.FixedLayout" clipped="">
     
     <!-- ===== LAYOUT TOGGLE BUTTON ===== -->
@@ -51,6 +51,19 @@
     <control progid="DecalControls.PushButton" name="ReportButton" left="85" top="50" width="70" height="18" text="Report">
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
+    </control>
+
+    <!-- ===== BANK BALANCES SECTION ===== -->
+    <control progid="DecalControls.StaticText" name="BankLumText" left="10" top="72" width="70" height="14" text="Lum: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankCoinText" left="85" top="72" width="70" height="14" text="Coin: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
     </control>
 
 
