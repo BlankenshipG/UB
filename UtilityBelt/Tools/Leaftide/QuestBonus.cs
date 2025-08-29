@@ -162,9 +162,8 @@ namespace UtilityBelt.Tools {
         /// </summary>
         public void RefreshQuestBonusData() {
             try {
-                // Call whatever internal method actually does the refresh
-                // This is probably what the refresh button calls
-                GetQuestBonusList(); // or whatever the internal refresh method is
+                // Call the internal method to refresh quest bonus data
+                GetQuestBonusList(1, true, true);
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -302,7 +301,7 @@ namespace UtilityBelt.Tools {
             if (doCommand) RealGetQuestBonusList();
         }
 
-        private void ExportQuestBonuses() {
+        public void ExportQuestBonuses() {
             try {
                 var exportPath = Path.Combine(Util.GetCharacterDirectory(), $"questbonuses_export_{DateTime.Now:yyyyMMdd_HHmmss}.txt");
 
@@ -441,10 +440,8 @@ namespace UtilityBelt.Tools {
                 if (UB.LeaftideView.view.Visible) {
                     questBonusRedrawTimer.Start();
 
-                    // Auto-refresh if we have no data or old data
-                    if (questBonusFlags.Count == 0) {
-                        GetQuestBonusList(3);
-                    }
+                    // Don't auto-refresh when the window opens - let users click the refresh button
+                    // This prevents unnecessary /qb list commands from running
                 }
                 else {
                     questBonusRedrawTimer.Stop();

@@ -173,10 +173,7 @@ namespace UtilityBelt.Views {
 
         private void SetupCustomButtons() {
             Logger.Debug("called SetupCustomButtons");
-                Logger.Debug("Before calling SetupTrackingPage");
 
-                // Setup Tracking page controls
-                SetupTrackingPage();
             try {
                 // StatusHUD Reset Buttons
                 var statusHUDResetButton = (HudButton)view["StatusHUDReset"];
@@ -202,27 +199,7 @@ namespace UtilityBelt.Views {
                     Logger.Debug("StatusHUD reset button not found in view");
                 }
 
-                // StatusHUD Track Button
-                var statusHUDTrackButton = (HudButton)view["StatusHUDTrack"];
-                if (statusHUDTrackButton != null) {
-                    statusHUDTrackButton.Hit += (s, e) => {
-                        try {
-                            // Switch to Tracking tab
-                            var notebook = (VirindiViewService.Controls.HudTabView)view["ILTNotebook"];
-                            if (notebook != null) {
-                                notebook.CurrentTab = 4; // Tracking tab (after Main, QB, Bank, Transactions)
-                                Logger.WriteToChat("Opened StatusHUD tracking tab");
-                            }
-                        }
-                        catch (Exception ex) {
-                            Logger.WriteToChat($"Failed to open tracking tab: {ex.Message}");
-                        }
-                    };
-                    Logger.Debug("StatusHUD track button handler attached");
-                }
-                else {
-                    Logger.Debug("StatusHUD track button not found in view");
-                }
+
                 // Remove all code related to aetheriaChunkButton and autoClapButton setup here (now handled by SetupToggleButtons)
             }
             catch (Exception ex) {
@@ -231,58 +208,7 @@ namespace UtilityBelt.Views {
             }
         }
 
-        private void SetupTrackingPage() {
-            try {
-                Logger.Debug("SetupTrackingPage called");
-                // Setup Tracking page controls
-                var questBonusListFilter = (HudTextBox)view["QuestBonusListFilter"];
-                var questBonusList = (HudList)view["QuestBonusList"];
-                var questBonusListRefresh = (HudButton)view["QuestBonusListRefresh"];
-                var questBonusListExport = (HudButton)view["QuestBonusListExport"];
-                var questBonusListRefreshLoading = (HudStaticText)view["QuestBonusListRefreshLoading"];
 
-                if (questBonusListFilter != null) {
-                    questBonusListFilter.Change += (s, e) => {
-                        try {
-                            // FilterQuestBonusList(); // TODO: Implement this method
-                            Logger.WriteToChat("Quest Bonus List filter not yet implemented");
-                        }
-                        catch (Exception ex) {
-                            Logger.LogException(ex);
-                        }
-                    };
-                }
-
-                if (questBonusListRefresh != null) {
-                    questBonusListRefresh.Hit += (s, e) => {
-                        try {
-                            // RefreshQuestBonusList(); // TODO: Implement this method
-                            Logger.WriteToChat("Quest Bonus List refresh not yet implemented");
-                        }
-                        catch (Exception ex) {
-                            Logger.LogException(ex);
-                        }
-                    };
-                }
-
-                if (questBonusListExport != null) {
-                    questBonusListExport.Hit += (s, e) => {
-                        try {
-                            // ExportQuestBonusList(); // TODO: Implement this method
-                            Logger.WriteToChat("Quest Bonus List export not yet implemented");
-                        }
-                        catch (Exception ex) {
-                            Logger.LogException(ex);
-                        }
-                    };
-                }
-
-                Logger.Debug("Tracking page setup completed");
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-            }
-        }
 
         private void SetupXPCalculator() {
             try {

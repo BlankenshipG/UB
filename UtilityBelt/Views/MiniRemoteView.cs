@@ -194,8 +194,78 @@ namespace UtilityBelt.Views {
             UpdateStats();
         }
 
+        /// <summary>
+        /// Checks if Leaftide-specific tools are available (StatusHUD, BankBalances, etc.)
+        /// </summary>
+        private bool AreLeaftideToolsAvailable() {
+            return UB.StatusHUD != null && UB.BankBalances != null;
+        }
+
+        /// <summary>
+        /// Updates statistics with basic information when Leaftide tools are not available
+        /// </summary>
+        private void UpdateBasicStats() {
+            try {
+                // Basic XP display
+                if (XPText != null) {
+                    var currentXP = UB.Core.CharacterFilter.TotalXP;
+                    XPText.Text = $"XP: {currentXP:N0}";
+                }
+                
+                // Basic Lum display (if available from core)
+                if (LumText != null) {
+                    LumText.Text = "L: N/A";
+                    if (Lum5Text != null) {
+                        Lum5Text.Text = "Lum5: N/A";
+                    }
+                }
+                
+                // Basic Coin display (if available from core)
+                if (CoinText != null) {
+                    CoinText.Text = "C: N/A";
+                }
+                
+                // Session time (always available)
+                if (SessionTimeText != null) {
+                    SessionTimeText.Text = "Time: N/A";
+                }
+                
+                // Bank balances (show N/A when Leaftide tools not available)
+                if (BankText != null) {
+                    BankText.Text = "Bank: N/A";
+                }
+                if (BankLumText != null) {
+                    BankLumText.Text = "Lum: N/A";
+                }
+                if (BankCoinText != null) {
+                    BankCoinText.Text = "Coin: N/A";
+                }
+                if (BankLKText != null) {
+                    BankLKText.Text = "LK: N/A";
+                }
+                if (BankMKText != null) {
+                    BankMKText.Text = "MK: N/A";
+                }
+                if (BankWEText != null) {
+                    BankWEText.Text = "WE: N/A";
+                }
+                
+                Logger.Debug("Updated basic stats (Leaftide tools not available)");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
         private void UpdateStats() {
             try {
+                // Check if Leaftide tools are available
+                if (!AreLeaftideToolsAvailable()) {
+                    // Fallback to basic display without Leaftide features
+                    UpdateBasicStats();
+                    return;
+                }
+                
                 // Get per-hour statistics from StatusHUD if available
                 var elapsed = DateTime.Now - (UB.StatusHUD?.SessionStartTime ?? DateTime.Now);
                 
