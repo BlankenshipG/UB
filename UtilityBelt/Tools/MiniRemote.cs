@@ -63,6 +63,7 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             try {
+                if (UB.WorldName != "InfiniteLeaftide") return;
                 // Migrate legacy settings if needed
                 MigrateLegacySettings();
                 

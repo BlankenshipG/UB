@@ -3,23 +3,19 @@
   <control progid="DecalControls.Notebook" name="ILTNotebook">
     <page label="Main">
       <control progid="DecalControls.FixedLayout" clipped="">
-        <!-- First Column - Core Tools -->
+        <!-- Column 1: Dispel, Healing Buddy, Sur Str -->
         <control progid="DecalControls.PushButton" name="AutoDispelEnable" left="8" top="8" width="110" height="24" text="Auto-Dispel"/>
-        <control progid="DecalControls.PushButton" name="AutoDuleHealerEnable" left="8" top="40" width="110" height="24" text="Auto-Healing Buddy"/>
-        <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="8" top="72" width="110" height="24" text="Auto-Enlighten"/>
-        <control progid="DecalControls.PushButton" name="StatusHUDReset" left="8" top="104" width="110" height="24" text="Reset StatusHUD"/>
+        <control progid="DecalControls.PushButton" name="AutoDuleHealerEnable" left="8" top="40" width="110" height="24" text="Heal Buddy"/>
+        <control progid="DecalControls.PushButton" name="SurgingStrengthEnabled" left="8" top="72" width="110" height="24" text="Surging Str"/>
 
+        <!-- Column 2: Chunk Aeth, Chunk Corrupted, Clap -->
+        <control progid="DecalControls.PushButton" name="AutoChunkButton" left="144" top="8" width="110" height="24" text="Chunk Aeth"/>
+        <control progid="DecalControls.PushButton" name="AutoChunkCorruptedButton" left="144" top="40" width="110" height="24" text="Chunk Corr"/>
+        <control progid="DecalControls.PushButton" name="AutoClapButton" left="144" top="72" width="110" height="24" text="Auto-Clap"/>
 
-        <!-- Second Column - Combat & Buffs -->
-        <control progid="DecalControls.PushButton" name="AutoChunkButton" left="144" top="8" width="110" height="24" text="Auto-Chunk Aetheria"/>
-        <control progid="DecalControls.PushButton" name="SurgingStrengthEnabled" left="144" top="40" width="110" height="24" text="Surging Strength"/>
-        <control progid="DecalControls.PushButton" name="AutoChunkCorruptedButton" left="144" top="72" width="110" height="24" text="Auto-Chunk Corrupted"/>
-        <control progid="DecalControls.PushButton" name="AutoClapButton" left="144" top="104" width="110" height="24" text="Auto-Clap"/>
-
-        <!-- Third Column - Future Features -->
-        <control progid="DecalControls.PushButton" name="PlaceholderButton5" left="280" top="8" width="110" height="24" text="Future Feature"/>
-        <control progid="DecalControls.PushButton" name="PlaceholderButton7" left="280" top="40" width="110" height="24" text="Future Feature"/>
-        <control progid="DecalControls.PushButton" name="PlaceholderButton8" left="280" top="72" width="110" height="24" text="Future Feature"/>
+        <!-- Column 3: Reset StatusHUD, Auto-Enlighten -->
+        <control progid="DecalControls.PushButton" name="StatusHUDReset" left="280" top="8" width="110" height="24" text="Reset XP"/>
+        <control progid="DecalControls.PushButton" name="AutoEnlightenEnabled" left="280" top="40" width="110" height="24" text="Auto-Enlighten"/>
       </control>
     </page>
     <!-- Quest Bonus Tab -->

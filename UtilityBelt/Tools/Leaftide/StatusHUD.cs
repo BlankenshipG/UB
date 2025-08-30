@@ -218,6 +218,7 @@ namespace UtilityBelt.Tools {
         }
 
         public override void Init() {
+            if (UB.WorldName != "InfiniteLeaftide") return;
             base.Init();
 
             // Auto-enable for InfiniteLeaftide

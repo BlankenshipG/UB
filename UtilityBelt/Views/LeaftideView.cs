@@ -15,13 +15,11 @@ using UtilityBelt.Tools.Leaftide; // For eAttributeID
 
 namespace UtilityBelt.Views {
     public class LeaftideView : BaseView {
-        // Dictionary for button mappings
-        private readonly Dictionary<string, string> buttons = new Dictionary<string, string>() {
+        // Dictionary for button mappings - only buttons that should show status icons
+        private readonly Dictionary<string, string> statusButtons = new Dictionary<string, string>() {
             { "AutoDispelEnable", "DispelTool.Enabled" },
             { "AutoDuleHealerEnable", "HealingBuddy.Enabled" },
             { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
-            { "StatusHUDReset", "StatusHUD.Enabled" },
-            { "StatusHUDTrack", "StatusHUD.Enabled" },
             { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
             { "SurgingStrengthEnabled", "SurgingStrength.Enabled" },
             { "AutoChunkCorruptedButton", "Leaftide.AutoChunkCorrupted" },
@@ -115,7 +113,7 @@ namespace UtilityBelt.Views {
             try {
                 Logger.Debug("Setting up LeaftideView toggle buttons...");
 
-                foreach (var kv in buttons) {
+                foreach (var kv in statusButtons) {
                     try {
                         var hudButton = (HudButton)view[kv.Key];
                         if (hudButton == null) {
@@ -175,9 +173,13 @@ namespace UtilityBelt.Views {
             Logger.Debug("called SetupCustomButtons");
 
             try {
-                // StatusHUD Reset Buttons
+                // StatusHUD Reset Button - no status icons, just functionality
                 var statusHUDResetButton = (HudButton)view["StatusHUDReset"];
                 if (statusHUDResetButton != null) {
+                    // Clear any existing images/icons to ensure it's a plain button
+                    //statusHUDResetButton.Image = 0;
+                    //statusHUDResetButton.OverlayImage = 0;
+                    
                     statusHUDResetButton.Hit += (s, e) => {
                         try {
                             // Call the StatusHUD reset function directly
@@ -198,7 +200,6 @@ namespace UtilityBelt.Views {
                 else {
                     Logger.Debug("StatusHUD reset button not found in view");
                 }
-
 
                 // Remove all code related to aetheriaChunkButton and autoClapButton setup here (now handled by SetupToggleButtons)
             }
@@ -865,13 +866,14 @@ namespace UtilityBelt.Views {
                         
                         // Show red if can't afford, clear image if can afford
                         if (data.NextLevelCost > unassignedXP) {
-                            plus1Button.Image = 0x06003357; // Red image - cannot afford
+                            plus1Button.OverlayImage = 0x060011F8; // Red X overlay
+                            plus1Button.OverlayImageRectangle = new Rectangle(3, 4, 16, 16); // Position the overlay
                         } else {
-                            plus1Button.Image = 0; // Clear image - can afford
+                            //plus1Button.Image = 0; // Clear image - can afford
                         }
                     } else {
                         plus1Button.Text = "(?)";
-                        plus1Button.Image = 0; // Clear image for unknown cost
+                        //plus1Button.Image = 0; // Clear image for unknown cost
                     }
                 }
 
@@ -885,13 +887,14 @@ namespace UtilityBelt.Views {
                         
                         // Show red if can't afford, clear image if can afford
                         if (costFor10 > unassignedXP) {
-                            plus10Button.Image = 0x06003357; // Red image - cannot afford
+                            plus10Button.OverlayImage = 0x060011F8; // Red X overlay
+                            plus10Button.OverlayImageRectangle = new Rectangle(3, 4, 16, 16); // Position the overlay
                         } else {
-                            plus10Button.Image = 0; // Clear image - can afford
+                            //plus10Button.Image = 0; // Clear image - can afford
                         }
                     } else {
                         plus10Button.Text = "(?)";
-                        plus10Button.Image = 0; // Clear image for unknown cost
+                        //plus10Button.Image = 0; // Clear image for unknown cost
                     }
                 }
             }

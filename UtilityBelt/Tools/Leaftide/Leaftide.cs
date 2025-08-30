@@ -15,8 +15,11 @@ using UtilityBelt.Lib;
 using UtilityBelt.Lib.Constants;
 using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Settings;
+using UtilityBelt.Scripting.Interop;
+using UtilityBelt.Scripting.Lib;
 using UtilityBelt.Service.Lib.Settings;
 using UtilityBelt.Views;
+using WorldObject = Decal.Adapter.Wrappers.WorldObject;
 
 namespace UtilityBelt.Tools.Leaftide {
     [Name("Leaftide")]
@@ -96,6 +99,12 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         public override void Init() {
+            try {
+                if (UB.WorldName != "InfiniteLeaftide") return;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
             base.Init();
 
             try {

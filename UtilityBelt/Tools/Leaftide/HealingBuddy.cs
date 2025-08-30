@@ -144,15 +144,10 @@ namespace UtilityBelt.Tools {
         #endregion
 
         public override void Init() {
+            if (UB.WorldName != "InfiniteLeaftide") return;
             base.Init();
 
             Logger.Debug("HealingBuddy: Initializing...");
-
-            // Check if we're on a compatible server
-            if (!IsCompatibleServer()) {
-                Logger.WriteToChat("HealingBuddy: Not available on this server");
-                return;
-            }
 
             // Hook up the main enable/disable functionality
             Enabled.Changed += Enabled_Changed;
@@ -279,17 +274,6 @@ namespace UtilityBelt.Tools {
                 // Stop monitoring when disabled
                 healMonitorTimer.Stop();
                 Logger.Debug("HealingBuddy disabled");
-            }
-        }
-
-        private bool IsCompatibleServer() {
-            try {
-                // Use the exact same server detection as UtilityBelt main class
-                return UB.WorldName == "InfiniteLeaftide";
-            }
-            catch (Exception ex) {
-                Logger.LogException(ex);
-                return false;
             }
         }
 

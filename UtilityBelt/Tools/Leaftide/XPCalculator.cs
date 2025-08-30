@@ -158,6 +158,7 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         public override void Init() {
+            if (UB.WorldName != "InfiniteLeaftide") return;
             base.Init();
 
             InitializeAttributeData();

@@ -134,6 +134,7 @@ namespace UtilityBelt {
         internal DungeonMapsView DungeonMapView;
         internal LandscapeMapsView LandscapeMapView;
         internal LeaftideView LeaftideView;
+        internal MiniRemoteView MiniRemoteView;
         public Settings Settings;
         public Settings State;
         public Settings ClientUISettings;
@@ -200,7 +201,6 @@ namespace UtilityBelt {
         public XPMeter XPMeter;
         public PrepClick PrepClick;
 
-        // Leaftide-specific tools (only loaded on InfiniteLeaftide servers)
         public Leaftide Leaftide;
         public Augs Augs;
         public QuestBonus QuestBonus;
@@ -282,51 +282,9 @@ namespace UtilityBelt {
         /// </summary>
         /// <returns>A list of FieldInfo's for all the loaded tools.</returns>
         public IEnumerable<FieldInfo> GetToolInfos() {
-            var allToolFields = GetType().GetFields(BindingFlags.Instance | BindingFlags.Public).Where(
+            return GetType().GetFields(BindingFlags.Instance | BindingFlags.Public).Where(
                 p => p.FieldType.IsSubclassOf(typeof(ToolBase))
             );
-
-            // Filter tools based on server type
-            if (WorldName == "InfiniteLeaftide") {
-                // On InfiniteLeaftide, load all tools including Leaftide-specific ones
-                Logger.Debug($"Loading all tools for InfiniteLeaftide server (including Leaftide-specific tools)");
-                return allToolFields;
-            } else {
-                // On other servers, only load core tools (exclude Leaftide-specific tools)
-                var filteredTools = allToolFields.Where(field => !IsLeaftideSpecificTool(field));
-                var excludedTools = allToolFields.Where(field => IsLeaftideSpecificTool(field));
-                
-                if (excludedTools.Any()) {
-                    Logger.Debug($"Excluding Leaftide-specific tools on {WorldName}: {string.Join(", ", excludedTools.Select(f => f.FieldType.Name))}");
-                }
-                
-                return filteredTools;
-            }
-        }
-
-        /// <summary>
-        /// Determines if a tool is Leaftide-specific and should only be loaded on InfiniteLeaftide servers
-        /// </summary>
-        private bool IsLeaftideSpecificTool(FieldInfo field) {
-            var toolType = field.FieldType;
-            var toolTypeName = toolType.Name;
-            
-            // List of Leaftide-specific tool types
-            var leaftideToolTypes = new[] {
-                "Leaftide",
-                "Augs", 
-                "QuestBonus",
-                "Enlightenment",
-                "BankBalances",
-                "XPCalculator",
-                "DispelTool",
-                "StatusHUD",
-                "SurgingStrength",
-                "HealingBuddy",
-                "MiniRemote"
-            };
-            
-            return leaftideToolTypes.Contains(toolTypeName);
         }
 
 
@@ -352,6 +310,7 @@ namespace UtilityBelt {
             // Only create LeaftideView if on InfiniteLeaftide server
             if (WorldName == "InfiniteLeaftide") {
                 LeaftideView = new LeaftideView(this);
+                MiniRemoteView = new MiniRemoteView(this);
             }
 
             HotkeyWrapperManager.Startup("UB");
@@ -368,6 +327,9 @@ namespace UtilityBelt {
             LandscapeMapView.Init();
             if (LeaftideView != null) {
                 LeaftideView.Init();
+            }
+            if (MiniRemoteView != null) {
+                MiniRemoteView.Init();
             }
 
             // Initialize tools AFTER views are ready
@@ -670,8 +632,7 @@ namespace UtilityBelt {
         /// </summary>
         public void LoadTools() {
             var toolInfos = GetToolInfos();
-            var serverType = WorldName == "InfiniteLeaftide" ? "InfiniteLeaftide" : "Standard ACE";
-            Logger.Debug($"Loading {toolInfos.Count()} tools for {serverType} server...");
+            Logger.Debug($"Loading {toolInfos.Count()} tools...");
 
             foreach (var toolInfo in toolInfos) {
                 try {
@@ -699,7 +660,7 @@ namespace UtilityBelt {
                 }
             }
 
-            Logger.Debug($"Tool loading complete for {serverType} server");
+            Logger.Debug("Tool loading complete");
         }
 
 

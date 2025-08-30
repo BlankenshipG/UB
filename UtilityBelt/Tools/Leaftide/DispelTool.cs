@@ -254,6 +254,7 @@ namespace UtilityBelt.Tools {
 
 
         public override void Init() {
+            if (UB.WorldName != "InfiniteLeaftide") return;
             base.Init();
 
             // Check if we're on a compatible server

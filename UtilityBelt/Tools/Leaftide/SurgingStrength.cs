@@ -115,6 +115,7 @@ namespace UtilityBelt.Tools {
         #endregion
 
         public override void Init() {
+            if (UB.WorldName != "InfiniteLeaftide") return;
             base.Init();
 
             Logger.Debug("SurgingStrength: Initializing...");
