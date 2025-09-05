@@ -189,27 +189,45 @@ namespace UtilityBelt.Tools.Leaftide {
         }
 
         private void OnInventoryItemAdded(object sender, CreateObjectEventArgs e) {
-            if (IsRelevantItem(e.New)) {
+            // Only process items that are actually in our inventory (including sidepacks)
+            if (IsItemInPlayerInventory(e.New) && IsRelevantItem(e.New)) {
                 AddToClappableQueue(e.New);
                 AddToChunkableQueue(e.New);
-                Logger.Debug($"[Leaftide] Relevant item added to queues: {e.New.Name}");
+                Logger.Debug($"[Leaftide] Relevant inventory item added to queues: {e.New.Name}");
             }
         }
 
         private void OnInventoryItemRemoved(object sender, ReleaseObjectEventArgs e) {
-            if (IsRelevantItem(e.Released)) {
+            // Only process items that were in our inventory (including sidepacks)
+            if (IsItemInPlayerInventory(e.Released) && IsRelevantItem(e.Released)) {
                 RemoveFromQueues(e.Released.Id);
-                Logger.Debug($"[Leaftide] Relevant item removed from queues: {e.Released.Name}");
+                Logger.Debug($"[Leaftide] Relevant inventory item removed from queues: {e.Released.Name}");
             }
         }
 
         private void OnInventoryItemChanged(object sender, ChangeObjectEventArgs e) {
-            if (IsRelevantItem(e.Changed)) {
+            // Only process items that are actually in our inventory (including sidepacks)
+            if (IsItemInPlayerInventory(e.Changed) && IsRelevantItem(e.Changed)) {
                 // Re-add to ensure we have the latest data
                 RemoveFromQueues(e.Changed.Id);
                 AddToClappableQueue(e.Changed);
                 AddToChunkableQueue(e.Changed);
-                Logger.Debug($"[Leaftide] Relevant item updated in queues: {e.Changed.Name}");
+                Logger.Debug($"[Leaftide] Relevant inventory item updated in queues: {e.Changed.Name}");
+            }
+        }
+
+        private bool IsItemInPlayerInventory(WorldObject obj) {
+            if (obj == null) return false;
+            
+            try {
+                // Check if the item is in our inventory by comparing against the actual inventory list
+                // This ensures we catch items in main pack, sidepacks, and any other containers we own
+                var inv = UB.Core.WorldFilter.GetInventory();
+                return inv.Any(invItem => invItem.Id == obj.Id);
+            }
+            catch (Exception ex) {
+                Logger.Debug($"[Leaftide] Error checking if item is in inventory: {ex.Message}");
+                return false;
             }
         }
 
@@ -406,6 +424,18 @@ namespace UtilityBelt.Tools.Leaftide {
                     Logger.Debug($"[Leaftide] {obj.Name} doesn't have complete data yet, requesting...");
                     UB.Assessor.Request(obj.Id);
                     return false; // Can't make decision without data
+                }
+
+                // Skip tinkered weapons - they're too valuable to chunk
+                if (obj.Values(LongValueKey.NumberTimesTinkered, 0) > 0) {
+                    Logger.Debug($"[Leaftide] Skipping tinkered weapon: {obj.Name} (tinkered {obj.Values(LongValueKey.NumberTimesTinkered, 0)} times)");
+                    return false;
+                }
+
+                // Skip imbued weapons - they're too valuable to chunk
+                if (obj.Values(LongValueKey.Imbued, 0) > 0) {
+                    Logger.Debug($"[Leaftide] Skipping imbued weapon: {obj.Name}");
+                    return false;
                 }
 
                 // Use the currently loaded VTank loot profile (like AutoSalvage does)
