@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<view icon="100" title="Mini Remote" width="75" height="400">
+<view icon="100" title="Mini Remote" width="75" height="450">
   <control progid="DecalControls.FixedLayout" clipped="">
     
     <!-- ===== LAYOUT TOGGLE BUTTON ===== -->
@@ -10,6 +10,12 @@
     
     <!-- ===== PER-HOUR STATISTICS SECTION ===== -->
     <!-- Stack all stats vertically -->
+    
+    <control progid="DecalControls.StaticText" name="PyrealsText" left="5" top="10" width="110" height="14" text="Pyr: 0/h" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
     
     <control progid="DecalControls.StaticText" name="XPText" left="5" top="25" width="110" height="14" text="XP: 0/h" justify="Left">
       <fontface>Tahoma</fontface>
@@ -131,13 +137,43 @@
     </control>
 
     <!-- ===== BANK BALANCES SECTION ===== -->
-    <control progid="DecalControls.StaticText" name="BankLumText" left="5" top="340" width="70" height="14" text="Lum: 0" justify="Left">
+    <control progid="DecalControls.StaticText" name="BankText" left="5" top="340" width="70" height="14" text="P: 0" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>
     </control>
     
-    <control progid="DecalControls.StaticText" name="BankCoinText" left="5" top="355" width="70" height="14" text="Coin: 0" justify="Left">
+    <control progid="DecalControls.StaticText" name="BankLumText" left="5" top="355" width="70" height="14" text="Lum: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankLum5Text" left="5" top="370" width="70" height="14" text="Lum5: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankLKText" left="5" top="385" width="70" height="14" text="LK: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankMKText" left="5" top="400" width="70" height="14" text="MK: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankCoinText" left="5" top="415" width="70" height="14" text="EC: 0" justify="Left">
+      <fontface>Tahoma</fontface>
+      <fontsize>8</fontsize>
+      <textcolor>-16711681</textcolor>
+    </control>
+    
+    <control progid="DecalControls.StaticText" name="BankWEText" left="5" top="430" width="70" height="14" text="WE: 0" justify="Left">
       <fontface>Tahoma</fontface>
       <fontsize>8</fontsize>
       <textcolor>-16711681</textcolor>

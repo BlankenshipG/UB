@@ -321,6 +321,7 @@ namespace UtilityBelt.Tools {
                 UB.Core.RenderFrame -= Core_RenderFrame;
                 UIQuestListRefresh.Visible = true;
                 ShouldEat = false;
+                DrawQuestLists(); // Refresh the UI even on failure
                 return;
             }
             try {
@@ -336,6 +337,7 @@ namespace UtilityBelt.Tools {
                     UB.Core.RenderFrame -= Core_RenderFrame;
                     UIQuestListRefresh.Visible = true;
                     ShouldEat = false;
+                    DrawQuestLists(); // Refresh the UI even when quest list is empty
                     return;
                 }
 
@@ -367,6 +369,7 @@ namespace UtilityBelt.Tools {
                     Logger.WriteToChat($"Quest data updated.");
 
                     UpdateQuestDB();
+                    DrawQuestLists(); // Refresh the UI after quest data is loaded
                 }
             } else {
                 if (DateTime.UtcNow - lastHeartbeat > TimeSpan.FromSeconds(15)) {
@@ -470,6 +473,11 @@ namespace UtilityBelt.Tools {
         }
 
         private void DrawQuestLists() {
+            // Don't draw if we're currently fetching quest data
+            if (GettingQuests) {
+                return;
+            }
+
             var flags = questFlags.Values.ToList();
 
             // it would be nice to just update in place

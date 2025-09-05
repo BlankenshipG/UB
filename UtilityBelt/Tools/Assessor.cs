@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Runtime.InteropServices;
+using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Constants;
 using UtilityBelt.Lib;
@@ -131,6 +132,9 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
             m = (r)Marshal.GetDelegateForFunctionPointer((IntPtr)(mask << 4), typeof(r));
+            
+            // Hook into status messages to detect enlightenment
+            UB.Core.CharacterFilter.StatusMessage += CharacterFilter_StatusMessage;
         }
 
         [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate bool r(int a);
@@ -142,6 +146,7 @@ namespace UtilityBelt.Tools {
                 if (disposing) {
                     UB.Core.EchoFilter.ServerDispatch -= EchoFilter_ServerDispatch;
                     UB.Core.RenderFrame -= Core_RenderFrame;
+                    UB.Core.CharacterFilter.StatusMessage -= CharacterFilter_StatusMessage;
                     foreach (Job j in jobs) j.Dispose();
                     //jobs = null;
                 }
@@ -276,34 +281,40 @@ namespace UtilityBelt.Tools {
                     if ((int)e.Message["success"] == 0) {
                         var w = new UBHelper.Weenie(item_id);
                         if (w.InInventory) {
-                            LogError($"Bugged Item: 0x{w.Id:X8} {w.Name}");
-                            // Log full server response
-                            Logger.WriteToChat($"[Assessor] Server response for {w.Name} (ID: 0x{w.Id:X8}):");
-                            var msgType = e.Message.GetType();
-                            var getKeysMethod = msgType.GetMethod("GetKeys");
-                            if (getKeysMethod != null) {
-                                var keys = (IEnumerable<string>)getKeysMethod.Invoke(e.Message, null);
-                                foreach (string key in keys) {
-                                    Logger.WriteToChat($"  {key}: {e.Message[key]}");
-                                }
+                            // Special protection for Dove's Axe - never delete it
+                            if (w.Name.Equals("Dove's Axe", StringComparison.OrdinalIgnoreCase)) {
+                                Logger.WriteToChat($"[Assessor] Protected item from deletion: {w.Name} (ID: 0x{w.Id:X8}) - Server appraisal failed but item is protected");
+                                // Still handle the item for job completion, but don't delete it
                             } else {
-                                // Fallback: log all public properties and fields
-                                foreach (var prop in msgType.GetProperties()) {
-                                    try { Logger.WriteToChat($"  {prop.Name}: {prop.GetValue(e.Message)}"); } catch { }
+                                LogError($"Bugged Item: 0x{w.Id:X8} {w.Name}");
+                                // Log full server response
+                                Logger.WriteToChat($"[Assessor] Server response for {w.Name} (ID: 0x{w.Id:X8}):");
+                                var msgType = e.Message.GetType();
+                                var getKeysMethod = msgType.GetMethod("GetKeys");
+                                if (getKeysMethod != null) {
+                                    var keys = (IEnumerable<string>)getKeysMethod.Invoke(e.Message, null);
+                                    foreach (string key in keys) {
+                                        Logger.WriteToChat($"  {key}: {e.Message[key]}");
+                                    }
+                                } else {
+                                    // Fallback: log all public properties and fields
+                                    foreach (var prop in msgType.GetProperties()) {
+                                        try { Logger.WriteToChat($"  {prop.Name}: {prop.GetValue(e.Message)}"); } catch { }
+                                    }
+                                    foreach (var field in msgType.GetFields()) {
+                                        try { Logger.WriteToChat($"  {field.Name}: {field.GetValue(e.Message)}"); } catch { }
+                                    }
                                 }
-                                foreach (var field in msgType.GetFields()) {
-                                    try { Logger.WriteToChat($"  {field.Name}: {field.GetValue(e.Message)}"); } catch { }
+                                // Log all item properties and fields using reflection
+                                Logger.WriteToChat($"[Assessor] Property Dump for {w.Name} (ID: 0x{w.Id:X8})");
+                                foreach (var prop in w.GetType().GetProperties()) {
+                                    try { Logger.WriteToChat($"  {prop.Name} = {prop.GetValue(w)}"); } catch { }
                                 }
+                                foreach (var field in w.GetType().GetFields()) {
+                                    try { Logger.WriteToChat($"  {field.Name} = {field.GetValue(w)}"); } catch { }
+                                }
+                                w.Delete();
                             }
-                            // Log all item properties and fields using reflection
-                            Logger.WriteToChat($"[Assessor] Property Dump for {w.Name} (ID: 0x{w.Id:X8})");
-                            foreach (var prop in w.GetType().GetProperties()) {
-                                try { Logger.WriteToChat($"  {prop.Name} = {prop.GetValue(w)}"); } catch { }
-                            }
-                            foreach (var field in w.GetType().GetFields()) {
-                                try { Logger.WriteToChat($"  {field.Name} = {field.GetValue(w)}"); } catch { }
-                            }
-                            w.Delete();
                         }
                     }
                     
@@ -317,6 +328,26 @@ namespace UtilityBelt.Tools {
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void CharacterFilter_StatusMessage(object sender, StatusMessageEventArgs e) {
+            try {
+                var message = e.Text.ToLower();
+
+                // Check for enlightenment success messages
+                if (message.Contains("you have been enlightened") ||
+                    message.Contains("enlightenment successful") ||
+                    message.Contains("you have risen to a higher tier of enlightenment")) {
+
+                    Logger.WriteToChat("[Assessor] Enlightenment detected - re-identifying character to update properties");
+                    
+                    // Re-identify the character to get updated enlightenment properties
+                    Queue(UB.Core.CharacterFilter.Id);
+                }
+            }
+            catch (Exception ex) { 
+                Logger.LogException(ex); 
+            }
         }
 
         /// <summary>

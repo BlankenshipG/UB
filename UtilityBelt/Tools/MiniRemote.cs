@@ -39,7 +39,7 @@ namespace UtilityBelt.Tools {
         public Setting<int> HorizontalWindowX = new Setting<int>(100);
         public Setting<int> HorizontalWindowY = new Setting<int>(100);
         public Setting<int> HorizontalWindowWidth = new Setting<int>(400);
-        public Setting<int> HorizontalWindowHeight = new Setting<int>(90);
+        public Setting<int> HorizontalWindowHeight = new Setting<int>(110);
         
         // Legacy settings for backward compatibility (will be migrated)
         public Setting<int> WindowX = new Setting<int>(100);
@@ -383,7 +383,7 @@ namespace UtilityBelt.Tools {
                 // Set default dimensions based on current layout mode
                 if (IsHorizontalLayout.Value) {
                     HorizontalWindowWidth.Value = 400;
-                    HorizontalWindowHeight.Value = 90;
+                    HorizontalWindowHeight.Value = 110;
                     HorizontalWindowX.Value = 100;
                     HorizontalWindowY.Value = 100;
                 } else {

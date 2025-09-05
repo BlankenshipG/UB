@@ -67,7 +67,6 @@ namespace UtilityBelt.Tools {
 
 
 
-        Timer transactionRedrawTimer = new Timer(); // ADD THIS
         List<BankTransaction> transactionHistory = new List<BankTransaction>(); // ADD THIS
         List<BankTransaction> filteredTransactions = new List<BankTransaction>(); // ADD THIS
 
@@ -602,9 +601,6 @@ namespace UtilityBelt.Tools {
                 bankRedrawTimer.Tick += BankRedrawTimer_Tick;
                 bankRedrawTimer.Interval = 1000;
 
-                transactionRedrawTimer.Tick += TransactionRedrawTimer_Tick;
-                transactionRedrawTimer.Interval = 2000;
-
                 UB.Core.CommandLineText += Core_CommandLineText;
                 UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
 
@@ -974,7 +970,7 @@ namespace UtilityBelt.Tools {
                     // If we don't have current bank data or it's old, refresh it
                     if (currentBankData.LastUpdated == DateTime.MinValue ||
                         currentBankData.Pyreals == 0 ||
-                        currentBankData.LastUpdated < DateTime.Now.AddMinutes(-5)) {
+                        currentBankData.LastUpdated < DateTime.Now.AddMinutes(-1)) {
                         //Logger.Debug("No current bank data or data is stale - auto-refreshing");
                         GetBankBalances();
                     }
@@ -985,9 +981,8 @@ namespace UtilityBelt.Tools {
 
                     FilterTransactions();
 
-                    // Start timers for periodic updates
+                    // Start timer for periodic bank updates
                     bankRedrawTimer.Start();
-                    transactionRedrawTimer.Start();
                 }
                 else {
                     Logger.Debug("BankBalances UI closed");
@@ -997,7 +992,6 @@ namespace UtilityBelt.Tools {
                     Logger.Debug("UI closed - chat events remain active for transactions");
 
                     bankRedrawTimer.Stop();
-                    transactionRedrawTimer.Stop();
                 }
             }
             catch (Exception ex) {
@@ -1243,6 +1237,9 @@ namespace UtilityBelt.Tools {
                         transactionHistory.Add(transaction);
                     }
                 }
+                
+                // Update display after loading transactions
+                FilterTransactions();
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -1422,14 +1419,7 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void TransactionRedrawTimer_Tick(object sender, EventArgs e) {
-            try {
-                if (UB.LeaftideView?.view?.Visible == true) {
-                    UpdateTransactionDisplay();
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
+
 
         private void ExportTransactionHistory() {
             try {
@@ -1476,10 +1466,7 @@ namespace UtilityBelt.Tools {
                         bankRedrawTimer.Dispose();
                     }
 
-                    if (transactionRedrawTimer != null) {
-                        transactionRedrawTimer.Stop();
-                        transactionRedrawTimer.Dispose();
-                    }
+
 
                     base.Dispose(disposing);
                 }
