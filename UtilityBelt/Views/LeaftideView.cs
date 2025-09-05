@@ -28,6 +28,9 @@ namespace UtilityBelt.Views {
         
         // Track selected row for removal in tracking tab
         private int selectedConversionRow = -1;
+        
+        // Tracking page controls
+        private VirindiViewService.Controls.HudButton statusHUDTrackButton;
 
         // Remove local Setting fields for AutoChunkAetheria and AetheriaChunkIntervalMs
         // Use UB.Leaftide.AutoChunkAetheria and UB.Leaftide.AetheriaChunkIntervalMs instead
@@ -200,6 +203,31 @@ namespace UtilityBelt.Views {
                 else {
                     Logger.Debug("StatusHUD reset button not found in view");
                 }
+
+                // StatusHUD Track Button - switch to tracking tab
+                statusHUDTrackButton = (HudButton)view["StatusHUDTrack"];
+                if (statusHUDTrackButton != null) {
+                    statusHUDTrackButton.Hit += (s, e) => {
+                        try {
+                            // Switch to Tracking tab
+                            var notebook = (VirindiViewService.Controls.HudTabView)view["ILTNotebook"];
+                            if (notebook != null) {
+                                notebook.CurrentTab = 4; // Tracking tab (after Main, QB, Bank, Transactions)
+                                Logger.WriteToChat("Opened StatusHUD tracking tab");
+                            }
+                        }
+                        catch (Exception ex) {
+                            Logger.WriteToChat($"Failed to open tracking tab: {ex.Message}");
+                        }
+                    };
+                    Logger.Debug("StatusHUD track button handler attached");
+                }
+                else {
+                    Logger.Debug("StatusHUD track button not found in view");
+                }
+
+                // Setup Tracking page controls
+                SetupTrackingPage();
 
                 // Remove all code related to aetheriaChunkButton and autoClapButton setup here (now handled by SetupToggleButtons)
             }
@@ -1362,7 +1390,7 @@ namespace UtilityBelt.Views {
                     foreach (var conversion in conversions) {
                         var row = conversionRatesList.AddRow();
                         ((VirindiViewService.Controls.HudStaticText)row[0]).Text = conversion.Key;
-                        ((VirindiViewService.Controls.HudStaticText)row[1]).Text = $"{conversion.Value.ItemsPerConversion} → {conversion.Value.CoinsPerConversion} coins";
+                        ((VirindiViewService.Controls.HudStaticText)row[1]).Text = $"{conversion.Value.ItemsPerConversion} -> {conversion.Value.CoinsPerConversion} coins";
                         ((VirindiViewService.Controls.HudStaticText)row[2]).Text = $"{conversion.Value.CoinsPerItem:F2} coins/item";
                         
                         // Restore highlighting if this was the previously selected item
@@ -1395,6 +1423,129 @@ namespace UtilityBelt.Views {
             }
             catch (Exception ex) {
                 Logger.Debug($"UpdateTrackingSummary FAILED: {ex.Message}");
+            }
+        }
+
+        private void SetupTrackingPage() {
+            Logger.WriteToChat("SetupTrackingPage called");
+            try {
+                // Get UI controls for adding conversions
+                var itemNameInput = (VirindiViewService.Controls.HudTextBox)view["ItemNameInput"];
+                var conversionItemsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionItemsInput"];
+                var conversionCoinsInput = (VirindiViewService.Controls.HudTextBox)view["ConversionCoinsInput"];
+                var addConversionButton = (VirindiViewService.Controls.HudButton)view["AddConversionButton"];
+
+                // Get UI controls for display
+                var autoTrackingInfo = (VirindiViewService.Controls.HudStaticText)view["AutoTrackingInfo"];
+
+                // Get display controls
+                var conversionRatesList = (VirindiViewService.Controls.HudList)view["ConversionRatesList"];
+                var removeConversionButton = (VirindiViewService.Controls.HudButton)view["RemoveConversionButton"];
+                var sessionSummary = (VirindiViewService.Controls.HudStaticText)view["SessionSummary"];
+
+                if (itemNameInput == null || conversionItemsInput == null || conversionCoinsInput == null || addConversionButton == null ||
+                    conversionRatesList == null || removeConversionButton == null || sessionSummary == null) {
+                    Logger.Debug("Some tracking UI controls not found in SetupTrackingPage");
+                    Logger.Debug($"Controls found: ItemNameInput={itemNameInput != null}, ItemsInput={conversionItemsInput != null}, CoinsInput={conversionCoinsInput != null}, AddButton={addConversionButton != null}, List={conversionRatesList != null}, RemoveButton={removeConversionButton != null}, Summary={sessionSummary != null}");
+                    return;
+                }
+
+                // Add conversion button handler
+                Logger.Debug("Setting up Add Conversion button handler");
+                addConversionButton.Hit += (s, e) => {
+                    try {
+                        Logger.WriteToChat("Add conversion button clicked");
+                        var itemName = itemNameInput.Text.Trim();
+                        if (int.TryParse(conversionItemsInput.Text, out int items) && 
+                            int.TryParse(conversionCoinsInput.Text, out int coins) && 
+                            !string.IsNullOrEmpty(itemName) && items > 0 && coins > 0) {
+                            
+                            if (UB.StatusHUD != null) {
+                                UB.StatusHUD.AddItemConversion(itemName, items, coins);
+                                Logger.WriteToChat($"Added conversion: {items} {itemName} = {coins} coins");
+
+                                // Clear inputs
+                                itemNameInput.Text = "";
+                                conversionItemsInput.Text = "100";
+                                conversionCoinsInput.Text = "10";
+
+                                // Refresh displays
+                                UpdateConversionRatesList();
+                            }
+                            else {
+                                Logger.WriteToChat("StatusHUD is not available");
+                            }
+                        }
+                        else {
+                            Logger.WriteToChat("Please enter valid positive numbers for items and coins");
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"Failed to add conversion: {ex.Message}");
+                        Logger.Debug($"Exception details: {ex}");
+                    }
+                };
+
+                // Remove conversion button handler
+                removeConversionButton.Hit += (s, e) => {
+                    try {
+                        Logger.Debug("Remove conversion button clicked");
+                        if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
+                            var selectedRow = conversionRatesList[selectedConversionRow];
+                            var itemName = ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).Text;
+
+                            if (UB.StatusHUD != null) {
+                                UB.StatusHUD.RemoveItemConversion(itemName);
+                                Logger.WriteToChat($"Removed conversion for: {itemName}");
+
+                                // Reset selection and refresh displays
+                                selectedConversionRow = -1;
+                                UpdateConversionRatesList();
+                            }
+                        }
+                        else {
+                            Logger.WriteToChat("Please select an item from the list to remove");
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.WriteToChat($"Failed to remove conversion: {ex.Message}");
+                        Logger.Debug($"Exception details: {ex}");
+                    }
+                };
+
+                // Add click handler to track selection and highlight
+                conversionRatesList.Click += (s, row, col) => {
+                    try {
+                        // Clear previous selection highlight
+                        if (selectedConversionRow >= 0 && selectedConversionRow < conversionRatesList.RowCount) {
+                            var previousRow = conversionRatesList[selectedConversionRow];
+                            ((VirindiViewService.Controls.HudStaticText)previousRow[0]).TextColor = System.Drawing.Color.White;
+                            ((VirindiViewService.Controls.HudStaticText)previousRow[1]).TextColor = System.Drawing.Color.White;
+                            ((VirindiViewService.Controls.HudStaticText)previousRow[2]).TextColor = System.Drawing.Color.White;
+                        }
+
+                        // Highlight selected row
+                        var selectedRow = conversionRatesList[row];
+                        ((VirindiViewService.Controls.HudStaticText)selectedRow[0]).TextColor = System.Drawing.Color.Yellow;
+                        ((VirindiViewService.Controls.HudStaticText)selectedRow[1]).TextColor = System.Drawing.Color.Yellow;
+                        ((VirindiViewService.Controls.HudStaticText)selectedRow[2]).TextColor = System.Drawing.Color.Yellow;
+
+                        selectedConversionRow = row;
+                        Logger.Debug($"Selected conversion row: {row}");
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"Error handling list click: {ex.Message}");
+                    }
+                };
+
+                // Initial population and updates
+                UpdateConversionRatesList();
+                UpdateTrackingSummary();
+                Logger.Debug("Tracking page setup completed");
+            }
+            catch (Exception ex) {
+                Logger.Debug($"SetupTrackingPage FAILED: {ex.Message}");
+                Logger.LogException(ex);
             }
         }
 

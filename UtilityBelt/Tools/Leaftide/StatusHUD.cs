@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 using UtilityBelt.Lib;
 using UtilityBelt.Service.Lib.Settings;
-using System.Collections.ObjectModel;
 
 namespace UtilityBelt.Tools {
     [Name("StatusHUD")]
@@ -29,12 +30,14 @@ namespace UtilityBelt.Tools {
         private System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
         private int updateCounter = 0;
 
-        // Item to coin conversion tracking (persisted)
-        public readonly Setting<ObservableCollection<ItemConversion>> ItemConversions = new Setting<ObservableCollection<ItemConversion>>(
-            new ObservableCollection<ItemConversion>());
+        // Item to coin conversion tracking (persisted to separate file)
+        private ObservableCollection<ItemConversion> itemConversions = new ObservableCollection<ItemConversion>();
         // Helper for fast lookup
         private Dictionary<string, ItemConversion> itemConversionsDict = new Dictionary<string, ItemConversion>();
         private Dictionary<string, int> sessionItemCounts = new Dictionary<string, int>();
+        
+        // File path for persistence
+        private string itemConversionsFilePath;
 
         // Add at the top of the class (fields)
         private List<(DateTime time, long lum)> lumHistory = new List<(DateTime, long)>();
@@ -159,6 +162,11 @@ namespace UtilityBelt.Tools {
         #endregion
 
         public StatusHUD(UtilityBeltPlugin ub, string name) : base(ub, name) {
+            // Set up file path for item conversions (follows AutoVendor pattern: char -> server -> global)
+            itemConversionsFilePath = GetItemConversionsFilePath();
+            
+            Logger.Debug($"StatusHUD constructor called - itemConversions.Count before init: {itemConversions.Count}");
+            
             // Initialize item conversions
             InitializeItemConversions();
 
@@ -177,23 +185,107 @@ namespace UtilityBelt.Tools {
             }
         }
 
-        private void InitializeItemConversions() {
-            if (ItemConversions.Value.Count == 0) {
-                // Add known item conversions if none exist
-                ItemConversions.Value.Add(new ItemConversion("Strawberry Jam Jar", 100, 10));
-                ItemConversions.Value.Add(new ItemConversion("Ancient Pyreal", 100, 43));
+        private string GetItemConversionsFilePath() {
+            var charPath = Path.Combine(Util.GetCharacterDirectory(), "itemconversions.json");
+            var serverPath = Path.Combine(Util.GetServerDirectory(), "itemconversions.json");
+            var globalPath = Path.Combine(Util.GetPluginDirectory(), "itemconversions.json");
+
+            // Check in order: character -> server -> global
+            if (File.Exists(charPath)) {
+                Logger.Debug($"Using character-specific item conversions: {charPath}");
+                return charPath;
+            } else if (File.Exists(serverPath)) {
+                Logger.Debug($"Using server-specific item conversions: {serverPath}");
+                return serverPath;
+            } else if (File.Exists(globalPath)) {
+                Logger.Debug($"Using global item conversions: {globalPath}");
+                return globalPath;
+            } else {
+                // Default to character-specific for new files
+                Logger.Debug($"No existing file found, will create character-specific: {charPath}");
+                return charPath;
             }
+        }
+
+        private void InitializeItemConversions() {
+            Logger.Debug($"InitializeItemConversions called - current count: {itemConversions.Count}");
+            
+            // Try to load from file first
+            if (LoadItemConversionsFromFile()) {
+                Logger.Debug($"Loaded {itemConversions.Count} conversions from file");
+                foreach (var conv in itemConversions) {
+                    Logger.Debug($"  Loaded: {conv.ItemName} - {conv.ItemsPerConversion} -> {conv.CoinsPerConversion}");
+                }
+            } else {
+                Logger.Debug("No file found or failed to load, adding defaults");
+                // Add known item conversions if none exist
+                itemConversions.Add(new ItemConversion("Strawberry Jam Jar", 100, 10));
+                itemConversions.Add(new ItemConversion("Ancient Pyreal", 100, 37));
+                Logger.Debug("Default conversions added");
+                
+                // Save the defaults to file
+                SaveItemConversionsToFile();
+            }
+            
             BuildItemConversionsDict();
-            Logger.Debug($"Initialized {ItemConversions.Value.Count} item conversions");
+            Logger.Debug($"Initialized {itemConversions.Count} item conversions");
+        }
+
+        private bool LoadItemConversionsFromFile() {
+            try {
+                if (!File.Exists(itemConversionsFilePath)) {
+                    Logger.Debug("ItemConversions file does not exist");
+                    return false;
+                }
+
+                var json = File.ReadAllText(itemConversionsFilePath);
+                var loadedConversions = Newtonsoft.Json.JsonConvert.DeserializeObject<ObservableCollection<ItemConversion>>(json);
+                
+                if (loadedConversions != null) {
+                    itemConversions.Clear();
+                    foreach (var conv in loadedConversions) {
+                        itemConversions.Add(conv);
+                    }
+                    Logger.Debug($"Successfully loaded {itemConversions.Count} conversions from file");
+                    return true;
+                }
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Failed to load ItemConversions from file: {ex.Message}");
+            }
+            return false;
+        }
+
+        private void SaveItemConversionsToFile() {
+            try {
+                // Always save to character-specific location (allows overriding server/global settings)
+                var charPath = Path.Combine(Util.GetCharacterDirectory(), "itemconversions.json");
+                
+                // Ensure directory exists
+                var directory = Path.GetDirectoryName(charPath);
+                if (!Directory.Exists(directory)) {
+                    Directory.CreateDirectory(directory);
+                }
+
+                var json = Newtonsoft.Json.JsonConvert.SerializeObject(itemConversions, Newtonsoft.Json.Formatting.Indented);
+                File.WriteAllText(charPath, json);
+                Logger.Debug($"Successfully saved {itemConversions.Count} conversions to character-specific file: {charPath}");
+                
+                // Update the file path to point to the character-specific file
+                itemConversionsFilePath = charPath;
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Failed to save ItemConversions to file: {ex.Message}");
+            }
         }
 
         private void BuildItemConversionsDict() {
-            Logger.Debug($"BuildItemConversionsDict called. ItemConversions.Value count: {ItemConversions.Value.Count}");
-            foreach (var conv in ItemConversions.Value) {
+            Logger.Debug($"BuildItemConversionsDict called. itemConversions count: {itemConversions.Count}");
+            foreach (var conv in itemConversions) {
                 Logger.Debug($"  Conversion: {conv.ItemName} - {conv.ItemsPerConversion} items -> {conv.CoinsPerConversion} coins");
             }
             itemConversionsDict.Clear();
-            foreach (var conv in ItemConversions.Value) {
+            foreach (var conv in itemConversions) {
                 if (!string.IsNullOrWhiteSpace(conv.ItemName))
                     itemConversionsDict[conv.ItemName] = conv;
             }
@@ -462,19 +554,32 @@ namespace UtilityBelt.Tools {
         }
 
         public void AddItemConversion(string itemName, int itemsPerConversion, int coinsPerConversion) {
+            Logger.Debug($"AddItemConversion called: {itemName} = {itemsPerConversion} -> {coinsPerConversion}");
+            Logger.Debug($"itemConversions.Count before add: {itemConversions.Count}");
+            
             // Remove existing if present
-            var existing = ItemConversions.Value.FirstOrDefault(x => x.ItemName == itemName);
-            if (existing != null) ItemConversions.Value.Remove(existing);
-            ItemConversions.Value.Add(new ItemConversion(itemName, itemsPerConversion, coinsPerConversion));
+            var existing = itemConversions.FirstOrDefault(x => x.ItemName == itemName);
+            if (existing != null) {
+                Logger.Debug($"Removing existing conversion for: {itemName}");
+                itemConversions.Remove(existing);
+            }
+            itemConversions.Add(new ItemConversion(itemName, itemsPerConversion, coinsPerConversion));
+            Logger.Debug($"itemConversions.Count after add: {itemConversions.Count}");
+            
             BuildItemConversionsDict();
+            
+            // Save to file
+            SaveItemConversionsToFile();
+            
             Logger.WriteToChat($"Added conversion: {itemName} = {itemsPerConversion} items → {coinsPerConversion} coins");
         }
 
         public void RemoveItemConversion(string itemName) {
-            var existing = ItemConversions.Value.FirstOrDefault(x => x.ItemName == itemName);
+            var existing = itemConversions.FirstOrDefault(x => x.ItemName == itemName);
             if (existing != null) {
-                ItemConversions.Value.Remove(existing);
+                itemConversions.Remove(existing);
                 BuildItemConversionsDict();
+                SaveItemConversionsToFile();
                 Logger.WriteToChat($"Removed conversion for: {itemName}");
             } else {
                 Logger.WriteToChat($"No conversion found for: {itemName}");
