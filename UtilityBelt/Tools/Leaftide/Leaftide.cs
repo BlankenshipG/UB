@@ -859,7 +859,7 @@ namespace UtilityBelt.Tools.Leaftide {
             if (UB.Core.Actions.BusyState != 0) {
                 return;
             }
-            if (!AutoChunkAetheria.Value && !AutoClapEnabled.Value) {
+            if (!AutoChunkAetheria.Value && !AutoClapEnabled.Value && !AutoChunkCorrupted.Value) {
                 return;
             }
 
