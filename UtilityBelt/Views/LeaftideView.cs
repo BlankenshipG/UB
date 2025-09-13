@@ -104,9 +104,6 @@ namespace UtilityBelt.Views {
                 };
                 // UpdateRenderFrameSubscription(); // Removed
 
-                // Update visibility based on tool states or ForceLeaftideFeatures
-                UpdateToolVisibility();
-
                 Logger.Debug("LeaftideView.Init() completed successfully");
             }
             catch (Exception ex) {

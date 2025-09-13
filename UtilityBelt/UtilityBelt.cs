@@ -346,6 +346,16 @@ namespace UtilityBelt {
 
             // Initialize tools AFTER views are ready
             InitTools();
+            
+            // Update LeaftideView visibility after tools are initialized
+            if (LeaftideView != null) {
+                LeaftideView.UpdateToolVisibility();
+            }
+            
+            // Subscribe to ForceLeaftideFeatures changes to handle dynamic tool management
+            if (Plugin != null) {
+                Plugin.ForceLeaftideFeatures.Changed += ForceLeaftideFeatures_Changed;
+            }
 
             Logger.Debug($"UB Initialized {DateTime.UtcNow} v{Util.GetVersion(true)}.");
 
@@ -655,6 +665,59 @@ namespace UtilityBelt {
                 catch (Exception ex) {
                     Logger.LogException(ex);
                 }
+            }
+        }
+
+        private void ForceLeaftideFeatures_Changed(object sender, SettingChangedEventArgs e) {
+            try {
+                bool forceEnabled = (bool)e.NewValue;
+                Logger.Debug($"ForceLeaftideFeatures changed to: {forceEnabled}");
+                
+                if (forceEnabled && WorldName != "InfiniteLeaftide") {
+                    // Enable Leaftide features
+                    if (LeaftideView == null) {
+                        LeaftideView = new LeaftideView(this);
+                        LeaftideView.Init();
+                    }
+                    if (MiniRemoteView == null) {
+                        MiniRemoteView = new MiniRemoteView(this);
+                        MiniRemoteView.Init();
+                    }
+                    
+                    // Initialize Leaftide tools
+                    if (Leaftide != null) Leaftide.Init();
+                    if (StatusHUD != null) StatusHUD.Init();
+                    if (XPCalculator != null) XPCalculator.Init();
+                    if (SurgingStrength != null) SurgingStrength.Init();
+                    if (QuestBonus != null) QuestBonus.Init();
+                    if (HealingBuddy != null) HealingBuddy.Init();
+                    if (Enlightenment != null) Enlightenment.Init();
+                    if (DispelTool != null) DispelTool.Init();
+                    if (BankBalances != null) BankBalances.Init();
+                    if (Augs != null) Augs.Init();
+                    
+                    // Update visibility
+                    if (LeaftideView != null) {
+                        LeaftideView.UpdateToolVisibility();
+                    }
+                    
+                    Logger.Debug("ForceLeaftideFeatures enabled - Leaftide tools activated");
+                }
+                else if (!forceEnabled && WorldName != "InfiniteLeaftide") {
+                    // Disable Leaftide features - dispose views and hide them
+                    if (LeaftideView != null) {
+                        LeaftideView.HideFromBar();
+                    }
+                    if (MiniRemoteView != null) {
+                        // MiniRemoteView doesn't have HideFromBar, but we can make it invisible
+                        // The tools will remain but won't be functional due to their Init() checks
+                    }
+                    
+                    Logger.Debug("ForceLeaftideFeatures disabled - Leaftide views hidden");
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
             }
         }
 
