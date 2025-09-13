@@ -1025,12 +1025,13 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 }
 
                 if (UIShowAllLayers.Checked) {
+                    // When showing all layers, offset text labels by Z-level to prevent overlap
                     foreach (var key in TrackedObject.ByZLayer.Keys) {
-                        DrawLabels(key);
+                        DrawLabels(key, true); // Pass true to indicate all layers mode
                     }
                 }
                 else {
-                    DrawLabels((int)(Math.Floor((drawZ + 3) / 6) * 6));
+                    DrawLabels((int)(Math.Floor((drawZ + 3) / 6) * 6), false);
                 }
 
                 if (isManualLoad)
@@ -1121,7 +1122,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             }
         }
 
-        private void DrawLabels(int z) {
+        private void DrawLabels(int z, bool allLayersMode = false) {
             if (TrackedObject.ByZLayer.ContainsKey(z)) {
                 if (!dungeon.ZLayers.ContainsKey(z)) return; 
 
@@ -1151,9 +1152,15 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         PointF rotatedPoint = Util.RotatePoint(new PointF(x, y), new PointF(0, 0), 360f - mapRotation);
                         var transmat = new Matrix();
                         
-                        // Add small offsets to prevent exact pixel overlap (helps with stacked text blurriness)
+                        // Add offsets to prevent overlap
                         float offsetX = (obj.Id % 3) - 1; // -1, 0, or 1 pixel offset
                         float offsetY = ((obj.Id >> 8) % 3) - 1; // Different offset for Y
+                        
+                        // In all-layers mode, add Z-level based offset to separate different heights
+                        if (allLayersMode) {
+                            float zLevelOffset = (z % 10) * 8f; // Offset by Z-level * 8 pixels
+                            offsetY += zLevelOffset;
+                        }
                         
                         transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2) + offsetX, rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2) + offsetY, 0);
 
