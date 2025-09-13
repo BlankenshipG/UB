@@ -84,5 +84,28 @@ namespace UtilityBelt.Lib {
 
             return viewTransform;
         }
+
+        internal static Vector2 GetCameraOffsetFromObj(int id) {
+            var objLB = PhysicsObject.GetLandcell(id);
+
+            var cameraLB = Camera.GetFrame().landblock;
+            var cameraX = cameraLB >> 24 & 0xFF;
+            var cameraY = cameraLB >> 16 & 0xFF;
+            var characterX = objLB >> 24 & 0xFF;
+            var characterY = objLB >> 16 & 0xFF;
+            var offsetX = (characterX - cameraX) * 192.0f;
+            var offsetY = (characterY - cameraY) * 192.0f;
+            return new Vector2(offsetX, offsetY);
+        }
+
+        /// <summary>
+        /// Checks if an object is in a different landblock than the camera.
+        /// Large camera offsets can cause floating-point precision issues that degrade text rendering.
+        /// </summary>
+        internal static bool IsObjectInDifferentLandblock(int objectId) {
+            var objLandblock = PhysicsObject.GetLandcell(objectId) & 0xFFFF0000;
+            var cameraLandblock = Camera.GetFrame().landblock & 0xFFFF0000;
+            return objLandblock != cameraLandblock;
+        }
     }
 }
