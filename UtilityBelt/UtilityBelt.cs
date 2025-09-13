@@ -316,14 +316,15 @@ namespace UtilityBelt {
             InitSettings();
             
             // Debug logging for ForceLeaftideFeatures check AFTER settings are loaded
-            Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures check: Plugin={Plugin != null}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}, WorldName={WorldName}");
+            bool forceLeaftideValue = Plugin?.ForceLeaftideFeatures?.Value ?? false;
+            Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures check: Plugin={Plugin != null}, ForceLeaftideFeatures={forceLeaftideValue}, WorldName={WorldName}");
             Logger.WriteToChat($"[DEBUG] Current LeaftideView state: {LeaftideView != null}, MiniRemoteView state: {MiniRemoteView != null}");
             
             // Additional debug for settings loading
             if (Plugin != null) {
                 Logger.WriteToChat($"[DEBUG] Plugin loaded - ForceLeaftideFeatures setting exists: {Plugin.ForceLeaftideFeatures != null}");
-                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures raw value: '{Plugin.ForceLeaftideFeatures?.Value}'");
-                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures type: {Plugin.ForceLeaftideFeatures?.Value?.GetType()}");
+                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures raw value: '{Plugin.ForceLeaftideFeatures.Value}'");
+                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures type: {Plugin.ForceLeaftideFeatures.Value.GetType()}");
             } else {
                 Logger.WriteToChat($"[DEBUG] Plugin is null during ForceLeaftideFeatures check!");
             }
@@ -351,7 +352,7 @@ namespace UtilityBelt {
                     Logger.WriteToChat($"[DEBUG] MiniRemoteView already exists, skipping creation");
                 }
             } else {
-                Logger.WriteToChat($"[DEBUG] Not creating Leaftide views - WorldName={WorldName}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}");
+                Logger.WriteToChat($"[DEBUG] Not creating Leaftide views - WorldName={WorldName}, ForceLeaftideFeatures={forceLeaftideValue}");
             }
             
             InitCommands();
