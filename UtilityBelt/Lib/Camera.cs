@@ -97,5 +97,16 @@ namespace UtilityBelt.Lib {
             var offsetY = (characterY - cameraY) * 192.0f;
             return new Vector2(offsetX, offsetY);
         }
+        
+        /// <summary>
+        /// Checks if an object is in a different landblock than the camera.
+        /// This is used to optimize rendering by only applying camera offsets when necessary.
+        /// Large camera offsets can cause floating-point precision issues that degrade text rendering.
+        /// </summary>
+        internal static bool IsObjectInDifferentLandblock(int objectId) {
+            var objLandblock = PhysicsObject.GetLandcell(objectId) & 0xFFFF0000;
+            var cameraLandblock = Camera.GetFrame().landblock & 0xFFFF0000;
+            return objLandblock != cameraLandblock;
+        }
     }
 }

@@ -734,10 +734,15 @@ namespace UtilityBelt.Tools {
                 renderPos = new Vector3(groupData.center.X, groupData.center.Z, groupData.center.Y);
                 aggroRange = groupData.radius;
 
-                // Apply camera offset from group center (use first monster's ID for offset calculation)
-                var offset = Camera.GetCameraOffsetFromObj(monsterId);
-                renderPos.X += offset.X;
-                renderPos.Z += offset.Y;
+                // Only apply camera offset if monster is in different landblock
+                var objLandblock = PhysicsObject.GetLandcell(monsterId) & 0xFFFF0000;
+                var cameraLandblock = Camera.GetFrame().landblock & 0xFFFF0000;
+                
+                if (objLandblock != cameraLandblock) {
+                    var offset = Camera.GetCameraOffsetFromObj(monsterId);
+                    renderPos.X += offset.X;
+                    renderPos.Z += offset.Y;
+                }
             }
             else {
                 // Single monster - use original behavior
@@ -751,10 +756,15 @@ namespace UtilityBelt.Tools {
 
                 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
 
-                // Apply camera offset from object
-                var offset = Camera.GetCameraOffsetFromObj(monsterId);
-                renderPos.X += offset.X;
-                renderPos.Z += offset.Y;
+                // Only apply camera offset if monster is in different landblock
+                var objLandblock = PhysicsObject.GetLandcell(monsterId) & 0xFFFF0000;
+                var cameraLandblock = Camera.GetFrame().landblock & 0xFFFF0000;
+                
+                if (objLandblock != cameraLandblock) {
+                    var offset = Camera.GetCameraOffsetFromObj(monsterId);
+                    renderPos.X += offset.X;
+                    renderPos.Z += offset.Y;
+                }
 
                 // Get individual monster range
                 var monster = UB.Core.WorldFilter[monsterId];
@@ -927,10 +937,15 @@ namespace UtilityBelt.Tools {
                 var wo = UB.Core.WorldFilter[id];
                 Vector3 renderPos = new Vector3(pos.X, pos.Z, pos.Y);
 
-                // Apply camera offset from object
-                var offset = Camera.GetCameraOffsetFromObj(id);
-                renderPos.X += offset.X;
-                renderPos.Z += offset.Y;
+                // Only apply camera offset if object is in different landblock
+                var objLandblock = PhysicsObject.GetLandcell(id) & 0xFFFF0000;
+                var cameraLandblock = Camera.GetFrame().landblock & 0xFFFF0000;
+                
+                if (objLandblock != cameraLandblock) {
+                    var offset = Camera.GetCameraOffsetFromObj(id);
+                    renderPos.X += offset.X;
+                    renderPos.Z += offset.Y;
+                }
 
                 var rot = (float)Geometry.QuaternionToHeading(PhysicsObject.GetRot(id));
                 var world = Matrix.Identity;
