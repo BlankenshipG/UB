@@ -1150,7 +1150,12 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                         PointF rotatedPoint = Util.RotatePoint(new PointF(x, y), new PointF(0, 0), 360f - mapRotation);
                         var transmat = new Matrix();
-                        transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2), rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2), 0);
+                        
+                        // Add small offsets to prevent exact pixel overlap (helps with stacked text blurriness)
+                        float offsetX = (obj.Id % 3) - 1; // -1, 0, or 1 pixel offset
+                        float offsetY = ((obj.Id >> 8) % 3) - 1; // Different offset for Y
+                        
+                        transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2) + offsetX, rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2) + offsetY, 0);
 
                         hud.Texture.DrawTextureWithTransform(textTexture, transmat, tint);
                     }
