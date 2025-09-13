@@ -129,7 +129,7 @@ namespace UtilityBelt.Views {
                         try {
                             capturedSetting.Setting.SetValue(!(bool)capturedSetting.Setting.GetValue());
                             if (!UB.Plugin.Debug) {
-                                Logger.WriteToChat(capturedSetting.Setting.FullDisplayValue());
+                                //Logger.WriteToChat(capturedSetting.Setting.FullDisplayValue());
                             }
                         }
                         catch (Exception ex) { Logger.LogException(ex); }
@@ -829,12 +829,12 @@ namespace UtilityBelt.Views {
 
         private void SetupPortalGemButton(VirindiViewService.HudView view, string buttonName, string gemName) {
             try {
-                Logger.WriteToChat($"SetupPortalGemButton: Setting up {buttonName} for gem '{gemName}'");
+                //Logger.WriteToChat($"SetupPortalGemButton: Setting up {buttonName} for gem '{gemName}'");
                 
                 // Try to access the button - if it doesn't exist, this will throw an exception
                 var button = (HudButton)view[buttonName];
                 if (button != null) {
-                    Logger.WriteToChat($"SetupPortalGemButton: Found button {buttonName}, attaching click handler");
+                    //Logger.WriteToChat($"SetupPortalGemButton: Found button {buttonName}, attaching click handler");
                     
                     button.Hit += (s, e) => {
                         try {
@@ -847,7 +847,7 @@ namespace UtilityBelt.Views {
                         }
                     };
                     
-                    Logger.WriteToChat($"SetupPortalGemButton: Successfully attached click handler to {buttonName}");
+                    //Logger.WriteToChat($"SetupPortalGemButton: Successfully attached click handler to {buttonName}");
                 } else {
                     Logger.WriteToChat($"SetupPortalGemButton: Button {buttonName} is null after casting");
                 }
