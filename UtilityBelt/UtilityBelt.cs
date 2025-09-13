@@ -636,6 +636,26 @@ namespace UtilityBelt {
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
             }
+            
+            // If ForceLeaftideFeatures is enabled, ensure Leaftide tools are properly initialized
+            if (Plugin != null && Plugin.ForceLeaftideFeatures.Value && WorldName != "InfiniteLeaftide") {
+                try {
+                    if (Leaftide != null) Leaftide.Init();
+                    if (StatusHUD != null) StatusHUD.Init();
+                    if (XPCalculator != null) XPCalculator.Init();
+                    if (SurgingStrength != null) SurgingStrength.Init();
+                    if (QuestBonus != null) QuestBonus.Init();
+                    if (HealingBuddy != null) HealingBuddy.Init();
+                    if (Enlightenment != null) Enlightenment.Init();
+                    if (DispelTool != null) DispelTool.Init();
+                    if (BankBalances != null) BankBalances.Init();
+                    if (Augs != null) Augs.Init();
+                    Logger.Debug("ForceLeaftideFeatures enabled - Leaftide tools reinitialized");
+                }
+                catch (Exception ex) {
+                    Logger.LogException(ex);
+                }
+            }
         }
 
         /// <summary>
