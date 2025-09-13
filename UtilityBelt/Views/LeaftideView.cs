@@ -104,7 +104,10 @@ namespace UtilityBelt.Views {
                 };
                 // UpdateRenderFrameSubscription(); // Removed
 
-                Logger.Debug("LeaftideView.Init() completed successfully - ShowInBar = false");
+                // Update visibility based on tool states or ForceLeaftideFeatures
+                UpdateToolVisibility();
+
+                Logger.Debug("LeaftideView.Init() completed successfully");
             }
             catch (Exception ex) {
                 Logger.Debug($"LeaftideView.Init() FAILED: {ex.Message}");
@@ -1662,21 +1665,31 @@ namespace UtilityBelt.Views {
         // Add this method to show/hide the view based on any enabled tool
         public void UpdateToolVisibility() {
             try {
-                // Show LeaftideView in bar if any tool is enabled
+                // Show LeaftideView in bar if any tool is enabled or ForceLeaftideFeatures is enabled
                 bool anyToolEnabled = false;
 
-                //// Check if DispelTool is enabled
-                //try {
-                //    var dispelSetting = GetSettingPropFromText("DispelTool.Enabled");
-                //    if (dispelSetting != null && (bool)dispelSetting.Setting.GetValue()) {
-                //        anyToolEnabled = true;
-                //    }
-                //}
-                //catch (Exception ex) {
-                //    Logger.Debug($"Error checking DispelTool.Enabled: {ex.Message}");
-                //}
-
-                // Add checks for other IL tools here as they're added
+                // Check if ForceLeaftideFeatures is enabled - if so, always show the view
+                if (UB.Plugin != null && UB.Plugin.ForceLeaftideFeatures.Value) {
+                    anyToolEnabled = true;
+                    Logger.Debug("ForceLeaftideFeatures enabled - showing LeaftideView");
+                }
+                else {
+                    // Check if we're on InfiniteLeaftide server
+                    if (UB.WorldName == "InfiniteLeaftide") {
+                        // Check if any Leaftide tools are enabled
+                        try {
+                            if (UB.DispelTool != null && UB.DispelTool.Enabled.Value) anyToolEnabled = true;
+                            if (UB.HealingBuddy != null && UB.HealingBuddy.Enabled.Value) anyToolEnabled = true;
+                            if (UB.SurgingStrength != null && UB.SurgingStrength.Enabled.Value) anyToolEnabled = true;
+                            if (UB.Enlightenment != null && UB.Enlightenment.AutoEnlightenEnabled.Value) anyToolEnabled = true;
+                            if (UB.StatusHUD != null && UB.StatusHUD.Enabled.Value) anyToolEnabled = true;
+                            if (UB.Leaftide != null && (UB.Leaftide.AutoChunkAetheria.Value || UB.Leaftide.AutoClapEnabled.Value || UB.Leaftide.AutoChunkCorrupted.Value)) anyToolEnabled = true;
+                        }
+                        catch (Exception ex) {
+                            Logger.Debug($"Error checking tool states: {ex.Message}");
+                        }
+                    }
+                }
 
                 if (anyToolEnabled) {
                     ShowInBar();
