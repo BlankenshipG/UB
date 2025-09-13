@@ -321,11 +321,20 @@ namespace UtilityBelt {
             // Check if ForceLeaftideFeatures is enabled and create LeaftideView if needed
             // This handles both initial load and hot reload scenarios
             if (Plugin != null && Plugin.ForceLeaftideFeatures.Value && WorldName != "InfiniteLeaftide") {
+                Logger.Debug($"ForceLeaftideFeatures is enabled, checking view creation...");
                 if (LeaftideView == null) {
+                    Logger.Debug($"Creating new LeaftideView...");
                     LeaftideView = new LeaftideView(this);
+                    Logger.Debug($"LeaftideView created successfully");
+                } else {
+                    Logger.Debug($"LeaftideView already exists, skipping creation");
                 }
                 if (MiniRemoteView == null) {
+                    Logger.Debug($"Creating new MiniRemoteView...");
                     MiniRemoteView = new MiniRemoteView(this);
+                    Logger.Debug($"MiniRemoteView created successfully");
+                } else {
+                    Logger.Debug($"MiniRemoteView already exists, skipping creation");
                 }
             }
             
@@ -339,10 +348,18 @@ namespace UtilityBelt {
             DungeonMapView.Init();
             LandscapeMapView.Init();
             if (LeaftideView != null) {
+                Logger.Debug($"Initializing LeaftideView...");
                 LeaftideView.Init();
+                Logger.Debug($"LeaftideView initialized successfully");
+            } else {
+                Logger.Debug($"LeaftideView is null, skipping initialization");
             }
             if (MiniRemoteView != null) {
+                Logger.Debug($"Initializing MiniRemoteView...");
                 MiniRemoteView.Init();
+                Logger.Debug($"MiniRemoteView initialized successfully");
+            } else {
+                Logger.Debug($"MiniRemoteView is null, skipping initialization");
             }
 
             // Initialize tools AFTER views are ready
@@ -350,7 +367,11 @@ namespace UtilityBelt {
             
             // Update LeaftideView visibility after tools are initialized
             if (LeaftideView != null) {
+                Logger.Debug($"Updating LeaftideView tool visibility...");
                 LeaftideView.UpdateToolVisibility();
+                Logger.Debug($"LeaftideView tool visibility updated");
+            } else {
+                Logger.Debug($"LeaftideView is null, skipping tool visibility update");
             }
             
             // Subscribe to ForceLeaftideFeatures changes to handle dynamic tool management
