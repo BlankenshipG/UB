@@ -318,6 +318,10 @@ namespace UtilityBelt {
 
             LoadTools();
             
+            // Debug logging for ForceLeaftideFeatures check
+            Logger.Debug($"ForceLeaftideFeatures check: Plugin={Plugin != null}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}, WorldName={WorldName}");
+            Logger.Debug($"Current LeaftideView state: {LeaftideView != null}, MiniRemoteView state: {MiniRemoteView != null}");
+            
             // Check if ForceLeaftideFeatures is enabled and create LeaftideView if needed
             // This handles both initial load and hot reload scenarios
             if (Plugin != null && Plugin.ForceLeaftideFeatures.Value && WorldName != "InfiniteLeaftide") {
