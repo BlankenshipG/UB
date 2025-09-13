@@ -1122,7 +1122,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             }
         }
 
-        private void DrawLabels(int z, bool allLayersMode = false) {
+        private void DrawLabels(int z) {
             if (TrackedObject.ByZLayer.ContainsKey(z)) {
                 if (!dungeon.ZLayers.ContainsKey(z)) return; 
 
@@ -1151,18 +1151,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                         PointF rotatedPoint = Util.RotatePoint(new PointF(x, y), new PointF(0, 0), 360f - mapRotation);
                         var transmat = new Matrix();
-                        
-                        // Add offsets to prevent overlap
-                        float offsetX = (obj.Id % 3) - 1; // -1, 0, or 1 pixel offset
-                        float offsetY = ((obj.Id >> 8) % 3) - 1; // Different offset for Y
-                        
-                        // In all-layers mode, add Z-level based offset to separate different heights
-                        if (allLayersMode) {
-                            float zLevelOffset = (z % 10) * 15f; // Offset by Z-level * 15 pixels (increased from 8)
-                            offsetY += zLevelOffset;
-                        }
-                        
-                        transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2) + offsetX, rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2) + offsetY, 0);
+                        transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2), rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2), 0);
 
                         hud.Texture.DrawTextureWithTransform(textTexture, transmat, tint);
                     }
