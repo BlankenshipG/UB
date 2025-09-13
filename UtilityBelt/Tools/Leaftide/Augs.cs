@@ -226,7 +226,7 @@ namespace UtilityBelt.Tools {
         }
 
         public override void Init() {
-            if (UB.WorldName != "InfiniteLeaftide") return;
+            if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
             base.Init();
 
             try {

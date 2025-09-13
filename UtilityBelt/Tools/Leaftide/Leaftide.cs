@@ -100,7 +100,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
         public override void Init() {
             try {
-                if (UB.WorldName != "InfiniteLeaftide") return;
+                if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
             }
             catch (Exception ex) {
                 Logger.LogException(ex);

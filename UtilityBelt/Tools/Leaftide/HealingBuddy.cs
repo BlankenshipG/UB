@@ -144,7 +144,7 @@ namespace UtilityBelt.Tools {
         #endregion
 
         public override void Init() {
-            if (UB.WorldName != "InfiniteLeaftide") return;
+            if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
             base.Init();
 
             Logger.Debug("HealingBuddy: Initializing...");

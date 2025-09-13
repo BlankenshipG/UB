@@ -186,10 +186,10 @@ namespace UtilityBelt.Tools {
         }
 
         public override void Init() {
-            if (UB.WorldName != "InfiniteLeaftide") return;
+            if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
             base.Init();
 
-                if (UB.WorldName == "InfiniteLeaftide") {
+                if (UB.WorldName == "InfiniteLeaftide" || UB.Settings.ForceLeaftideFeatures.Value) {
                     // For new ILT users that do not have a setting set, default to false.  This was causing some issues.
                     if (AutoRequest.IsDefault) {
                         AutoRequest.Value = false;

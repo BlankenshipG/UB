@@ -112,7 +112,7 @@ namespace UtilityBelt.Tools {
             switch (subcmd) {
                 case "include add":
                     if (!IsCompatibleServer()) {
-                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server or when ForceLeaftideFeatures is enabled");
                         return;
                     }
                     if (string.IsNullOrEmpty(arg)) {
@@ -128,7 +128,7 @@ namespace UtilityBelt.Tools {
                     break;
                 case "include remove":
                     if (!IsCompatibleServer()) {
-                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server or when ForceLeaftideFeatures is enabled");
                         return;
                     }
                     if (DispelInclusions.Value.Remove(arg)) {
@@ -139,7 +139,7 @@ namespace UtilityBelt.Tools {
                     break;
                 case "include list":
                     if (!IsCompatibleServer()) {
-                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server or when ForceLeaftideFeatures is enabled");
                         return;
                     }
                     WriteToChat("=== Dispel Inclusions (Always Dispel) ===");
@@ -153,7 +153,7 @@ namespace UtilityBelt.Tools {
                     break;
                 case "include clear":
                     if (!IsCompatibleServer()) {
-                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server or when ForceLeaftideFeatures is enabled");
                         return;
                     }
                     DispelInclusions.Value.Clear();
@@ -161,7 +161,7 @@ namespace UtilityBelt.Tools {
                     break;
                 case "help":
                     if (!IsCompatibleServer()) {
-                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server");
+                        WriteToChat("Dispel Tool is only available on InfiniteLeaftide server or when ForceLeaftideFeatures is enabled");
                         return;
                     }
                     WriteToChat("=== Dispel Tool Commands ===");
@@ -254,7 +254,7 @@ namespace UtilityBelt.Tools {
 
 
         public override void Init() {
-            if (UB.WorldName != "InfiniteLeaftide") return;
+            if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
             base.Init();
 
             // Check if we're on a compatible server
@@ -397,7 +397,7 @@ namespace UtilityBelt.Tools {
         private bool IsCompatibleServer() {
             try {
                 // Use the exact same server detection as UtilityBelt main class
-                return UB.WorldName == "InfiniteLeaftide";
+                return UB.WorldName == "InfiniteLeaftide" || UB.Settings.ForceLeaftideFeatures.Value;
             }
             catch (Exception ex) {
                 Logger.LogException(ex);

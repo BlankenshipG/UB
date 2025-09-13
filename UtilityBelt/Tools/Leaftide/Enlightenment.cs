@@ -93,7 +93,7 @@ namespace UtilityBelt.Tools {
         }
 
         public override void Init() {
-            if (UB.WorldName != "InfiniteLeaftide") return;
+            if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
             base.Init();
 
             try {
@@ -141,7 +141,7 @@ namespace UtilityBelt.Tools {
 
         private bool IsCompatibleServer() {
             try {
-                return UB.WorldName == "InfiniteLeaftide";
+                return UB.WorldName == "InfiniteLeaftide" || UB.Settings.ForceLeaftideFeatures.Value;
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -1265,7 +1265,7 @@ namespace UtilityBelt.Tools {
         [CommandPattern("enlighten", @"^ *(?<Action>(now|status|toggle|enable|disable|check|test|reset))$")]
         public void DoEnlightenCommand(string command, Match args) {
             if (!IsCompatibleServer()) {
-                Logger.WriteToChat("Auto-Enlighten functionality is only available on InfiniteLeaftide server");
+                Logger.WriteToChat("Auto-Enlighten functionality is only available on InfiniteLeaftide server or when ForceLeaftideFeatures is enabled");
                 return;
             }
 

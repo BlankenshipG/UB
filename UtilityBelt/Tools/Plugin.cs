@@ -118,6 +118,9 @@ namespace UtilityBelt.Tools {
         [Summary("Timeout to retry portal use, in milliseconds")]
         public readonly Setting<int> PortalTimeout = new Setting<int>(5000);
 
+        [Summary("Force enable Leaftide features on any server (useful for test servers)")]
+        public readonly Setting<bool> ForceLeaftideFeatures = new Setting<bool>(false);
+
         [Summary("Attempts to retry using a portal")]
         public readonly Setting<int> PortalAttempts = new Setting<int>(3);
 
