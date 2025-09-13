@@ -1158,7 +1158,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         
                         // In all-layers mode, add Z-level based offset to separate different heights
                         if (allLayersMode) {
-                            float zLevelOffset = (z % 10) * 8f; // Offset by Z-level * 8 pixels
+                            float zLevelOffset = (z % 10) * 15f; // Offset by Z-level * 15 pixels (increased from 8)
                             offsetY += zLevelOffset;
                         }
                         
