@@ -1025,13 +1025,12 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 }
 
                 if (UIShowAllLayers.Checked) {
-                    // When showing all layers, offset text labels by Z-level to prevent overlap
                     foreach (var key in TrackedObject.ByZLayer.Keys) {
-                        DrawLabels(key, true); // Pass true to indicate all layers mode
+                        DrawLabels(key);
                     }
                 }
                 else {
-                    DrawLabels((int)(Math.Floor((drawZ + 3) / 6) * 6), false);
+                    DrawLabels((int)(Math.Floor((drawZ + 3) / 6) * 6));
                 }
 
                 if (isManualLoad)
