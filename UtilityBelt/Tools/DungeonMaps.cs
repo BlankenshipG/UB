@@ -1151,7 +1151,6 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         PointF rotatedPoint = Util.RotatePoint(new PointF(x, y), new PointF(0, 0), 360f - mapRotation);
                         
                         // Use integer positioning to prevent sub-pixel blurriness
-                        // Add small offset for overlapping text to prevent exact pixel overlap
                         int finalX = (int)Math.Round(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2));
                         int finalY = (int)Math.Round(rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2));
                         
@@ -1159,11 +1158,13 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         finalX += (obj.Id % 3) - 1; // -1, 0, or 1 pixel offset
                         finalY += ((obj.Id >> 8) % 3) - 1; // Different offset for Y
                         
-                        // Use DrawTextureRotated to handle map rotation while maintaining crisp rendering
-                        hud.Texture.DrawTextureRotated(textTexture, 
-                            new Rectangle(0, 0, textTexture.Width, textTexture.Height),
-                            new Point(finalX + (textTexture.Width / 2), finalY + (textTexture.Height / 2)),
-                            tint, (float)((360f - mapRotation) * (Math.PI / 180)));
+                        // Use DrawTextureWithTransform for proper rotation
+                        var transform = new Matrix();
+                        var rotationCenter = new Vector3(finalX + (textTexture.Width / 2), finalY + (textTexture.Height / 2), 0);
+                        var rotQuat = Geometry.HeadingToQuaternion(360f - mapRotation);
+                        transform.AffineTransformation(1f, rotationCenter, rotQuat, new Vector3(finalX, finalY, 0));
+                        
+                        hud.Texture.DrawTextureWithTransform(textTexture, transform, tint);
                     }
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
