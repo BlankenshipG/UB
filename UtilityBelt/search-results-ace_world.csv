@@ -1,0 +1,2528 @@
+"Term","File","FullPath","Context","MatchIndex"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","RO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+-- Dumping structure for table ace_world.cook_book
+CREATE TABLE IF NOT EXISTS `cook_book` (
+  `id` int unsigned NOT NULL AUTO_INC","718"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","REMENT=249024 DEFAULT CHARSET=utf8mb3 COMMENT='Cook Book for Recipes';
+
+-- Dumping data for table ace_world.cook_book: ~106,875 rows (approximately)
+DELETE FROM `cook_book`;
+/*!40000 ALTER TABLE `","1702"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",":53:05', NULL);
+/*!40000 ALTER TABLE `cook_book` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.encounter
+CREATE TABLE IF NOT EXISTS `encounter` (
+  `id` int unsigned NOT NULL AUTO_INC","6810367"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","DB AUTO_INCREMENT=167057 DEFAULT CHARSET=utf8mb3 COMMENT='Encounters';
+
+-- Dumping data for table ace_world.encounter: ~165,077 rows (approximately)
+DELETE FROM `encounter`;
+/*!40000 ALTER TABLE `","6811174"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","-19 01:57:04');
+/*!40000 ALTER TABLE `encounter` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.event
+CREATE TABLE IF NOT EXISTS `event` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT C","15709324"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NE=InnoDB AUTO_INCREMENT=752 DEFAULT CHARSET=utf8mb3 COMMENT='Events';
+
+-- Dumping data for table ace_world.event: ~731 rows (approximately)
+DELETE FROM `event`;
+/*!40000 ALTER TABLE `event` DISAB","15709999"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1-11-01 00:00:00');
+/*!40000 ALTER TABLE `event` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.house_portal
+CREATE TABLE IF NOT EXISTS `house_portal` (
+  `id` int unsigned NOT NULL AU","15758629"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","EMENT=862 DEFAULT CHARSET=utf8mb3 COMMENT='House Portal Destinations';
+
+-- Dumping data for table ace_world.house_portal: ~861 rows (approximately)
+DELETE FROM `house_portal`;
+/*!40000 ALTER TABLE","15759400"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","10:00:00');
+/*!40000 ALTER TABLE `house_portal` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.landblock_instance
+CREATE TABLE IF NOT EXISTS `landblock_instance` (
+  `guid` int unsign","15832867"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","DEFAULT CHARSET=utf8mb3 COMMENT='Weenie Instances for each Landblock';
+
+-- Dumping data for table ace_world.landblock_instance: ~387,304 rows (approximately)
+DELETE FROM `landblock_instance`;
+/*!4","15833962"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","', 2);
+/*!40000 ALTER TABLE `landblock_instance` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.landblock_instance_link
+CREATE TABLE IF NOT EXISTS `landblock_instance_link` (
+  `id` in","60971998"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","REMENT=756880 DEFAULT CHARSET=utf8mb3 COMMENT='Weenie Instance Links';
+
+-- Dumping data for table ace_world.landblock_instance_link: ~303,170 rows (approximately)
+DELETE FROM `landblock_instance_li","60972778"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `landblock_instance_link` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.points_of_interest
+CREATE TABLE IF NOT EXISTS `points_of_interest` (
+  `id` int unsigned","78785665"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ULT CHARSET=utf8mb3 COMMENT='Points of Interest for @telepoi command';
+
+-- Dumping data for table ace_world.points_of_interest: ~62 rows (approximately)
+DELETE FROM `points_of_interest`;
+/*!40000","78786291"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",":03');
+/*!40000 ALTER TABLE `points_of_interest` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.quest
+CREATE TABLE IF NOT EXISTS `quest` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT C","78789703"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","E=InnoDB AUTO_INCREMENT=6604 DEFAULT CHARSET=utf8mb3 COMMENT='Quests';
+
+-- Dumping data for table ace_world.quest: ~5,292 rows (approximately)
+DELETE FROM `quest`;
+/*!40000 ALTER TABLE `quest` DIS","78790474"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0 00:00:00', 0, 2);
+/*!40000 ALTER TABLE `quest` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.quest_ip_tracking
+CREATE TABLE IF NOT EXISTS `quest_ip_tracking` (
+  `quest_id` int unsi","79364337"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","E CASCADE ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+
+-- Dumping data for table ace_world.quest_ip_tracking: ~0 rows (approximately)
+DELETE FROM `quest_ip_tracking`;
+/*!40000 ALT","79364881"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","EYS */;
+/*!40000 ALTER TABLE `quest_ip_tracking` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe
+CREATE TABLE IF NOT EXISTS `recipe` (
+  `id` int unsigned NOT NULL COMMENT 'Uniqu","79365119"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COMMENT='Recipes';
+
+-- Dumping data for table ace_world.recipe: ~7,594 rows (approximately)
+DELETE FROM `recipe`;
+/*!40000 ALTER TABLE `recipe`","79366775"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","-09-30 21:53:05');
+/*!40000 ALTER TABLE `recipe` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mod
+CREATE TABLE IF NOT EXISTS `recipe_mod` (
+  `id` int unsigned NOT NULL AUTO_I","81003576"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","oDB AUTO_INCREMENT=2919 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Mods';
+
+-- Dumping data for table ace_world.recipe_mod: ~2,154 rows (approximately)
+DELETE FROM `recipe_mod`;
+/*!40000 ALTER TABLE `","81004313"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'0', 0, 0, 0);
+/*!40000 ALTER TABLE `recipe_mod` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_bool
+CREATE TABLE IF NOT EXISTS `recipe_mods_bool` (
+  `id` int unsigned NOT","81107681"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","AUTO_INCREMENT=242 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Bool Mods';
+
+-- Dumping data for table ace_world.recipe_mods_bool: ~178 rows (approximately)
+DELETE FROM `recipe_mods_bool`;
+/*!40000 ALT","81108357"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 1, 0);
+/*!40000 ALTER TABLE `recipe_mods_bool` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_d_i_d
+CREATE TABLE IF NOT EXISTS `recipe_mods_d_i_d` (
+  `id` int unsigned N","81114699"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","AUTO_INCREMENT=1839 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe DID Mods';
+
+-- Dumping data for table ace_world.recipe_mods_d_i_d: ~1,476 rows (approximately)
+DELETE FROM `recipe_mods_d_i_d`;
+/*!40000","81115381"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, 1);
+/*!40000 ALTER TABLE `recipe_mods_d_i_d` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_float
+CREATE TABLE IF NOT EXISTS `recipe_mods_float` (
+  `id` int unsigned N","81170855"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","UTO_INCREMENT=893 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Float Mods';
+
+-- Dumping data for table ace_world.recipe_mods_float: ~625 rows (approximately)
+DELETE FROM `recipe_mods_float`;
+/*!40000 A","81171536"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, 1);
+/*!40000 ALTER TABLE `recipe_mods_float` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_int
+CREATE TABLE IF NOT EXISTS `recipe_mods_int` (
+  `id` int unsigned NOT N","81191719"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","AUTO_INCREMENT=2196 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Int Mods';
+
+-- Dumping data for table ace_world.recipe_mods_int: ~1,398 rows (approximately)
+DELETE FROM `recipe_mods_int`;
+/*!40000 ALT","81192388"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2, 1, 1);
+/*!40000 ALTER TABLE `recipe_mods_int` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_int64
+CREATE TABLE IF NOT EXISTS `recipe_mods_int64` (
+  `id` int unsigned N","81238355"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","UTO_INCREMENT=634 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Int64 Mods';
+
+-- Dumping data for table ace_world.recipe_mods_int64: ~0 rows (approximately)
+DELETE FROM `recipe_mods_int64`;
+/*!40000 ALT","81239036"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","EYS */;
+/*!40000 ALTER TABLE `recipe_mods_int64` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_i_i_d
+CREATE TABLE IF NOT EXISTS `recipe_mods_i_i_d` (
+  `id` int unsigned N","81239274"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","AUTO_INCREMENT=751 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe IID Mods';
+
+-- Dumping data for table ace_world.recipe_mods_i_i_d: ~676 rows (approximately)
+DELETE FROM `recipe_mods_i_i_d`;
+/*!40000 A","81239955"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3, 0);
+/*!40000 ALTER TABLE `recipe_mods_i_i_d` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_mods_string
+CREATE TABLE IF NOT EXISTS `recipe_mods_string` (
+  `id` int unsigned","81260683"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","O_INCREMENT=1589 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe String Mods';
+
+-- Dumping data for table ace_world.recipe_mods_string: ~1,281 rows (approximately)
+DELETE FROM `recipe_mods_string`;
+/*!400","81261359"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3, 0);
+/*!40000 ALTER TABLE `recipe_mods_string` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_requirements_bool
+CREATE TABLE IF NOT EXISTS `recipe_requirements_bool` (
+  `id`","81318369"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","INCREMENT=7 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Bool Requirments';
+
+-- Dumping data for table ace_world.recipe_requirements_bool: ~5 rows (approximately)
+DELETE FROM `recipe_requirements_bool`;","81319047"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `recipe_requirements_bool` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_requirements_d_i_d
+CREATE TABLE IF NOT EXISTS `recipe_requirements_d_i_d` (
+  `id","81319753"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","_INCREMENT=5 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe DID Requirments';
+
+-- Dumping data for table ace_world.recipe_requirements_d_i_d: ~4 rows (approximately)
+DELETE FROM `recipe_requirements_d_i_d","81320436"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `recipe_requirements_d_i_d` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_requirements_float
+CREATE TABLE IF NOT EXISTS `recipe_requirements_float` (
+  `id","81321289"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","CREMENT=85 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Float Requirments';
+
+-- Dumping data for table ace_world.recipe_requirements_float: ~17 rows (approximately)
+DELETE FROM `recipe_requirements_floa","81321973"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `recipe_requirements_float` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_requirements_int
+CREATE TABLE IF NOT EXISTS `recipe_requirements_int` (
+  `id` in","81323799"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","CREMENT=2356 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe Int Requirments';
+
+-- Dumping data for table ace_world.recipe_requirements_int: ~1,460 rows (approximately)
+DELETE FROM `recipe_requirements_int","81324472"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `recipe_requirements_int` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_requirements_i_i_d
+CREATE TABLE IF NOT EXISTS `recipe_requirements_i_i_d` (
+  `id","81465671"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","_INCREMENT=4 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe IID Requirments';
+
+-- Dumping data for table ace_world.recipe_requirements_i_i_d: ~2 rows (approximately)
+DELETE FROM `recipe_requirements_i_i_d","81466354"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `recipe_requirements_i_i_d` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.recipe_requirements_string
+CREATE TABLE IF NOT EXISTS `recipe_requirements_string` (
+  `","81466895"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","CREMENT=8 DEFAULT CHARSET=utf8mb3 COMMENT='Recipe String Requirments';
+
+-- Dumping data for table ace_world.recipe_requirements_string: ~7 rows (approximately)
+DELETE FROM `recipe_requirements_stri","81467572"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `recipe_requirements_string` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.spell
+CREATE TABLE IF NOT EXISTS `spell` (
+  `id` int unsigned NOT NULL COMMENT 'Unique","81468563"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NE=InnoDB DEFAULT CHARSET=utf8mb3 COMMENT='Spell Table Extended Data';
+
+-- Dumping data for table ace_world.spell: ~6,216 rows (approximately)
+DELETE FROM `spell`;
+/*!40000 ALTER TABLE `spell` DIS","81471455"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1-11-01 00:00:00');
+/*!40000 ALTER TABLE `spell` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.treasure_death
+CREATE TABLE IF NOT EXISTS `treasure_death` (
+  `id` int unsigned NOT NUL","84149536"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","B AUTO_INCREMENT=311 DEFAULT CHARSET=utf8mb3 COMMENT='Death Treasure';
+
+-- Dumping data for table ace_world.treasure_death: ~286 rows (approximately)
+DELETE FROM `treasure_death`;
+/*!40000 ALTER T","84150667"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1:38:16');
+/*!40000 ALTER TABLE `treasure_death` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.treasure_gem_count
+CREATE TABLE IF NOT EXISTS `treasure_gem_count` (
+  `id` int unsigned","84176365"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=487 DEFAULT CHARSET=utf16;
+
+-- Dumping data for table ace_world.treasure_gem_count: ~486 rows (approximately)
+DELETE FROM `treasure_gem_count`;
+/*!40000","84176719"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0.2);
+/*!40000 ALTER TABLE `treasure_gem_count` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.treasure_material_base
+CREATE TABLE IF NOT EXISTS `treasure_material_base` (
+  `id` int","84187430"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(`tier`)
+) ENGINE=InnoDB AUTO_INCREMENT=769 DEFAULT CHARSET=utf8mb3;
+
+-- Dumping data for table ace_world.treasure_material_base: ~768 rows (approximately)
+DELETE FROM `treasure_material_base`;","84187943"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",");
+/*!40000 ALTER TABLE `treasure_material_base` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.treasure_material_color
+CREATE TABLE IF NOT EXISTS `treasure_material_color` (
+  `id` in","84205654"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","r_Code`)
+) ENGINE=InnoDB AUTO_INCREMENT=2188 DEFAULT CHARSET=utf8mb3;
+
+-- Dumping data for table ace_world.treasure_material_color: ~2,187 rows (approximately)
+DELETE FROM `treasure_material_color","84206143"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `treasure_material_color` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.treasure_material_groups
+CREATE TABLE IF NOT EXISTS `treasure_material_groups` (
+  `id`","84260797"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(`tier`)
+) ENGINE=InnoDB AUTO_INCREMENT=433 DEFAULT CHARSET=utf8mb3;
+
+-- Dumping data for table ace_world.treasure_material_groups: ~432 rows (approximately)
+DELETE FROM `treasure_material_groups","84261292"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `treasure_material_groups` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.treasure_wielded
+CREATE TABLE IF NOT EXISTS `treasure_wielded` (
+  `id` int unsigned NOT","84272555"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","UTO_INCREMENT=6007 DEFAULT CHARSET=utf8mb3 COMMENT='Wielded Treasure';
+
+-- Dumping data for table ace_world.treasure_wielded: ~6,012 rows (approximately)
+DELETE FROM `treasure_wielded`;
+/*!40000 A","84274176"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","04:46');
+/*!40000 ALTER TABLE `treasure_wielded` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.version
+CREATE TABLE IF NOT EXISTS `version` (
+  `id` int unsigned NOT NULL AUTO_INCREME","84913202"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","UTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3 COMMENT='Version Information';
+
+-- Dumping data for table ace_world.version: ~1 rows (approximately)
+DELETE FROM `version`;
+/*!40000 ALTER TABLE `version` D","84913627"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","06-05 01:01:03');
+/*!40000 ALTER TABLE `version` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie
+CREATE TABLE IF NOT EXISTS `weenie` (
+  `class_Id` int unsigned NOT NULL AUTO_INC","84913964"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","B AUTO_INCREMENT=3000000002 DEFAULT CHARSET=utf8mb3 COMMENT='Weenies';
+
+-- Dumping data for table ace_world.weenie: ~48,752 rows (approximately)
+DELETE FROM `weenie`;
+/*!40000 ALTER TABLE `weenie`","84914555"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","-11-01 00:00:00');
+/*!40000 ALTER TABLE `weenie` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_anim_part
+CREATE TABLE IF NOT EXISTS `weenie_properties_anim_part` (","87953810"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","RSET=utf8mb3 COMMENT='Animation Part Changes (from PCAPs) of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_anim_part: ~207 rows (approximately)
+DELETE FROM `weenie_properties_ani","87954497"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","*!40000 ALTER TABLE `weenie_properties_anim_part` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_attribute
+CREATE TABLE IF NOT EXISTS `weenie_properties_attribute` (","87960949"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","467 DEFAULT CHARSET=utf8mb3 COMMENT='Attribute Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_attribute: ~60,750 rows (approximately)
+DELETE FROM `weenie_properties_","87961865"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","*!40000 ALTER TABLE `weenie_properties_attribute` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_attribute_2nd
+CREATE TABLE IF NOT EXISTS `weenie_properties_attribute_2","89917139"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","CHARSET=utf8mb3 COMMENT='Attribute2nd (Vital) Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_attribute_2nd: ~30,268 rows (approximately)
+DELETE FROM `weenie_propert","89918161"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","000 ALTER TABLE `weenie_properties_attribute_2nd` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_body_part
+CREATE TABLE IF NOT EXISTS `weenie_properties_body_part` (","91056043"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","360 DEFAULT CHARSET=utf8mb3 COMMENT='Body Part Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_body_part: ~74,763 rows (approximately)
+DELETE FROM `weenie_properties_","91057478"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","*!40000 ALTER TABLE `weenie_properties_body_part` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_book
+CREATE TABLE IF NOT EXISTS `weenie_properties_book` (
+  `id` int","100268210"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ENT=1681 DEFAULT CHARSET=utf8mb3 COMMENT='Book Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_book: ~1,520 rows (approximately)
+DELETE FROM `weenie_properties_book`;","100268972"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",");
+/*!40000 ALTER TABLE `weenie_properties_book` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_book_page_data
+CREATE TABLE IF NOT EXISTS `weenie_properties_book_page_","100307572"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ENT=5283 DEFAULT CHARSET=utf8mb3 COMMENT='Page Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_book_page_data: ~4,674 rows (approximately)
+DELETE FROM `weenie_propert","100308714"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","00 ALTER TABLE `weenie_properties_book_page_data` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_bool
+CREATE TABLE IF NOT EXISTS `weenie_properties_bool` (
+  `id` int","102643042"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","T=313286 DEFAULT CHARSET=utf8mb3 COMMENT='Bool Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_bool: ~198,790 rows (approximately)
+DELETE FROM `weenie_properties_bool","102643784"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",");
+/*!40000 ALTER TABLE `weenie_properties_bool` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_create_list
+CREATE TABLE IF NOT EXISTS `weenie_properties_create_list`","108319794"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","64 DEFAULT CHARSET=utf8mb3 COMMENT='CreateList Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_create_list: ~71,907 rows (approximately)
+DELETE FROM `weenie_propertie","108320861"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","40000 ALTER TABLE `weenie_properties_create_list` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_d_i_d
+CREATE TABLE IF NOT EXISTS `weenie_properties_d_i_d` (
+  `id` in","111454965"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","406006 DEFAULT CHARSET=utf8mb3 COMMENT='DataID Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_d_i_d: ~249,378 rows (approximately)
+DELETE FROM `weenie_properties_d_i","111455717"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `weenie_properties_d_i_d` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_emote
+CREATE TABLE IF NOT EXISTS `weenie_properties_emote` (
+  `id` in","119500965"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","=180124 DEFAULT CHARSET=utf8mb3 COMMENT='Emote Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_emote: ~88,224 rows (approximately)
+DELETE FROM `weenie_properties_emot","119501930"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `weenie_properties_emote` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_emote_action
+CREATE TABLE IF NOT EXISTS `weenie_properties_emote_action","126454271"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9 DEFAULT CHARSET=utf8mb3 COMMENT='EmoteAction Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_emote_action: ~194,973 rows (approximately)
+DELETE FROM `weenie_propert","126456609"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0000 ALTER TABLE `weenie_properties_emote_action` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_event_filter
+CREATE TABLE IF NOT EXISTS `weenie_properties_event_filter","180870499"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","6 DEFAULT CHARSET=utf8mb3 COMMENT='EventFilter Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_event_filter: ~4,770 rows (approximately)
+DELETE FROM `weenie_propertie","180871168"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0000 ALTER TABLE `weenie_properties_event_filter` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_float
+CREATE TABLE IF NOT EXISTS `weenie_properties_float` (
+  `id` in","180974912"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","=747892 DEFAULT CHARSET=utf8mb3 COMMENT='Float Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_float: ~359,424 rows (approximately)
+DELETE FROM `weenie_properties_flo","180975660"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `weenie_properties_float` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_generator
+CREATE TABLE IF NOT EXISTS `weenie_properties_generator` (","190749089"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","825 DEFAULT CHARSET=utf8mb3 COMMENT='Generator Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_generator: ~23,634 rows (approximately)
+DELETE FROM `weenie_properties_","190750775"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","*!40000 ALTER TABLE `weenie_properties_generator` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_int
+CREATE TABLE IF NOT EXISTS `weenie_properties_int` (
+  `id` int un","192744079"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NT=924549 DEFAULT CHARSET=utf8mb3 COMMENT='Int Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_int: ~562,738 rows (approximately)
+DELETE FROM `weenie_properties_int`;","192744812"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4);
+/*!40000 ALTER TABLE `weenie_properties_int` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_int64
+CREATE TABLE IF NOT EXISTS `weenie_properties_int64` (
+  `id` in","208088964"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NT=7365 DEFAULT CHARSET=utf8mb3 COMMENT='Int64 Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_int64: ~1,291 rows (approximately)
+DELETE FROM `weenie_properties_int64","208089710"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `weenie_properties_int64` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_i_i_d
+CREATE TABLE IF NOT EXISTS `weenie_properties_i_i_d` (
+  `id` in","208128648"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","50 DEFAULT CHARSET=utf8mb3 COMMENT='InstanceID Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_i_i_d: ~271 rows (approximately)
+DELETE FROM `weenie_properties_i_i_d`;","208129405"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `weenie_properties_i_i_d` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_palette
+CREATE TABLE IF NOT EXISTS `weenie_properties_palette` (
+  `id","208137162"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ULT CHARSET=utf8mb3 COMMENT='Palette Changes (from PCAPs) of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_palette: ~102 rows (approximately)
+DELETE FROM `weenie_properties_palet","208137929"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `weenie_properties_palette` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_position
+CREATE TABLE IF NOT EXISTS `weenie_properties_position` (
+  `","208141647"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4313 DEFAULT CHARSET=utf8mb3 COMMENT='Position Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_position: ~3,533 rows (approximately)
+DELETE FROM `weenie_properties_po","208142650"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `weenie_properties_position` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_skill
+CREATE TABLE IF NOT EXISTS `weenie_properties_skill` (
+  `id` in","208415603"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","=157703 DEFAULT CHARSET=utf8mb3 COMMENT='Skill Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_skill: ~61,901 rows (approximately)
+DELETE FROM `weenie_properties_skil","208416749"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",";
+/*!40000 ALTER TABLE `weenie_properties_skill` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_spell_book
+CREATE TABLE IF NOT EXISTS `weenie_properties_spell_book` (","211326962"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","266 DEFAULT CHARSET=utf8mb3 COMMENT='SpellBook Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_spell_book: ~49,280 rows (approximately)
+DELETE FROM `weenie_properties","211327692"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","!40000 ALTER TABLE `weenie_properties_spell_book` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_string
+CREATE TABLE IF NOT EXISTS `weenie_properties_string` (
+  `id`","212729887"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","130168 DEFAULT CHARSET=utf8mb3 COMMENT='String Properties of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_string: ~86,131 rows (approximately)
+DELETE FROM `weenie_properties_str","212730639"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/*!40000 ALTER TABLE `weenie_properties_string` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.weenie_properties_texture_map
+CREATE TABLE IF NOT EXISTS `weenie_properties_texture_map`","218281582"
+"ace_world","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","CHARSET=utf8mb3 COMMENT='Texture Map Changes (from PCAPs) of Weenies';
+
+-- Dumping data for table ace_world.weenie_properties_texture_map: ~226 rows (approximately)
+DELETE FROM `weenie_properties_t","218282316"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.12, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.12
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","798"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","847"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for tabl","904"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","961"
+"ace_world","2019-01-16-00-Spell_Table_Changes.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-01-16-00-Spell_Table_Changes.sql","USE `ace_world`;
+
+ALTER TABLE `spell` 
+DROP COLUMN `portal_Lifetime`,
+DROP COLUMN `degrade_Limit`,
+DROP COLUMN `degrade_Modifier`,
+DROP COLUMN `duration`,
+DROP COLUMN `mana_Mod`,
+DROP COLUMN `non_Comp","5"
+"ace_world","2019-01-16-01-Recipe_Mods_Table_Changes.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-01-16-01-Recipe_Mods_Table_Changes.sql","USE `ace_world`;
+
+ALTER TABLE `recipe_mods_bool` 
+CHANGE COLUMN `unknown_1` `source` INT(10) NOT NULL ;
+
+ALTER TABLE `recipe_mods_d_i_d` 
+CHANGE COLUMN `unknown_1` `source` INT(10) NOT NULL ;
+
+ALTER T","5"
+"ace_world","2019-01-19-00-Emote_Table_Display_Change.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-01-19-00-Emote_Table_Display_Change.sql","USE `ace_world`;
+
+ALTER TABLE `weenie_properties_emote_action` 
+CHANGE COLUMN `display` `display` BIT(1) NULL DEFAULT NULL ;","5"
+"ace_world","2019-01-20-00-Spell_Table_DotDuration_Add.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-01-20-00-Spell_Table_DotDuration_Add.sql","USE `ace_world`;
+
+ALTER TABLE `spell` 
+ADD COLUMN `dot_Duration` DOUBLE NULL DEFAULT NULL AFTER `number_Variance`;","5"
+"ace_world","2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance` 
+DROP FOREIGN KEY `wcid_instance`;
+ALTER TABLE `landblock_instance` 
+DROP INDEX `wcid_instance` ;
+;","5"
+"ace_world","2019-02-02-01-Drop_FK_On_POI.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-01-Drop_FK_On_POI.sql","USE `ace_world`;
+
+ALTER TABLE `points_of_interest` 
+DROP FOREIGN KEY `wcid_poi`;
+ALTER TABLE `points_of_interest` 
+DROP INDEX `wcid_poi` ;
+;","5"
+"ace_world","2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance_link` 
+ADD UNIQUE INDEX `parent_child_uidx` (`parent_GUID` ASC, `child_GUID` ASC),
+ADD INDEX `child_idx` (`child_GUID` ASC),
+DROP INDEX `parent_child_","5"
+"ace_world","2019-02-02-03-Add_LastModified_To_Tables.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-03-Add_LastModified_To_Tables.sql","USE `ace_world`;
+
+ALTER TABLE `cook_book` 
+ADD COLUMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTER `target_W_C_I_D`;
+
+ALTER TABLE `encounter` 
+ADD COLUMN `last_Modified` DATET","5"
+"ace_world","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","USE `ace_world`;
+
+DROP TRIGGER IF EXISTS `landblock_instance_BEFORE_INSERT`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance","5"
+"ace_world","2019-04-13-00-Changes_To_Recipe_Tables.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-04-13-00-Changes_To_Recipe_Tables.sql","USE `ace_world`;
+
+ALTER TABLE `recipe_mods_bool` 
+ADD COLUMN `index` TINYINT(5) NOT NULL AFTER `recipe_Mod_Id`;
+
+ALTER TABLE `recipe_mods_d_i_d` 
+ADD COLUMN `index` TINYINT(5) NOT NULL AFTER `recipe_M","5"
+"ace_world","2019-04-20-00-Treasure-Materials.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-04-20-00-Treasure-Materials.sql","LD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `ace_world`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure fo","317"
+"ace_world","2019-04-20-00-Treasure-Materials.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-04-20-00-Treasure-Materials.sql","LD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `ace_world`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure fo","1751"
+"ace_world","2019-04-20-00-Treasure-Materials.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-04-20-00-Treasure-Materials.sql","LD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `ace_world`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure fo","3175"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.12, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.12
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","798"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","847"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for tabl","904"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","961"
+"ace_world","2019-07-12-00-Aura-Fix.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Updates\Shard\2019-07-12-00-Aura-Fix.sql","UPDATE ace_shard.biota_properties_enchantment_registry enchantment
+INNER JOIN ace_world.spell ON spell.id=enchantment.spell_Id
+AND spell.stat_Mod_Type IS NOT NULL AND spell.stat_Mod_Key IS NOT NULL
+SE","78"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.12, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.12
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","798"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","847"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for tabl","904"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","961"
+"ace_world","2019-12-07-00-Update-Summoning-Devices.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2019-12-07-00-Update-Summoning-Devices.sql","type`, value)
+select biota.id, 266 /* PetClass */, wint.value from ace_shard.biota biota
+inner join ace_world.weenie_properties_int wint on wint.object_Id=biota.weenie_Class_Id and wint.`type`=266 /*","207"
+"ace_world","2019-12-07-00-Update-Summoning-Devices.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2019-12-07-00-Update-Summoning-Devices.sql","alue)
+select biota.id, 362 /* SummoningMastery */, wint.value from ace_shard.biota biota
+inner join ace_world.weenie_properties_int wint on wint.object_Id=biota.weenie_Class_Id and wint.`type`=362 /*","659"
+"ace_world","2020-03-03-00-Fix-Clothing-AL.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-03-03-00-Fix-Clothing-AL.sql","`type`=9 /* ValidLocations */ and bint2.value & 0x42 /* ChestWear | UpperLegWear */ != 0
+INNER JOIN ace_world.weenie_properties_int wint on wint.object_Id=biota.weenie_Class_Id and wint.`type`=28 /* A","292"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","175"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","544"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","910"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1275"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1644"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2012"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","in Ward */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2347"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","i */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2673"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3003"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3326"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","3656"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4000"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4354"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4707"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5054"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5404"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5752"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6106"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6459"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6809"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7158"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7512"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7865"
+"ace_world","2020-06-18-00-Update-Colo-Backpack.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-18-00-Update-Colo-Backpack.sql","ackpack */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","149"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","Jerkin */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","147"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","483"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","837"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1187"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1539"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1891"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2239"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","m */
+
+UPDATE biota_properties_d_i_d bd_i_d
+INNER JOIN biota ON bd_i_d.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_d_i_d wd_i_d ON wd_i_d.object_Id=biota.weenie_Class_Id
+SET bd_i_d.value=","2597"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","abaster */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","145"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","lo Hide */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","474"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Bronze */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","793"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Ceramic */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1113"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","rk Hide */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1440"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","d Steel */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1758"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","ed Wool */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2075"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Copper */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2394"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Marble */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2713"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Silver */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3032"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","d Steel */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3350"
+"ace_world","2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","172"
+"ace_world","2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","529"
+"ace_world","2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","888"
+"ace_world","2020-10-20-00-Sync-Level-200-PetDevice-Names.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-20-00-Sync-Level-200-PetDevice-Names.sql","roperties_int bint ON bint.object_Id=biota.id AND bint.`type`=369 /* UseRequiresLevel */
+INNER JOIN ace_world.weenie_properties_string wstr ON wstr.object_id=biota.weenie_Class_Id AND wstr.`type`=1 /*","198"
+"ace_world","2020-10-23-00-Update-Rare-ItemCurMana.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-23-00-Update-Rare-ItemCurMana.sql","ota_properties_int rareId ON rareId.object_Id=biota.id AND rareId.`type`=17 /* RareId */
+INNER JOIN ace_world.weenie_properties_int weenieMana ON weenieMana.object_Id=biota.weenie_Class_Id AND weenieM","290"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Peridot */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","143"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","w Topaz */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","468"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Zircon */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","787"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Peridot */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1108"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","w Topaz */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1434"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Zircon */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1754"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.22, for Linux (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.22
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","808"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","857"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8mb4 */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `ace_w","914"
+"ace_world","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","S*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8mb4 */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","1009"
+"ace_world","create_mysql.sql","C:\ACE\Repository\ACE-master\Database\Create\create_mysql.sql","STS `ace_shard` DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;
+
+CREATE DATABASE IF NOT EXISTS `ace_world` DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;","220"
+"ace_world","drop_mysql.sql","C:\ACE\Repository\ACE-master\Database\Create\drop_mysql.sql","DROP DATABASE IF EXISTS `ace_auth`;
+
+DROP DATABASE IF EXISTS `ace_shard`;
+
+DROP DATABASE IF EXISTS `ace_world`;","100"
+"ace_world","2019-07-12-00-Match_World_Spells_In_Biota_Enchantment_Registry.sql","C:\ACE\Repository\ACE-master\Database\Optional\Shard\2019-07-12-00-Match_World_Spells_In_Biota_Enchantment_Registry.sql","UPDATE ace_shard.biota_properties_enchantment_registry enchantment
+INNER JOIN ace_world.spell ON spell.id=enchantment.spell_Id
+AND spell.stat_Mod_Type IS NOT NULL AND spell.stat_Mod_Key IS NOT NULL
+SE","78"
+"ace_world","2019-08-04-00-Match_World_WeenieType_In_Biota.sql","C:\ACE\Repository\ACE-master\Database\Optional\Shard\2019-08-04-00-Match_World_WeenieType_In_Biota.sql","SQL_SAFE_UPDATES=@@SQL_SAFE_UPDATES, SQL_SAFE_UPDATES=0;
+UPDATE ace_shard.biota AS biota
+INNER JOIN ace_world.weenie AS weenie ON biota.weenie_Class_Id=weenie.class_Id
+SET biota.weenie_Type=weenie.`ty","109"
+"ace_world","2021-03-18-00-Update-Casting-Stone.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-03-18-00-Update-Casting-Stone.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","155"
+"ace_world","2021-07-21-00-Fix-Summon-Pets.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-07-21-00-Fix-Summon-Pets.sql","E
+    `biota_properties_int` bint
+INNER JOIN `biota` ON bint.`object_Id` = `biota`.`Id`
+INNER JOIN `ace_world`.`weenie_properties_int` wint
+ON
+    wint.`object_Id` = `biota`.`weenie_Class_Id`
+SET","105"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","171"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","g */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","532"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","g */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","893"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","u */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1243"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1603"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","t */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1967"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Repository\ACE-master\Database\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","n */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2314"
+"ace_world","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","-- MySQL dump 10.13  Distrib 5.7.17, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	5.7.17-log
+
+/*!40","93"
+"ace_world","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT","827"
+"ace_world","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","S, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET","879"
+"ace_world","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for","938"
+"ace_world","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","REATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;","997"
+"ace_world","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","-- MySQL dump 10.13  Distrib 5.7.17, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	5.7.17-log
+
+/*!40","93"
+"ace_world","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT","827"
+"ace_world","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","S, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET","879"
+"ace_world","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for","938"
+"ace_world","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","REATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;","997"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.12, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.12
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","798"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","847"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for tabl","904"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","961"
+"ace_world","2019-01-16-00-Spell_Table_Changes.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-01-16-00-Spell_Table_Changes.sql","USE `ace_world`;
+
+ALTER TABLE `spell` 
+DROP COLUMN `portal_Lifetime`,
+DROP COLUMN `degrade_Limit`,
+DROP COLUMN `degrade_Modifier`,
+DROP COLUMN `duration`,
+DROP COLUMN `mana_Mod`,
+DROP COLUMN `non_Comp","5"
+"ace_world","2019-01-16-01-Recipe_Mods_Table_Changes.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-01-16-01-Recipe_Mods_Table_Changes.sql","USE `ace_world`;
+
+ALTER TABLE `recipe_mods_bool` 
+CHANGE COLUMN `unknown_1` `source` INT(10) NOT NULL ;
+
+ALTER TABLE `recipe_mods_d_i_d` 
+CHANGE COLUMN `unknown_1` `source` INT(10) NOT NULL ;
+
+ALTER T","5"
+"ace_world","2019-01-19-00-Emote_Table_Display_Change.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-01-19-00-Emote_Table_Display_Change.sql","USE `ace_world`;
+
+ALTER TABLE `weenie_properties_emote_action` 
+CHANGE COLUMN `display` `display` BIT(1) NULL DEFAULT NULL ;","5"
+"ace_world","2019-01-20-00-Spell_Table_DotDuration_Add.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-01-20-00-Spell_Table_DotDuration_Add.sql","USE `ace_world`;
+
+ALTER TABLE `spell` 
+ADD COLUMN `dot_Duration` DOUBLE NULL DEFAULT NULL AFTER `number_Variance`;","5"
+"ace_world","2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance` 
+DROP FOREIGN KEY `wcid_instance`;
+ALTER TABLE `landblock_instance` 
+DROP INDEX `wcid_instance` ;
+;","5"
+"ace_world","2019-02-02-01-Drop_FK_On_POI.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-01-Drop_FK_On_POI.sql","USE `ace_world`;
+
+ALTER TABLE `points_of_interest` 
+DROP FOREIGN KEY `wcid_poi`;
+ALTER TABLE `points_of_interest` 
+DROP INDEX `wcid_poi` ;
+;","5"
+"ace_world","2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance_link` 
+ADD UNIQUE INDEX `parent_child_uidx` (`parent_GUID` ASC, `child_GUID` ASC),
+ADD INDEX `child_idx` (`child_GUID` ASC),
+DROP INDEX `parent_child_","5"
+"ace_world","2019-02-02-03-Add_LastModified_To_Tables.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-03-Add_LastModified_To_Tables.sql","USE `ace_world`;
+
+ALTER TABLE `cook_book` 
+ADD COLUMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTER `target_W_C_I_D`;
+
+ALTER TABLE `encounter` 
+ADD COLUMN `last_Modified` DATET","5"
+"ace_world","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","USE `ace_world`;
+
+DROP TRIGGER IF EXISTS `landblock_instance_BEFORE_INSERT`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance","5"
+"ace_world","2019-04-13-00-Changes_To_Recipe_Tables.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-04-13-00-Changes_To_Recipe_Tables.sql","USE `ace_world`;
+
+ALTER TABLE `recipe_mods_bool` 
+ADD COLUMN `index` TINYINT(5) NOT NULL AFTER `recipe_Mod_Id`;
+
+ALTER TABLE `recipe_mods_d_i_d` 
+ADD COLUMN `index` TINYINT(5) NOT NULL AFTER `recipe_M","5"
+"ace_world","2019-04-20-00-Treasure-Materials.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-04-20-00-Treasure-Materials.sql","LD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `ace_world`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure fo","317"
+"ace_world","2019-04-20-00-Treasure-Materials.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-04-20-00-Treasure-Materials.sql","LD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `ace_world`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure fo","1751"
+"ace_world","2019-04-20-00-Treasure-Materials.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-04-20-00-Treasure-Materials.sql","LD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `ace_world`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure fo","3175"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.12, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.12
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","798"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","847"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for tabl","904"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","961"
+"ace_world","2019-07-12-00-Aura-Fix.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Updates\Shard\2019-07-12-00-Aura-Fix.sql","UPDATE ace_shard.biota_properties_enchantment_registry enchantment
+INNER JOIN ace_world.spell ON spell.id=enchantment.spell_Id
+AND spell.stat_Mod_Type IS NOT NULL AND spell.stat_Mod_Key IS NOT NULL
+SE","78"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.12, for Win64 (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.12
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","798"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","847"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for tabl","904"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8 */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","961"
+"ace_world","2019-12-07-00-Update-Summoning-Devices.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2019-12-07-00-Update-Summoning-Devices.sql","type`, value)
+select biota.id, 266 /* PetClass */, wint.value from ace_shard.biota biota
+inner join ace_world.weenie_properties_int wint on wint.object_Id=biota.weenie_Class_Id and wint.`type`=266 /*","207"
+"ace_world","2019-12-07-00-Update-Summoning-Devices.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2019-12-07-00-Update-Summoning-Devices.sql","alue)
+select biota.id, 362 /* SummoningMastery */, wint.value from ace_shard.biota biota
+inner join ace_world.weenie_properties_int wint on wint.object_Id=biota.weenie_Class_Id and wint.`type`=362 /*","659"
+"ace_world","2020-03-03-00-Fix-Clothing-AL.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-03-03-00-Fix-Clothing-AL.sql","`type`=9 /* ValidLocations */ and bint2.value & 0x42 /* ChestWear | UpperLegWear */ != 0
+INNER JOIN ace_world.weenie_properties_int wint on wint.object_Id=biota.weenie_Class_Id and wint.`type`=28 /* A","292"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","175"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","544"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","910"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1275"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1644"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2012"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","in Ward */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2347"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","i */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2673"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3003"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3326"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","3656"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4000"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4354"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4707"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5054"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5404"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5752"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6106"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6459"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6809"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7158"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7512"
+"ace_world","2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-04-08-00-Ice-Tachi-Critical-Frequency.sql","m */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7865"
+"ace_world","2020-06-18-00-Update-Colo-Backpack.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-18-00-Update-Colo-Backpack.sql","ackpack */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","149"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","Jerkin */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","147"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","483"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","837"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1187"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1539"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1891"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","h */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2239"
+"ace_world","2020-06-25-00-Update-Some-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-06-25-00-Update-Some-Items.sql","m */
+
+UPDATE biota_properties_d_i_d bd_i_d
+INNER JOIN biota ON bd_i_d.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_d_i_d wd_i_d ON wd_i_d.object_Id=biota.weenie_Class_Id
+SET bd_i_d.value=","2597"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","abaster */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","145"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","lo Hide */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","474"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Bronze */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","793"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Ceramic */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1113"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","rk Hide */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1440"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","d Steel */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1758"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","ed Wool */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2075"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Copper */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2394"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Marble */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","2713"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","Silver */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3032"
+"ace_world","2020-08-23-00-Steel-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-08-23-00-Steel-Salvage-Target-Type.sql","d Steel */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","3350"
+"ace_world","2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","172"
+"ace_world","2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","529"
+"ace_world","2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-09-05-00-Update-Bloodstone-Wand-Crit-Rate.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","888"
+"ace_world","2020-10-20-00-Sync-Level-200-PetDevice-Names.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-20-00-Sync-Level-200-PetDevice-Names.sql","roperties_int bint ON bint.object_Id=biota.id AND bint.`type`=369 /* UseRequiresLevel */
+INNER JOIN ace_world.weenie_properties_string wstr ON wstr.object_id=biota.weenie_Class_Id AND wstr.`type`=1 /*","198"
+"ace_world","2020-10-23-00-Update-Rare-ItemCurMana.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-23-00-Update-Rare-ItemCurMana.sql","ota_properties_int rareId ON rareId.object_Id=biota.id AND rareId.`type`=17 /* RareId */
+INNER JOIN ace_world.weenie_properties_int weenieMana ON weenieMana.object_Id=biota.weenie_Class_Id AND weenieM","290"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Peridot */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","143"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","w Topaz */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","468"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Zircon */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","787"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Peridot */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1108"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","w Topaz */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1434"
+"ace_world","2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Updates\Shard\2020-10-28-00-Defense-Imbue-Salvage-Target-Type.sql","Zircon */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1754"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","-- MySQL dump 10.13  Distrib 8.0.22, for Linux (x86_64)
+--
+-- Host: localhost    Database: ace_world
+-- ------------------------------------------------------
+-- Server version	8.0.22
+
+/*!40101 SET @O","91"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","LUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXIS","808"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","L_NOTES, SQL_NOTES=0 */;
+
+--
+-- Current Database: `ace_world`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET u","857"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","rld`
+--
+
+/*!40000 DROP DATABASE IF EXISTS `ace_world`*/;
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8mb4 */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `ace_w","914"
+"ace_world","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","S*/ `ace_world` /*!40100 DEFAULT CHARACTER SET utf8mb4 */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `ace_world`;
+
+--
+-- Table structure for table `cook_book`
+--
+
+DROP TABLE IF EXISTS `cook_book`;
+/*!40","1009"
+"ace_world","2019-07-12-00-Match_World_Spells_In_Biota_Enchantment_Registry.sql","C:\ACE\Server\DatabaseSetupScripts\Optional\Shard\2019-07-12-00-Match_World_Spells_In_Biota_Enchantment_Registry.sql","UPDATE ace_shard.biota_properties_enchantment_registry enchantment
+INNER JOIN ace_world.spell ON spell.id=enchantment.spell_Id
+AND spell.stat_Mod_Type IS NOT NULL AND spell.stat_Mod_Key IS NOT NULL
+SE","78"
+"ace_world","2019-08-04-00-Match_World_WeenieType_In_Biota.sql","C:\ACE\Server\DatabaseSetupScripts\Optional\Shard\2019-08-04-00-Match_World_WeenieType_In_Biota.sql","SQL_SAFE_UPDATES=@@SQL_SAFE_UPDATES, SQL_SAFE_UPDATES=0;
+UPDATE ace_shard.biota AS biota
+INNER JOIN ace_world.weenie AS weenie ON biota.weenie_Class_Id=weenie.class_Id
+SET biota.weenie_Type=weenie.`ty","109"
+"ace_world","2021-03-18-00-Update-Casting-Stone.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-03-18-00-Update-Casting-Stone.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","155"
+"ace_world","2021-07-21-00-Fix-Summon-Pets.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-07-21-00-Fix-Summon-Pets.sql","E
+    `biota_properties_int` bint
+INNER JOIN `biota` ON bint.`object_Id` = `biota`.`Id`
+INNER JOIN `ace_world`.`weenie_properties_int` wint
+ON
+    wint.`object_Id` = `biota`.`weenie_Class_Id`
+SET","105"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","171"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","g */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","532"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","g */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","893"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","u */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1243"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1603"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","t */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1967"
+"ace_world","2021-11-04-00-Update-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-11-04-00-Update-Critical-Frequency.sql","n */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2314"
+"ace_world","2021-12-03-Update-Heart-of-Darkest-Flame.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-12-03-Update-Heart-of-Darkest-Flame.sql","UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=wfloat","94"
+"ace_world","2021-12-19-00-Fix-Stormwood-Dagger.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-12-19-00-Fix-Stormwood-Dagger.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","143"
+"ace_world","2021-12-19-00-Fix-Stormwood-Dagger.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2021-12-19-00-Fix-Stormwood-Dagger.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","464"
+"ace_world","2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","Dagger */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","120"
+"ace_world","2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","=44;
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","391"
+"ace_world","2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","n Spear */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","750"
+"ace_world","2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","=44;
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1021"
+"ace_world","2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","Atlatl */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","1381"
+"ace_world","2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-00-Update-Red-Rune-Silveran-Weapons.sql","9));
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1696"
+"ace_world","2022-01-14-01-Update-Shield-of-Perfect-Light.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-01-Update-Shield-of-Perfect-Light.sql","t Light */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","119"
+"ace_world","2022-01-14-01-Update-Shield-of-Perfect-Light.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-01-14-01-Update-Shield-of-Perfect-Light.sql","=28;
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","390"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","165"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","521"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","878"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1240"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1595"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1951"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2320"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2691"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","3043"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","3392"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","3746"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","f */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4097"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4453"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","4802"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5152"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5504"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","5854"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6205"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","f */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6556"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","6907"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7271"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7633"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","7992"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","8358"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","8719"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","f */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","9080"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","9441"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","9801"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","10162"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","10524"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","10883"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","c */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","11259"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","c */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","11636"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","c */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","12010"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","c */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","12383"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","12733"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","13085"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","13432"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","13779"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","14128"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","14477"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","f */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","14826"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","15174"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","r */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","15524"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","15878"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","w */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","16226"
+"ace_world","2022-05-14-00-Fix-Slayer-Damage.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-00-Fix-Slayer-Damage.sql","f */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","16575"
+"ace_world","2022-05-14-01-Fix-Black-Cloud-Bow.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-01-Fix-Black-Cloud-Bow.sql","oud Bow */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","143"
+"ace_world","2022-05-14-02-Fix-Exquisite-Lense.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-02-Fix-Exquisite-Lense.sql","nse.sql */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","150"
+"ace_world","2022-05-14-03-Fix-Nether-Society-Orb.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-03-Fix-Nether-Society-Orb.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","165"
+"ace_world","2022-05-14-04-Fix-Aegis-of-the-Golden-Flame.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-04-Fix-Aegis-of-the-Golden-Flame.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","167"
+"ace_world","2022-05-14-05-Fix-Nekodes.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-05-Fix-Nekodes.sql","Nekode */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","133"
+"ace_world","2022-05-14-06-Fix-Gauntlet-Backpacks.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-06-Fix-Gauntlet-Backpacks.sql","ackpack */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","148"
+"ace_world","2022-05-14-06-Fix-Gauntlet-Backpacks.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-06-Fix-Gauntlet-Backpacks.sql","ackpack */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","471"
+"ace_world","2022-05-14-06-Fix-Gauntlet-Backpacks.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-05-14-06-Fix-Gauntlet-Backpacks.sql","ackpack */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","794"
+"ace_world","2022-06-10-00-Update-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-06-10-00-Update-Items.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","158"
+"ace_world","2022-06-10-00-Update-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-06-10-00-Update-Items.sql","f */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","514"
+"ace_world","2022-06-10-00-Update-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-06-10-00-Update-Items.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","858"
+"ace_world","2022-06-10-00-Update-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-06-10-00-Update-Items.sql","y */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1222"
+"ace_world","2022-06-10-00-Update-Items.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-06-10-00-Update-Items.sql","d */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1572"
+"ace_world","2022-08-11-00-Fix-Nether-Society-Orb.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2022-08-11-00-Fix-Nether-Society-Orb.sql","l */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","165"
+"ace_world","2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","i */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","160"
+"ace_world","2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","i */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","513"
+"ace_world","2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","i */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","866"
+"ace_world","2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-04-08-00-Fix-Taulandoi-Critical-Frequency.sql","i */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1219"
+"ace_world","2023-07-14-00-Fix-Purified-Weapons-Wield-Requirement.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-07-14-00-Fix-Purified-Weapons-Wield-Requirement.sql","Katana */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","157"
+"ace_world","2023-07-14-00-Fix-Purified-Weapons-Wield-Requirement.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-07-14-00-Fix-Purified-Weapons-Wield-Requirement.sql","u-tachi */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","499"
+"ace_world","2023-07-14-00-Fix-Purified-Weapons-Wield-Requirement.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-07-14-00-Fix-Purified-Weapons-Wield-Requirement.sql","Nekode */
+
+UPDATE biota_properties_int bint
+INNER JOIN biota ON bint.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_int wint ON wint.object_Id=biota.weenie_Class_Id
+SET bint.value=wint.val","835"
+"ace_world","2023-09-02-00-Update-Spell-Hieroglyph-of-Healing-Mastery.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-09-02-00-Update-Spell-Hieroglyph-of-Healing-Mastery.sql","y */
+
+UPDATE biota_properties_d_i_d bd_i_d
+INNER JOIN biota ON bd_i_d.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_d_i_d wd_i_d ON wd_i_d.object_Id=biota.weenie_Class_Id
+SET bd_i_d.value=","160"
+"ace_world","2023-09-02-00-Update-Spell-Hieroglyph-of-Healing-Mastery.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2023-09-02-00-Update-Spell-Hieroglyph-of-Healing-Mastery.sql","/
+
+UPDATE biota_properties_string bstring
+INNER JOIN biota ON bstring.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_string wstring ON wstring.object_Id=biota.weenie_Class_Id
+SET bstring.va","517"
+"ace_world","2025-03-09-00-Fix-Renegade-Kalindans.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2025-03-09-00-Fix-Renegade-Kalindans.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","177"
+"ace_world","2025-03-09-00-Fix-Renegade-Kalindans.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2025-03-09-00-Fix-Renegade-Kalindans.sql","e */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","544"
+"ace_world","2025-03-09-00-Fix-Renegade-Kalindans.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2025-03-09-00-Fix-Renegade-Kalindans.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","913"
+"ace_world","2025-03-09-00-Fix-Renegade-Kalindans.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2025-03-09-00-Fix-Renegade-Kalindans.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1282"
+"ace_world","2025-03-09-00-Fix-Renegade-Kalindans.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2025-03-09-00-Fix-Renegade-Kalindans.sql","x */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","1650"
+"ace_world","2025-03-09-00-Fix-Renegade-Kalindans.sql","C:\ACE\Server\DatabaseSetupScripts\Updates\Shard\2025-03-09-00-Fix-Renegade-Kalindans.sql","s */
+
+UPDATE biota_properties_float bfloat
+INNER JOIN biota ON bfloat.object_Id=biota.Id
+INNER JOIN ace_world.weenie_properties_float wfloat ON wfloat.object_Id=biota.weenie_Class_Id
+SET bfloat.value=","2018"

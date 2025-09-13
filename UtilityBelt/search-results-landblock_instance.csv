@@ -1,0 +1,1198 @@
+"Term","File","FullPath","Context","MatchIndex"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",");
+/*!40000 ALTER TABLE `house_portal` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.landblock_instance
+CREATE TABLE IF NOT EXISTS `landblock_instance` (
+  `guid` int unsigned NOT NUL","15832877"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","EYS */;
+
+-- Dumping structure for table ace_world.landblock_instance
+CREATE TABLE IF NOT EXISTS `landblock_instance` (
+  `guid` int unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this Inst","15832925"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","t DEFAULT NULL,
+  PRIMARY KEY (`guid`),
+  KEY `instance_landblock_idx` (`landblock`),
+  KEY `idx_landblock_instance_landblock_variation_Id` (`landblock`,`variation_Id`)
+) ENGINE=InnoDB AUTO_INCREM","15833747"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ARSET=utf8mb3 COMMENT='Weenie Instances for each Landblock';
+
+-- Dumping data for table ace_world.landblock_instance: ~387,304 rows (approximately)
+DELETE FROM `landblock_instance`;
+/*!40000 ALTER","15833972"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","-- Dumping data for table ace_world.landblock_instance: ~387,304 rows (approximately)
+DELETE FROM `landblock_instance`;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landb","15834036"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","k_instance: ~387,304 rows (approximately)
+DELETE FROM `landblock_instance`;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `","15834080"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ROM `landblock_instance`;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","15834131"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9, -200.255, -35.945, -0.999884, 0, 0, -0.015221, b'0', '2021-11-29 06:19:28', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","16777819"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","53, -44.2552, -17.995, -0.715673, 0, 0, 0.698436, b'1', '2021-11-01 00:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","17721471"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", -48.4872, -23.9615, -0.574784, 0, 0, -0.818305, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","18665105"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","88, -41.1389, 0.0075, -0.708418, 0, 0, -0.705793, b'1', '2021-11-01 00:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","19608728"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4, -16.9759, -11.988, -0.744894, 0, 0, -0.667183, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","20552398"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".3966, -29.9989, -4.3, 0.703922, 0, 0, -0.710278, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","21496044"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".4878, -89.8747, -5.945, -0.791034, 0, 0, -0.611772, b'0', '2025-04-14 01:52:02', 2);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","22439740"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".72, -128.537, -0.004999, 0.223415, 0, 0, -0.974724, b'0', '2024-01-22 22:20:45', 2);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","23383421"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4.388, -10.2405, -4.3, 0.704517, 0, 0, -0.709687, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","24327053"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0377, 188.877, 144.405, 0.862373, 0, 0, 0.506273, b'0', '2021-11-01 00:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","25270667"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".84, 5.80049, 140.006, -0.738166, 0, 0, 0.674619, b'1', '2021-11-01 00:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","26214329"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","271398689, 35.3962, 81.1887, 16.175, 0, 0, 0, -1, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","27158004"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1812, -30.4155, 0.005, 0.716417, 0, 0, -0.697672, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","28101607"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9063133, 110, -200, 0, 0.707107, 0, 0, -0.707107, b'0', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","29045327"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","74.683, -167.41, 0.024, 0.330071, 0, 0, 0.943956, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","29989021"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1327, 105.113, 90.05, -0.520265, 0, 0, -0.854005, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","30932700"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","6, 140, -110, -35.9975, 0.659983, 0, 0, 0.751281, b'1', '2021-11-01 00:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","31876373"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".106, 41.1292, 28.05, -0.966376, 0, 0, -0.257134, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","32820093"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","147.793, 106.64, 24.1, -0.41866, 0, 0, -0.908143, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","33763773"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".7178, 152.276, 12.3, -0.357144, 0, 0, -0.934049, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","34707420"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","404, 151.061, -21.995, 0.703993, 0, 0, -0.710207, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","35651036"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".0233, 30.5333, 17.65, 0.707107, 0, 0, -0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","36594695"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 1957364012, 29.425, 86.675, 79.55, 0, 0, 0, -1, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","37538337"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 15451, 2063598307, 50, -74.755, 6, 0, 0, 0, -1, b'0', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","38482023"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5175, 162.951, 243.625, 0.707107, 0, 0, 0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","39425716"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","225864963, 54.3348, 32.5824, 106.85, 0, 0, 0, -1, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","40369427"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","555, 107.892, 95.575, -0.707107, 0, 0, -0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","41313074"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","15608, 2348810878, 170, -182.018, 0, 0, 0, 0, -1, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","42256783"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","8.6582, 107.45, 12.75, 0.707107, 0, 0, -0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","43200478"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".6857, 82.1209, 19.4, -0.707107, 0, 0, -0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","44144107"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5.7288, 68.7276, 33.41, 0.707107, 0, 0, 0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","45087757"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","41.5005, 32.8021, 42.3, 0.752345, 0, 0, -0.65877, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","46031392"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","809, 37.9092, 87.005, -0.713227, 0, 0, -0.700933, b'1', '2021-11-01 00:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","46975000"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","154.472, 34.7186, 230.1, 0.382682, 0, 0, 0.92388, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","47918625"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9.6795, 77.8438, 50.005, 0.695475, 0, 0, 0.71855, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","48862244"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2883453238, 87.2873, 33.2486, 20.1, 0, 0, 0, -1, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","49805947"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 2932867359, 127.629, 158.446, 44.1, 1, 0, 0, 0, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","50749568"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","95, 33.9103, 126.005, -0.999449, 0, 0, -0.033181, b'0', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","51693192"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","6.6582, 83.45, 116.75, 0.707107, 0, 0, -0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","52636897"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0.66, 35.5849, 26.0417, 0.008959, 0, 0, -0.99996, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","53580509"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","8.555, 33.3117, 85.45, 0.707107, 0, 0, -0.707107, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","54524162"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 130.815, 149.663, 4, 0.917712, 0, 0, -0.397247, b'0', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","55467856"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3480224011, 39.7954, 89.7723, 40.65, -1, 0, 0, 0, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","56411553"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".8654, 59.0648, 65.1294, -0.487004, 0, 0, 0.8734, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","57355261"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","664707952, 156.447, 126.027, 18.475, 0, 0, 0, -1, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","58298965"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1631, 6.42362, 91.764, -0.742532, 0, 0, 0.669811, b'0', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","59242585"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","6, 4082368812, 150.94, 161.555, 21.9, 1, 0, 0, 0, b'1', '2005-02-09 10:00:00', NULL);
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","60186303"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9.595, 12.0143, -0.700815, 0, 0, -0.713343, b'1', '2005-02-09 10:00:00', 2);
+/*!40000 ALTER TABLE `landblock_instance` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.landblock_instance_l","60971928"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","!40000 ALTER TABLE `landblock_instance` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.landblock_instance_link
+CREATE TABLE IF NOT EXISTS `landblock_instance_link` (
+  `id` int unsigned","60972008"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","/;
+
+-- Dumping structure for table ace_world.landblock_instance_link
+CREATE TABLE IF NOT EXISTS `landblock_instance_link` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","60972061"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Y `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=756880 DEFAULT CHARSE","60972606"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","880 DEFAULT CHARSET=utf8mb3 COMMENT='Weenie Instance Links';
+
+-- Dumping data for table ace_world.landblock_instance_link: ~303,170 rows (approximately)
+DELETE FROM `landblock_instance_link`;
+/*!4","60972788"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","mping data for table ace_world.landblock_instance_link: ~303,170 rows (approximately)
+DELETE FROM `landblock_instance_link`;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT I","60972857"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","_link: ~303,170 rows (approximately)
+DELETE FROM `landblock_instance_link`;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID","60972906"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","lock_instance_link`;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(1, 187906048","60972962"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","50, '2005-02-09 10:00:00'),
+	(12725, 1880719439, 1880719451, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(12726, 18807","61544342"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","51, '2005-02-09 10:00:00'),
+	(24504, 1881800776, 1881800752, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(24505, 18818","62124441"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","28, '2005-02-09 10:00:00'),
+	(35383, 1883004940, 1883004929, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(35384, 18830","62704540"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","76, '2005-02-09 10:00:00'),
+	(46084, 1956536451, 1956536377, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(46085, 19565","63284639"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","45, '2005-02-09 10:00:00'),
+	(56192, 1965732227, 1965731846, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(56193, 19657","63864738"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","84, '2005-02-09 10:00:00'),
+	(66341, 1966891480, 1966891285, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(66342, 19668","64444837"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","58, '2005-02-09 10:00:00'),
+	(76489, 1971622003, 1971622059, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(76490, 19716","65024936"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","12, '2005-02-09 10:00:00'),
+	(86816, 1977921711, 1977921613, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(86817, 19779","65605035"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","90, '2005-02-09 10:00:00'),
+	(97468, 1983152330, 1983152391, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(97469, 19831","66185134"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, '2005-02-09 10:00:00'),
+	(107810, 1992995239, 1992995192, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(107811, 1992","66772754"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","7, '2005-02-09 10:00:00'),
+	(117810, 2006589750, 2006589618, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(117811, 2006","67362853"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3, '2005-02-09 10:00:00'),
+	(128133, 2014314848, 2014314835, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(128134, 2014","67952952"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0, '2005-02-09 10:00:00'),
+	(138267, 2020544931, 2020544944, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(138268, 2020","68543051"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, '2005-02-09 10:00:00'),
+	(148278, 2026897512, 2026897525, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(148279, 2026","69133150"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2, '2005-02-09 10:00:00'),
+	(158397, 2032140485, 2032140483, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(158398, 2032","69723249"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5, '2005-02-09 10:00:00'),
+	(168499, 2037022881, 2037022916, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(168500, 2037","70313348"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0, '2005-02-09 10:00:00'),
+	(178521, 2042462376, 2042462367, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(178522, 2042","70903447"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","7, '2005-02-09 10:00:00'),
+	(188589, 2050896029, 2050895919, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(188590, 2050","71493546"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4, '2005-02-09 10:00:00'),
+	(198593, 2056728994, 2056728705, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(198594, 2056","72083645"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","6, '2005-02-09 10:00:00'),
+	(208622, 2061000863, 2061001047, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(208623, 2061","72673744"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5, '2005-02-09 10:00:00'),
+	(218680, 2066518436, 2066518448, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(218681, 2066","73263843"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3, '2005-02-09 10:00:00'),
+	(228724, 2075713705, 2075713554, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(228725, 2075","73853942"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0, '2005-02-09 10:00:00'),
+	(238755, 2085724297, 2085724321, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(238756, 2085","74444041"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, '2005-02-09 10:00:00'),
+	(248818, 2093662630, 2093662612, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(248819, 2093","75034140"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9, '2005-02-09 10:00:00'),
+	(258832, 2099822759, 2099822900, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(258833, 2099","75624239"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4, '2005-02-09 10:00:00'),
+	(269397, 2111074726, 2111074595, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(269398, 2111","76214338"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, '2021-11-01 00:00:00'),
+	(279833, 1879244800, 1879244822, '2021-11-01 00:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(279834, 1879","76804437"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5, '2021-11-01 00:00:00'),
+	(290397, 1879986508, 1879986696, '2021-11-01 00:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(290398, 1879","77394536"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0, '2021-11-01 00:00:00'),
+	(301424, 1971707957, 1971707961, '2021-11-01 00:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(301425, 1971","77984635"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, '2005-02-09 10:00:00'),
+	(402085, 2103087172, 2103087142, '2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` (`id`, `parent_GUID`, `child_GUID`, `last_Modified`) VALUES
+	(402086, 2103","78574734"
+"landblock_instance","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","02-09 10:00:00'),
+	(756879, 2150002716, 2150002736, '2005-02-09 10:00:00');
+/*!40000 ALTER TABLE `landblock_instance_link` ENABLE KEYS */;
+
+-- Dumping structure for table ace_world.points_of_inter","78785590"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4475"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET character_s","4521"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","4657"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","5670"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET charac","5721"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of thi","5862"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Base\WorldBase.sql","(`parent_GUID`,`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Weenie","6288"
+"landblock_instance","2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance` 
+DROP FOREIGN KEY `wcid_instance`;
+ALTER TABLE `landblock_instance` 
+DROP INDEX `wcid_instance` ;
+;","31"
+"landblock_instance","2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance` 
+DROP FOREIGN KEY `wcid_instance`;
+ALTER TABLE `landblock_instance` 
+DROP INDEX `wcid_instance` ;
+;","99"
+"landblock_instance","2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance_link` 
+ADD UNIQUE INDEX `parent_child_uidx` (`parent_GUID` ASC, `child_GUID` ASC),
+ADD INDEX `child_idx` (`child_GUID` ASC),
+DROP INDEX `parent_child_","31"
+"landblock_instance","2019-02-02-03-Add_LastModified_To_Tables.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-03-Add_LastModified_To_Tables.sql","UMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTER `angles_Z`;
+
+ALTER TABLE `landblock_instance` 
+ADD COLUMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTE","507"
+"landblock_instance","2019-02-02-03-Add_LastModified_To_Tables.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-02-02-03-Add_LastModified_To_Tables.sql","last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTER `is_Link_Child`;
+
+ALTER TABLE `landblock_instance_link` 
+ADD COLUMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW()","640"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","USE `ace_world`;
+
+DROP TRIGGER IF EXISTS `landblock_instance_BEFORE_INSERT`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance","42"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","IF EXISTS `landblock_instance_BEFORE_INSERT`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW","130"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","MITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW.guid >= 0x70000000 && NEW.guid <= 0x7FFFFFFF)
+	THEN","182"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","lue must be between 0x70000000 and 0x7FFFFFFF"";
+	END IF;
+END$$
+DELIMITER ;
+
+DROP TRIGGER IF EXISTS `landblock_instance_BEFORE_UPDATE`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_in","497"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","IF EXISTS `landblock_instance_BEFORE_UPDATE`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_UPDATE` BEFORE UPDATE ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW","585"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","MITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_UPDATE` BEFORE UPDATE ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW.guid >= 0x70000000 && NEW.guid <= 0x7FFFFFFF)
+	THEN","637"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4839"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET character_s","4885"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","5021"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","5969"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET charac","6020"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of thi","6161"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2019-09-14\Base\WorldBase.sql","EY `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Weenie","6710"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4839"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET character_s","4885"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","5021"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","5969"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET charac","6020"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of thi","6161"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Archive\2020-12-29\Base\WorldBase.sql","EY `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Weenie","6710"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4878"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET cha","4924"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","ient     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `landblock_instance` (
+  `guid` int unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this Insta","5070"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","6006"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SE","6057"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","ient     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `landblock_instance_link` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this In","6208"
+"landblock_instance","WorldBase.sql","C:\ACE\Repository\ACE-master\Database\Base\WorldBase.sql","EY `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Ween","6745"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","000 ALTER TABLE `house_portal` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","8517077"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NLOCK TABLES;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET c","8517126"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","lient     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this","8517272"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","block';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance`
+--
+
+LOCK TABLES `landblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_","8518263"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","nt = @saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance`
+--
+
+LOCK TABLES `landblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO","8518303"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","or table `landblock_instance`
+--
+
+LOCK TABLES `landblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `","8518353"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","andblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","8518404"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","105,21168622,42.3104,-41.119,24.012,0.10446,0,0,-0.994529,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","9554001"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","09,30867970,77.771,-52.02,-11.9923,0.910232,0,0,-0.414098,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","10589268"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","627,42271224,54.194,-130,-11.995,-0.707107,0,0,-0.707107,'\0','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","11624546"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","9686,52822319,44.388,-10.2405,-4.3,0.704517,0,0,-0.709687,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","12660237"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","6,772997120,78.8025,70.6893,17.8968,0.954789,0,0,0.297284,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","13695651"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",1285882152,130.78,38.9952,45.625,-0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","14731276"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","86,1387790336,85.1491,39.9706,48.1,0.461749,0,0,-0.887011,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","15766652"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","(1967014173,9686,1407451433,156.248,132.763,21.45,1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","16801786"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","467220304,41.1139,-132.238,6.00495,0.415272,0,0,-0.909697,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","17837345"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","565327923,199.676,-349.249,-29.995,-0.999471,0,0,0.032525,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","18873236"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","8,1632305449,98.5808,-11.4744,0.005,0.738328,0,0,0.674442,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","19908959"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","(1987690641,9686,1738277143,89.2495,29.1409,70.4,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","20944627"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(2001383555,9686,1957364023,43.6416,87.4988,74,1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","21980153"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","9.341,106.827,37.68,0.703549,-0.070844,0.070844,-0.703549,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","23015525"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","7,2225864977,39.1301,161.764,90.05,-0.899176,0,0,0.437587,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","24051018"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","6,2326135073,82.7183,86.5391,91.6,-0.999966,0,0,-0.008289,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","25086510"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(2030043400,9686,2415919828,49.235,-4.38999,8,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","26121976"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","7,2487484690,33.1656,134.589,14.1,-0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","27157467"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(2039853130,9686,2572878091,35.775,77.0012,22,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","28192970"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","2693661033,25.7368,65.4888,52.365,-0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","29228609"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","9,2786000896,64.5674,149.709,32.1,-0.910683,0,0,-0.413105,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","30264239"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","86,2884043037,77.6443,158.472,-1.55,0.707107,0,0,0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","31299828"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","2065162649,11697,2977825084,108.031,34.9591,22.1,-1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","32335457"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",3067609469,28.5492,164.317,31.625,-0.707107,0,0,0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","33371118"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","98,3235709198,59.9967,84.5289,11.5,0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","34406792"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","0'),(2090164264,577,3377856833,52.85,91.45,4.802,1,0,0,0,'\0','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","35442368"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(2097401869,412,3493658910,60.3,123.71,196.8,0,0,0,-1,'\0','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","36478034"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","97,3602514231,118.61,158.676,37.34,0.927836,0,0,-0.372988,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","37513589"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","679,3797876736,60.7095,133.218,0.1,0.902961,0,0,-0.429723,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","38549293"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","48,110.488,108.022,0.005,-0.993601,0,0,-0.11295,'\0','2005-02-09 10:00:00');
+/*!40000 ALTER TABLE `landblock_instance` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `landblock_i","39128370"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","TER TABLE `landblock_instance` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved","39128459"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","TABLES;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101","39128513"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","lient     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of th","39128664"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Y `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=278470 DEFAULT CHARSE","39129221"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Links';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance_link`
+--
+
+LOCK TABLES `landblock_instance_link` WRITE;
+/*!40000 ALTER TABLE `","39129453"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","@saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance_link`
+--
+
+LOCK TABLES `landblock_instance_link` WRITE;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+IN","39129498"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","landblock_instance_link`
+--
+
+LOCK TABLES `landblock_instance_link` WRITE;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT INTO `landblock_instance_link` VALUES (1,187906048","39129553"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","nstance_link` WRITE;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT INTO `landblock_instance_link` VALUES (1,1879060481,1879060480,'2005-02-09 10:00:00'),(2,1879060483,187906","39129609"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","881432065,'2005-02-09 10:00:00'),(19954,1881432076,1881432067,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (19955,1881432076,1881432068,'2005-02-09 10:00:00'),(19956,188143207","40156158"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","944764430,'2005-02-09 10:00:00'),(39698,1944764442,1944764431,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (39699,1944764442,1944764432,'2005-02-09 10:00:00'),(39700,194476444","41182893"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","966477969,'2005-02-09 10:00:00'),(59442,1966477947,1966477521,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (59443,1966477947,1966477943,'2005-02-09 10:00:00'),(59444,196647794","42209628"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","974141318,'2005-02-09 10:00:00'),(79186,1974141351,1974141319,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (79187,1974141351,1974141320,'2005-02-09 10:00:00'),(79188,197414135","43236363"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","983545551,'2005-02-09 10:00:00'),(98930,1983545810,1983545553,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (98931,1983545810,1983545554,'2005-02-09 10:00:00'),(98932,198354581","44263098"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","07621784,'2005-02-09 10:00:00'),(118329,2007622090,2007621785,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (118330,2007622090,2007621786,'2005-02-09 10:00:00'),(118331,2007622","45290223"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","20343884,'2005-02-09 10:00:00'),(137708,2020344069,2020343885,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (137709,2020344069,2020343886,'2005-02-09 10:00:00'),(137710,2020344","46317357"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","31767879,'2005-02-09 10:00:00'),(157087,2031767932,2031767880,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (157088,2031767932,2031767881,'2005-02-09 10:00:00'),(157089,2031767","47344491"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","42061019,'2005-02-09 10:00:00'),(176466,2042060940,2042061020,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (176467,2042060940,2042061021,'2005-02-09 10:00:00'),(176468,2042060","48371625"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","54389866,'2005-02-09 10:00:00'),(195845,2054390178,2054389867,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (195846,2054390178,2054389868,'2005-02-09 10:00:00'),(195847,2054390","49398759"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","66100393,'2005-02-09 10:00:00'),(215224,2066100643,2066100394,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (215225,2066100643,2066100395,'2005-02-09 10:00:00'),(215226,2066100","50425893"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","81767715,'2005-02-09 10:00:00'),(234603,2081767892,2081767716,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (234604,2081767892,2081767717,'2005-02-09 10:00:00'),(234605,2081767","51453027"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","97529192,'2005-02-09 10:00:00'),(253982,2097529202,2097529193,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (253983,2097529202,2097529194,'2005-02-09 10:00:00'),(253984,2097529","52480161"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","16415673,'2005-02-09 10:00:00'),(273361,2116415653,2116415674,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (273362,2116415653,2116415675,'2005-02-09 10:00:00'),(273363,2116415","53507295"
+"landblock_instance","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'2005-02-09 10:00:00'),(278469,2140303361,2140303360,'2005-02-09 10:00:00');
+/*!40000 ALTER TABLE `landblock_instance_link` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `points","53778075"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","000 ALTER TABLE `house_portal` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","9349532"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NLOCK TABLES;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET c","9349581"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","lient     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this","9349727"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","block';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance`
+--
+
+LOCK TABLES `landblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_","9350718"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","nt = @saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance`
+--
+
+LOCK TABLES `landblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO","9350758"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","or table `landblock_instance`
+--
+
+LOCK TABLES `landblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `","9350808"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","andblock_instance` WRITE;
+/*!40000 ALTER TABLE `landblock_instance` DISABLE KEYS */;
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","9350859"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","7987,7864900,168.704,-108.065,-24,-0.520484,0,0,-0.853872,'','2021-11-01 00:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","10386563"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","16384785,122.303,-69.9871,-17.995,-0.751816,0,0,-0.659373,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","11421950"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","08,25362742,-1.1922,-30.7885,-5.99,0.327424,0,0,-0.944878,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","12457522"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",9686,33554813,49.7629,-40.0938,1.7,0.417471,0,0,-0.90869,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","13492867"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",45023832,171.812,-310.072,-29.971,0.684627,0,0,-0.728893,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","14528285"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0:00:00'),(1882660876,278,57803026,20,-24.75,-6,0,0,0,-1,'\0','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","15563864"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0,852951041,17.5596,6.5876,80.3032,0.979301,0,0,-0.20241,'\0','2021-11-01 00:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","16599417"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","957540020,11697,1255866650,80.1098,159.864,76.075,1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","17635093"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","502469,2131,1383268621,23,-130,-42,0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","18670425"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","71530,278,1400373520,24.75,-20,-6,-0.707107,0,0,0.707107,'\0','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","19705528"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1969946629,9686,1454375168,65.6758,38.0605,100.3,-1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","20740965"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1974157410,11697,1521746190,33.2671,79.8325,64.1,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","21776653"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","978503291,9686,1591279924,32.8136,91.8521,152.525,1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","22812452"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0:00'),(1983152298,190,1665663622,100,-100,-5.995,1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","23848117"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1991827521,9686,1804468489,31.8555,84.5278,14.05,-1,0,0,0,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","24883793"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","697,2024931587,154.391,33.82,98.1,-0.730385,0,0,-0.683036,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","25919253"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","(2013274121,30989,2147615035,127.331,-129.997,-6,1,0,0,0,'\0','2021-11-01 00:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","26954724"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","79,2239168512,106.397,35.4639,14.1,0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","27990257"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","332230279,223.869,-10.8392,-71.995,-0.739259,0,0,0.673421,'','2021-11-01 00:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","29025641"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","(2029535422,9686,2407792902,37.402,31.3506,41.95,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","30061110"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","034319394,9686,2484338949,61.7068,133.404,294.45,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","31096582"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","6,2570584339,29.8098,151.254,63.9,-0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","32132103"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1697,2691629323,159.66,148.293,26.1,0.707107,0,0,0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","33167768"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","12,2777022464,40.0744,33.7284,28,-0.707107,0,0,-0.707107,'\0','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","34203401"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",2881356090,128.822,40.975,104.35,-0.999961,0,0,-0.008839,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","35238989"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","79,2973827072,153.594,108.633,34.1,0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","36274599"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","52405387,104.401,-116.598,-33.1917,-0.341883,0,0,0.939743,'','2021-11-07 08:12:46');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","37310191"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","2079428819,11697,3206086924,129.203,133.029,96.1,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","38345894"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","088321033,11698,3348365570,134.972,34.3113,12.45,0,0,0,-1,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","39381535"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","86,3465543680,129.376,148.734,26.2,0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","40417214"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","98,3578855686,132.044,162.558,51.3,0.707107,0,0,-0.707107,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","41452822"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","12679,3732537344,88.9651,45.3892,4.1,0.95656,0,0,0.291537,'','2005-02-09 10:00:00');
+INSERT INTO `landblock_instance` (`guid`, `weenie_Class_Id`, `obj_Cell_Id`, `origin_X`, `origin_Y`, `origin_Z`, `","42488431"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","48,110.488,108.022,0.005,-0.993601,0,0,-0.11295,'\0','2005-02-09 10:00:00');
+/*!40000 ALTER TABLE `landblock_instance` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `landblock_i","43479819"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","TER TABLE `landblock_instance` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved","43479908"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","TABLES;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101","43479962"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","lient     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of th","43480113"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Y `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=307827 DEFAULT CHARSE","43480670"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Links';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance_link`
+--
+
+LOCK TABLES `landblock_instance_link` WRITE;
+/*!40000 ALTER TABLE `","43480902"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","@saved_cs_client */;
+
+--
+-- Dumping data for table `landblock_instance_link`
+--
+
+LOCK TABLES `landblock_instance_link` WRITE;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+IN","43480947"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","landblock_instance_link`
+--
+
+LOCK TABLES `landblock_instance_link` WRITE;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT INTO `landblock_instance_link` VALUES (1,187906048","43481002"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","nstance_link` WRITE;
+/*!40000 ALTER TABLE `landblock_instance_link` DISABLE KEYS */;
+INSERT INTO `landblock_instance_link` VALUES (1,1879060481,1879060480,'2005-02-09 10:00:00'),(2,1879060483,187906","43481058"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","881698329,'2005-02-09 10:00:00'),(22809,1881698318,1881698330,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (22810,1881698318,1881698331,'2005-02-09 10:00:00'),(22811,188169831","44507607"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","952039009,'2005-02-09 10:00:00'),(43668,1952039378,1952039010,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (43669,1952039378,1952039011,'2005-02-09 10:00:00'),(43670,195203937","45534342"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","966506452,'2005-02-09 10:00:00'),(63519,1966506456,1966506453,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (63520,1966506456,1966506454,'2005-02-09 10:00:00'),(63521,196650645","46561077"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","976463621,'2005-02-09 10:00:00'),(83512,1976463781,1976463622,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (83513,1976463781,1976463623,'2005-02-09 10:00:00'),(83514,197646378","47587812"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","87875243,'2005-02-09 10:00:00'),(103552,1987875234,1987875248,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (103553,1987875235,1987875076,'2005-02-09 10:00:00'),(103554,1987875","48614607"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","10636562,'2005-02-09 10:00:00'),(122960,2010636605,2010636563,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (122961,2010636605,2010636564,'2005-02-09 10:00:00'),(122962,2010636","49641741"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","24272032,'2005-02-09 10:00:00'),(142480,2024272291,2024272033,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (142481,2024272291,2024272034,'2005-02-09 10:00:00'),(142482,2024272","50668875"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","33733646,'2005-02-09 10:00:00'),(161923,2033734055,2033733647,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (161924,2033734055,2033733648,'2005-02-09 10:00:00'),(161925,2033734","51696009"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","47127732,'2005-02-09 10:00:00'),(181344,2047127720,2047127736,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (181345,2047127720,2047127982,'2005-02-09 10:00:00'),(181346,2047127","52723143"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","57994261,'2005-02-09 10:00:00'),(200775,2057994274,2057994262,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (200776,2057994274,2057994263,'2005-02-09 10:00:00'),(200777,2057994","53750277"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","67337286,'2005-02-09 10:00:00'),(220189,2067337281,2067337300,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (220190,2067337281,2067337301,'2005-02-09 10:00:00'),(220191,2067337","54777411"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","86154242,'2005-02-09 10:00:00'),(239631,2086154306,2086154243,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (239632,2086154306,2086154244,'2005-02-09 10:00:00'),(239633,2086154","55804545"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","99823051,'2005-02-09 10:00:00'),(259059,2099822765,2099823052,'2005-02-09 10:00:00');
+INSERT INTO `landblock_instance_link` VALUES (259060,2099822765,2099823053,'2005-02-09 10:00:00'),(259061,2099822","56831679"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","79134289,'2019-02-10 00:00:00'),(278631,1879134263,1879134290,'2019-02-10 00:00:00');
+INSERT INTO `landblock_instance_link` VALUES (278632,1879134263,1879134291,'2019-02-10 00:00:00'),(278633,1879134","57858813"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","28520114,'2019-02-10 00:00:00'),(298010,1928520109,1928520115,'2019-02-10 00:00:00');
+INSERT INTO `landblock_instance_link` VALUES (298011,1928520109,1928520116,'2019-02-10 00:00:00'),(298012,1928520","58885947"
+"landblock_instance","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","'2019-02-10 00:00:00'),(307826,2140386120,2140386152,'2019-02-10 00:00:00');
+/*!40000 ALTER TABLE `landblock_instance_link` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `points","59406251"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4475"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET character_s","4521"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","4657"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","5670"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET charac","5721"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of thi","5862"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Base\WorldBase.sql","(`parent_GUID`,`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Weenie","6288"
+"landblock_instance","2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance` 
+DROP FOREIGN KEY `wcid_instance`;
+ALTER TABLE `landblock_instance` 
+DROP INDEX `wcid_instance` ;
+;","31"
+"landblock_instance","2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-00-Drop_FK_On_Landblock_Instance.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance` 
+DROP FOREIGN KEY `wcid_instance`;
+ALTER TABLE `landblock_instance` 
+DROP INDEX `wcid_instance` ;
+;","99"
+"landblock_instance","2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-02-Changes_for_Landblock_Instance_Links.sql","USE `ace_world`;
+
+ALTER TABLE `landblock_instance_link` 
+ADD UNIQUE INDEX `parent_child_uidx` (`parent_GUID` ASC, `child_GUID` ASC),
+ADD INDEX `child_idx` (`child_GUID` ASC),
+DROP INDEX `parent_child_","31"
+"landblock_instance","2019-02-02-03-Add_LastModified_To_Tables.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-03-Add_LastModified_To_Tables.sql","UMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTER `angles_Z`;
+
+ALTER TABLE `landblock_instance` 
+ADD COLUMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTE","507"
+"landblock_instance","2019-02-02-03-Add_LastModified_To_Tables.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-02-02-03-Add_LastModified_To_Tables.sql","last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() AFTER `is_Link_Child`;
+
+ALTER TABLE `landblock_instance_link` 
+ADD COLUMN `last_Modified` DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW()","640"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","USE `ace_world`;
+
+DROP TRIGGER IF EXISTS `landblock_instance_BEFORE_INSERT`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance","42"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","IF EXISTS `landblock_instance_BEFORE_INSERT`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW","130"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","MITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_INSERT` BEFORE INSERT ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW.guid >= 0x70000000 && NEW.guid <= 0x7FFFFFFF)
+	THEN","182"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","lue must be between 0x70000000 and 0x7FFFFFFF"";
+	END IF;
+END$$
+DELIMITER ;
+
+DROP TRIGGER IF EXISTS `landblock_instance_BEFORE_UPDATE`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_in","497"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","IF EXISTS `landblock_instance_BEFORE_UPDATE`;
+
+DELIMITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_UPDATE` BEFORE UPDATE ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW","585"
+"landblock_instance","2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-04-29\Updates\World\2019-03-06-00-Add_Triggers_To_LandblockInstance.sql","MITER $$
+CREATE DEFINER = CURRENT_USER TRIGGER `landblock_instance_BEFORE_UPDATE` BEFORE UPDATE ON `landblock_instance` FOR EACH ROW
+BEGIN
+	IF !(NEW.guid >= 0x70000000 && NEW.guid <= 0x7FFFFFFF)
+	THEN","637"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4839"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET character_s","4885"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","5021"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","5969"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET charac","6020"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of thi","6161"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2019-09-14\Base\WorldBase.sql","EY `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Weenie","6710"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4839"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET character_s","4885"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance` (
+  `guid` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this I","5021"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","5969"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+ SET charac","6020"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","aved_cs_client     = @@character_set_client */;
+ SET character_set_client = utf8mb4 ;
+CREATE TABLE `landblock_instance_link` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of thi","6161"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Archive\2020-12-29\Base\WorldBase.sql","EY `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='Weenie","6710"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","ations';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client","4878"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance`
+--
+
+DROP TABLE IF EXISTS `landblock_instance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET cha","4924"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","ient     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `landblock_instance` (
+  `guid` int unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this Insta","5070"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","dblock';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_","6006"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","_cs_client */;
+
+--
+-- Table structure for table `landblock_instance_link`
+--
+
+DROP TABLE IF EXISTS `landblock_instance_link`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SE","6057"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","ient     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `landblock_instance_link` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT 'Unique Id of this In","6208"
+"landblock_instance","WorldBase.sql","C:\ACE\Server\DatabaseSetupScripts\Base\WorldBase.sql","EY `child_idx` (`child_GUID`),
+  CONSTRAINT `instance_link` FOREIGN KEY (`parent_GUID`) REFERENCES `landblock_instance` (`guid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Ween","6745"

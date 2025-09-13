@@ -1,0 +1,284 @@
+"Term","File","FullPath","Context","MatchIndex"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","hwest Marae Peace Gen'),
+	(27748, 11122, 34, 'SouthWestPeace'),
+	(27749, 11192, 1, 'Far Direlands Master Gen'),
+	(27750, 11193, 1, 'North Tethana Master Gen'),
+	(27751, 11194, 1, 'West Osteth Mast","213989773"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","uthWestPeace'),
+	(27749, 11192, 1, 'Far Direlands Master Gen'),
+	(27750, 11193, 1, 'North Tethana Master Gen'),
+	(27751, 11194, 1, 'West Osteth Master Gen'),
+	(27757, 11333, 1, 'Butterfly Generato","213989822"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","nds Master Gen'),
+	(27750, 11193, 1, 'North Tethana Master Gen'),
+	(27751, 11194, 1, 'West Osteth Master Gen'),
+	(27757, 11333, 1, 'Butterfly Generator (Linkable)'),
+	(27758, 11333, 34, 'Butterfly","213989869"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ale'),
+	(66352, 72486, 4, 'Sho'),
+	(66353, 72486, 5, 'Stopgap'),
+	(66354, 72487, 1, 'Vicar Blade Master Gen'),
+	(66355, 72487, 3, 'Male'),
+	(66356, 72487, 4, 'Sho'),
+	(66357, 72487, 5, 'Stopgap'","215680775"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(79453, 10777, 1, 'Augmented Drudge Camp Generator'),
+	(79454, 11195, 1, 'Northeast Marae Plateau Master Gen'),
+	(79455, 11196, 1, 'North Marae Plateau Master Gen'),
+	(79456, 11197, 1, 'Northwest","216545028"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(79454, 11195, 1, 'Northeast Marae Plateau Master Gen'),
+	(79455, 11196, 1, 'North Marae Plateau Master Gen'),
+	(79456, 11197, 1, 'Northwest Marae Plateau Master Gen'),
+	(79457, 11198, 1, 'Southe","216545083"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(79455, 11196, 1, 'North Marae Plateau Master Gen'),
+	(79456, 11197, 1, 'Northwest Marae Plateau Master Gen'),
+	(79457, 11198, 1, 'Southeast Marae Plateau Master Gen'),
+	(79458, 11199, 1, 'Southw","216545142"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9456, 11197, 1, 'Northwest Marae Plateau Master Gen'),
+	(79457, 11198, 1, 'Southeast Marae Plateau Master Gen'),
+	(79458, 11199, 1, 'Southwest Marae Plateau Master Gen'),
+	(79459, 15759, 1, 'Linkab","216545201"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9457, 11198, 1, 'Southeast Marae Plateau Master Gen'),
+	(79458, 11199, 1, 'Southwest Marae Plateau Master Gen'),
+	(79459, 15759, 1, 'Linkable Item Generator'),
+	(79460, 21171, 1, 'Low Central Shado","216545260"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","one Gen'),
+	(79620, 70367, 34, 'bloodstonestockpiledead'),
+	(79621, 70372, 1, 'Inner Sea Invasion Master Gen'),
+	(79622, 70374, 1, 'Inner Sea Invasion Camp Gen'),
+	(79623, 70375, 1, 'Gearknight Lo","216553374"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Ore Fragment Gen'),
+	(79631, 70704, 34, 'brightstockpiledead'),
+	(79632, 70713, 1, 'Iron Blade Warmaster Gen'),
+	(79633, 70800, 1, 'Gearall the Shield Gen'),
+	(79634, 70801, 1, 'Iron Blade Oversee","216553915"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","77, 1, 'VeryMadCowBossStart'),
+	(79693, 71077, 34, 'VeryMadCowBossStart'),
+	(79694, 71085, 1, 'MC Master Gen'),
+	(79695, 71086, 1, 'MC Moarsman Temple Camp Gen'),
+	(79696, 71087, 1, 'MC Random Cam","216556587"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1128, 1, 'FB Knath Camp Gen'),
+	(79724, 71129, 1, 'FB Rare Spawn Gen'),
+	(79725, 71131, 1, 'GYColoMaster Gen'),
+	(79726, 71131, 34, 'GYColoInProgress'),
+	(79727, 71132, 1, 'GYColoWave2 Gen'),
+	(7","216557938"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Paradox Outer Peace Gen'),
+	(80078, 72088, 34, 'ParadoxPeace'),
+	(80079, 72089, 1, 'Paradox Inner Master Gen'),
+	(80080, 72090, 1, 'Paradox Outer Master Gen'),
+	(80081, 72093, 1, 'Sealed Passage G","216575069"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ParadoxPeace'),
+	(80079, 72089, 1, 'Paradox Inner Master Gen'),
+	(80080, 72090, 1, 'Paradox Outer Master Gen'),
+	(80081, 72093, 1, 'Sealed Passage Guard Gen'),
+	(80082, 72104, 1, 'Splinter of Ange","216575118"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","34, 'LadyMhoireWin'),
+	(80154, 72233, 1, 'Noble Remains Gen'),
+	(80155, 72235, 1, 'Mhoire Castle Master Gen'),
+	(80156, 72237, 1, 'Mhoire Castle Northeast Tower Portal Gen'),
+	(80157, 72239, 1, '","216578593"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","n'),
+	(80157, 72239, 1, 'Shade of Lord Rytheran Gen'),
+	(80158, 72240, 1, 'Mhoire Oubliette Glyph Master Gen'),
+	(80159, 72241, 1, 'Mhoire Oubliette Master Gen'),
+	(80160, 72242, 1, 'Mhoire Oublie","216578767"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(80158, 72240, 1, 'Mhoire Oubliette Glyph Master Gen'),
+	(80159, 72241, 1, 'Mhoire Oubliette Master Gen'),
+	(80160, 72242, 1, 'Mhoire Oubliette Glyph Pyre Gen'),
+	(80161, 72243, 1, 'Mhoire Ou","216578819"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","eset Stopgap Gen'),
+	(80295, 72525, 1, 'Mysterious Hatch Gen'),
+	(80296, 72546, 1, 'Hoshino Outer Master Gen'),
+	(80297, 72547, 1, 'Hoshino Inner Master Gen'),
+	(80298, 72548, 1, 'Hoshino Outer Tw","216585105"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","us Hatch Gen'),
+	(80296, 72546, 1, 'Hoshino Outer Master Gen'),
+	(80297, 72547, 1, 'Hoshino Inner Master Gen'),
+	(80298, 72548, 1, 'Hoshino Outer Two Pod Gen'),
+	(80299, 72549, 1, 'Hoshino Outer T","216585154"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","High Swarm D Gen'),
+	(80317, 72690, 34, 'NorthHighSwarmD'),
+	(80318, 72691, 1, 'North Marae High Master Gen'),
+	(80319, 72691, 34, 'MaraeHighInvasion'),
+	(80320, 72699, 1, 'North East Marae High","216586152"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","arm D Gen'),
+	(80351, 72714, 34, 'NorthWestHighSwarmD'),
+	(80352, 72731, 1, 'Northeast Marae High Master Gen'),
+	(80353, 72731, 34, 'MaraeHighInvasion'),
+	(80354, 72732, 1, 'Southeast Marae High M","216587899"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Master Gen'),
+	(80353, 72731, 34, 'MaraeHighInvasion'),
+	(80354, 72732, 1, 'Southeast Marae High Master Gen'),
+	(80355, 72732, 34, 'MaraeHighInvasion'),
+	(80356, 72733, 1, 'Southwest Marae High M","216587998"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Master Gen'),
+	(80355, 72732, 34, 'MaraeHighInvasion'),
+	(80356, 72733, 1, 'Southwest Marae High Master Gen'),
+	(80357, 72733, 34, 'MaraeHighInvasion'),
+	(80358, 72734, 1, 'Northwest Marae High M","216588097"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Master Gen'),
+	(80357, 72733, 34, 'MaraeHighInvasion'),
+	(80358, 72734, 1, 'Northwest Marae High Master Gen'),
+	(80359, 72734, 34, 'MaraeHighInvasion'),
+	(80360, 72754, 1, 'Acid Zenith Gen'),
+	(","216588196"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Aerbax Master 2 Gen'),
+	(80409, 73151, 34, 'aerbaxmaster2'),
+	(80410, 73157, 1, 'Essence Chambers Master Gen'),
+	(80411, 73158, 1, 'Essence Chambers Essence Gen'),
+	(80412, 73159, 1, 'Essence Cham","216590681"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(80496, 80228, 1, 'Royal Wedding Anniversary Stopgap Gen'),
+	(80497, 80231, 1, 'Ghost Hunter Master Generator'),
+	(80498, 80232, 1, 'Ghost Hunter Local Generator'),
+	(80499, 80310, 1, 'Freebo","216594835"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",",
+	(80684, 87053, 1, 'Empyrean Rescue Armored Guardian Gen'),
+	(80685, 87055, 1, 'Empyrean Rescue Master Gen'),
+	(80686, 87056, 1, 'Aerbax\'s Shadow 1 Gen'),
+	(80687, 87056, 34, 'aerbaxshadow1even","216604465"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","7308, 1, 'Bosh Bosh 2 Gen'),
+	(80818, 87309, 1, 'Bosh Bosh 3 Gen'),
+	(80819, 87310, 1, 'Bosh Bosh Master Gen'),
+	(80820, 87321, 1, 'Putrid Moar Generator'),
+	(80821, 87324, 1, 'Burun Shaman 1 Gen'","216611133"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","tor'),
+	(80930, 87521, 1, 'Targors Cave Mukkir Generator'),
+	(80931, 87558, 1, 'Lair of the Magus Master Generator'),
+	(80932, 87559, 1, 'Lair of the Magus Generator'),
+	(80933, 87565, 1, 'Dericos","216616970"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","erEvent'),
+	(80963, 87778, 1, 'Prodigal Harby Creature Gen'),
+	(80964, 87779, 1, 'Prodigal Shadow Master Gen'),
+	(80965, 87779, 34, 'ProdigalShadowWaveEvent'),
+	(80966, 87780, 1, 'Prodigal Shadow","216618792"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(80973, 87785, 34, 'ProdigalShadowAttackableEvent'),
+	(80974, 87787, 1, 'Prodigal Shadow Wave 1 Master Gen'),
+	(80975, 87788, 1, 'Prodigal Shadow Wave 2 Master Gen'),
+	(80976, 87789, 1, 'Prodiga","216619319"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(80974, 87787, 1, 'Prodigal Shadow Wave 1 Master Gen'),
+	(80975, 87788, 1, 'Prodigal Shadow Wave 2 Master Gen'),
+	(80976, 87789, 1, 'Prodigal Shadow Wave 3 Master Gen'),
+	(80977, 87792, 1, 'Raymond","216619377"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(80975, 87788, 1, 'Prodigal Shadow Wave 2 Master Gen'),
+	(80976, 87789, 1, 'Prodigal Shadow Wave 3 Master Gen'),
+	(80977, 87792, 1, 'Raymond Event Gen'),
+	(80978, 87792, 34, 'GiftGopherEvent'),
+	(","216619435"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","inal Gen'),
+	(81011, 87845, 1, 'Upper Catacombs Generator'),
+	(81012, 87850, 1, 'RBGauntletArena1 Master Generator'),
+	(81013, 87850, 34, 'RBGauntletArena1Event'),
+	(81014, 87851, 1, 'Gauntlet Sta","216621089"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","e 3 Gen'),
+	(81023, 87861, 1, 'Gauntlet Stage2 Wave 4 Gen'),
+	(81024, 87864, 1, 'RBGauntletArena2 Master Generator'),
+	(81025, 87864, 34, 'RBGauntletArena2Event'),
+	(81026, 87865, 1, 'RB Gauntlet","216621706"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","r'),
+	(81029, 87867, 1, 'RB Gauntlet A2 Stopgap Generator'),
+	(81030, 87876, 1, 'CHGauntletArena1 Master Generator'),
+	(81031, 87876, 34, 'CHGauntletArena1Event'),
+	(81032, 87878, 1, 'Gauntlet Sta","216622029"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4 Gen'),
+	(81040, 87892, 1, 'Gauntlet Stage5 Wave 1 Gen'),
+	(81041, 87893, 1, 'RB Gauntlet Stage5 Master Gen'),
+	(81042, 87896, 1, 'Gauntlet Stage6 Wave 1 Gen'),
+	(81043, 87897, 1, 'Gauntlet Stage","216622595"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Gen'),
+	(81072, 87941, 1, 'Gauntlet Stage12 Wave 4 Gen'),
+	(81073, 87970, 1, 'CH Gauntlet Stage5 Master Gen'),
+	(81074, 87973, 1, 'CH Gauntlet Arena1 Booter Gen'),
+	(81075, 87973, 34, 'CHGauntlet","216624255"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Booter'),
+	(81076, 87974, 1, 'CH Gauntlet Stage5 Exit Gen'),
+	(81077, 87991, 1, 'CHGauntletArena2 Master Generator'),
+	(81078, 87991, 34, 'CHGauntletArena2Event'),
+	(81079, 87992, 1, 'CH Gauntlet","216624463"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","),
+	(81082, 87999, 1, 'EW Gauntlet A2 Stopgap Generator'),
+	(81083, 88032, 1, 'EW Gauntlet Stage5 Master Gen'),
+	(81084, 88035, 1, 'EW Gauntlet Arena1 Booter Gen'),
+	(81085, 88035, 34, 'EWGauntlet","216624788"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Booter'),
+	(81086, 88036, 1, 'EW Gauntlet Stage5 Exit Gen'),
+	(81087, 88056, 1, 'EWGauntletArena1 Master Generator'),
+	(81088, 88056, 34, 'EWGauntletArena1Event'),
+	(81089, 88057, 1, 'EWGauntletAr","216624996"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","r Generator'),
+	(81088, 88056, 34, 'EWGauntletArena1Event'),
+	(81089, 88057, 1, 'EWGauntletArena2 Master Generator'),
+	(81090, 88057, 34, 'EWGauntletArena2Event'),
+	(81091, 88058, 1, 'EW Gauntlet","216625101"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","l Basement Gen'),
+	(81100, 88098, 1, 'Fowl Basement Feather Gen'),
+	(81101, 88106, 1, 'Moars Test Master Generator'),
+	(81102, 88107, 1, 'Moars Raging Generator'),
+	(81103, 88108, 1, 'Moars Enrage","216625727"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Raging Generator'),
+	(81103, 88108, 1, 'Moars Enraged Generator'),
+	(81107, 88123, 1, 'Wasp Test Master Generator'),
+	(81108, 88124, 1, 'Swamp Phyntos Wasp Generator'),
+	(81110, 88126, 1, 'Gurog","216625873"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",",
+	(81111, 88127, 1, 'Gurog Test Green Portal Energy Generator'),
+	(81112, 88140, 1, 'Margul Test Master Generator'),
+	(81113, 88150, 1, 'Grievver Test Master Generator'),
+	(81114, 88151, 1, 'Grie","216626108"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","enerator'),
+	(81112, 88140, 1, 'Margul Test Master Generator'),
+	(81113, 88150, 1, 'Grievver Test Master Generator'),
+	(81114, 88151, 1, 'Grievver Violator Generator'),
+	(81115, 88155, 1, 'Drudge","216626163"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","r Generator'),
+	(81114, 88151, 1, 'Grievver Violator Generator'),
+	(81115, 88155, 1, 'Drudge Test Master Generator'),
+	(81116, 88156, 1, 'Drudge Wilter Generator'),
+	(81117, 88162, 1, 'Remoran Tes","216626268"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ster Generator'),
+	(81116, 88156, 1, 'Drudge Wilter Generator'),
+	(81117, 88162, 1, 'Remoran Test Master Generator'),
+	(81118, 88168, 1, 'Mukkir Test Master Generator'),
+	(81119, 88192, 1, 'Renega","216626370"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Generator'),
+	(81117, 88162, 1, 'Remoran Test Master Generator'),
+	(81118, 88168, 1, 'Mukkir Test Master Generator'),
+	(81119, 88192, 1, 'Renegade Fortress Generator'),
+	(81120, 88206, 1, 'Temple","216626423"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","nerator'),
+	(81152, 88331, 34, 'SclavusSantaEvent'),
+	(81153, 88348, 1, 'Sclavus Santa\'s Present Master Generator'),
+	(81154, 88348, 34, 'SclavusSantaEvent'),
+	(81155, 88349, 1, 'Present Pattern","216628331"
+"Master Gen","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(97508, 72224, 1, 'GY Night Pyre Champion Camp Gen'),
+	(97509, 70340, 1, 'Direlands Invasion Master Gen'),
+	(97514, 36519, 1, 'Colosseum Coin Collector'),
+	(97515, 36519, 5, 'Colosseum Vendor","217609794"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","1122,1,'Southwest Marae Peace Gen'),(27748,11122,34,'SouthWestPeace'),(27749,11192,1,'Far Direlands Master Gen'),(27750,11193,1,'North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27","105589532"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","11122,34,'SouthWestPeace'),(27749,11192,1,'Far Direlands Master Gen'),(27750,11193,1,'North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master","105589575"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",'Far Direlands Master Gen'),(27750,11193,1,'North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Platea","105589616"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","thana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Platea","105589669"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ster Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Pl","105589718"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ster Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Pl","105589771"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly Generato","105589824"
+"Master Gen","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly Generator (Linkable)'),(27758,11333,34,'ButterflySwarmEvent')","105589877"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1122,1,'Southwest Marae Peace Gen'),(27748,11122,34,'SouthWestPeace'),(27749,11192,1,'Far Direlands Master Gen'),(27750,11193,1,'North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27","143389020"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","11122,34,'SouthWestPeace'),(27749,11192,1,'Far Direlands Master Gen'),(27750,11193,1,'North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master","143389063"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",'Far Direlands Master Gen'),(27750,11193,1,'North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Platea","143389104"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","thana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Platea","143389157"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ster Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Pl","143389206"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ster Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Pl","143389259"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly Generato","143389312"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly Generator (Linkable)'),(27758,11333,34,'ButterflySwarmEvent')","143389365"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",(65361,72486,3,'Male'),(65362,72486,4,'Sho'),(65363,72486,5,'Stopgap'),(65364,72487,1,'Vicar Blade Master Gen'),(65365,72487,3,'Male'),(65366,72487,4,'Sho'),(65367,72487,5,'Stopgap'),(65368,72488,1,'","144887634"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","t Aetherium Ore Fragment Gen'),(76740,70704,34,'brightstockpiledead'),(76741,70713,1,'Iron Blade Warmaster Gen'),(76742,70800,1,'Gearall the Shield Gen'),(76743,70801,1,'Iron Blade Overseer Gen'),(767","145651899"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","2'),(76801,71077,1,'VeryMadCowBossStart'),(76802,71077,34,'VeryMadCowBossStart'),(76803,71085,1,'MC Master Gen'),(76804,71086,1,'MC Moarsman Temple Camp Gen'),(76805,71087,1,'MC Random Camp Gen'),(768","145654355"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","90,72088,1,'Paradox Outer Peace Gen'),(77191,72088,34,'ParadoxPeace'),(77192,72089,1,'Paradox Inner Master Gen'),(77193,72090,1,'Paradox Outer Master Gen'),(77194,72093,1,'Sealed Passage Guard Gen'),(","145673181"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1,72088,34,'ParadoxPeace'),(77192,72089,1,'Paradox Inner Master Gen'),(77193,72090,1,'Paradox Outer Master Gen'),(77194,72093,1,'Sealed Passage Guard Gen'),(77195,72104,1,'Splinter of Anger Gen'),(771","145673224"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",(77266,72232,34,'LadyMhoireWin'),(77267,72233,1,'Noble Remains Gen'),(77268,72235,1,'Mhoire Castle Master Gen'),(77269,72237,1,'Mhoire Castle Northeast Tower Portal Gen'),(77270,72239,1,'Shade of Lor","145676359"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","er Portal Gen'),(77270,72239,1,'Shade of Lord Rytheran Gen'),(77271,72240,1,'Mhoire Oubliette Glyph Master Gen'),(77272,72241,1,'Mhoire Oubliette Master Gen'),(77273,72242,1,'Mhoire Oubliette Glyph Py","145676515"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Rytheran Gen'),(77271,72240,1,'Mhoire Oubliette Glyph Master Gen'),(77272,72241,1,'Mhoire Oubliette Master Gen'),(77273,72242,1,'Mhoire Oubliette Glyph Pyre Gen'),(77274,72243,1,'Mhoire Oubliette Glyp","145676561"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1,'Hoshino Reset Stopgap Gen'),(77394,72525,1,'Mysterious Hatch Gen'),(77395,72546,1,'Hoshino Outer Master Gen'),(77396,72547,1,'Hoshino Inner Master Gen'),(77397,72548,1,'Hoshino Outer Two Pod Gen'),","145681476"
+"Master Gen","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",1,'Mysterious Hatch Gen'),(77395,72546,1,'Hoshino Outer Master Gen'),(77396,72547,1,'Hoshino Inner Master Gen'),(77397,72548,1,'Hoshino Outer Two Pod Gen'),(77398,72549,1,'Hoshino Outer Three Pod Gen","145681519"

@@ -1,0 +1,845 @@
+"Term","File","FullPath","Context","MatchIndex"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'Neydisa', 42828, '2023-06-05 01:01:03'),
+	(82, 'Outpost', 43003, '2023-06-05 01:01:03'),
+	(83, 'Plateau', 42812, '2023-06-05 01:01:03'),
+	(84, 'Qalabar', 42833, '2023-06-05 01:01:03'),
+	(85, 'Re","78788488"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(4385, 'RingQuest01', 72000, -1, 'Give MenhirBell to any of the five Tumerok drummers on the Marae Plateau', '2021-11-01 00:00:00', 0, 2),
+	(4386, 'RingQuest02', 72000, -1, 'Give MenhirRubbleE to Me","79160983"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL, NULL, '2005-02-09 10:00:00'),
+	(3020, 'Greater Battle Dungeon Sending from Plateau', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","82718572"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL, NULL, '2005-02-09 10:00:00'),
+	(3029, 'Lesser Battle Dungeon Sending from Plateau', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","82722555"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2005-02-09 10:00:00'),
+	(3626, 'Portal to the Marescent Plateau Base', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","82977228"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","12, '2021-11-01 00:00:00'),
+	(2499, 'craterlakeweaponsmith', 12, '2005-02-09 10:00:00'),
+	(2500, 'plateaushopkeep', 12, '2021-11-01 00:00:00'),
+	(2501, 'plateauscribe', 12, '2005-02-09 10:00:00'),","85047748"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ith', 12, '2005-02-09 10:00:00'),
+	(2500, 'plateaushopkeep', 12, '2021-11-01 00:00:00'),
+	(2501, 'plateauscribe', 12, '2005-02-09 10:00:00'),
+	(2502, 'plateautailor', 12, '2005-02-09 10:00:00'),","85047804"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","pkeep', 12, '2021-11-01 00:00:00'),
+	(2501, 'plateauscribe', 12, '2005-02-09 10:00:00'),
+	(2502, 'plateautailor', 12, '2005-02-09 10:00:00'),
+	(2503, 'plateaujeweler', 12, '2021-11-01 00:00:00'),","85047858"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","cribe', 12, '2005-02-09 10:00:00'),
+	(2502, 'plateautailor', 12, '2005-02-09 10:00:00'),
+	(2503, 'plateaujeweler', 12, '2021-11-01 00:00:00'),
+	(2504, 'doorinnerdungeon', 19, '2005-02-09 10:00:00')","85047912"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","staff', 35, '2005-02-09 10:00:00'),
+	(2548, 'sceptre', 35, '2005-02-09 10:00:00'),
+	(2549, 'portalplateautop', 7, '2005-02-09 10:00:00'),
+	(2550, 'portalplateaubase', 7, '2005-02-09 10:00:00'),
+	(","85050426"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","35, '2005-02-09 10:00:00'),
+	(2549, 'portalplateautop', 7, '2005-02-09 10:00:00'),
+	(2550, 'portalplateaubase', 7, '2005-02-09 10:00:00'),
+	(2551, 'portalinnerdungeon', 7, '2005-02-09 10:00:00'),","85050482"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","hana', 7, '2005-02-09 10:00:00'),
+	(4041, 'portalkara', 7, '2021-11-01 00:00:00'),
+	(4042, 'portalplateau', 7, '2021-11-01 00:00:00'),
+	(4043, 'portalsawato', 7, '2021-11-01 00:00:00'),
+	(4044, 'p","85140006"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","nfrore', 44, '2005-02-09 10:00:00'),
+	(5873, 'sealdericost', 22, '2005-02-09 10:00:00'),
+	(5874, 'plateaumairisa', 10, '2022-09-20 00:15:08'),
+	(5875, 'portalfrorepeak', 7, '2005-02-09 10:00:00'),","85241629"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2005-02-09 10:00:00'),
+	(6112, 'portalallegiancehallzaikhal', 7, '2005-02-09 10:00:00'),
+	(6113, 'plateauspicemerchant', 12, '2005-02-09 10:00:00'),
+	(6114, 'portalmountainfortress', 7, '2021-11-08","85256200"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","-09 10:00:00'),
+	(11194, 'dires3mastergen-xp', 1, '2005-02-09 10:00:00'),
+	(11195, 'northeastmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11196, 'northmaraeplateaumastergen-xp', 1, '2022","85545193"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0'),
+	(11195, 'northeastmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11196, 'northmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11197, 'northwestmaraeplateaumastergen-xp', 1, '","85545263"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5'),
+	(11196, 'northmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11197, 'northwestmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11198, 'southeastmaraeplateaumastergen-xp', 1, '","85545337"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(11197, 'northwestmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11198, 'southeastmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11199, 'southwestmaraeplateaumastergen-xp', 1, '","85545411"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(11198, 'southeastmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11199, 'southwestmaraeplateaumastergen-xp', 1, '2022-06-21 15:22:25'),
+	(11200, 'menhirdrummerne-xp', 10, '2022-12-04 19:","85545485"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0:00:00'),
+	(11956, 'portalmanumetplains-xp', 7, '2005-02-09 10:00:00'),
+	(11957, 'portalmarescentplateaudown-xp', 7, '2005-02-09 10:00:00'),
+	(11958, 'portalmarescentplateauup-xp', 7, '2005-02-09","85590954"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(11957, 'portalmarescentplateaudown-xp', 7, '2005-02-09 10:00:00'),
+	(11958, 'portalmarescentplateauup-xp', 7, '2005-02-09 10:00:00'),
+	(11959, 'portalmarescenttimarudown-xp', 7, '2005-02-09 1","85591024"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2-09 10:00:00'),
+	(12537, 'portalpavannevalefreehold', 7, '2005-02-09 10:00:00'),
+	(12538, 'portalplateauhollowsettlement', 7, '2005-02-09 10:00:00'),
+	(12539, 'portalprosperriverheadwaters', 7, '2","85625663"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'2005-02-09 10:00:00'),
+	(12643, 'pavannevalefreeholdsign', 1, '2005-02-09 10:00:00'),
+	(12644, 'plateauhollowsettlementsign', 1, '2005-02-09 10:00:00'),
+	(12645, 'prosperriverheadwaterssign', 1,","85632366"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9 10:00:00'),
+	(14623, 'portaleastmorntidevillas', 7, '2005-02-09 10:00:00'),
+	(14624, 'portaleastplateauvilla', 7, '2005-02-09 10:00:00'),
+	(14625, 'portalembara', 7, '2005-02-09 10:00:00'),
+	(14","85746654"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","005-02-09 10:00:00'),
+	(14693, 'eastmorntidevillassign', 1, '2005-02-09 10:00:00'),
+	(14694, 'eastplateauvillasign', 1, '2005-02-09 10:00:00'),
+	(14695, 'embarasign', 1, '2005-02-09 10:00:00'),
+	(","85750955"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5-02-09 10:00:00'),
+	(25987, 'nantobattledungeonportalnpc', 10, '2005-02-09 10:00:00'),
+	(25988, 'plateaubattledungeonportalnpc', 10, '2005-02-09 10:00:00'),
+	(25989, 'qalabarbattledungeonportalnpc","86368663"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",":00'),
+	(26156, 'gemportaleastmorntidevillas', 38, '2021-11-01 00:00:00'),
+	(26157, 'gemportaleastplateauvilla', 38, '2021-11-01 00:00:00'),
+	(26158, 'gemportaleastrithwicestates', 38, '2021-11-01","86379438"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0:00:00'),
+	(26316, 'gemportalplainsviewcottages', 38, '2021-11-01 00:00:00'),
+	(26317, 'gemportalplateauhollowsettlement', 38, '2021-11-01 00:00:00'),
+	(26318, 'gemportalpointtremblant', 38, '2021","86390147"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","-02-09 10:00:00'),
+	(26791, 'eastmorntidevillasvendor', 12, '2005-02-09 10:00:00'),
+	(26792, 'eastplateauvillavendor', 12, '2005-02-09 10:00:00'),
+	(26793, 'eastrithwicestatesvendor', 12, '2005-02-","86419650"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2005-02-09 10:00:00'),
+	(26951, 'plainsviewcottagesvendor', 12, '2005-02-09 10:00:00'),
+	(26952, 'plateauhollowsettlementvendor', 12, '2005-02-09 10:00:00'),
+	(26953, 'pointtremblantvendor', 12, '2","86429879"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","21-11-01 00:00:00'),
+	(42758, 'ace42758-stonehold', 1, '2021-11-01 00:00:00'),
+	(42759, 'ace42759-plateauvillage', 1, '2021-11-01 00:00:00'),
+	(42760, 'ace42760-yaraq', 1, '2021-11-01 00:00:00'),","87053548"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","17 16:56:08'),
+	(42811, 'ace42811-stoneholdportal', 7, '2021-11-01 00:00:00'),
+	(42812, 'ace42812-plateauportal', 7, '2021-11-01 00:00:00'),
+	(42813, 'ace42813-portaltodryreach', 7, '2021-11-01 00:","87056720"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(42999, 'ace42999-fiunoutpost', 7, '2021-11-01 00:00:00'),
+	(43000, 'ace43000-baseofthetimaruplateauportal', 7, '2021-11-17 16:56:08'),
+	(43001, 'ace43001-forttethanaportal', 7, '2021-11-01 00","87066348"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","05:57:21'),
+	(71360, 'ace71360-innerneftetareagen', 1, '2021-11-08 06:01:47'),
+	(71361, 'ace71361-plateauneftetareagen', 1, '2021-11-01 00:00:00'),
+	(71362, 'ace71362-filinuvektaemissarydaygen', 1,","87438196"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","),
+	(4100000, 'ace4100000-thunderdome', 1, '2023-12-03 05:25:03'),
+	(4146610, 'Kithlessridetomaraeplateau', 35, '2024-05-03 00:00:00'),
+	(4151310, 'Delacimsmind', 1, '2021-11-17 16:56:08'),
+	(4189","87738756"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0008971, 'ace500008971-PortaltoAgilityPlat', 7, '2021-11-17 16:56:08'),
+	(500008972, 'ace500008972-PlateauofAgility', 38, '2024-04-30 01:50:01'),
+	(500008973, 'ace500008973-jumptriallevel7', 38, '20","87911227"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","t the pieces of the mystic rune transcription, the warnings of the translators, the long run to the Plateau.\n\nA sound from within roused me from my thoughts. The Great Work, perhaps sensing my prese","100443984"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","turn home.\n\n'),
+	(815, 5879, 6, 4294967295, 'Ferundi', 'prewritten', b'0', '\nHome! The majestic Plateau of Gelid, where the Kings of Dericost once reigned in icy splendor! After the years of perse","100641650"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","wn, come from exile in the southlands. We seek only to be left in peace, until we may return to the Plateau of Gelid.""\n\n""You are of our kind,"" spake Rytheran. ""You must declare for one or another, l","100656036"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","rt-lived. The Shadows advanced across the northern land bridge into Osteth, encamping themselves at Plateau. They were defeated there as well, and moved further east, into the Mount Esper area. Their","101090507"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","101301332"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ewritten', b'0', '\nThe Totem of the Storms that crash over the great snow-capped mountains of this plateau will add the spell of Avalanche to the Stave. This spell will cause great hailstones to fall","101302254"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","101304057"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","itten', b'0', '\n\nThe Totem of the Storms that crash over this great snow-capped mountains of this plateau will lower the base damage of the Hoeroa, but a well-placed blow will in turn do four times","101305008"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","101306738"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","itten', b'0', '\n\nThe Totem of the Storms that crash over this great snow-capped mountains of this plateau will grant the Kalindan the Eye of the Hunter spell, which adds 25% to the damage of all qua","101307696"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ritten', b'0', 'Nestled in the remains of their ancestors homes the Gelid studied their arts on the Plateau of Gelid.\n\nThe Haebrous discovered, and ancient ancestor of the Gelid living amongst them,","101418514"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","gems tied to the location of the perpetrator\'s portal.  You may find them under some rocks atop a plateau, next to a favorite lair of sandy armoredillos somewhat north of my tent.  I leave it to you","101806863"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","29, 25679, 0, 4294967295, 'Bewren', 'prewritten', b'0', 'While we were fur hunting on the Marescent Plateau yesterday, Jaeget and I were approached by a man proclaiming to be capable of making our liv","101827597"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5, 'Jaeget', 'prewritten', b'0', 'Yesterday my brother and I began our usual hunts of the Marescent Plateau. We usually did this in search of pelts and hide from the carenzi and gromnie found there. I","101831630"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","e initiate.\n---\nIt has been several days since our encounter with the Raven Hand on the Marescent plateau, and I can\'t help but think about how much better life could be with them. \n\nWorking in a","101832869"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","94967295, 'Hea Dregona', 'prewritten', b'0', '\nHea Tuperea hunts for our tah along the base of the plateau. If you meet in your travels, stay upwind of him. His hunters are fierce, and have been been","101906052"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","acher Aun Ralirea vexes our tah. He hunts the things you call gromnies, up among their lairs on the plateau. Hea Arantah has set aside a great reward for the one who brings him proof of Ralirea\'s dem","101906478"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","elong to the Hea xuta. Our glorious tah has set keen-eyed Hea Temenua and his brothers to watch the plateau. They will drive all from our rightful and well-earned holdings! Long ago, it was Temenua wh","101907028"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0, 4294967295, 'Kasin ibn Sayrak', 'prewritten', b'0', '\nI don\'t know why the Tumeroks up on the plateau look different. We\'ve noticed that the ones in Ahurenga - that\'s their town on the west co","101909214"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ak', 'prewritten', b'0', '\nThe Tumeroks here are split into two warring tribes. The ones up on the plateau are funny sorts. Actually, they\'re rather nice. Bit preachy. The ones down here though, the","101909586"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 'prewritten', b'0', '\nEvery once and a while we hear a rumor that Virindi were spotted up on the plateau. If there are any of them, they hide themselves well. I can\'t imagine what they want there.","101909911"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ritten', b'0', '\nWe\'ve heard from the Tumies that there are some massive Empyrean ruins up on the plateau. None of us have seen them yet, though. I think they called them ""walls to stay the water.""\","101910169"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","),
+	(3530, 27617, 0, 4294967295, 'Micon Stuvis', 'prewritten', b'0', '\nDeep in the forests on the plateau, I have received word of glints of steel, surrounded by a purplish glow.  I shudder to think","101910643"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(3532, 27619, 0, 4294967295, 'Micon Stuvis', 'prewritten', b'0', '\nWe sent a few scouts up on the plateau recently. They reported a bunch of the old menhir rings standing up there. The funny Tumerok","101911078"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","5, 'Lark Grifana', 'prewritten', b'0', '\nHave you just arrived? Have you SEEN the Tumies up on the plateau? Sweet mothers, I didn\'t even recognize them! They have... have TAILS! And their magic is d","101911937"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",".\n'),
+	(3538, 27625, 0, 4294967295, 'Lark Grifana', 'prewritten', b'0', '\nWe don\'t go up on the plateau much. It\'s riddled with Olthoi hives, and the land is... queer. Everything is overgrown wit","101912770"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","9, 27626, 0, 4294967295, 'Lark Grifana', 'prewritten', b'0', '\nIf you want my advice, stay off the plateau. Leave it to the Tumies. There are Olthoi up there, Saint Elysa preserve us. And not just th","101913205"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","94967295, 'Aun Sareona', 'prewritten', b'0', '\nAun Ralirea spends all his time in the wilds of the plateau, among the nuuani. He hunts for our xuta, and they are a worthy food for ritual. You call th","101916164"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(3552, 27639, 0, 4294967295, 'Aun Sareona', 'prewritten', b'0', '\nStalwart Aun warriors police the plateau from the east bank of Volkawa to the southeast of the closest ring of stones. Avoid our Nual","101916832"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","el of Ahurenga will be your enemy. The worst of the lot are Hea Temenua and his band, who prowl the plateau seeking to impose the will of the mad child Aranpuh. They base themselves in the southwest,","101917393"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 'prewritten', b'0', '\nOur shamans have piled their kindling within the six stone circles of this plateau. One of these lies close at hand, for we built Timaru itself around it. Should the circles b","101920147"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ou pretty close, but the last leg of the journey will require good hiking skills to reach the rocky plateau where Suntik sits, besieged.\n'),
+	(3781, 28750, 0, 4294967295, 'Author Name', 'prewritten'","102007091"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","4360, 31733, 4, 4294967295, 'Mancanza', 'prewritten', b'0', 'There is a guard tower just outside of Plateau Village. Carefully search this tower for any clues.'),
+	(4361, 31979, 0, 4294967295, 'Geowu","102232748"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL),
+	(8845, 5912, 2, 10, 1, 1, NULL, 'Hea Tuperea hunts for our tah along the base of the plateau. If you meet in your travels, stay upwind of him. His hunters are fierce, and have been been","127182652"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","acher Aun Ralirea vexes our tah. He hunts the things you call gromnies, up among their lairs on the plateau. Hea Arantah has set aside a great reward for the one who brings him proof of Ralirea\'s dem","127183723"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","elong to the Hea xuta. Our glorious tah has set keen-eyed Hea Temenua and his brothers to watch the plateau. They will drive all from our rightful and well-earned holdings! Long ago, it was Temenua wh","127184918"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","LL),
+	(25436, 10529, 2, 10, 1, 1, NULL, 'Have you just arrived? Have you SEEN the Tumies up on the plateau? Sweet mothers, I didn\'t even recognize them! They have... have TAILS! And their magic is d","128472179"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","L, NULL, NULL, NULL, NULL, NULL, NULL),
+	(25445, 10532, 2, 10, 1, 1, NULL, 'We don\'t go up on the plateau much. It\'s riddled with Olthoi hives, and the land is...queer. Everything is overgrown with","128474960"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", NULL, NULL, NULL, NULL),
+	(25448, 10533, 2, 10, 1, 1, NULL, 'If you want my advice, stay off the plateau. Leave it to the Tumies. There are Olthoi up there, Saint Elysa preserve us. And not just th","128476044"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","L, NULL, NULL, NULL),
+	(25467, 10539, 2, 10, 1, 1, NULL, 'I don\'t know why the Tumeroks up on the plateau look different. We\'ve noticed that the ones in Ahruenga - that\'s their town on the west co","128481825"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","10540, 2, 10, 1, 1, NULL, 'The Tumeroks here are split into two warring tribes. The ones up on the plateau are funny sorts. Actually, they\'re rather nice. Bit preachy. The ones down here though, the","128482843"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","10, 1, 1, NULL, 'We\'ve heard from the Tumies that there are some massive Empyrean ruins up on the plateau. None of us have seen them yet, though. I think they called them ""walls to stay the water.""'","128483803"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ULL, NULL, NULL, NULL, NULL, NULL),
+	(25479, 10543, 2, 10, 1, 1, NULL, 'Deep in the forests on the plateau, I have received word of glints of steel, surrounded by a purplish glow.  I shudder to think","128485577"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL, NULL),
+	(25485, 10545, 2, 10, 1, 1, NULL, 'We sent a few scouts up on the plateau recently. They reported a bunch of the old menhir rings standing up there. The funny Tumerok","128487323"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0547, 2, 10, 1, 1, NULL, 'Every once in a while we hear a rumor that Virindi were spotted up on the plateau. If there are any of them, they hide themselves well. I can\'t imagine what they want there.","128489275"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","tue is for you, to commemorate your valor for destroying the Statues threatening the fair cities of Plateau Village and Tufa. Please accept it with the thanks and  gratitude of all  the citizens of Ne","129246812"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL),
+	(71848, 29571, 0, 10, 0, 1, NULL, 'Thank you for your purchase, and enjoy your stay on the Plateau.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","134015373"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",". For a moment, you seem to see a great mesa, its base hidden in skirls of deadly black fog. On the plateau above these amorphous seas rests a fortress. On its battlements, torches scurry back and for","136057111"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","sence of Flame. Its form is driven from the world and Gaerlan\'s forces are routed at Glenden Wood, Plateau Village, Stonehold, and Arwic.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","137004456"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","22, 6, 10, 1, 1, NULL, 'I believe that these drudges are holed up in the Sea Temple Catacombs, on a plateau at the mouth of the harbor. But rumor has it that there is an easier entrance, through the R","139458970"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","to cast a portal to this location. Unfortunately, she\'s on sabbatical, and has gone to the town of Plateau.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","139694548"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ing this up before, but now I feel relatively certain that you are up for the challenge.  Up on the plateau, there is a nest of Olthoi Soldiers plaguing explorer parties that journey up above.  The to","140556983"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","sking if I can rid them of these horrors, and of course I immediately thought of you.  Go up to the plateau, and rid us of those nasty bugs!  Be careful, though, the uplands are not for the meek and m","140557210"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","this one last time, I would be so appreciative!  The Olthoi are located in the depths of the island plateau.  I wish you the best of luck!', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","140565528"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ve my reputation once more. The Olthoi Warrior\'s Nest lies upon the northern part of the Marescent Plateau. Bring me the proof of a single Warrior\'s pincer, and I will reward you handsomely.', NULL,","140569545"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","the perils that infest this land! They...they told me... stories of Mutilators boiling up from the plateau\'s very bowels, acid dripping from their very jaws!', NULL, NULL, NULL, NULL, NULL, NULL, NU","140573864"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ease...I promise this is the last time. The Mutilator Tunnels lie upon the northwestern side of the Plateau. Bring me a Mutilator pincer, and I shall reward you!', NULL, NULL, NULL, NULL, NULL, NULL,","140574628"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL, NULL),
+	(104729, 47048, 0, 8, 0, 0, NULL, 'There are three sites up on the Plateau that beckon to a hardy young adventurer like yourself.  One is on the southern portion of th","140587007"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ateau that beckon to a hardy young adventurer like yourself.  One is on the southern portion of the plateau, the other two are on the northern end.  Good luck!  Not that, um, you\'ll need it or anythi","140587109"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","me a strange stick, whatever that is for, but this... finally! Solid evidence of wrong doing on the plateau!', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","141980591"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","scape. Could I convince you to help me? I need information on the strange incidents occuring on the plateau.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","141983423"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","through the earth. You can find the entrance to the pit just southwest of here. It\'s still on the plateau, though.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NUL","143979534"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","t the beast, T\'thuun, who has been harrying the Deru Trees on Marae Lassel. The Tumeroks up on the Plateau have been in an uproar about this T\'thuun since the first tentacles appeared.', NULL, NULL,","147033003"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, 'Bring me back an eye, and I\'ll reward you on behalf of my superiors and the Tumeroks on the Plateau.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","147034578"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2, 10, 0, 1, NULL, 'And, here is your reward, on behalf of my superiors and the Tumeroks up on the plateau.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","147035939"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL),
+	(155774, 67448, 1, 16, 0, 1, NULL, 'Deep within the winding tunnels of the Marescent Plateau, the party of the brave %s has slaughtered the Olthoi Hive Queen. As one, the Olthoi Hive sw","152694838"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","91, 4, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","154932986"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","92, 4, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","154934701"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","93, 4, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","154936489"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","39, 5, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","155077468"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","40, 5, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","155079430"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","41, 5, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","155081465"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","87, 4, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","155230376"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","88, 4, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","155232091"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","89, 4, 10, 1, 1, NULL, 'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","155233879"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","6, 1, 18, 2, 1, NULL, '""I greet you, honored kin. I am glad for your coming. Wharu rises across the plateau, and we are pressed. All our stones have been broken by the Ispar xuta, and Wind whispers th","155262923"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(168520, 73045, 4, 10, 0, 1, NULL, 'I had told Wari of Nerash\'s poison arrow and my fall at the Plateau of Gelid. Of how Nerash, a foul undead minion of Dericost, had sought to keep me at his side","155775803"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","er a party of the mightiest warriors and find what has evoked such drastic changes on the Marescent Plateau. Begin your search to the east of the Tumerok capital. A single tone resonates strongly in m","160817615"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL, NULL),
+	(191342, 87043, 0, 10, 0, 1, NULL, 'Please enjoy your stay on the Plateau.  Feel free to stay in town as long as you wish.', NULL, NULL, NULL, NULL, NULL, NULL, NULL,","161685077"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0, 0, 1, NULL, 'If you are looking for the windmills, they are practically on the other side of the Plateau from here.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","161685733"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","folk. I\'ve even heard that bukha Aun Ralirea has been spotted stalking the Ebon Gromnies among the plateau\'s peaks. Every year he stocks his lodge, expecting company...Aun just don\'t know when to l","161855051"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","328, 1, 10, 0, 1, NULL, 'If you will kill %tqm of the Spectral Samurai within the area or up on the plateaus, I will reward you for your help.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","170698355"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, 10, 0, 1, NULL, 'If you will kill %tqm of the armoredillos within the canyon walls or up on the plateaus, I will reward you for your help.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","170950917"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","26932, 1, 10, 0, 1, NULL, 'If you will kill 30 of the Mu-miyah within the canyon walls or up on the plateaus, I will reward you for your assistance.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","170963595"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","954, 1, 10, 0, 1, NULL, 'If you will kill 30 of the reedsharks within the canyon walls or up on the plateaus, I will reward you for your aid to the crown.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","170977860"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","27000, 1, 10, 0, 1, NULL, 'If you will kill %tqm of the golems within the canyon walls or up on the plateaus, I will reward you for your help.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, N","171006932"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0.5, 1, NULL, 'The challenges that besieged my colleagues in Glendon Wood, Baishi, Kara, Stonehold, Plateau Village, Tufa, Yanshi, and Al Jalima were formidable, and yet, you, with unwavering resolve,","172070527"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","LL, 'My esteemed colleagues, stationed in the far reaches of Glendon Wood, Baishi, Kara, Stonehold, Plateau Village, Tufa, Yanshi, and Al Jalima, have encountered a dire situation. Ancient relics, inv","172079588"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","86, 138419, 7, 17, 5, 0, NULL, '""Warriors!"" he calls, rather weakly. ""I want raiding parties on the plateau at once! Temenua isn\'t doing his task... our friends are angry!""', NULL, NULL, NULL, NULL,","172388586"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","32, 138438, 1, 10, 2, 1, NULL, 'Wow, great! Ha ha! I warned them not to send their hunters on to my plateau!', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","172401244"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 138449, 7, 10, 1, 1, NULL, 'Anyway, this old Aun dustongue - Ralirea - poaches the gromnies of my plateau! If someone would kill him, and bring me that figurine he wears within a day as proof...', N","172413104"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ULL),
+	(355747, 157001, 0, 75, 0, 1, NULL, 'OPT2', 'Would you like to be portaled to the Marescent Plateau Base? If not, choose no for other options.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","174993851"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",",
+	(372999, 164751, 4, 10, 2, 1, NULL, 'All we have now are rumors of his hideout somewhere on the plateau.', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,","177434516"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","NULL, NULL, NULL, NULL),
+	(389994, 172949, 1, 16, 0, 1, NULL, 'In the darkest depths of Marescent Plateau on far Marae Lassel, the party of the bold %s has slain the young queen of the island\'s Olt","178446242"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","untains. This appears to be a portalspace coordinate, and should be brought to Mairisa bint Fuda in Plateau.'),
+	(910, 5884, 1, 'The Tremblant Party'),
+	(911, 5885, 1, 'The Tremblant Party'),
+	(912","212774621"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","umeroks on the Island'),
+	(2174, 27613, 1, 'Warring Factions'),
+	(2175, 27614, 1, 'Virindi on the Plateau'),
+	(2176, 27615, 1, 'Empyrean Ruins'),
+	(2177, 27616, 1, 'Canescent Mattekar'),
+	(2178,","212848414"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(18494, 27260, 16, 'A hearty pudding made from carenzi meat and spices found on the Marescent Plateau.'),
+	(18495, 27261, 1, 'Refreshing Water'),
+	(18496, 27261, 16, 'A flask refreshing, icy-c","213490086"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","recognition of your valor and loyalty to the throne of New Aluvia. The Arcanum and the townsfolk of Plateau Village and Tufa will forever be in your debt.'),
+	(20976, 19749, 8, 'Arcanum Tinker'),
+	(","213573979"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","leton crafted by the Arcanum Tinker, in reward for destroying the statues threatening the cities of Plateau Village and Tufa.'),
+	(20978, 19750, 1, 'Commemorative Bronze Statue'),
+	(20979, 19750, 7,","213574235"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","nne Vale Freehold'),
+	(24110, 12643, 16, 'Welcome to Pavanne Vale Freehold'),
+	(24111, 12644, 1, 'Plateau Hollow Settlement'),
+	(24112, 12644, 16, 'Welcome to Plateau Hollow Settlement'),
+	(24113,","213803108"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Vale Freehold'),
+	(24111, 12644, 1, 'Plateau Hollow Settlement'),
+	(24112, 12644, 16, 'Welcome to Plateau Hollow Settlement'),
+	(24113, 12645, 1, 'Prosper River Headwaters'),
+	(24114, 12645, 16, '","213803170"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","rntide Villas'),
+	(24445, 14693, 16, 'Welcome to East Morntide Villas'),
+	(24446, 14694, 1, 'East Plateau Villa'),
+	(24447, 14694, 16, 'Welcome to East Plateau Villa'),
+	(24448, 14695, 1, 'Embara'","213819542"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Morntide Villas'),
+	(24446, 14694, 1, 'East Plateau Villa'),
+	(24447, 14694, 16, 'Welcome to East Plateau Villa'),
+	(24448, 14695, 1, 'Embara'),
+	(24449, 14695, 16, 'Welcome to Embara'),
+	(24450,","213819597"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", that he might reward the one who successfully defeated the Statues menacing the towns of Tufa and Plateau Village.'),
+	(25104, 19760, 37, 'EventHighSkeletonKiller'),
+	(25105, 19761, 1, 'Unique Bro","213859566"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","so the device may deliver the user to one of three locations: Neydisa Castle, Base of the Marescent Plateau, Kara Wetlands.'),
+	(28847, 29612, 1, 'Olthoi Lands Portal Device'),
+	(28848, 29612, 16, '","214043236"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","urface'),
+	(40614, 2391, 1, 'Abandoned Arena'),
+	(40615, 2392, 1, 'Surface'),
+	(40616, 2549, 1, 'Plateau Top'),
+	(40617, 2550, 1, 'Plateau Base'),
+	(40618, 2551, 1, 'Inner Dungeon'),
+	(40619, 25","214413884"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","oned Arena'),
+	(40615, 2392, 1, 'Surface'),
+	(40616, 2549, 1, 'Plateau Top'),
+	(40617, 2550, 1, 'Plateau Base'),
+	(40618, 2551, 1, 'Inner Dungeon'),
+	(40619, 2552, 1, 'Crater Pathway'),
+	(40620,","214413919"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","t Plains Portal'),
+	(41433, 11957, 1, 'Base of the Cliffs Portal'),
+	(41434, 11958, 1, 'Marescent Plateau Portal'),
+	(41435, 11959, 1, 'Base of the Timaru Plateau Portal'),
+	(41438, 11961, 1, 'Ogh","214444539"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Portal'),
+	(41434, 11958, 1, 'Marescent Plateau Portal'),
+	(41435, 11959, 1, 'Base of the Timaru Plateau Portal'),
+	(41438, 11961, 1, 'Ogham Dungeon'),
+	(41439, 11962, 1, 'Surface'),
+	(41440, 11","214444597"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2536, 1, 'Oboro Portal'),
+	(41530, 12537, 1, 'Pavanne Vale Freehold Portal'),
+	(41531, 12538, 1, 'Plateau Hollow Settlement Portal'),
+	(41532, 12539, 1, 'Prosper River Headwaters Portal'),
+	(41533","214449084"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ic Cottages Portal'),
+	(41787, 14623, 1, 'East Morntide Villas Portal'),
+	(41788, 14624, 1, 'East Plateau Villa Portal'),
+	(41789, 14625, 1, 'Embara Portal'),
+	(41790, 14626, 1, 'Empyrean Fields C","214460970"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","1, 'Hall of Hollows Exit Portal'),
+	(41870, 14924, 1, 'Wedding Hall Portal'),
+	(41871, 14925, 1, 'Plateau Wedding Portal'),
+	(41872, 14926, 1, 'Cathedral Wedding Portal'),
+	(41873, 14927, 1, 'Cold","214464693"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","01, 3, 'Male'),
+	(51213, 2501, 4, 'Aluvian'),
+	(51214, 2501, 5, 'Archmage'),
+	(51215, 2501, 24, 'Plateau'),
+	(51216, 2502, 1, 'Ka Ku-To the Tailor'),
+	(51217, 2502, 3, 'Male'),
+	(51218, 2502, 4,","214940123"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","17, 2502, 3, 'Male'),
+	(51218, 2502, 4, 'Sho'),
+	(51219, 2502, 5, 'Tailor'),
+	(51220, 2502, 24, 'Plateau'),
+	(51236, 2535, 1, 'Healer of Stonehold'),
+	(51237, 2535, 3, 'Male'),
+	(51238, 2535, 4,","214940283"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ndim'),
+	(51806, 6083, 5, 'Spice Merchant'),
+	(51807, 6083, 24, 'Al-Jalima'),
+	(51808, 6113, 1, 'Plateau Spice Merchant'),
+	(51809, 6113, 3, 'Male'),
+	(51810, 6113, 4, 'Gharu\'ndim'),
+	(51811, 6","214953835"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","le'),
+	(51810, 6113, 4, 'Gharu\'ndim'),
+	(51811, 6113, 5, 'Spice Merchant'),
+	(51812, 6113, 24, 'Plateau'),
+	(51813, 6826, 1, 'Jeeves'),
+	(51814, 6826, 3, 'Male'),
+	(51815, 6826, 4, 'Aluvian'),","214953983"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'Male'),
+	(52991, 26791, 4, 'Aluvian'),
+	(52992, 26791, 5, 'Merchant'),
+	(52993, 26792, 1, 'East Plateau Villa Merchant'),
+	(52994, 26792, 3, 'Male'),
+	(52995, 26792, 4, 'Aluvian'),
+	(52996, 267","214983586"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 3, 'Male'),
+	(53631, 26951, 4, 'Aluvian'),
+	(53632, 26951, 5, 'Merchant'),
+	(53633, 26952, 1, 'Plateau Hollow Settlement Merchant'),
+	(53634, 26952, 3, 'Male'),
+	(53635, 26952, 4, 'Aluvian'),","215006855"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","dding invitation.'),
+	(72723, 14913, 16, 'A wedding invitation.'),
+	(72724, 14914, 1, 'Invitation Plateau'),
+	(72725, 14914, 14, 'Use this invitation at the time of your friends\' wedding to be tra","215970514"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","invitation at the time of your friends\' wedding to be transported to their celebration overlooking Plateau Village.'),
+	(72726, 14914, 15, 'A wedding invitation.'),
+	(72727, 14914, 16, 'A wedding i","215970656"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","al summoning gem works best if used outside in a relatively flat area.'),
+	(72936, 26157, 1, 'East Plateau Villa Portal Gem'),
+	(72937, 26157, 16, 'This portal summoning gem works best if used outsi","215987349"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","portal summoning gem works best if used outside in a relatively flat area.'),
+	(73256, 26317, 1, 'Plateau Hollow Settlement Portal Gem'),
+	(73257, 26317, 16, 'This portal summoning gem works best i","216012698"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","m to the Gatekeeper Lurza to prove your worth.  Should you need a quick return to the Gatekeeper\'s Plateau, present this gem to the Devastated Watcher or Ruined Watcher on Aerlinthe.'),
+	(74009, 318","216062820"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","to the Gatekeeper Dmesne to prove your worth.  Should you need a quick return to the Gatekeeper\'s Plateau, present this gem to the Devastated Watcher or Ruined Watcher on Aerlinthe.'),
+	(74011, 318","216063081"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","to the Gatekeeper Rhujun to prove your worth.  Should you need a quick return to the Gatekeeper\'s Plateau, present this gem to the Devastated Watcher or Ruined Watcher on Aerlinthe.'),
+	(74013, 320","216063343"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(74630, 44151, 16, 'Aurten Rhell wants you to investigate the strange incidents on the Marescent Plateau.'),
+	(74631, 44152, 1, 'Contract for The Legend of the Tusker Paw'),
+	(74632, 44152, 14, '","216121697"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Marsan gave to you as a trophy, after you defeated the Viamontian garrison preventing passage from Plateau Village to Fort Tethana.'),
+	(77168, 32670, 1, 'Viamontian Pennant'),
+	(77169, 32670, 15,","216298154"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ugian living here. But know that such travel does not come without a price.'),
+	(78097, 42759, 1, 'Plateau Village'),
+	(78098, 42759, 16, 'Plateau Village is a remote settlement located on a large p","216373944"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","vel does not come without a price.'),
+	(78097, 42759, 1, 'Plateau Village'),
+	(78098, 42759, 16, 'Plateau Village is a remote settlement located on a large plateau in northwestern Osteth. Chefs look","216373985"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'Plateau Village'),
+	(78098, 42759, 16, 'Plateau Village is a remote settlement located on a large plateau in northwestern Osteth. Chefs looking to add some flavor to their dishes may wish to visit t","216374043"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","16, 'As humans always arrived on this world on Osteth, the Tumeroks always arrived on the Marescent Plateau of Marae Lassel. This trapped them on a much smaller landmass. They found themselves in a li","216433741"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","un Tumeroks who have made peace with the Isparians and their allies. It is located on the Marescent Plateau of Marae Lassel. Sitting atop an even smaller plateau, Aun Firanauri the Gate Keeper vigilan","216434722"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","their allies. It is located on the Marescent Plateau of Marae Lassel. Sitting atop an even smaller plateau, Aun Firanauri the Gate Keeper vigilantly guards the town, and will not allow entry to anyon","216434776"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","16, 'As humans always arrived on this world on Osteth, the Tumeroks always arrived on the Marescent Plateau of Marae Lassel. This trapped them on a much smaller landmass. They found themselves in a li","216474074"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ravann'),
+	(78598, 45858, 16, 'An Essence from the Hollow Minion Dravann. Return this to Omarah in Plateau Village.'),
+	(78599, 45858, 33, 'DravannEssencePickup'),
+	(78600, 46265, 1, 'Weeping Atlat","216485208"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Gen'),
+	(79453, 10777, 1, 'Augmented Drudge Camp Generator'),
+	(79454, 11195, 1, 'Northeast Marae Plateau Master Gen'),
+	(79455, 11196, 1, 'North Marae Plateau Master Gen'),
+	(79456, 11197, 1, 'No","216545020"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ator'),
+	(79454, 11195, 1, 'Northeast Marae Plateau Master Gen'),
+	(79455, 11196, 1, 'North Marae Plateau Master Gen'),
+	(79456, 11197, 1, 'Northwest Marae Plateau Master Gen'),
+	(79457, 11198, 1,","216545075"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","Gen'),
+	(79455, 11196, 1, 'North Marae Plateau Master Gen'),
+	(79456, 11197, 1, 'Northwest Marae Plateau Master Gen'),
+	(79457, 11198, 1, 'Southeast Marae Plateau Master Gen'),
+	(79458, 11199, 1,","216545134"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(79456, 11197, 1, 'Northwest Marae Plateau Master Gen'),
+	(79457, 11198, 1, 'Southeast Marae Plateau Master Gen'),
+	(79458, 11199, 1, 'Southwest Marae Plateau Master Gen'),
+	(79459, 15759, 1,","216545193"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","'),
+	(79457, 11198, 1, 'Southeast Marae Plateau Master Gen'),
+	(79458, 11199, 1, 'Southwest Marae Plateau Master Gen'),
+	(79459, 15759, 1, 'Linkable Item Generator'),
+	(79460, 21171, 1, 'Low Centr","216545252"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ndle which reads, ""Crafted from the hide of my first gromnie prey, snared in my first hunt upon the plateau. With this, I am accepted into Aranpuh\'s new order. Soon we shall return to the Hea xuta in","216760091"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(83075, 10996, 16, 'A hefty harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering chorizite. This example can be used","216760357"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","(83763, 27592, 16, 'A hefty harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering steel. This example can be used as","216827189"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ndle which reads, ""Crafted from the hide of my first gromnie prey, snared in my first hunt upon the plateau. With this, I am accepted into Aranpuh\'s new order. Soon we shall return to the Hea xuta in","216828536"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","2, 10997, 16, 'A lightweight harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering chorizite. This example can be used","216952970"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","d by Asheron\'s foray into opening a portal to the lost Empyreans.'),
+	(87532, 4042, 1, 'Destroyed Plateau Portal'),
+	(87533, 4042, 16, 'This portal was destroyed by Asheron\'s foray into opening a","217084498"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3, 42148, 1, 'Ancient Empyrean Grotto'),
+	(88334, 42148, 16, 'A portal leading to the Marae Lassel Plateau near An Ancient Empyrean Grotto where the Legionary Pincer may be found.'),
+	(88335, 42149,","217124403"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","96, 42170, 1, 'An Olthoi Soldier Nest'),
+	(88397, 42170, 16, 'A portal leading to the Marae Lassel Plateau near An Olthoi Soldier Nest where the Soldier Pincer may be found.'),
+	(88398, 42171, 1, 'H","217128908"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","the Esper mountain range. This is a good town for characters over level 50.'),
+	(88434, 42812, 1, 'Plateau Portal'),
+	(88435, 42812, 16, 'This portal goes to the Plateau Village, a remote settlement","217131833"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","r level 50.'),
+	(88434, 42812, 1, 'Plateau Portal'),
+	(88435, 42812, 16, 'This portal goes to the Plateau Village, a remote settlement in the forests of Northwestern Osteth. This is a good town for","217131897"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","s outpost is a good place for characters above level 60.'),
+	(88522, 43000, 1, 'Base of the Timaru Plateau Portal'),
+	(88523, 43000, 16, 'This portal goes to Timaru, the home of the Aun Tumeroks ato","217141043"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",",
+	(88523, 43000, 16, 'This portal goes to Timaru, the home of the Aun Tumeroks atop the Marescent Plateau of Marae Lassel. This is a good town for characters over level 40.'),
+	(88524, 43001, 1, 'F","217141159"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","aves that are somewhat shriveled and dried even on the stalk. It grows naturally north of Marascent Plateau  '),
+	(91877, 4585, 1, 'Bundle of Arrowshafts'),
+	(91878, 4585, 20, 'Bundles of Arrowshaft","217384820"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql",", 3, 'Male'),
+	(93457, 2500, 4, 'Aluvian'),
+	(93458, 2500, 5, 'Shopkeeper'),
+	(93459, 2500, 24, 'Plateau'),
+	(93460, 2503, 1, 'Brenica the Jeweler'),
+	(93461, 2503, 3, 'Female'),
+	(93462, 2503,","217472580"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","3, 3, 'Female'),
+	(93462, 2503, 4, 'Aluvian'),
+	(93463, 2503, 5, 'Jeweler'),
+	(93464, 2503, 24, 'Plateau'),
+	(93465, 2533, 1, 'Gerhi, Bowyer of Stonehold '),
+	(93466, 2533, 3, 'Male'),
+	(93467,","217472747"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","03, 70358, 1, 'Outside SV Gen'),
+	(97504, 71360, 1, 'Inner Neftet Area Gen'),
+	(97505, 71361, 1, 'Plateau Neftet Area Gen'),
+	(97506, 71371, 1, 'Inner Neftet Baktshay Camp Gen'),
+	(97507, 72222, 1","217609562"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","ke creatures more vulnerable to physical attacks.'),
+	(101411, 4146610, 1, 'Kithless Ride to Marae Plateau'),
+	(101412, 4146610, 16, 'Dookies blessings upon us all. Brought to you by TEMU.'),
+	(101","217689463"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","this gem to be teleported to the beginning of the level 7 jump trial.'),
+	(101556, 500008972, 1, 'Plateau of Agility Gem'),
+	(101557, 500008972, 16, 'Use this gem to be teleported to the Plateau of","217691998"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","8972, 1, 'Plateau of Agility Gem'),
+	(101557, 500008972, 16, 'Use this gem to be teleported to the Plateau of Agility.'),
+	(101559, 500008971, 1, 'Plateau of Agility'),
+	(101607, 80000011, 1, 'Agil","217692088"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","0008972, 16, 'Use this gem to be teleported to the Plateau of Agility.'),
+	(101559, 500008971, 1, 'Plateau of Agility'),
+	(101607, 80000011, 1, 'Agile Archmage'),
+	(101608, 80000011, 3, 'Male'),","217692137"
+"Plateau","ILTWorld8-9.sql","C:\ACE\Downloads\ILTWorld8-9.sql","so the device may deliver the user to one of three locations: Neydisa Castle, Base of the Marescent Plateau, Kara Wetlands.'),
+	(118096, 867530255, 1, 'Olthoi Lands Portal Device'),
+	(118097, 867530","217954081"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(1222,'RingQuest01',1814400,-1,'Give MenhirBell to any of the five Tumerok drummers on the Marae Plateau','2005-02-09 10:00:00'),(1223,'RingQuest02',1814400,-1,'Give MenhirRubbleE to MenhirDrummerN","53901916"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ULL,NULL,NULL,NULL,NULL,NULL,NULL,'2005-02-09 10:00:00'),(3020,'Greater Battle Dungeon Sending from Plateau',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","56038134"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2005-02-09 10:00:00'),(3029,'Lesser Battle Dungeon Sending from Plateau',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","56041534"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","95459,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2005-02-09 10:00:00'),(3626,'Portal to the Marescent Plateau Base',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","56255501"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","earchmage',12,'2005-02-09 10:00:00'),(2499,'craterlakeweaponsmith',12,'2005-02-09 10:00:00'),(2500,'plateaushopkeep',12,'2005-02-09 10:00:00'),(2501,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'pl","56924152"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","lakeweaponsmith',12,'2005-02-09 10:00:00'),(2500,'plateaushopkeep',12,'2005-02-09 10:00:00'),(2501,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'plateautailor',12,'2005-02-09 10:00:00'),(2503,'plat","56924202"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",'plateaushopkeep',12,'2005-02-09 10:00:00'),(2501,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'plateautailor',12,'2005-02-09 10:00:00'),(2503,'plateaujeweler',12,'2005-02-09 10:00:00'),(2504,'doo","56924250"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","01,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'plateautailor',12,'2005-02-09 10:00:00'),(2503,'plateaujeweler',12,'2005-02-09 10:00:00'),(2504,'doorinnerdungeon',19,'2005-02-09 10:00:00'),(2505,'","56924298"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","00'),(2547,'staff',35,'2005-02-09 10:00:00'),(2548,'sceptre',35,'2005-02-09 10:00:00'),(2549,'portalplateautop',7,'2005-02-09 10:00:00'),(2550,'portalplateaubase',7,'2005-02-09 10:00:00'),(2551,'porta","56926536"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",'sceptre',35,'2005-02-09 10:00:00'),(2549,'portalplateautop',7,'2005-02-09 10:00:00'),(2550,'portalplateaubase',7,'2005-02-09 10:00:00'),(2551,'portalinnerdungeon',7,'2005-02-09 10:00:00'),(2552,'por","56926586"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ortalforttethana',7,'2005-02-09 10:00:00'),(4041,'portalkara',7,'2005-02-09 10:00:00'),(4042,'portalplateau',7,'2005-02-09 10:00:00'),(4043,'portalsawato',7,'2005-02-09 10:00:00'),(4044,'portalstoneho","57007260"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","5872,'keyironfrore',44,'2005-02-09 10:00:00'),(5873,'sealdericost',22,'2005-02-09 10:00:00'),(5874,'plateaumairisa',10,'2005-02-09 10:00:00'),(5875,'portalfrorepeak',7,'2005-02-09 10:00:00'),(5876,'lo","57098303"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","yaraq',7,'2005-02-09 10:00:00'),(6112,'portalallegiancehallzaikhal',7,'2005-02-09 10:00:00'),(6113,'plateauspicemerchant',12,'2005-02-09 10:00:00'),(6114,'portalmountainfortress',7,'2005-02-09 10:00:0","57111440"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","1,'2005-02-09 10:00:00'),(11194,'dires3mastergen-xp',1,'2005-02-09 10:00:00'),(11195,'northeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11196,'northmaraeplateaumastergen-xp',1,'2005-02-09 1","57371261"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","09 10:00:00'),(11195,'northeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11196,'northmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11197,'northwestmaraeplateaumastergen-xp',1,'2005-02-","57371325"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","09 10:00:00'),(11196,'northmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11197,'northwestmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11198,'southeastmaraeplateaumastergen-xp',1,'2005-02-","57371393"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","0:00:00'),(11197,'northwestmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11198,'southeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11199,'southwestmaraeplateaumastergen-xp',1,'2005-02-","57371461"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","0:00:00'),(11198,'southeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11199,'southwestmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11200,'menhirdrummerne-xp',10,'2005-02-09 10:00:00'),","57371529"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","05-02-09 10:00:00'),(11956,'portalmanumetplains-xp',7,'2005-02-09 10:00:00'),(11957,'portalmarescentplateaudown-xp',7,'2005-02-09 10:00:00'),(11958,'portalmarescentplateauup-xp',7,'2005-02-09 10:00:00","57412559"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","9 10:00:00'),(11957,'portalmarescentplateaudown-xp',7,'2005-02-09 10:00:00'),(11958,'portalmarescentplateauup-xp',7,'2005-02-09 10:00:00'),(11959,'portalmarescenttimarudown-xp',7,'2005-02-09 10:00:00'","57412623"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",7,'2005-02-09 10:00:00'),(12537,'portalpavannevalefreehold',7,'2005-02-09 10:00:00'),(12538,'portalplateauhollowsettlement',7,'2005-02-09 10:00:00'),(12539,'portalprosperriverheadwaters',7,'2005-02-0","57443865"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","orosign',1,'2005-02-09 10:00:00'),(12643,'pavannevalefreeholdsign',1,'2005-02-09 10:00:00'),(12644,'plateauhollowsettlementsign',1,'2005-02-09 10:00:00'),(12645,'prosperriverheadwaterssign',1,'2005-02","57449932"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'2005-02-09 10:00:00'),(14623,'portaleastmorntidevillas',7,'2005-02-09 10:00:00'),(14624,'portaleastplateauvilla',7,'2005-02-09 10:00:00'),(14625,'portalembara',7,'2005-02-09 10:00:00'),(14626,'portal","57552520"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","sign',1,'2005-02-09 10:00:00'),(14693,'eastmorntidevillassign',1,'2005-02-09 10:00:00'),(14694,'eastplateauvillasign',1,'2005-02-09 10:00:00'),(14695,'embarasign',1,'2005-02-09 10:00:00'),(14696,'empy","57556401"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","c',10,'2005-02-09 10:00:00'),(25987,'nantobattledungeonportalnpc',10,'2005-02-09 10:00:00'),(25988,'plateaubattledungeonportalnpc',10,'2005-02-09 10:00:00'),(25989,'qalabarbattledungeonportalnpc',10,'","58113178"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","2-09 10:00:00'),(26156,'gemportaleastmorntidevillas',38,'2005-02-09 10:00:00'),(26157,'gemportaleastplateauvilla',38,'2005-02-09 10:00:00'),(26158,'gemportaleastrithwicestates',38,'2005-02-09 10:00:00","58122939"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","05-02-09 10:00:00'),(26316,'gemportalplainsviewcottages',38,'2005-02-09 10:00:00'),(26317,'gemportalplateauhollowsettlement',38,'2005-02-09 10:00:00'),(26318,'gemportalpointtremblant',38,'2005-02-09 1","58132688"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","',12,'2005-02-09 10:00:00'),(26791,'eastmorntidevillasvendor',12,'2005-02-09 10:00:00'),(26792,'eastplateauvillavendor',12,'2005-02-09 10:00:00'),(26793,'eastrithwicestatesvendor',12,'2005-02-09 10:00","58159371"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ndor',12,'2005-02-09 10:00:00'),(26951,'plainsviewcottagesvendor',12,'2005-02-09 10:00:00'),(26952,'plateauhollowsettlementvendor',12,'2005-02-09 10:00:00'),(26953,'pointtremblantvendor',12,'2005-02-0","58168640"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","t the pieces of the mystic rune transcription, the warnings of the translators, the long run to the Plateau.\n\nA sound from within roused me from my thoughts. The Great Work, perhaps sensing my prese","62623648"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","w us to return home.\n\n'),(815,5879,6,4294967295,'Ferundi','prewritten','\0','\nHome! The majestic Plateau of Gelid, where the Kings of Dericost once reigned in icy splendor! After the years of perse","62817728"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","wn, come from exile in the southlands. We seek only to be left in peace, until we may return to the Plateau of Gelid.\""\n\n\""You are of our kind,\"" spake Rytheran. \""You must declare for one or anothe","62831845"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","rt-lived. The Shadows advanced across the northern land bridge into Osteth, encamping themselves at Plateau. They were defeated there as well, and moved further east, into the Mount Esper area. Their","63263800"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","63470375"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","prewritten','\0','\nThe Totem of the Storms that crash over the great snow-capped mountains of this plateau will add the spell of Avalanche to the Stave. This spell will cause great hailstones to fall","63471277"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","63473040"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","written','\0','\n\nThe Totem of the Storms that crash over this great snow-capped mountains of this plateau will lower the base damage of the Hoeroa, but a well-placed blow will in turn do four times","63473971"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","63475661"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","written','\0','\n\nThe Totem of the Storms that crash over this great snow-capped mountains of this plateau will grant the Kalindan the Eye of the Hunter spell, which adds 25% to the damage of all qua","63476599"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ewritten','\0','Nestled in the remains of their ancestors homes the Gelid studied their arts on the Plateau of Gelid.\n\nThe Haebrous discovered, and ancient ancestor of the Gelid living amongst them,","63586002"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","gems tied to the location of the perpetrator\'s portal.  You may find them under some rocks atop a plateau, next to a favorite lair of sandy armoredillos somewhat north of my tent.  I leave it to you","63967384"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","n'),(3329,25679,0,4294967295,'Bewren','prewritten','\0','While we were fur hunting on the Marescent Plateau yesterday, Jaeget and I were approached by a man proclaiming to be capable of making our liv","63987728"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","67295,'Jaeget','prewritten','\0','Yesterday my brother and I began our usual hunts of the Marescent Plateau. We usually did this in search of pelts and hide from the carenzi and gromnie found there. I","63991671"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","e initiate.\n---\nIt has been several days since our encounter with the Raven Hand on the Marescent plateau, and I can\'t help but think about how much better life could be with them. \n\nWorking in a","63992890"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","0,4294967295,'Hea Dregona','prewritten','\0','\nHea Tuperea hunts for our tah along the base of the plateau. If you meet in your travels, stay upwind of him. His hunters are fierce, and have been been","64064325"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","acher Aun Ralirea vexes our tah. He hunts the things you call gromnies, up among their lairs on the plateau. Hea Arantah has set aside a great reward for the one who brings him proof of Ralirea\'s dem","64064741"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","elong to the Hea xuta. Our glorious tah has set keen-eyed Hea Temenua and his brothers to watch the plateau. They will drive all from our rightful and well-earned holdings! Long ago, it was Temenua wh","64065281"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","27612,0,4294967295,'Kasin ibn Sayrak','prewritten','\0','\nI don\'t know why the Tumeroks up on the plateau look different. We\'ve noticed that the ones in Ahurenga - that\'s their town on the west co","64067398"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ayrak','prewritten','\0','\nThe Tumeroks here are split into two warring tribes. The ones up on the plateau are funny sorts. Actually, they\'re rather nice. Bit preachy. The ones down here though, the","64067760"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ak','prewritten','\0','\nEvery once and a while we hear a rumor that Virindi were spotted up on the plateau. If there are any of them, they hide themselves well. I can\'t imagine what they want there.","64068075"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ewritten','\0','\nWe\'ve heard from the Tumies that there are some massive Empyrean ruins up on the plateau. None of us have seen them yet, though. I think they called them \""walls to stay the water.\","64068323"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","mattie.\n'),(3530,27617,0,4294967295,'Micon Stuvis','prewritten','\0','\nDeep in the forests on the plateau, I have received word of glints of steel, surrounded by a purplish glow.  I shudder to think","64068779"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","eh?\n'),(3532,27619,0,4294967295,'Micon Stuvis','prewritten','\0','\nWe sent a few scouts up on the plateau recently. They reported a bunch of the old menhir rings standing up there. The funny Tumerok","64069194"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","67295,'Lark Grifana','prewritten','\0','\nHave you just arrived? Have you SEEN the Tumies up on the plateau? Sweet mothers, I didn\'t even recognize them! They have... have TAILS! And their magic is d","64070023"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","er they go.\n'),(3538,27625,0,4294967295,'Lark Grifana','prewritten','\0','\nWe don\'t go up on the plateau much. It\'s riddled with Olthoi hives, and the land is... queer. Everything is overgrown wit","64070826"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(3539,27626,0,4294967295,'Lark Grifana','prewritten','\0','\nIf you want my advice, stay off the plateau. Leave it to the Tumies. There are Olthoi up there, Saint Elysa preserve us. And not just th","64071253"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","0,4294967295,'Aun Sareona','prewritten','\0','\nAun Ralirea spends all his time in the wilds of the plateau, among the nuuani. He hunts for our xuta, and they are a worthy food for ritual. You call th","64074106"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","m.\n'),(3552,27639,0,4294967295,'Aun Sareona','prewritten','\0','\nStalwart Aun warriors police the plateau from the east bank of Volkawa to the southeast of the closest ring of stones. Avoid our Nual","64074754"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","el of Ahurenga will be your enemy. The worst of the lot are Hea Temenua and his band, who prowl the plateau seeking to impose the will of the mad child Aranpuh. They base themselves in the southwest,","64075305"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","na','prewritten','\0','\nOur shamans have piled their kindling within the six stone circles of this plateau. One of these lies close at hand, for we built Timaru itself around it. Should the circles b","64077999"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ou pretty close, but the last leg of the journey will require good hiking skills to reach the rocky plateau where Suntik sits, besieged.\n'),(3781,28750,0,4294967295,'Author Name','prewritten','\0','\","64162779"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",". For a moment, you seem to see a great mesa, its base hidden in skirls of deadly black fog. On the plateau above these amorphous seas rests a fortress. On its battlements, torches scurry back and for","74562707"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","sence of Flame. Its form is driven from the world and Gaerlan\'s forces are routed at Glenden Wood, Plateau Village, Stonehold, and Arwic.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","75132178"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",NULL,NULL,NULL,NULL),(8845,5912,2,10,1,1,NULL,'Hea Tuperea hunts for our tah along the base of the plateau. If you meet in your travels, stay upwind of him. His hunters are fierce, and have been been","75594942"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","acher Aun Ralirea vexes our tah. He hunts the things you call gromnies, up among their lairs on the plateau. Hea Arantah has set aside a great reward for the one who brings him proof of Ralirea\'s dem","75595884"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","elong to the Hea xuta. Our glorious tah has set keen-eyed Hea Temenua and his brothers to watch the plateau. They will drive all from our rightful and well-earned holdings! Long ago, it was Temenua wh","75596950"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","700,7489,6,10,1,1,NULL,'I believe that these drudges are holed up in the Sea Temple Catacombs, on a plateau at the mouth of the harbor. But rumor has it that there is an easier entrance, through the R","76672380"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","to cast a portal to this location. Unfortunately, she\'s on sabbatical, and has gone to the town of Plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","76923245"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(23465,10076,0,8,0,0,NULL,'There are three sites up on the Plateau that beckon to a hardy young adventurer like yourself.  One is on the southern portion of th","78868866"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ateau that beckon to a hardy young adventurer like yourself.  One is on the southern portion of the plateau, the other two are on the northern end.  Good luck!  Not that, um, you\'ll need it or anythi","78868968"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ing this up before, but now I feel relatively certain that you are up for the challenge.  Up on the plateau, there is a nest of Olthoi Soldiers plaguing explorer parties that journey up above.  The to","78876476"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","sking if I can rid them of these horrors, and of course I immediately thought of you.  Go up to the plateau, and rid us of those nasty bugs!  Be careful, though, the uplands are not for the meek and m","78876703"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","this one last time, I would be so appreciative!  The Olthoi are located in the depths of the island plateau.  I wish you the best of luck!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","78882821"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ve my reputation once more. The Olthoi Warrior\'s Nest lies upon the northern part of the Marescent Plateau. Bring me the proof of a single Warrior\'s pincer, and I will reward you handsomely.',NULL,N","78885645"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","the perils that infest this land! They...they told me... stories of Mutilators boiling up from the plateau\'s very bowels, acid dripping from their very jaws!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL","78888759"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ease...I promise this is the last time. The Mutilator Tunnels lie upon the northwestern side of the Plateau. Bring me a Mutilator pincer, and I shall reward you!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU","78889435"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","LL,NULL,NULL),(25436,10529,2,10,1,1,NULL,'Have you just arrived? Have you SEEN the Tumies up on the plateau? Sweet mothers, I didn\'t even recognize them! They have... have TAILS! And their magic is d","79324904"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","LL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25445,10532,2,10,1,1,NULL,'We don\'t go up on the plateau much. It\'s riddled with Olthoi hives, and the land is...queer. Everything is overgrown with","79327298"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25448,10533,2,10,1,1,NULL,'If you want my advice, stay off the plateau. Leave it to the Tumies. There are Olthoi up there, Saint Elysa preserve us. And not just th","79328255"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL,NULL,NULL,NULL,NULL),(25467,10539,2,10,1,1,NULL,'I don\'t know why the Tumeroks up on the plateau look different. We\'ve noticed that the ones in Ahruenga - that\'s their town on the west co","79333221"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","(25470,10540,2,10,1,1,NULL,'The Tumeroks here are split into two warring tribes. The ones up on the plateau are funny sorts. Actually, they\'re rather nice. Bit preachy. The ones down here though, the","79334110"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","41,2,10,1,1,NULL,'We\'ve heard from the Tumies that there are some massive Empyrean ruins up on the plateau. None of us have seen them yet, though. I think they called them \""walls to stay the water.\","79334941"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25479,10543,2,10,1,1,NULL,'Deep in the forests on the plateau, I have received word of glints of steel, surrounded by a purplish glow.  I shudder to think","79336459"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25485,10545,2,10,1,1,NULL,'We sent a few scouts up on the plateau recently. They reported a bunch of the old menhir rings standing up there. The funny Tumerok","79337947"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","5491,10547,2,10,1,1,NULL,'Every once in a while we hear a rumor that Virindi were spotted up on the plateau. If there are any of them, they hide themselves well. I can\'t imagine what they want there.","79339641"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","tue is for you, to commemorate your valor for destroying the Statues threatening the fair cities of Plateau Village and Tufa. Please accept it with the thanks and  gratitude of all  the citizens of Ne","80304818"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","me a strange stick, whatever that is for, but this... finally! Solid evidence of wrong doing on the plateau!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","81943135"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","scape. Could I convince you to help me? I need information on the strange incidents occuring on the plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","81945149"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",NULL,NULL,NULL,NULL,NULL,NULL,NULL),(45215,17630,1,16,0,1,NULL,'In the darkest depths of Marescent Plateau on far Marae Lassel, the party of the bold %s has slain the young queen of the island\'s Olt","83960463"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",(59279,22794,7,17,5,0,NULL,'\""Warriors!\"" he calls, rather weakly. \""I want raiding parties on the plateau at once! Temenua isn\'t doing his task... our friends are angry!\""',NULL,NULL,NULL,NULL,NULL","86984410"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","LL),(59322,22812,1,10,2,1,NULL,'Wow, great! Ha ha! I warned them not to send their hunters on to my plateau!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","86994363"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","),(59360,22820,7,10,1,1,NULL,'Anyway, this old Aun dustongue - Ralirea - poaches the gromnies of my plateau! If someone would kill him, and bring me that figurine he wears within a day as proof...',NU","87004537"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","04,22830,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87015270"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","09,22831,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87016765"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","14,22832,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87018333"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","09,22978,5,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87137601"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","15,22979,5,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87139299"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","21,22980,5,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87141070"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","53,23126,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87266684"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","58,23127,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87268179"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","63,23128,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","87269747"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",23175,1,18,2,1,NULL,'\""I greet you, honored kin. I am glad for your coming. Wharu rises across the plateau, and we are pressed. All our stones have been broken by the Ispar xuta, and Wind whispers th","87293901"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL),(63478,24737,4,10,0,1,NULL,'I had told Wari of Nerash\'s poison arrow and my fall at the Plateau of Gelid. Of how Nerash, a foul undead minion of Dericost, had sought to keep me at his side","87984875"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","NULL,NULL,NULL),(71848,29571,0,10,0,1,NULL,'Thank you for your purchase, and enjoy your stay on the Plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","89919114"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(71862,29585,0,10,0,1,NULL,'Please enjoy your stay on the Plateau.  Feel free to stay in town as long as you wish.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU","89922225"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",0,10,0,1,NULL,'If you are looking for the windmills, they are practically on the other side of the Plateau from here.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","89922793"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","folk. I\'ve even heard that bukha Aun Ralirea has been spotted stalking the Ebon Gromnies among the plateau\'s peaks. Every year he stocks his lodge, expecting company...Aun just don\'t know when to l","90307873"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","untains. This appears to be a portalspace coordinate, and should be brought to Mairisa bint Fuda in Plateau.'),(910,5884,1,'The Tremblant Party'),(911,5885,1,'The Tremblant Party'),(912,5886,1,'The Tr","104111208"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","3,27612,1,'Tumeroks on the Island'),(2174,27613,1,'Warring Factions'),(2175,27614,1,'Virindi on the Plateau'),(2176,27615,1,'Empyrean Ruins'),(2177,27616,1,'Canescent Mattekar'),(2178,27617,1,'Virindi","104178517"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","udding'),(18494,27260,16,'A hearty pudding made from carenzi meat and spices found on the Marescent Plateau.'),(18495,27261,1,'Refreshing Water'),(18496,27261,16,'A flask refreshing, icy-cold water. I","104969716"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","913,15,'A wedding invitation.'),(18811,14913,16,'A wedding invitation.'),(18812,14914,1,'Invitation Plateau'),(18813,14914,14,'Use this invitation at the time of your friends\' wedding to be transport","104989121"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","invitation at the time of your friends\' wedding to be transported to their celebration overlooking Plateau Village.'),(18814,14914,15,'A wedding invitation.'),(18815,14914,16,'A wedding invitation.')","104989257"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","s portal summoning gem works best if used outside in a relatively flat area.'),(19304,26157,1,'East Plateau Villa Portal Gem'),(19305,26157,16,'This portal summoning gem works best if used outside in","105024620"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",'This portal summoning gem works best if used outside in a relatively flat area.'),(19624,26317,1,'Plateau Hollow Settlement Portal Gem'),(19625,26317,16,'This portal summoning gem works best if used","105048049"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","recognition of your valor and loyalty to the throne of New Aluvia. The Arcanum and the townsfolk of Plateau Village and Tufa will forever be in your debt.'),(20976,19749,8,'Arcanum Tinker'),(20977,197","105145793"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","leton crafted by the Arcanum Tinker, in reward for destroying the statues threatening the cities of Plateau Village and Tufa.'),(20978,19750,1,'Commemorative Bronze Statue'),(20979,19750,7,'This troph","105146037"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","2643,1,'Pavanne Vale Freehold'),(24110,12643,16,'Welcome to Pavanne Vale Freehold'),(24111,12644,1,'Plateau Hollow Settlement'),(24112,12644,16,'Welcome to Plateau Hollow Settlement'),(24113,12645,1,'","105392304"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","to Pavanne Vale Freehold'),(24111,12644,1,'Plateau Hollow Settlement'),(24112,12644,16,'Welcome to Plateau Hollow Settlement'),(24113,12645,1,'Prosper River Headwaters'),(24114,12645,16,'Welcome to P","105392360"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","3,1,'East Morntide Villas'),(24445,14693,16,'Welcome to East Morntide Villas'),(24446,14694,1,'East Plateau Villa'),(24447,14694,16,'Welcome to East Plateau Villa'),(24448,14695,1,'Embara'),(24449,146","105407141"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ome to East Morntide Villas'),(24446,14694,1,'East Plateau Villa'),(24447,14694,16,'Welcome to East Plateau Villa'),(24448,14695,1,'Embara'),(24449,14695,16,'Welcome to Embara'),(24450,14696,1,'Empyre","105407190"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",", that he might reward the one who successfully defeated the Statues menacing the towns of Tufa and Plateau Village.'),(25104,19760,37,'EventHighSkeletonKiller'),(25105,19761,1,'Unique Bronze Spring f","105443592"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Mara","105589661"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","steth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast","105589710"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","ateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest","105589763"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","u Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly","105589816"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","u Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly Generator (Linkable)'),(27758,11333,34,'ButterflySwar","105589869"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","so the device may deliver the user to one of three locations: Neydisa Castle, Base of the Marescent Plateau, Kara Wetlands.'),(28847,29612,1,'Olthoi Lands Portal Device'),(28848,29612,16,'This device","105646028"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","dle which reads, \""Crafted from the hide of my first gromnie prey, snared in my first hunt upon the plateau. With this, I am accepted into Aranpuh\'s new order. Soon we shall return to the Hea xuta in","105957611"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","n'),(37548,10996,16,'A hefty harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering chorizite. This example can be used","105958011"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","n'),(38972,27592,16,'A hefty harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering steel. This example can be used as","106060725"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","dle which reads, \""Crafted from the hide of my first gromnie prey, snared in my first hunt upon the plateau. With this, I am accepted into Aranpuh\'s new order. Soon we shall return to the Hea xuta in","106062039"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","9488,10997,16,'A lightweight harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering chorizite. This example can be used","106082819"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","),(40613,2390,1,'Surface'),(40614,2391,1,'Abandoned Arena'),(40615,2392,1,'Surface'),(40616,2549,1,'Plateau Top'),(40617,2550,1,'Plateau Base'),(40618,2551,1,'Inner Dungeon'),(40619,2552,1,'Crater Pat","106142072"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","0614,2391,1,'Abandoned Arena'),(40615,2392,1,'Surface'),(40616,2549,1,'Plateau Top'),(40617,2550,1,'Plateau Base'),(40618,2551,1,'Inner Dungeon'),(40619,2552,1,'Crater Pathway'),(40620,2553,1,'Surface","106142101"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","hidden deep in the Linvak range. This is a good town for characters over level 40.'),(40670,4042,1,'Plateau Portal'),(40671,4043,1,'Sawato Portal'),(40672,4044,1,'Stonehold Portal'),(40673,4045,1,'Eas","106143794"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","thern Manumet Plains Portal'),(41433,11957,1,'Base of the Cliffs Portal'),(41434,11958,1,'Marescent Plateau Portal'),(41435,11959,1,'Base of the Timaru Plateau Portal'),(41436,11960,1,'Portal to Redsp","106173411"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","f the Cliffs Portal'),(41434,11958,1,'Marescent Plateau Portal'),(41435,11959,1,'Base of the Timaru Plateau Portal'),(41436,11960,1,'Portal to Redspire'),(41437,11960,16,'This portal goes to the town","106173463"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","tal'),(41529,12536,1,'Oboro Portal'),(41530,12537,1,'Pavanne Vale Freehold Portal'),(41531,12538,1,'Plateau Hollow Settlement Portal'),(41532,12539,1,'Prosper River Headwaters Portal'),(41533,12540,1,","106177642"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",1,'East Arwic Cottages Portal'),(41787,14623,1,'East Morntide Villas Portal'),(41788,14624,1,'East Plateau Villa Portal'),(41789,14625,1,'Embara Portal'),(41790,14626,1,'Empyrean Fields Cottages Port","106188238"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","(41869,14896,1,'Hall of Hollows Exit Portal'),(41870,14924,1,'Wedding Hall Portal'),(41871,14925,1,'Plateau Wedding Portal'),(41872,14926,1,'Cathedral Wedding Portal'),(41873,14927,1,'Cold Feet Portal","106191463"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","keeper'),(51207,2500,3,'Male'),(51208,2500,4,'Aluvian'),(51209,2500,5,'Shopkeeper'),(51210,2500,24,'Plateau'),(51211,2501,1,'Scribe Finaver'),(51212,2501,3,'Male'),(51213,2501,4,'Aluvian'),(51214,2501","106703198"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Finaver'),(51212,2501,3,'Male'),(51213,2501,4,'Aluvian'),(51214,2501,5,'Archmage'),(51215,2501,24,'Plateau'),(51216,2502,1,'Ka Ku-To the Tailor'),(51217,2502,3,'Male'),(51218,2502,4,'Sho'),(51219,250","106703329"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","-To the Tailor'),(51217,2502,3,'Male'),(51218,2502,4,'Sho'),(51219,2502,5,'Tailor'),(51220,2502,24,'Plateau'),(51221,2503,1,'Brenica the Jeweler'),(51222,2503,3,'Female'),(51223,2503,4,'Aluvian'),(512","106703459"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","Jeweler'),(51222,2503,3,'Female'),(51223,2503,4,'Aluvian'),(51224,2503,5,'Jeweler'),(51225,2503,24,'Plateau'),(51226,2533,1,'Gerhi, Bowyer of Stonehold '),(51227,2533,3,'Male'),(51228,2533,4,'Aluvian'","106703596"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","05,6083,4,'Gharu\'ndim'),(51806,6083,5,'Spice Merchant'),(51807,6083,24,'Al-Jalima'),(51808,6113,1,'Plateau Spice Merchant'),(51809,6113,3,'Male'),(51810,6113,4,'Gharu\'ndim'),(51811,6113,5,'Spice Mer","106720168"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql",",(51809,6113,3,'Male'),(51810,6113,4,'Gharu\'ndim'),(51811,6113,5,'Spice Merchant'),(51812,6113,24,'Plateau'),(51813,6826,1,'Jeeves'),(51814,6826,3,'Male'),(51815,6826,4,'Aluvian'),(51816,6826,5,'Humb","106720292"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","'),(52990,26791,3,'Male'),(52991,26791,4,'Aluvian'),(52992,26791,5,'Merchant'),(52993,26792,1,'East Plateau Villa Merchant'),(52994,26792,3,'Male'),(52995,26792,4,'Aluvian'),(52996,26792,5,'Merchant')","106756027"
+"Plateau","ACE-World-16PY-db-v0.8.2.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-16PY-db-v0.8.2.sql","chant'),(53630,26951,3,'Male'),(53631,26951,4,'Aluvian'),(53632,26951,5,'Merchant'),(53633,26952,1,'Plateau Hollow Settlement Merchant'),(53634,26952,3,'Male'),(53635,26952,4,'Aluvian'),(53636,26952,5","106775456"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",":45:07'),(81,'Neydisa',42828,'2021-11-29 06:45:07'),(82,'Outpost',43003,'2021-11-29 06:45:07'),(83,'Plateau',42812,'2021-11-29 06:45:07'),(84,'Qalabar',42833,'2021-11-29 06:45:07'),(85,'Redspire',4283","59409062"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","00'),(4066,'RingQuest01',72000,-1,'Give MenhirBell to any of the five Tumerok drummers on the Marae Plateau','2021-11-01 00:00:00'),(4067,'RingQuest02',72000,-1,'Give MenhirRubbleE to MenhirDrummerN',","59705145"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ULL,NULL,NULL,NULL,NULL,NULL,NULL,'2005-02-09 10:00:00'),(3020,'Greater Battle Dungeon Sending from Plateau',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","62367728"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2005-02-09 10:00:00'),(3029,'Lesser Battle Dungeon Sending from Plateau',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","62371099"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","95459,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2005-02-09 10:00:00'),(3626,'Portal to the Marescent Plateau Base',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","62585169"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","earchmage',12,'2021-11-01 00:00:00'),(2499,'craterlakeweaponsmith',12,'2005-02-09 10:00:00'),(2500,'plateaushopkeep',12,'2021-11-01 00:00:00'),(2501,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'pl","64281094"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","lakeweaponsmith',12,'2005-02-09 10:00:00'),(2500,'plateaushopkeep',12,'2021-11-01 00:00:00'),(2501,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'plateautailor',12,'2005-02-09 10:00:00'),(2503,'plat","64281144"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",'plateaushopkeep',12,'2021-11-01 00:00:00'),(2501,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'plateautailor',12,'2005-02-09 10:00:00'),(2503,'plateaujeweler',12,'2021-11-01 00:00:00'),(2504,'doo","64281192"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","01,'plateauscribe',12,'2005-02-09 10:00:00'),(2502,'plateautailor',12,'2005-02-09 10:00:00'),(2503,'plateaujeweler',12,'2021-11-01 00:00:00'),(2504,'doorinnerdungeon',19,'2005-02-09 10:00:00'),(2505,'","64281240"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","00'),(2547,'staff',35,'2005-02-09 10:00:00'),(2548,'sceptre',35,'2005-02-09 10:00:00'),(2549,'portalplateautop',7,'2005-02-09 10:00:00'),(2550,'portalplateaubase',7,'2005-02-09 10:00:00'),(2551,'porta","64283478"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",'sceptre',35,'2005-02-09 10:00:00'),(2549,'portalplateautop',7,'2005-02-09 10:00:00'),(2550,'portalplateaubase',7,'2005-02-09 10:00:00'),(2551,'portalinnerdungeon',7,'2005-02-09 10:00:00'),(2552,'por","64283528"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ortalforttethana',7,'2005-02-09 10:00:00'),(4041,'portalkara',7,'2021-11-01 00:00:00'),(4042,'portalplateau',7,'2021-11-01 00:00:00'),(4043,'portalsawato',7,'2021-11-01 00:00:00'),(4044,'portalstoneho","64364202"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","5872,'keyironfrore',44,'2005-02-09 10:00:00'),(5873,'sealdericost',22,'2005-02-09 10:00:00'),(5874,'plateaumairisa',10,'2005-02-09 10:00:00'),(5875,'portalfrorepeak',7,'2005-02-09 10:00:00'),(5876,'lo","64455247"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","yaraq',7,'2005-02-09 10:00:00'),(6112,'portalallegiancehallzaikhal',7,'2005-02-09 10:00:00'),(6113,'plateauspicemerchant',12,'2005-02-09 10:00:00'),(6114,'portalmountainfortress',7,'2021-11-08 06:01:4","64468384"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1,'2005-02-09 10:00:00'),(11194,'dires3mastergen-xp',1,'2005-02-09 10:00:00'),(11195,'northeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11196,'northmaraeplateaumastergen-xp',1,'2005-02-09 1","64728227"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","09 10:00:00'),(11195,'northeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11196,'northmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11197,'northwestmaraeplateaumastergen-xp',1,'2005-02-","64728291"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","09 10:00:00'),(11196,'northmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11197,'northwestmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11198,'southeastmaraeplateaumastergen-xp',1,'2005-02-","64728359"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0:00:00'),(11197,'northwestmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11198,'southeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11199,'southwestmaraeplateaumastergen-xp',1,'2005-02-","64728427"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0:00:00'),(11198,'southeastmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11199,'southwestmaraeplateaumastergen-xp',1,'2005-02-09 10:00:00'),(11200,'menhirdrummerne-xp',10,'2021-11-01 00:00:00'),","64728495"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","05-02-09 10:00:00'),(11956,'portalmanumetplains-xp',7,'2005-02-09 10:00:00'),(11957,'portalmarescentplateaudown-xp',7,'2005-02-09 10:00:00'),(11958,'portalmarescentplateauup-xp',7,'2005-02-09 10:00:00","64769525"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","9 10:00:00'),(11957,'portalmarescentplateaudown-xp',7,'2005-02-09 10:00:00'),(11958,'portalmarescentplateauup-xp',7,'2005-02-09 10:00:00'),(11959,'portalmarescenttimarudown-xp',7,'2005-02-09 10:00:00'","64769589"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",7,'2005-02-09 10:00:00'),(12537,'portalpavannevalefreehold',7,'2005-02-09 10:00:00'),(12538,'portalplateauhollowsettlement',7,'2005-02-09 10:00:00'),(12539,'portalprosperriverheadwaters',7,'2005-02-0","64800831"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","orosign',1,'2005-02-09 10:00:00'),(12643,'pavannevalefreeholdsign',1,'2005-02-09 10:00:00'),(12644,'plateauhollowsettlementsign',1,'2005-02-09 10:00:00'),(12645,'prosperriverheadwaterssign',1,'2005-02","64806898"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","'2005-02-09 10:00:00'),(14623,'portaleastmorntidevillas',7,'2005-02-09 10:00:00'),(14624,'portaleastplateauvilla',7,'2005-02-09 10:00:00'),(14625,'portalembara',7,'2005-02-09 10:00:00'),(14626,'portal","64909486"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","sign',1,'2005-02-09 10:00:00'),(14693,'eastmorntidevillassign',1,'2005-02-09 10:00:00'),(14694,'eastplateauvillasign',1,'2005-02-09 10:00:00'),(14695,'embarasign',1,'2005-02-09 10:00:00'),(14696,'empy","64913367"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","c',10,'2005-02-09 10:00:00'),(25987,'nantobattledungeonportalnpc',10,'2005-02-09 10:00:00'),(25988,'plateaubattledungeonportalnpc',10,'2005-02-09 10:00:00'),(25989,'qalabarbattledungeonportalnpc',10,'","65470172"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1-01 00:00:00'),(26156,'gemportaleastmorntidevillas',38,'2021-11-01 00:00:00'),(26157,'gemportaleastplateauvilla',38,'2021-11-01 00:00:00'),(26158,'gemportaleastrithwicestates',38,'2021-11-01 00:00:00","65479933"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","21-11-01 00:00:00'),(26316,'gemportalplainsviewcottages',38,'2021-11-01 00:00:00'),(26317,'gemportalplateauhollowsettlement',38,'2021-11-01 00:00:00'),(26318,'gemportalpointtremblant',38,'2021-11-01 0","65489682"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","',12,'2005-02-09 10:00:00'),(26791,'eastmorntidevillasvendor',12,'2005-02-09 10:00:00'),(26792,'eastplateauvillavendor',12,'2005-02-09 10:00:00'),(26793,'eastrithwicestatesvendor',12,'2005-02-09 10:00","65516365"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ndor',12,'2005-02-09 10:00:00'),(26951,'plainsviewcottagesvendor',12,'2005-02-09 10:00:00'),(26952,'plateauhollowsettlementvendor',12,'2005-02-09 10:00:00'),(26953,'pointtremblantvendor',12,'2005-02-0","65525634"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ces',2,'2021-11-01 00:00:00'),(42758,'ace42758-stonehold',1,'2021-11-01 00:00:00'),(42759,'ace42759-plateauvillage',1,'2021-11-01 00:00:00'),(42760,'ace42760-yaraq',1,'2021-11-01 00:00:00'),(42761,'ac","66066901"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",'2021-11-17 16:56:08'),(42811,'ace42811-stoneholdportal',7,'2021-11-01 00:00:00'),(42812,'ace42812-plateauportal',7,'2021-11-01 00:00:00'),(42813,'ace42813-portaltodryreach',7,'2021-11-01 00:00:00'),","66069755"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1 00:00:00'),(42999,'ace42999-fiunoutpost',7,'2021-11-01 00:00:00'),(43000,'ace43000-baseofthetimaruplateauportal',7,'2021-11-17 16:56:08'),(43001,'ace43001-forttethanaportal',7,'2021-11-01 00:00:00')","66076859"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","021-11-01 00:00:00'),(71360,'ace71360-innerneftetareagen',1,'2021-11-08 06:01:47'),(71361,'ace71361-plateauneftetareagen',1,'2021-11-01 00:00:00'),(71362,'ace71362-FilinuvektaEmissaryDayGen',1,'2021-1","66380869"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","t the pieces of the mystic rune transcription, the warnings of the translators, the long run to the Plateau.\n\nA sound from within roused me from my thoughts. The Great Work, perhaps sensing my prese","73680257"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","w us to return home.\n\n'),(815,5879,6,4294967295,'Ferundi','prewritten','\0','\nHome! The majestic Plateau of Gelid, where the Kings of Dericost once reigned in icy splendor! After the years of perse","73874337"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","wn, come from exile in the southlands. We seek only to be left in peace, until we may return to the Plateau of Gelid.\""\n\n\""You are of our kind,\"" spake Rytheran. \""You must declare for one or anothe","73888454"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","rt-lived. The Shadows advanced across the northern land bridge into Osteth, encamping themselves at Plateau. They were defeated there as well, and moved further east, into the Mount Esper area. Their","74314882"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","74521457"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","prewritten','\0','\nThe Totem of the Storms that crash over the great snow-capped mountains of this plateau will add the spell of Avalanche to the Stave. This spell will cause great hailstones to fall","74522359"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","74524122"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","written','\0','\n\nThe Totem of the Storms that crash over this great snow-capped mountains of this plateau will lower the base damage of the Hoeroa, but a well-placed blow will in turn do four times","74525053"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Aun xuta have prepared for use. You must seek these boons from them in the fields of this Marescent Plateau, for they have piled their kindling far from here. They bear a heavy weight for our xuta. Be","74526743"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","written','\0','\n\nThe Totem of the Storms that crash over this great snow-capped mountains of this plateau will grant the Kalindan the Eye of the Hunter spell, which adds 25% to the damage of all qua","74527681"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ewritten','\0','Nestled in the remains of their ancestors homes the Gelid studied their arts on the Plateau of Gelid.\n\nThe Haebrous discovered, and ancient ancestor of the Gelid living amongst them,","74636426"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","gems tied to the location of the perpetrator\'s portal.  You may find them under some rocks atop a plateau, next to a favorite lair of sandy armoredillos somewhat north of my tent.  I leave it to you","75017808"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","n'),(3329,25679,0,4294967295,'Bewren','prewritten','\0','While we were fur hunting on the Marescent Plateau yesterday, Jaeget and I were approached by a man proclaiming to be capable of making our liv","75038152"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","67295,'Jaeget','prewritten','\0','Yesterday my brother and I began our usual hunts of the Marescent Plateau. We usually did this in search of pelts and hide from the carenzi and gromnie found there. I","75042095"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","e initiate.\n---\nIt has been several days since our encounter with the Raven Hand on the Marescent plateau, and I can\'t help but think about how much better life could be with them. \n\nWorking in a","75043314"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0,4294967295,'Hea Dregona','prewritten','\0','\nHea Tuperea hunts for our tah along the base of the plateau. If you meet in your travels, stay upwind of him. His hunters are fierce, and have been been","75114749"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","acher Aun Ralirea vexes our tah. He hunts the things you call gromnies, up among their lairs on the plateau. Hea Arantah has set aside a great reward for the one who brings him proof of Ralirea\'s dem","75115165"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","elong to the Hea xuta. Our glorious tah has set keen-eyed Hea Temenua and his brothers to watch the plateau. They will drive all from our rightful and well-earned holdings! Long ago, it was Temenua wh","75115705"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","27612,0,4294967295,'Kasin ibn Sayrak','prewritten','\0','\nI don\'t know why the Tumeroks up on the plateau look different. We\'ve noticed that the ones in Ahurenga - that\'s their town on the west co","75117822"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ayrak','prewritten','\0','\nThe Tumeroks here are split into two warring tribes. The ones up on the plateau are funny sorts. Actually, they\'re rather nice. Bit preachy. The ones down here though, the","75118184"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ak','prewritten','\0','\nEvery once and a while we hear a rumor that Virindi were spotted up on the plateau. If there are any of them, they hide themselves well. I can\'t imagine what they want there.","75118499"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ewritten','\0','\nWe\'ve heard from the Tumies that there are some massive Empyrean ruins up on the plateau. None of us have seen them yet, though. I think they called them \""walls to stay the water.\","75118747"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","mattie.\n'),(3530,27617,0,4294967295,'Micon Stuvis','prewritten','\0','\nDeep in the forests on the plateau, I have received word of glints of steel, surrounded by a purplish glow.  I shudder to think","75119203"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","eh?\n'),(3532,27619,0,4294967295,'Micon Stuvis','prewritten','\0','\nWe sent a few scouts up on the plateau recently. They reported a bunch of the old menhir rings standing up there. The funny Tumerok","75119618"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","67295,'Lark Grifana','prewritten','\0','\nHave you just arrived? Have you SEEN the Tumies up on the plateau? Sweet mothers, I didn\'t even recognize them! They have... have TAILS! And their magic is d","75120447"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","er they go.\n'),(3538,27625,0,4294967295,'Lark Grifana','prewritten','\0','\nWe don\'t go up on the plateau much. It\'s riddled with Olthoi hives, and the land is... queer. Everything is overgrown wit","75121250"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","'),(3539,27626,0,4294967295,'Lark Grifana','prewritten','\0','\nIf you want my advice, stay off the plateau. Leave it to the Tumies. There are Olthoi up there, Saint Elysa preserve us. And not just th","75121677"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0,4294967295,'Aun Sareona','prewritten','\0','\nAun Ralirea spends all his time in the wilds of the plateau, among the nuuani. He hunts for our xuta, and they are a worthy food for ritual. You call th","75124530"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","m.\n'),(3552,27639,0,4294967295,'Aun Sareona','prewritten','\0','\nStalwart Aun warriors police the plateau from the east bank of Volkawa to the southeast of the closest ring of stones. Avoid our Nual","75125178"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","el of Ahurenga will be your enemy. The worst of the lot are Hea Temenua and his band, who prowl the plateau seeking to impose the will of the mad child Aranpuh. They base themselves in the southwest,","75125729"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","na','prewritten','\0','\nOur shamans have piled their kindling within the six stone circles of this plateau. One of these lies close at hand, for we built Timaru itself around it. Should the circles b","75128423"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ou pretty close, but the last leg of the journey will require good hiking skills to reach the rocky plateau where Suntik sits, besieged.\n'),(3781,28750,0,4294967295,'Author Name','prewritten','\0','\","75213203"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0W.'),(4333,31733,4,4294967295,'Mancanza','prewritten','\0','There is a guard tower just outside of Plateau Village. Carefully search this tower for any clues.'),(4334,31979,0,4294967295,'Geowulf','pr","75420620"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",NULL,NULL,NULL,NULL),(8845,5912,2,10,1,1,NULL,'Hea Tuperea hunts for our tah along the base of the plateau. If you meet in your travels, stay upwind of him. His hunters are fierce, and have been been","91483766"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","acher Aun Ralirea vexes our tah. He hunts the things you call gromnies, up among their lairs on the plateau. Hea Arantah has set aside a great reward for the one who brings him proof of Ralirea\'s dem","91484708"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","elong to the Hea xuta. Our glorious tah has set keen-eyed Hea Temenua and his brothers to watch the plateau. They will drive all from our rightful and well-earned holdings! Long ago, it was Temenua wh","91485774"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","LL,NULL,NULL),(25436,10529,2,10,1,1,NULL,'Have you just arrived? Have you SEEN the Tumies up on the plateau? Sweet mothers, I didn\'t even recognize them! They have... have TAILS! And their magic is d","92691948"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","LL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25445,10532,2,10,1,1,NULL,'We don\'t go up on the plateau much. It\'s riddled with Olthoi hives, and the land is...queer. Everything is overgrown with","92694342"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25448,10533,2,10,1,1,NULL,'If you want my advice, stay off the plateau. Leave it to the Tumies. There are Olthoi up there, Saint Elysa preserve us. And not just th","92695299"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NULL,NULL,NULL,NULL,NULL,NULL),(25467,10539,2,10,1,1,NULL,'I don\'t know why the Tumeroks up on the plateau look different. We\'ve noticed that the ones in Ahruenga - that\'s their town on the west co","92700265"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","(25470,10540,2,10,1,1,NULL,'The Tumeroks here are split into two warring tribes. The ones up on the plateau are funny sorts. Actually, they\'re rather nice. Bit preachy. The ones down here though, the","92701154"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","41,2,10,1,1,NULL,'We\'ve heard from the Tumies that there are some massive Empyrean ruins up on the plateau. None of us have seen them yet, though. I think they called them \""walls to stay the water.\","92701985"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25479,10543,2,10,1,1,NULL,'Deep in the forests on the plateau, I have received word of glints of steel, surrounded by a purplish glow.  I shudder to think","92703503"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(25485,10545,2,10,1,1,NULL,'We sent a few scouts up on the plateau recently. They reported a bunch of the old menhir rings standing up there. The funny Tumerok","92704991"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","5491,10547,2,10,1,1,NULL,'Every once in a while we hear a rumor that Virindi were spotted up on the plateau. If there are any of them, they hide themselves well. I can\'t imagine what they want there.","92706685"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","tue is for you, to commemorate your valor for destroying the Statues threatening the fair cities of Plateau Village and Tufa. Please accept it with the thanks and  gratitude of all  the citizens of Ne","93383420"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",NULL,NULL,NULL,NULL,NULL,NULL,NULL),(45215,17630,1,16,0,1,NULL,'In the darkest depths of Marescent Plateau on far Marae Lassel, the party of the bold %s has slain the young queen of the island\'s Olt","95216493"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NULL,NULL,NULL),(71848,29571,0,10,0,1,NULL,'Thank you for your purchase, and enjoy your stay on the Plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","98517307"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","folk. I\'ve even heard that bukha Aun Ralirea has been spotted stalking the Ebon Gromnies among the plateau\'s peaks. Every year he stocks his lodge, expecting company...Aun just don\'t know when to l","98770368"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",". For a moment, you seem to see a great mesa, its base hidden in skirls of deadly black fog. On the plateau above these amorphous seas rests a fortress. On its battlements, torches scurry back and for","100072355"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","sence of Flame. Its form is driven from the world and Gaerlan\'s forces are routed at Glenden Wood, Plateau Village, Stonehold, and Arwic.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","100900343"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","96,42771,6,10,1,1,NULL,'I believe that these drudges are holed up in the Sea Temple Catacombs, on a plateau at the mouth of the harbor. But rumor has it that there is an easier entrance, through the R","103247764"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","to cast a portal to this location. Unfortunately, she\'s on sabbatical, and has gone to the town of Plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","103509435"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(101976,45670,0,8,0,0,NULL,'There are three sites up on the Plateau that beckon to a hardy young adventurer like yourself.  One is on the southern portion of th","104960233"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ateau that beckon to a hardy young adventurer like yourself.  One is on the southern portion of the plateau, the other two are on the northern end.  Good luck!  Not that, um, you\'ll need it or anythi","104960335"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ing this up before, but now I feel relatively certain that you are up for the challenge.  Up on the plateau, there is a nest of Olthoi Soldiers plaguing explorer parties that journey up above.  The to","104967654"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","sking if I can rid them of these horrors, and of course I immediately thought of you.  Go up to the plateau, and rid us of those nasty bugs!  Be careful, though, the uplands are not for the meek and m","104967881"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","this one last time, I would be so appreciative!  The Olthoi are located in the depths of the island plateau.  I wish you the best of luck!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","104973922"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ve my reputation once more. The Olthoi Warrior\'s Nest lies upon the northern part of the Marescent Plateau. Bring me the proof of a single Warrior\'s pincer, and I will reward you handsomely.',NULL,N","104976768"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","the perils that infest this land! They...they told me... stories of Mutilators boiling up from the plateau\'s very bowels, acid dripping from their very jaws!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL","104979874"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ease...I promise this is the last time. The Mutilator Tunnels lie upon the northwestern side of the Plateau. Bring me a Mutilator pincer, and I shall reward you!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU","104980552"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","me a strange stick, whatever that is for, but this... finally! Solid evidence of wrong doing on the plateau!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","106618929"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","scape. Could I convince you to help me? I need information on the strange incidents occuring on the plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","106621386"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","through the earth. You can find the entrance to the pit just southwest of here. It\'s still on the plateau, though.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU","108339240"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","t the beast, T\'thuun, who has been harrying the Deru Trees on Marae Lassel. The Tumeroks up on the Plateau have been in an uproar about this T\'thuun since the first tentacles appeared.',NULL,NULL,NU","111138319"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",NULL,'Bring me back an eye, and I\'ll reward you on behalf of my superiors and the Tumeroks on the Plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","111139722"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","54882,2,10,0,1,NULL,'And, here is your reward, on behalf of my superiors and the Tumeroks up on the plateau.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","111140928"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","58750,1,10,0,1,NULL,'If you will kill %tqm of the armoredillos within the canyon walls or up on the plateaus, I will reward you for your help.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","113076748"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","35937,58763,1,10,0,1,NULL,'If you will kill %tqm of the golems within the canyon walls or up on the plateaus, I will reward you for your help.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","113083746"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","967,58776,1,10,0,1,NULL,'If you will kill %tqm of the mumiyahs within the canyon walls or up on the plateaus, I will reward you for your help.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","113090754"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","6,58789,1,10,0,1,NULL,'If you will kill %tqm of the reedsharks within the canyon walls or up on the plateaus, I will reward you for your help.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","113097582"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","403,59375,1,10,0,1,NULL,'If you will kill %tqm of the Spectral Samurai within the area or up on the plateaus, I will reward you for your help.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N","113443213"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","(153797,66553,7,17,5,0,NULL,'\""Warriors!\"" he calls, rather weakly. \""I want raiding parties on the plateau at once! Temenua isn\'t doing his task... our friends are angry!\""',NULL,NULL,NULL,NULL,NULL","117052619"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","L),(153840,66571,1,10,2,1,NULL,'Wow, great! Ha ha! I warned them not to send their hunters on to my plateau!',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","117062615"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",(153878,66579,7,10,1,1,NULL,'Anyway, this old Aun dustongue - Ralirea - poaches the gromnies of my plateau! If someone would kill him, and bring me that figurine he wears within a day as proof...',NU","117072827"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","22,66589,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117083604"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","27,66590,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117085104"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","32,66591,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117086677"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","27,66737,5,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117206448"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","33,66738,5,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117208152"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","39,66739,5,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117209929"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","71,66885,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117336029"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","76,66886,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117337529"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","81,66887,4,10,1,1,NULL,'This is the handicraft of Aun Shimauri. You may find him at the base of the plateau, to the east of Timaru. I charge you who have recovered this great medicine to bring it to S","117339102"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",66934,1,18,2,1,NULL,'\""I greet you, honored kin. I am glad for your coming. Wharu rises across the plateau, and we are pressed. All our stones have been broken by the Ispar xuta, and Wind whispers th","117363374"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ULL,NULL),(157363,68193,4,10,0,1,NULL,'I had told Wari of Nerash\'s poison arrow and my fall at the Plateau of Gelid. Of how Nerash, a foul undead minion of Dericost, had sought to keep me at his side","117893532"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(175378,78767,0,10,0,1,NULL,'Please enjoy your stay on the Plateau.  Feel free to stay in town as long as you wish.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NU","122034490"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",0,10,0,1,NULL,'If you are looking for the windmills, they are practically on the other side of the Plateau from here.',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,","122035060"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","untains. This appears to be a portalspace coordinate, and should be brought to Mairisa bint Fuda in Plateau.'),(910,5884,1,'The Tremblant Party'),(911,5885,1,'The Tremblant Party'),(912,5886,1,'The Tr","142231803"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","3,27612,1,'Tumeroks on the Island'),(2174,27613,1,'Warring Factions'),(2175,27614,1,'Virindi on the Plateau'),(2176,27615,1,'Empyrean Ruins'),(2177,27616,1,'Canescent Mattekar'),(2178,27617,1,'Virindi","142298615"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","udding'),(18494,27260,16,'A hearty pudding made from carenzi meat and spices found on the Marescent Plateau.'),(18495,27261,1,'Refreshing Water'),(18496,27261,16,'A flask refreshing, icy-cold water. I","142902704"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","recognition of your valor and loyalty to the throne of New Aluvia. The Arcanum and the townsfolk of Plateau Village and Tufa will forever be in your debt.'),(20976,19749,8,'Arcanum Tinker'),(20977,197","142980509"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","leton crafted by the Arcanum Tinker, in reward for destroying the statues threatening the cities of Plateau Village and Tufa.'),(20978,19750,1,'Commemorative Bronze Statue'),(20979,19750,7,'This troph","142980753"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","2643,1,'Pavanne Vale Freehold'),(24110,12643,16,'Welcome to Pavanne Vale Freehold'),(24111,12644,1,'Plateau Hollow Settlement'),(24112,12644,16,'Welcome to Plateau Hollow Settlement'),(24113,12645,1,'","143215097"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","to Pavanne Vale Freehold'),(24111,12644,1,'Plateau Hollow Settlement'),(24112,12644,16,'Welcome to Plateau Hollow Settlement'),(24113,12645,1,'Prosper River Headwaters'),(24114,12645,16,'Welcome to P","143215153"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","3,1,'East Morntide Villas'),(24445,14693,16,'Welcome to East Morntide Villas'),(24446,14694,1,'East Plateau Villa'),(24447,14694,16,'Welcome to East Plateau Villa'),(24448,14695,1,'Embara'),(24449,146","143229852"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ome to East Morntide Villas'),(24446,14694,1,'East Plateau Villa'),(24447,14694,16,'Welcome to East Plateau Villa'),(24448,14695,1,'Embara'),(24449,14695,16,'Welcome to Embara'),(24450,14696,1,'Empyre","143229901"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",", that he might reward the one who successfully defeated the Statues menacing the towns of Tufa and Plateau Village.'),(25104,19760,37,'EventHighSkeletonKiller'),(25105,19761,1,'Unique Bronze Spring f","143265976"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","North Tethana Master Gen'),(27751,11194,1,'West Osteth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Mara","143389149"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","steth Master Gen'),(27752,11195,1,'Northeast Marae Plateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast","143389198"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ateau Master Gen'),(27753,11196,1,'North Marae Plateau Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest","143389251"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","u Master Gen'),(27754,11197,1,'Northwest Marae Plateau Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly","143389304"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","u Master Gen'),(27755,11198,1,'Southeast Marae Plateau Master Gen'),(27756,11199,1,'Southwest Marae Plateau Master Gen'),(27757,11333,1,'Butterfly Generator (Linkable)'),(27758,11333,34,'ButterflySwar","143389357"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","so the device may deliver the user to one of three locations: Neydisa Castle, Base of the Marescent Plateau, Kara Wetlands.'),(28847,29612,1,'Olthoi Lands Portal Device'),(28848,29612,16,'This device","143438934"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","n'),(38972,27592,16,'A hefty harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering steel. This example can be used as","143735384"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","),(40613,2390,1,'Surface'),(40614,2391,1,'Abandoned Arena'),(40615,2392,1,'Surface'),(40616,2549,1,'Plateau Top'),(40617,2550,1,'Plateau Base'),(40618,2551,1,'Inner Dungeon'),(40619,2552,1,'Crater Pat","143760532"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","0614,2391,1,'Abandoned Arena'),(40615,2392,1,'Surface'),(40616,2549,1,'Plateau Top'),(40617,2550,1,'Plateau Base'),(40618,2551,1,'Inner Dungeon'),(40619,2552,1,'Crater Pathway'),(40620,2553,1,'Surface","143760561"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","thern Manumet Plains Portal'),(41433,11957,1,'Base of the Cliffs Portal'),(41434,11958,1,'Marescent Plateau Portal'),(41435,11959,1,'Base of the Timaru Plateau Portal'),(41438,11961,1,'Ogham Dungeon')","143788044"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","f the Cliffs Portal'),(41434,11958,1,'Marescent Plateau Portal'),(41435,11959,1,'Base of the Timaru Plateau Portal'),(41438,11961,1,'Ogham Dungeon'),(41439,11962,1,'Surface'),(41440,11969,1,'Ice Chasm","143788096"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","tal'),(41529,12536,1,'Oboro Portal'),(41530,12537,1,'Pavanne Vale Freehold Portal'),(41531,12538,1,'Plateau Hollow Settlement Portal'),(41532,12539,1,'Prosper River Headwaters Portal'),(41533,12540,1,","143792031"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",1,'East Arwic Cottages Portal'),(41787,14623,1,'East Morntide Villas Portal'),(41788,14624,1,'East Plateau Villa Portal'),(41789,14625,1,'Embara Portal'),(41790,14626,1,'Empyrean Fields Cottages Port","143802411"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","(41869,14896,1,'Hall of Hollows Exit Portal'),(41870,14924,1,'Wedding Hall Portal'),(41871,14925,1,'Plateau Wedding Portal'),(41872,14926,1,'Cathedral Wedding Portal'),(41873,14927,1,'Cold Feet Portal","143805636"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Finaver'),(51212,2501,3,'Male'),(51213,2501,4,'Aluvian'),(51214,2501,5,'Archmage'),(51215,2501,24,'Plateau'),(51216,2502,1,'Ka Ku-To the Tailor'),(51217,2502,3,'Male'),(51218,2502,4,'Sho'),(51219,250","144242627"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","-To the Tailor'),(51217,2502,3,'Male'),(51218,2502,4,'Sho'),(51219,2502,5,'Tailor'),(51220,2502,24,'Plateau'),(51236,2535,1,'Healer of Stonehold'),(51237,2535,3,'Male'),(51238,2535,4,'Aluvian'),(51239","144242757"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","05,6083,4,'Gharu\'ndim'),(51806,6083,5,'Spice Merchant'),(51807,6083,24,'Al-Jalima'),(51808,6113,1,'Plateau Spice Merchant'),(51809,6113,3,'Male'),(51810,6113,4,'Gharu\'ndim'),(51811,6113,5,'Spice Mer","144254195"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",(51809,6113,3,'Male'),(51810,6113,4,'Gharu\'ndim'),(51811,6113,5,'Spice Merchant'),(51812,6113,24,'Plateau'),(51813,6826,1,'Jeeves'),(51814,6826,3,'Male'),(51815,6826,4,'Aluvian'),(51816,6826,5,'Humb","144254319"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","'),(52990,26791,3,'Male'),(52991,26791,4,'Aluvian'),(52992,26791,5,'Merchant'),(52993,26792,1,'East Plateau Villa Merchant'),(52994,26792,3,'Male'),(52995,26792,4,'Aluvian'),(52996,26792,5,'Merchant')","144280670"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","chant'),(53630,26951,3,'Male'),(53631,26951,4,'Aluvian'),(53632,26951,5,'Merchant'),(53633,26952,1,'Plateau Hollow Settlement Merchant'),(53634,26952,3,'Male'),(53635,26952,4,'Aluvian'),(53636,26952,5","144300099"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","913,15,'A wedding invitation.'),(70502,14913,16,'A wedding invitation.'),(70503,14914,1,'Invitation Plateau'),(70504,14914,14,'Use this invitation at the time of your friends\' wedding to be transport","145115068"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","invitation at the time of your friends\' wedding to be transported to their celebration overlooking Plateau Village.'),(70505,14914,15,'A wedding invitation.'),(70506,14914,16,'A wedding invitation.')","145115204"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","s portal summoning gem works best if used outside in a relatively flat area.'),(70715,26157,1,'East Plateau Villa Portal Gem'),(70716,26157,16,'This portal summoning gem works best if used outside in","145130633"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",'This portal summoning gem works best if used outside in a relatively flat area.'),(71035,26317,1,'Plateau Hollow Settlement Portal Gem'),(71036,26317,16,'This portal summoning gem works best if used","145154062"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","m to the Gatekeeper Lurza to prove your worth.  Should you need a quick return to the Gatekeeper\'s Plateau, present this gem to the Devastated Watcher or Ruined Watcher on Aerlinthe.'),(71788,31880,1","145213191"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","to the Gatekeeper Dmesne to prove your worth.  Should you need a quick return to the Gatekeeper\'s Plateau, present this gem to the Devastated Watcher or Ruined Watcher on Aerlinthe.'),(71790,31881,1","145213440"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","to the Gatekeeper Rhujun to prove your worth.  Should you need a quick return to the Gatekeeper\'s Plateau, present this gem to the Devastated Watcher or Ruined Watcher on Aerlinthe.'),(71792,32020,1","145213690"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","50'),(72363,44151,16,'Aurten Rhell wants you to investigate the strange incidents on the Marescent Plateau.'),(72364,44152,1,'Contract for The Legend of the Tusker Paw'),(72365,44152,14,'Recommended","145266026"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Marsan gave to you as a trophy, after you defeated the Viamontian garrison preventing passage from Plateau Village to Fort Tethana.'),(74649,32670,1,'Viamontian Pennant'),(74650,32670,15,'A pennant f","145434851"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","the Lugian living here. But know that such travel does not come without a price.'),(75462,42759,1,'Plateau Village'),(75463,42759,16,'Plateau Village is a remote settlement located on a large plateau","145496829"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","hat such travel does not come without a price.'),(75462,42759,1,'Plateau Village'),(75463,42759,16,'Plateau Village is a remote settlement located on a large plateau in northwestern Osteth. Chefs look","145496864"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","759,1,'Plateau Village'),(75463,42759,16,'Plateau Village is a remote settlement located on a large plateau in northwestern Osteth. Chefs looking to add some flavor to their dishes may wish to visit t","145496922"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",16,'As humans always arrived on this world on Osteth, the Tumeroks always arrived on the Marescent Plateau of Marae Lassel. This trapped them on a much smaller landmass. They found themselves in a li","145555440"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","un Tumeroks who have made peace with the Isparians and their allies. It is located on the Marescent Plateau of Marae Lassel. Sitting atop an even smaller plateau, Aun Firanauri the Gate Keeper vigilan","145556399"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","their allies. It is located on the Marescent Plateau of Marae Lassel. Sitting atop an even smaller plateau, Aun Firanauri the Gate Keeper vigilantly guards the town, and will not allow entry to anyon","145556453"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",16,'As humans always arrived on this world on Osteth, the Tumeroks always arrived on the Marescent Plateau of Marae Lassel. This trapped them on a much smaller landmass. They found themselves in a li","145590648"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","e of Dravann'),(75923,45858,16,'An Essence from the Hollow Minion Dravann. Return this to Omarah in Plateau Village.'),(75924,45858,33,'DravannEssencePickup'),(75925,46265,1,'Weeping Atlatl Cast'),(75","145599757"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql",",(76865,71243,34,'EmpoweredHandsGenerator'),(76866,71360,1,'Inner Neftet Area Gen'),(76867,71361,1,'Plateau Neftet Area Gen'),(76868,71362,1,'Filinuvekta Emissary Day Gen'),(76869,71363,1,'Filinuvekta","145656921"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","dle which reads, \""Crafted from the hide of my first gromnie prey, snared in my first hunt upon the plateau. With this, I am accepted into Aranpuh\'s new order. Soon we shall return to the Hea xuta in","145813826"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","n'),(79568,10996,16,'A hefty harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering chorizite. This example can be used","145814081"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","dle which reads, \""Crafted from the hide of my first gromnie prey, snared in my first hunt upon the plateau. With this, I am accepted into Aranpuh\'s new order. Soon we shall return to the Hea xuta in","145880125"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","1884,10997,16,'A lightweight harpoon made from the spine of an ebon gromnie found on the Marcescent Plateau of Marae Lassel, and bound in bands of coldly glittering chorizite. This example can be used","145989954"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","stroyed by Asheron\'s foray into opening a portal to the lost Empyreans.'),(83699,4042,1,'Destroyed Plateau Portal'),(83700,4042,16,'This portal was destroyed by Asheron\'s foray into opening a portal","146115489"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","g'),(84482,42148,1,'Ancient Empyrean Grotto'),(84483,42148,16,'A portal leading to the Marae Lassel Plateau near An Ancient Empyrean Grotto where the Legionary Pincer may be found.'),(84484,42149,1,'B","146151782"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","ag'),(84545,42170,1,'An Olthoi Soldier Nest'),(84546,42170,16,'A portal leading to the Marae Lassel Plateau near An Olthoi Soldier Nest where the Soldier Pincer may be found.'),(84547,42171,1,'Halls o","146155909"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","es of the Esper mountain range. This is a good town for characters over level 50.'),(84583,42812,1,'Plateau Portal'),(84584,42812,16,'This portal goes to the Plateau Village, a remote settlement in th","146158612"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","aracters over level 50.'),(84583,42812,1,'Plateau Portal'),(84584,42812,16,'This portal goes to the Plateau Village, a remote settlement in the forests of Northwestern Osteth. This is a good town for","146158670"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","t. This outpost is a good place for characters above level 60.'),(84671,43000,1,'Base of the Timaru Plateau Portal'),(84672,43000,16,'This portal goes to Timaru, the home of the Aun Tumeroks atop the","146167294"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","rtal'),(84672,43000,16,'This portal goes to Timaru, the home of the Aun Tumeroks atop the Marescent Plateau of Marae Lassel. This is a good town for characters over level 40.'),(84673,43001,1,'Fort Te","146167404"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","aves that are somewhat shriveled and dried even on the stalk. It grows naturally north of Marascent Plateau  '),(87762,4585,1,'Bundle of Arrowshafts'),(87763,4585,20,'Bundles of Arrowshafts'),(87764,5","146381493"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","keeper'),(89174,2500,3,'Male'),(89175,2500,4,'Aluvian'),(89176,2500,5,'Shopkeeper'),(89177,2500,24,'Plateau'),(89178,2503,1,'Brenica the Jeweler'),(89179,2503,3,'Female'),(89180,2503,4,'Aluvian'),(891","146455121"
+"Plateau","ACE-World-Database-v0.9.239.sql","C:\ACE\Repository\ACE-master\Database\ACE-World-Database-v0.9.239.sql","Jeweler'),(89179,2503,3,'Female'),(89180,2503,4,'Aluvian'),(89181,2503,5,'Jeweler'),(89182,2503,24,'Plateau'),(89183,2533,1,'Gerhi, Bowyer of Stonehold '),(89184,2533,3,'Male'),(89185,2533,4,'Aluvian'","146455258"

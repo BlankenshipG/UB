@@ -254,7 +254,7 @@ namespace UtilityBelt.Tools {
 
 
         public override void Init() {
-            if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
+            if (UB.WorldName != "InfiniteLeaftide" && !UB.Plugin.ForceLeaftideFeatures.Value) return;
             base.Init();
 
             // Check if we're on a compatible server
@@ -397,7 +397,7 @@ namespace UtilityBelt.Tools {
         private bool IsCompatibleServer() {
             try {
                 // Use the exact same server detection as UtilityBelt main class
-                return UB.WorldName == "InfiniteLeaftide" || UB.Settings.ForceLeaftideFeatures.Value;
+                return UB.WorldName == "InfiniteLeaftide" || UB.Plugin.ForceLeaftideFeatures.Value;
             }
             catch (Exception ex) {
                 Logger.LogException(ex);

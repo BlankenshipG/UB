@@ -63,7 +63,7 @@ namespace UtilityBelt.Tools {
 
         public override void Init() {
             try {
-                if (UB.WorldName != "InfiniteLeaftide" && !UB.Settings.ForceLeaftideFeatures.Value) return;
+                if (UB.WorldName != "InfiniteLeaftide" && !UB.Plugin.ForceLeaftideFeatures.Value) return;
                 // Migrate legacy settings if needed
                 MigrateLegacySettings();
                 

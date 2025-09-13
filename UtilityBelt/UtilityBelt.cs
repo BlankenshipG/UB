@@ -308,7 +308,7 @@ namespace UtilityBelt {
             DungeonMapView = new DungeonMapsView(this);
             LandscapeMapView = new LandscapeMapsView(this);
             // Only create LeaftideView if on InfiniteLeaftide server or force enabled
-            if (WorldName == "InfiniteLeaftide" || Settings.ForceLeaftideFeatures.Value) {
+            if (WorldName == "InfiniteLeaftide" || Plugin.ForceLeaftideFeatures.Value) {
                 LeaftideView = new LeaftideView(this);
                 MiniRemoteView = new MiniRemoteView(this);
             }
