@@ -313,12 +313,23 @@ namespace UtilityBelt {
 
             LoadTools();
             
-            // Debug logging for ForceLeaftideFeatures check
+            InitSettings();
+            
+            // Debug logging for ForceLeaftideFeatures check AFTER settings are loaded
             Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures check: Plugin={Plugin != null}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}, WorldName={WorldName}");
             Logger.WriteToChat($"[DEBUG] Current LeaftideView state: {LeaftideView != null}, MiniRemoteView state: {MiniRemoteView != null}");
             
+            // Additional debug for settings loading
+            if (Plugin != null) {
+                Logger.WriteToChat($"[DEBUG] Plugin loaded - ForceLeaftideFeatures setting exists: {Plugin.ForceLeaftideFeatures != null}");
+                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures raw value: '{Plugin.ForceLeaftideFeatures?.Value}'");
+                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures type: {Plugin.ForceLeaftideFeatures?.Value?.GetType()}");
+            } else {
+                Logger.WriteToChat($"[DEBUG] Plugin is null during ForceLeaftideFeatures check!");
+            }
+            
             // Create LeaftideView and MiniRemoteView if on InfiniteLeaftide server OR ForceLeaftideFeatures is enabled
-            // This handles both initial load and hot reload scenarios
+            // This handles both initial load and hot reload scenarios - NOW AFTER SETTINGS ARE LOADED
             bool shouldCreateLeaftideViews = (WorldName == "InfiniteLeaftide") || (Plugin != null && Plugin.ForceLeaftideFeatures.Value);
             
             if (shouldCreateLeaftideViews) {
@@ -343,7 +354,6 @@ namespace UtilityBelt {
                 Logger.WriteToChat($"[DEBUG] Not creating Leaftide views - WorldName={WorldName}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}");
             }
             
-            InitSettings();
             InitCommands();
             InitHotkeys();
             InitExpressions();
