@@ -1159,11 +1159,11 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         finalX += (obj.Id % 3) - 1; // -1, 0, or 1 pixel offset
                         finalY += ((obj.Id >> 8) % 3) - 1; // Different offset for Y
                         
-                        // Use DrawTextureTinted instead of DrawTextureWithTransform for better quality
-                        hud.Texture.DrawTextureTinted(textTexture, 
+                        // Use DrawTextureRotated to handle map rotation while maintaining crisp rendering
+                        hud.Texture.DrawTextureRotated(textTexture, 
                             new Rectangle(0, 0, textTexture.Width, textTexture.Height),
-                            new Rectangle(finalX, finalY, textTexture.Width, textTexture.Height),
-                            tint);
+                            new Point(finalX + (textTexture.Width / 2), finalY + (textTexture.Height / 2)),
+                            tint, (float)((360f - mapRotation) * (Math.PI / 180)));
                     }
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
