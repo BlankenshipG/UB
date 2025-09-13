@@ -307,8 +307,9 @@ namespace UtilityBelt {
             ItemGiverView = new ItemGiverView(this);
             DungeonMapView = new DungeonMapsView(this);
             LandscapeMapView = new LandscapeMapsView(this);
-            // Only create LeaftideView if on InfiniteLeaftide server or force enabled
-            if (WorldName == "InfiniteLeaftide" || Plugin.ForceLeaftideFeatures.Value) {
+            // Only create LeaftideView if on InfiniteLeaftide server
+            // ForceLeaftideFeatures check will be done after Plugin is loaded
+            if (WorldName == "InfiniteLeaftide") {
                 LeaftideView = new LeaftideView(this);
                 MiniRemoteView = new MiniRemoteView(this);
             }
@@ -316,6 +317,17 @@ namespace UtilityBelt {
             HotkeyWrapperManager.Startup("UB");
 
             LoadTools();
+            
+            // Check if ForceLeaftideFeatures is enabled and create LeaftideView if needed
+            if (WorldName != "InfiniteLeaftide" && Plugin != null && Plugin.ForceLeaftideFeatures.Value) {
+                if (LeaftideView == null) {
+                    LeaftideView = new LeaftideView(this);
+                }
+                if (MiniRemoteView == null) {
+                    MiniRemoteView = new MiniRemoteView(this);
+                }
+            }
+            
             InitSettings();
             InitCommands();
             InitHotkeys();
