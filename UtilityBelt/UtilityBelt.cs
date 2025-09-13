@@ -670,7 +670,7 @@ namespace UtilityBelt {
 
         private void ForceLeaftideFeatures_Changed(object sender, SettingChangedEventArgs e) {
             try {
-                bool forceEnabled = (bool)e.NewValue;
+                bool forceEnabled = (bool)e.Setting.GetValue();
                 Logger.Debug($"ForceLeaftideFeatures changed to: {forceEnabled}");
                 
                 if (forceEnabled && WorldName != "InfiniteLeaftide") {
