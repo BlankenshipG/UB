@@ -315,44 +315,19 @@ namespace UtilityBelt {
             
             InitSettings();
             
-            // Debug logging for ForceLeaftideFeatures check AFTER settings are loaded
-            bool forceLeaftideValue = Plugin?.ForceLeaftideFeatures?.Value ?? false;
-            Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures check: Plugin={Plugin != null}, ForceLeaftideFeatures={forceLeaftideValue}, WorldName={WorldName}");
-            Logger.WriteToChat($"[DEBUG] Current LeaftideView state: {LeaftideView != null}, MiniRemoteView state: {MiniRemoteView != null}");
-            
-            // Additional debug for settings loading
-            if (Plugin != null) {
-                Logger.WriteToChat($"[DEBUG] Plugin loaded - ForceLeaftideFeatures setting exists: {Plugin.ForceLeaftideFeatures != null}");
-                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures raw value: '{Plugin.ForceLeaftideFeatures.Value}'");
-                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures type: {Plugin.ForceLeaftideFeatures.Value.GetType()}");
-            } else {
-                Logger.WriteToChat($"[DEBUG] Plugin is null during ForceLeaftideFeatures check!");
-            }
+            // Check ForceLeaftideFeatures setting after settings are loaded
             
             // Create LeaftideView and MiniRemoteView if on InfiniteLeaftide server OR ForceLeaftideFeatures is enabled
             // This handles both initial load and hot reload scenarios - NOW AFTER SETTINGS ARE LOADED
             bool shouldCreateLeaftideViews = (WorldName == "InfiniteLeaftide") || (Plugin != null && Plugin.ForceLeaftideFeatures.Value);
             
             if (shouldCreateLeaftideViews) {
-                string reason = (WorldName == "InfiniteLeaftide") ? "InfiniteLeaftide server" : "ForceLeaftideFeatures enabled";
-                Logger.WriteToChat($"[DEBUG] Creating Leaftide views because: {reason}");
-                
                 if (LeaftideView == null) {
-                    Logger.WriteToChat($"[DEBUG] Creating new LeaftideView...");
                     LeaftideView = new LeaftideView(this);
-                    Logger.WriteToChat($"[DEBUG] LeaftideView created successfully");
-                } else {
-                    Logger.WriteToChat($"[DEBUG] LeaftideView already exists, skipping creation");
                 }
                 if (MiniRemoteView == null) {
-                    Logger.WriteToChat($"[DEBUG] Creating new MiniRemoteView...");
                     MiniRemoteView = new MiniRemoteView(this);
-                    Logger.WriteToChat($"[DEBUG] MiniRemoteView created successfully");
-                } else {
-                    Logger.WriteToChat($"[DEBUG] MiniRemoteView already exists, skipping creation");
                 }
-            } else {
-                Logger.WriteToChat($"[DEBUG] Not creating Leaftide views - WorldName={WorldName}, ForceLeaftideFeatures={forceLeaftideValue}");
             }
             
             InitCommands();
@@ -364,18 +339,10 @@ namespace UtilityBelt {
             DungeonMapView.Init();
             LandscapeMapView.Init();
             if (LeaftideView != null) {
-                Logger.WriteToChat($"[DEBUG] Initializing LeaftideView...");
                 LeaftideView.Init();
-                Logger.WriteToChat($"[DEBUG] LeaftideView initialized successfully");
-            } else {
-                Logger.WriteToChat($"[DEBUG] LeaftideView is null, skipping initialization");
             }
             if (MiniRemoteView != null) {
-                Logger.WriteToChat($"[DEBUG] Initializing MiniRemoteView...");
                 MiniRemoteView.Init();
-                Logger.WriteToChat($"[DEBUG] MiniRemoteView initialized successfully");
-            } else {
-                Logger.WriteToChat($"[DEBUG] MiniRemoteView is null, skipping initialization");
             }
 
             // Initialize tools AFTER views are ready
@@ -383,11 +350,7 @@ namespace UtilityBelt {
             
             // Update LeaftideView visibility after tools are initialized
             if (LeaftideView != null) {
-                Logger.WriteToChat($"[DEBUG] Updating LeaftideView tool visibility...");
                 LeaftideView.UpdateToolVisibility();
-                Logger.WriteToChat($"[DEBUG] LeaftideView tool visibility updated");
-            } else {
-                Logger.WriteToChat($"[DEBUG] LeaftideView is null, skipping tool visibility update");
             }
             
             // Subscribe to ForceLeaftideFeatures changes to handle dynamic tool management

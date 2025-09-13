@@ -1668,7 +1668,6 @@ namespace UtilityBelt.Views {
                 // Check if ForceLeaftideFeatures is enabled - if so, always show the view
                 if (UB.Plugin != null && UB.Plugin.ForceLeaftideFeatures.Value) {
                     anyToolEnabled = true;
-                    Logger.WriteToChat("[DEBUG] ForceLeaftideFeatures enabled - showing LeaftideView");
                 }
                 else {
                     // Check if we're on InfiniteLeaftide server
@@ -1689,15 +1688,11 @@ namespace UtilityBelt.Views {
                 }
 
                 if (anyToolEnabled) {
-                    Logger.WriteToChat("[DEBUG] Showing LeaftideView in bar");
                     ShowInBar();
                 }
                 else {
-                    Logger.WriteToChat("[DEBUG] Hiding LeaftideView from bar");
                     HideFromBar();
                 }
-
-                Logger.WriteToChat($"[DEBUG] LeaftideView visibility updated: {anyToolEnabled}");
             }
             catch (Exception ex) {
                 Logger.Debug($"UpdateToolVisibility FAILED: {ex.Message}");
