@@ -307,12 +307,7 @@ namespace UtilityBelt {
             ItemGiverView = new ItemGiverView(this);
             DungeonMapView = new DungeonMapsView(this);
             LandscapeMapView = new LandscapeMapsView(this);
-            // Only create LeaftideView if on InfiniteLeaftide server
-            // ForceLeaftideFeatures check will be done after Plugin is loaded
-            if (WorldName == "InfiniteLeaftide") {
-                LeaftideView = new LeaftideView(this);
-                MiniRemoteView = new MiniRemoteView(this);
-            }
+            // Views will be created after Plugin is loaded based on server type or ForceLeaftideFeatures
 
             HotkeyWrapperManager.Startup("UB");
 
@@ -322,10 +317,14 @@ namespace UtilityBelt {
             Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures check: Plugin={Plugin != null}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}, WorldName={WorldName}");
             Logger.WriteToChat($"[DEBUG] Current LeaftideView state: {LeaftideView != null}, MiniRemoteView state: {MiniRemoteView != null}");
             
-            // Check if ForceLeaftideFeatures is enabled and create LeaftideView if needed
+            // Create LeaftideView and MiniRemoteView if on InfiniteLeaftide server OR ForceLeaftideFeatures is enabled
             // This handles both initial load and hot reload scenarios
-            if (Plugin != null && Plugin.ForceLeaftideFeatures.Value && WorldName != "InfiniteLeaftide") {
-                Logger.WriteToChat($"[DEBUG] ForceLeaftideFeatures is enabled, checking view creation...");
+            bool shouldCreateLeaftideViews = (WorldName == "InfiniteLeaftide") || (Plugin != null && Plugin.ForceLeaftideFeatures.Value);
+            
+            if (shouldCreateLeaftideViews) {
+                string reason = (WorldName == "InfiniteLeaftide") ? "InfiniteLeaftide server" : "ForceLeaftideFeatures enabled";
+                Logger.WriteToChat($"[DEBUG] Creating Leaftide views because: {reason}");
+                
                 if (LeaftideView == null) {
                     Logger.WriteToChat($"[DEBUG] Creating new LeaftideView...");
                     LeaftideView = new LeaftideView(this);
@@ -340,6 +339,8 @@ namespace UtilityBelt {
                 } else {
                     Logger.WriteToChat($"[DEBUG] MiniRemoteView already exists, skipping creation");
                 }
+            } else {
+                Logger.WriteToChat($"[DEBUG] Not creating Leaftide views - WorldName={WorldName}, ForceLeaftideFeatures={Plugin?.ForceLeaftideFeatures?.Value}");
             }
             
             InitSettings();
@@ -673,8 +674,8 @@ namespace UtilityBelt {
                 catch (Exception ex) { Logger.LogException(ex); }
             }
             
-            // If ForceLeaftideFeatures is enabled, ensure Leaftide tools are properly initialized
-            if (Plugin != null && Plugin.ForceLeaftideFeatures.Value && WorldName != "InfiniteLeaftide") {
+            // If on InfiniteLeaftide server OR ForceLeaftideFeatures is enabled, ensure Leaftide tools are properly initialized
+            if ((WorldName == "InfiniteLeaftide") || (Plugin != null && Plugin.ForceLeaftideFeatures.Value)) {
                 try {
                     if (Leaftide != null) Leaftide.Init();
                     if (StatusHUD != null) StatusHUD.Init();
@@ -699,7 +700,7 @@ namespace UtilityBelt {
                 bool forceEnabled = (bool)e.Setting.GetValue();
                 Logger.Debug($"ForceLeaftideFeatures changed to: {forceEnabled}");
                 
-                if (forceEnabled && WorldName != "InfiniteLeaftide") {
+                if (forceEnabled || WorldName == "InfiniteLeaftide") {
                     // Enable Leaftide features
                     if (LeaftideView == null) {
                         LeaftideView = new LeaftideView(this);
