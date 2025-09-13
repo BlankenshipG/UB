@@ -26,7 +26,6 @@ namespace UtilityBelt.Views {
             try {
                 view.Icon = GetIcon();
                 view.UserResizeable = true;
-                view.Visible = false;  // Explicitly hide the view by default
 
                 view.Location = new Point(
                     UB.DungeonMaps.MapWindowX,
@@ -93,11 +92,10 @@ namespace UtilityBelt.Views {
         private void DungeonMaps_EnabledChanged(object sender, SettingChangedEventArgs e) {
             view.Icon = GetIcon();
             view.ShowInBar = UB.DungeonMaps.Enabled;
-            // Don't automatically show/hide the UI when the tool is enabled/disabled
-            // Let users control UI visibility separately from tool functionality
-            // Only hide the UI if the tool is disabled and the UI is currently visible
-            // Users can manually show the UI via right-click menu if they want it visible
-            if (!UB.DungeonMaps.Enabled && view.Visible) {
+            if (UB.DungeonMaps.Enabled && !UB.DungeonMaps.DrawWhenClosed) {
+                view.Visible = true;
+            }
+            else if (!UB.DungeonMaps.Enabled && view.Visible) {
                 view.Visible = false;
             }
         }

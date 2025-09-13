@@ -629,11 +629,6 @@ namespace UtilityBelt.Tools.Leaftide {
             }
         }
 
-        [CommandPattern("chunkstatus", @"^$")]
-        public void DoChunkStatus(string command, Match args) {
-            DoChunkStatusCommand();
-        }
-
         [CommandPattern("chunkdebug", @"^$")]
         public void DoChunkDebug(string command, Match args) {
             long timeWaiting = waitingForChunkResult ? (long)(DateTime.Now - lastChunkTime).TotalMilliseconds : 0;
@@ -730,6 +725,24 @@ namespace UtilityBelt.Tools.Leaftide {
             Logger.WriteToChat("[Leaftide] Manually triggering re-validation...");
             RevalidateItemsWithNewData();
             Logger.WriteToChat("[Leaftide] Re-validation complete!");
+        }
+
+        [CommandPattern("chunkstatus", @"^$")]
+        public void DoChunkStatus(string command, Match args) {
+            Logger.WriteToChat("[Leaftide] Chunking Status:");
+            Logger.WriteToChat($"  AutoChunkCorrupted enabled: {AutoChunkCorrupted.Value}");
+            Logger.WriteToChat($"  canChunkCorrupted: {canChunkCorrupted}");
+            Logger.WriteToChat($"  Corrupted weapons in queue: {chunkableCorruptedWeapons.Count}");
+            Logger.WriteToChat($"  Valid corrupted weapons: {chunkableCorruptedWeapons.Count(i => IsValidCorruptedWep(i))}");
+            Logger.WriteToChat($"  In peace mode: {UB.Core.Actions.CombatMode == CombatState.Peace}");
+            Logger.WriteToChat($"  Busy state: {UB.Core.Actions.BusyState}");
+            
+            if (chunkableCorruptedWeapons.Any()) {
+                Logger.WriteToChat("  Corrupted weapons found:");
+                foreach (var weapon in chunkableCorruptedWeapons.Take(5)) {
+                    Logger.WriteToChat($"    - {weapon.Name} (Valid: {IsValidCorruptedWep(weapon)})");
+                }
+            }
         }
 
         [CommandPattern("clapstatus", @"^$")]

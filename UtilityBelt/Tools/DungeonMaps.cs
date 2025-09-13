@@ -45,7 +45,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
         private bool isManualLoad;
         private Dungeon dungeon;
         private long lastDrawDuration = 0;
-        private Rectangle tileRect = new Rectangle(0, 0, 10 * TextureCache.TileScale, 10 * TextureCache.TileScale);
+        private Rectangle tileRect = new Rectangle(0,0,10 * TextureCache.TileScale,10 * TextureCache.TileScale);
         private string fontFace;
         private int fontWeight;
         private float scale = 3.0f;
@@ -145,7 +145,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 "Stairs",
                 "Floors"
             };
-
+            
             public static List<string> ValidSettings = new List<string>() {
                 "Walls",
                 "InnerWalls",
@@ -368,7 +368,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             fontWeight = (int)((HudControl)UB.DungeonMapView.view.MainControl).Theme.GetVal<int>("ViewTextFontWeight");
 
             CreateHud(MapWindowWidth, MapWindowHeight, MapWindowX, MapWindowY);
-
+            
             zoomSaveTimer.Elapsed += (s, e) => {
                 zoomSaveTimer.Stop();
                 MapZoom.Value = (5f - scale);
@@ -474,7 +474,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
         private void UIZSlider_Changed(int min, int max, int pos) {
             try {
                 if (dungeon != null) {
-                    drawZ = (double)dungeon.minZ + ((double)dungeon.Depth * ((double)pos / 100.0));
+                    drawZ = (double)dungeon.minZ + ((double)dungeon.Depth * ((double)pos/100.0));
                     if (isFollowingCharacter) {
                         dragOffsetX = (float)UB.Core.Actions.LocationX;
                         dragOffsetY = -(float)UB.Core.Actions.LocationY;
@@ -532,7 +532,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                     case ControlMouseEventArgs.MouseEventType.MouseMove:
                         if (isPanning) {
-                            var angle = mapRotation - (Math.Atan2(e.Y - dragStartY, dragStartX - e.X) * 180.0 / Math.PI);
+                            var angle =  mapRotation - (Math.Atan2(e.Y - dragStartY, dragStartX - e.X) * 180.0 / Math.PI);
                             var distance = Math.Sqrt(Math.Pow(dragStartX - e.X, 2) + Math.Pow(dragStartY - e.Y, 2));
                             var np = Util.MovePoint(new PointF(dragOffsetStartX, dragOffsetStartY), angle, distance / scale / TextureCache.TileScale);
 
@@ -775,7 +775,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             }
         }
 
-        private void LoadLandblock(int landcell, bool loadExisting = false) {
+        private void LoadLandblock(int landcell, bool loadExisting=false) {
             var dungeonWatch = System.Diagnostics.Stopwatch.StartNew();
             currentLandblock = (uint)(landcell & 0xFFFF0000);
             isManualLoad = (UB.Core.Actions.Landcell & 0xFFFF0000) != currentLandblock;
@@ -879,7 +879,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void ClearCache(bool clearTracked = false) {
+        private void ClearCache(bool clearTracked=false) {
             foreach (var kp in zLayerCache) {
                 kp.Value.Dispose();
             }
@@ -1006,7 +1006,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     centerY = (float)((dungeon.Height - 5 + UB.Core.Actions.LocationY) * TextureCache.TileScale) * scale;
                 }
                 else {
-                    centerX = (float)((dungeon.Width - 5 - dragOffsetX) * TextureCache.TileScale) * scale;
+                    centerX = (float)((dungeon.Width - 5 -dragOffsetX) * TextureCache.TileScale) * scale;
                     centerY = (float)((dungeon.Height - 5 + -dragOffsetY) * TextureCache.TileScale) * scale;
                 }
 
@@ -1123,7 +1123,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
         private void DrawLabels(int z) {
             if (TrackedObject.ByZLayer.ContainsKey(z)) {
-                if (!dungeon.ZLayers.ContainsKey(z)) return;
+                if (!dungeon.ZLayers.ContainsKey(z)) return; 
 
                 try {
                     foreach (var obj in TrackedObject.ByZLayer[z]) {
@@ -1132,7 +1132,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                         Color color = Color.FromArgb(Display.Markers.GetMarkerColor(obj));
                         if (obj.IsLSD && obj.ObjectClass == ObjectClass.Monster) {
-                            continue;
+                                continue;
                         }
                         var textTexture = TextureCache.GetText(obj.Name, LabelFontSize, color, fontFace, fontWeight, 1, false);
 
@@ -1169,7 +1169,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 ClearCache(false);
                 needsClear = false;
             }
-
+            
             if (!needsMapDraw) return;
 
             needsMapDraw = false;
@@ -1251,7 +1251,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                 if (TrackedObject.ByZLayer.ContainsKey(kp.Key)) {
                     foreach (TrackedObject to in TrackedObject.ByZLayer[kp.Key]) {
-                        if (!to.Static) DrawTrackedObject(to, kp.Key, texture);
+                       if (!to.Static) DrawTrackedObject(to, kp.Key, texture);
                     }
                 }
             }
@@ -1287,7 +1287,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     var tilePoint = new Point(x + (TextureCache.TileScale * 5), y + (TextureCache.TileScale * 5));
                     var tint = visitedTiles.Contains(cell.Landcell) ? VisitedTilesColor : -1;
                     var transmat = new Matrix();
-                    transmat.AffineTransformation(TextureCache.TileScale, new Vector3(5 * TextureCache.TileScale, 5 * TextureCache.TileScale, 0), Geometry.ToQuaternion(cell.R, 0, 0), new Vector3(x, y, 0));
+                    transmat.AffineTransformation(TextureCache.TileScale, new Vector3(5 * TextureCache.TileScale,5 * TextureCache.TileScale,0), Geometry.ToQuaternion(cell.R,0,0), new Vector3(x,y,0));
 
                     zLayerTexture.DrawTextureWithTransform(tile, transmat, tint);
 
@@ -1441,7 +1441,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 var pointZ = (point.Z * 240) + 1;
                 bool pointIsOnActiveLayer = Math.Abs(pointZ - zLayer) < 4;
 
-                if (!pointIsOnActiveLayer)
+                if (!pointIsOnActiveLayer) 
                     return;
 
                 texture.DrawPortalImage(100667897, new Rectangle((int)x - 15, (int)y - 15, 30, 30));
@@ -1468,8 +1468,8 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                     // we pump these up a bit so they get drawn preferentially on a higher layer
                     // todo: this is still broken on ramps, some nav lines get drawn under the ramp tile
-                    var prevZ = (prev.Z * 240) + 1;
-                    var pointZ = (point.Z * 240) + 1;
+                    var prevZ = (prev.Z * 240)+1;
+                    var pointZ = (point.Z * 240)+1;
 
                     bool prevIsOnActiveLayer = Math.Abs((prevZ - zLayer)) < 4;
                     bool pointIsOnActiveLayer = Math.Abs(pointZ - zLayer) < 4;

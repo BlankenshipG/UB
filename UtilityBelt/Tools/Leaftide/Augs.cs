@@ -29,6 +29,7 @@ namespace UtilityBelt.Tools {
 
         HudButton UIAugListRefreshCurrent;
         HudStaticText UIAugListRefreshCurrentLoading;
+        HudButton UIAugListResetTarget;
 
         // Controls for UI
         Dictionary<string, HudTextBox> UIAugCurrentControls = new Dictionary<string, HudTextBox>();
@@ -271,6 +272,7 @@ namespace UtilityBelt.Tools {
 
                 UIAugListRefreshCurrent = (HudButton)leaftideView["AugListRefreshCurrent"];
                 UIAugListRefreshCurrentLoading = (HudStaticText)leaftideView["AugListRefreshCurrentLoading"];
+                UIAugListResetTarget = (HudButton)leaftideView["AugListResetTarget"];
 
                 if (UIAugListRefreshCurrent == null) {
                     Logger.Debug("ERROR: AugListRefreshCurrent button not found!");
@@ -339,6 +341,17 @@ namespace UtilityBelt.Tools {
                     GetAugmentationList();
                     ResetTargetsToCurrentValues();
                 };
+
+                if (UIAugListResetTarget != null) {
+                    UIAugListResetTarget.Hit += (s, e) => {
+                        Logger.Debug("Reset Target button clicked!");
+                        ResetTargetsToCurrentValues();
+                    };
+                    Logger.Debug("Reset Target button event handler attached");
+                }
+                else {
+                    Logger.Debug("ERROR: Cannot attach Reset Target button - control is null");
+                }
 
                 if (UIAugCopyDiscordButton != null) {
                     UIAugCopyDiscordButton.Hit += AugCopyDiscordFormat_Hit;
