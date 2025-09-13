@@ -319,7 +319,8 @@ namespace UtilityBelt {
             LoadTools();
             
             // Check if ForceLeaftideFeatures is enabled and create LeaftideView if needed
-            if (WorldName != "InfiniteLeaftide" && Plugin != null && Plugin.ForceLeaftideFeatures.Value) {
+            // This handles both initial load and hot reload scenarios
+            if (Plugin != null && Plugin.ForceLeaftideFeatures.Value && WorldName != "InfiniteLeaftide") {
                 if (LeaftideView == null) {
                     LeaftideView = new LeaftideView(this);
                 }
@@ -704,16 +705,26 @@ namespace UtilityBelt {
                     Logger.Debug("ForceLeaftideFeatures enabled - Leaftide tools activated");
                 }
                 else if (!forceEnabled && WorldName != "InfiniteLeaftide") {
-                    // Disable Leaftide features - dispose views and hide them
+                    // Disable Leaftide features - hide views and disable tools
                     if (LeaftideView != null) {
                         LeaftideView.HideFromBar();
                     }
-                    if (MiniRemoteView != null) {
-                        // MiniRemoteView doesn't have HideFromBar, but we can make it invisible
-                        // The tools will remain but won't be functional due to their Init() checks
-                    }
                     
-                    Logger.Debug("ForceLeaftideFeatures disabled - Leaftide views hidden");
+                    // Re-initialize all Leaftide tools so they check the setting and exit early
+                    if (Leaftide != null) Leaftide.Init();
+                    if (StatusHUD != null) StatusHUD.Init();
+                    if (XPCalculator != null) XPCalculator.Init();
+                    if (SurgingStrength != null) SurgingStrength.Init();
+                    if (QuestBonus != null) QuestBonus.Init();
+                    if (HealingBuddy != null) HealingBuddy.Init();
+                    if (Enlightenment != null) Enlightenment.Init();
+                    if (DispelTool != null) DispelTool.Init();
+                    if (BankBalances != null) BankBalances.Init();
+                    if (Augs != null) Augs.Init();
+                    if (MiniRemote != null) MiniRemote.Init();
+                    if (QuestTracker != null) QuestTracker.Init();
+                    
+                    Logger.Debug("ForceLeaftideFeatures disabled - Leaftide tools deactivated");
                 }
             }
             catch (Exception ex) {
