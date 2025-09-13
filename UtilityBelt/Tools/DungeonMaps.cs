@@ -590,7 +590,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                             hud.Texture.BeginRender();
                             hud.Texture.Fill(new Rectangle(0, 0, hud.Texture.Width, hud.Texture.Height), Color.Transparent);
                             try {
-                                hud.Texture.BeginText(fontFace, 10f, 150, false, 1, (int)byte.MaxValue);
+                                hud.Texture.BeginText(fontFace, 10f, fontWeight, true, 1, (int)byte.MaxValue);
                                 if (Display.DungeonName.Enabled) {
                                     hud.Texture.WriteText(UB.Core.Actions.Landcell.ToString("X8"), Color.FromArgb(Display.DungeonName.Color), VirindiViewService.WriteTextFormats.Center, new Rectangle(0, 0, hud.Texture.Width, 20));
                                 }
@@ -1037,7 +1037,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     DrawLegend();
 
                 try {
-                    hud.Texture.BeginText(fontFace, 10f, 150, false, 1, (int)byte.MaxValue);
+                    hud.Texture.BeginText(fontFace, 10f, fontWeight, true, 1, (int)byte.MaxValue);
                     if (Display.DungeonName.Enabled) {
                         var name = dungeon.Name + $" (Z:{(int)(Math.Floor((drawZ + 3) / 6))})";
                         if (Debug)
@@ -1064,7 +1064,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
         private void DrawLegend() {
             try {
-                hud.Texture.BeginText(fontFace, 8f, fontWeight, false, 1, (int)byte.MaxValue);
+                hud.Texture.BeginText(fontFace, 8f, fontWeight, true, 1, (int)byte.MaxValue);
                 var offset = 0;
                 foreach (var kv in TrackedObject.Legend) {
                     var icon = TextureCache.GetIcon(kv.Value.Icon);
@@ -1293,7 +1293,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                     if (Debug) {
                         try {
-                            zLayerTexture.BeginText(fontFace, 7f, fontWeight, false, 1, (int)byte.MaxValue);
+                            zLayerTexture.BeginText(fontFace, 7f, fontWeight, true, 1, (int)byte.MaxValue);
                             zLayerTexture.WriteText($"{cell.EnvironmentId}\n{cell.X},{cell.Y}\n{cell.Z}",
                                 Color.White,
                                 VirindiViewService.WriteTextFormats.Center | VirindiViewService.WriteTextFormats.VerticalCenter,
@@ -1308,7 +1308,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
 
                 if (Debug) {
                     try {
-                        zLayerTexture.BeginText(fontFace, 7f, fontWeight, false, 1, (int)byte.MaxValue);
+                        zLayerTexture.BeginText(fontFace, 7f, fontWeight, true, 1, (int)byte.MaxValue);
                         zLayerTexture.WriteText($"Z: {kp.Value.roundedZ}",
                             Color.White,
                             VirindiViewService.WriteTextFormats.VerticalCenter,
