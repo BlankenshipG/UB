@@ -313,8 +313,8 @@ namespace UtilityBelt.Tools {
             if (UB.WorldName != "InfiniteLeaftide" && !UB.Plugin.ForceLeaftideFeatures.Value) return;
             base.Init();
 
-            // Auto-enable for InfiniteLeaftide
-            if (UB.Core.CharacterFilter != null && UB.Core.CharacterFilter.Server == "InfiniteLeaftide") {
+            // Auto-enable for InfiniteLeaftide or when ForceLeaftideFeatures is enabled
+            if (UB.Core.CharacterFilter != null && (UB.Core.CharacterFilter.Server == "InfiniteLeaftide" || UB.Plugin.ForceLeaftideFeatures.Value)) {
                 Enabled.Value = true;
             }
 
