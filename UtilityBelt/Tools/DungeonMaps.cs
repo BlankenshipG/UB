@@ -681,6 +681,15 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
+
+        private void WorldFilter_ReleaseObject(object sender, ReleaseObjectEventArgs e) {
+            try {
+                if (trackedObjects.ContainsKey(e.Released.Id)) {
+                    RemoveTrackedObject(e.Released.Id);
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
         #endregion
 
         #region misc
@@ -934,6 +943,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
                     UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
                     UB.Core.WorldFilter.ChangeObject -= WorldFilter_ChangeObject;
+                    UB.Core.WorldFilter.ReleaseObject -= WorldFilter_ReleaseObject;
                     UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
                     isRunning = false;
                     ClearCache();
@@ -956,6 +966,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 UB.Core.CharacterFilter.ChangePortalMode += CharacterFilter_ChangePortalMode;
                 UB.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
                 UB.Core.WorldFilter.ChangeObject += WorldFilter_ChangeObject;
+                UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
                 UBHelper.Core.RadarUpdate += Core_RadarUpdate;
 
                 hud = new DxHud(new Point(x + 5, y + 69), new Size(width - 10, height - 74), 0);
@@ -1126,26 +1137,9 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 if (!dungeon.ZLayers.ContainsKey(z)) return; 
 
                 try {
-                    var objectsToDraw = new List<TrackedObject>();
                     foreach (var obj in TrackedObject.ByZLayer[z]) {
                         if (!ShouldDrawLabel(obj))
                             continue;
-                        objectsToDraw.Add(obj);
-                    }
-                    
-                    // Group objects by position to spread out overlapping labels
-                    var positionGroups = new Dictionary<string, List<TrackedObject>>();
-                    foreach (var obj in objectsToDraw) {
-                        var posKey = $"{(int)(obj.Position.X * 10)}_{(int)(obj.Position.Y * 10)}_{(int)(obj.Position.Z * 10)}";
-                        if (!positionGroups.ContainsKey(posKey)) {
-                            positionGroups[posKey] = new List<TrackedObject>();
-                        }
-                        positionGroups[posKey].Add(obj);
-                    }
-                    
-                    foreach (var group in positionGroups.Values) {
-                        for (int i = 0; i < group.Count; i++) {
-                            var obj = group[i];
 
                         Color color = Color.FromArgb(Display.Markers.GetMarkerColor(obj));
                         if (obj.IsLSD && obj.ObjectClass == ObjectClass.Monster) {
@@ -1166,23 +1160,10 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         }
 
                         PointF rotatedPoint = Util.RotatePoint(new PointF(x, y), new PointF(0, 0), 360f - mapRotation);
-                        
-                        // Add offset for multiple objects at same position to prevent overlapping
-                        float offsetX = 0, offsetY = 0;
-                        if (group.Count > 1) {
-                            // Spread labels in a circle pattern around the original position
-                            float angle = (360f / group.Count) * i;
-                            float radius = 12f; // 12 pixel radius for the spread
-                            offsetX = (float)(Math.Cos(angle * Math.PI / 180) * radius);
-                            offsetY = (float)(Math.Sin(angle * Math.PI / 180) * radius);
-                        }
-                        
                         var transmat = new Matrix();
-                        transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2) + offsetX, rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2) + offsetY, 0);
+                        transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2), rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2), 0);
 
                         hud.Texture.DrawTextureWithTransform(textTexture, transmat, tint);
-                        }
-                    }
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
             }
@@ -1530,6 +1511,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
                     UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
                     UB.Core.WorldFilter.ChangeObject -= WorldFilter_ChangeObject;
+                    UB.Core.WorldFilter.ReleaseObject -= WorldFilter_ReleaseObject;
                     UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
                 }
 
