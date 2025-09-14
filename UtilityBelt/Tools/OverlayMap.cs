@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using ACE.DatLoader.FileTypes;
 using ACE.DatLoader.Entity;
 using Geometry = UtilityBelt.Lib.Geometry;
+using System.Linq;
 
 namespace UtilityBelt.Tools {
     [Name("OverlayMap")]

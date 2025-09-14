@@ -367,21 +367,11 @@ namespace UtilityBelt.Tools {
             }
         }
         private void DispelExclusions_Changed(object sender, SettingChangedEventArgs e) {
-            if (UB.Plugin.Debug) {
-                Logger.WriteToChat($"[DEBUG] Dispel exclusions updated: {DispelExclusions.Value.Count} entries");
-                foreach (var exclusion in DispelExclusions.Value) {
-                    Logger.WriteToChat($"[DEBUG] - Exclusion: {exclusion}");
-                }
-            }
+            // Dispel exclusions updated
         }
 
         private void DispelInclusions_Changed(object sender, SettingChangedEventArgs e) {
-            if (UB.Plugin.Debug) {
-                Logger.WriteToChat($"[DEBUG] Dispel inclusions updated: {DispelInclusions.Value.Count} entries");
-                foreach (var inclusion in DispelInclusions.Value) {
-                    Logger.WriteToChat($"[DEBUG] - Inclusion: {inclusion}");
-                }
-            }
+            // Dispel inclusions updated
         }
 
         private void UpdateToolVisibility() {
@@ -439,9 +429,7 @@ namespace UtilityBelt.Tools {
             try {
                 UpdateDebuffsList();
 
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] After UpdateDebuffsList: {currentDebuffs.Count} debuffs");
-                }
+                // After UpdateDebuffsList
 
                 // Only attempt dispel if we actually have harmful debuffs
                 if (currentDebuffs.Count > 0) {
@@ -471,8 +459,8 @@ namespace UtilityBelt.Tools {
                         if (timeSinceLastDispel >= DispelCooldownSeconds.Value) {
                             AttemptDispel(false);
                         }
-                        else if (UB.Plugin.Debug) {
-                            Logger.WriteToChat($"[DEBUG] StatusMessage dispel blocked by cooldown: {DispelCooldownSeconds.Value - timeSinceLastDispel:F1}s remaining");
+                        else {
+                            // StatusMessage dispel blocked by cooldown
                         }
                     }
                 }
@@ -505,9 +493,7 @@ namespace UtilityBelt.Tools {
 
                     // Check inclusions FIRST (takes priority over everything)
                     if (IsIncludedSpell(spellName)) {
-                        if (UB.Plugin.Debug) {
-                            Logger.WriteToChat($"[DEBUG] Spell included by user setting (FORCE DISPEL): {spellName}");
-                        }
+                        // Spell included by user setting (FORCE DISPEL)
                         isHarmful = true;
                     }
                     else {
@@ -530,9 +516,7 @@ namespace UtilityBelt.Tools {
 
                         // Check exclusions AFTER determining if it's harmful (regardless of spell data)
                         if (isHarmful && IsExcludedSpell(spellName)) {
-                            if (UB.Plugin.Debug) {
-                                Logger.WriteToChat($"[DEBUG] Spell excluded by user setting: {spellName}");
-                            }
+                            // Spell excluded by user setting
                             isHarmful = false; // Override to not harmful
                         }
                     }
@@ -553,9 +537,7 @@ namespace UtilityBelt.Tools {
                 }
 
                 // Show final count (always visible for debugging)
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Found {currentDebuffs.Count} harmful debuffs out of {enchantments.Count} total enchantments");
-                }
+                // Found harmful debuffs
 
                 UpdateDebuffsUI();
             }
@@ -639,25 +621,19 @@ namespace UtilityBelt.Tools {
             var lowerName = name.ToLower();
 
             if (IsIncludedSpell(name)) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Spell included by user setting (FORCE DISPEL): {name}");
-                }
+                // Spell included by user setting (FORCE DISPEL)
                 return true;
             }
 
             // First, check if it's explicitly a beneficial spell
             if (IsBeneficialSpell(name)) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Identified as beneficial spell: {name}");
-                }
+                // Identified as beneficial spell
                 return false;
             }
 
             // Second, check if it's in the user's exclusion list
             if (IsExcludedSpell(name)) {
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat($"[DEBUG] Spell excluded by user setting: {name}");
-                }
+                // Spell excluded by user setting
                 return false;
             }
 
@@ -947,16 +923,12 @@ namespace UtilityBelt.Tools {
                     if (itemName.Contains("rune of dispel") ||
                         (itemName.Contains("dispel") && itemName.Contains("rune"))) {
 
-                        if (UB.Plugin.Debug) {
-                            Logger.WriteToChat($"[DEBUG] Found dispel rune: {item.Name} (ID: {item.Id})");
-                        }
+                        // Found dispel rune
                         return item;
                     }
                 }
 
-                if (UB.Plugin.Debug) {
-                    Logger.WriteToChat("[DEBUG] No dispel rune found in inventory");
-                }
+                // No dispel rune found in inventory
                 return null;
             }
             catch (Exception ex) {

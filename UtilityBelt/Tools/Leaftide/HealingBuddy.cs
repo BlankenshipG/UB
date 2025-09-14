@@ -323,9 +323,7 @@ namespace UtilityBelt.Tools {
             try {
                 // Test: Log any message containing the current pet type to verify handler is working
                 var petTypeLower = PetType.Value.ToLower();
-                if (e.Text.ToLower().Contains(petTypeLower)) {
-                    Logger.Debug($"[DEBUG] StatusMessage handler working - found '{petTypeLower}' in: {e.Text}");
-                }
+                // StatusMessage handler for pet detection
 
                 // Monitor for healing messages from pets
                 var message = e.Text.ToLower();
@@ -347,9 +345,7 @@ namespace UtilityBelt.Tools {
                 }
                 
                 if (isHealMessage) {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] {PetType.Value} heal message detected in StatusMessage: {e.Text}");
-                    }
+                    // Pet heal message detected
 
                     // Mark that healing is completed
                     healInProgress = false;
@@ -357,18 +353,14 @@ namespace UtilityBelt.Tools {
 
                     // If auto-despawn is enabled, schedule despawn and respawn
                     if (AutoDespawnPet.Value) {
-                        if (UB.Plugin.Debug) {
-                            Logger.Debug("[DEBUG] Scheduling pet despawn and respawn");
-                        }
+                        // Scheduling pet despawn and respawn
                         SchedulePetDespawnAndRespawn();
                     }
                     else {
                         // Just mark the pet as out and reset heal progress
                         petIsOut = true;
                         healAttemptCount = 0;
-                        if (UB.Plugin.Debug) {
-                            Logger.Debug("[DEBUG] Auto-despawn disabled, keeping pet out");
-                        }
+                        // Auto-despawn disabled, keeping pet out
                     }
 
                     UpdateStatusText("Healing completed!");
@@ -383,9 +375,7 @@ namespace UtilityBelt.Tools {
             try {
                 // Test: Log any message containing the current pet type to verify handler is working
                 var petTypeLower = PetType.Value.ToLower();
-                if (e.Text.ToLower().Contains(petTypeLower)) {
-                    Logger.Debug($"[DEBUG] ChatBoxMessage handler working - found '{petTypeLower}' in: {e.Text}");
-                }
+                // ChatBoxMessage handler for pet detection
 
                 // Monitor for healing messages from pets
                 var message = e.Text.ToLower();
@@ -407,9 +397,7 @@ namespace UtilityBelt.Tools {
                 }
                 
                 if (isHealMessage) {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] {PetType.Value} heal message detected in ChatBoxMessage: {e.Text}");
-                    }
+                    // Pet heal message detected
 
                     // Mark that healing is completed
                     healInProgress = false;
@@ -417,18 +405,14 @@ namespace UtilityBelt.Tools {
 
                     // If auto-despawn is enabled, schedule despawn and respawn
                     if (AutoDespawnPet.Value) {
-                        if (UB.Plugin.Debug) {
-                            Logger.Debug("[DEBUG] Scheduling pet despawn and respawn");
-                        }
+                        // Scheduling pet despawn and respawn
                         SchedulePetDespawnAndRespawn();
                     }
                     else {
                         // Just mark the pet as out and reset heal progress
                         petIsOut = true;
                         healAttemptCount = 0;
-                        if (UB.Plugin.Debug) {
-                            Logger.Debug("[DEBUG] Auto-despawn disabled, keeping pet out");
-                        }
+                        // Auto-despawn disabled, keeping pet out
                     }
 
                     UpdateStatusText("Healing completed!");
@@ -464,9 +448,7 @@ namespace UtilityBelt.Tools {
                     UB.Core.Actions.UseItem(duleBox.Id, 0);
                     petIsOut = false;
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug("[DEBUG] Despawning Dule pet");
-                    }
+                    // Despawning Dule pet
 
                     // Schedule respawn after delay
                     Timer respawnTimer = new Timer();
@@ -479,9 +461,7 @@ namespace UtilityBelt.Tools {
                     respawnTimer.Start();
                 }
                 else {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Could not find {PetType.Value} pet for despawn");
-                    }
+                    // Could not find pet for despawn
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
@@ -504,14 +484,10 @@ namespace UtilityBelt.Tools {
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.Now; // Track when pet was spawned
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Respawning {PetType.Value} pet");
-                    }
+                    // Respawning pet
                 }
                 else {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Could not find {PetType.Value} pet for respawn");
-                    }
+                    // Could not find pet for respawn
                     // Reset state even if we can't respawn
                     petIsOut = false;
                     healInProgress = false;
@@ -538,16 +514,12 @@ namespace UtilityBelt.Tools {
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.MinValue;
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug("[DEBUG] Pet force despawned due to timeout");
-                    }
+                    // Pet force despawned due to timeout
                     
                     UpdateStatusText("Pet auto-put away (timeout)");
                 }
                 else {
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Could not find Dule in a Box for force despawn");
-                    }
+                    // Could not find Dule in a Box for force despawn
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
@@ -881,24 +853,18 @@ namespace UtilityBelt.Tools {
                     // Look for the selected pet type
                     if (petType == "dule") {
                         if (itemName.Contains("dule") && itemName.Contains("box")) {
-                            if (UB.Plugin.Debug) {
-                                Logger.Debug($"[DEBUG] Found Dule in a Box: {item.Name} (ID: {item.Id})");
-                            }
+                            // Found Dule in a Box
                             return item;
                         }
                     } else if (petType == "healingbuddy") {
                         if (itemName.Contains("healing") && itemName.Contains("buddy")) {
-                            if (UB.Plugin.Debug) {
-                                Logger.Debug($"[DEBUG] Found Healing Buddy: {item.Name} (ID: {item.Id})");
-                            }
+                            // Found Healing Buddy
                             return item;
                         }
                     }
                 }
 
-                if (UB.Plugin.Debug) {
-                    Logger.Debug($"[DEBUG] No {petType} pet found in inventory");
-                }
+                // No pet found in inventory
                 return null;
             }
             catch (Exception ex) {

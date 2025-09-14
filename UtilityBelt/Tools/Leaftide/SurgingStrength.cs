@@ -298,9 +298,7 @@ namespace UtilityBelt.Tools {
         private void CharacterFilter_StatusMessage(object sender, StatusMessageEventArgs e) {
             try {
                 // Test: Log any message containing "surging" to verify handler is working
-                if (e.Text.ToLower().Contains("surging")) {
-                    Logger.Debug($"[DEBUG] StatusMessage handler working - found 'surging' in: {e.Text}");
-                }
+                // StatusMessage handler for Surging Strength detection
 
                 // Monitor for spell use messages
                 var message = e.Text.ToLower();
@@ -311,9 +309,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("surging strength") && 
                     message.Contains("on yourself")) {
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Surging Strength spell message detected in StatusMessage: {e.Text}");
-                    }
+                    // Surging Strength spell message detected
 
                     // Mark that spell use is completed
                     spellInProgress = false;
@@ -327,9 +323,7 @@ namespace UtilityBelt.Tools {
                 if (message.Contains("surging strength") && 
                     message.Contains("has expired")) {
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Surging Strength expiration detected in StatusMessage: {e.Text}");
-                    }
+                    // Surging Strength expiration detected
 
                     // Reset cooldown when spell expires so we can cast again immediately
                     lastUseTime = DateTime.MinValue;
@@ -344,9 +338,7 @@ namespace UtilityBelt.Tools {
         private void ChatBoxMessage_Handler(object sender, ChatTextInterceptEventArgs e) {
             try {
                 // Test: Log any message containing "surging" to verify handler is working
-                if (e.Text.ToLower().Contains("surging")) {
-                    Logger.Debug($"[DEBUG] ChatBoxMessage handler working - found 'surging' in: {e.Text}");
-                }
+                // ChatBoxMessage handler for Surging Strength detection
 
                 // Monitor for spell use messages
                 var message = e.Text.ToLower();
@@ -357,9 +349,7 @@ namespace UtilityBelt.Tools {
                     message.Contains("surging strength") && 
                     message.Contains("on yourself")) {
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Surging Strength spell message detected in ChatBoxMessage: {e.Text}");
-                    }
+                    // Surging Strength spell message detected
 
                     // Mark that spell use is completed
                     spellInProgress = false;
@@ -373,9 +363,7 @@ namespace UtilityBelt.Tools {
                 if (message.Contains("surging strength") && 
                     message.Contains("has expired")) {
                     
-                    if (UB.Plugin.Debug) {
-                        Logger.Debug($"[DEBUG] Surging Strength expiration detected in ChatBoxMessage: {e.Text}");
-                    }
+                    // Surging Strength expiration detected
 
                     // Reset cooldown when spell expires so we can cast again immediately
                     lastUseTime = DateTime.MinValue;
@@ -577,16 +565,12 @@ namespace UtilityBelt.Tools {
 
                     // Look for Empowered Volcanic Ember
                     if (itemName.Contains("empowered") && itemName.Contains("volcanic") && itemName.Contains("ember")) {
-                        if (UB.Plugin.Debug) {
-                            Logger.Debug($"[DEBUG] Found Empowered Volcanic Ember: {item.Name} (ID: {item.Id})");
-                        }
+                        // Found Empowered Volcanic Ember
                         return item;
                     }
                 }
 
-                if (UB.Plugin.Debug) {
-                    Logger.Debug("[DEBUG] No Empowered Volcanic Ember found in inventory");
-                }
+                // No Empowered Volcanic Ember found in inventory
                 return null;
             }
             catch (Exception ex) {
