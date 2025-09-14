@@ -1126,9 +1126,20 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 if (!dungeon.ZLayers.ContainsKey(z)) return; 
 
                 try {
+                    // Deduplicate objects by name and position to prevent overlapping text
+                    var uniqueObjects = new Dictionary<string, TrackedObject>();
                     foreach (var obj in TrackedObject.ByZLayer[z]) {
                         if (!ShouldDrawLabel(obj))
                             continue;
+                        
+                        // Create a key based on name and approximate position to identify duplicates
+                        var key = $"{obj.Name}_{(int)(obj.Position.X * 10)}_{(int)(obj.Position.Y * 10)}_{(int)(obj.Position.Z * 10)}";
+                        if (!uniqueObjects.ContainsKey(key)) {
+                            uniqueObjects[key] = obj;
+                        }
+                    }
+                    
+                    foreach (var obj in uniqueObjects.Values) {
 
                         Color color = Color.FromArgb(Display.Markers.GetMarkerColor(obj));
                         if (obj.IsLSD && obj.ObjectClass == ObjectClass.Monster) {
