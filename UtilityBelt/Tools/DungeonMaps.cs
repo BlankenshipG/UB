@@ -681,15 +681,6 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
-
-        private void WorldFilter_ReleaseObject(object sender, ReleaseObjectEventArgs e) {
-            try {
-                if (trackedObjects.ContainsKey(e.Released.Id)) {
-                    RemoveTrackedObject(e.Released.Id);
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
         #endregion
 
         #region misc
@@ -943,7 +934,6 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
                     UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
                     UB.Core.WorldFilter.ChangeObject -= WorldFilter_ChangeObject;
-                    UB.Core.WorldFilter.ReleaseObject -= WorldFilter_ReleaseObject;
                     UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
                     isRunning = false;
                     ClearCache();
@@ -966,7 +956,6 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                 UB.Core.CharacterFilter.ChangePortalMode += CharacterFilter_ChangePortalMode;
                 UB.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
                 UB.Core.WorldFilter.ChangeObject += WorldFilter_ChangeObject;
-                UB.Core.WorldFilter.ReleaseObject += WorldFilter_ReleaseObject;
                 UBHelper.Core.RadarUpdate += Core_RadarUpdate;
 
                 hud = new DxHud(new Point(x + 5, y + 69), new Size(width - 10, height - 74), 0);
@@ -1164,6 +1153,7 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                         transmat.Translate(rotatedPoint.X - (textTexture.Width / 2) + (hud.Texture.Width / 2), rotatedPoint.Y - (textTexture.Height / 2) + (hud.Texture.Height / 2), 0);
 
                         hud.Texture.DrawTextureWithTransform(textTexture, transmat, tint);
+                    }
                 }
                 catch (Exception ex) { Logger.LogException(ex); }
             }
@@ -1511,7 +1501,6 @@ Draws an overlay with dungeon maps on your screen, with data courtesy of lifesto
                     UB.Core.CharacterFilter.ChangePortalMode -= CharacterFilter_ChangePortalMode;
                     UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
                     UB.Core.WorldFilter.ChangeObject -= WorldFilter_ChangeObject;
-                    UB.Core.WorldFilter.ReleaseObject -= WorldFilter_ReleaseObject;
                     UBHelper.Core.RadarUpdate -= Core_RadarUpdate;
                 }
 
