@@ -311,7 +311,7 @@ namespace UtilityBelt.Tools {
 
                 // Set up bank transfer button handler
                 if (UIBankTransferButton != null) {
-                    UIBankTransferButton.Hit += (s, e) => ExecuteBankTransfer();
+                    //UIBankTransferButton.Hit += (s, e) => ExecuteBankTransfer();
                     Logger.Debug("Bank Transfer: Button handler set up");
                 }
                 else {
@@ -601,7 +601,7 @@ namespace UtilityBelt.Tools {
                 bankRedrawTimer.Tick += BankRedrawTimer_Tick;
                 bankRedrawTimer.Interval = 1000;
 
-                UB.Core.CommandLineText += Core_CommandLineText;
+                //UB.Core.CommandLineText += Core_CommandLineText;
                 UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
 
                 Logger.Debug("BankBalances UI initialized successfully!");
@@ -784,25 +784,25 @@ namespace UtilityBelt.Tools {
             return (long)value;
         }
 
-        private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
-            try {
-                // Intercept /b t <type> <amount> <target> (optionally quoted target)
-                var match = Regex.Match(e.Text, @"^/b +t +([a-z]+) +([\d,.]+[kmbt]?) +(.+)$", RegexOptions.IgnoreCase);
-                if (match.Success) {
-                    string type = match.Groups[1].Value;
-                    string amountRaw = match.Groups[2].Value;
-                    string target = match.Groups[3].Value;
-                    long amount = ParseBankAmount(amountRaw);
-                    if (amount > 0) {
-                        string newCmd = $"/b t {type} {amount} {target}";
-                        UB.Core.Actions.InvokeChatParser(newCmd);
-                        e.Eat = true;
-                        Logger.Debug($"Rewrote and invoked bank transfer command: {newCmd}");
-                    }
-                }
-            }
-            catch (Exception ex) { Logger.LogException(ex); }
-        }
+        //private void Core_CommandLineText(object sender, ChatParserInterceptEventArgs e) {
+        //    try {
+        //        // Intercept /b t <type> <amount> <target> (optionally quoted target)
+        //        var match = Regex.Match(e.Text, @"^/b +t +([a-z]+) +([\d,.]+[kmbt]?) +(.+)$", RegexOptions.IgnoreCase);
+        //        if (match.Success) {
+        //            string type = match.Groups[1].Value;
+        //            string amountRaw = match.Groups[2].Value;
+        //            string target = match.Groups[3].Value;
+        //            long amount = ParseBankAmount(amountRaw);
+        //            if (amount > 0) {
+        //                string newCmd = $"/b t {type} {amount} {target}";
+        //                UB.Core.Actions.InvokeChatParser(newCmd);
+        //                e.Eat = true;
+        //                Logger.Debug($"Rewrote and invoked bank transfer command: {newCmd}");
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex) { Logger.LogException(ex); }
+        //}
 
         // In CharacterFilter_LoginComplete or early init methods
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
@@ -1454,7 +1454,7 @@ namespace UtilityBelt.Tools {
 
                     // Safe cleanup of dynamic subscriptions
                     UB.Core.ChatBoxMessage -= Current_ChatBoxMessage;
-                    UB.Core.CommandLineText -= Core_CommandLineText;
+                    //UB.Core.CommandLineText -= Core_CommandLineText;
 
                     // Remove LeaftideView event handler
                     if (UB.LeaftideView?.view != null) {
