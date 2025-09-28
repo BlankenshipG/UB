@@ -1825,6 +1825,15 @@ namespace UtilityBelt.Tools {
             return UBHelper.vTank.Instance.CurrentMetaState;
         }
         #endregion //vtgetmetastate[]
+        #region vtgetmeta[]
+        [ExpressionMethod("vtgetmeta")]
+        [ExpressionReturn(typeof(string), "Returns the current vt meta file name as a string")]
+        [Summary("Gets the current vtank meta file name as a string")]
+        [Example("vtgetmeta[]", "Returns the current vt meta file name as a string")]
+        public object Vtgetmeta() {
+            return (UBHelper.vTank.Instance.GetMetaProfile() ?? "").Replace (".met", "");
+        }
+        #endregion //vtgetmeta[]
         #region vtsetsetting[string setting, string value]
         [ExpressionMethod("vtsetsetting")]
         [ExpressionParameter(0, typeof(string), "setting", "setting to set the value of")]
