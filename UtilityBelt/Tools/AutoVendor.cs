@@ -97,6 +97,7 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         private bool shouldAutoCram = false;
         private bool showMerchantInfoCooldown = false;
         private List<int> itemsToId = new List<int>();
+        private bool isLeaftideServer = false;
 
         private int expectedPyreals = 0;
         private readonly Dictionary<int, int> myPyreals = new Dictionary<int, int>();
@@ -134,22 +135,29 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
 
         [Summary("Tine between open vendor attempts (in milliseconds)")]
         public readonly Setting<int> TriesTime = new Setting<int>(5000);
+
+        [Summary("Use Leaftide /b d p command to deposit pyreals instead of buying trade notes (ILT only)")]
+        public readonly Setting<bool> UseLeaftidePyrealDeposit = new Setting<bool>(false);
         #endregion
 
         #region Commands
         #region /ub autovendor <lootProfile>
         [Summary("Auto buy/sell from vendors.")]
-        [Usage("/ub autovendor <cancel|lootProfile>")]
+        [Usage("/ub autovendor <cancel|lootProfile|status>")]
         [Example("/ub autovendor", "Loads VendorName.utl and starts the AutoVendor process.")]
         [Example("/ub autovendor cancel", "Cancels the current autovendor session.")]
         [Example("/ub autovendor recomp.utl", "Loads recomp.utl and starts the AutoVendor process.")]
+        [Example("/ub autovendor status", "Shows current AutoVendor status and Leaftide deposit info.")]
         [CommandPattern("autovendor", @"^ *(?<LootProfile>.*)$")]
         public void DoAutoVendor(string _, Match args) {
-            switch (args.Groups["LootProfile"].Value) {
+            switch (args.Groups["LootProfile"].Value.ToLower()) {
                 case "cancel":
                 case "stop":
                 case "quit":
                     Stop();
+                    break;
+                case "status":
+                    ShowStatus();
                     break;
                 default:
                     Start(0, args.Groups["LootProfile"].Value);
@@ -412,6 +420,9 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                 Directory.CreateDirectory(Path.Combine(Util.GetPluginDirectory(), "autovendor"));
                 Directory.CreateDirectory(Path.Combine(Util.GetCharacterDirectory(), "autovendor"));
                 Directory.CreateDirectory(Path.Combine(Util.GetServerDirectory(), "autovendor"));
+
+                // Check if we're on Leaftide server
+                isLeaftideServer = (UB.WorldName == "InfiniteLeaftide" || UB.Plugin.ForceLeaftideFeatures.Value);
 
                 UB.Core.WorldFilter.ApproachVendor += WorldFilter_ApproachVendor;
             }
@@ -980,8 +991,10 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                             stackSize = 1;
                     }
 
-                    // dont sell notes if we are trying to buy notes...
-                    if (((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && item.ObjectClass == ObjectClass.TradeNote) {
+                    // dont sell notes if we are trying to buy notes (unless using Leaftide deposit)
+                    if (!ShouldUseLeaftidePyrealDeposit() && 
+                        ((nextBuyItem != null && nextBuyItem.ObjectClass == ObjectClass.TradeNote) || nextBuyItem == null) && 
+                        item.ObjectClass == ObjectClass.TradeNote) {
                         Logger.Debug($"AutoVendor bail: buyItem: {(nextBuyItem == null ? "null" : nextBuyItem.Name)} sellItem: {Util.GetObjectName(item.Id)}");
                         break;
                     }
@@ -989,40 +1002,72 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
                     // if we are selling notes to buy something, sell the minimum amount
                     if (nextBuyItem != null && item.ObjectClass == ObjectClass.TradeNote) {
                         if (sellItemCount > 0) break; // if we already have items to sell, sell those first
-                        if (!PyrealsWillFitInMainPack(value)) {
-                            Util.ThinkOrWrite($"AutoVendor Fatal - No inventory room to sell {Util.GetObjectName(item.Id)}", UB.AutoVendor.Think);
-                            Stop();
-                            return;
-                        }
-
-                        // see if we already have a single stack of this item
-                        using (var inventoryNotes = UB.Core.WorldFilter.GetInventory()) {
-                            inventoryNotes.SetFilter(new ByObjectClassFilter(ObjectClass.TradeNote));
-                            foreach (var wo in inventoryNotes) {
-                                if (wo.Name == item.Name && wo.Values(LongValueKey.StackCount, 0) == 1) {
-                                    Logger.Debug($"AutoVendor Selling single {Util.GetObjectName(wo.Id)} so we can afford to buy: " + nextBuyItem.Name);
-                                    needsToSell = true;
-                                    if (sellItemCount > 0)
-                                        sellAdded.Append(", ");
-                                    sellAdded.Append(Util.GetObjectName(wo.Id));
-                                    pendingSell.Add(wo.Id);
-                                    UB.Core.Actions.VendorAddSellList(wo.Id);
-                                    totalSellValue += (int)(value);
-                                    sellItemCount++;
-                                    nestedBreak = true;
-                                    break;
+                        
+                        // Use Leaftide deposit if available, otherwise use traditional trade note selling
+                        if (ShouldUseLeaftidePyrealDeposit()) {
+                            // Calculate how much we need to deposit to afford the next buy item
+                            var vendorPrice = GetVendorSellPrice(nextBuyItem);
+                            var neededPyreals = (int)Math.Ceiling(vendorPrice);
+                            var currentPyreals = Util.PyrealCount();
+                            
+                            if (neededPyreals > currentPyreals) {
+                                // We need to deposit pyreals to get enough for the purchase
+                                var pyrealsToDeposit = Math.Min(neededPyreals - currentPyreals, item.Values(LongValueKey.StackCount, 1));
+                                
+                                if (pyrealsToDeposit > 0) {
+                                    Logger.Debug($"AutoVendor: Depositing {pyrealsToDeposit:N0} pyreals to afford {nextBuyItem.Name}");
+                                    DepositPyrealsToBank(pyrealsToDeposit);
+                                    return; // Wait for deposit to complete
                                 }
                             }
+                        } else {
+                            // Traditional trade note selling logic
+                            if (!PyrealsWillFitInMainPack(value)) {
+                                Util.ThinkOrWrite($"AutoVendor Fatal - No inventory room to sell {Util.GetObjectName(item.Id)}", UB.AutoVendor.Think);
+                                Stop();
+                                return;
+                            }
+
+                            // see if we already have a single stack of this item
+                            using (var inventoryNotes = UB.Core.WorldFilter.GetInventory()) {
+                                inventoryNotes.SetFilter(new ByObjectClassFilter(ObjectClass.TradeNote));
+                                foreach (var wo in inventoryNotes) {
+                                    if (wo.Name == item.Name && wo.Values(LongValueKey.StackCount, 0) == 1) {
+                                        Logger.Debug($"AutoVendor Selling single {Util.GetObjectName(wo.Id)} so we can afford to buy: " + nextBuyItem.Name);
+                                        needsToSell = true;
+                                        if (sellItemCount > 0)
+                                            sellAdded.Append(", ");
+                                        sellAdded.Append(Util.GetObjectName(wo.Id));
+                                        pendingSell.Add(wo.Id);
+                                        UB.Core.Actions.VendorAddSellList(wo.Id);
+                                        totalSellValue += (int)(value);
+                                        sellItemCount++;
+                                        nestedBreak = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (nestedBreak)
+                                break;
+                            DoSplit(item, 1);
+                            return;
                         }
-                        if (nestedBreak)
-                            break;
-                        DoSplit(item, 1);
-                        return;
                     }
 
                     // cant sell the whole stack? split it into what we can sell
                     if (!PyrealsWillFitInMainPack(totalSellValue + (int)(value * stackSize))) {
                         if (sellItemCount < 1) {
+                            // If using Leaftide deposit, we can deposit excess pyreals instead of splitting
+                            if (ShouldUseLeaftidePyrealDeposit() && item.ObjectClass == ObjectClass.TradeNote) {
+                                var excessPyreals = totalSellValue + (int)(value * stackSize) - (int)((new Weenie(UB.Core.CharacterFilter.Id)).FreeSpace - 2) * PYREAL_STACK_SIZE;
+                                if (excessPyreals > 0) {
+                                    var pyrealsToDeposit = Math.Min(excessPyreals, item.Values(LongValueKey.StackCount, 1));
+                                    Logger.Debug($"AutoVendor: Depositing {pyrealsToDeposit:N0} excess pyreals to make room");
+                                    DepositPyrealsToBank(pyrealsToDeposit);
+                                    return; // Wait for deposit to complete
+                                }
+                            }
+                            
                             stackSize = (int)(((new Weenie(UB.Core.CharacterFilter.Id)).FreeSpace - 2) * PYREAL_STACK_SIZE / value);
                             if (stackSize > 0) {
                                 DoSplit(item, stackSize);
@@ -1186,6 +1231,14 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         private void DoTestMode() {
             StringBuilder test_mode = new StringBuilder();
             Logger.WriteToChat("AutoVendor TEST MODE");
+            
+            // Show Leaftide deposit status
+            if (ShouldUseLeaftidePyrealDeposit()) {
+                Logger.WriteToChat("Leaftide Pyreal Deposit: ENABLED - Will use /b d p instead of buying trade notes");
+            } else if (isLeaftideServer) {
+                Logger.WriteToChat("Leaftide Pyreal Deposit: Available but DISABLED - Use '/ub opt set AutoVendor.UseLeaftidePyrealDeposit true' to enable");
+            }
+            
             test_mode.Append("Buy Items:\n");
             foreach (BuyItem bi in GetBuyItems()) {
                 uTank2.LootPlugins.GameItemInfo itemInfo = uTank2.PluginCore.PC.FWorldTracker_GetWithVendorObjectTemplateID(bi.Item.Id);
@@ -1220,6 +1273,53 @@ Documents\Decal Plugins\UtilityBelt\autovendor\default.utl
         }
         public bool HasVendorOpen() {
             return (UBHelper.Vendor.Id != 0);
+        }
+
+        private bool ShouldUseLeaftidePyrealDeposit() {
+            return isLeaftideServer && UseLeaftidePyrealDeposit.Value;
+        }
+
+        private void DepositPyrealsToBank(int amount) {
+            try {
+                if (ShouldUseLeaftidePyrealDeposit()) {
+                    Logger.Debug($"AutoVendor: Depositing {amount:N0} pyreals to bank using /b d p");
+                    UB.Core.Actions.InvokeChatParser($"/b d p {amount}");
+                    Util.ThinkOrWrite($"AutoVendor: Deposited {amount:N0} pyreals to bank", Think);
+                } else {
+                    Logger.Debug("AutoVendor: Leaftide pyreal deposit not available or not enabled");
+                }
+            } catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.Debug($"AutoVendor: Error depositing pyreals to bank: {ex.Message}");
+            }
+        }
+
+        private void ShowStatus() {
+            Logger.WriteToChat("AutoVendor Status:");
+            Logger.WriteToChat($"  Enabled: {Enabled.Value}");
+            Logger.WriteToChat($"  Test Mode: {TestMode.Value}");
+            Logger.WriteToChat($"  Buying: {EnableBuying.Value}");
+            Logger.WriteToChat($"  Selling: {EnableSelling.Value}");
+            Logger.WriteToChat($"  Think: {Think.Value}");
+            Logger.WriteToChat($"  Show Merchant Info: {ShowMerchantInfo.Value}");
+            Logger.WriteToChat($"  Only From Main Pack: {OnlyFromMainPack.Value}");
+            Logger.WriteToChat($"  Server: {UB.WorldName}");
+            Logger.WriteToChat($"  Is Leaftide Server: {isLeaftideServer}");
+            
+            if (isLeaftideServer) {
+                Logger.WriteToChat($"  Leaftide Pyreal Deposit: {(ShouldUseLeaftidePyrealDeposit() ? "ENABLED" : "DISABLED")}");
+                if (!ShouldUseLeaftidePyrealDeposit()) {
+                    Logger.WriteToChat("  Use '/ub opt set AutoVendor.UseLeaftidePyrealDeposit true' to enable pyreal deposits");
+                }
+            } else {
+                Logger.WriteToChat("  Leaftide Pyreal Deposit: Not available (not on Leaftide server)");
+            }
+            
+            Logger.WriteToChat($"  Currently Running: {isRunning}");
+            Logger.WriteToChat($"  Vendor Open: {HasVendorOpen()}");
+            if (vendorName != "") {
+                Logger.WriteToChat($"  Last Vendor: {vendorName}");
+            }
         }
 
         protected override void Dispose(bool disposing) {

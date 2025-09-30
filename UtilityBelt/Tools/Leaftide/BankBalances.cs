@@ -171,14 +171,18 @@ namespace UtilityBelt.Tools {
                         if (UB.LeaftideView?.view != null) {
                             initTimer.Stop();
                             initTimer.Dispose();
-                            InitializeUI();
+                            if (!isUIInitialized) {
+                                InitializeUI();
+                            }
                         }
                     };
                     initTimer.Start();
                     return;
                 }
                 //InitializeAttributeData();
-                InitializeUI();
+                if (!isUIInitialized) {
+                    InitializeUI();
+                }
             }
             catch (Exception ex) {
                 Logger.Debug($"ERROR: BankBalances Init failed: {ex.Message}");
@@ -464,6 +468,12 @@ namespace UtilityBelt.Tools {
 
         private void InitializeUI() {
             try {
+                // Prevent multiple initializations
+                if (isUIInitialized) {
+                    Logger.Debug("BankBalances UI already initialized, skipping");
+                    return;
+                }
+
                 var leaftideView = UB.LeaftideView?.view;
                 if (leaftideView == null) {
                     Logger.Debug("ERROR: LeaftideView not available for BankBalances UI initialization");
@@ -602,7 +612,12 @@ namespace UtilityBelt.Tools {
                 bankRedrawTimer.Interval = 1000;
 
                 //UB.Core.CommandLineText += Core_CommandLineText;
-                UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
+                // Only subscribe to ChatBoxMessage once to prevent duplicate transaction logging
+                if (!isChatBoxMessageSubscribed) {
+                    UB.Core.ChatBoxMessage += Current_ChatBoxMessage;
+                    isChatBoxMessageSubscribed = true;
+                    Logger.Debug("BankBalances: Subscribed to ChatBoxMessage for transaction logging");
+                }
 
                 Logger.Debug("BankBalances UI initialized successfully!");
 
@@ -615,6 +630,9 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("XP Calculator: About to initialize bank transfer UI...");
                 InitializeBankTransferUI();
                 Logger.Debug("XP Calculator: Bank transfer UI initialization complete");
+
+                // Mark as initialized to prevent duplicate initializations
+                isUIInitialized = true;
             }
             catch (Exception ex) {
                 Logger.Debug($"ERROR: BankBalances UI Init failed: {ex.Message}");
@@ -955,6 +973,8 @@ namespace UtilityBelt.Tools {
         }
 
         private bool isSubscribedToEvents = false;
+        private bool isChatBoxMessageSubscribed = false;
+        private bool isUIInitialized = false;
 
         private void LeaftideView_VisibleChanged(object sender, EventArgs e) {
             try {
@@ -1453,7 +1473,11 @@ namespace UtilityBelt.Tools {
                     UB.Core.RenderFrame -= Core_RenderFrame;
 
                     // Safe cleanup of dynamic subscriptions
-                    UB.Core.ChatBoxMessage -= Current_ChatBoxMessage;
+                    if (isChatBoxMessageSubscribed) {
+                        UB.Core.ChatBoxMessage -= Current_ChatBoxMessage;
+                        isChatBoxMessageSubscribed = false;
+                        Logger.Debug("BankBalances: Unsubscribed from ChatBoxMessage");
+                    }
                     //UB.Core.CommandLineText -= Core_CommandLineText;
 
                     // Remove LeaftideView event handler

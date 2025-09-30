@@ -36,6 +36,9 @@ namespace UtilityBelt.Tools {
         private Dictionary<string, ItemConversion> itemConversionsDict = new Dictionary<string, ItemConversion>();
         private Dictionary<string, int> sessionItemCounts = new Dictionary<string, int>();
         
+        // Prevent duplicate subscriptions
+        private bool chatBoxMessageSubscribed = false;
+        
         // File path for persistence
         private string itemConversionsFilePath;
 
@@ -331,8 +334,11 @@ namespace UtilityBelt.Tools {
                 Logger.Debug("Session auto-reset on login");
             }
 
-            // Subscribe to chat messages for automatic item tracking
-            UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
+            // Subscribe to chat messages for automatic item tracking (prevent duplicate subscriptions)
+            if (!chatBoxMessageSubscribed) {
+                UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
+                chatBoxMessageSubscribed = true;
+            }
 
             // Set initial baselines and refresh bank data
             RefreshBankData();
@@ -510,6 +516,7 @@ namespace UtilityBelt.Tools {
 
         public void ParseChatMessageForItems(string message) {
             try {
+                
                 // Parse patterns like:
                 // "Strawberry Jam Golem gives you Strawberry Jam Jar."
                 // "Ancient Warrior gives you Ancient Pyreal."
@@ -540,7 +547,8 @@ namespace UtilityBelt.Tools {
                         // Check if this item has a conversion rate defined
                         if (itemConversionsDict.ContainsKey(itemName)) {
                             TrackItemCount(itemName, 1);
-                            Logger.WriteToChat($"Auto-tracked: {itemName} from {source}");
+                            // Only log the user-facing message, TrackItemCount handles debug logging
+                            Logger.WriteToChat($"[UB] Auto-tracked: {itemName} from {source}");
                         }
                         break;
                     }
@@ -734,8 +742,9 @@ namespace UtilityBelt.Tools {
         protected override void Dispose(bool disposing) {
             if (disposing) {
                 // Unsubscribe from chat messages
-                if (UB.Core != null) {
+                if (UB.Core != null && chatBoxMessageSubscribed) {
                     UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
+                    chatBoxMessageSubscribed = false;
                 }
                 
                 if (updateTimer != null) {
