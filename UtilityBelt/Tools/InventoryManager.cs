@@ -46,7 +46,7 @@ Provides a command-line interface to inventory management.
         private static bool givePartialItem, isRegex = false;
         private static int currentItem, retryCount, destinationId, failedItems, totalFailures, maxGive, itemsGiven, pendingGiveCount, giveDelay; // lastIdCount
         private LootCore lootProfile = null;
-        private static string utlProfile = "", targetPlayer="", profilePath = "";
+        private static string utlProfile = "", targetPlayer = "", profilePath = "";
         private static readonly Dictionary<string, int> poorlyNamedKeepUptoDictionary = new Dictionary<string, int>();
         private static readonly List<int> keptObjects = new List<int>();
         private Stopwatch giveTimer;
@@ -54,6 +54,7 @@ Provides a command-line interface to inventory management.
         private static FileSystemWatcher profilesWatcher = null;
         private bool subscribedToReloadLootRenderFrame;
         private bool subscribedToRadarUpdateInscription;
+        private Pack packToFill;
 
         private struct InscriptionAssessInfo {
             public double LastInscribeTime { get; set; }
@@ -128,12 +129,60 @@ Provides a command-line interface to inventory management.
                 GiveItem(args.Groups["Target"].Value, partialMatchTarget, args.Groups["Item"].Value, partialMatchItem, isRegex, count, 0);
             }
         }
+        public class Pack {
+            public int Id { get; set; }
+            public int FreeSlots => TotalSlots - OccupiedSlots;
+            public int TotalSlots { get; set; }
+            public int OccupiedSlots { get; set; }
+            public int PackSlot { get; set; }
+            public int PackSlots { get; set; }
+            public UBHelper.InventoryManager.GetInventoryType InventoryType {
+                get {
+                    if (PackSlots > 0) return UBHelper.InventoryManager.GetInventoryType.MainPack;
+                    switch (PackSlot) {
+                        case 0: return UBHelper.InventoryManager.GetInventoryType.Pack1;
+                        case 1: return UBHelper.InventoryManager.GetInventoryType.Pack2;
+                        case 2: return UBHelper.InventoryManager.GetInventoryType.Pack3;
+                        case 3: return UBHelper.InventoryManager.GetInventoryType.Pack4;
+                        case 4: return UBHelper.InventoryManager.GetInventoryType.Pack5;
+                        case 5: return UBHelper.InventoryManager.GetInventoryType.Pack6;
+                        case 6: return UBHelper.InventoryManager.GetInventoryType.Pack7;
+                        case 7: return UBHelper.InventoryManager.GetInventoryType.Pack8;
+                    }
+                    return UBHelper.InventoryManager.GetInventoryType.MainPack;
+                }
+            }
+            public WorldObject WorldObject { get; set; }
+        }
+        public static List<Pack> GetSidePacks(Decal.Adapter.CoreManager cm) {
+            List<WorldObject> targetContainers = new List<WorldObject>();
+            WorldObjectCollection myItems = cm.WorldFilter.GetByOwner(cm.CharacterFilter.Id);
+            foreach (WorldObject item in myItems) {
+                if (item.ObjectClass == Decal.Adapter.Wrappers.ObjectClass.Container) {
+                    targetContainers.Add(item);
+                }
+            }
+            List<Pack> sidePacks = new List<Pack>();
+            foreach (WorldObject cont in targetContainers) {
+                if (cont.Exists(LongValueKey.ItemSlots)) {
+                    sidePacks.Add(new Pack() {
+                        Id = cont.Id,
+                        TotalSlots = cont.Values(LongValueKey.ItemSlots),
+                        PackSlot = cont.Values(LongValueKey.Slot),
+                        PackSlots = cont.Values(LongValueKey.PackSlots),
+                        WorldObject = cont
+                    });
+                }
+            }
+            return sidePacks;
+        }
 
-        public void GiveItem(string targetName, bool partialMatchTarget, string itemName, bool partialMatchItem, bool isRegex, int count=0, int delay=0 ) {
+        public void GiveItem(string targetName, bool partialMatchTarget, string itemName, bool partialMatchItem, bool isRegex, int count = 0, int delay = 0) {
             if (IGRunning) {
                 LogError("Already running.  Please wait until it completes or use /ub give stop to quit previous session");
                 return;
             }
+            packToFill = null;
             var destination = Util.FindName(targetName, partialMatchTarget, new Decal.Adapter.Wrappers.ObjectClass[] { Decal.Adapter.Wrappers.ObjectClass.Player, Decal.Adapter.Wrappers.ObjectClass.Npc });
 
             if (destination == null) {
@@ -146,7 +195,7 @@ Provides a command-line interface to inventory management.
             InventoryManager.giveDelay = delay;
 
             if (destinationId == UB.Core.CharacterFilter.Id) {
-                LogError("You can't give to yourself");
+                LogError("You can't give to yourself. Use Fill to fill a pack.");
                 return;
             }
 
@@ -179,12 +228,148 @@ Provides a command-line interface to inventory management.
             Started?.Invoke(this, new EventArgs());
         }
 
+        public void FillItem(string targetName, bool partialMatchTarget, string itemName, bool partialMatchItem, bool isRegex, int count = 0, int delay = 0) {
+            if (IGRunning) {
+                LogError("Already running.  Please wait until it completes");
+                return;
+            }
+            packToFill = null;
+            var destinationPackMatch = Util.FindInventoryObjectByName(targetName, partialMatchTarget);
+            if (destinationPackMatch != null) {
+                var sidePacks = GetSidePacks(UB.Core);
+                foreach (var pack in sidePacks) {
+                    if (pack.Id == destinationPackMatch.Id) {
+                        packToFill = pack;
+                        break;
+                    }
+                }
+            }
+            if (packToFill == null) {
+                if (targetName.ToLower() == UB.Core.CharacterFilter.Name.ToLower()) {
+                    var targetWo = UB.Core.WorldFilter.GetByName(targetName).FirstOrDefault();
+                    if (targetWo != null && targetWo.Id == UB.Core.CharacterFilter.Id) {
+                        packToFill = new Pack() {
+                            Id = targetWo.Id,
+                            WorldObject = targetWo,
+                            TotalSlots = targetWo.Values(LongValueKey.ItemSlots),
+                            PackSlot = targetWo.Values(LongValueKey.Slot),
+                            PackSlots = targetWo.Values(LongValueKey.PackSlots),
+                        };
+                    }
+                }
+            }
+
+            if (packToFill == null) {
+                LogError($"container {targetName} not found");
+                return;
+            }
+            
+            destinationId = packToFill.Id;
+            InventoryManager.isRegex = isRegex;
+            InventoryManager.givePartialItem = partialMatchItem;
+            InventoryManager.giveDelay = delay;
+
+            maxGive = count;
+            if (maxGive < 1)
+                maxGive = int.MaxValue;
+
+            if (isRegex)
+                utlProfile = itemName; //NOT a profile name. just re-purposing this.
+            else
+                utlProfile = itemName.ToLower(); //NOT a profile name. just re-purposing this.
+
+
+            LogDebug($"ItemGiver FILL {(maxGive == int.MaxValue ? "∞" : maxGive.ToString())} {(givePartialItem ? "(partial)" : "")}{utlProfile} to {UB.Core.WorldFilter[destinationId].Name}");
+            UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.Navigation, TimeSpan.FromMilliseconds(30000));
+            UBHelper.vTank.Decision_Lock(uTank2.ActionLockType.ItemUse, TimeSpan.FromMilliseconds(30000));
+            IGRunning = true;
+            GetFillItems();
+
+            lastIdCount = int.MaxValue;
+            bailTimer = DateTime.UtcNow;
+            giveTimer = Stopwatch.StartNew();
+
+            Started?.Invoke(this, new EventArgs());
+
+            if (Inventory.Fill(giveObjects, packToFill.Id,
+                didSomething => {
+                    if (didSomething) {
+                        Logger.WriteToChat("Fill complete.");
+                    }
+                    IGStop();
+                    lastAction = DateTime.UtcNow;
+                })) {
+                lastAction = DateTime.UtcNow;
+                Logger.WriteToChat("Fill running");
+            }
+            else {
+                Logger.WriteToChat("Fill - nothing to do");
+                lastAction = DateTime.UtcNow;
+                IGStop();
+            }
+        }
+
+        private void GetFillItems() {
+            try {
+                Regex itemre = new Regex(utlProfile);
+
+                List<int> inv = new List<int>();
+                UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.AllItems);
+
+                if (packToFill == null) {
+                    Logger.Error($"Couldn't find target container to fill");
+                }
+                List<int> alreadyThere = new List<int>();
+                UBHelper.InventoryManager.GetInventory(ref alreadyThere, packToFill.InventoryType);
+                //Logger.Debug($"GetFillItems All {inv.Count} subtract {alreadyThere.Count}");
+                inv = inv.Except(alreadyThere).ToList();
+
+                int freePackSlots = packToFill.FreeSlots;
+
+                foreach (int item in inv) {
+                    if (pendingGiveCount >= maxGive || pendingGiveCount >= freePackSlots) {
+                        Logger.Debug($"Max fill ({maxGive}) reached or pack full, breaking");
+                        break;
+                    }
+
+                    if (isRegex) {
+                        if (!itemre.IsMatch(Util.GetObjectName(item))) continue;
+                    }
+                    else if (givePartialItem) {
+                        if (!Util.GetObjectName(item).ToLower().Contains(utlProfile)) continue;
+                    }
+                    else {
+                        if (!Util.GetObjectName(item).ToLower().Equals(utlProfile)) continue;
+                    }
+
+                    if (TreatStackAsSingleItem) {
+                        giveObjects.Add(item, 0);
+                        pendingGiveCount++;
+                    }
+                    else {
+                        UBHelper.Weenie w = new UBHelper.Weenie(item);
+                        var stackCount = w.StackCount;
+                        if (stackCount > maxGive - pendingGiveCount) {
+                            giveObjects.Add(item, maxGive - pendingGiveCount);
+                            pendingGiveCount = maxGive;
+                        }
+                        else {
+                            giveObjects.Add(item, 0);
+                            pendingGiveCount += stackCount == 0 ? 1 : stackCount;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
         private void GetGiveItems() {
             try {
                 Regex itemre = new Regex(utlProfile);
 
                 List<int> inv = new List<int>();
                 UBHelper.InventoryManager.GetInventory(ref inv, UBHelper.InventoryManager.GetInventoryType.AllItems);
+
                 foreach (int item in inv) {
                     if (pendingGiveCount >= maxGive) {
                         Logger.Debug($"Max give ({maxGive}) reached, breaking");
@@ -812,7 +997,6 @@ Provides a command-line interface to inventory management.
                             bailTimer = DateTime.UtcNow;
                         }
                         currentItem = item.Key;
-
                         retryCount++;
                         totalFailures++;
                         // Logger.Debug($"Attempting to give {Util.GetObjectName(item.Key)} <{item.Key}> * {item.Value}");
@@ -851,8 +1035,9 @@ Provides a command-line interface to inventory management.
                 Logger.Error("ItemGiver is not running.");
                 return;
             }
-
-            Util.ThinkOrWrite($"ItemGiver finished: {utlProfile} to {targetPlayer}. took {Util.GetFriendlyTimeDifference(giveTimer.Elapsed)} to give {itemsGiven} item(s). {totalFailures - itemsGiven}", IGThink);
+            var playerOrPack = (packToFill == null) ? targetPlayer : packToFill.WorldObject.Name;
+            var giveOrFill = (packToFill == null) ? $"give {itemsGiven} item(s). {totalFailures - itemsGiven}" : $"fill with {giveObjects.Count} item(s)";
+            Util.ThinkOrWrite($"ItemGiver finished: {utlProfile} to {playerOrPack}. took {Util.GetFriendlyTimeDifference(giveTimer.Elapsed)} to {giveOrFill}", IGThink);
             
             UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.Navigation);
             UBHelper.vTank.Decision_UnLock(uTank2.ActionLockType.ItemUse);

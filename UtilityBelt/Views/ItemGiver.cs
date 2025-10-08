@@ -1,4 +1,4 @@
-﻿using MetaViewWrappers;
+using MetaViewWrappers;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -18,6 +18,7 @@ namespace UtilityBelt.Views {
         private Timer timer;
 
         HudButton StartGiveItems;
+        HudButton StartFillItems;
         HudButton SetTargetButton;
         HudButton SetItemButton;
         HudStaticText Target;
@@ -75,6 +76,7 @@ namespace UtilityBelt.Views {
                 ItemGiverTabs = (HudTabView)view["ItemGiverTabs"];
 
                 StartGiveItems = (HudButton)view["StartGiveItems"];
+                StartFillItems = (HudButton)view["StartFillItems"];
                 SetTargetButton = (HudButton)view["SetTargetButton"];
                 SetItemButton = (HudButton)view["SetItemButton"];
                 Target = (HudStaticText)view["Target"];
@@ -92,6 +94,7 @@ namespace UtilityBelt.Views {
                 LP_SetTarget.Hit += SetTargetButton_Hit;
                 SetItemButton.Hit += SetItemButton_Hit;
                 StartGiveItems.Hit += StartGiveItems_Hit;
+                StartFillItems.Hit += StartFillItems_Hit;
                 LP_StartGiveItems.Hit += LP_StartGiveItems_Hit;
                 LP_LootProfile.Change += LP_LootProfile_Change;
 
@@ -165,6 +168,26 @@ namespace UtilityBelt.Views {
             }
         }
 
+        private void StartFillItems_Hit(object sender, EventArgs e) {
+            try {
+                if (UB.InventoryManager.IGRunning) {
+                    UB.InventoryManager.IGStop();
+                    return;
+                }
+
+                if (!Int32.TryParse(ItemCount.Text, out int count)) {
+                    Logger.Error($"ItemGiver: could not parse count to int: {ItemCount.Text}");
+                    return;
+                }
+                if (!Int32.TryParse(GiveItemDelay.Text, out int delay)) {
+                    Logger.Error($"ItemGiver: could not parse delay to int: {GiveItemDelay.Text}");
+                    return;
+                }
+                UB.InventoryManager.FillItem(Target.Text, false, Item.Text, false, false, count, delay);
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
         private void LP_StartGiveItems_Hit(object sender, EventArgs e) {
             try {
                 if (UB.InventoryManager.IGRunning) {
@@ -236,6 +259,7 @@ namespace UtilityBelt.Views {
             try { 
                 StartGiveItems.Text = "Stop";
                 LP_StartGiveItems.Text = "Stop";
+                StartFillItems.Text = "Stop";
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
@@ -244,6 +268,7 @@ namespace UtilityBelt.Views {
             try { 
                 StartGiveItems.Text = "Start";
                 LP_StartGiveItems.Text = "Start";
+                StartFillItems.Text = "Fill";
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }

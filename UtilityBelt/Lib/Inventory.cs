@@ -53,6 +53,36 @@ namespace UtilityBelt.Lib {
             if (!didSomething) q.Dispose();
             return didSomething;
         }
+        /// <summary>
+        /// Fills a container with items
+        /// </summary>
+        /// <returns>true if it did something</returns>
+        public static bool Fill(Dictionary<int, int> itemsToFill, int pack, Lib.ActionQueue.JobCallback jobCallback) {
+            bool didSomething = false;
+            UBHelper.Weenie cramPack = new UBHelper.Weenie(pack);
+            if (cramPack == null) return didSomething;
+            ActionQueue.Item q = new ActionQueue.Item(jobCallback);
+            foreach (KeyValuePair<int,int> i in itemsToFill) {
+                UBHelper.Weenie w = new UBHelper.Weenie(i.Key);
+                if (w == null) {
+                    continue;
+                }
+                if (cramPack.FreeSpace < 1) {
+                    break;
+                }
+                cramPack.ItemsContained++;
+                q.Queue(w.Id);
+                if (i.Value > 0) {
+                    w.StackTo(cramPack, i.Value);
+                }
+                else {
+                    w.MoveTo(cramPack.Id, 0);
+                }
+                didSomething = true;
+            }
+            if (!didSomething) q.Dispose();
+            return didSomething;
+        }
         #endregion
         #region public static bool AutoStack()
         /// <summary>
