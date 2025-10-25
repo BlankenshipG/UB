@@ -21,7 +21,7 @@ namespace UtilityBelt.Tools {
 
 This plugin will attempt to salvage all items in your inventory that match loot rule salvage in your currently loaded VTank loot profile.  This is helpful for cleaning up after vtank misses salvaging items.  It needs to ID all items in your inventory so it may take a minute to run.  It avoids salvaging equipped, tinkered, and imbued. Anything else that matches a salvage loot rule is fair game, <span style='color: red'>**you have been warned**</span>.
 
-Using `/ub autosalvage` without the force parameter will add all matching items to your salvage window. Specifying the force option with `/ub autosalvage force` will salvage one item at a time until all matching items are salvaged.  VTank will combine them depending on your loot profile rules.
+Using `/ub autosalvage` without the force parameter will add all matching items to your salvage window. Specifying the force option with `/ub autosalvage force` will add all matching items to the salvage window and then salvage them all at once.  VTank will combine them depending on your loot profile rules.
     ")]
 
     public class AutoSalvage : ToolBase {
@@ -394,7 +394,7 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
             var id = GetNextSalvageId();
 
             if (id == 0) {
-                Stop();
+                readyToSalvage = inventoryItems.Count == 0;
                 return;
             }
             if (UB.Core.Actions.BusyState != 0) {
@@ -404,7 +404,25 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
             inventoryItems.Remove(id);
 
             LogDebug($"Adding {Util.GetObjectName(id)}");
+        }
 
+        private void AddAllSalvageToWindow() {
+            while (inventoryItems.Count > 0) {
+                var id = GetNextSalvageId();
+
+                if (id == 0) {
+                    break;
+                }
+                
+                if (UB.Core.Actions.BusyState != 0) {
+                    return;
+                }
+                
+                UB.Core.Actions.SalvagePanelAdd(id);
+                inventoryItems.Remove(id);
+                LogDebug($"Adding {Util.GetObjectName(id)}");
+            }
+            
             readyToSalvage = true;
         }
 
@@ -427,6 +445,7 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
                         UB.Core.Actions.SalvagePanelSalvage();
                         readyToSalvage = false;
                         lastThought = DateTime.UtcNow + TimeSpan.FromMilliseconds(800);
+                        Stop();
                         return;
                     }
 
@@ -436,7 +455,16 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
                             vtankUseItemLocked = true;
                         }
                         if (openedSalvageWindow) {
-                            AddSalvageToWindow();
+                            if (shouldSalvage) {
+                                AddAllSalvageToWindow();
+                            }
+                            else {
+                                AddSalvageToWindow();
+                            }
+                            
+                            if (!shouldSalvage && inventoryItems.Count == 0) {
+                                Stop();
+                            }
                             return;
                         }
                         else {

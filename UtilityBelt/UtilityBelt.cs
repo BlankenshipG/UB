@@ -198,6 +198,7 @@ namespace UtilityBelt {
         public VTankControl VTank;
         public VTankExtensions VTankExtensions;
         public VTankFellowHeals VTankFellowHeals;
+        public HelperPatches HelperPatches;
         public XPMeter XPMeter;
         public PrepClick PrepClick;
 

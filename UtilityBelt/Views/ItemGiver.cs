@@ -263,7 +263,8 @@ namespace UtilityBelt.Views {
                     Logger.Error($"Looter: nothing selected");
                     return;
                 }
-                if (UB.Core.WorldFilter[item.Id].ObjectClass != Decal.Adapter.Wrappers.ObjectClass.Key) {
+                if (UB.Core.WorldFilter[item.Id].ObjectClass != Decal.Adapter.Wrappers.ObjectClass.Key
+                    && UB.Core.WorldFilter[item.Id].ObjectClass != Decal.Adapter.Wrappers.ObjectClass.Lockpick) {
                     Logger.Error($"Looter: target is not a key");
                     return;
                 }

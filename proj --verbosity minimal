@@ -1,0 +1,16 @@
+[33mcommit 88f1fc40131456f4fefa19825a993df7606ce468[m
+Author: Schneebly <cg.wiard@gmail.com>
+Date:   Sat Sep 13 16:07:26 2025 -0400
+
+    Fix text resolution issue by optimizing camera offset application
+    
+    - Only apply camera offsets when objects are in different landblocks
+    - Prevents floating-point precision degradation that caused blurry text
+    - Maintains overlay functionality for cross-landblock objects
+    - Added helper method IsObjectInDifferentLandblock for future use
+    
+    Fixes blurry text in DungeonMaps and other tools while preserving
+    OverlayMap functionality for objects in different landblocks.
+
+UtilityBelt/Lib/Camera.cs
+UtilityBelt/Tools/OverlayMap.cs

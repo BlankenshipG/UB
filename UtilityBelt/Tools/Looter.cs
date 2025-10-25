@@ -73,6 +73,7 @@ namespace UtilityBelt.Tools {
         private containertype containerType = containertype.Unknown;
         private DateTime lastAttempt = DateTime.UtcNow;
         private DateTime salvageDelay = DateTime.UtcNow;
+        private bool waitForSound = false;
 
         private int lastOpenContainer = 0;
 
@@ -375,21 +376,28 @@ namespace UtilityBelt.Tools {
                             if (lockedObjIDEffect == 148) {
                                 if (looterState == looterstate.Closing) {
                                     looterState = looterstate.Closed;
+                                    waitForSound = false;
                                 }
                                 else {
                                     looterState = looterstate.Locked;
+                                    waitForSound = false;
                                 }
 
                             }
                             else if (lockedObjIDEffect == 147) {
-                                //Logger.WriteToChat("Chest Unlocked");
+                                Logger.WriteToChat("Chest Unlocked");
                                 looterState = looterstate.Unlocked;
                             }
                         }
-                        break;
+                        else if (waitForSound && lockedObjIDEffect == 105) {
+                            looterState = looterstate.Unlocked;
+
+                        }
+                            break;
                     case 0x02D2: // Qualities_UpdateBool
                         int chestID = e.Message.Value<int>("object");
                         int lockedStatus = e.Message.Value<int>("value");
+                        waitForSound = true;
                         break;
                 }
             }
@@ -439,6 +447,7 @@ namespace UtilityBelt.Tools {
                 lastAttempt = DateTime.UtcNow;
                 salvageDelay = DateTime.UtcNow;
                 salvaging = false;
+                waitForSound = false;
 
 
                 if (salvageDelayTimer != null) {
