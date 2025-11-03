@@ -88,6 +88,7 @@ The Rend All button will automatically do the following:
             public const int YELLOW_GARNET_MATERIAL_ID = 48; // PLACEHOLDER - USE /ub info TO GET REAL ID
             public const int WHITE_GARNET_MATERIAL_ID = 49;  // PLACEHOLDER - USE /ub info TO GET REAL ID
             public const int TURQUOISE_MATERIAL_ID = 50;     // PLACEHOLDER - USE /ub info TO GET REAL ID
+            public const int TIGER_EYE_MATERIAL_ID = 42;     // PLACEHOLDER - USE /ub info TO GET REAL ID
         }
         #endregion
 
@@ -239,6 +240,10 @@ The Rend All button will automatically do the following:
         public override void Init() {
             base.Init();
             try {
+                // Clean up ALL orphaned TinkerJob instances from previous hot reloads
+                tinkerJobManager.CleanupHotReload();
+                tinkerJobManager.Stop();
+                
                 // Detect server type first
                 DetectOrSetServerType();
 
@@ -716,8 +721,9 @@ The Rend All button will automatically do the following:
             tinkerJobManager.TinkerJobFinished -= TinkerJob_Finished;
         }
 
-        private void TinkerJob_Changed(int salvageID, bool succeeded) {
-            UpdateUI(salvageID, succeeded);
+        private void TinkerJob_Changed(string itemName, int salvageID, bool succeeded) {
+            Logger.WriteToChat($"[AutoTinker] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}");
+            UpdateUI(itemName, salvageID, succeeded);
         }
 
         private void PopulateListButton_Hit(object sender, EventArgs e) {
@@ -876,6 +882,7 @@ The Rend All button will automatically do the following:
                     WriteToChat("already running");
                     return;
                 }
+                
                 tinkerJobManager.TinkerJobChanged += TinkerJob_Changed;
                 tinkerJobManager.TinkerJobFinished += TinkerJob_Finished;
                 tinkerJobManager.Start();
@@ -1005,30 +1012,51 @@ The Rend All button will automatically do the following:
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void UpdateUI(int inputSalvageID, bool succeeded) {
+        private void UpdateUI(string inputItemName, int inputSalvageID, bool succeeded) {
             try {
                 var targetColor = succeeded ? System.Drawing.Color.Green : System.Drawing.Color.Red;
-                UpdateListColors(AutoTinkerList, inputSalvageID, targetColor);
-                UpdateListColors(AutoImbueList, inputSalvageID, targetColor);
+                UpdateListColors(AutoTinkerList, inputItemName, inputSalvageID, targetColor);
+                UpdateListColors(AutoImbueList, inputItemName, inputSalvageID, targetColor);
             }
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
-        private void UpdateListColors(HudList targetList, int inputSalvageID, System.Drawing.Color color) {
+        private void UpdateListColors(HudList targetList, string inputItemName, int inputSalvageID, System.Drawing.Color color) {
             if (targetList.RowCount == 0) return;
 
+            bool foundMatch = false;
             for (int i = 0; i < targetList.RowCount; i++) {
                 var listRow = targetList[i];
+                // Column 1 contains the item name, Column 4 contains the salvage ID
+                var itemNameText = ((HudStaticText)listRow[1]).Text;
                 var salvageIdText = ((HudStaticText)listRow[4]).Text;
 
                 if (int.TryParse(salvageIdText, out int salvageId)) {
-                    if (salvageId == inputSalvageID) {
+                    // For AutoImbueList: Match by item name only (salvage IDs change as bags are consumed)
+                    // For AutoTinkerList: Match by both item name and salvageID (same item, different salvages)
+                    bool isMatch = false;
+                    if (targetList == AutoImbueList) {
+                        // Imbue mode: match by item name only (salvage bags are consumed/replaced)
+                        isMatch = string.Equals(itemNameText, inputItemName, StringComparison.OrdinalIgnoreCase);
+                    } else {
+                        // Regular Tinker mode: same item with multiple salvages, must match both
+                        isMatch = string.Equals(itemNameText, inputItemName, StringComparison.OrdinalIgnoreCase) && 
+                                  (salvageId == inputSalvageID);
+                    }
+                    
+                    if (isMatch) {
+                        Logger.WriteToChat($"[AutoTinker] UpdateListColors: MATCH found at row {i+1} ({itemNameText}), coloring {(color.Name == "Green" ? "green" : "red")}");
                         for (int c = 0; c < targetList.ColumnCount - 1; c++) {
                             ((HudStaticText)listRow[c]).TextColor = color;
                         }
+                        foundMatch = true;
                         break;
                     }
                 }
+            }
+            
+            if (!foundMatch) {
+                Logger.WriteToChat($"[AutoTinker] UpdateListColors: NO MATCH for itemName='{inputItemName}', salvageID={inputSalvageID} in list {(targetList == AutoImbueList ? "Imbue" : "Tinker")}");
             }
         }
 
@@ -1105,9 +1133,7 @@ The Rend All button will automatically do the following:
         private void AddLeaftideTinkerSalvages(FileService service) {
             // Add Leaftide-specific salvages for tinkering
             var leaftideSalvages = new Dictionary<string, int> {
-                { "Yellow Garnet", Constants.YELLOW_GARNET_MATERIAL_ID },
-                { "White Garnet", Constants.WHITE_GARNET_MATERIAL_ID },
-                { "Turquoise", Constants.TURQUOISE_MATERIAL_ID }
+                { "Tiger Eye", Constants.TIGER_EYE_MATERIAL_ID }
             };
 
             foreach (var salvage in leaftideSalvages) {
@@ -1159,6 +1185,79 @@ The Rend All button will automatically do the following:
             double avgDamage = (maxDamage + minDamage) * 0.5;
 
             return Constants.NORMAL_HIT_CHANCE * avgDamage + Constants.CRIT_CHANCE * critDamage;
+        }
+
+        /// <summary>
+        /// Queue split arrow imbues for missile weapons
+        /// </summary>
+        /// <param name="weaponIds">Dictionary of weapon ID -> target split count</param>
+        /// <param name="autoStart">If true, automatically start imbuing after queueing</param>
+        public void QueueSplitArrowImbues(Dictionary<int, int> weaponIds, bool autoStart = false) {
+            try {
+                // Clear existing jobs
+                tinkerJobManager.ClearAll();
+                
+                // Scan inventory for salvage
+                ScanInventory();
+                tinkerJobManager.ScanInventory();
+                
+                // Set up assessor to identify items if needed
+                new Assessor.Job(UB.Assessor, ref itemsToId, (_) => { }, () => {
+                    // Call the TinkerJobManager method to queue the imbues
+                    tinkerJobManager.CreateSplitArrowImbueList(weaponIds, TinkerableItemDict);
+                    itemsToId.Clear();
+                    
+                    // Auto-start if requested
+                    if (autoStart) {
+                        StartSplitArrowImbuing();
+                    }
+                });
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error queueing split arrow imbues: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Start the tinker job for split arrow imbuing (or any queued imbues)
+        /// </summary>
+        public void StartSplitArrowImbuing() {
+            try {
+                // If already running, stop it first to reset state
+                if (isRunning) {
+                    Logger.Debug("AutoTinker already running, stopping first...");
+                    Stop();
+                }
+                
+                tinkerJobManager.TinkerJobChanged += TinkerJob_Changed;
+                tinkerJobManager.TinkerJobFinished += TinkerJob_Finished;
+                tinkerJobManager.Start();
+                isRunning = true;
+                Logger.WriteToChat("Split arrow imbuing started!");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error starting split arrow imbuing: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Stop the tinker job
+        /// </summary>
+        public void StopTinkering() {
+            try {
+                if (!isRunning) {
+                    Logger.WriteToChat("AutoTinker is not running");
+                    return;
+                }
+                
+                Stop();
+                Logger.WriteToChat("Stopped");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
         }
 
         protected override void Dispose(bool disposing) {

@@ -10,15 +10,31 @@ using System.Text;
 
 namespace UtilityBelt.Lib.Tinker {
     public class MyEventArgs : EventArgs {
+        public string ItemName { get; set; }
         public int SalvageID { get; set; }
         public bool Success { get; set; }
-        public MyEventArgs(int salvageID, bool success) {
+        public MyEventArgs(string itemName, int salvageID, bool success) {
+            ItemName = itemName;
             SalvageID = salvageID;
             Success = success;
         }
     }
 
-    class TinkerJob {
+    internal class TinkerJob {
+        #region Static Instance Tracking (Hot Reload Safety)
+        private static readonly List<TinkerJob> AllInstances = new List<TinkerJob>();
+        
+        internal static void CleanupAllInstances() {
+            foreach (var instance in AllInstances.ToList()) {
+                try {
+                    instance.Stop();
+                }
+                catch { }
+            }
+            AllInstances.Clear();
+        }
+        #endregion
+        
         #region Constants
         private static class Constants {
             public const string SALVAGED_PREFIX = "Salvaged ";
@@ -78,6 +94,12 @@ namespace UtilityBelt.Lib.Tinker {
         private int lastSkill = 0;
         private int lastTinkType = 0;
         private string characterName;
+        
+        // Retry logic
+        private double lastTinkerAttemptTime = 0;
+        private int tinkerRetryCount = 0;
+        private const int MAX_RETRY_ATTEMPTS = 3;
+        private const double RETRY_TIMEOUT_SECONDS = 3.0;
         #endregion
 
         #region Events
@@ -90,6 +112,11 @@ namespace UtilityBelt.Lib.Tinker {
             isRunning = true;
             activeJob = job;
             characterName = CoreManager.Current.CharacterFilter.Name; // Cache character name
+            
+            // Track this instance for hot reload cleanup
+            if (!AllInstances.Contains(this)) {
+                AllInstances.Add(this);
+            }
 
             Logger.Debug("Autotinker: " + Util.GetObjectName(activeJob.itemID));
             Logger.Debug("Autotinker: " + activeJob.salvageToBeApplied.Count.ToString());
@@ -109,17 +136,28 @@ namespace UtilityBelt.Lib.Tinker {
                 }
 
                 if (!PrepareNextTinker()) {
+                    Logger.WriteToChat($"[TinkerJob] PrepareNextTinker failed for job itemID={activeJob.itemID}");
+                    TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     return;
                 }
 
                 if (!ValidateSkillRequirements()) {
+                    Logger.WriteToChat($"[TinkerJob] ValidateSkillRequirements failed");
+                    TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     return;
                 }
 
                 SetupTinkeringNames();
 
+                Logger.WriteToChat($"[TinkerJob] About to execute tinker for: {tinkeringItemName}");
+                tinkerRetryCount = 0; // Reset retry counter
                 if (ExecuteTinker()) {
+                    Logger.WriteToChat($"[TinkerJob] ExecuteTinker succeeded, subscribing to events");
+                    lastTinkerAttemptTime = UBHelper.Core.Uptime;
                     SubscribeToEvents();
+                }
+                else {
+                    Logger.WriteToChat($"[TinkerJob] ExecuteTinker FAILED! Job stuck.");
                 }
             }
             catch (Exception ex) {
@@ -130,6 +168,9 @@ namespace UtilityBelt.Lib.Tinker {
         public void Stop() {
             CleanupState();
             UnsubscribeFromEvents();
+            
+            // Remove from tracking list
+            AllInstances.Remove(this);
         }
         #endregion
 
@@ -232,11 +273,13 @@ namespace UtilityBelt.Lib.Tinker {
         private void SubscribeToEvents() {
             UBHelper.ConfirmationRequest.ConfirmationRequestEvent += UBHelper_ConfirmationRequest;
             CoreManager.Current.ChatBoxMessage += Current_ChatBoxMessage;
+            CoreManager.Current.RenderFrame += Core_RenderFrame;
         }
 
         private void UnsubscribeFromEvents() {
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
             UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
+            CoreManager.Current.RenderFrame -= Core_RenderFrame;
         }
 
         private void CleanupState() {
@@ -257,11 +300,50 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void SendTinkerJobEvent(int salvageID, bool succeeded) {
-            TinkerJobChanged?.Invoke(this, new MyEventArgs(salvageID, succeeded));
+            TinkerJobChanged?.Invoke(this, new MyEventArgs(tinkeringItemName, salvageID, succeeded));
         }
         #endregion
 
         #region Event Handlers
+        private void Core_RenderFrame(object sender, EventArgs e) {
+            try {
+                if (!tinking || !isRunning) {
+                    return;
+                }
+
+                double currentTime = UBHelper.Core.Uptime;
+                double timeSinceLastAttempt = currentTime - lastTinkerAttemptTime;
+
+                // Check if we've been waiting too long for a response
+                if (timeSinceLastAttempt >= RETRY_TIMEOUT_SECONDS) {
+                    tinkerRetryCount++;
+                    
+                    if (tinkerRetryCount <= MAX_RETRY_ATTEMPTS) {
+                        Logger.WriteToChat($"[TinkerJob] No response after {RETRY_TIMEOUT_SECONDS}s, retrying... (attempt {tinkerRetryCount}/{MAX_RETRY_ATTEMPTS})");
+                        
+                        // Retry the tinker action
+                        if (ExecuteTinker()) {
+                            lastTinkerAttemptTime = currentTime;
+                        }
+                        else {
+                            Logger.WriteToChat($"[TinkerJob] Retry ExecuteTinker failed!");
+                            UnsubscribeFromEvents();
+                            TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                        }
+                    }
+                    else {
+                        // Max retries exceeded, give up and move to next job
+                        Logger.WriteToChat($"[TinkerJob] ⚠ Gave up on {tinkeringItemName} after {MAX_RETRY_ATTEMPTS} attempts with no response.");
+                        UnsubscribeFromEvents();
+                        TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
                 if (!tinking || !isRunning) {
@@ -340,10 +422,11 @@ namespace UtilityBelt.Lib.Tinker {
             string chatSalvage = match.Groups["salvage"].Value.Replace(" Salvage", "");
             string chatWorkmanship = match.Groups["workmanship"].Value;
             string chatItem = match.Groups["item"].Value;
-
+            
             if (IsMatchingTinkerOperation(chatCharacter, chatSalvage, chatWorkmanship, chatItem)) {
                 SendTinkerJobEvent(tinkeringSalvageId, false);
-                Logger.Debug("done tinkering item");
+                tinkerRetryCount = 0; // Reset retry counter on failure (weapon destroyed)
+                UnsubscribeFromEvents(); // Unsubscribe from all events including RenderFrame
                 TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                 return true;
             }
@@ -362,8 +445,10 @@ namespace UtilityBelt.Lib.Tinker {
 
         private void HandleSuccessfulTinker() {
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
+            CoreManager.Current.RenderFrame -= Core_RenderFrame; // Stop timeout checking
             SendTinkerJobEvent(tinkeringSalvageId, true);
             tinking = false;
+            tinkerRetryCount = 0; // Reset retry counter on success
 
             if (activeJob.salvageToBeApplied.Count > 0) {
                 DoNextTink();
@@ -389,9 +474,8 @@ namespace UtilityBelt.Lib.Tinker {
         private void UBHelper_ConfirmationRequest(object sender, UBHelper.ConfirmationRequest.ConfirmationRequestEventArgs e) {
             try {
                 if (e.Confirm == UBHelper.ConfirmationType.CRAFT_INTERACTION) {
-                    Logger.WriteToChat($"AutoTinker: Clicking Yes on {e.Text}");
                     e.ClickYes = true;
-                    UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
+                    // Silent auto-click - no logging needed
                 }
             }
             catch (Exception ex) {

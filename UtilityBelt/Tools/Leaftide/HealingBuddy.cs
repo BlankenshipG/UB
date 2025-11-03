@@ -754,7 +754,7 @@ namespace UtilityBelt.Tools {
                 if (manual) {
                     Logger.WriteToChat($"Manual {PetType.Value} summon - Attempt {healAttemptCount}");
                 }
-                else {
+                else if (!UB.Leaftide.SuppressAutoMessages.Value) {
                     Logger.WriteToChat($"Auto-heal triggered at {GetCurrentHealthPercent()}% health - Attempt {healAttemptCount}");
                 }
 

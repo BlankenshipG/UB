@@ -7,10 +7,13 @@ using System.Drawing;
 using UtilityBelt.Service.Lib.Settings;
 using System.Linq; // Added for FirstOrDefault
 using ObjectClass = Decal.Adapter.Wrappers.ObjectClass;
-using Decal.Adapter.Wrappers; // For LongValueKey
+using WorldObject = Decal.Adapter.Wrappers.WorldObject;
+using LongValueKey = Decal.Adapter.Wrappers.LongValueKey;
+using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Expressions; // For ExpressionWorldObject
 using System.Threading; // Added for Timer
 using Decal.Interop.Filters;
+using UtilityBelt.Tools; // For Assessor
 using UtilityBelt.Tools.Leaftide; // For eAttributeID
 
 namespace UtilityBelt.Views {
@@ -31,6 +34,20 @@ namespace UtilityBelt.Views {
         
         // Tracking page controls
         private VirindiViewService.Controls.HudButton statusHUDTrackButton;
+
+        // Split Arrow page controls
+        private HudTextBox splitArrowTargetInput;
+        private HudButton splitArrowScanButton;
+        private HudButton splitArrowStartButton;
+        private HudButton splitArrowStopButton;
+        private HudButton splitArrowRemoveButton;
+        private HudCombo splitArrowDmgTypeCombo;
+        private HudCheckBox splitArrowIgnoreImbuedCheck;
+        private HudList splitArrowWeaponList;
+        private HudStaticText splitArrowStatus;
+        private bool isSplitArrowRunning = false;
+        private List<int> splitArrowItemsToId = new List<int>();
+        private int selectedSplitArrowRow = -1;
 
         // Remove local Setting fields for AutoChunkAetheria and AetheriaChunkIntervalMs
         // Use UB.Leaftide.AutoChunkAetheria and UB.Leaftide.AetheriaChunkIntervalMs instead
@@ -228,6 +245,9 @@ namespace UtilityBelt.Views {
 
                 // Setup Tracking page controls
                 SetupTrackingPage();
+
+                // Setup Split Arrow page controls
+                SetupSplitArrowPage();
 
                 // Remove all code related to aetheriaChunkButton and autoClapButton setup here (now handled by SetupToggleButtons)
             }
@@ -1546,6 +1566,633 @@ namespace UtilityBelt.Views {
             catch (Exception ex) {
                 Logger.Debug($"SetupTrackingPage FAILED: {ex.Message}");
                 Logger.LogException(ex);
+            }
+        }
+
+        private void SetupSplitArrowPage() {
+            try {
+                Logger.Debug("SetupSplitArrowPage called");
+
+                // Get UI controls
+                splitArrowTargetInput = (HudTextBox)view["SplitArrowTargetInput"];
+                splitArrowScanButton = (HudButton)view["SplitArrowScanButton"];
+                splitArrowStartButton = (HudButton)view["SplitArrowStartButton"];
+                splitArrowStopButton = (HudButton)view["SplitArrowStopButton"];
+                splitArrowRemoveButton = (HudButton)view["SplitArrowRemoveButton"];
+                splitArrowDmgTypeCombo = (HudCombo)view["SplitArrowDmgTypeCombo"];
+                splitArrowIgnoreImbuedCheck = (HudCheckBox)view["SplitArrowIgnoreImbuedCheck"];
+                splitArrowWeaponList = (HudList)view["SplitArrowWeaponList"];
+                splitArrowStatus = (HudStaticText)view["SplitArrowStatus"];
+
+                if (splitArrowTargetInput == null || splitArrowScanButton == null || 
+                    splitArrowStartButton == null || splitArrowStopButton == null ||
+                    splitArrowRemoveButton == null || splitArrowDmgTypeCombo == null ||
+                    splitArrowIgnoreImbuedCheck == null ||
+                    splitArrowWeaponList == null || splitArrowStatus == null) {
+                    Logger.Debug("Some split arrow UI controls not found");
+                    return;
+                }
+
+                // Populate damage type combo
+                PopulateSplitArrowDmgTypeCombo();
+
+                // Load saved target split value
+                splitArrowTargetInput.Text = UB.Leaftide.SplitArrowTarget.Value.ToString();
+
+                // Save target split value when changed
+                splitArrowTargetInput.LostFocus += (s, e) => {
+                    try {
+                        if (int.TryParse(splitArrowTargetInput.Text, out int targetSplits)) {
+                            if (targetSplits >= 0 && targetSplits <= 10) {
+                                UB.Leaftide.SplitArrowTarget.Value = targetSplits;
+                                Logger.Debug($"[SplitArrow] Saved target split value: {targetSplits}");
+                            }
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                };
+
+                // Load saved ignore imbued setting
+                splitArrowIgnoreImbuedCheck.Checked = UB.Leaftide.SplitArrowIgnoreImbued.Value;
+
+                // Save ignore imbued setting when changed
+                splitArrowIgnoreImbuedCheck.Change += (s, e) => {
+                    try {
+                        UB.Leaftide.SplitArrowIgnoreImbued.Value = splitArrowIgnoreImbuedCheck.Checked;
+                        Logger.Debug($"[SplitArrow] Ignore imbued set to: {splitArrowIgnoreImbuedCheck.Checked}");
+                        // Auto-rescan when this changes
+                        if (splitArrowWeaponList.RowCount > 0) {
+                            ScanForSplitArrowWeapons();
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                };
+
+                // Scan button handler
+                splitArrowScanButton.Hit += (s, e) => {
+                    try {
+                        ScanForSplitArrowWeapons();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                        UpdateSplitArrowStatus($"Error: {ex.Message}", Color.Red);
+                    }
+                };
+
+                // Start button handler
+                splitArrowStartButton.Hit += (s, e) => {
+                    try {
+                        StartSplitArrowImbuing();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                        UpdateSplitArrowStatus($"Error: {ex.Message}", Color.Red);
+                    }
+                };
+
+                // Stop button handler
+                splitArrowStopButton.Hit += (s, e) => {
+                    try {
+                        StopSplitArrowImbuing();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                };
+
+                // Remove button handler
+                splitArrowRemoveButton.Hit += (s, e) => {
+                    try {
+                        RemoveSelectedSplitArrowWeapon();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                        UpdateSplitArrowStatus($"Error removing weapon: {ex.Message}", Color.Red);
+                    }
+                };
+
+                // List click handler (for selecting items)
+                splitArrowWeaponList.Click += (sender, row, col) => {
+                    try {
+                        if (row >= 0 && row < splitArrowWeaponList.RowCount) {
+                            selectedSplitArrowRow = row;
+                            var rowData = splitArrowWeaponList[row];
+                            var weaponIdText = ((HudStaticText)rowData[6]).Text;
+                            if (int.TryParse(weaponIdText, out int weaponId)) {
+                                UB.Core.Actions.SelectItem(weaponId);
+                            }
+                            Logger.Debug($"Selected split arrow weapon row: {row}");
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"Error handling weapon list click: {ex.Message}");
+                    }
+                };
+
+                Logger.Debug("Split arrow page setup completed");
+            }
+            catch (Exception ex) {
+                Logger.Debug($"SetupSplitArrowPage FAILED: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+
+        private void ScanForSplitArrowWeapons() {
+            try {
+                if (!int.TryParse(splitArrowTargetInput.Text, out int targetSplits)) {
+                    UpdateSplitArrowStatus("Invalid target value. Enter a number between 0-10.", Color.Red);
+                    return;
+                }
+
+                if (targetSplits < 0 || targetSplits > 10) {
+                    UpdateSplitArrowStatus("Target must be between 0 and 10.", Color.Red);
+                    return;
+                }
+
+                UpdateSplitArrowStatus("Scanning inventory for missile weapons and white quartz...", Color.Yellow);
+                splitArrowWeaponList.ClearRows();
+                splitArrowItemsToId.Clear();
+
+                // Get all missile weapons from inventory
+                var inventory = UB.Core.WorldFilter.GetInventory();
+                var missileWeapons = inventory.Where(item => item.ObjectClass == ObjectClass.MissileWeapon).ToList();
+
+                if (!missileWeapons.Any()) {
+                    UpdateSplitArrowStatus("No missile weapons found in inventory.", Color.Orange);
+                    return;
+                }
+
+                // Count white quartz salvage (material 46, FULL bags only - imbues require 100 uses)
+                const int WHITE_QUARTZ_MATERIAL_ID = 46;
+                const int MAX_SALVAGE_USES = 100;
+                int whiteQuartzCount = inventory.Count(item => 
+                    item.ObjectClass == Decal.Adapter.Wrappers.ObjectClass.Salvage &&
+                    item.Values(Decal.Adapter.Wrappers.LongValueKey.Material, 0) == WHITE_QUARTZ_MATERIAL_ID &&
+                    item.Values(Decal.Adapter.Wrappers.LongValueKey.UsesRemaining, 0) == MAX_SALVAGE_USES);
+
+                // Add weapons that need ID to the list
+                foreach (var weapon in missileWeapons) {
+                    if (!weapon.HasIdData) {
+                        splitArrowItemsToId.Add(weapon.Id);
+                    }
+                }
+
+                // If we need to ID items, do that first
+                if (splitArrowItemsToId.Any()) {
+                    UpdateSplitArrowStatus($"Identifying {splitArrowItemsToId.Count} weapons...", Color.Yellow);
+                    new Assessor.Job(UB.Assessor, ref splitArrowItemsToId, (_) => { }, () => {
+                        PopulateSplitArrowList(missileWeapons, targetSplits, whiteQuartzCount);
+                    });
+                }
+                else {
+                    PopulateSplitArrowList(missileWeapons, targetSplits, whiteQuartzCount);
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateSplitArrowStatus($"Error scanning weapons: {ex.Message}", Color.Red);
+            }
+        }
+
+        private void PopulateSplitArrowList(List<WorldObject> missileWeapons, int targetSplits, int whiteQuartzCount) {
+            try {
+                splitArrowWeaponList.ClearRows();
+                selectedSplitArrowRow = -1;
+                int weaponsFound = 0;
+                int totalImbuesToAdd = 0;
+                const int SPLIT_ARROW_PROPERTY = 9031;
+                const int MAX_TINKS = 10;
+
+                // Get selected damage type filter
+                string selectedDmgType = "All";
+                if (splitArrowDmgTypeCombo != null && splitArrowDmgTypeCombo.Current >= 0) {
+                    selectedDmgType = ((HudStaticText)splitArrowDmgTypeCombo[splitArrowDmgTypeCombo.Current]).Text;
+                }
+
+                foreach (var weapon in missileWeapons) {
+                    if (!weapon.HasIdData) continue;
+
+                    // Filter: Must be loot-gen (has workmanship)
+                    double workmanship = weapon.Values(Decal.Adapter.Wrappers.DoubleValueKey.SalvageWorkmanship, 0);
+                    if (workmanship <= 0) {
+                        Logger.Debug($"[SplitArrow] Skipping {weapon.Name} - not loot-gen (no workmanship)");
+                        continue;
+                    }
+
+                    // Filter: Ignore imbued items if checkbox is checked
+                    if (UB.Leaftide.SplitArrowIgnoreImbued.Value) {
+                        int imbued = weapon.Values(Decal.Adapter.Wrappers.LongValueKey.Imbued, 0);
+                        if (imbued > 0) {
+                            Logger.Debug($"[SplitArrow] Skipping {weapon.Name} - imbued weapon");
+                            continue;
+                        }
+                    }
+
+                    // Filter: Damage type
+                    if (selectedDmgType != "All") {
+                        int damageType = weapon.Values(Decal.Adapter.Wrappers.LongValueKey.DamageType, 0);
+                        if (!MatchesDamageType(damageType, selectedDmgType)) {
+                            continue;
+                        }
+                    }
+
+                    int currentSplits = weapon.Values((LongValueKey)SPLIT_ARROW_PROPERTY, 0);
+                    int currentTinks = weapon.Values(LongValueKey.NumberTimesTinkered, 0);
+
+                    // Skip if already at or above target
+                    if (currentSplits >= targetSplits) continue;
+
+                    // Skip if no room for more tinks
+                    if (currentTinks >= MAX_TINKS) continue;
+
+                    int imbuesToAdd = targetSplits - currentSplits;
+                    int maxPossible = MAX_TINKS - currentTinks;
+                    if (imbuesToAdd > maxPossible) {
+                        imbuesToAdd = maxPossible;
+                    }
+
+                    // Add to list
+                    var row = splitArrowWeaponList.AddRow();
+                    ((HudStaticText)row[0]).Text = weapon.Name;
+                    ((HudStaticText)row[1]).Text = currentSplits.ToString();
+                    ((HudStaticText)row[2]).Text = targetSplits.ToString();
+                    ((HudStaticText)row[3]).Text = imbuesToAdd.ToString();
+                    ((HudStaticText)row[4]).Text = $"{currentTinks}/{MAX_TINKS}";
+                    ((HudStaticText)row[5]).Text = "Queued";
+                    ((HudStaticText)row[6]).Text = weapon.Id.ToString();
+
+                    weaponsFound++;
+                    totalImbuesToAdd += imbuesToAdd;
+                }
+
+                if (weaponsFound > 0) {
+                    // Build status message with salvage info
+                    string statusMsg = $"Found {weaponsFound} weapon(s) needing {totalImbuesToAdd} imbues. ";
+                    statusMsg += $"White Quartz: {whiteQuartzCount} bags";
+                    
+                    if (whiteQuartzCount >= totalImbuesToAdd) {
+                        statusMsg += " ✓ (enough)";
+                        UpdateSplitArrowStatus(statusMsg, Color.LimeGreen);
+                    }
+                    else if (whiteQuartzCount > 0) {
+                        statusMsg += $" ⚠ (need {totalImbuesToAdd - whiteQuartzCount} more!)";
+                        UpdateSplitArrowStatus(statusMsg, Color.Orange);
+                        Logger.WriteToChat($"[WARNING] Only have {whiteQuartzCount} white quartz, but need {totalImbuesToAdd} total!");
+                        Logger.WriteToChat($"Will imbue {whiteQuartzCount} splits, then need to get more salvage.");
+                    }
+                    else {
+                        statusMsg += " ✗ (NONE - cannot start!)";
+                        UpdateSplitArrowStatus(statusMsg, Color.Red);
+                        Logger.WriteToChat("[ERROR] No white quartz salvage! Get some before starting.");
+                    }
+                }
+                else {
+                    UpdateSplitArrowStatus("No loot-gen weapons need split arrow imbues (all at target or max tinks).", Color.Orange);
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateSplitArrowStatus($"Error populating list: {ex.Message}", Color.Red);
+            }
+        }
+
+        private void StartSplitArrowImbuing() {
+            try {
+                if (isSplitArrowRunning) {
+                    UpdateSplitArrowStatus("Already running!", Color.Orange);
+                    return;
+                }
+
+                if (splitArrowWeaponList.RowCount == 0) {
+                    UpdateSplitArrowStatus("No weapons to imbue. Click 'Scan Weapons' first.", Color.Orange);
+                    return;
+                }
+
+                // Check if we have AutoTinker available
+                if (UB.AutoTinker == null) {
+                    UpdateSplitArrowStatus("AutoTinker not available!", Color.Red);
+                    return;
+                }
+
+                UpdateSplitArrowStatus("Starting split arrow imbuing...", Color.Yellow);
+                
+                // Build list of items to imbue
+                var weaponIds = new Dictionary<int, int>(); // weaponId -> targetSplits
+                for (int i = 0; i < splitArrowWeaponList.RowCount; i++) {
+                    var row = splitArrowWeaponList[i];
+                    var weaponIdText = ((HudStaticText)row[6]).Text; // Column 6 is weaponID
+                    var targetSplitsText = ((HudStaticText)row[2]).Text;
+                    
+                    if (int.TryParse(weaponIdText, out int weaponId) && 
+                        int.TryParse(targetSplitsText, out int targetSplits)) {
+                        weaponIds[weaponId] = targetSplits;
+                    }
+                }
+
+                if (!weaponIds.Any()) {
+                    UpdateSplitArrowStatus("No valid weapons found!", Color.Red);
+                    return;
+                }
+
+                // Subscribe to tinker events for UI updates
+                SubscribeToTinkerEvents();
+
+                // Queue up the imbues and start automatically
+                QueueSplitArrowImbues(weaponIds);
+                isSplitArrowRunning = true;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateSplitArrowStatus($"Error starting: {ex.Message}", Color.Red);
+            }
+        }
+
+        private void QueueSplitArrowImbues(Dictionary<int, int> weaponIds) {
+            try {
+                // Call the AutoTinker method to queue and auto-start the imbues
+                Logger.WriteToChat($"Split Arrow: Queuing and starting {weaponIds.Count} weapons for imbuing");
+                UB.AutoTinker.QueueSplitArrowImbues(weaponIds, autoStart: true);
+                UpdateSplitArrowStatus($"Started imbuing {weaponIds.Count} weapon(s). Applying white quartz...", Color.LimeGreen);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateSplitArrowStatus($"Error queuing imbues: {ex.Message}", Color.Red);
+                throw;
+            }
+        }
+
+        private void SubscribeToTinkerEvents() {
+            try {
+                // We'll use RenderFrame to poll for changes since we don't have direct access to events
+                UB.Core.RenderFrame += UpdateSplitArrowProgress;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UnsubscribeFromTinkerEvents() {
+            try {
+                UB.Core.RenderFrame -= UpdateSplitArrowProgress;
+                Logger.Debug("[SplitArrow] Unsubscribed from RenderFrame");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private DateTime lastSplitArrowUIUpdate = DateTime.MinValue;
+        private void UpdateSplitArrowProgress(object sender, EventArgs e) {
+            try {
+                // Only run if split arrow imbuing is actually running
+                if (!isSplitArrowRunning) {
+                    // Make sure to unsubscribe if we're not running
+                    UnsubscribeFromTinkerEvents();
+                    return;
+                }
+
+                // Only update every 200ms for responsive UI
+                if ((DateTime.Now - lastSplitArrowUIUpdate).TotalMilliseconds < 200) return;
+                lastSplitArrowUIUpdate = DateTime.Now;
+
+                const int SPLIT_ARROW_PROPERTY = 9031;
+                int weaponsInProgress = 0;
+                int weaponsCompleted = 0;
+                int weaponsDestroyed = 0;
+
+                // Update each weapon in the list with current split count
+                for (int i = 0; i < splitArrowWeaponList.RowCount; i++) {
+                    var row = splitArrowWeaponList[i];
+                    var weaponIdText = ((HudStaticText)row[6]).Text;
+                    var weaponName = ((HudStaticText)row[0]).Text;
+                    var statusText = ((HudStaticText)row[5]).Text;
+                    
+                    // Skip if already marked as done/failed
+                    if (statusText.Contains("Completed") || statusText.Contains("Failed")) {
+                        if (statusText.Contains("Completed")) weaponsCompleted++;
+                        if (statusText.Contains("Failed")) weaponsDestroyed++;
+                        continue;
+                    }
+                    
+                    if (int.TryParse(weaponIdText, out int weaponId)) {
+                        var weapon = UB.Core.WorldFilter[weaponId];
+                        
+                        if (weapon == null) {
+                            // Weapon destroyed or no longer exists
+                            int targetSplits = int.Parse(((HudStaticText)row[2]).Text);
+                            string currentSplitsText = ((HudStaticText)row[1]).Text;
+                            
+                            ((HudStaticText)row[5]).Text = $"Failed {currentSplitsText}/{targetSplits}";
+                            SetRowColor(row, Color.Red);
+                            weaponsDestroyed++;
+                        }
+                        else if (weapon.HasIdData) {
+                            int currentSplits = weapon.Values((LongValueKey)SPLIT_ARROW_PROPERTY, 0);
+                            int targetSplits = int.Parse(((HudStaticText)row[2]).Text);
+                            int currentTinks = weapon.Values(LongValueKey.NumberTimesTinkered, 0);
+                            
+                            // Update current splits
+                            ((HudStaticText)row[1]).Text = currentSplits.ToString();
+                            
+                            // Update tinks
+                            ((HudStaticText)row[4]).Text = $"{currentTinks}/10";
+                            
+                            // Calculate how many more needed
+                            int stillNeeded = Math.Max(0, targetSplits - currentSplits);
+                            ((HudStaticText)row[3]).Text = stillNeeded.ToString();
+                            
+                            // Check if completed
+                            if (currentSplits >= targetSplits) {
+                                ((HudStaticText)row[5]).Text = $"Completed {currentSplits}/{targetSplits}";
+                                SetRowColor(row, Color.LimeGreen);
+                                weaponsCompleted++;
+                                Logger.WriteToChat($"✓ {weaponName} reached {targetSplits} splits!");
+                            }
+                            else {
+                                ((HudStaticText)row[5]).Text = $"Imbuing {currentSplits}/{targetSplits}";
+                                weaponsInProgress++;
+                            }
+                        }
+                    }
+                }
+
+                // Update status with real-time info
+                if (weaponsInProgress > 0) {
+                    UpdateSplitArrowStatus($"Imbuing... {weaponsInProgress} in progress, {weaponsCompleted} done, {weaponsDestroyed} failed", Color.Yellow);
+                }
+                else if (weaponsCompleted + weaponsDestroyed == splitArrowWeaponList.RowCount) {
+                    // All weapons processed
+                    isSplitArrowRunning = false;
+                    UnsubscribeFromTinkerEvents();
+                    
+                    if (weaponsDestroyed > 0) {
+                        UpdateSplitArrowStatus($"Finished! {weaponsCompleted} completed, {weaponsDestroyed} failed/destroyed.", Color.Orange);
+                    }
+                    else {
+                        UpdateSplitArrowStatus($"All {weaponsCompleted} weapons completed! ✓", Color.LimeGreen);
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Error updating split arrow progress: {ex.Message}");
+            }
+        }
+
+        private void SetRowColor(HudList.HudListRowAccessor row, Color color) {
+            try {
+                // Color all visible columns (not the hidden weaponID column)
+                for (int c = 0; c < 6; c++) {
+                    ((HudStaticText)row[c]).TextColor = color;
+                }
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Error setting row color: {ex.Message}");
+            }
+        }
+
+        private void StopSplitArrowImbuing() {
+            try {
+                isSplitArrowRunning = false;
+                UnsubscribeFromTinkerEvents();
+                UB.AutoTinker.StopTinkering();
+                UpdateSplitArrowStatus("Stopped imbuing.", Color.Yellow);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateSplitArrowStatus($"Error stopping: {ex.Message}", Color.Red);
+            }
+        }
+
+        /// <summary>
+        /// Called by AutoTinker when regular (non-split-arrow) imbuing starts
+        /// Ensures split arrow UI doesn't interfere
+        /// </summary>
+        public void OnRegularAutoTinkerStarting() {
+            try {
+                if (isSplitArrowRunning) {
+                    Logger.Debug("[SplitArrow] Regular AutoTinker starting, stopping split arrow UI updates");
+                    isSplitArrowRunning = false;
+                    UnsubscribeFromTinkerEvents();
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Called by AutoTinker when it stops (for any reason)
+        /// Cleans up split arrow state if needed
+        /// </summary>
+        public void OnAutoTinkerStopped() {
+            try {
+                if (isSplitArrowRunning) {
+                    Logger.Debug("[SplitArrow] AutoTinker stopped, cleaning up split arrow state");
+                    isSplitArrowRunning = false;
+                    UnsubscribeFromTinkerEvents();
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateSplitArrowStatus(string message, Color color) {
+            try {
+                if (splitArrowStatus != null) {
+                    splitArrowStatus.Text = message;
+                    // Note: HudStaticText color setting varies by version
+                    // splitArrowStatus.TextColor = color; // May not be available in all versions
+                }
+                Logger.Debug($"[SplitArrow] {message}");
+            }
+            catch (Exception ex) {
+                Logger.Debug($"Error updating split arrow status: {ex.Message}");
+            }
+        }
+
+        private void PopulateSplitArrowDmgTypeCombo() {
+            try {
+                if (splitArrowDmgTypeCombo == null) return;
+
+                splitArrowDmgTypeCombo.Clear();
+                splitArrowDmgTypeCombo.AddItem("All", null);
+                splitArrowDmgTypeCombo.AddItem("Slash", null);
+                splitArrowDmgTypeCombo.AddItem("Pierce", null);
+                splitArrowDmgTypeCombo.AddItem("Bludgeon", null);
+                splitArrowDmgTypeCombo.AddItem("Cold", null);
+                splitArrowDmgTypeCombo.AddItem("Fire", null);
+                splitArrowDmgTypeCombo.AddItem("Acid", null);
+                splitArrowDmgTypeCombo.AddItem("Electric", null);
+                splitArrowDmgTypeCombo.AddItem("Nether", null);
+
+                splitArrowDmgTypeCombo.Current = 0; // Default to "All"
+
+                // Add change handler to rescan when damage type changes
+                splitArrowDmgTypeCombo.Change += (s, e) => {
+                    try {
+                        ScanForSplitArrowWeapons();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                };
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private bool MatchesDamageType(int damageType, string filterType) {
+            switch (filterType) {
+                case "Slash":
+                    return damageType == 1 || damageType == 3; // Slash or Slash/Pierce
+                case "Pierce":
+                    return damageType == 2 || damageType == 3; // Pierce or Slash/Pierce
+                case "Bludgeon":
+                    return damageType == 4;
+                case "Cold":
+                    return damageType == 8;
+                case "Fire":
+                    return damageType == 16;
+                case "Acid":
+                    return damageType == 32;
+                case "Electric":
+                    return damageType == 64;
+                case "Nether":
+                    return damageType == 1024;
+                default:
+                    return true; // "All" or unknown
+            }
+        }
+
+        private void RemoveSelectedSplitArrowWeapon() {
+            try {
+                if (selectedSplitArrowRow < 0 || selectedSplitArrowRow >= splitArrowWeaponList.RowCount) {
+                    UpdateSplitArrowStatus("No weapon selected. Click a weapon in the list first.", Color.Orange);
+                    return;
+                }
+
+                var row = splitArrowWeaponList[selectedSplitArrowRow];
+                var weaponName = ((HudStaticText)row[0]).Text;
+
+                splitArrowWeaponList.RemoveRow(selectedSplitArrowRow);
+                selectedSplitArrowRow = -1;
+
+                UpdateSplitArrowStatus($"Removed {weaponName} from list.", Color.Yellow);
+                Logger.Debug($"[SplitArrow] Removed weapon: {weaponName}");
+
+                if (splitArrowWeaponList.RowCount == 0) {
+                    UpdateSplitArrowStatus("No weapons in list. Click 'Scan Weapons' to find more.", Color.Orange);
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateSplitArrowStatus($"Error removing weapon: {ex.Message}", Color.Red);
             }
         }
 

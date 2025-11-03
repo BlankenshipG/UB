@@ -54,6 +54,13 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("Enable automatic clapping of aetheria/trinkets to create enlightened coins")]
         public readonly Setting<bool> AutoClapEnabled = new Setting<bool>(false);
 
+        // Split Arrow Settings
+        [Summary("Default target split arrow count for missile weapons (max 10)")]
+        public readonly Setting<int> SplitArrowTarget = new Setting<int>(3);
+
+        [Summary("Ignore imbued items when scanning for split arrow weapons")]
+        public readonly Setting<bool> SplitArrowIgnoreImbued = new Setting<bool>(true);
+
         [Summary("Minimum interval in milliseconds between clap attempts (30 minute minimum recommended)")]
         public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(30 * 60 * 1000);
 
@@ -63,6 +70,9 @@ namespace UtilityBelt.Tools.Leaftide {
 
         [Summary("Enable debug logging for troubleshooting")]
         public readonly Setting<bool> DebugMode = new Setting<bool>(false);
+
+        [Summary("Suppress auto-action notification messages (auto-heal, auto-dispel, etc)")]
+        public readonly Setting<bool> SuppressAutoMessages = new Setting<bool>(false);
 
         #endregion
 
@@ -377,6 +387,18 @@ namespace UtilityBelt.Tools.Leaftide {
                     return false;
                 }
                 
+                // Never chunk items with bool value 9030 = true
+                if (obj.Values((BoolValueKey)9030, false)) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - has never chunk flag (9030=true)");
+                    return false;
+                }
+                
+                // Never chunk tinkered items
+                if (obj.Values(LongValueKey.NumberTimesTinkered, 0) > 0) {
+                    Logger.Debug($"[Leaftide] Rejected {obj.Name} - has been tinkered {obj.Values(LongValueKey.NumberTimesTinkered, 0)} times");
+                    return false;
+                }
+                
                 // Must have salvage workmanship > 0
                 if (obj.Values(DoubleValueKey.SalvageWorkmanship, 0) <= 0) {
                     Logger.Debug($"[Leaftide] Rejected {obj.Name} - no salvage workmanship");
@@ -424,6 +446,12 @@ namespace UtilityBelt.Tools.Leaftide {
                     Logger.Debug($"[Leaftide] {obj.Name} doesn't have complete data yet, requesting...");
                     UB.Assessor.Request(obj.Id);
                     return false; // Can't make decision without data
+                }
+
+                // Never chunk items with bool value 9030 = true
+                if (obj.Values((BoolValueKey)9030, false)) {
+                    Logger.Debug($"[Leaftide] Skipping {obj.Name} - has never chunk flag (9030=true)");
+                    return false;
                 }
 
                 // Skip tinkered weapons - they're too valuable to chunk
@@ -996,6 +1024,8 @@ namespace UtilityBelt.Tools.Leaftide {
 
                 var eligibleAetheria = allAetheria
                     .Where(a => a.ObjectClass == ObjectClass.Gem)
+                    .Where(a => !a.Values((BoolValueKey)9030, false)) // Skip items with never chunk flag
+                    .Where(a => a.Values(LongValueKey.NumberTimesTinkered, 0) == 0) // Skip tinkered items
                     .Select(a => new { Obj = a, Level = a.Values((LongValueKey)319, 0) })
                     .Where(x => x.Level > 0 && x.Level < ChunkUnderLevel)
                     .Select(x => x.Obj)

@@ -406,6 +406,13 @@ namespace UtilityBelt.Tools {
             if (wo.Values((DoubleValueKey)147, 0) > 0)
                 sb.Append(", CritFreq (" + wo.Values((DoubleValueKey)147, 0) + ")");
 
+            // Split arrows (Leaftide missile weapons)
+            if (wo.ObjectClass == ObjectClass.MissileWeapon) {
+                int splitArrows = wo.Values((LongValueKey)9031, 0);
+                if (splitArrows > 0)
+                    sb.Append($", Splits ({splitArrows})");
+            }
+
             if (wo.Values((LongValueKey)47, 0) == 4 && wo.Values((LongValueKey)353, 0) == 11)
                 sb.Append(", Cleaving");
 

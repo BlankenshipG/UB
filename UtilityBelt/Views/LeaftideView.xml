@@ -974,5 +974,137 @@
         </control>
       </control>
     </page>
+
+    <!-- Split Arrow Imbuing Tab -->
+    <page label="Split">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title -->
+        <control progid="DecalControls.StaticText" name="SplitArrowTitle" left="10" top="10" width="200" height="20" text="Split Arrow Imbuing" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        
+        <!-- Target Setting -->
+        <control progid="DecalControls.StaticText" name="SplitArrowTargetLabel" left="10" top="40" width="100" height="16" text="Target Splits:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.Edit" name="SplitArrowTargetInput" left="115" top="38" width="40" height="18" text="3">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.StaticText" name="SplitArrowMaxLabel" left="160" top="40" width="100" height="16" text="(Max: 10)" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+        
+        <!-- Damage Type Filter -->
+        <control progid="DecalControls.StaticText" name="SplitArrowDmgTypeLabel" left="270" top="40" width="80" height="16" text="Damage Type:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.Choice" name="SplitArrowDmgTypeCombo" left="360" top="38" width="90" height="20">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        
+        <!-- Ignore Imbued Checkbox -->
+        <control progid="DecalControls.CheckBox" name="SplitArrowIgnoreImbuedCheck" left="10" top="65" width="150" height="18" text="Ignore Imbued Items">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <!-- Scan and Queue Button -->
+        <control progid="DecalControls.PushButton" name="SplitArrowScanButton" left="10" top="90" width="100" height="22" text="Scan Weapons">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <!-- Remove Selected Button -->
+        <control progid="DecalControls.PushButton" name="SplitArrowRemoveButton" left="280" top="90" width="80" height="22" text="Remove">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <!-- Start/Stop Buttons -->
+        <control progid="DecalControls.PushButton" name="SplitArrowStartButton" left="120" top="90" width="70" height="22" text="Start">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="SplitArrowStopButton" left="200" top="90" width="70" height="22" text="Stop">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <!-- List of weapons to imbue -->
+        <control progid="DecalControls.StaticText" name="SplitArrowListLabel" left="10" top="118" width="200" height="16" text="Missile Weapons to Imbue:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        
+        <!-- Column Headers -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="138" width="450" height="16">
+          <control progid="DecalControls.StaticText" left="5" top="0" width="120" height="14" text="Weapon Name" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="130" top="0" width="40" height="14" text="Curr" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="175" top="0" width="40" height="14" text="Targ" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="220" top="0" width="40" height="14" text="Need" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="265" top="0" width="40" height="14" text="Tinks" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="310" top="0" width="110" height="14" text="Status" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+        </control>
+        
+        <control progid="DecalControls.List" name="SplitArrowWeaponList" left="10" top="158" width="430" height="102">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="WeaponName" fixedwidth="120"/>
+          <column progid="DecalControls.TextColumn" name="CurrentSplits" fixedwidth="40"/>
+          <column progid="DecalControls.TextColumn" name="TargetSplits" fixedwidth="40"/>
+          <column progid="DecalControls.TextColumn" name="ImbuesToAdd" fixedwidth="40"/>
+          <column progid="DecalControls.TextColumn" name="TinkCount" fixedwidth="40"/>
+          <column progid="DecalControls.TextColumn" name="Status" fixedwidth="110"/>
+          <column progid="DecalControls.TextColumn" name="WeaponID" fixedwidth="0"/>
+        </control>
+        
+        <!-- Status Display -->
+        <control progid="DecalControls.StaticText" name="SplitArrowStatus" left="10" top="270" width="420" height="20" text="Ready. Click 'Scan Weapons' to find missile weapons." justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+        
+        <!-- Instructions -->
+        <control progid="DecalControls.StaticText" name="SplitArrowHelp" left="10" top="295" width="450" height="60" text="Split arrows are added to missile weapons using white quartz salvage. Each imbue adds +1 split arrow (max 10). Set your target, scan to find weapons that need splits, then click Start. Requires 100-workmanship white quartz salvage." justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <textcolor>-16711681</textcolor>
+        </control>
+      </control>
+    </page>
   </control>
 </view>

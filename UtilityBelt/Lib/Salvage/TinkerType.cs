@@ -63,6 +63,7 @@ namespace UtilityBelt.Lib.Salvage {
                 case (int)Material.WHITE_QUARTZ:
                 case (int)Material.YELLOW_GARNET:
                 case (int)Material.TURQUOISE:
+                case (int)Material.TIGER_EYE:
                     return 28;
 
                 case (int)Material.AMBER:
@@ -130,6 +131,7 @@ namespace UtilityBelt.Lib.Salvage {
                 case (int)Material.SATIN:
                 case (int)Material.STEEL:
                 case (int)Material.TEAK:
+                case (int)Material.TIGER_EYE:
                     return 12.0f;
 
                 case (int)Material.BLOODSTONE:

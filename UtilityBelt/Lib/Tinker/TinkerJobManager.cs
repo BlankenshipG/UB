@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Salvage;
@@ -26,6 +26,7 @@ namespace UtilityBelt.Lib.Tinker {
             public const int WHITE_QUARTZ_MATERIAL_ID = 46;  // White Quartz = Cleaving
             public const int YELLOW_GARNET_MATERIAL_ID = 48; // Yellow Garnet = Biting Strike (crit frequency)
             public const int TURQUOISE_MATERIAL_ID = 44;     // Turquoise = Crushing Blow (crit multiplier)
+            public const int TIGER_EYE_MATERIAL_ID = 42;     // PLACEHOLDER - USE /ub info TO GET REAL ID
 
 
             // Blood thirst spell IDs and damage bonuses
@@ -92,7 +93,7 @@ namespace UtilityBelt.Lib.Tinker {
 
         // Usable salvage by object class
         private static readonly Dictionary<ObjectClass, List<string>> UsableSalvageByObjectClass = new Dictionary<ObjectClass, List<string>> {
-            { ObjectClass.MissileWeapon, new List<string> { "Mahogany", "Brass", "Gold", "Moonstone", "Linen", "Pine" } },
+            { ObjectClass.MissileWeapon, new List<string> { "Mahogany", "Brass", "Gold", "Moonstone", "Linen", "Pine", "Tiger Eye" } },
             { ObjectClass.MeleeWeapon, new List<string> { "Granite/Iron", "Brass", "Granite", "Iron", "Gold", "Moonstone", "Linen", "Pine" } },
             { ObjectClass.WandStaffOrb, new List<string> { "Brass", "Green Garnet", "Gold", "Moonstone", "Linen", "Pine", "Opal" } },
             { ObjectClass.Armor, new List<string> { "Steel", "Moonstone", "Linen", "Pine", "Gold" } },
@@ -115,6 +116,7 @@ namespace UtilityBelt.Lib.Tinker {
         private double fakeMaxDamage;
         private double fakeVariance;
         private int imbueCount;
+        private int initialJobCount = 0; // Track total jobs at start for progress reporting
         #endregion
 
         #region Events
@@ -124,7 +126,7 @@ namespace UtilityBelt.Lib.Tinker {
         public event MyCustomEvent AutoImbueListChanged;
         public event EventHandler AutoImbueListFinished;
 
-        public delegate void TinkerJobChangedEvent(int salvageID, bool succeeded);
+        public delegate void TinkerJobChangedEvent(string itemName, int salvageID, bool succeeded);
         public event TinkerJobChangedEvent TinkerJobChanged;
         public event EventHandler TinkerJobFinished;
         #endregion
@@ -255,6 +257,7 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         public void Start() {
+            initialJobCount = jobs.Count; // Track total for progress reporting
             tinkerJob.TinkerJobChanged += TinkerJob_Changed;
             tinkerJob.TinkerJobFinished += TinkerJob_Finished;
             StartNextJob();
@@ -266,6 +269,10 @@ namespace UtilityBelt.Lib.Tinker {
             tinkerJob.Stop();
             tinkerJob.TinkerJobChanged -= TinkerJob_Changed;
             tinkerJob.TinkerJobFinished -= TinkerJob_Finished;
+        }
+        
+        public void CleanupHotReload() {
+            TinkerJob.CleanupAllInstances();
         }
 
         public void ClearAll() {
@@ -322,13 +329,26 @@ namespace UtilityBelt.Lib.Tinker {
 
         public List<string> GetUsableSalvage(int targetItem) {
             WorldObject targetItemWO = CoreManager.Current.WorldFilter[targetItem];
+            List<string> salvageList;
 
-            if (UsableSalvageByObjectClass.TryGetValue(targetItemWO.ObjectClass, out List<string> salvageList)) {
-                return new List<string>(salvageList); // Return a copy
+            if (UsableSalvageByObjectClass.TryGetValue(targetItemWO.ObjectClass, out salvageList)) {
+                // Create a copy of the list
+                List<string> result = new List<string>(salvageList);
+
+                // Conditionally add Tiger Eye
+                if (ServerConfiguration.IsLeaftideServer &&
+                    targetItemWO.ObjectClass == ObjectClass.MissileWeapon &&
+                    !result.Contains("Tiger Eye")) {
+                    result.Add("Tiger Eye");
+                }
+
+                return result;
             }
 
-            return new List<string>(); // Return empty list for unknown object class
+            // If not found, return an empty list instead of null
+            return new List<string>();
         }
+
 
         public void AddNewJob(int inputItemID, int tinkCount, int inputSalvageID, double inputSuccessChance) {
             TinkerListChanged?.Invoke(inputItemID, tinkCount, inputSalvageID, inputSuccessChance);
@@ -398,7 +418,10 @@ namespace UtilityBelt.Lib.Tinker {
 
         #region Private Methods
         private void ProcessMultipleItems() {
-            foreach (var item in TinkerableItemDict) {
+            // Sort by item ID to ensure consistent UI and processing order
+            var sortedItems = TinkerableItemDict.OrderBy(kvp => kvp.Key).ToList();
+            
+            foreach (var item in sortedItems) {
 
                 var worldObject = CoreManager.Current.WorldFilter[item.Key];
                 int dmgTypeInt = GetDamageType(worldObject);
@@ -466,7 +489,10 @@ namespace UtilityBelt.Lib.Tinker {
             int itemsMatched = 0;
             int itemsCanBeImbued = 0;
 
-            foreach (var item in TinkerableItemDict) {
+            // Sort by item ID to ensure consistent UI and processing order
+            var sortedItems = TinkerableItemDict.OrderBy(kvp => kvp.Key).ToList();
+
+            foreach (var item in sortedItems) {
                 itemsProcessed++;
 
                 if (!CanBeImbued(item.Key, materialId)) {
@@ -543,8 +569,10 @@ namespace UtilityBelt.Lib.Tinker {
                 return;
             }
 
+            // Sort by item ID to ensure consistent UI and processing order
+            var sortedItems = TinkerableItemDict.OrderBy(kvp => kvp.Key).ToList();
 
-            foreach (var item in TinkerableItemDict) {
+            foreach (var item in sortedItems) {
                 itemsProcessed++;
 
                 // Get the material ID for the selected salvage type
@@ -748,19 +776,44 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void TinkerJob_Changed(object sender, MyEventArgs e) {
-            TinkerJobChanged?.Invoke(e.SalvageID, e.Success);
+            TinkerJobChanged?.Invoke(e.ItemName, e.SalvageID, e.Success);
         }
 
         private void TinkerJob_Finished(object sender, EventArgs e) {
+            Logger.WriteToChat($"[TinkerJobManager] TinkerJob_Finished fired. Jobs count: {jobs.Count}");
+            
             if (jobs.Count > 0) {
-                jobs.RemoveAt(0); // More efficient than Remove(jobs.First())
+                var completedJob = jobs.First();
+                var weaponName = CoreManager.Current.WorldFilter[completedJob.itemID]?.Name ?? "Unknown";
+                Logger.WriteToChat($"[TinkerJobManager] Processing completed job for: {weaponName}");
+                
+                // Check if the weapon was destroyed BEFORE removing the job
+                var weapon = CoreManager.Current.WorldFilter[completedJob.itemID];
+                if (weapon == null) {
+                    Logger.WriteToChat($"⚠ Weapon destroyed, skipping remaining imbues for this weapon...");
+                    // Remove ALL jobs for this weapon (including the current one)
+                    int removedCount = jobs.RemoveAll(j => j.itemID == completedJob.itemID);
+                    Logger.WriteToChat($"Removed {removedCount} jobs for destroyed weapon.");
+                }
+                else {
+                    // Weapon still exists, just remove this completed job
+                    Logger.WriteToChat($"[TinkerJobManager] Weapon still exists, removing completed job");
+                    jobs.RemoveAt(0);
+                }
+                
+                int completedJobs = initialJobCount - jobs.Count;
+                Logger.WriteToChat($"[Progress] {completedJobs}/{initialJobCount} imbues completed. {jobs.Count} remaining.");
+            }
+            else {
+                Logger.WriteToChat($"[TinkerJobManager] No jobs in queue when TinkerJob_Finished fired!");
             }
 
             if (jobs.Count > 0) {
+                Logger.WriteToChat($"[TinkerJobManager] Jobs remaining, calling StartNextJob...");
                 StartNextJob();
             }
             else {
-                Logger.WriteToChat("Done tinkering");
+                Logger.WriteToChat($"✓ Done! Completed {initialJobCount} imbues successfully.");
                 Stop();
                 FullSalvageDict.Clear();
                 TinkerableItemDict.Clear();
@@ -815,9 +868,74 @@ namespace UtilityBelt.Lib.Tinker {
             return 0.1; // Most weapons have 0.1 base, but this needs verification
         }
 
+        private int FindWhiteQuartzSalvage() {
+            const int WHITE_QUARTZ_MATERIAL_ID = 46;
+            
+            // Search all salvage in inventory for FULL bags of white quartz (imbues require 100 uses)
+            var inventory = CoreManager.Current.WorldFilter.GetInventory();
+            var whiteQuartz = inventory.FirstOrDefault(item =>
+                item.ObjectClass == ObjectClass.Salvage &&
+                item.Values(LongValueKey.Material, 0) == WHITE_QUARTZ_MATERIAL_ID &&
+                item.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES);
+            
+            return whiteQuartz?.Id ?? 0;
+        }
+
         private void StartNextJob() {
+            Logger.WriteToChat($"[StartNextJob] Called. Jobs in queue: {jobs.Count}");
+            
             if (jobs.Count > 0) {
-                tinkerJob.StartTinkering(jobs.First());
+                var nextJob = jobs.First();
+                Logger.WriteToChat($"[StartNextJob] Next job for weapon ID: {nextJob.itemID}, salvages: {nextJob.salvageToBeApplied.Count}");
+                
+                // Validate weapon still exists before starting
+                var weapon = CoreManager.Current.WorldFilter[nextJob.itemID];
+                Logger.WriteToChat($"[StartNextJob] Weapon found: {(weapon != null ? weapon.Name : "NULL")}");
+                
+                if (weapon == null) {
+                    Logger.WriteToChat($"⚠ Weapon no longer exists, skipping remaining jobs...");
+                    // Remove this job and all others for this weapon
+                    int removedCount = jobs.RemoveAll(j => j.itemID == nextJob.itemID);
+                    Logger.WriteToChat($"Skipped {removedCount} jobs for missing weapon.");
+                    
+                    // Try next job recursively
+                    if (jobs.Count > 0) {
+                        StartNextJob();
+                    }
+                    else {
+                        Logger.WriteToChat("✓ Done!");
+                        Stop();
+                        TinkerJobFinished?.Invoke(this, null);
+                    }
+                    return;
+                }
+                
+                // Special handling for white quartz (split arrows) - find fresh salvage each time
+                // Check if this is a white quartz job by looking at the first salvage
+                bool isWhiteQuartzJob = false;
+                var firstSalvage = CoreManager.Current.WorldFilter[nextJob.salvageToBeApplied[0]];
+                if (firstSalvage != null && firstSalvage.Values(LongValueKey.Material, 0) == 46) {
+                    isWhiteQuartzJob = true;
+                }
+                
+                if (isWhiteQuartzJob) {
+                    // For split arrow jobs, dynamically find white quartz
+                    var replacementSalvage = FindWhiteQuartzSalvage();
+                    if (replacementSalvage == 0) {
+                        int completedJobs = initialJobCount - jobs.Count;
+                        Logger.WriteToChat($"[STOPPED] Ran out of white quartz salvage!");
+                        Logger.WriteToChat($"Completed {completedJobs} of {initialJobCount} imbues. {jobs.Count} jobs remaining.");
+                        Logger.WriteToChat($"Get more white quartz and scan/start again.");
+                        Stop();
+                        TinkerJobFinished?.Invoke(this, null);
+                        return;
+                    }
+                    // Update the job with current white quartz ID
+                    nextJob.salvageToBeApplied[0] = replacementSalvage;
+                }
+                // For all other salvage types, use the originally queued salvage ID (normal AutoTinker behavior)
+                
+                tinkerJob.StartTinkering(nextJob);
             }
             else {
                 Logger.WriteToChat("i'm out of jobs");
@@ -862,6 +980,125 @@ namespace UtilityBelt.Lib.Tinker {
 
         public void GetTinkerableItems(string runType) {
             // Implementation placeholder - method appears unused in original
+        }
+
+        public void CreateSplitArrowImbueList(Dictionary<int, int> weaponIds, Dictionary<int, double> tinkerableItemDict) {
+            try {
+                const int WHITE_QUARTZ_MATERIAL_ID = 46;
+                const int SPLIT_ARROW_PROPERTY = 9031;
+
+                // Clear state
+                SalvageUsedList.Clear();
+                jobs.Clear();
+
+                // Scan inventory directly for ALL white quartz (not just from FullSalvageDict)
+                var inventory = CoreManager.Current.WorldFilter.GetInventory();
+                var whiteQuartzSalvage = inventory
+                    .Where(item => item.ObjectClass == ObjectClass.Salvage &&
+                                   item.Values(LongValueKey.Material, 0) == WHITE_QUARTZ_MATERIAL_ID &&
+                                   item.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES)
+                    .Select(item => new { Id = item.Id, Workmanship = item.Values(DoubleValueKey.SalvageWorkmanship, 0) })
+                    .OrderBy(s => s.Workmanship) // Sort by workmanship (lowest first for best success chance)
+                    .ToList();
+
+                if (!whiteQuartzSalvage.Any()) {
+                    Logger.WriteToChat("[ERROR] No white quartz salvage found in inventory!");
+                    Logger.WriteToChat("You need full bags (100 uses) of white quartz salvage to add split arrows.");
+                    return;
+                }
+                
+                // Count total available white quartz
+                int totalWhiteQuartz = whiteQuartzSalvage.Count;
+                Logger.WriteToChat($"Found {totalWhiteQuartz} white quartz salvage bag(s) in inventory");
+
+                int totalImbuesToQueue = 0;
+                int weaponsQueued = 0;
+
+                // Find all missile weapons that need split arrow imbues
+                foreach (var weaponKv in weaponIds) {
+                    var wo = CoreManager.Current.WorldFilter[weaponKv.Key];
+                    if (wo == null) continue;
+
+                    // Only missile weapons
+                    if (wo.ObjectClass != ObjectClass.MissileWeapon) continue;
+
+                    // Get current split arrow level using property 9031
+                    int currentSplits = wo.Values((LongValueKey)SPLIT_ARROW_PROPERTY, 0);
+                    int targetSplits = weaponKv.Value;
+
+                    // Skip if already at or above target
+                    if (currentSplits >= targetSplits) {
+                        Logger.Debug($"[TinkerJobManager] {wo.Name} already has {currentSplits} splits (target: {targetSplits}), skipping");
+                        continue;
+                    }
+
+                    // Check if weapon has room for more tinks
+                    int currentTinkCount = wo.Values(LongValueKey.NumberTimesTinkered, 0);
+                    int imbuesToAdd = targetSplits - currentSplits;
+
+                    if (currentTinkCount + imbuesToAdd > Constants.MAX_TINKS) {
+                        int maxPossible = Constants.MAX_TINKS - currentTinkCount;
+                        if (maxPossible <= 0) {
+                            Logger.Debug($"[TinkerJobManager] {wo.Name} already at max tinks ({currentTinkCount}/10), cannot add splits");
+                            continue;
+                        }
+                        Logger.WriteToChat($"[TinkerJobManager] {wo.Name} can only add {maxPossible} more splits (tinker limit)");
+                        imbuesToAdd = maxPossible;
+                    }
+
+                    // Queue imbues (each white quartz adds +1 split)
+                    // Create SEPARATE jobs for each salvage application
+                    var tinkerCalc = new TinkerCalc();
+                    
+                    for (int i = 0; i < imbuesToAdd; i++) {
+                        int tinkCountAfterThisImbue = currentTinkCount + i;
+                        var bestSalvage = whiteQuartzSalvage.FirstOrDefault();
+                        if (bestSalvage == null || bestSalvage.Id == 0) {
+                            Logger.WriteToChat("Ran out of white quartz salvage!");
+                            break;
+                        }
+
+                        double successChance = tinkerCalc.DoCalc(bestSalvage.Id, wo, tinkCountAfterThisImbue);
+                        
+                        // Add to UI display list
+                        AddAutoImbueList(wo.Id, tinkCountAfterThisImbue, bestSalvage.Id, successChance);
+                        
+                        // Create individual job for THIS salvage application
+                        // This allows the system to process them sequentially
+                        jobs.Add(new TinkerJob() {
+                            itemID = wo.Id,
+                            salvageToBeApplied = new List<int> { bestSalvage.Id }
+                        });
+                        
+                        SalvageUsedList.Add(bestSalvage.Id);
+                        totalImbuesToQueue++;
+                        
+                        Logger.Debug($"[TinkerJobManager] Added job #{jobs.Count} for {wo.Name} - imbue {i+1}/{imbuesToAdd}");
+                    }
+
+                    weaponsQueued++;
+                    Logger.Debug($"[TinkerJobManager] Queued {wo.Name}: {currentSplits} -> {currentSplits + imbuesToAdd} splits");
+                }
+
+                if (weaponsQueued > 0) {
+                    Logger.WriteToChat($"✓ Queued {totalImbuesToQueue} imbues across {weaponsQueued} weapons ({jobs.Count} jobs)");
+                    
+                    // Warn if we don't have enough salvage
+                    if (totalImbuesToQueue > totalWhiteQuartz) {
+                        Logger.WriteToChat($"⚠ WARNING: Need {totalImbuesToQueue} white quartz but only have {totalWhiteQuartz}!");
+                        Logger.WriteToChat($"Will complete {totalWhiteQuartz} imbues, then stop.");
+                    }
+                }
+                else {
+                    Logger.WriteToChat("No missile weapons found that need split arrow imbues");
+                }
+
+                AutoImbueListFinished?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error creating split arrow imbue list: {ex.Message}");
+            }
         }
         #endregion
     }
