@@ -855,7 +855,7 @@
     <PackageReference Include="TaskParallelLibrary" Version="1.0.2856.0" />
     <PackageReference Include="UtilityBelt.Common" Version="1.2.2" />
     <PackageReference Include="UtilityBelt.Networking" Version="2.1.0" />
-    <PackageReference Include="UtilityBelt.Service" Version="3.0.10">
+    <PackageReference Include="UtilityBelt.Service" Version="3.0.11">
       <ExcludeAssets>runtime; build;</ExcludeAssets>
     </PackageReference>
   </ItemGroup>
