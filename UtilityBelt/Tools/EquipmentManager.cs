@@ -58,6 +58,7 @@ When invoked, Equipment Manager will attempt to load a VTank loot profile in one
         private object lootProfile = null;
         private DateTime bailTimer = DateTime.MinValue;
         private int currentEquipAttempts = 0;
+        private DateTime _lastAction = DateTime.MinValue;
         private readonly Stopwatch timer = new Stopwatch();
         private readonly List<WorldObject> equippableItems = new List<WorldObject>();
         private int pendingIdCount = 0;
@@ -89,6 +90,13 @@ When invoked, Equipment Manager will attempt to load a VTank loot profile in one
         #region Config
         [Summary("Think to yourself when done equipping items")]
         public readonly Setting<bool> Think = new Setting<bool>(false);
+
+        [Summary("Minimum delay between reties when (d)equipping items")]
+        public readonly Setting<int> MinDelay = new Setting<int>(20);
+
+        [Summary("Max retries when (d)equipping and item")]
+        public readonly Setting<int> MaxRetries = new Setting<int>(20);
+
         #endregion
 
         #region Commands
@@ -552,6 +560,11 @@ When invoked, Equipment Manager will attempt to load a VTank loot profile in one
                     return;
                 }
 
+                if (DateTime.Now - _lastAction < TimeSpan.FromMilliseconds(MinDelay)) {
+                    return;
+                }
+
+                _lastAction = DateTime.Now;
                 if (UB.Core.Actions.BusyState == 0) {
                     if (state == RunningState.Dequipping) {
                         if (TryDequipItem())
@@ -574,8 +587,9 @@ When invoked, Equipment Manager will attempt to load a VTank loot profile in one
                     if (lastEquippingItem != itemList.Peek()) {
                         lastEquippingItem = itemList.Peek();
                         currentEquipAttempts = 0;
+                        _lastAction = DateTime.MinValue;
                     }
-                    else if (++currentEquipAttempts > 15) // Stop trying to make fetch happen
+                    else if (++currentEquipAttempts > MaxRetries) // Stop trying to make fetch happen
                     {
                         LogDebug($"Too many equip attempts ({Util.GetObjectName(itemList.Peek())}) - SKIPPING");
                         currentEquipAttempts = 0;
