@@ -135,6 +135,7 @@ namespace UtilityBelt {
         internal LandscapeMapsView LandscapeMapView;
         internal LeaftideView LeaftideView;
         internal MiniRemoteView MiniRemoteView;
+        internal PackSorterView PackSorterView;
         public Settings Settings;
         public Settings State;
         public Settings ClientUISettings;
@@ -177,6 +178,7 @@ namespace UtilityBelt {
         public GUI GUI;
         public HealthTracker HealthTracker;
         public InventoryManager InventoryManager;
+        public PackSorter PackSorter;
         public ItemInfo ItemInfo;
         public Jumper Jumper;
         public LandscapeMaps LandscapeMaps;
@@ -308,6 +310,7 @@ namespace UtilityBelt {
             ItemGiverView = new ItemGiverView(this);
             DungeonMapView = new DungeonMapsView(this);
             LandscapeMapView = new LandscapeMapsView(this);
+            PackSorterView = new PackSorterView(this);
             // Views will be created after Plugin is loaded based on server type or ForceLeaftideFeatures
 
             HotkeyWrapperManager.Startup("UB");
@@ -339,6 +342,7 @@ namespace UtilityBelt {
             ItemGiverView.Init();
             DungeonMapView.Init();
             LandscapeMapView.Init();
+            PackSorterView.Init();
             if (LeaftideView != null) {
                 LeaftideView.Init();
             }
@@ -815,6 +819,7 @@ namespace UtilityBelt {
                 DungeonMapView?.Dispose();
                 LandscapeMapView?.Dispose();
                 ItemGiverView?.Dispose();
+                PackSorterView?.Dispose();
                 LeaftideView?.Dispose();
 
                 Lib.ActionQueue.Dispose();

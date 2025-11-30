@@ -130,6 +130,7 @@ namespace UtilityBelt.Lib.Tinker {
 
                 if (activeJob.salvageToBeApplied.Count == 0 && !tinking) {
                     Logger.Debug("done tinkering item");
+                    // Stop() already calls CleanupState() and UnsubscribeFromEvents()
                     Stop();
                     TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     return;
@@ -137,27 +138,43 @@ namespace UtilityBelt.Lib.Tinker {
 
                 if (!PrepareNextTinker()) {
                     Logger.WriteToChat($"[TinkerJob] PrepareNextTinker failed for job itemID={activeJob.itemID}");
+                    // Clean up state and unsubscribe to prevent timeout from firing
+                    CleanupState();
+                    UnsubscribeFromEvents();
                     TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     return;
                 }
 
                 if (!ValidateSkillRequirements()) {
                     Logger.WriteToChat($"[TinkerJob] ValidateSkillRequirements failed");
+                    // Clean up state and unsubscribe to prevent timeout from firing
+                    CleanupState();
+                    UnsubscribeFromEvents();
                     TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     return;
                 }
 
                 SetupTinkeringNames();
 
+                // Subscribe to confirmation event BEFORE executing tinker
+                // This ensures we can auto-click "yes" when the confirmation dialog appears
+                // (The dialog appears immediately when ApplyItem is called in ExecuteTinker)
+                UBHelper.ConfirmationRequest.ConfirmationRequestEvent += UBHelper_ConfirmationRequest;
+
                 Logger.WriteToChat($"[TinkerJob] About to execute tinker for: {tinkeringItemName}");
                 tinkerRetryCount = 0; // Reset retry counter
                 if (ExecuteTinker()) {
                     Logger.WriteToChat($"[TinkerJob] ExecuteTinker succeeded, subscribing to events");
                     lastTinkerAttemptTime = UBHelper.Core.Uptime;
-                    SubscribeToEvents();
+                    // Subscribe to other events (ChatBoxMessage, RenderFrame)
+                    // ConfirmationRequest is already subscribed above
+                    CoreManager.Current.ChatBoxMessage += Current_ChatBoxMessage;
+                    CoreManager.Current.RenderFrame += Core_RenderFrame;
                 }
                 else {
                     Logger.WriteToChat($"[TinkerJob] ExecuteTinker FAILED! Job stuck.");
+                    // Unsubscribe if we failed
+                    UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
                 }
             }
             catch (Exception ex) {
@@ -271,7 +288,9 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void SubscribeToEvents() {
-            UBHelper.ConfirmationRequest.ConfirmationRequestEvent += UBHelper_ConfirmationRequest;
+            // ConfirmationRequest is subscribed earlier in DoNextTink() before ExecuteTinker()
+            // to ensure it's active when the confirmation dialog appears
+            // Only subscribe to ChatBoxMessage and RenderFrame here
             CoreManager.Current.ChatBoxMessage += Current_ChatBoxMessage;
             CoreManager.Current.RenderFrame += Core_RenderFrame;
         }
@@ -297,6 +316,9 @@ namespace UtilityBelt.Lib.Tinker {
             lastTinkType = 0;
             tinking = false;
             tinkerCount = -1;
+            // Clear retry state to prevent timeout from firing after stop
+            tinkerRetryCount = 0;
+            lastTinkerAttemptTime = 0;
         }
 
         private void SendTinkerJobEvent(int salvageID, bool succeeded) {
@@ -424,8 +446,24 @@ namespace UtilityBelt.Lib.Tinker {
             string chatItem = match.Groups["item"].Value;
             
             if (IsMatchingTinkerOperation(chatCharacter, chatSalvage, chatWorkmanship, chatItem)) {
+                // Check if weapon was destroyed or if it's a salvage issue
+                var weapon = CoreManager.Current.WorldFilter[activeJob.itemID];
+                bool weaponDestroyed = (weapon == null);
+                
+                if (weaponDestroyed) {
+                    Logger.WriteToChat($"⚠ Weapon destroyed during tinkering - stopping all jobs for this weapon");
+                }
+                else {
+                    // Weapon still exists - could be salvage issue or other failure
+                    // Check if salvage bag still exists and has uses
+                    var salvageBag = CoreManager.Current.WorldFilter[tinkeringSalvageId];
+                    if (salvageBag == null || salvageBag.Values(LongValueKey.UsesRemaining, 0) <= 0) {
+                        Logger.WriteToChat($"[WARNING] Salvage bag {tinkeringSalvageId} was consumed or invalid - this may cause sync issues");
+                    }
+                }
+                
                 SendTinkerJobEvent(tinkeringSalvageId, false);
-                tinkerRetryCount = 0; // Reset retry counter on failure (weapon destroyed)
+                tinkerRetryCount = 0; // Reset retry counter on failure
                 UnsubscribeFromEvents(); // Unsubscribe from all events including RenderFrame
                 TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                 return true;

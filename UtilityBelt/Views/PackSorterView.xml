@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<view icon="100" title="Pack Sorter" width="600" height="500">
+  <control progid="DecalControls.FixedLayout" clipped="">
+    
+    <!-- Top Bar: Profile and Actions -->
+    <control progid="DecalControls.StaticText" name="ProfileLabel" left="10" top="10" width="50" height="20" text="Profile:" justify="Left"/>
+    <control progid="DecalControls.Combo" name="ProfileCombo" left="70" top="10" width="120" height="20"/>
+    <control progid="DecalControls.PushButton" name="SortButton" left="200" top="10" width="80" height="24" text="Sort Now"/>
+    <control progid="DecalControls.PushButton" name="ReloadButton" left="290" top="10" width="80" height="24" text="Reload"/>
+    <control progid="DecalControls.Checkbox" name="AutoCramCheck" left="380" top="10" width="150" height="24" text="Auto-Cram After"/>
+    
+    <!-- Pack Slots Section -->
+    <control progid="DecalControls.StaticText" name="PackSlotsLabel" left="10" top="50" width="280" height="20" text="Detected Side Packs:" justify="Left">
+      <fontstyle>1</fontstyle>
+    </control>
+    
+    <control progid="DecalControls.List" name="PackSlotsList" left="10" top="75" width="280" height="180">
+      <column progid="DecalControls.TextColumn" name="SlotNumber" fixedwidth="60" label="Slot"/>
+      <column progid="DecalControls.TextColumn" name="SlotName" fixedwidth="140" label="Name"/>
+      <column progid="DecalControls.TextColumn" name="RuleCount" fixedwidth="60" label="Rules"/>
+    </control>
+    
+    <!-- Refresh Packs Button -->
+    <control progid="DecalControls.PushButton" name="RefreshPacksButton" left="10" top="260" width="280" height="24" text="Refresh Pack List"/>
+    
+    <!-- Rules Section -->
+    <control progid="DecalControls.StaticText" name="RulesLabel" left="310" top="50" width="280" height="20" text="Rules (Priority Order):" justify="Left">
+      <fontstyle>1</fontstyle>
+    </control>
+    
+    <control progid="DecalControls.List" name="RulesList" left="310" top="75" width="280" height="150">
+      <column progid="DecalControls.TextColumn" name="RulePriority" fixedwidth="40" label="#"/>
+      <column progid="DecalControls.TextColumn" name="RuleType" fixedwidth="100" label="Type"/>
+      <column progid="DecalControls.TextColumn" name="RulePattern" fixedwidth="120" label="Pattern"/>
+    </control>
+    
+    <!-- Rule Controls -->
+    <control progid="DecalControls.PushButton" name="MoveRuleUpButton" left="310" top="230" width="60" height="24" text="Up"/>
+    <control progid="DecalControls.PushButton" name="MoveRuleDownButton" left="375" top="230" width="60" height="24" text="Down"/>
+    <control progid="DecalControls.PushButton" name="RemoveRuleButton" left="440" top="230" width="150" height="24" text="Remove Rule"/>
+    
+    <!-- Add Rule Controls -->
+    <control progid="DecalControls.StaticText" name="AddRuleLabel" left="310" top="265" width="60" height="16" text="Add Rule:" justify="Left"/>
+    <control progid="DecalControls.Combo" name="RuleTypeCombo" left="310" top="285" width="120" height="20"/>
+    <control progid="DecalControls.Edit" name="RulePatternInput" left="310" top="310" width="280" height="20" text=""/>
+    <control progid="DecalControls.PushButton" name="AddRuleButton" left="310" top="335" width="280" height="24" text="Add Rule"/>
+    
+    <!-- Bottom Bar: Save and Status -->
+    <control progid="DecalControls.PushButton" name="SaveProfileButton" left="10" top="450" width="150" height="30" text="Save Profile">
+      <fontstyle>1</fontstyle>
+    </control>
+    <control progid="DecalControls.StaticText" name="StatusText" left="170" top="455" width="420" height="20" text="Ready" justify="Left">
+      <textcolor>-8355712</textcolor>
+    </control>
+    
+    <!-- Help Text -->
+    <control progid="DecalControls.StaticText" name="HelpText1" left="10" top="375" width="580" height="16" text="1. Packs are auto-detected (excludes foci). Click 'Refresh Pack List' if you add/remove packs." justify="Left">
+      <fontsize>8</fontsize>
+      <textcolor>-8355712</textcolor>
+    </control>
+    <control progid="DecalControls.StaticText" name="HelpText2" left="10" top="390" width="580" height="16" text="2. Select a pack on the left, then add rules for it on the right." justify="Left">
+      <fontsize>8</fontsize>
+      <textcolor>-8355712</textcolor>
+    </control>
+    <control progid="DecalControls.StaticText" name="HelpText3" left="10" top="405" width="580" height="16" text="3. Rules are checked top-to-bottom. First matching rule wins. Use Up/Down to reorder." justify="Left">
+      <fontsize>8</fontsize>
+      <textcolor>-8355712</textcolor>
+    </control>
+    <control progid="DecalControls.StaticText" name="HelpText4" left="10" top="420" width="580" height="16" text="NameContains: Partial match | NameEquals: Exact | NameRegex: Regex | ObjectClass: Item type | VTankRule: VTank loot rule name" justify="Left">
+      <fontsize>8</fontsize>
+      <textcolor>-8355712</textcolor>
+    </control>
+    
+  </control>
+</view>
+

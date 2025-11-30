@@ -787,6 +787,24 @@ namespace UtilityBelt.Lib.Tinker {
                 var weaponName = CoreManager.Current.WorldFilter[completedJob.itemID]?.Name ?? "Unknown";
                 Logger.WriteToChat($"[TinkerJobManager] Processing completed job for: {weaponName}");
                 
+                // Remove consumed salvage from SalvageUsedList (if it was used)
+                // Check both salvageToBeApplied and salvageApplied lists
+                foreach (var salvageId in completedJob.salvageApplied) {
+                    if (SalvageUsedList.Contains(salvageId)) {
+                        SalvageUsedList.Remove(salvageId);
+                        Logger.Debug($"[TinkerJobManager] Removed consumed salvage {salvageId} from used list");
+                    }
+                }
+                // Also check if salvage was consumed but not in salvageApplied (edge case)
+                if (completedJob.salvageToBeApplied.Count == 0 && completedJob.salvageApplied.Count > 0) {
+                    // Salvage was consumed, remove from used list
+                    var consumedSalvage = completedJob.salvageApplied.Last();
+                    if (SalvageUsedList.Contains(consumedSalvage)) {
+                        SalvageUsedList.Remove(consumedSalvage);
+                        Logger.Debug($"[TinkerJobManager] Removed consumed salvage {consumedSalvage} from used list (from salvageApplied)");
+                    }
+                }
+                
                 // Check if the weapon was destroyed BEFORE removing the job
                 var weapon = CoreManager.Current.WorldFilter[completedJob.itemID];
                 if (weapon == null) {
@@ -872,11 +890,30 @@ namespace UtilityBelt.Lib.Tinker {
             const int WHITE_QUARTZ_MATERIAL_ID = 46;
             
             // Search all salvage in inventory for FULL bags of white quartz (imbues require 100 uses)
+            // Exclude any salvage that's already been used (in SalvageUsedList) or has been consumed
             var inventory = CoreManager.Current.WorldFilter.GetInventory();
-            var whiteQuartz = inventory.FirstOrDefault(item =>
-                item.ObjectClass == ObjectClass.Salvage &&
-                item.Values(LongValueKey.Material, 0) == WHITE_QUARTZ_MATERIAL_ID &&
-                item.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES);
+            var whiteQuartz = inventory
+                .Where(item =>
+                    item.ObjectClass == ObjectClass.Salvage &&
+                    item.Values(LongValueKey.Material, 0) == WHITE_QUARTZ_MATERIAL_ID &&
+                    item.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES &&
+                    !SalvageUsedList.Contains(item.Id)) // Exclude already-used salvage
+                .OrderBy(item => item.Values(DoubleValueKey.SalvageWorkmanship, 0)) // Prefer lower workmanship for better success
+                .FirstOrDefault();
+            
+            // Clean up SalvageUsedList - remove any IDs that no longer exist or have been consumed
+            if (whiteQuartz == null) {
+                // Only clean up if we couldn't find salvage (might be consumed bags in the list)
+                var validSalvageIds = inventory
+                    .Where(item => item.ObjectClass == ObjectClass.Salvage &&
+                                   item.Values(LongValueKey.Material, 0) == WHITE_QUARTZ_MATERIAL_ID &&
+                                   item.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES)
+                    .Select(item => item.Id)
+                    .ToHashSet();
+                
+                // Remove any salvage from used list that no longer exists or has been consumed
+                SalvageUsedList.RemoveAll(id => !validSalvageIds.Contains(id));
+            }
             
             return whiteQuartz?.Id ?? 0;
         }
@@ -911,15 +948,24 @@ namespace UtilityBelt.Lib.Tinker {
                 }
                 
                 // Special handling for white quartz (split arrows) - find fresh salvage each time
-                // Check if this is a white quartz job by looking at the first salvage
+                // Check if this is a white quartz job by checking for placeholder ID (-1) or material type
                 bool isWhiteQuartzJob = false;
-                var firstSalvage = CoreManager.Current.WorldFilter[nextJob.salvageToBeApplied[0]];
-                if (firstSalvage != null && firstSalvage.Values(LongValueKey.Material, 0) == 46) {
+                int salvageId = nextJob.salvageToBeApplied[0];
+                
+                if (salvageId == -1) {
+                    // Placeholder ID indicates white quartz job
                     isWhiteQuartzJob = true;
+                }
+                else {
+                    // Check material type as fallback
+                    var firstSalvage = CoreManager.Current.WorldFilter[salvageId];
+                    if (firstSalvage != null && firstSalvage.Values(LongValueKey.Material, 0) == 46) {
+                        isWhiteQuartzJob = true;
+                    }
                 }
                 
                 if (isWhiteQuartzJob) {
-                    // For split arrow jobs, dynamically find white quartz
+                    // For split arrow jobs, dynamically find fresh white quartz
                     var replacementSalvage = FindWhiteQuartzSalvage();
                     if (replacementSalvage == 0) {
                         int completedJobs = initialJobCount - jobs.Count;
@@ -930,10 +976,63 @@ namespace UtilityBelt.Lib.Tinker {
                         TinkerJobFinished?.Invoke(this, null);
                         return;
                     }
+                    
+                    // Validate the salvage bag still exists and has uses
+                    var salvageBag = CoreManager.Current.WorldFilter[replacementSalvage];
+                    if (salvageBag == null || salvageBag.Values(LongValueKey.UsesRemaining, 0) < Constants.MAX_SALVAGE_USES) {
+                        Logger.WriteToChat($"[WARNING] White quartz salvage bag {replacementSalvage} is invalid or consumed, finding another...");
+                        // Remove this bad salvage from used list if it's there
+                        SalvageUsedList.Remove(replacementSalvage);
+                        replacementSalvage = FindWhiteQuartzSalvage();
+                        if (replacementSalvage == 0) {
+                            int completedJobs = initialJobCount - jobs.Count;
+                            Logger.WriteToChat($"[STOPPED] Ran out of white quartz salvage!");
+                            Logger.WriteToChat($"Completed {completedJobs} of {initialJobCount} imbues. {jobs.Count} jobs remaining.");
+                            Stop();
+                            TinkerJobFinished?.Invoke(this, null);
+                            return;
+                        }
+                    }
+                    
                     // Update the job with current white quartz ID
                     nextJob.salvageToBeApplied[0] = replacementSalvage;
+                    // Add to used list to prevent reusing this bag
+                    if (!SalvageUsedList.Contains(replacementSalvage)) {
+                        SalvageUsedList.Add(replacementSalvage);
+                    }
                 }
-                // For all other salvage types, use the originally queued salvage ID (normal AutoTinker behavior)
+                else {
+                    // For all other salvage types, validate the salvage exists and has uses
+                    var salvageBag = CoreManager.Current.WorldFilter[salvageId];
+                    if (salvageBag == null) {
+                        Logger.WriteToChat($"[WARNING] Salvage bag {salvageId} no longer exists, skipping job...");
+                        jobs.RemoveAt(0);
+                        if (jobs.Count > 0) {
+                            StartNextJob();
+                        }
+                        else {
+                            Logger.WriteToChat("✓ Done!");
+                            Stop();
+                            TinkerJobFinished?.Invoke(this, null);
+                        }
+                        return;
+                    }
+                    
+                    // Check if salvage has uses remaining
+                    if (salvageBag.Values(LongValueKey.UsesRemaining, 0) <= 0) {
+                        Logger.WriteToChat($"[WARNING] Salvage bag {salvageId} has no uses remaining, skipping job...");
+                        jobs.RemoveAt(0);
+                        if (jobs.Count > 0) {
+                            StartNextJob();
+                        }
+                        else {
+                            Logger.WriteToChat("✓ Done!");
+                            Stop();
+                            TinkerJobFinished?.Invoke(this, null);
+                        }
+                        return;
+                    }
+                }
                 
                 tinkerJob.StartTinkering(nextJob);
             }
@@ -1048,29 +1147,33 @@ namespace UtilityBelt.Lib.Tinker {
 
                     // Queue imbues (each white quartz adds +1 split)
                     // Create SEPARATE jobs for each salvage application
+                    // Use placeholder ID (-1) for white quartz jobs - will find fresh salvage at execution time
                     var tinkerCalc = new TinkerCalc();
+                    
+                    // Use first available salvage for success chance calculation (for UI display)
+                    var sampleSalvage = whiteQuartzSalvage.FirstOrDefault();
+                    if (sampleSalvage == null || sampleSalvage.Id == 0) {
+                        Logger.WriteToChat("Ran out of white quartz salvage!");
+                        break;
+                    }
                     
                     for (int i = 0; i < imbuesToAdd; i++) {
                         int tinkCountAfterThisImbue = currentTinkCount + i;
-                        var bestSalvage = whiteQuartzSalvage.FirstOrDefault();
-                        if (bestSalvage == null || bestSalvage.Id == 0) {
-                            Logger.WriteToChat("Ran out of white quartz salvage!");
-                            break;
-                        }
-
-                        double successChance = tinkerCalc.DoCalc(bestSalvage.Id, wo, tinkCountAfterThisImbue);
                         
-                        // Add to UI display list
-                        AddAutoImbueList(wo.Id, tinkCountAfterThisImbue, bestSalvage.Id, successChance);
+                        // Calculate success chance using sample salvage (for UI display only)
+                        double successChance = tinkerCalc.DoCalc(sampleSalvage.Id, wo, tinkCountAfterThisImbue);
                         
-                        // Create individual job for THIS salvage application
-                        // This allows the system to process them sequentially
+                        // Add to UI display list (use sample salvage ID for display purposes)
+                        AddAutoImbueList(wo.Id, tinkCountAfterThisImbue, sampleSalvage.Id, successChance);
+                        
+                        // Create individual job with placeholder ID (-1) for white quartz
+                        // Actual salvage will be found dynamically in StartNextJob()
                         jobs.Add(new TinkerJob() {
                             itemID = wo.Id,
-                            salvageToBeApplied = new List<int> { bestSalvage.Id }
+                            salvageToBeApplied = new List<int> { -1 } // Placeholder - will be replaced with actual salvage ID
                         });
                         
-                        SalvageUsedList.Add(bestSalvage.Id);
+                        // Don't add to SalvageUsedList - we'll find fresh salvage at execution time
                         totalImbuesToQueue++;
                         
                         Logger.Debug($"[TinkerJobManager] Added job #{jobs.Count} for {wo.Name} - imbue {i+1}/{imbuesToAdd}");

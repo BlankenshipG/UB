@@ -2056,10 +2056,22 @@ namespace UtilityBelt.Views {
 
         private void StopSplitArrowImbuing() {
             try {
-                isSplitArrowRunning = false;
-                UnsubscribeFromTinkerEvents();
-                UB.AutoTinker.StopTinkering();
-                UpdateSplitArrowStatus("Stopped imbuing.", Color.Yellow);
+                // Match AutoTinker's two-click behavior:
+                // First click: stop tinkering but keep the list
+                // Second click: clear the list
+                if (!isSplitArrowRunning) {
+                    // Second click - clear the list
+                    splitArrowWeaponList.ClearRows();
+                    selectedSplitArrowRow = -1;
+                    UpdateSplitArrowStatus("Cleared weapon list.", Color.Yellow);
+                }
+                else {
+                    // First click - just stop tinkering
+                    isSplitArrowRunning = false;
+                    UnsubscribeFromTinkerEvents();
+                    UB.AutoTinker.StopTinkering();
+                    UpdateSplitArrowStatus("Stopped imbuing.", Color.Yellow);
+                }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);

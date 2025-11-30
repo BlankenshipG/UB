@@ -837,9 +837,7 @@ namespace UtilityBelt.Tools {
                 if (manual) {
                     Logger.WriteToChat($"Manual dispel cast targeting {currentDebuffs.Count} debuff(s) - Attempt {dispelAttemptCount}");
                 }
-                else if (!UB.Leaftide.SuppressAutoMessages.Value) {
-                    Logger.WriteToChat($"Auto-dispel triggered for {currentDebuffs.Count} debuff(s) - Attempt {dispelAttemptCount}");
-                }
+                // Auto-dispel message removed to reduce spam
 
                 // Schedule a check to see if the dispel worked
                 Timer verifyTimer = new Timer();
