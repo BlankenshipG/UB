@@ -693,6 +693,19 @@ namespace UtilityBelt.Tools {
                 return (double)spell.TimeRemaining;
         }
         #endregion //getspellexpiration[int spellId]
+        #region getcooldownexpiration[int cooldownId]
+        [ExpressionMethod("getcooldownexpiration")]
+        [ExpressionParameter(0, typeof(double), "cooldownId", "Spell ID to check")]
+        [ExpressionReturn(typeof(double), "Returns the number of seconds until a shared cooldown expires.  0 if cool not active.")]
+        [Summary("Gets the number of seconds until a cooldown expires by id")]
+        [Example("getcooldownexpiration[515]", "Get the number of seconds until shared cooldown 221 expires")]
+        public object Getcooldownexpiration(double cooldownId) {
+            var spell = CoreManager.Current.CharacterFilter.Enchantments.Where(x => x.AffectedMask == 0x01000000 && (x.SpellId & 0xFFF) == (int)cooldownId).FirstOrDefault();
+            if (spell is null)
+                return 0;
+            return (double)spell.TimeRemaining;
+        }
+        #endregion //getcooldownexpiration[int spellId]
         #region getspellexpirationbyname[string spellName]
         [ExpressionMethod("getspellexpirationbyname")]
         [ExpressionParameter(0, typeof(string), "spellName", "Spell name to check")]
