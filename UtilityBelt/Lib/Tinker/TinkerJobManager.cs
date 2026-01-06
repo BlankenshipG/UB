@@ -335,11 +335,19 @@ namespace UtilityBelt.Lib.Tinker {
                 // Create a copy of the list
                 List<string> result = new List<string>(salvageList);
 
-                // Conditionally add Tiger Eye
+                // Conditionally add Tiger Eye for missile weapons
                 if (ServerConfiguration.IsLeaftideServer &&
                     targetItemWO.ObjectClass == ObjectClass.MissileWeapon &&
                     !result.Contains("Tiger Eye")) {
                     result.Add("Tiger Eye");
+                }
+
+                // Conditionally add jewelry tinkers for jewelry items
+                if (ServerConfiguration.IsLeaftideServer &&
+                    targetItemWO.ObjectClass == ObjectClass.Jewelry) {
+                    if (!result.Contains("Amethyst")) result.Add("Amethyst");
+                    if (!result.Contains("Hematite")) result.Add("Hematite");
+                    if (!result.Contains("Serpentine")) result.Add("Serpentine");
                 }
 
                 return result;
@@ -1210,6 +1218,12 @@ namespace UtilityBelt.Lib.Tinker {
         public const int WHITE_QUARTZ_MATERIAL_ID = 46;  // White Quartz = Cleaving
         public const int YELLOW_GARNET_MATERIAL_ID = 48; // Yellow Garnet = Biting Strike (crit frequency)
         public const int TURQUOISE_MATERIAL_ID = 44;     // Turquoise = Crushing Blow (crit multiplier)
+        
+        // Jewelry stackable imbue material IDs
+        public const int COPPER_MATERIAL_ID = 59;        // +1 Damage
+        public const int SILVER_MATERIAL_ID = 63;        // +1 Critical Damage
+        public const int GREEN_JADE_MATERIAL_ID = 24;    // +1 DR
+        public const int TOURMALINE_MATERIAL_ID = 43;    // +1 CDR
 
         public static bool HasSpecificLeaftideImbue(WorldObject wo, int salvageType) {
             switch (salvageType) {
@@ -1224,6 +1238,14 @@ namespace UtilityBelt.Lib.Tinker {
                     return wo.Values((DoubleValueKey)136, 0) > 2.0;
                 case YELLOW_GARNET_MATERIAL_ID: // Yellow Garnet = Biting Strike (crit frequency)
                     return wo.Values((DoubleValueKey)147, 0) > 0.1;
+                case COPPER_MATERIAL_ID: // +1 Damage (property 370)
+                    return wo.Values((LongValueKey)370, 0) == 2;
+                case SILVER_MATERIAL_ID: // +1 Critical Damage (property 374)
+                    return wo.Values((LongValueKey)374, 0) == 2;
+                case GREEN_JADE_MATERIAL_ID: // +1 DR (property 371)
+                    return wo.Values((LongValueKey)371, 0) == 2;
+                case TOURMALINE_MATERIAL_ID: // +1 CDR (property 375)
+                    return wo.Values((LongValueKey)375, 0) == 2;
                 default:
                     return wo.Values((LongValueKey)21, 0) >= 1;
             }

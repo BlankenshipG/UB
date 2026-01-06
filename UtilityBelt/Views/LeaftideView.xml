@@ -1106,5 +1106,109 @@
         </control>
       </control>
     </page>
+
+    <!-- Jewelry Imbuing Tab -->
+    <page label="Jewelry">
+      <control progid="DecalControls.FixedLayout" clipped="">
+        <!-- Title -->
+        <control progid="DecalControls.StaticText" name="JewelryTitle" left="10" top="10" width="200" height="20" text="Jewelry Imbuing" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>10</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        
+        <!-- Material Checkboxes -->
+        <control progid="DecalControls.StaticText" name="JewelryMaterialsLabel" left="10" top="40" width="150" height="16" text="Select Materials:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        
+        <control progid="DecalControls.CheckBox" name="JewelryCopperCheck" left="10" top="60" width="200" height="18" text="Copper (+1 Damage)">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <control progid="DecalControls.CheckBox" name="JewelrySilverCheck" left="10" top="80" width="200" height="18" text="Silver (+1 Crit Damage)">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <control progid="DecalControls.CheckBox" name="JewelryGreenJadeCheck" left="10" top="100" width="200" height="18" text="Green Jade (+1 DR)">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <control progid="DecalControls.CheckBox" name="JewelryTourmalineCheck" left="10" top="120" width="200" height="18" text="Tourmaline (+1 CDR)">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <!-- Buttons - moved to the right -->
+        <control progid="DecalControls.PushButton" name="JewelryScanButton" left="250" top="60" width="100" height="22" text="Scan Jewelry">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <control progid="DecalControls.PushButton" name="JewelryStartButton" left="250" top="90" width="70" height="22" text="Start">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <control progid="DecalControls.PushButton" name="JewelryStopButton" left="330" top="90" width="70" height="22" text="Stop">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+        
+        <!-- Item List -->
+        <control progid="DecalControls.StaticText" name="JewelryListLabel" left="10" top="150" width="200" height="16" text="Jewelry Items:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        
+        <!-- Column Headers - wider table, aligned columns -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="170" width="490" height="16">
+          <control progid="DecalControls.StaticText" left="5" top="0" width="200" height="14" text="Item Name" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="150" top="0" width="120" height="14" text="Needs" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" left="375" top="0" width="120" height="14" text="Status" justify="Center">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+        </control>
+        
+        <control progid="DecalControls.List" name="JewelryItemList" left="10" top="190" width="490" height="120">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.TextColumn" name="ItemName" fixedwidth="200"/>
+          <column progid="DecalControls.TextColumn" name="Needs" fixedwidth="200"/>
+          <column progid="DecalControls.TextColumn" name="Status" fixedwidth="200"/>
+          <column progid="DecalControls.TextColumn" name="ItemID" fixedwidth="0"/>
+        </control>
+        
+        <!-- Status Display -->
+        <control progid="DecalControls.StaticText" name="JewelryStatus" left="10" top="320" width="420" height="20" text="Ready. Select materials and click 'Scan Jewelry'." justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+        
+        <!-- Instructions -->
+        <control progid="DecalControls.StaticText" name="JewelryHelp" left="10" top="345" width="450" height="30" text="Stackable jewelry imbues can only be applied once per stat. Check the materials you want, scan to find jewelry that needs them, then click Start. WARNING: Can fail and destroy items!" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <textcolor>-16711681</textcolor>
+        </control>
+      </control>
+    </page>
   </control>
 </view>

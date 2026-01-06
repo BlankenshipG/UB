@@ -157,6 +157,7 @@ namespace UtilityBelt.Tools {
 
                 double totalCost = 0;
                 int softCap = GetSoftCap();
+                int secondSoftCap = GetSecondSoftCap();
                 double incrementCost = BaseCost * (LinearPercent / 100.0);
 
                 for (int i = 1; i <= augLevel; i++) {
@@ -164,8 +165,12 @@ namespace UtilityBelt.Tools {
 
                     if (i < softCap) {
                         individualLevelCost = BaseCost + (i - 1) * incrementCost;
-                    } else { // i >= softCap
+                    }
+                    else if (i < secondSoftCap) {
                         individualLevelCost = 4.0 * (BaseCost + (i - 1) * incrementCost);
+                    }
+                    else {
+                        individualLevelCost = 8.0 * (BaseCost + (i - 1) * incrementCost);
                     }
 
                     totalCost += individualLevelCost;
@@ -196,6 +201,27 @@ namespace UtilityBelt.Tools {
                     case "summon":
                     default:
                         return 1750; // Default soft cap
+                }
+            }
+
+            private int GetSecondSoftCap() {
+                switch (Name.ToLower()) {
+                    case "creature":
+                        return 4000;
+                    case "item":
+                        return 2000;
+                    case "war":
+                    case "missile":
+                    case "void":
+                    case "melee":
+                        return 2500;
+                    case "duration":
+                    case "life":
+                        return 2000;
+                    case "specialization":
+                    case "summon":
+                    default:
+                        return 2500; // Default soft cap
                 }
             }
 
@@ -755,9 +781,22 @@ namespace UtilityBelt.Tools {
         public void GetAugmentationList() {
             Logger.Debug("GetAugmentationList called");
 
+            // If already running, check if it's been stuck for too long (30 seconds)
             if (GettingAugmentations) {
-                LogError("GetAugmentationList called while it was already running");
-                return;
+                if (DateTime.UtcNow - lastHeartbeat > TimeSpan.FromSeconds(30)) {
+                    Logger.Debug("Previous GetAugmentationList call appears stuck, resetting...");
+                    GettingAugmentations = false;
+                    UB.Core.RenderFrame -= Core_RenderFrame;
+                    
+                    if (UIAugListRefreshCurrent != null && UIAugListRefreshCurrentLoading != null) {
+                        UIAugListRefreshCurrent.Visible = true;
+                        UIAugListRefreshCurrentLoading.Visible = false;
+                    }
+                }
+                else {
+                    LogError("GetAugmentationList called while it was already running");
+                    return;
+                }
             }
 
             GettingAugmentations = true;
@@ -777,6 +816,14 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) {
                 Logger.LogException(ex);
                 Logger.Error($"ERROR calling /aug: {ex.Message}");
+                // Reset flag on error so it can be retried
+                GettingAugmentations = false;
+                UB.Core.RenderFrame -= Core_RenderFrame;
+                
+                if (UIAugListRefreshCurrent != null && UIAugListRefreshCurrentLoading != null) {
+                    UIAugListRefreshCurrent.Visible = true;
+                    UIAugListRefreshCurrentLoading.Visible = false;
+                }
             }
         }
 

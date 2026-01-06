@@ -49,6 +49,21 @@ namespace UtilityBelt.Views {
         private List<int> splitArrowItemsToId = new List<int>();
         private int selectedSplitArrowRow = -1;
 
+        // Jewelry page controls
+        private HudCheckBox jewelryCopperCheck;
+        private HudCheckBox jewelrySilverCheck;
+        private HudCheckBox jewelryGreenJadeCheck;
+        private HudCheckBox jewelryTourmalineCheck;
+        private HudButton jewelryScanButton;
+        private HudButton jewelryStartButton;
+        private HudButton jewelryStopButton;
+        private HudList jewelryItemList;
+        private HudStaticText jewelryStatus;
+        private bool isJewelryRunning = false;
+        private Dictionary<int, List<int>> jewelryJobs = new Dictionary<int, List<int>>(); // itemId -> list of material IDs to apply
+        private int selectedJewelryRow = -1;
+        private List<int> jewelryItemsToId = new List<int>();
+
         // Remove local Setting fields for AutoChunkAetheria and AetheriaChunkIntervalMs
         // Use UB.Leaftide.AutoChunkAetheria and UB.Leaftide.AetheriaChunkIntervalMs instead
         // Remove autoChunkTimer
@@ -248,6 +263,9 @@ namespace UtilityBelt.Views {
 
                 // Setup Split Arrow page controls
                 SetupSplitArrowPage();
+
+                // Setup Jewelry page controls
+                SetupJewelryPage();
 
                 // Remove all code related to aetheriaChunkButton and autoClapButton setup here (now handled by SetupToggleButtons)
             }
@@ -1697,6 +1715,341 @@ namespace UtilityBelt.Views {
             }
             catch (Exception ex) {
                 Logger.Debug($"SetupSplitArrowPage FAILED: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+
+        private void SetupJewelryPage() {
+            try {
+                Logger.Debug("SetupJewelryPage called");
+
+                // Get UI controls
+                jewelryCopperCheck = (HudCheckBox)view["JewelryCopperCheck"];
+                jewelrySilverCheck = (HudCheckBox)view["JewelrySilverCheck"];
+                jewelryGreenJadeCheck = (HudCheckBox)view["JewelryGreenJadeCheck"];
+                jewelryTourmalineCheck = (HudCheckBox)view["JewelryTourmalineCheck"];
+                jewelryScanButton = (HudButton)view["JewelryScanButton"];
+                jewelryStartButton = (HudButton)view["JewelryStartButton"];
+                jewelryStopButton = (HudButton)view["JewelryStopButton"];
+                jewelryItemList = (HudList)view["JewelryItemList"];
+                jewelryStatus = (HudStaticText)view["JewelryStatus"];
+
+                if (jewelryCopperCheck == null || jewelrySilverCheck == null || 
+                    jewelryGreenJadeCheck == null || jewelryTourmalineCheck == null ||
+                    jewelryScanButton == null || jewelryStartButton == null || 
+                    jewelryStopButton == null || jewelryItemList == null || 
+                    jewelryStatus == null) {
+                    Logger.Debug("Some jewelry UI controls not found");
+                    return;
+                }
+
+                // Scan button handler
+                jewelryScanButton.Hit += (s, e) => {
+                    try {
+                        ScanForJewelry();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                        UpdateJewelryStatus($"Error: {ex.Message}", Color.Red);
+                    }
+                };
+
+                // Start button handler
+                jewelryStartButton.Hit += (s, e) => {
+                    try {
+                        StartJewelryImbuing();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                        UpdateJewelryStatus($"Error: {ex.Message}", Color.Red);
+                    }
+                };
+
+                // Stop button handler
+                jewelryStopButton.Hit += (s, e) => {
+                    try {
+                        StopJewelryImbuing();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                };
+
+                // List click handler (for selecting items)
+                jewelryItemList.Click += (sender, row, col) => {
+                    try {
+                        if (row >= 0 && row < jewelryItemList.RowCount) {
+                            selectedJewelryRow = row;
+                            var rowData = jewelryItemList[row];
+                            var itemIdText = ((HudStaticText)rowData[3]).Text; // Column 3 is ItemID
+                            if (int.TryParse(itemIdText, out int itemId)) {
+                                UB.Core.Actions.SelectItem(itemId);
+                            }
+                            Logger.Debug($"Selected jewelry row: {row}");
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.Debug($"Error handling jewelry list click: {ex.Message}");
+                    }
+                };
+
+                Logger.Debug("Jewelry page setup completed");
+            }
+            catch (Exception ex) {
+                Logger.Debug($"SetupJewelryPage FAILED: {ex.Message}");
+                Logger.LogException(ex);
+            }
+        }
+
+        private void ScanForJewelry() {
+            try {
+                // Check if at least one material is selected
+                if (!jewelryCopperCheck.Checked && !jewelrySilverCheck.Checked && 
+                    !jewelryGreenJadeCheck.Checked && !jewelryTourmalineCheck.Checked) {
+                    UpdateJewelryStatus("Please select at least one material to apply.", Color.Red);
+                    return;
+                }
+
+                UpdateJewelryStatus("Scanning inventory for jewelry...", Color.Yellow);
+                jewelryItemList.ClearRows();
+                jewelryItemsToId.Clear();
+                jewelryJobs.Clear();
+
+                // Get all jewelry items from inventory
+                var inventory = UB.Core.WorldFilter.GetInventory();
+                var jewelryItems = inventory.Where(item => item.ObjectClass == ObjectClass.Jewelry).ToList();
+
+                if (!jewelryItems.Any()) {
+                    UpdateJewelryStatus("No jewelry items found in inventory.", Color.Orange);
+                    return;
+                }
+
+                // Add items that need ID to the list
+                foreach (var item in jewelryItems) {
+                    if (!item.HasIdData) {
+                        jewelryItemsToId.Add(item.Id);
+                    }
+                }
+
+                // If we need to ID items, do that first
+                if (jewelryItemsToId.Any()) {
+                    UpdateJewelryStatus($"Identifying {jewelryItemsToId.Count} jewelry items...", Color.Yellow);
+                    new Assessor.Job(UB.Assessor, ref jewelryItemsToId, (_) => { }, () => {
+                        PopulateJewelryList(jewelryItems);
+                    });
+                }
+                else {
+                    PopulateJewelryList(jewelryItems);
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateJewelryStatus($"Error scanning: {ex.Message}", Color.Red);
+            }
+        }
+
+        private void PopulateJewelryList(List<WorldObject> jewelryItems) {
+            try {
+                UpdateJewelryStatus("Analyzing jewelry items...", Color.Yellow);
+                jewelryItemList.ClearRows();
+                jewelryJobs.Clear();
+
+                // Get selected materials
+                var selectedMaterials = new List<int>();
+                if (jewelryCopperCheck.Checked) selectedMaterials.Add(UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID);
+                if (jewelrySilverCheck.Checked) selectedMaterials.Add(UtilityBelt.Lib.Tinker.LeaftideImbueHelper.SILVER_MATERIAL_ID);
+                if (jewelryGreenJadeCheck.Checked) selectedMaterials.Add(UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID);
+                if (jewelryTourmalineCheck.Checked) selectedMaterials.Add(UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID);
+
+                if (!selectedMaterials.Any()) {
+                    UpdateJewelryStatus("No materials selected.", Color.Red);
+                    return;
+                }
+
+                int itemsNeedingImbues = 0;
+                int itemsWithAllImbues = 0;
+
+                foreach (var item in jewelryItems) {
+                    var needsList = new List<string>();
+                    var hasList = new List<string>();
+                    var materialsToApply = new List<int>();
+
+                    foreach (var materialId in selectedMaterials) {
+                        if (!UtilityBelt.Lib.Tinker.LeaftideImbueHelper.HasSpecificLeaftideImbue(item, materialId)) {
+                            string materialName = GetMaterialName(materialId);
+                            needsList.Add(materialName);
+                            materialsToApply.Add(materialId);
+                        }
+                        else {
+                            string materialName = GetMaterialName(materialId);
+                            hasList.Add(materialName);
+                        }
+                    }
+
+                    // Always add item to list, showing what it needs or has
+                    var row = jewelryItemList.AddRow();
+                    ((HudStaticText)row[0]).Text = Util.GetObjectName(item.Id);
+                    
+                    if (materialsToApply.Any()) {
+                        ((HudStaticText)row[1]).Text = string.Join(", ", needsList);
+                        ((HudStaticText)row[2]).Text = "Ready";
+                        jewelryJobs[item.Id] = materialsToApply;
+                        itemsNeedingImbues++;
+                    }
+                    else {
+                        // Item already has all selected materials
+                        ((HudStaticText)row[1]).Text = string.Join(", ", hasList);
+                        ((HudStaticText)row[2]).Text = "Has All";
+                        itemsWithAllImbues++;
+                    }
+                    
+                    ((HudStaticText)row[3]).Text = item.Id.ToString();
+                }
+
+                if (itemsNeedingImbues == 0) {
+                    UpdateJewelryStatus($"All {itemsWithAllImbues} jewelry item(s) already have the selected materials applied.", Color.LimeGreen);
+                }
+                else {
+                    UpdateJewelryStatus($"Found {itemsNeedingImbues} item(s) needing imbues, {itemsWithAllImbues} already have all. Click Start to begin.", Color.LimeGreen);
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateJewelryStatus($"Error populating list: {ex.Message}", Color.Red);
+            }
+        }
+
+        private string GetMaterialName(int materialId) {
+            switch (materialId) {
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID:
+                    return "Cop";
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.SILVER_MATERIAL_ID:
+                    return "Sil";
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID:
+                    return "GJ";
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID:
+                    return "Tour";
+                default:
+                    return "Unk";
+            }
+        }
+
+        private void StartJewelryImbuing() {
+            try {
+                if (jewelryJobs.Count == 0) {
+                    UpdateJewelryStatus("No jewelry items to process. Click 'Scan Jewelry' first.", Color.Red);
+                    return;
+                }
+
+                if (isJewelryRunning) {
+                    UpdateJewelryStatus("Jewelry imbuing is already running.", Color.Orange);
+                    return;
+                }
+
+                // Build jobs for AutoTinker
+                var tinkerJobs = new List<Tuple<int, int>>(); // itemId, materialId
+                foreach (var kvp in jewelryJobs) {
+                    foreach (var materialId in kvp.Value) {
+                        tinkerJobs.Add(new Tuple<int, int>(kvp.Key, materialId));
+                    }
+                }
+
+                if (!tinkerJobs.Any()) {
+                    UpdateJewelryStatus("No jobs to process.", Color.Red);
+                    return;
+                }
+
+                // Subscribe to tinker events for UI updates
+                SubscribeToJewelryTinkerEvents();
+
+                // Queue jobs through AutoTinker
+                QueueJewelryImbues(tinkerJobs);
+                isJewelryRunning = true;
+                UpdateJewelryStatus($"Started imbuing {jewelryJobs.Count} jewelry item(s)...", Color.LimeGreen);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateJewelryStatus($"Error starting: {ex.Message}", Color.Red);
+            }
+        }
+
+        private void QueueJewelryImbues(List<Tuple<int, int>> jobs) {
+            try {
+                Logger.WriteToChat($"Jewelry: Queuing {jobs.Count} imbue job(s)...");
+                UB.AutoTinker.QueueJewelryImbues(jobs, autoStart: true);
+                UpdateJewelryStatus($"Started processing {jobs.Count} job(s)...", Color.LimeGreen);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                UpdateJewelryStatus($"Error queuing imbues: {ex.Message}", Color.Red);
+                throw;
+            }
+        }
+
+        private void StopJewelryImbuing() {
+            try {
+                if (!isJewelryRunning) {
+                    UpdateJewelryStatus("Jewelry imbuing is not running.", Color.Orange);
+                    return;
+                }
+
+                UB.AutoTinker.StopTinkering();
+                UnsubscribeFromJewelryTinkerEvents();
+                isJewelryRunning = false;
+                UpdateJewelryStatus("Stopped jewelry imbuing.", Color.Yellow);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void SubscribeToJewelryTinkerEvents() {
+            try {
+                UB.Core.RenderFrame += UpdateJewelryProgress;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UnsubscribeFromJewelryTinkerEvents() {
+            try {
+                UB.Core.RenderFrame -= UpdateJewelryProgress;
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private DateTime lastJewelryUIUpdate = DateTime.MinValue;
+        private void UpdateJewelryProgress(object sender, EventArgs e) {
+            try {
+                if (!isJewelryRunning) {
+                    UnsubscribeFromJewelryTinkerEvents();
+                    return;
+                }
+
+                // Only update every 200ms
+                if ((DateTime.Now - lastJewelryUIUpdate).TotalMilliseconds < 200) return;
+                lastJewelryUIUpdate = DateTime.Now;
+
+                // Update status for each item in the list
+                // This is a simplified version - you may want to track actual progress
+                // by checking if materials have been applied
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateJewelryStatus(string message, Color color) {
+            try {
+                if (jewelryStatus != null) {
+                    jewelryStatus.Text = message;
+                    jewelryStatus.TextColor = color;
+                }
+            }
+            catch (Exception ex) {
                 Logger.LogException(ex);
             }
         }

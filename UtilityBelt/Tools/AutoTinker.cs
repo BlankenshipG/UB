@@ -89,6 +89,17 @@ The Rend All button will automatically do the following:
             public const int WHITE_GARNET_MATERIAL_ID = 49;  // PLACEHOLDER - USE /ub info TO GET REAL ID
             public const int TURQUOISE_MATERIAL_ID = 50;     // PLACEHOLDER - USE /ub info TO GET REAL ID
             public const int TIGER_EYE_MATERIAL_ID = 42;     // PLACEHOLDER - USE /ub info TO GET REAL ID
+            
+            // Jewelry tinker material IDs
+            public const int AMETHYST_MATERIAL_ID = 12;      // +5 HB
+            public const int HEMATITE_MATERIAL_ID = 25;      // +5 Vit
+            public const int SERPENTINE_MATERIAL_ID = 71;    // +1.0 Res Cleave
+            
+            // Jewelry stackable imbue material IDs
+            public const int COPPER_MATERIAL_ID = 59;        // +1 Damage
+            public const int SILVER_MATERIAL_ID = 63;        // +1 Critical Damage
+            public const int GREEN_JADE_MATERIAL_ID = 24;    // +1 DR
+            public const int TOURMALINE_MATERIAL_ID = 43;    // +1 CDR
         }
         #endregion
 
@@ -1133,7 +1144,11 @@ The Rend All button will automatically do the following:
         private void AddLeaftideTinkerSalvages(FileService service) {
             // Add Leaftide-specific salvages for tinkering
             var leaftideSalvages = new Dictionary<string, int> {
-                { "Tiger Eye", Constants.TIGER_EYE_MATERIAL_ID }
+                { "Tiger Eye", Constants.TIGER_EYE_MATERIAL_ID },
+                // Jewelry tinkers
+                { "Amethyst", Constants.AMETHYST_MATERIAL_ID },
+                { "Hematite", Constants.HEMATITE_MATERIAL_ID },
+                { "Serpentine", Constants.SERPENTINE_MATERIAL_ID }
             };
 
             foreach (var salvage in leaftideSalvages) {
@@ -1243,6 +1258,29 @@ The Rend All button will automatically do the following:
         }
 
         /// <summary>
+        /// Start the tinker job for jewelry imbuing
+        /// </summary>
+        public void StartJewelryImbuing() {
+            try {
+                // If already running, stop it first to reset state
+                if (isRunning) {
+                    Logger.Debug("AutoTinker already running, stopping first...");
+                    Stop();
+                }
+                
+                tinkerJobManager.TinkerJobChanged += TinkerJob_Changed;
+                tinkerJobManager.TinkerJobFinished += TinkerJob_Finished;
+                tinkerJobManager.Start();
+                isRunning = true;
+                Logger.WriteToChat("Jewelry imbuing started!");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error starting jewelry imbuing: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// Stop the tinker job
         /// </summary>
         public void StopTinkering() {
@@ -1257,6 +1295,138 @@ The Rend All button will automatically do the following:
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Queue jewelry imbues for jewelry items
+        /// </summary>
+        /// <param name="itemMaterialPairs">List of tuples: (itemId, materialId)</param>
+        /// <param name="autoStart">If true, automatically start imbuing after queueing</param>
+        public void QueueJewelryImbues(List<Tuple<int, int>> itemMaterialPairs, bool autoStart = false) {
+            try {
+                // Clear existing jobs
+                tinkerJobManager.ClearAll();
+                
+                // Scan inventory for salvage
+                ScanInventory();
+                tinkerJobManager.ScanInventory();
+                
+                // Set up assessor to identify items if needed
+                List<int> itemsToId = new List<int>();
+                foreach (var pair in itemMaterialPairs) {
+                    var item = CoreManager.Current.WorldFilter[pair.Item1];
+                    if (item != null && !item.HasIdData) {
+                        itemsToId.Add(pair.Item1);
+                    }
+                }
+
+                new Assessor.Job(UB.Assessor, ref itemsToId, (_) => { }, () => {
+                    // First, count how many of each material type are needed
+                    var materialNeeds = new Dictionary<int, int>(); // materialId -> count needed
+                    foreach (var pair in itemMaterialPairs) {
+                        int materialId = pair.Item2;
+                        if (!materialNeeds.ContainsKey(materialId)) {
+                            materialNeeds[materialId] = 0;
+                        }
+                        materialNeeds[materialId]++;
+                    }
+
+                    // Count available salvage for each material type
+                    var materialAvailable = new Dictionary<int, int>(); // materialId -> count available
+                    var inventory = CoreManager.Current.WorldFilter.GetInventory();
+                    foreach (var materialId in materialNeeds.Keys) {
+                        int count = inventory.Count(item =>
+                            item.ObjectClass == ObjectClass.Salvage &&
+                            item.Values(LongValueKey.Material, 0) == materialId &&
+                            item.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES);
+                        materialAvailable[materialId] = count;
+                    }
+
+                    // Report missing salvage
+                    var missingMaterials = new List<string>();
+                    foreach (var kvp in materialNeeds) {
+                        int materialId = kvp.Key;
+                        int needed = kvp.Value;
+                        int available = materialAvailable.ContainsKey(materialId) ? materialAvailable[materialId] : 0;
+                        
+                        if (available < needed) {
+                            string materialName = GetJewelryMaterialName(materialId);
+                            int missing = needed - available;
+                            missingMaterials.Add($"{materialName}: need {needed}, have {available} (missing {missing})");
+                        }
+                    }
+
+                    if (missingMaterials.Any()) {
+                        Logger.WriteToChat("[WARNING] Not enough salvage for all jobs:");
+                        foreach (var msg in missingMaterials) {
+                            Logger.WriteToChat($"  - {msg}");
+                        }
+                    }
+
+                    // Create jobs for each item/material pair (only if salvage is available)
+                    int jobsCreated = 0;
+                    int jobsSkipped = 0;
+                    foreach (var pair in itemMaterialPairs) {
+                        int itemId = pair.Item1;
+                        int materialId = pair.Item2;
+                        
+                        var item = CoreManager.Current.WorldFilter[itemId];
+                        if (item == null) continue;
+
+                        // Find salvage with this material
+                        var salvage = FullSalvageDict.Keys
+                            .Select(id => CoreManager.Current.WorldFilter[id])
+                            .FirstOrDefault(wo => 
+                                wo != null &&
+                                wo.ObjectClass == ObjectClass.Salvage &&
+                                wo.Values(LongValueKey.Material, 0) == materialId &&
+                                wo.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES);
+
+                        if (salvage != null) {
+                            int tinkCount = item.Values(LongValueKey.NumberTimesTinkered, 0);
+                            double successChance = tinkerCalc.DoCalc(salvage.Id, item, tinkCount);
+                            tinkerJobManager.AddNewJob(itemId, tinkCount, salvage.Id, successChance);
+                            jobsCreated++;
+                        }
+                        else {
+                            jobsSkipped++;
+                        }
+                    }
+                    
+                    if (jobsSkipped > 0) {
+                        Logger.WriteToChat($"[WARNING] Skipped {jobsSkipped} job(s) due to missing salvage. Created {jobsCreated} job(s).");
+                    }
+                    else if (jobsCreated > 0) {
+                        Logger.WriteToChat($"Created {jobsCreated} jewelry imbue job(s).");
+                    }
+                    
+                    itemsToId.Clear();
+                    
+                    // Auto-start if requested
+                    if (autoStart) {
+                        StartJewelryImbuing(); // Use jewelry-specific start method
+                    }
+                });
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat($"Error queueing jewelry imbues: {ex.Message}");
+            }
+        }
+
+        private string GetJewelryMaterialName(int materialId) {
+            switch (materialId) {
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID:
+                    return "Copper";
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.SILVER_MATERIAL_ID:
+                    return "Silver";
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID:
+                    return "Green Jade";
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID:
+                    return "Tourmaline";
+                default:
+                    return $"Material {materialId}";
             }
         }
 
