@@ -548,7 +548,7 @@ namespace UtilityBelt.Tools {
                         if (itemConversionsDict.ContainsKey(itemName)) {
                             TrackItemCount(itemName, 1);
                             // Only log the user-facing message, TrackItemCount handles debug logging
-                            Logger.WriteToChat($"[UB] Auto-tracked: {itemName} from {source}");
+                            Logger.Debug($"[UB] Auto-tracked: {itemName} from {source}");
                         }
                         break;
                     }

@@ -10,6 +10,7 @@ using UtilityBelt.Lib.Quests;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Settings;
 using UtilityBelt.Service.Lib.Settings;
+using LiteDB;
 
 namespace UtilityBelt.Tools {
     [Name("QuestTracker")]
@@ -32,6 +33,8 @@ namespace UtilityBelt.Tools {
         HudTextBox UIQuestsListFilter;
         HudTabView UIQuestListNotebook;
         HudButton UIQuestListRefresh;
+        HudCheckBox UIShowFavoritesOnly;
+        HudTextBox UIQuestRefreshCooldown;
 
         HudList UITimedQuestList;
         HudList UIKillTaskQuestList;
@@ -40,10 +43,33 @@ namespace UtilityBelt.Tools {
         Timer questRedrawTimer = new Timer();
         Dictionary<string, QuestFlag> questFlags = new Dictionary<string, QuestFlag>();
         private QuestFlag.QuestSortType sortType = QuestFlag.QuestSortType.NameAscending;
+        
+        // Quest favorites tracking
+        private HashSet<string> favoriteQuestKeys = new HashSet<string>();
+        private bool showFavoritesOnly = false;
+        
+        private void SyncFavoritesFromSetting() {
+            favoriteQuestKeys.Clear();
+            if (FavoriteQuestKeys.Value != null) {
+                foreach (var key in FavoriteQuestKeys.Value) {
+                    favoriteQuestKeys.Add(key);
+                }
+            }
+        }
+        
+        private void SyncFavoritesToSetting() {
+            FavoriteQuestKeys.Value = favoriteQuestKeys.ToList();
+        }
 
         #region Config
         [Summary("Loads Quests from server on login")]
         public readonly Setting<bool> AutoRequest = new Setting<bool>(true);
+        
+        [Summary("List of favorited quest keys")]
+        public readonly Setting<List<string>> FavoriteQuestKeys = new Setting<List<string>>(new List<string>());
+        
+        [Summary("Cooldown in seconds between /myquests command calls")]
+        public readonly Setting<int> QuestRefreshCooldownSeconds = new Setting<int>(60);
         #endregion
 
         #region Commands
@@ -100,6 +126,21 @@ namespace UtilityBelt.Tools {
                     }
                     break;
             }
+        }
+        #endregion
+        #region /ub quests favorites
+        [Summary("Toggles showing only favorited quests in the quest tracker")]
+        [Usage("/ub quests favorites")]
+        [Example("/ub quests favorites", "Toggles the favorites-only filter")]
+        [CommandPattern("quests", @"^ *favorites *$")]
+        public void DoQuestsFavorites(string command, Match args) {
+            showFavoritesOnly = !showFavoritesOnly;
+            // Update checkbox if it exists
+            if (UIShowFavoritesOnly != null) {
+                UIShowFavoritesOnly.Checked = showFavoritesOnly;
+            }
+            Logger.WriteToChat($"Show favorites only: {(showFavoritesOnly ? "ON" : "OFF")}");
+            DrawQuestLists();
         }
         #endregion
         #region /ub myquests
@@ -181,6 +222,19 @@ namespace UtilityBelt.Tools {
             return GettingQuests;
         }
         #endregion //isrefreshingquests[]
+        #region canrefreshquests[]
+        [ExpressionMethod("canrefreshquests")]
+        [ExpressionReturn(typeof(double), "Returns 1 if quest refresh can be run (cooldown has passed), 0 otherwise")]
+        [Summary("Checks if quest refresh can be run (cooldown has passed)")]
+        [Example("canrefreshquests[]", "Returns 1 if quest refresh can be run")]
+        public object Canrefreshquests() {
+            if (!lastMyQuestsRun.HasValue) {
+                return 1.0; // Never run, so can refresh
+            }
+            TimeSpan timeSinceLastRun = DateTime.UtcNow - lastMyQuestsRun.Value;
+            return (timeSinceLastRun.TotalSeconds >= QuestRefreshCooldownSeconds.Value) ? 1.0 : 0.0;
+        }
+        #endregion //canrefreshquests[]
         #endregion
 
         public QuestTracker(UtilityBeltPlugin ub, string name) : base(ub, name) {
@@ -189,6 +243,8 @@ namespace UtilityBelt.Tools {
         public override void Init() {
             base.Init();
 
+            // Load favorites from setting
+            LoadFavorites();
 
             if (UB.WorldName == "InfiniteLeaftide" || UB.Plugin.ForceLeaftideFeatures.Value) {
                 // For new ILT users that do not have a setting set, default to false.  This was causing some issues.
@@ -211,6 +267,41 @@ namespace UtilityBelt.Tools {
             UIQuestsListKTName = (HudStaticText)UB.MainView.view["QuestsListKTName"];
             UIQuestsListKTProgress = (HudStaticText)UB.MainView.view["QuestsListKTProgress"];
             UIQuestsListKTRequired = (HudStaticText)UB.MainView.view["QuestsListKTRequired"];
+
+            // Try to get the "Show Favorites Only" checkbox (may not exist in UI, so use try/catch)
+            try {
+                UIShowFavoritesOnly = (HudCheckBox)UB.MainView.view["ShowFavoritesOnly"];
+                if (UIShowFavoritesOnly != null) {
+                    UIShowFavoritesOnly.Checked = showFavoritesOnly;
+                    UIShowFavoritesOnly.Change += (s, e) => {
+                        showFavoritesOnly = UIShowFavoritesOnly.Checked;
+                        DrawQuestLists();
+                    };
+                }
+            }
+            catch {
+                UIShowFavoritesOnly = null; // Control doesn't exist in UI, that's okay
+            }
+
+            // Try to get the "Quest Refresh Cooldown" text box (may not exist in UI, so use try/catch)
+            try {
+                UIQuestRefreshCooldown = (HudTextBox)UB.MainView.view["QuestRefreshCooldown"];
+                if (UIQuestRefreshCooldown != null) {
+                    UIQuestRefreshCooldown.Text = QuestRefreshCooldownSeconds.Value.ToString();
+                    UIQuestRefreshCooldown.LostFocus += (s, e) => {
+                        if (int.TryParse(UIQuestRefreshCooldown.Text, out int cooldown)) {
+                            QuestRefreshCooldownSeconds.Value = Math.Max(1, cooldown); // Minimum 1 second
+                            UIQuestRefreshCooldown.Text = QuestRefreshCooldownSeconds.Value.ToString();
+                        }
+                        else {
+                            UIQuestRefreshCooldown.Text = QuestRefreshCooldownSeconds.Value.ToString();
+                        }
+                    };
+                }
+            }
+            catch {
+                UIQuestRefreshCooldown = null; // Control doesn't exist in UI, that's okay
+            }
 
             UIQuestsListName.Hit += UIQuestsListLabel_Hit;
             UIQuestsListRepeatTime.Hit += UIQuestsListLabel_Hit;
@@ -290,6 +381,7 @@ namespace UtilityBelt.Tools {
         private void CharacterFilter_LoginComplete(object sender, EventArgs e) {
             try {
                 UB.Core.CharacterFilter.LoginComplete -= CharacterFilter_LoginComplete;
+                LoadFavorites(); // Reload favorites for the new character
                 GetMyQuestsList(3);
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -297,12 +389,28 @@ namespace UtilityBelt.Tools {
         private bool GettingQuests = false;
         private bool GotFirstQuest = false;
         private sbyte GetQuestTries = 0;
+        private DateTime? lastMyQuestsRun = null;
+        private Dictionary<string, QuestFlag> questFlagsBackup = null;
 
         private void GetMyQuestsList(sbyte tries = 1, bool doCommand=true, bool shouldEat=true) {
             if (GettingQuests) {
                 if (doCommand) LogError("GetMyQuestsList called while it was already running");
                 return;
             }
+            
+            // Check rate limit: if last run was less than cooldown seconds ago, abort early
+            if (doCommand && lastMyQuestsRun.HasValue) {
+                TimeSpan timeSinceLastRun = DateTime.UtcNow - lastMyQuestsRun.Value;
+                if (timeSinceLastRun.TotalSeconds < QuestRefreshCooldownSeconds.Value) {
+                    double secondsRemaining = QuestRefreshCooldownSeconds.Value - timeSinceLastRun.TotalSeconds;
+                    Logger.WriteToChat($"[MyQuests] Rate limit: This command may only be run once every {QuestRefreshCooldownSeconds.Value} seconds. Please wait {secondsRemaining:F1} more second(s).");
+                    return;
+                }
+            }
+            
+            // Backup questFlags before clearing (safety net in case rate limit error still occurs)
+            questFlagsBackup = new Dictionary<string, QuestFlag>(questFlags);
+            
             questFlags.Clear();
             GetQuestTries = tries;
             GettingQuests = true;
@@ -317,6 +425,16 @@ namespace UtilityBelt.Tools {
         private void RealGetMyQuestList() {
             if (GetQuestTries < 1) {
                 LogError("GetMyQuestList failed too many times, retiring");
+                
+                // Restore from backup if we never got any quests
+                if (questFlagsBackup != null && questFlags.Count == 0) {
+                    foreach (var kvp in questFlagsBackup) {
+                        questFlags[kvp.Key] = kvp.Value;
+                    }
+                    questFlagsBackup = null;
+                    Logger.WriteToChat("[MyQuests] Restored previous quest data after failure.");
+                }
+                
                 GettingQuests = false;
                 UB.Core.RenderFrame -= Core_RenderFrame;
                 UIQuestListRefresh.Visible = true;
@@ -332,7 +450,29 @@ namespace UtilityBelt.Tools {
 
         public void Current_ChatBoxMessage(object sender, ChatTextInterceptEventArgs e) {
             try {
+                // Detect rate limit error message
+                if (GettingQuests && e.Text.Contains("This command may only be run once every")) {
+                    // Restore from backup to prevent data loss
+                    if (questFlagsBackup != null) {
+                        questFlags.Clear();
+                        foreach (var kvp in questFlagsBackup) {
+                            questFlags[kvp.Key] = kvp.Value;
+                        }
+                        questFlagsBackup = null;
+                        Logger.WriteToChat("[MyQuests] Rate limit detected. Restored previous quest data to prevent data loss.");
+                    }
+                    
+                    GettingQuests = false;
+                    UB.Core.RenderFrame -= Core_RenderFrame;
+                    UIQuestListRefresh.Visible = true;
+                    ShouldEat = false;
+                    DrawQuestLists(); // Refresh the UI with restored data
+                    return;
+                }
+                
                 if (e.Text.Equals("Quest list is empty.\n") || e.Text.Equals("The command \"myquests\" is not currently enabled on this server.\n")) {
+                    // Clear backup on empty list (this is a valid response, not an error)
+                    questFlagsBackup = null;
                     GettingQuests = false;
                     UB.Core.RenderFrame -= Core_RenderFrame;
                     UIQuestListRefresh.Visible = true;
@@ -367,6 +507,11 @@ namespace UtilityBelt.Tools {
                     UIQuestListRefresh.Visible = true;
                     ShouldEat = false;
                     Logger.WriteToChat($"Quest data updated.");
+                    
+                    // Update last run time on successful completion
+                    lastMyQuestsRun = DateTime.UtcNow;
+                    // Clear backup since we successfully got new data
+                    questFlagsBackup = null;
 
                     UpdateQuestDB();
                     DrawQuestLists(); // Refresh the UI after quest data is loaded
@@ -375,6 +520,22 @@ namespace UtilityBelt.Tools {
                 if (DateTime.UtcNow - lastHeartbeat > TimeSpan.FromSeconds(15)) {
                     LogError("Timeout (15s) getting quests");
                     GetQuestTries--;
+                    
+                    // If we're out of tries and never got any quests, restore from backup
+                    if (GetQuestTries < 1 && questFlagsBackup != null && questFlags.Count == 0) {
+                        foreach (var kvp in questFlagsBackup) {
+                            questFlags[kvp.Key] = kvp.Value;
+                        }
+                        questFlagsBackup = null;
+                        Logger.WriteToChat("[MyQuests] Restored previous quest data after timeout.");
+                        GettingQuests = false;
+                        UB.Core.RenderFrame -= Core_RenderFrame;
+                        UIQuestListRefresh.Visible = true;
+                        ShouldEat = false;
+                        DrawQuestLists();
+                        return;
+                    }
+                    
                     lastHeartbeat = DateTime.UtcNow;
                     RealGetMyQuestList();
                 }
@@ -434,6 +595,17 @@ namespace UtilityBelt.Tools {
                 var key = ((HudStaticText)uiList[row][0]).Text;
                 if (!questFlags.ContainsKey(key))
                     return;
+                
+                // If clicking column 1 (favorite indicator), toggle favorite
+                if (col == 1) {
+                    bool isFavorite = favoriteQuestKeys.Contains(key);
+                    SaveFavorite(key, !isFavorite);
+                    DrawQuestLists(); // Refresh to show updated favorite indicator
+                    Logger.WriteToChat($"Quest '{key}' {(isFavorite ? "removed from" : "added to")} favorites");
+                    return;
+                }
+                
+                // Otherwise, show quest info (existing behavior)
                 Logger.WriteToChat($"Quest: {questFlags[key].ToString()}");
             }
             catch (Exception ex) { Logger.LogException(ex); }
@@ -512,7 +684,11 @@ namespace UtilityBelt.Tools {
                     questFlags.Add(questFlag.Key, questFlag);
                 }
 
-                if (filter.IsMatch(questFlag.Key) || filter.IsMatch(questFlag.Name)) {
+                // Check if quest matches filter (text filter AND favorites filter if enabled)
+                bool matchesTextFilter = filter.IsMatch(questFlag.Key) || filter.IsMatch(questFlag.Name);
+                bool matchesFavoritesFilter = !showFavoritesOnly || favoriteQuestKeys.Contains(questFlag.Key);
+
+                if (matchesTextFilter && matchesFavoritesFilter) {
                     InsertQuestFlagRow(UIList, questFlag);
                 }
             }
@@ -539,19 +715,23 @@ namespace UtilityBelt.Tools {
         private void InsertQuestFlagRow(HudList UIList, QuestFlag questFlag) {
             HudList.HudListRowAccessor row = UIList.AddRow();
 
-            ((HudStaticText)row[0]).Text = questFlag.Key;
-            ((HudStaticText)row[1]).Text = questFlag.Name;
+            bool isFavorite = favoriteQuestKeys.Contains(questFlag.Key);
 
-            ((HudStaticText)row[2]).TextAlignment = VirindiViewService.WriteTextFormats.Right;
-            ((HudStaticText)row[3]).TextAlignment = VirindiViewService.WriteTextFormats.Right;
+            ((HudStaticText)row[0]).Text = questFlag.Key; // QuestKey (hidden)
+            ((HudStaticText)row[1]).Text = isFavorite ? "*" : ""; // Favorite indicator
+            ((HudStaticText)row[2]).Text = questFlag.Name; // QuestName
 
             if (questFlag.FlagType == QuestFlagType.Timed) {
-                ((HudStaticText)row[2]).Text = questFlag.NextAvailable();
-                ((HudStaticText)row[3]).Text = questFlag.Solves.ToString();
+                ((HudStaticText)row[3]).TextAlignment = VirindiViewService.WriteTextFormats.Right;
+                ((HudStaticText)row[4]).TextAlignment = VirindiViewService.WriteTextFormats.Right;
+                ((HudStaticText)row[3]).Text = questFlag.NextAvailable();
+                ((HudStaticText)row[4]).Text = questFlag.Solves.ToString();
             }
             else if (questFlag.FlagType == QuestFlagType.KillTask) {
-                ((HudStaticText)row[2]).Text = questFlag.Solves.ToString();
-                ((HudStaticText)row[3]).Text = questFlag.MaxSolves.ToString();
+                ((HudStaticText)row[3]).TextAlignment = VirindiViewService.WriteTextFormats.Right;
+                ((HudStaticText)row[4]).TextAlignment = VirindiViewService.WriteTextFormats.Right;
+                ((HudStaticText)row[3]).Text = questFlag.Solves.ToString();
+                ((HudStaticText)row[4]).Text = questFlag.MaxSolves.ToString();
             }
         }
 
@@ -567,6 +747,35 @@ namespace UtilityBelt.Tools {
 
             return null;
         }
+
+        #region Quest Favorites
+        private void LoadFavorites() {
+            try {
+                SyncFavoritesFromSetting();
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.Debug($"Error loading quest favorites: {ex.Message}");
+            }
+        }
+
+        private void SaveFavorite(string questKey, bool isFavorite) {
+            try {
+                if (isFavorite) {
+                    favoriteQuestKeys.Add(questKey);
+                }
+                else {
+                    favoriteQuestKeys.Remove(questKey);
+                }
+                SyncFavoritesToSetting();
+                Logger.Debug($"Saved favorite: {questKey} = {isFavorite} (total: {favoriteQuestKeys.Count})");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.Debug($"Error saving quest favorite: {ex.Message}");
+            }
+        }
+        #endregion
 
         protected override void Dispose(bool disposing) {
             if (!disposedValue) {

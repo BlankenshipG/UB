@@ -872,15 +872,28 @@
           <fontsize>9</fontsize>
         </control>
 
+        <!-- Add Selected Pet Button -->
+        <control progid="DecalControls.PushButton" name="DuleHealerAddSelectedPet" left="170" top="140" width="120" height="20" text="Add Selected Pet">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Registered Pet Info -->
+        <control progid="DecalControls.StaticText" name="DuleHealerPetInfo" left="10" top="165" width="450" height="16" text="Registered Pet: [None]" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <textcolor>-8355712</textcolor>
+        </control>
+
         <!-- Status Display -->
-        <control progid="DecalControls.StaticText" name="DuleHealerStatus" left="10" top="170" width="450" height="16" text="Status: Disabled" justify="Left">
+        <control progid="DecalControls.StaticText" name="DuleHealerStatus" left="10" top="185" width="450" height="16" text="Status: Disabled" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <textcolor>-8355712</textcolor>
         </control>
 
         <!-- Instructions -->
-        <control progid="DecalControls.StaticText" name="DuleHealerHelp" left="10" top="200" width="450" height="60" text="The Healing Buddy automatically uses healing pets (Dule or Healing Buddy) to summon a healing pet when your health drops below the threshold. The pet will heal you and can be automatically despawned and respawned for continuous healing. Use '/ub healingbuddy help' for commands." justify="Left">
+        <control progid="DecalControls.StaticText" name="DuleHealerHelp" left="10" top="215" width="450" height="60" text="The Healing Buddy automatically uses healing pets to summon a healing pet when your health drops below the threshold. Select a pet item from your inventory and click 'Add Selected Pet' to register it. The pet will heal you and can be automatically despawned and respawned for continuous healing. Use '/ub healingbuddy help' for commands." justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
           <textcolor>-16711681</textcolor>
@@ -1174,24 +1187,22 @@
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="150" top="0" width="120" height="14" text="Needs" justify="Center">
-            <fontface>Tahoma</fontface>
-            <fontsize>8</fontsize>
-            <fontstyle>1</fontstyle>
-          </control>
-          <control progid="DecalControls.StaticText" left="375" top="0" width="120" height="14" text="Status" justify="Center">
+          <control progid="DecalControls.StaticText" left="325" top="0" width="132" height="14" text="Status" justify="Center">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
         </control>
         
-        <control progid="DecalControls.List" name="JewelryItemList" left="10" top="190" width="490" height="120">
+        <control progid="DecalControls.List" name="JewelryItemList" left="10" top="190" width="450" height="120">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
-          <column progid="DecalControls.TextColumn" name="ItemName" fixedwidth="200"/>
-          <column progid="DecalControls.TextColumn" name="Needs" fixedwidth="200"/>
-          <column progid="DecalControls.TextColumn" name="Status" fixedwidth="200"/>
+          <column progid="DecalControls.TextColumn" name="ItemName" fixedwidth="150"/>
+          <column progid="DecalControls.TextColumn" name="Copper" fixedwidth="30"/>
+          <column progid="DecalControls.TextColumn" name="Silver" fixedwidth="30"/>
+          <column progid="DecalControls.TextColumn" name="GreenJade" fixedwidth="30"/>
+          <column progid="DecalControls.TextColumn" name="Tourmaline" fixedwidth="100"/>
+          <column progid="DecalControls.TextColumn" name="Status" fixedwidth="100"/>
           <column progid="DecalControls.TextColumn" name="ItemID" fixedwidth="0"/>
         </control>
         

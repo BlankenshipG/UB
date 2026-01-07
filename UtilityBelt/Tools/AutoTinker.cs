@@ -732,9 +732,16 @@ The Rend All button will automatically do the following:
             tinkerJobManager.TinkerJobFinished -= TinkerJob_Finished;
         }
 
-        private void TinkerJob_Changed(string itemName, int salvageID, bool succeeded) {
-            Logger.WriteToChat($"[AutoTinker] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}");
+        // Public event for jewelry imbuing UI updates
+        public event Action<string, int, bool, int> JewelryTinkerJobChanged;
+        public event EventHandler JewelryTinkerJobFinished;
+
+        private void TinkerJob_Changed(string itemName, int salvageID, bool succeeded, int itemID) {
+            Logger.WriteToChat($"[AutoTinker] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}, itemID={itemID}");
             UpdateUI(itemName, salvageID, succeeded);
+            
+            // Fire jewelry-specific event if subscribed - now includes itemID
+            JewelryTinkerJobChanged?.Invoke(itemName, salvageID, succeeded, itemID);
         }
 
         private void PopulateListButton_Hit(object sender, EventArgs e) {
@@ -1269,7 +1276,7 @@ The Rend All button will automatically do the following:
                 }
                 
                 tinkerJobManager.TinkerJobChanged += TinkerJob_Changed;
-                tinkerJobManager.TinkerJobFinished += TinkerJob_Finished;
+                tinkerJobManager.TinkerJobFinished += TinkerJob_Finished_Jewelry;
                 tinkerJobManager.Start();
                 isRunning = true;
                 Logger.WriteToChat("Jewelry imbuing started!");
@@ -1278,6 +1285,11 @@ The Rend All button will automatically do the following:
                 Logger.LogException(ex);
                 Logger.WriteToChat($"Error starting jewelry imbuing: {ex.Message}");
             }
+        }
+        
+        private void TinkerJob_Finished_Jewelry(object sender, EventArgs e) {
+            // Fire jewelry-specific event
+            JewelryTinkerJobFinished?.Invoke(this, e);
         }
 
         /// <summary>
@@ -1364,33 +1376,75 @@ The Rend All button will automatically do the following:
                         }
                     }
 
-                    // Create jobs for each item/material pair (only if salvage is available)
-                    int jobsCreated = 0;
-                    int jobsSkipped = 0;
+                    // Group by itemId first, then create one job per item with all materials
+                    var itemsToProcess = new Dictionary<int, List<int>>(); // itemId -> list of materialIds
                     foreach (var pair in itemMaterialPairs) {
                         int itemId = pair.Item1;
                         int materialId = pair.Item2;
                         
+                        if (!itemsToProcess.ContainsKey(itemId)) {
+                            itemsToProcess[itemId] = new List<int>();
+                        }
+                        itemsToProcess[itemId].Add(materialId);
+                    }
+
+                    // Track which salvages have been assigned to avoid reusing them
+                    var assignedSalvageIds = new HashSet<int>();
+
+                    // Create jobs - one per item with all salvages
+                    int jobsCreated = 0;
+                    int jobsSkipped = 0;
+                    foreach (var kvp in itemsToProcess) {
+                        int itemId = kvp.Key;
+                        var materialIds = kvp.Value;
+                        
                         var item = CoreManager.Current.WorldFilter[itemId];
                         if (item == null) continue;
 
-                        // Find salvage with this material
-                        var salvage = FullSalvageDict.Keys
-                            .Select(id => CoreManager.Current.WorldFilter[id])
-                            .FirstOrDefault(wo => 
-                                wo != null &&
-                                wo.ObjectClass == ObjectClass.Salvage &&
-                                wo.Values(LongValueKey.Material, 0) == materialId &&
-                                wo.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES);
+                        // Find salvage for each material (excluding already assigned salvages)
+                        // Create job with only available materials - don't skip item if some are missing
+                        var salvages = new List<int>();
+                        var missingMaterialsForItem = new List<int>();
+                        
+                        foreach (var materialId in materialIds) {
+                            var salvage = FullSalvageDict.Keys
+                                .Select(id => CoreManager.Current.WorldFilter[id])
+                                .FirstOrDefault(wo => 
+                                    wo != null &&
+                                    wo.ObjectClass == ObjectClass.Salvage &&
+                                    wo.Values(LongValueKey.Material, 0) == materialId &&
+                                    wo.Values(LongValueKey.UsesRemaining, 0) == Constants.MAX_SALVAGE_USES &&
+                                    !assignedSalvageIds.Contains(wo.Id)); // Don't reuse already assigned salvage
 
-                        if (salvage != null) {
-                            int tinkCount = item.Values(LongValueKey.NumberTimesTinkered, 0);
-                            double successChance = tinkerCalc.DoCalc(salvage.Id, item, tinkCount);
-                            tinkerJobManager.AddNewJob(itemId, tinkCount, salvage.Id, successChance);
+                            if (salvage != null) {
+                                salvages.Add(salvage.Id);
+                                assignedSalvageIds.Add(salvage.Id); // Mark as assigned
+                            }
+                            else {
+                                missingMaterialsForItem.Add(materialId);
+                            }
+                        }
+
+                        // Create job if at least one salvage is available
+                        if (salvages.Count > 0) {
+                            // Add job directly to the jobs queue with available salvages for this item
+                            tinkerJobManager.jobs.Add(new UtilityBelt.Lib.Tinker.TinkerJob() {
+                                itemID = itemId,
+                                salvageToBeApplied = salvages
+                            });
                             jobsCreated++;
+                            
+                            if (missingMaterialsForItem.Count > 0) {
+                                // Log which materials were skipped for this item
+                                var missingNames = missingMaterialsForItem.Select(mid => GetJewelryMaterialName(mid));
+                                Logger.WriteToChat($"[INFO] Item {Util.GetObjectName(itemId)}: Skipping {string.Join(", ", missingNames)} (not available), applying {salvages.Count} material(s)");
+                            }
                         }
                         else {
+                            // No salvage available for this item at all
                             jobsSkipped++;
+                            var missingNames = materialIds.Select(mid => GetJewelryMaterialName(mid));
+                            Logger.WriteToChat($"[WARNING] Item {Util.GetObjectName(itemId)}: Skipped - no salvage available for {string.Join(", ", missingNames)}");
                         }
                     }
                     

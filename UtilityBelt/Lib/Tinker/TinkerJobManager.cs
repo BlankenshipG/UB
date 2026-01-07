@@ -126,7 +126,7 @@ namespace UtilityBelt.Lib.Tinker {
         public event MyCustomEvent AutoImbueListChanged;
         public event EventHandler AutoImbueListFinished;
 
-        public delegate void TinkerJobChangedEvent(string itemName, int salvageID, bool succeeded);
+        public delegate void TinkerJobChangedEvent(string itemName, int salvageID, bool succeeded, int itemID);
         public event TinkerJobChangedEvent TinkerJobChanged;
         public event EventHandler TinkerJobFinished;
         #endregion
@@ -784,7 +784,7 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void TinkerJob_Changed(object sender, MyEventArgs e) {
-            TinkerJobChanged?.Invoke(e.ItemName, e.SalvageID, e.Success);
+            TinkerJobChanged?.Invoke(e.ItemName, e.SalvageID, e.Success, e.ItemID);
         }
 
         private void TinkerJob_Finished(object sender, EventArgs e) {
@@ -839,7 +839,7 @@ namespace UtilityBelt.Lib.Tinker {
                 StartNextJob();
             }
             else {
-                Logger.WriteToChat($"✓ Done! Completed {initialJobCount} imbues successfully.");
+                Logger.WriteToChat($"Done! Completed {initialJobCount} imbues successfully.");
                 Stop();
                 FullSalvageDict.Clear();
                 TinkerableItemDict.Clear();
@@ -948,7 +948,7 @@ namespace UtilityBelt.Lib.Tinker {
                         StartNextJob();
                     }
                     else {
-                        Logger.WriteToChat("✓ Done!");
+                        Logger.WriteToChat("Done!");
                         Stop();
                         TinkerJobFinished?.Invoke(this, null);
                     }
@@ -1019,7 +1019,7 @@ namespace UtilityBelt.Lib.Tinker {
                             StartNextJob();
                         }
                         else {
-                            Logger.WriteToChat("✓ Done!");
+                            Logger.WriteToChat("Done!");
                             Stop();
                             TinkerJobFinished?.Invoke(this, null);
                         }
@@ -1034,7 +1034,7 @@ namespace UtilityBelt.Lib.Tinker {
                             StartNextJob();
                         }
                         else {
-                            Logger.WriteToChat("✓ Done!");
+                            Logger.WriteToChat("Done!");
                             Stop();
                             TinkerJobFinished?.Invoke(this, null);
                         }
@@ -1192,7 +1192,7 @@ namespace UtilityBelt.Lib.Tinker {
                 }
 
                 if (weaponsQueued > 0) {
-                    Logger.WriteToChat($"✓ Queued {totalImbuesToQueue} imbues across {weaponsQueued} weapons ({jobs.Count} jobs)");
+                    Logger.WriteToChat($"Queued {totalImbuesToQueue} imbues across {weaponsQueued} weapons ({jobs.Count} jobs)");
                     
                     // Warn if we don't have enough salvage
                     if (totalImbuesToQueue > totalWhiteQuartz) {

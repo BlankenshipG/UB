@@ -52,22 +52,83 @@ namespace UtilityBelt.Views {
                 view.ShowInBar = false;
 
                 Logger.Debug("Getting controls from XML...");
-                // Get controls from XML
-                profileCombo = view["ProfileCombo"] as HudCombo;
-                sortButton = view["SortButton"] as HudButton;
-                reloadButton = view["ReloadButton"] as HudButton;
-                autoCramCheck = view["AutoCramCheck"] as HudCheckBox;
-                packSlotsListControl = view["PackSlotsList"] as HudList;
-                rulesListControl = view["RulesList"] as HudList;
-                refreshPacksButton = view["RefreshPacksButton"] as HudButton;
-                ruleTypeCombo = view["RuleTypeCombo"] as HudCombo;
-                rulePatternInput = view["RulePatternInput"] as HudTextBox;
-                addRuleButton = view["AddRuleButton"] as HudButton;
-                removeRuleButton = view["RemoveRuleButton"] as HudButton;
-                moveRuleUpButton = view["MoveRuleUpButton"] as HudButton;
-                moveRuleDownButton = view["MoveRuleDownButton"] as HudButton;
-                saveProfileButton = view["SaveProfileButton"] as HudButton;
-                statusText = view["StatusText"] as HudStaticText;
+                // Get controls from XML - use safe access with try-catch to avoid KeyNotFoundException
+                try {
+                    profileCombo = view["ProfileCombo"] as HudCombo;
+                } catch { profileCombo = null; }
+                
+                try {
+                    sortButton = view["SortButton"] as HudButton;
+                } catch { sortButton = null; }
+                
+                try {
+                    reloadButton = view["ReloadButton"] as HudButton;
+                } catch { reloadButton = null; }
+                
+                try {
+                    autoCramCheck = view["AutoCramCheck"] as HudCheckBox;
+                } catch { autoCramCheck = null; }
+                
+                try {
+                    packSlotsListControl = view["PackSlotsList"] as HudList;
+                } catch { packSlotsListControl = null; }
+                
+                try {
+                    rulesListControl = view["RulesList"] as HudList;
+                } catch { rulesListControl = null; }
+                
+                try {
+                    refreshPacksButton = view["RefreshPacksButton"] as HudButton;
+                } catch { refreshPacksButton = null; }
+                
+                try {
+                    ruleTypeCombo = view["RuleTypeCombo"] as HudCombo;
+                } catch { ruleTypeCombo = null; }
+                
+                try {
+                    rulePatternInput = view["RulePatternInput"] as HudTextBox;
+                } catch { rulePatternInput = null; }
+                
+                try {
+                    addRuleButton = view["AddRuleButton"] as HudButton;
+                } catch { addRuleButton = null; }
+                
+                try {
+                    removeRuleButton = view["RemoveRuleButton"] as HudButton;
+                } catch { removeRuleButton = null; }
+                
+                try {
+                    moveRuleUpButton = view["MoveRuleUpButton"] as HudButton;
+                } catch { moveRuleUpButton = null; }
+                
+                try {
+                    moveRuleDownButton = view["MoveRuleDownButton"] as HudButton;
+                } catch { moveRuleDownButton = null; }
+                
+                try {
+                    saveProfileButton = view["SaveProfileButton"] as HudButton;
+                } catch { saveProfileButton = null; }
+                
+                try {
+                    statusText = view["StatusText"] as HudStaticText;
+                } catch { statusText = null; }
+                
+                // Log missing controls
+                if (profileCombo == null) Logger.Debug("ProfileCombo not found in XML");
+                if (sortButton == null) Logger.Debug("SortButton not found in XML");
+                if (reloadButton == null) Logger.Debug("ReloadButton not found in XML");
+                if (autoCramCheck == null) Logger.Debug("AutoCramCheck not found in XML");
+                if (packSlotsListControl == null) Logger.Debug("PackSlotsList not found in XML");
+                if (rulesListControl == null) Logger.Debug("RulesList not found in XML");
+                if (refreshPacksButton == null) Logger.Debug("RefreshPacksButton not found in XML");
+                if (ruleTypeCombo == null) Logger.Debug("RuleTypeCombo not found in XML");
+                if (rulePatternInput == null) Logger.Debug("RulePatternInput not found in XML");
+                if (addRuleButton == null) Logger.Debug("AddRuleButton not found in XML");
+                if (removeRuleButton == null) Logger.Debug("RemoveRuleButton not found in XML");
+                if (moveRuleUpButton == null) Logger.Debug("MoveRuleUpButton not found in XML");
+                if (moveRuleDownButton == null) Logger.Debug("MoveRuleDownButton not found in XML");
+                if (saveProfileButton == null) Logger.Debug("SaveProfileButton not found in XML");
+                if (statusText == null) Logger.Debug("StatusText not found in XML");
 
                 // Initialize controls
                 InitializeControls();

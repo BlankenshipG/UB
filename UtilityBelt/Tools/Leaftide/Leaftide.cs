@@ -46,6 +46,9 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("Maximum aetheria level to chunk (aetheria above this level will be skipped)")]
         public readonly Setting<int> ChunkUnderLevel = new Setting<int>(4);
 
+        [Summary("Use VTank loot profile rules for aetheria chunking. If enabled, items matching a rule containing 'Chunk Aetheria' will chunk regardless of level. If disabled, only ChunkUnderLevel is used.")]
+        public readonly Setting<bool> UseLootProfileForAetheriaChunking = new Setting<bool>(false);
+
         // Auto-Chunk Corrupted Weapons Settings
         [Summary("Enable automatic chunking of corrupted weapons based on loaded vtank loot profile rules. Will chunk anything matching rule named 'Chunk Corrupted'")]
         public readonly Setting<bool> AutoChunkCorrupted = new Setting<bool>(false);
@@ -60,6 +63,19 @@ namespace UtilityBelt.Tools.Leaftide {
 
         [Summary("Ignore imbued items when scanning for split arrow weapons")]
         public readonly Setting<bool> SplitArrowIgnoreImbued = new Setting<bool>(true);
+
+        // Jewelry Imbuing Settings
+        [Summary("Default selection for Copper material in jewelry imbuing")]
+        public readonly Setting<bool> JewelryCopperSelected = new Setting<bool>(false);
+
+        [Summary("Default selection for Silver material in jewelry imbuing")]
+        public readonly Setting<bool> JewelrySilverSelected = new Setting<bool>(false);
+
+        [Summary("Default selection for Green Jade material in jewelry imbuing")]
+        public readonly Setting<bool> JewelryGreenJadeSelected = new Setting<bool>(false);
+
+        [Summary("Default selection for Tourmaline material in jewelry imbuing")]
+        public readonly Setting<bool> JewelryTourmalineSelected = new Setting<bool>(false);
 
         [Summary("Minimum interval in milliseconds between clap attempts (30 minute minimum recommended)")]
         public readonly Setting<int> CheckClapIntervalMs = new Setting<int>(30 * 60 * 1000);
@@ -246,6 +262,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Check if this is an aetheria, trinket, aetheria chunks, or corrupted weapon
             return obj.Name == "Coalesced Aetheria" ||
+                   obj.Name == "Aetheria" ||
                    obj.Name == "Ancient Empyrean Trinket" ||
                    obj.Name == "Ancient Falatacot Trinket" ||
                    obj.Name == "Red Aetheria Chunk" ||
@@ -271,7 +288,8 @@ namespace UtilityBelt.Tools.Leaftide {
         }
         
         private void AddToChunkableQueue(WorldObject obj) {
-            if (obj.Name == "Coalesced Aetheria") {
+            // Accept both "Coalesced Aetheria" (unleveled) and "Aetheria" (leveled)
+            if (obj.Name == "Coalesced Aetheria" || obj.Name == "Aetheria") {
                 if (!chunkableAetheria.Any(i => i.Id == obj.Id)) {
                     chunkableAetheria.Add(obj);
                     Logger.Debug($"[Leaftide] Added to aetheria chunk queue: {obj.Name} (ID: {obj.Id})");
@@ -329,6 +347,13 @@ namespace UtilityBelt.Tools.Leaftide {
             foreach (var weapon in weaponsToRemove) {
                 Logger.Debug($"[Leaftide] Removing corrupted weapon from chunk queue (loot profile rule changed): {weapon.Name}");
                 chunkableCorruptedWeapons.Remove(weapon);
+            }
+            
+            // Re-validate aetheria against loot profile rules (only for items with ID data)
+            var aetheriaToRemove = chunkableAetheria.Where(i => i.HasIdData && !ShouldChunkAetheria(i)).ToList();
+            foreach (var aetheria in aetheriaToRemove) {
+                Logger.Debug($"[Leaftide] Removing aetheria from chunk queue (no longer matches criteria): {aetheria.Name}");
+                chunkableAetheria.Remove(aetheria);
             }
             
             // Re-validate items that now have ID data
@@ -439,6 +464,98 @@ namespace UtilityBelt.Tools.Leaftide {
             }
         }
 
+        /// <summary>
+        /// Shared method to check if an item matches a specific loot profile rule.
+        /// Uses case-insensitive contains matching (e.g., "Chunk Aetheria" matches "Chunk Aetheria (Level 3+)").
+        /// </summary>
+        private bool CheckLootProfileRule(WorldObject obj, string requiredRuleName) {
+            try {
+                if (!obj.HasIdData) {
+                    UB.Assessor.Request(obj.Id);
+                    return false;
+                }
+                var result = uTank2.PluginCore.PC.FLootPluginClassifyImmediate(obj.Id);
+                bool matches = result.RuleName.IndexOf(requiredRuleName, StringComparison.OrdinalIgnoreCase) >= 0;
+                Logger.Debug($"[Leaftide] {obj.Name} loot profile: {result.RuleName} -> Matches '{requiredRuleName}': {matches}");
+                return matches;
+            }
+            catch (Exception ex) {
+                Logger.Debug($"[Leaftide] Error checking loot profile for {obj.Name}: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Determines if an aetheria item should be chunked based on all criteria including loot profile.
+        /// </summary>
+        private bool ShouldChunkAetheria(WorldObject obj) {
+            try {
+                // First check if item has complete data
+                if (!obj.HasIdData) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Missing ID data, requesting...");
+                    UB.Assessor.Request(obj.Id);
+                    return false;
+                }
+
+                // Skip equipped or wielded items (but allow items in containers)
+                int equippedSlots = obj.Values(LongValueKey.EquippedSlots, 0);
+                if (equippedSlots > 0) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Skipping - equipped (EquippedSlots={equippedSlots})");
+                    return false;
+                }
+
+                // Never chunk items with bool value 9030 = true
+                if (obj.Values((BoolValueKey)9030, false)) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Skipping - has never chunk flag (9030=true)");
+                    return false;
+                }
+
+                // Skip tinkered items
+                int tinkered = obj.Values(LongValueKey.NumberTimesTinkered, 0);
+                if (tinkered > 0) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Skipping - tinkered {tinkered} times");
+                    return false;
+                }
+
+                // Must be a gem
+                if (obj.ObjectClass != ObjectClass.Gem) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Skipping - not a gem (ObjectClass={obj.ObjectClass})");
+                    return false;
+                }
+
+                // Check level against ChunkUnderLevel setting
+                int level = obj.Values((LongValueKey)319, 0);
+                if (level <= 0) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Skipping - invalid level {level}");
+                    return false;
+                }
+
+                // Check loot profile for "Chunk Aetheria" rule if enabled
+                if (UseLootProfileForAetheriaChunking.Value) {
+                    bool matchesLootProfile = CheckLootProfileRule(obj, "Chunk Aetheria");
+                    
+                    if (matchesLootProfile) {
+                        // If loot profile matches, allow chunking regardless of level (loot profile is authority)
+                        Logger.Debug($"[Leaftide] {obj.Name}: Loot profile matches - should chunk (level={level}, ChunkUnderLevel={ChunkUnderLevel})");
+                        return true;
+                    }
+                }
+                
+                // If loot profile is disabled or doesn't match, use ChunkUnderLevel check (preserve existing behavior)
+                if (level >= ChunkUnderLevel) {
+                    Logger.Debug($"[Leaftide] {obj.Name}: Skipping - level {level} is not < ChunkUnderLevel ({ChunkUnderLevel})");
+                    return false;
+                }
+
+                Logger.Debug($"[Leaftide] {obj.Name}: All checks passed - should chunk (level={level}, ChunkUnderLevel={ChunkUnderLevel})");
+                return true;
+            }
+            catch (Exception ex) {
+                Logger.Debug($"[Leaftide] Error checking if should chunk aetheria {obj.Name}: {ex.Message}");
+                return false;
+            }
+        }
+
         private bool ShouldChunkCorruptedWeapon(WorldObject obj) {
             try {
                 // First check if item has complete data
@@ -446,6 +563,12 @@ namespace UtilityBelt.Tools.Leaftide {
                     Logger.Debug($"[Leaftide] {obj.Name} doesn't have complete data yet, requesting...");
                     UB.Assessor.Request(obj.Id);
                     return false; // Can't make decision without data
+                }
+
+                // Skip equipped or wielded weapons (but allow items in containers)
+                if (obj.Values(LongValueKey.EquippedSlots, 0) > 0) {
+                    Logger.Debug($"[Leaftide] Skipping {obj.Name} - item is equipped or wielded");
+                    return false;
                 }
 
                 // Never chunk items with bool value 9030 = true
@@ -466,15 +589,8 @@ namespace UtilityBelt.Tools.Leaftide {
                     return false;
                 }
 
-                // Use the currently loaded VTank loot profile (like AutoSalvage does)
-                var result = uTank2.PluginCore.PC.FLootPluginClassifyImmediate(obj.Id);
-                
-                // Only chunk if the rule name is exactly "Chunk Corrupted"
-                bool shouldChunk = result.RuleName == "Chunk Corrupted";
-                
-                Logger.Debug($"[Leaftide] {obj.Name} loot decision: {result.RuleName} -> Should chunk: {shouldChunk}");
-                
-                return shouldChunk;
+                // Check loot profile for "Chunk Corrupted" rule
+                return CheckLootProfileRule(obj, "Chunk Corrupted");
             }
             catch (Exception ex) {
                 Logger.Debug($"[Leaftide] Error checking loot profile for {obj.Name}: {ex.Message}");
@@ -507,7 +623,7 @@ namespace UtilityBelt.Tools.Leaftide {
 
                 // Check for both raw aetheria and aetheria chunks in the clappable items queue
                 foreach (var item in clappableItems) {
-                    if (item.Name == "Coalesced Aetheria" && item.HasIdData) {
+                    if ((item.Name == "Coalesced Aetheria" || item.Name == "Aetheria") && item.HasIdData) {
                         if (item.Type == 42636 && item.Values((LongValueKey)319, 0) <= 3) {
                             hasRedAetheria = true;
                         }
@@ -544,7 +660,7 @@ namespace UtilityBelt.Tools.Leaftide {
                 Logger.Debug($"[Leaftide]   canClap: {canClap}");
 
                 // Update chunk flag using queues instead of scanning inventory
-                bool hasAnyAetheria = chunkableAetheria.Any();
+                bool hasAnyAetheria = chunkableAetheria.Any(a => ShouldChunkAetheria(a));
                 Logger.Debug($"[Leaftide] About to validate corrupted weapons from queue...");
                 bool hasAnyCorruptedWep = chunkableCorruptedWeapons.Any(i => IsValidCorruptedWep(i));
                 Logger.Debug($"[Leaftide] Finished validating corrupted weapons from queue, result: {hasAnyCorruptedWep}");
@@ -675,7 +791,7 @@ namespace UtilityBelt.Tools.Leaftide {
             //Logger.WriteToChat($"  needsInventoryRescan: {needsInventoryRescan}");
 
             var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
+            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria" || item.Name == "Aetheria");
             var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
 
             Logger.WriteToChat($"  Hammer found: {hammer != null}");
@@ -784,7 +900,7 @@ namespace UtilityBelt.Tools.Leaftide {
             
             // Check for both raw aetheria and aetheria chunks
             foreach (var item in clappableItems) {
-                if (item.Name == "Coalesced Aetheria" && item.HasIdData) {
+                if ((item.Name == "Coalesced Aetheria" || item.Name == "Aetheria") && item.HasIdData) {
                     if (item.Type == 42636 && item.Values((LongValueKey)319, 0) <= 3) {
                         hasRedAetheria = true;
                     }
@@ -980,9 +1096,9 @@ namespace UtilityBelt.Tools.Leaftide {
                 var inv = UB.Core.WorldFilter.GetInventory();
 
                 // Check for both raw Coalesced Aetheria AND aetheria chunks
-                bool hasRed = inv.Any(i => (i.Name == "Coalesced Aetheria" && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3) ||
+                bool hasRed = inv.Any(i => ((i.Name == "Coalesced Aetheria" || i.Name == "Aetheria") && i.Type == 42636 && i.Values((LongValueKey)319, 0) <= 3) ||
                                            i.Name == "Red Aetheria Chunk");
-                bool hasBlue = inv.Any(i => (i.Name == "Coalesced Aetheria" && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3) ||
+                bool hasBlue = inv.Any(i => ((i.Name == "Coalesced Aetheria" || i.Name == "Aetheria") && i.Type == 42635 && i.Values((LongValueKey)319, 0) <= 3) ||
                                             i.Name == "Blue Aetheria Chunk");
 
                 // Check trinkets again (basic info, no assessment)
@@ -1023,12 +1139,7 @@ namespace UtilityBelt.Tools.Leaftide {
                 }
 
                 var eligibleAetheria = allAetheria
-                    .Where(a => a.ObjectClass == ObjectClass.Gem)
-                    .Where(a => !a.Values((BoolValueKey)9030, false)) // Skip items with never chunk flag
-                    .Where(a => a.Values(LongValueKey.NumberTimesTinkered, 0) == 0) // Skip tinkered items
-                    .Select(a => new { Obj = a, Level = a.Values((LongValueKey)319, 0) })
-                    .Where(x => x.Level > 0 && x.Level < ChunkUnderLevel)
-                    .Select(x => x.Obj)
+                    .Where(a => ShouldChunkAetheria(a))
                     .FirstOrDefault();
 
                 if (hammer != null && eligibleAetheria != null) {
@@ -1161,7 +1272,7 @@ namespace UtilityBelt.Tools.Leaftide {
         // Optionally, add a public method to output chunking state for debugging
         public void DoChunkStatusCommand() {
             var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
-            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria");
+            var allAetheria = UB.Core.WorldFilter.GetInventory().Where(item => item.Name == "Coalesced Aetheria" || item.Name == "Aetheria");
             var eligibleAetheria = allAetheria.FirstOrDefault(a => a.ObjectClass == ObjectClass.Gem && a.Values((LongValueKey)319, 0) < ChunkUnderLevel);
 
             Logger.WriteToChat($"[AutoChunk] Status:");

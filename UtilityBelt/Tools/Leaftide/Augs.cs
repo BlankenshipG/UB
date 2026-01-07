@@ -158,19 +158,33 @@ namespace UtilityBelt.Tools {
                 double totalCost = 0;
                 int softCap = GetSoftCap();
                 int secondSoftCap = GetSecondSoftCap();
+                int thirdSoftCap = GetThirdSoftCap();
+                int fourthSoftCap = GetFourthSoftCap();
                 double incrementCost = BaseCost * (LinearPercent / 100.0);
 
                 for (int i = 1; i <= augLevel; i++) {
                     double individualLevelCost;
+                    double baseLevelCost = BaseCost + (i - 1) * incrementCost;
 
                     if (i < softCap) {
-                        individualLevelCost = BaseCost + (i - 1) * incrementCost;
+                        // Tier 1: 1x multiplier (normal cost)
+                        individualLevelCost = baseLevelCost;
                     }
                     else if (i < secondSoftCap) {
-                        individualLevelCost = 4.0 * (BaseCost + (i - 1) * incrementCost);
+                        // Tier 2: 4x multiplier
+                        individualLevelCost = 4.0 * baseLevelCost;
+                    }
+                    else if (i < thirdSoftCap) {
+                        // Tier 3: 16x multiplier (x16 Base Multiplier)
+                        individualLevelCost = 16.0 * baseLevelCost;
+                    }
+                    else if (i < fourthSoftCap) {
+                        // Tier 4: 24x multiplier (x24 Base Multiplier)
+                        individualLevelCost = 24.0 * baseLevelCost;
                     }
                     else {
-                        individualLevelCost = 8.0 * (BaseCost + (i - 1) * incrementCost);
+                        // Beyond Tier 4: continue with 24x multiplier
+                        individualLevelCost = 24.0 * baseLevelCost;
                     }
 
                     totalCost += individualLevelCost;
@@ -222,6 +236,48 @@ namespace UtilityBelt.Tools {
                     case "summon":
                     default:
                         return 2500; // Default soft cap
+                }
+            }
+
+            private int GetThirdSoftCap() {
+                switch (Name.ToLower()) {
+                    case "creature":
+                        return 4750;
+                    case "item":
+                        return 3000;
+                    case "war":
+                    case "missile":
+                    case "void":
+                    case "melee":
+                    case "life":
+                        return 3000;
+                    case "duration":
+                        return 2500;
+                    case "specialization":
+                    case "summon":
+                    default:
+                        return 3000; // Default third soft cap
+                }
+            }
+
+            private int GetFourthSoftCap() {
+                switch (Name.ToLower()) {
+                    case "creature":
+                        return 5250;
+                    case "item":
+                        return 3500;
+                    case "duration":
+                        return 3000;
+                    case "war":
+                    case "missile":
+                    case "void":
+                    case "melee":
+                    case "life":
+                        return 3750;
+                    case "specialization":
+                    case "summon":
+                    default:
+                        return 3750; // Default fourth soft cap
                 }
             }
 

@@ -209,28 +209,33 @@
       <control progid="DecalControls.FixedLayout" clipped="" height="270">
         <control progid="DecalControls.StaticText" name="QuestsListFilterLabel" left="1" top="4" width="45" height="16" text="Search:"/>
         <control progid="DecalControls.Edit" name="QuestsListFilter" left="48" top="4" width="176" height="16" imageportalsrc="4726" text=""/>
+        <control progid="DecalControls.CheckBox" name="ShowFavoritesOnly" left="230" top="4" width="120" height="16" text="Show Favorites Only"/>
         <control progid="DecalControls.Notebook" name="QuestListNotebook" left="0" top="20" width="400" height="180">
           <page label="Timed">
             <control progid="DecalControls.FixedLayout" clipped="">
-              <control progid="DecalControls.StaticText" name="QuestsListName" left="1" top="4" width="200" height="17" text="Quest Flag"/>
-              <control progid="DecalControls.StaticText" name="QuestsListRepeatTime" left="280" top="4" width="67" height="17" justify="Right" text="ReadyIn"/>
-              <control progid="DecalControls.StaticText" name="QuestsListSolveCount" left="352" top="4" width="45" height="17" justify="Right" text="Solves"/>
+              <control progid="DecalControls.StaticText" name="QuestsListFav" left="1" top="4" width="20" height="17" text="Fav"/>
+              <control progid="DecalControls.StaticText" name="QuestsListName" left="40" top="4" width="200" height="17" text="Quest Flag"/>
+              <control progid="DecalControls.StaticText" name="QuestsListRepeatTime" left="222" top="4" width="110" height="17" justify="Right" text="ReadyIn"/>
+              <control progid="DecalControls.StaticText" name="QuestsListSolveCount" left="322" top="4" width="78" height="17" justify="Right" text="Solves"/>
               <control progid="DecalControls.List" name="TimedQuestList" left="0" top="20" width="400" height="145">
                 <column progid="DecalControls.TextColumn" name="QuestKey" width="0" text="" />
-                <column progid="DecalControls.TextColumn" name="QuestName" fixedwidth="240"/>
+                <column progid="DecalControls.TextColumn" name="Favorite" fixedwidth="20" text=""/>
+                <column progid="DecalControls.TextColumn" name="QuestName" fixedwidth="200"/>
                 <column progid="DecalControls.TextColumn" name="RepeatTime" justify="Right" fixedwidth="100"/>
-                <column progid="DecalControls.TextColumn" name="SolveCount" justify="Right" fixedwidth="60"/>
+                <column progid="DecalControls.TextColumn" name="SolveCount" justify="Right" fixedwidth="80"/>
               </control>
             </control>
           </page>
           <page label="KillTask">
             <control progid="DecalControls.FixedLayout" clipped="">
-              <control progid="DecalControls.StaticText" name="QuestsListKTName" left="1" top="4" width="200" height="24" text="Quest Flag"/>
-              <control progid="DecalControls.StaticText" name="QuestsListKTProgress" left="272" top="4" width="60" height="16" justify="Right" text="Progress"/>
-              <control progid="DecalControls.StaticText" name="QuestsListKTRequired" left="336" top="4" width="60" height="16" justify="Right" text="Required"/>
+              <control progid="DecalControls.StaticText" name="QuestsListKTName" left="1" top="4" width="20" height="24" text=""/>
+              <control progid="DecalControls.StaticText" name="QuestsListKTName2" left="22" top="4" width="220" height="24" text="Quest Flag"/>
+              <control progid="DecalControls.StaticText" name="QuestsListKTProgress" left="242" top="4" width="80" height="16" justify="Right" text="Progress"/>
+              <control progid="DecalControls.StaticText" name="QuestsListKTRequired" left="322" top="4" width="78" height="16" justify="Right" text="Required"/>
               <control progid="DecalControls.List" name="KillTaskQuestList" left="0" top="20" width="400" height="145">
                 <column progid="DecalControls.TextColumn" name="QuestKey" fixedwidth="0" text="" />
-                <column progid="DecalControls.TextColumn" name="QuestName" fixedwidth="240"/>
+                <column progid="DecalControls.TextColumn" name="Favorite" fixedwidth="20" text=""/>
+                <column progid="DecalControls.TextColumn" name="QuestName" fixedwidth="220"/>
                 <column progid="DecalControls.TextColumn" name="SolveCount" justify="Right" fixedwidth="80"/>
                 <column progid="DecalControls.TextColumn" name="MaxCompletions" justify="Right" fixedwidth="80"/>
               </control>
@@ -238,10 +243,12 @@
           </page>
           <page label="Once">
             <control progid="DecalControls.FixedLayout" clipped="">
-              <control progid="DecalControls.StaticText" name="QuestsListName" left="1" top="4" width="200" height="24" text="Quest Flag"/>
+              <control progid="DecalControls.StaticText" name="QuestsListName" left="1" top="4" width="20" height="24" text=""/>
+              <control progid="DecalControls.StaticText" name="QuestsListName2" left="22" top="4" width="378" height="24" text="Quest Flag"/>
               <control progid="DecalControls.List" name="OnceQuestList" left="0" top="20" width="400" height="145">
                 <column progid="DecalControls.TextColumn" name="QuestKey" fixedwidth="0" text="" />
-                <column progid="DecalControls.TextColumn" name="QuestName" fixedwidth="400"/>
+                <column progid="DecalControls.TextColumn" name="Favorite" fixedwidth="20" text=""/>
+                <column progid="DecalControls.TextColumn" name="QuestName" fixedwidth="380"/>
                 <column progid="DecalControls.TextColumn" name="Unused" fixedwidth="0" text="" />
                 <column progid="DecalControls.TextColumn" name="Unused2" fixedwidth="0" text="" />
               </control>
@@ -250,6 +257,8 @@
         </control>
         <control progid="DecalControls.PushButton" name="QuestListRefresh" left="8" top="205" width="110" height="20" text="Refresh"/>
         <control progid="DecalControls.StaticText" name="QuestListRefreshLoading" left="8" top="205" width="110" height="20" justify="Center" text="Please Wait..."/>
+        <control progid="DecalControls.StaticText" name="QuestRefreshCooldownLabel" left="125" top="207" width="80" height="16" text="Cooldown (s):"/>
+        <control progid="DecalControls.Edit" name="QuestRefreshCooldown" left="205" top="205" width="40" height="16" imageportalsrc="4726" text="60"/>
       </control>
     </page>
   <page label="Scripts">

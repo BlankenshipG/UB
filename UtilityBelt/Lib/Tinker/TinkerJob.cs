@@ -13,10 +13,12 @@ namespace UtilityBelt.Lib.Tinker {
         public string ItemName { get; set; }
         public int SalvageID { get; set; }
         public bool Success { get; set; }
-        public MyEventArgs(string itemName, int salvageID, bool success) {
+        public int ItemID { get; set; }
+        public MyEventArgs(string itemName, int salvageID, bool success, int itemID = 0) {
             ItemName = itemName;
             SalvageID = salvageID;
             Success = success;
+            ItemID = itemID;
         }
     }
 
@@ -322,7 +324,8 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void SendTinkerJobEvent(int salvageID, bool succeeded) {
-            TinkerJobChanged?.Invoke(this, new MyEventArgs(tinkeringItemName, salvageID, succeeded));
+            int itemID = tinkeringItem != null ? tinkeringItem.Id : (activeJob != null ? activeJob.itemID : 0);
+            TinkerJobChanged?.Invoke(this, new MyEventArgs(tinkeringItemName, salvageID, succeeded, itemID));
         }
         #endregion
 
@@ -376,7 +379,9 @@ namespace UtilityBelt.Lib.Tinker {
 
                 if (ProcessCraftSuccess(messageText) ||
                     ProcessFoolproofSuccess(messageText) ||
-                    ProcessCraftFailure(messageText)) {
+                    ProcessCraftFailure(messageText) ||
+                    ProcessAlreadyImbued(messageText) ||
+                    ProcessCannotBeUsed(messageText)) {
                     return;
                 }
             }
@@ -472,6 +477,62 @@ namespace UtilityBelt.Lib.Tinker {
                 LogMismatch("failure", chatWorkmanship, chatItem, chatSalvage);
                 return false;
             }
+        }
+
+        private bool ProcessAlreadyImbued(string messageText) {
+            // Handle "The target item has been imbued already!" message
+            // This happens when trying to apply Copper/Silver/Green Jade/Tourmaline that's already applied
+            if (messageText.Contains("target item has been imbued already", StringComparison.OrdinalIgnoreCase) ||
+                messageText.Contains("has been imbued already", StringComparison.OrdinalIgnoreCase)) {
+                // Check if this is for our current tinkering item
+                if (tinking && tinkeringItem != null) {
+                    var currentItem = CoreManager.Current.WorldFilter[tinkeringItem.Id];
+                    if (currentItem != null && string.Equals(currentItem.Name, tinkeringItemName, StringComparison.OrdinalIgnoreCase)) {
+                        Logger.Debug($"Item {tinkeringItemName} already has this imbue - treating as success (item already has the desired state)");
+                        // Treat as success since the item already has the imbue (which is what we want)
+                        HandleSuccessfulTinker();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private bool ProcessCannotBeUsed(string messageText) {
+            // Handle "The {Salvage} cannot be used on the {Item}" message
+            // This happens when trying to apply Copper/Silver/Green Jade/Tourmaline that's already applied
+            // or when the item type doesn't support the salvage
+            if (messageText.Contains("cannot be used on", StringComparison.OrdinalIgnoreCase) ||
+                messageText.Contains("cannot be used", StringComparison.OrdinalIgnoreCase)) {
+                Logger.Debug($"[TinkerJob] ProcessCannotBeUsed: message='{messageText}', tinking={tinking}, tinkeringItem={tinkeringItem?.Id}, tinkeringItemName={tinkeringItemName}");
+                
+                // Check if this is for our current tinkering item
+                if (tinking && tinkeringItem != null) {
+                    var currentItem = CoreManager.Current.WorldFilter[tinkeringItem.Id];
+                    if (currentItem != null) {
+                        bool nameMatches = messageText.Contains(currentItem.Name, StringComparison.OrdinalIgnoreCase);
+                        Logger.Debug($"[TinkerJob] ProcessCannotBeUsed: currentItem.Name={currentItem.Name}, nameMatches={nameMatches}");
+                        
+                        if (nameMatches) {
+                            Logger.Debug($"[TinkerJob] Item {tinkeringItemName} cannot use this salvage - treating as failure (item may already have this imbue or doesn't support it)");
+                            // Treat as failure - the item either already has this imbue or doesn't support it
+                            // Use the same pattern as ProcessCraftFailure
+                            SendTinkerJobEvent(tinkeringSalvageId, false);
+                            tinkerRetryCount = 0; // Reset retry counter on failure
+                            UnsubscribeFromEvents(); // Unsubscribe from all events including RenderFrame
+                            TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                            return true;
+                        }
+                    }
+                    else {
+                        Logger.Debug($"[TinkerJob] ProcessCannotBeUsed: currentItem is null for tinkeringItem.Id={tinkeringItem.Id}");
+                    }
+                }
+                else {
+                    Logger.Debug($"[TinkerJob] ProcessCannotBeUsed: Not tinking or tinkeringItem is null");
+                }
+            }
+            return false;
         }
 
         private bool IsMatchingTinkerOperation(string chatCharacter, string chatSalvage, string chatWorkmanship, string chatItem) {

@@ -48,6 +48,9 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
 
         [Summary("Only salvage things in your main pack")]
         public readonly Setting<bool> OnlyFromMainPack = new Setting<bool>(false);
+
+        [Summary("Force salvaging one item at a time instead of all together. When enabled, items are added to salvage window one per frame even when using 'force' option.")]
+        public readonly Setting<bool> SalvageOneAtATime = new Setting<bool>(false);
         #endregion
 
         #region commands
@@ -445,6 +448,13 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
                         UB.Core.Actions.SalvagePanelSalvage();
                         readyToSalvage = false;
                         lastThought = DateTime.UtcNow + TimeSpan.FromMilliseconds(800);
+                        
+                        // If SalvageOneAtATime is enabled and there are more items, continue instead of stopping
+                        if (SalvageOneAtATime.Value && inventoryItems.Count > 0) {
+                            LogDebug($"[AutoSalvage] SalvageOneAtATime: Salvaged one item, {inventoryItems.Count} items remaining");
+                            return; // Continue to add next item on next frame
+                        }
+                        
                         Stop();
                         return;
                     }
@@ -455,14 +465,46 @@ Using `/ub autosalvage` without the force parameter will add all matching items 
                             vtankUseItemLocked = true;
                         }
                         if (openedSalvageWindow) {
-                            if (shouldSalvage) {
+                            if (SalvageOneAtATime.Value) {
+                                // Always add one at a time if setting is enabled
+                                LogDebug($"[AutoSalvage] SalvageOneAtATime enabled - adding one item at a time (shouldSalvage={shouldSalvage})");
+                                
+                                // If no force, stop after adding one item
+                                if (!shouldSalvage) {
+                                    AddSalvageToWindow();
+                                    Stop();
+                                    return;
+                                }
+                                
+                                // If force is used: add one item, then salvage it immediately
+                                if (!readyToSalvage) {
+                                    int itemsBefore = inventoryItems.Count;
+                                    AddSalvageToWindow();
+                                    // Only set readyToSalvage if an item was actually added (count decreased)
+                                    if (inventoryItems.Count < itemsBefore) {
+                                        readyToSalvage = true;
+                                        LogDebug($"[AutoSalvage] SalvageOneAtATime: Added one item, ready to salvage ({inventoryItems.Count} items remaining)");
+                                    }
+                                }
+                                
+                                // If all items are added and we're not waiting to salvage, stop
+                                if (inventoryItems.Count == 0 && !readyToSalvage) {
+                                    Stop();
+                                }
+                            }
+                            else if (shouldSalvage) {
+                                // Original behavior: add all at once when force is used
+                                LogDebug($"[AutoSalvage] Force mode - adding all items at once");
                                 AddAllSalvageToWindow();
                             }
                             else {
+                                // Original behavior: add one at a time when no force
+                                LogDebug($"[AutoSalvage] No force mode - adding one item at a time");
                                 AddSalvageToWindow();
                             }
                             
-                            if (!shouldSalvage && inventoryItems.Count == 0) {
+                            // Stop when done (for non-force mode without SalvageOneAtATime)
+                            if (!shouldSalvage && !SalvageOneAtATime.Value && inventoryItems.Count == 0) {
                                 Stop();
                             }
                             return;

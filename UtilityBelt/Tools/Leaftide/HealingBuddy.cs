@@ -36,6 +36,11 @@ namespace UtilityBelt.Tools {
         private bool waitingForPetResponse = false;
         private Timer petStateCheckTimer = new Timer();
         private Timer petTimeoutTimer = new Timer();
+        
+        // Spawned pet tracking
+        private int? spawnedPetId = null;
+        private DateTime? petUseTime = null;
+        private bool trackingPetSpawn = false;
 
         // UI Controls
         private HudCheckBox UIHealingBuddyEnabled;
@@ -46,6 +51,8 @@ namespace UtilityBelt.Tools {
         private HudTextBox UIHealingBuddyPetTimeout;
         private HudTextBox UIHealingBuddyPetRange;
         private HudCheckBox UIHealingBuddyAutoDespawn;
+        private HudButton UIHealingBuddyAddSelectedPet;
+        private HudStaticText UIHealingBuddyPetInfo;
 
         public HealingBuddy(UtilityBeltPlugin ub, string name) : base(ub, name) {
         }
@@ -139,8 +146,14 @@ namespace UtilityBelt.Tools {
         [Summary("Range in units to detect pet (default: 50)")]
         public readonly Setting<int> PetDetectionRange = new Setting<int>(50);
 
-        [Summary("Pet Type - Enter 'dule' or 'healingbuddy'")]
-        public readonly Setting<string> PetType = new Setting<string>("Dule");
+        [Summary("Pet Type - Enter 'dule' or 'healingbuddy' (kept for backward compatibility)")]
+        public readonly Setting<string> PetType = new Setting<string>("");
+
+        [Summary("Pet Weenie ID (Type) - Set by registering a pet item")]
+        public readonly Setting<int> PetWeenieId = new Setting<int>(0); // 0 = not set
+
+        [Summary("Pet Name - Display name of registered pet")]
+        public readonly Setting<string> PetName = new Setting<string>("[None]");
         #endregion
 
         public override void Init() {
@@ -163,9 +176,11 @@ namespace UtilityBelt.Tools {
                     try { UIHealingBuddyPetTimeout = (HudTextBox)UB.LeaftideView.view["DuleHealerPetTimeout"]; } catch { UIHealingBuddyPetTimeout = null; }
                     try { UIHealingBuddyPetRange = (HudTextBox)UB.LeaftideView.view["DuleHealerPetRange"]; } catch { UIHealingBuddyPetRange = null; }
                     try { UIHealingBuddyAutoDespawn = (HudCheckBox)UB.LeaftideView.view["DuleHealerAutoDespawn"]; } catch { UIHealingBuddyAutoDespawn = null; }
+                    try { UIHealingBuddyAddSelectedPet = (HudButton)UB.LeaftideView.view["DuleHealerAddSelectedPet"]; } catch { UIHealingBuddyAddSelectedPet = null; }
+                    try { UIHealingBuddyPetInfo = (HudStaticText)UB.LeaftideView.view["DuleHealerPetInfo"]; } catch { UIHealingBuddyPetInfo = null; }
                     
                     // Debug logging for UI controls
-                    Logger.Debug($"HealingBuddy: UI Controls - Enabled: {UIHealingBuddyEnabled != null}, Status: {UIHealingBuddyStatus != null}, Now: {UIHealingBuddyNow != null}, Cooldown: {UIHealingBuddyCooldown != null}, Health: {UIHealingBuddyHealthThreshold != null}, Timeout: {UIHealingBuddyPetTimeout != null}, AutoDespawn: {UIHealingBuddyAutoDespawn != null}");
+                    Logger.Debug($"HealingBuddy: UI Controls - Enabled: {UIHealingBuddyEnabled != null}, Status: {UIHealingBuddyStatus != null}, Now: {UIHealingBuddyNow != null}, Cooldown: {UIHealingBuddyCooldown != null}, Health: {UIHealingBuddyHealthThreshold != null}, Timeout: {UIHealingBuddyPetTimeout != null}, AutoDespawn: {UIHealingBuddyAutoDespawn != null}, AddSelectedPet: {UIHealingBuddyAddSelectedPet != null}, PetInfo: {UIHealingBuddyPetInfo != null}");
                 } else {
                     Logger.Debug("HealingBuddy: LeaftideView not available - UI controls disabled");
                 }
@@ -224,6 +239,10 @@ namespace UtilityBelt.Tools {
                         UpdateUI();
                     };
                 }
+
+                if (UIHealingBuddyAddSelectedPet != null) {
+                    UIHealingBuddyAddSelectedPet.Hit += (s, e) => RegisterSelectedPet();
+                }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -240,6 +259,7 @@ namespace UtilityBelt.Tools {
             // Hook into game events
             UB.Core.CharacterFilter.StatusMessage += CharacterFilter_StatusMessage;
             UB.Core.ChatBoxMessage += ChatBoxMessage_Handler;
+            UB.Core.WorldFilter.CreateObject += WorldFilter_CreateObject;
 
             // Test event registration
             Logger.Debug("HealingBuddy: Chat event handlers registered");
@@ -321,28 +341,14 @@ namespace UtilityBelt.Tools {
 
         private void CharacterFilter_StatusMessage(object sender, StatusMessageEventArgs e) {
             try {
-                // Test: Log any message containing the current pet type to verify handler is working
-                var petTypeLower = PetType.Value.ToLower();
-                // StatusMessage handler for pet detection
-
-                // Monitor for healing messages from pets
+                // Monitor for healing messages from pets (generic - works for any pet)
                 var message = e.Text.ToLower();
 
-                // Look for healing messages from either pet type
-                bool isHealMessage = false;
-                if (PetType.Value.ToLower() == "dule") {
-                    // Format: "Reawakener's Shade of Dule casts Incantation of Heal Other and restores X points of your health."
-                    isHealMessage = message.Contains("shade of dule") && 
-                                   message.Contains("casts incantation of heal other") && 
+                // Generic healing message detection - works for any pet that casts Heal Other
+                // Format: "... casts Incantation of Heal Other and restores X points of your health."
+                bool isHealMessage = message.Contains("casts incantation of heal other") && 
                                    message.Contains("restores") && 
                                    message.Contains("points of your health");
-                } else if (PetType.Value.ToLower() == "healingbuddy") {
-                    // Format: "Healing Buddy casts Incantation of Heal Other and restores X points of your health."
-                    isHealMessage = message.Contains("healing buddy") && 
-                                   message.Contains("casts incantation of heal other") && 
-                                   message.Contains("restores") && 
-                                   message.Contains("points of your health");
-                }
                 
                 if (isHealMessage) {
                     // Pet heal message detected
@@ -373,28 +379,14 @@ namespace UtilityBelt.Tools {
 
         private void ChatBoxMessage_Handler(object sender, ChatTextInterceptEventArgs e) {
             try {
-                // Test: Log any message containing the current pet type to verify handler is working
-                var petTypeLower = PetType.Value.ToLower();
-                // ChatBoxMessage handler for pet detection
-
-                // Monitor for healing messages from pets
+                // Monitor for healing messages from pets (generic - works for any pet)
                 var message = e.Text.ToLower();
 
-                // Look for healing messages from either pet type
-                bool isHealMessage = false;
-                if (PetType.Value.ToLower() == "dule") {
-                    // Format: "Reawakener's Shade of Dule casts Incantation of Heal Other and restores X points of your health."
-                    isHealMessage = message.Contains("shade of dule") && 
-                                   message.Contains("casts incantation of heal other") && 
+                // Generic healing message detection - works for any pet that casts Heal Other
+                // Format: "... casts Incantation of Heal Other and restores X points of your health."
+                bool isHealMessage = message.Contains("casts incantation of heal other") && 
                                    message.Contains("restores") && 
                                    message.Contains("points of your health");
-                } else if (PetType.Value.ToLower() == "healingbuddy") {
-                    // Format: "Healing Buddy casts Incantation of Heal Other and restores X points of your health."
-                    isHealMessage = message.Contains("healing buddy") && 
-                                   message.Contains("casts incantation of heal other") && 
-                                   message.Contains("restores") && 
-                                   message.Contains("points of your health");
-                }
                 
                 if (isHealMessage) {
                     // Pet heal message detected
@@ -442,13 +434,16 @@ namespace UtilityBelt.Tools {
 
         private void DespawnPet() {
             try {
-                // Find and use Dule in a Box to despawn the pet
-                var duleBox = FindHealingPet();
-                if (duleBox != null) {
-                    UB.Core.Actions.UseItem(duleBox.Id, 0);
+                // Find and use pet to despawn it
+                var petItem = FindHealingPet();
+                if (petItem != null) {
+                    UB.Core.Actions.UseItem(petItem.Id, 0);
                     petIsOut = false;
+                    spawnedPetId = null; // Clear tracked spawned pet
+                    trackingPetSpawn = false;
+                    petUseTime = null;
                     
-                    // Despawning Dule pet
+                    // Despawning pet
 
                     // Schedule respawn after delay
                     Timer respawnTimer = new Timer();
@@ -466,6 +461,9 @@ namespace UtilityBelt.Tools {
                     petIsOut = false;
                     healInProgress = false;
                     healAttemptCount = 0;
+                    spawnedPetId = null; // Clear tracked spawned pet
+                    trackingPetSpawn = false;
+                    petUseTime = null;
                 }
             }
             catch (Exception ex) {
@@ -475,10 +473,15 @@ namespace UtilityBelt.Tools {
 
         private void RespawnPet() {
             try {
-                // Find and use Dule in a Box to spawn the pet
-                var duleBox = FindHealingPet();
-                if (duleBox != null) {
-                    UB.Core.Actions.UseItem(duleBox.Id, 0);
+                // Find and use pet to spawn it
+                var petItem = FindHealingPet();
+                if (petItem != null) {
+                    // Start tracking for spawned pet
+                    trackingPetSpawn = true;
+                    petUseTime = DateTime.Now;
+                    spawnedPetId = null; // Clear previous spawn
+                    
+                    UB.Core.Actions.UseItem(petItem.Id, 0);
                     petIsOut = true;
                     healInProgress = false;
                     healAttemptCount = 0;
@@ -492,6 +495,9 @@ namespace UtilityBelt.Tools {
                     petIsOut = false;
                     healInProgress = false;
                     healAttemptCount = 0;
+                    spawnedPetId = null;
+                    trackingPetSpawn = false;
+                    petUseTime = null;
                 }
             }
             catch (Exception ex) {
@@ -513,18 +519,24 @@ namespace UtilityBelt.Tools {
                     healInProgress = false;
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.MinValue;
+                    spawnedPetId = null; // Clear tracked spawned pet
+                    trackingPetSpawn = false;
+                    petUseTime = null;
                     
                     // Pet force despawned due to timeout
                     
                     UpdateStatusText("Pet auto-put away (timeout)");
                 }
                 else {
-                    // Could not find Dule in a Box for force despawn
+                    // Could not find pet for force despawn
                     // Reset state even if we can't despawn
                     petIsOut = false;
                     healInProgress = false;
                     healAttemptCount = 0;
                     petSpawnTime = DateTime.MinValue;
+                    spawnedPetId = null; // Clear tracked spawned pet
+                    trackingPetSpawn = false;
+                    petUseTime = null;
                 }
             }
             catch (Exception ex) {
@@ -709,25 +721,30 @@ namespace UtilityBelt.Tools {
                 }
 
                 // Find healing pet in inventory
-                Logger.Debug($"Searching for {PetType.Value} pet...");
                 var healingPet = FindHealingPet();
                 if (healingPet == null) {
-                    Logger.Debug($"No {PetType.Value} pet found in inventory");
-                    UpdateStatusText($"No {PetType.Value} pet found");
-                    Logger.WriteToChat($"Heal failed: No {PetType.Value} pet found in inventory");
+                    var petDisplayName = PetWeenieId.Value != 0 ? PetName.Value : (string.IsNullOrEmpty(PetType.Value) ? "pet" : PetType.Value);
+                    Logger.Debug($"No {petDisplayName} pet found in inventory");
+                    UpdateStatusText($"No {petDisplayName} pet found");
+                    Logger.WriteToChat($"Heal failed: No {petDisplayName} pet found in inventory");
                     healAttemptCount = 0;
                     return;
                 }
 
-                Logger.Debug($"Found {PetType.Value} pet: {healingPet.Name} (ID: {healingPet.Id})");
+                Logger.Debug($"Found pet: {healingPet.Name} (ID: {healingPet.Id}, Type: {healingPet.Type})");
 
                 // Track attempt timing
                 lastPetActionTime = DateTime.Now;
                 healAttemptCount++;
 
                 // Log before using the item
-                Logger.Debug($"About to use {PetType.Value} pet (ID: {healingPet.Id}) - Attempt {healAttemptCount}");
+                Logger.Debug($"About to use pet: {healingPet.Name} (ID: {healingPet.Id}) - Attempt {healAttemptCount}");
                 Logger.Debug($"Current busy state before use: {UB.Core.Actions.BusyState}");
+                
+                // Start tracking for spawned pet
+                trackingPetSpawn = true;
+                petUseTime = DateTime.Now;
+                spawnedPetId = null; // Clear previous spawn
                 
                 // Use the healing pet
                 Logger.Debug($"Calling UB.Core.Actions.UseItem({healingPet.Id}, 0)");
@@ -747,15 +764,16 @@ namespace UtilityBelt.Tools {
                 
                 if (UB.Plugin.Debug) {
                     Logger.Debug("Pet action initiated - monitoring for response");
-                    Logger.Debug($"State updated - PetOut: {petIsOut}, HealInProgress: {healInProgress}, SpawnTime: {petSpawnTime}");
+                    Logger.Debug($"State updated - PetOut: {petIsOut}, HealInProgress: {healInProgress}, SpawnTime: {petSpawnTime}, TrackingSpawn: {trackingPetSpawn}");
                 }
 
-                UpdateStatusText($"{PetType.Value} summoned! (Attempt {healAttemptCount})");
+                var petDisplayName2 = PetWeenieId.Value != 0 ? PetName.Value : (string.IsNullOrEmpty(PetType.Value) ? "Pet" : PetType.Value);
+                UpdateStatusText($"{petDisplayName2} summoned! (Attempt {healAttemptCount})");
                 if (manual) {
-                    Logger.WriteToChat($"Manual {PetType.Value} summon - Attempt {healAttemptCount}");
+                    Logger.WriteToChat($"Manual {petDisplayName2} summon - Attempt {healAttemptCount}");
                 }
                 else if (!UB.Leaftide.SuppressAutoMessages.Value) {
-                    Logger.WriteToChat($"Auto-heal triggered at {GetCurrentHealthPercent()}% health - Attempt {healAttemptCount}");
+                    Logger.Debug($"Auto-heal triggered at {GetCurrentHealthPercent()}% health - Attempt {healAttemptCount}");
                 }
 
                 // Schedule a check to see if the heal worked
@@ -820,7 +838,8 @@ namespace UtilityBelt.Tools {
                         healInProgress = false;
                         UpdateStatusText("Heal failed");
                         if (healAttemptCount >= MAX_HEAL_RETRIES) {
-                            Logger.Debug($"Heal failed after {MAX_HEAL_RETRIES} attempts. Check your {PetType.Value} pet.");
+                            var petDisplayName = PetWeenieId.Value != 0 ? PetName.Value : (string.IsNullOrEmpty(PetType.Value) ? "pet" : PetType.Value);
+                            Logger.Debug($"Heal failed after {MAX_HEAL_RETRIES} attempts. Check your {petDisplayName} pet.");
                         }
                     }
                 }
@@ -840,31 +859,97 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private void RegisterSelectedPet() {
+            try {
+                int selectedId = UB.Core.Actions.CurrentSelection;
+                if (selectedId == 0) {
+                    Logger.WriteToChat("No item selected. Please select a pet item from your inventory.");
+                    return;
+                }
+
+                var selectedItem = UB.Core.WorldFilter[selectedId];
+                if (selectedItem == null) {
+                    Logger.WriteToChat("Selected item not found.");
+                    return;
+                }
+
+                // Check if item is in inventory
+                var inventory = UB.Core.WorldFilter.GetInventory();
+                if (!inventory.Any(item => item.Id == selectedId)) {
+                    Logger.WriteToChat("Selected item must be in your inventory.");
+                    return;
+                }
+
+                // Store the weenie ID and name
+                PetWeenieId.Value = selectedItem.Type;
+                PetName.Value = selectedItem.Name ?? "[Unknown]";
+                
+                // Try to infer PetType for backward compatibility
+                var itemNameLower = selectedItem.Name?.ToLower() ?? "";
+                if (itemNameLower.Contains("dule")) {
+                    PetType.Value = "dule";
+                } else if (itemNameLower.Contains("healing") && itemNameLower.Contains("buddy")) {
+                    PetType.Value = "healingbuddy";
+                } else if (string.IsNullOrEmpty(PetType.Value)) {
+                    PetType.Value = ""; // Clear if can't infer
+                }
+                
+                Logger.WriteToChat($"Pet registered: {PetName.Value} (Weenie ID: {PetWeenieId.Value})");
+                UpdateUI();
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat("Error registering pet.");
+            }
+        }
+
         private WorldObject FindHealingPet() {
             try {
-                var petType = PetType.Value.ToLower();
-                Logger.Debug($"Searching inventory for {petType} pet...");
-                var inventory = UB.Core.WorldFilter.GetInventory();
-                Logger.Debug($"Inventory count: {inventory.Count}");
-                
-                foreach (var item in inventory) {
-                    var itemName = item.Name?.ToLower() ?? "";
-
-                    // Look for the selected pet type
-                    if (petType == "dule") {
-                        if (itemName.Contains("dule") && itemName.Contains("box")) {
-                            // Found Dule in a Box
+                // Primary method: Use weenie ID if registered
+                if (PetWeenieId.Value != 0) {
+                    Logger.Debug($"Searching inventory for pet with Weenie ID: {PetWeenieId.Value}...");
+                    var inventory = UB.Core.WorldFilter.GetInventory();
+                    
+                    foreach (var item in inventory) {
+                        if (item.Type == PetWeenieId.Value) {
+                            Logger.Debug($"Found registered pet: {item.Name} (ID: {item.Id}, Type: {item.Type})");
                             return item;
                         }
-                    } else if (petType == "healingbuddy") {
-                        if (itemName.Contains("healing") && itemName.Contains("buddy")) {
-                            // Found Healing Buddy
-                            return item;
+                    }
+                    
+                    // Pet not found - might have been consumed/destroyed
+                    Logger.Debug($"Registered pet (Weenie ID: {PetWeenieId.Value}) not found in inventory.");
+                    Logger.WriteToChat($"Registered pet '{PetName.Value}' not found in inventory. Please re-register.");
+                    // Clear registration
+                    PetWeenieId.Value = 0;
+                    PetName.Value = "[None]";
+                    UpdateUI();
+                    return null;
+                }
+                
+                // Fallback: Use name matching for backward compatibility
+                var petType = PetType.Value.ToLower();
+                if (!string.IsNullOrEmpty(petType)) {
+                    Logger.Debug($"Searching inventory for {petType} pet (fallback method)...");
+                    var inventory = UB.Core.WorldFilter.GetInventory();
+                    
+                    foreach (var item in inventory) {
+                        var itemName = item.Name?.ToLower() ?? "";
+
+                        if (petType == "dule") {
+                            if (itemName.Contains("dule") && itemName.Contains("box")) {
+                                return item;
+                            }
+                        } else if (petType == "healingbuddy") {
+                            if (itemName.Contains("healing") && itemName.Contains("buddy")) {
+                                return item;
+                            }
                         }
                     }
                 }
 
-                // No pet found in inventory
+                // No pet found
+                Logger.Debug("No pet registered. Use 'Add Selected Pet' button to register a pet.");
                 return null;
             }
             catch (Exception ex) {
@@ -874,41 +959,96 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private void WorldFilter_CreateObject(object sender, CreateObjectEventArgs e) {
+            try {
+                // Only track if we're waiting for a pet spawn
+                if (!trackingPetSpawn || !petUseTime.HasValue) {
+                    return;
+                }
+
+                // Check if this object appeared within 5 seconds of using the pet
+                var timeSinceUse = (DateTime.Now - petUseTime.Value).TotalSeconds;
+                if (timeSinceUse > 5.0) {
+                    // Timeout - stop tracking
+                    trackingPetSpawn = false;
+                    petUseTime = null;
+                    return;
+                }
+
+                var obj = e.New;
+                if (obj == null) return;
+
+                // Check if it's an NPC within range
+                if (obj.ObjectClass == ObjectClass.Npc) {
+                    var distance = GetDistance(obj);
+                    if (distance <= PetDetectionRange.Value) {
+                        // This is likely our spawned pet
+                        spawnedPetId = obj.Id;
+                        trackingPetSpawn = false;
+                        petUseTime = null;
+                        
+                        if (UB.Plugin.Debug) {
+                            Logger.Debug($"Tracked spawned pet: {obj.Name} (ID: {obj.Id}) at distance {distance:F1}");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
         private bool IsPetActuallyOut() {
             try {
-                // Look for the pet in the world around the player within a reasonable range
-                // The pet has ObjectClass = Npc (37), not Monster
-                var petRange = PetDetectionRange.Value; // Use the configurable range
-                var petType = PetType.Value.ToLower();
-                
-                foreach (var obj in UB.Core.WorldFilter.GetByObjectClass(ObjectClass.Npc)) {
-                    var name = obj.Name?.ToLower() ?? "";
-                    bool isCorrectPet = false;
-                    
-                    if (petType == "dule") {
-                        isCorrectPet = name.Contains("shade of dule") || name.Contains("dule");
-                    } else if (petType == "healingbuddy") {
-                        isCorrectPet = name.Contains("healing buddy") || name.Contains("buddy");
-                    }
-                    
-                    if (isCorrectPet) {
-                        // Check if pet is within range
-                        var distance = GetDistance(obj);
-                        if (distance <= petRange) {
+                // Primary method: Use tracked spawned pet ID
+                if (spawnedPetId.HasValue) {
+                    var pet = UB.Core.WorldFilter[spawnedPetId.Value];
+                    if (pet != null) {
+                        var distance = GetDistance(pet);
+                        if (distance <= PetDetectionRange.Value) {
                             if (UB.Plugin.Debug) {
-                                Logger.Debug($"Found {petType} pet in world: {obj.Name} (ID: {obj.Id}) at distance {distance:F1}");
+                                Logger.Debug($"Found tracked pet in world: {pet.Name} (ID: {pet.Id}) at distance {distance:F1}");
                             }
                             return true;
                         } else {
-                            if (UB.Plugin.Debug) {
-                                Logger.Debug($"Found {petType} pet but out of range: {obj.Name} at distance {distance:F1} (max: {petRange})");
+                            // Pet out of range - clear tracking
+                            spawnedPetId = null;
+                        }
+                    } else {
+                        // Pet no longer exists - clear tracking
+                        spawnedPetId = null;
+                    }
+                }
+
+                // Fallback: Use name matching for backward compatibility
+                var petType = PetType.Value.ToLower();
+                if (!string.IsNullOrEmpty(petType)) {
+                    var petRange = PetDetectionRange.Value;
+                    
+                    foreach (var obj in UB.Core.WorldFilter.GetByObjectClass(ObjectClass.Npc)) {
+                        var name = obj.Name?.ToLower() ?? "";
+                        bool isCorrectPet = false;
+                        
+                        if (petType == "dule") {
+                            isCorrectPet = name.Contains("shade of dule") || name.Contains("dule");
+                        } else if (petType == "healingbuddy") {
+                            isCorrectPet = name.Contains("healing buddy") || name.Contains("buddy");
+                        }
+                        
+                        if (isCorrectPet) {
+                            var distance = GetDistance(obj);
+                            if (distance <= petRange) {
+                                if (UB.Plugin.Debug) {
+                                    Logger.Debug($"Found {petType} pet in world (fallback): {obj.Name} (ID: {obj.Id}) at distance {distance:F1}");
+                                }
+                                return true;
                             }
                         }
                     }
                 }
                 
                 if (UB.Plugin.Debug) {
-                    Logger.Debug($"No {petType} pet found in world within range");
+                    Logger.Debug("No pet found in world within range");
                 }
                 return false;
             }
@@ -1069,6 +1209,16 @@ namespace UtilityBelt.Tools {
                     if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyAutoDespawn");
                 }
 
+                // Update registered pet info
+                if (UIHealingBuddyPetInfo != null) {
+                    if (PetWeenieId.Value != 0) {
+                        UIHealingBuddyPetInfo.Text = $"Registered Pet: {PetName.Value} (ID: {PetWeenieId.Value})";
+                    } else {
+                        UIHealingBuddyPetInfo.Text = "Registered Pet: [None] - Click 'Add Selected Pet' to register";
+                    }
+                    if (UB.Plugin.Debug) Logger.Debug("Updated UIHealingBuddyPetInfo");
+                }
+
                 UpdateStatusText();
             }
             catch (Exception ex) {
@@ -1118,7 +1268,14 @@ namespace UtilityBelt.Tools {
         private void ShowStatus() {
             WriteToChat($"=== Healing Buddy Status ===");
             WriteToChat($"Tool Enabled: {Enabled.Value}");
-            WriteToChat($"Pet Type: {PetType.Value}");
+            if (PetWeenieId.Value != 0) {
+                WriteToChat($"Registered Pet: {PetName.Value} (Weenie ID: {PetWeenieId.Value})");
+            } else {
+                WriteToChat($"Registered Pet: [None] - Use 'Add Selected Pet' button to register");
+                if (!string.IsNullOrEmpty(PetType.Value)) {
+                    WriteToChat($"Pet Type (legacy): {PetType.Value}");
+                }
+            }
             WriteToChat($"Health Threshold: {HealthThresholdPercent.Value}%");
             WriteToChat($"Heal Cooldown: {HealCooldownSeconds.Value}s");
             WriteToChat($"Auto Despawn: {AutoDespawnPet.Value}");
@@ -1128,6 +1285,9 @@ namespace UtilityBelt.Tools {
             WriteToChat($"Pet Is Out: {petIsOut}");
             WriteToChat($"Heal In Progress: {healInProgress}");
             WriteToChat($"Heal Attempt Count: {healAttemptCount}");
+            if (spawnedPetId.HasValue) {
+                WriteToChat($"Tracked Spawned Pet ID: {spawnedPetId.Value}");
+            }
             
             // Check current health
             var currentHealth = GetCurrentHealthRaw();
@@ -1142,7 +1302,8 @@ namespace UtilityBelt.Tools {
             
             // Check for healing pet
             var healingPet = FindHealingPet();
-            WriteToChat($"{PetType.Value} Pet Found: {(healingPet != null ? $"Yes (ID: {healingPet.Id})" : "No")}");
+            var petDisplayName = PetWeenieId.Value != 0 ? PetName.Value : (string.IsNullOrEmpty(PetType.Value) ? "Pet" : PetType.Value);
+            WriteToChat($"{petDisplayName} Found: {(healingPet != null ? $"Yes (ID: {healingPet.Id})" : "No")}");
         }
         #endregion
 
@@ -1161,6 +1322,9 @@ namespace UtilityBelt.Tools {
                     }
                     if (UB?.Core != null) {
                         UB.Core.ChatBoxMessage -= ChatBoxMessage_Handler;
+                    }
+                    if (UB?.Core?.WorldFilter != null) {
+                        UB.Core.WorldFilter.CreateObject -= WorldFilter_CreateObject;
                     }
                 }
 

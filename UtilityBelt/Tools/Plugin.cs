@@ -1,28 +1,31 @@
+using AcClient;
 using Antlr4.Runtime;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using Decal.Filters;
+using Hellosam.Net.Collections;
+using LiteDB;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using UBHelper;
+using UtilityBelt.Common.Enums;
 using UtilityBelt.Lib;
 using UtilityBelt.Lib.Constants;
 using UtilityBelt.Lib.Dungeon;
 using UtilityBelt.Lib.Expressions;
 using UtilityBelt.Lib.Settings;
-using static UtilityBelt.Tools.VTankControl;
 using UtilityBelt.Service.Lib.Settings;
-using System.Collections.ObjectModel;
-using Hellosam.Net.Collections;
-using System.Diagnostics;
-using UtilityBelt.Common.Enums;
+using static AcClient.gmCGAppearancePage;
+using static UtilityBelt.Tools.VTankControl;
 using ChatMessageType = UtilityBelt.Lib.Settings.ChatMessageType;
-using AcClient;
 
 namespace UtilityBelt.Tools {
     public class DelayedCommand {
@@ -70,8 +73,8 @@ namespace UtilityBelt.Tools {
         readonly private List<DelayedCommand> delayedCommands = new List<DelayedCommand>();
         readonly private List<DelayedExpression> delayedExpressions = new List<DelayedExpression>();
 
-        // Combat busy state tracking: 0=idle, 1=casting, 2=melee, 3=missile
-        private int combatBusyState = 0;
+        // Magic casting busy state tracking: 0=idle, 1=casting
+        private int combatBusyState = 0; // 0 = Idle, 1 = Casting
         private DateTime? combatBusyStartTime = null;
         
         // Track when 0xF74E is received to delay clearing casting state until visual animation ends
@@ -921,7 +924,7 @@ namespace UtilityBelt.Tools {
                                 combatBusyState = 1; // Casting
                                 combatBusyStartTime = DateTime.Now;
                                 castStartSequence = null; // Reset sequence tracking for new cast
-                                Logger.WriteToChat($"[CombatBusy] Start: Casting");
+                                Logger.Debug($"[CombatBusy] Start: Casting");
                             }
                         }
                         UB.Core.Actions.UseItem(woOne.Id, 0);
@@ -940,7 +943,7 @@ namespace UtilityBelt.Tools {
                             combatBusyState = 1; // Casting
                             combatBusyStartTime = DateTime.Now;
                             castStartSequence = null; // Reset sequence tracking for new cast
-                            Logger.WriteToChat($"[CombatBusy] Start: Casting");
+                            Logger.Debug($"[CombatBusy] Start: Casting");
                         }
                         if (UB.Core.Actions.CombatMode == CombatState.Magic && UB.Core.Actions.BusyState == 0) {
                             UB.Core.Actions.SelectItem(woTwo.Id);
@@ -1391,17 +1394,17 @@ namespace UtilityBelt.Tools {
             }
         }
         #endregion //getbusystate[]
-        #region iscombatbusy[]
-        [ExpressionMethod("iscombatbusy")]
-        [ExpressionReturn(typeof(double), "Returns the combat busy state: 0=idle, 1=casting spell, 2=melee attacking, 3=missile attacking")]
-        [Summary("Get the combat busy state of your character (0=idle, 1=casting, 2=melee, 3=missile)")]
-        [Example("iscombatbusy[]", "Returns 0 if idle, 1 if casting, 2 if melee attacking, 3 if missile attacking")]
-        public object iscombatbusy() {
+        #region iscasting[]
+        [ExpressionMethod("iscasting")]
+        [ExpressionReturn(typeof(double), "Returns the casting state: 0=idle, 1=casting spell")]
+        [Summary("Get the casting state of your character (0=idle, 1=casting)")]
+        [Example("iscasting[]", "Returns 0 if idle, 1 if casting a spell")]
+        public object iscasting() {
             // Check timeout and reset if needed
             CheckCombatBusyTimeout();
             return (double)combatBusyState;
         }
-        #endregion //iscombatbusy[]
+        #endregion //iscasting[]
         #region hexstr[number d, number h]
         [ExpressionMethod("hexstr")]
         [ExpressionParameter(0, typeof(double), "d", "the number to convert")]
@@ -2226,7 +2229,7 @@ namespace UtilityBelt.Tools {
                         combatBusyState = 1; // Casting
                         combatBusyStartTime = DateTime.Now;
                         castStartSequence = null; // Reset sequence tracking for new cast
-                        Logger.WriteToChat($"[CombatBusy] Start: Casting");
+                        Logger.Debug($"[CombatBusy] Start: Casting");
                     }
                 }
                 // Spell casting detection - traditional messages
@@ -2236,7 +2239,7 @@ namespace UtilityBelt.Tools {
                         combatBusyState = 1; // Casting
                         combatBusyStartTime = DateTime.Now;
                         castStartSequence = null; // Reset sequence tracking for new cast
-                        Logger.WriteToChat($"[CombatBusy] Start: Casting");
+                        Logger.Debug($"[CombatBusy] Start: Casting");
                     }
                 }
                 // Spell completion detection via chat messages
@@ -2249,27 +2252,7 @@ namespace UtilityBelt.Tools {
                         combatBusyStartTime = null;
                         f74EReceivedTime = null;
                         castStartSequence = null;
-                        Logger.WriteToChat($"[CombatBusy] Finish: Casting");
-                    }
-                }
-                
-                // Melee attack detection (chat-based fallback if packet detection fails)
-                if (text.Contains("you attack") || text.Contains("you swing") || text.Contains("you strike")) {
-                    // Only set if not already in a different busy state
-                    if (combatBusyState == 0) {
-                        combatBusyState = 2; // Melee attacking
-                        combatBusyStartTime = DateTime.Now;
-                        Logger.WriteToChat($"[CombatBusy] Start: Melee");
-                    }
-                }
-                
-                // Missile attack detection (chat-based fallback)
-                if (text.Contains("you fire") || text.Contains("you shoot")) {
-                    // Only set if not already in a different busy state
-                    if (combatBusyState == 0) {
-                        combatBusyState = 3; // Missile attacking
-                        combatBusyStartTime = DateTime.Now;
-                        Logger.WriteToChat($"[CombatBusy] Start: Missile");
+                        Logger.Debug($"[CombatBusy] Finish: Casting");
                     }
                 }
             }
@@ -2280,61 +2263,26 @@ namespace UtilityBelt.Tools {
 
         private void EchoFilter_ClientDispatch_CombatBusyTracker(object sender, Decal.Adapter.NetworkMessageEventArgs e) {
             try {
-                int oldState = combatBusyState;
-                double? elapsedSinceStart = combatBusyStartTime != null ? (DateTime.Now - combatBusyStartTime.Value).TotalSeconds : (double?)null;
-                
                 // Check if it's a game action packet (0xF7B1) and look inside for the action type
                 if (e.Message.Type == 0xF7B1) {
                     try {
                         int action = e.Message.Value<int>("action");
                         
-                        // Melee attack (action 0x0008)
-                        if (action == 0x0008) {
-                            if (combatBusyState != 2) {
-                                combatBusyState = 2; // Melee attacking
-                                combatBusyStartTime = DateTime.Now;
-                                Logger.WriteToChat($"[CombatBusy] Start: Melee");
-                            }
-                        }
-                        // Missile attack (action 0x0009)
-                        else if (action == 0x0009) {
-                            if (combatBusyState != 3) {
-                                combatBusyState = 3; // Missile attacking
-                                combatBusyStartTime = DateTime.Now;
-                                Logger.WriteToChat($"[CombatBusy] Start: Missile");
-                            }
-                        }
                         // Spell attack (action 0x01BF) - only when in Magic mode
-                        else if (action == 0x01BF) {
+                        if (action == 0x01BF) {
                             var combatMode = UB.Core.Actions.CombatMode;
                             if (combatMode == CombatState.Magic) {
-                                // Spell attack
                                 if (combatBusyState != 1) {
                                     combatBusyState = 1; // Casting/Spell attack
                                     combatBusyStartTime = DateTime.Now;
-                                    castStartSequence = null; // Reset sequence tracking for new cast
-                                    Logger.WriteToChat($"[CombatBusy] Start: Casting");
+                                    castStartSequence = null;
+                                    Logger.Debug($"[CombatBusy] Start: Casting");
                                 }
                             }
                         }
                     }
                     catch (Exception ex2) {
                         // Failed to read action from packet - continue
-                    }
-                }
-                // Check for direct packet types (if attacks come as direct packets, not wrapped)
-                else if (e.Message.Type == 0x0008) {
-                    if (combatBusyState != 2) {
-                        combatBusyState = 2; // Melee attacking
-                        combatBusyStartTime = DateTime.Now;
-                        Logger.WriteToChat($"[CombatBusy] Start: Melee");
-                    }
-                }
-                else if (e.Message.Type == 0x0009) {
-                    if (combatBusyState != 3) {
-                        combatBusyState = 3; // Missile attacking
-                        combatBusyStartTime = DateTime.Now;
-                        Logger.WriteToChat($"[CombatBusy] Start: Missile");
                     }
                 }
             }
@@ -2345,192 +2293,77 @@ namespace UtilityBelt.Tools {
 
         private void EchoFilter_ServerDispatch_CombatBusyTracker(object sender, NetworkMessageEventArgs e) {
             try {
-                int oldState = combatBusyState;
-                double? elapsedSinceStart = combatBusyStartTime != null ? (DateTime.Now - combatBusyStartTime.Value).TotalSeconds : (double?)null;
-                double? elapsedSinceF74E = f74EReceivedTime != null ? (DateTime.Now - f74EReceivedTime.Value).TotalSeconds : (double?)null;
-                
-                // MovementEvent packet (OpCode 0xF74C) - check for stop_completely flag
-                if (e.Message.Type == 0xF74C) {
-                    try {
-                        // Try to read flags_2 (bitfield)
-                        int movementParams = 0;
-                        bool foundParams = false;
-                        string fieldPath = "";
-                        try {
-                            movementParams = e.Message.Value<int>("flags_2");
-                            foundParams = true;
-                            fieldPath = "flags_2";
-                        }
-                        catch {
-                            try {
-                                movementParams = e.Message.Value<int>("flags");
-                                foundParams = true;
-                                fieldPath = "flags";
-                            }
-                            catch { }
-                        }
-                        
-                        if (foundParams) {
-                            // Check if stop_completely flag is set (bit 11, value 0x800)
-                            bool hasStopCompletely = (movementParams & 0x800) != 0;
-                            
-                            if (hasStopCompletely) {
-                                // stop_completely during casting indicates interruption/cancellation (when new cast attempted during existing cast)
-                                // Only clear melee/missile attacks, NOT casting (casting uses attack messages for completion)
-                                if (combatBusyState == 2 || combatBusyState == 3) {
-                                    combatBusyState = 0; // Idle
-                                    combatBusyStartTime = null;
-                                    Logger.WriteToChat($"[CombatBusy] Finish: {(oldState == 2 ? "Melee" : "Missile")}");
-                                }
-                                // When casting (state 1) or already idle (state 0), ignore stop_completely
-                            }
-                        }
-                    }
-                    catch (Exception ex2) {
-                        Logger.WriteToChat($"[CombatBusy] SERVER: 0xF74C packet exception: {ex2.Message}");
-                    }
-                }
-                
-                // 0xF74E packet - appears to signal character is idle/ready (spell completion)
-                // This appears right before the attack message, indicating spell has completed
-                if (e.Message.Type == 0xF74E) {
-                    // For casting, set fallback flag (primary signal is 0x01C7 UseDone)
-                    // For melee/missile, clear immediately
-                    if (combatBusyState == 1) {
-                        // Set fallback flag in case 0x01C7 doesn't arrive (will timeout after 5s)
-                        f74EReceivedTime = DateTime.Now;
-                    }
-                    else if (combatBusyState == 2 || combatBusyState == 3) {
-                        // Clear melee/missile immediately
-                        combatBusyState = 0; // Idle
-                        combatBusyStartTime = null;
-                        Logger.WriteToChat($"[CombatBusy] Finish: {(oldState == 2 ? "Melee" : "Missile")}");
-                    }
-                }
-                
-                // ATTACK_DONE_EVENT (OpCode 0x01A7) - clears melee and missile attacks
-                if (e.Message.Type == 0x01A7) {
-                    if (combatBusyState == 2 || combatBusyState == 3) {
-                        combatBusyState = 0; // Idle
-                        combatBusyStartTime = null;
-                        Logger.WriteToChat($"[CombatBusy] Finish: {(oldState == 2 ? "Melee" : "Missile")}");
-                    }
-                }
-                
-                // Game Event wrapper (OpCode 0xF7B0) - contains sequenced events like UseDone (0x01C7)
+                // 0xF7B0 (Game Event wrapper) - contains various events including 0x01C7 (UseDone)
                 if (e.Message.Type == 0xF7B0) {
                     try {
-                        // Read sequence number
-                        uint sequence = 0;
-                        bool foundSequence = false;
-                        try {
-                            sequence = e.Message.Value<uint>("sequence");
-                            foundSequence = true;
-                        }
-                        catch { }
+                        uint sequence = e.Message.Value<uint>("sequence");
+                        int eventType = e.Message.Value<int>("event");
                         
-                        // Try to read the event type from the GameEvent
-                        int eventType = 0;
-                        bool foundEvent = false;
-                        try {
-                            eventType = e.Message.Value<int>("event");
-                            foundEvent = true;
+                        // Track sequence for casting - set castStartSequence to first non-0x01C7 event after cast starts
+                        if (combatBusyState == 1 && castStartSequence == null && eventType != 0x01C7) {
+                            castStartSequence = sequence;
                         }
-                        catch {
+                        
+                        // 0x01C7 (UseDone) - indicates spell cast completion
+                        if (eventType == 0x01C7) {
                             try {
-                                eventType = e.Message.Value<int>("GameEvent");
-                                foundEvent = true;
-                            }
-                            catch { }
-                        }
-                        
-                        if (foundEvent) {
-                            // Set castStartSequence from non-0x01C7 events (0x01C7 events can be delayed from previous casts)
-                            // This ensures we only accept 0x01C7 events that arrive after we've seen at least one other event for this cast
-                            if (combatBusyState == 1 && eventType != 0x01C7 && castStartSequence == null && foundSequence) {
-                                castStartSequence = sequence;
-                            }
-                            
-                            // UseDone event (0x01C7) - Ready. Previous action complete
-                            if (eventType == 0x01C7) {
-                                // Check for etype field - should be WERROR_NONE (0) for successful casting
-                                int etype = -1;
-                                bool foundEtype = false;
-                                try {
-                                    etype = e.Message.Value<int>("unknown");
-                                    foundEtype = true;
-                                }
-                                catch {
-                                    try {
-                                        etype = e.Message.Value<int>("error");
-                                        foundEtype = true;
-                                    }
-                                    catch { }
-                                }
+                                int etype = e.Message.Value<int>("unknown"); // etype field is in "unknown"
                                 
-                                // Only clear casting state if etype is WERROR_NONE (0) AND sequence is valid
-                                // If etype is found and not 0 (e.g., WERROR_ACTIONS_LOCKED), do NOT clear - the action failed
-                                // If etype is not found, do NOT clear - we need explicit WERROR_NONE to clear
-                                // If castStartSequence is not set, this 0x01C7 is likely from a previous cast - ignore it
-                                // If sequence < castStartSequence, this is from a previous cast - ignore it
-                                if (combatBusyState == 1) {
-                                    // Check if castStartSequence is set - if not, this 0x01C7 is likely from a previous cast
-                                    if (castStartSequence == null) {
-                                        // Ignore - likely delayed from previous cast
-                                    }
-                                    // Check sequence number - only accept if sequence >= castStartSequence
-                                    else if (foundSequence && sequence < castStartSequence.Value) {
-                                        // Ignore - this is from a previous cast
-                                    }
-                                    else if (foundEtype && etype == 0) {
-                                        // etype = WERROR_NONE and sequence is valid - cast completed successfully, clear state
+                                // Only clear if etype == 0 (WERROR_NONE = successful completion)
+                                // AND castStartSequence is set AND sequence >= castStartSequence
+                                // Don't clear on interruption/failure - starting another action can interrupt, so we shouldn't treat that as completion
+                                if (castStartSequence != null && sequence >= castStartSequence.Value) {
+                                    if (etype == 0) {
+                                        // Successful completion
                                         combatBusyState = 0; // Idle
                                         combatBusyStartTime = null;
+                                        castStartSequence = null;
                                         f74EReceivedTime = null;
-                                        castStartSequence = null; // Clear sequence tracking
-                                        Logger.WriteToChat($"[CombatBusy] Finish: Casting");
+                                        Logger.Debug($"[CombatBusy] Finish: Casting (success)");
                                     }
-                                    // Otherwise ignore (etype != 0 or not found)
+                                    else {
+                                        // Interruption or failure - don't clear state, let timeout handle it or wait for successful completion
+                                        Logger.Debug($"[CombatBusy] Casting interrupted/failed (etype=0x{etype:X8}), not clearing state");
+                                    }
                                 }
-                            }
-                        }
-                    }
-                    catch (Exception ex2) {
-                        // Silently ignore exceptions
-                    }
-                }
-                // Legacy: Direct 0x01C7 packet (if not wrapped in 0xF7B0)
-                // Try to read etype from "unknown" field, but if we can't, we can't verify WERROR_NONE so don't clear
-                else if (e.Message.Type == 0x01C7) {
-                    try {
-                        int etype = -1;
-                        bool foundEtype = false;
-                        try {
-                            etype = e.Message.Value<int>("unknown");
-                            foundEtype = true;
-                        }
-                        catch {
-                            try {
-                                etype = e.Message.Value<int>("error");
-                                foundEtype = true;
                             }
                             catch { }
                         }
+                    }
+                    catch { }
+                }
+                // 0xF74E (Ready signal) - indicates player is ready after an action
+                else if (e.Message.Type == 0xF74E) {
+                    if (combatBusyState == 1) {
+                        // For casting, track F74E time for fallback timeout
+                        f74EReceivedTime = DateTime.Now;
+                    }
+                }
+                // Legacy 0x01C7 (direct UseDone packet, not wrapped in 0xF7B0)
+                else if (e.Message.Type == 0x01C7) {
+                    try {
+                        int etype = e.Message.Value<int>("unknown");
+                        uint sequence = e.Message.Value<uint>("sequence");
                         
-                        if (combatBusyState == 1) {
-                            if (foundEtype && etype == 0) {
-                                // etype = WERROR_NONE - cast completed successfully, clear state
+                        // Only clear if etype == 0 (WERROR_NONE = successful completion)
+                        // AND castStartSequence is set AND sequence >= castStartSequence
+                        // Don't clear on interruption/failure - starting another action can interrupt, so we shouldn't treat that as completion
+                        if (castStartSequence != null && sequence >= castStartSequence.Value) {
+                            if (etype == 0) {
+                                // Successful completion
                                 combatBusyState = 0; // Idle
                                 combatBusyStartTime = null;
+                                castStartSequence = null;
                                 f74EReceivedTime = null;
-                                Logger.WriteToChat($"[CombatBusy] Finish: Casting");
+                                Logger.Debug($"[CombatBusy] Finish: Casting (success)");
                             }
-                            // Otherwise ignore (etype != 0 or not found)
+                            else {
+                                // Interruption or failure - don't clear state, let timeout handle it or wait for successful completion
+                                Logger.Debug($"[CombatBusy] Casting interrupted/failed (etype=0x{etype:X8}), not clearing state");
+                            }
                         }
                     }
-                    catch (Exception ex2) {
-                        // Silently ignore exceptions
-                    }
+                    catch { }
                 }
             }
             catch (Exception ex) {
@@ -2547,6 +2380,36 @@ namespace UtilityBelt.Tools {
             }
         }
 
+        private string FormatMessageValue(object value) {
+            if (value == null) return "null";
+            
+            if (value is int || value is uint || value is short || value is ushort) {
+                long longVal = Convert.ToInt64(value);
+                if (longVal <= 0xFFFF) {
+                    return $"0x{longVal:X4} ({longVal})";
+                }
+                else if (longVal <= 0xFFFFFFFF) {
+                    return $"0x{longVal:X8} ({longVal})";
+                }
+                else {
+                    return $"0x{longVal:X16} ({longVal})";
+                }
+            }
+            else if (value is long || value is ulong) {
+                long longVal = Convert.ToInt64(value);
+                return $"0x{longVal:X16} ({longVal})";
+            }
+            else if (value is float || value is double) {
+                return value.ToString();
+            }
+            else if (value is bool) {
+                return value.ToString();
+            }
+            else {
+                return value.ToString();
+            }
+        }
+
         private void CheckCombatBusyTimeout() {
             // Check if 0xF74E was received and enough time has passed (fallback if 0x01C7 doesn't arrive)
             // Primary signal is 0xF7B0/0x01C7 with etype=0, this is just a fallback
@@ -2554,12 +2417,11 @@ namespace UtilityBelt.Tools {
                 TimeSpan elapsed = DateTime.Now - f74EReceivedTime.Value;
                 if (elapsed.TotalSeconds >= 5.0) {
                     // Fallback: 0x01C7 didn't arrive, use F74E delay as backup
-                    int oldState = combatBusyState;
                     combatBusyState = 0; // Idle
                     combatBusyStartTime = null;
                     f74EReceivedTime = null;
                     castStartSequence = null;
-                    Logger.WriteToChat($"[CombatBusy] Finish: Casting");
+                    Logger.Debug($"[CombatBusy] Finish: Casting");
                     return;
                 }
             }
@@ -2569,17 +2431,15 @@ namespace UtilityBelt.Tools {
 
             double elapsedSeconds = (DateTime.Now - combatBusyStartTime.Value).TotalSeconds;
             
-            // Use 5 second timeout for all states
+            // Use 5 second timeout
             double timeoutSeconds = 5.0;
 
             if (elapsedSeconds > timeoutSeconds) {
-                int oldState = combatBusyState;
-                string stateName = oldState == 1 ? "Casting" : (oldState == 2 ? "Melee" : "Missile");
                 combatBusyState = 0; // Idle
                 combatBusyStartTime = null;
                 f74EReceivedTime = null;
                 castStartSequence = null;
-                Logger.WriteToChat($"[CombatBusy] Finish: {stateName}");
+                Logger.Debug($"[CombatBusy] Finish: Casting");
             }
         }
 
