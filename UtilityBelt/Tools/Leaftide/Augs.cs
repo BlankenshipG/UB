@@ -175,12 +175,12 @@ namespace UtilityBelt.Tools {
                         individualLevelCost = 4.0 * baseLevelCost;
                     }
                     else if (i < thirdSoftCap) {
-                        // Tier 3: 16x multiplier (x16 Base Multiplier)
-                        individualLevelCost = 16.0 * baseLevelCost;
+                        // Tier 3: 8x multiplier (x8 Base Multiplier)
+                        individualLevelCost = 8.0 * baseLevelCost;
                     }
                     else if (i < fourthSoftCap) {
-                        // Tier 4: 24x multiplier (x24 Base Multiplier)
-                        individualLevelCost = 24.0 * baseLevelCost;
+                        // Tier 4: 16x multiplier (x16 Base Multiplier)
+                        individualLevelCost = 16.0 * baseLevelCost;
                     }
                     else {
                         // Beyond Tier 4: continue with 24x multiplier
