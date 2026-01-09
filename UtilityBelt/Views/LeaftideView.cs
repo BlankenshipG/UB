@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using VirindiViewService.Controls;
 using UtilityBelt.Lib;
 using VirindiViewService;
@@ -21,7 +21,7 @@ namespace UtilityBelt.Views {
         // Dictionary for button mappings - only buttons that should show status icons
         private readonly Dictionary<string, string> statusButtons = new Dictionary<string, string>() {
             { "AutoDispelEnable", "DispelTool.Enabled" },
-            { "AutoDuleHealerEnable", "HealingBuddy.Enabled" },
+            { "AutoDuleHealerEnable", "Pets.HealingEnabled" },
             { "AutoEnlightenEnabled", "Enlightenment.AutoEnlightenEnabled" },
             { "AutoChunkButton", "Leaftide.AutoChunkAetheria" },
             { "SurgingStrengthEnabled", "SurgingStrength.Enabled" },
@@ -1731,7 +1731,6 @@ namespace UtilityBelt.Views {
 
         private void SetupJewelryPage() {
             try {
-                Logger.Debug("SetupJewelryPage called");
 
                 // Get UI controls
                 jewelryCopperCheck = (HudCheckBox)view["JewelryCopperCheck"];
@@ -1805,25 +1804,29 @@ namespace UtilityBelt.Views {
                     }
                 };
 
-                // List click handler (for selecting items)
+                // List click handler (for selecting items or deleting)
                 jewelryItemList.Click += (sender, row, col) => {
                     try {
                         if (row >= 0 && row < jewelryItemList.RowCount) {
-                            selectedJewelryRow = row;
                             var rowData = jewelryItemList[row];
-                            var itemIdText = ((HudStaticText)rowData[3]).Text; // Column 3 is ItemID
-                            if (int.TryParse(itemIdText, out int itemId)) {
+                            var itemIdText = ((HudStaticText)rowData[7]).Text; // ItemID is now column 7
+                            if (!int.TryParse(itemIdText, out int itemId)) return;
+                            
+                            if (col == 0) {
+                                // Delete icon clicked - remove item from list
+                                RemoveJewelryItem(itemId, row);
+                            } else if (col == 1) {
+                                // Item name clicked - select item in game
                                 UB.Core.Actions.SelectItem(itemId);
+                                selectedJewelryRow = row;
+                                Logger.Debug($"Selected jewelry row: {row}, item: {itemId}");
                             }
-                            Logger.Debug($"Selected jewelry row: {row}");
                         }
                     }
                     catch (Exception ex) {
                         Logger.Debug($"Error handling jewelry list click: {ex.Message}");
                     }
                 };
-
-                Logger.Debug("Jewelry page setup completed");
             }
             catch (Exception ex) {
                 Logger.Debug($"SetupJewelryPage FAILED: {ex.Message}");
@@ -1838,6 +1841,26 @@ namespace UtilityBelt.Views {
                     !jewelryGreenJadeCheck.Checked && !jewelryTourmalineCheck.Checked) {
                     UpdateJewelryStatus("Please select at least one material to apply.", Color.Red);
                     return;
+                }
+
+                // Check if jewelry is running
+                if (isJewelryRunning) {
+                    // Check for active jewelry jobs in queue
+                    if (UB.AutoTinker.HasActiveJewelryJobs()) {
+                        UpdateJewelryStatus("Jewelry imbuing is in progress. Stop it first.", Color.Orange);
+                        return; // Block scanning
+                    }
+                    else {
+                        // Jobs finished but flag wasn't reset - fix it
+                        isJewelryRunning = false;
+                        UnsubscribeFromJewelryTinkerEvents();
+                    }
+                }
+
+                // Check if split arrow is running
+                if (isSplitArrowRunning) {
+                    UpdateJewelryStatus("Split arrow imbuing is running. Stop it first.", Color.Orange);
+                    return; // Block scanning
                 }
 
                 UpdateJewelryStatus("Scanning inventory for jewelry...", Color.Yellow);
@@ -1898,27 +1921,58 @@ namespace UtilityBelt.Views {
                     return;
                 }
 
+                // Count available salvage for selected materials (full bags only - 100 uses)
+                const int MAX_SALVAGE_USES = 100;
+                var inventory = UB.Core.WorldFilter.GetInventory();
+                var salvageCounts = new Dictionary<int, int>();
+                foreach (var materialId in selectedMaterials) {
+                    int count = inventory.Count(item =>
+                        item.ObjectClass == ObjectClass.Salvage &&
+                        item.Values(LongValueKey.Material, 0) == materialId &&
+                        item.Values(LongValueKey.UsesRemaining, 0) == MAX_SALVAGE_USES);
+                    salvageCounts[materialId] = count;
+                }
+
                 int itemsNeedingImbues = 0;
                 int itemsWithAllImbues = 0;
+                var totalImbuesNeeded = new Dictionary<int, int>(); // materialId -> count needed
 
                 // Only check properties on items that are fully identified
-                // Exclude trinkets (compass, goggles, scarab) as they cannot have these imbues applied
+                // Exclude trinkets (compass, goggles, scarab, watch) as they cannot have these imbues applied
+                // Only include items with workmanship (loot-gen items)
                 var identifiedItems = jewelryItems
                     .Where(item => item.HasIdData)
                     .Where(item => {
+                        // Check workmanship first (loot-gen items only)
+                        long workmanship = item.Values(LongValueKey.Workmanship, 0);
+                        if (workmanship <= 0) {
+                            Logger.Debug($"[JewelryScan] Excluding {Util.GetObjectName(item.Id)} - no workmanship (not loot-gen)");
+                            return false;
+                        }
+                        
+                        // Check if trinket
                         string itemName = Util.GetObjectName(item.Id).ToLowerInvariant();
                         bool isTrinket = itemName.Contains("compass") || 
                                         itemName.Contains("goggles") || 
-                                        itemName.Contains("scarab");
+                                        itemName.Contains("scarab") ||
+                                        itemName.Contains("watch") ||
+                                        itemName.Contains("top") ||
+                                        itemName.Contains("puzzle box");
                         if (isTrinket) {
                             Logger.Debug($"[JewelryScan] Excluding trinket: {Util.GetObjectName(item.Id)}");
                         }
                         return !isTrinket;
                     })
                     .ToList();
-                Logger.Debug($"[JewelryScan] Checking {identifiedItems.Count} identified items out of {jewelryItems.Count} total items (excluded trinkets)");
+                Logger.Debug($"[JewelryScan] Checking {identifiedItems.Count} identified items with workmanship out of {jewelryItems.Count} total items (excluded trinkets and non-loot-gen)");
                 
                 foreach (var item in identifiedItems) {
+                    // Skip equipped items - they cannot be imbued
+                    if (item.Values(LongValueKey.EquippedSlots, 0) > 0) {
+                        Logger.Debug($"[JewelryScan] Excluding equipped item: {Util.GetObjectName(item.Id)}");
+                        continue;
+                    }
+                    
                     var needsList = new List<string>();
                     var hasList = new List<string>();
                     var materialsToApply = new List<int>();
@@ -1979,15 +2033,45 @@ namespace UtilityBelt.Views {
 
                     // Only add item to list if it needs at least one material
                     if (materialsToApply.Any()) {
-                        var row = jewelryItemList.AddRow();
-                        ((HudStaticText)row[0]).Text = Util.GetObjectName(item.Id);
+                        // Sort materials by priority: Silver (1st), Copper (2nd), Green Jade (3rd), Tourmaline (4th)
+                        materialsToApply = materialsToApply.OrderBy(mid => GetMaterialPriority(mid)).ToList();
                         
-                        // Initialize material columns (1-4: Copper, Silver, GreenJade, Tourmaline)
+                        // Check if salvage is available for any of the required materials
+                        bool hasAnySalvage = false;
+                        var inventoryForCheck = UB.Core.WorldFilter.GetInventory();
+                        foreach (var materialId in materialsToApply) {
+                            bool hasSalvage = inventoryForCheck.Any(wo =>
+                                wo.ObjectClass == ObjectClass.Salvage &&
+                                wo.Values(LongValueKey.Material, 0) == materialId &&
+                                wo.Values(LongValueKey.UsesRemaining, 0) == MAX_SALVAGE_USES);
+                            if (hasSalvage) {
+                                hasAnySalvage = true;
+                                break;
+                            }
+                        }
+                        
+                        // Count imbues needed per material
+                        foreach (var materialId in materialsToApply) {
+                            if (!totalImbuesNeeded.ContainsKey(materialId)) {
+                                totalImbuesNeeded[materialId] = 0;
+                            }
+                            totalImbuesNeeded[materialId]++;
+                        }
+                        
+                        var row = jewelryItemList.AddRow();
+                        
+                        // Column 0: Delete icon
+                        ((HudPictureBox)row[0]).Image = 0x060011F8; // Red X delete icon
+                        
+                        // Column 1: Item name
+                        ((HudStaticText)row[1]).Text = Util.GetObjectName(item.Id);
+                        
+                        // Columns 2-5: Material columns (Copper, Silver, GreenJade, Tourmaline)
                         // White = not attempted, Green = applied, Red = failed
-                        var copperCol = ((HudStaticText)row[1]);
-                        var silverCol = ((HudStaticText)row[2]);
-                        var greenJadeCol = ((HudStaticText)row[3]);
-                        var tourmalineCol = ((HudStaticText)row[4]);
+                        var copperCol = ((HudStaticText)row[2]);
+                        var silverCol = ((HudStaticText)row[3]);
+                        var greenJadeCol = ((HudStaticText)row[4]);
+                        var tourmalineCol = ((HudStaticText)row[5]);
                         
                         // Set initial values based on what's needed
                         copperCol.Text = materialsToApply.Contains(UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID) ? "Cop" : "";
@@ -1999,10 +2083,18 @@ namespace UtilityBelt.Views {
                         tourmalineCol.Text = materialsToApply.Contains(UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID) ? "Tour" : "";
                         tourmalineCol.TextColor = System.Drawing.Color.White;
                         
-                        var statusText = ((HudStaticText)row[5]);
-                        statusText.Text = "Ready";
-                        statusText.TextColor = System.Drawing.Color.White;
-                        ((HudStaticText)row[6]).Text = item.Id.ToString();
+                        // Column 6: Status
+                        var statusText = ((HudStaticText)row[6]);
+                        if (!hasAnySalvage) {
+                            statusText.Text = "No Salv";
+                            statusText.TextColor = System.Drawing.Color.Orange;
+                        } else {
+                            statusText.Text = "Ready";
+                            statusText.TextColor = System.Drawing.Color.White;
+                        }
+                        
+                        // Column 7: ItemID (hidden)
+                        ((HudStaticText)row[7]).Text = item.Id.ToString();
                         
                         jewelryJobs[item.Id] = materialsToApply;
                         
@@ -2010,7 +2102,7 @@ namespace UtilityBelt.Views {
                         jewelryProgress[item.Id] = new ItemProgress {
                             ItemId = item.Id,
                             OriginalMaterials = new List<int>(materialsToApply),
-                            Status = "Ready"
+                            Status = hasAnySalvage ? "Ready" : "No Salv"
                         };
                         
                         itemsNeedingImbues++;
@@ -2021,16 +2113,72 @@ namespace UtilityBelt.Views {
                     }
                 }
 
+                // Build status message similar to split arrow
                 if (itemsNeedingImbues == 0) {
                     UpdateJewelryStatus($"All {itemsWithAllImbues} jewelry item(s) already have the selected materials applied.", Color.LimeGreen);
                 }
                 else {
-                    UpdateJewelryStatus($"Found {itemsNeedingImbues} item(s) needing imbues, {itemsWithAllImbues} already have all. Click Start to begin.", Color.LimeGreen);
+                    // Calculate total imbues needed
+                    int totalImbuesNeededCount = totalImbuesNeeded.Values.Sum();
+                    
+                    // Build material list in priority order (only show materials that are needed)
+                    var materialStatusList = new List<string>();
+                    bool hasEnough = true;
+                    bool hasAny = false;
+                    
+                    foreach (var materialId in selectedMaterials.OrderBy(mid => GetMaterialPriority(mid))) {
+                        int needed = totalImbuesNeeded.ContainsKey(materialId) ? totalImbuesNeeded[materialId] : 0;
+                        if (needed > 0) {
+                            hasAny = true;
+                            int have = salvageCounts.ContainsKey(materialId) ? salvageCounts[materialId] : 0;
+                            string materialName = GetMaterialName(materialId);
+                            string status = $"{materialName}: {have} bags";
+                            
+                            if (have < needed) {
+                                status += $" (need {needed - have} more!)";
+                                hasEnough = false;
+                            }
+                            materialStatusList.Add(status);
+                        }
+                    }
+                    
+                    string statusMsg = $"Found {itemsNeedingImbues} item(s) needing {totalImbuesNeededCount} imbues. ";
+                    statusMsg += string.Join(", ", materialStatusList);
+                    
+                    // Determine color and add suffix
+                    if (!hasAny) {
+                        statusMsg += " (NONE - cannot start!)";
+                        UpdateJewelryStatus(statusMsg, Color.Red);
+                    }
+                    else if (hasEnough) {
+                        statusMsg += " (enough)";
+                        UpdateJewelryStatus(statusMsg, Color.LimeGreen);
+                    }
+                    else {
+                        UpdateJewelryStatus(statusMsg, Color.Orange);
+                    }
                 }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
                 UpdateJewelryStatus($"Error populating list: {ex.Message}", Color.Red);
+            }
+        }
+
+        private int GetMaterialPriority(int materialId) {
+            // Priority order: Silver (1st), Copper (2nd), Green Jade (3rd), Tourmaline (4th)
+            // Lower number = higher priority
+            switch (materialId) {
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.SILVER_MATERIAL_ID:
+                    return 1;
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID:
+                    return 2;
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID:
+                    return 3;
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID:
+                    return 4;
+                default:
+                    return 99; // Other materials go last
             }
         }
 
@@ -2061,6 +2209,11 @@ namespace UtilityBelt.Views {
                     return;
                 }
 
+                if (isSplitArrowRunning) {
+                    UpdateJewelryStatus("Split arrow imbuing is running. Stop it first.", Color.Orange);
+                    return;
+                }
+
                 // Build jobs for AutoTinker
                 var tinkerJobs = new List<Tuple<int, int>>(); // itemId, materialId
                 foreach (var kvp in jewelryJobs) {
@@ -2077,8 +2230,8 @@ namespace UtilityBelt.Views {
                 // Subscribe to tinker events for UI updates
                 SubscribeToJewelryTinkerEvents();
 
-                // Queue jobs through AutoTinker
-                QueueJewelryImbues(tinkerJobs);
+                // Queue jobs through AutoTinker and auto-start them
+                QueueJewelryImbues(tinkerJobs, autoStart: true);
                 isJewelryRunning = true;
                 UpdateJewelryStatus($"Started imbuing {jewelryJobs.Count} jewelry item(s)...", Color.LimeGreen);
             }
@@ -2088,11 +2241,33 @@ namespace UtilityBelt.Views {
             }
         }
 
-        private void QueueJewelryImbues(List<Tuple<int, int>> jobs) {
+        private void QueueJewelryImbues(List<Tuple<int, int>> jobs, bool autoStart = true) {
             try {
-                Logger.WriteToChat($"Jewelry: Queuing {jobs.Count} imbue job(s)...");
-                UB.AutoTinker.QueueJewelryImbues(jobs, autoStart: true);
-                UpdateJewelryStatus($"Started processing {jobs.Count} job(s)...", Color.LimeGreen);
+                Logger.Debug($"Jewelry: Queuing {jobs.Count} imbue job(s)...");
+                var itemsBeingQueued = new HashSet<int>(jobs.Select(j => j.Item1));
+                
+                UB.AutoTinker.QueueJewelryImbues(jobs, autoStart);
+                
+                if (autoStart) {
+                    // Small delay to let jobs be created
+                    System.Threading.Thread.Sleep(50);
+                    
+                    // Check which items actually got jobs
+                    var itemsWithJobs = UB.AutoTinker.GetQueuedJewelryItemIds();
+                    
+                    // Mark items that didn't get jobs as "Out of Salv"
+                    foreach (var itemId in itemsBeingQueued) {
+                        if (!itemsWithJobs.Contains(itemId) && jewelryProgress.ContainsKey(itemId)) {
+                            var progress = jewelryProgress[itemId];
+                            if (progress.Status == "Ready") {
+                                progress.Status = "Out of Salv";
+                                UpdateJewelryItemStatus(itemId);
+                            }
+                        }
+                    }
+                    
+                    UpdateJewelryStatus($"Started processing {jobs.Count} job(s)...", Color.LimeGreen);
+                }
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -2115,6 +2290,31 @@ namespace UtilityBelt.Views {
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
+            }
+        }
+        
+        private void RemoveJewelryItem(int itemId, int rowIndex) {
+            try {
+                // Remove from jobs dictionary
+                if (jewelryJobs.ContainsKey(itemId)) {
+                    jewelryJobs.Remove(itemId);
+                }
+                
+                // Remove from progress tracking
+                if (jewelryProgress.ContainsKey(itemId)) {
+                    jewelryProgress.Remove(itemId);
+                }
+                
+                // Remove from UI list
+                if (jewelryItemList != null && rowIndex >= 0 && rowIndex < jewelryItemList.RowCount) {
+                    jewelryItemList.RemoveRow(rowIndex);
+                }
+                
+                Logger.Debug($"Removed jewelry item {itemId} from list");
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                Logger.WriteToChat("Error removing jewelry item from list.");
             }
         }
 
@@ -2212,12 +2412,58 @@ namespace UtilityBelt.Views {
         
         private void JewelryTinkerJob_Finished(object sender, EventArgs e) {
             try {
-                // Check if all jobs are done
-                if (!isJewelryRunning) {
-                    // All done - update final statuses
+                // Check if all jewelry jobs are done
+                if (!UB.AutoTinker.HasActiveJewelryJobs() && isJewelryRunning) {
+                    // All done! But first, update progress by checking actual properties
+                    // This ensures the last item's properties are checked before we stop
+                    foreach (var progress in jewelryProgress.Values) {
+                        var item = UB.Core.WorldFilter[progress.ItemId];
+                        if (item != null && item.HasIdData) {
+                            // Check which materials have been applied by checking properties
+                            var appliedMaterials = new List<int>();
+                            
+                            foreach (var materialId in progress.OriginalMaterials) {
+                                bool isApplied = false;
+                                
+                                switch (materialId) {
+                                    case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID:
+                                        // Damage Rating (property 370) = 2 means applied
+                                        isApplied = (item.Values((LongValueKey)370, 0) == 2);
+                                        break;
+                                    case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.SILVER_MATERIAL_ID:
+                                        // Critical Damage Rating (property 374) = 2 means applied
+                                        isApplied = (item.Values((LongValueKey)374, 0) == 2);
+                                        break;
+                                    case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID:
+                                        // Damage Reduction (property 371) = 2 means applied
+                                        isApplied = (item.Values((LongValueKey)371, 0) == 2);
+                                        break;
+                                    case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID:
+                                        // Critical Damage Reduction (property 375) = 2 means applied
+                                        isApplied = (item.Values((LongValueKey)375, 0) == 2);
+                                        break;
+                                }
+                                
+                                if (isApplied) {
+                                    appliedMaterials.Add(materialId);
+                                }
+                            }
+                            
+                            // Update progress tracking with final state
+                            progress.AppliedMaterials = appliedMaterials;
+                        }
+                    }
+                    
+                    // Now update the UI with the final state
                     foreach (var progress in jewelryProgress.Values) {
                         UpdateJewelryItemStatus(progress.ItemId);
                     }
+                    
+                    // All done! Clear jobs from AutoTinker queue to prevent stale jobs
+                    UB.AutoTinker.StopTinkering(); // This will clear jobs and stop any running tinker
+                    isJewelryRunning = false;
+                    UnsubscribeFromJewelryTinkerEvents();
+                    UpdateJewelryStatus("All jewelry imbuing completed!", Color.LimeGreen);
                 }
             }
             catch (Exception ex) {
@@ -2246,13 +2492,13 @@ namespace UtilityBelt.Views {
                         var rowData = jewelryItemList[row];
                         if (rowData == null) continue;
                         
-                        var rowItemIdText = ((HudStaticText)rowData[6]).Text; // ItemID is now column 6
+                        var rowItemIdText = ((HudStaticText)rowData[7]).Text; // ItemID is now column 7
                         if (int.TryParse(rowItemIdText, out int rowItemId) && rowItemId == itemId) {
-                            // Update material columns (1-4: Copper, Silver, GreenJade, Tourmaline)
-                            var copperCol = ((HudStaticText)rowData[1]);
-                            var silverCol = ((HudStaticText)rowData[2]);
-                            var greenJadeCol = ((HudStaticText)rowData[3]);
-                            var tourmalineCol = ((HudStaticText)rowData[4]);
+                            // Update material columns (2-5: Copper, Silver, GreenJade, Tourmaline)
+                            var copperCol = ((HudStaticText)rowData[2]);
+                            var silverCol = ((HudStaticText)rowData[3]);
+                            var greenJadeCol = ((HudStaticText)rowData[4]);
+                            var tourmalineCol = ((HudStaticText)rowData[5]);
                             
                             // Update each material column with color coding
                             UpdateMaterialColumn(copperCol, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID, progress);
@@ -2260,10 +2506,44 @@ namespace UtilityBelt.Views {
                             UpdateMaterialColumn(greenJadeCol, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID, progress);
                             UpdateMaterialColumn(tourmalineCol, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID, progress);
                             
-                            // Update status column (now column 5)
-                            var statusText = ((HudStaticText)rowData[5]);
+                            // Update status column (now column 6)
+                            var statusText = ((HudStaticText)rowData[6]);
                             
                             // Determine status
+                            // First check if no salvage is available
+                            if (progress.Status == "No Salv") {
+                                // Re-check salvage availability in case user added salvage
+                                var inventoryForCheck = UB.Core.WorldFilter.GetInventory();
+                                const int MAX_SALVAGE_USES_CHECK = 100; // Full salvage uses
+                                bool hasAnySalvage = false;
+                                foreach (var materialId in progress.OriginalMaterials) {
+                                    bool hasSalvage = inventoryForCheck.Any(wo =>
+                                        wo.ObjectClass == ObjectClass.Salvage &&
+                                        wo.Values(LongValueKey.Material, 0) == materialId &&
+                                        wo.Values(LongValueKey.UsesRemaining, 0) == MAX_SALVAGE_USES_CHECK);
+                                    if (hasSalvage) {
+                                        hasAnySalvage = true;
+                                        break;
+                                    }
+                                }
+                                
+                                if (!hasAnySalvage) {
+                                    statusText.Text = "No Salv";
+                                    statusText.TextColor = System.Drawing.Color.Orange;
+                                    return; // Don't update further if still no salvage
+                                } else {
+                                    // Salvage now available, change to Ready
+                                    progress.Status = "Ready";
+                                }
+                            }
+                            
+                            // Check for "Out of Salv" status
+                            if (progress.Status == "Out of Salv") {
+                                statusText.Text = "Out of Salv";
+                                statusText.TextColor = System.Drawing.Color.Orange;
+                                return; // Don't update further
+                            }
+                            
                             if (progress.AppliedMaterials.Count == progress.OriginalMaterials.Count) {
                                 progress.Status = "Success";
                                 statusText.Text = "Success";
@@ -2279,10 +2559,19 @@ namespace UtilityBelt.Views {
                                 statusText.Text = "Failed";
                                 statusText.TextColor = System.Drawing.Color.Red;
                             }
-                            else {
+                            else if (progress.Status == "Ready") {
                                 progress.Status = "Processing";
                                 statusText.Text = "Processing...";
                                 statusText.TextColor = System.Drawing.Color.Cyan;
+                            }
+                            else {
+                                // Keep current status if it's something else
+                                statusText.Text = progress.Status;
+                                if (progress.Status == "No Salv" || progress.Status == "Out of Salv") {
+                                    statusText.TextColor = System.Drawing.Color.Orange;
+                                } else {
+                                    statusText.TextColor = System.Drawing.Color.White;
+                                }
                             }
                             
                             break;
@@ -2319,7 +2608,7 @@ namespace UtilityBelt.Views {
                         var rowData = jewelryItemList[row];
                         if (rowData == null) continue;
                         
-                        var rowItemIdText = ((HudStaticText)rowData[6]).Text; // ItemID is now column 6
+                        var rowItemIdText = ((HudStaticText)rowData[7]).Text; // ItemID is now column 7
                         if (!int.TryParse(rowItemIdText, out int itemId)) continue;
                         
                         if (!jewelryProgress.ContainsKey(itemId)) continue;
@@ -2329,10 +2618,10 @@ namespace UtilityBelt.Views {
                         
                         if (item == null) {
                             // Item destroyed - update material columns and status
-                            var copperCol = ((HudStaticText)rowData[1]);
-                            var silverCol = ((HudStaticText)rowData[2]);
-                            var greenJadeCol = ((HudStaticText)rowData[3]);
-                            var tourmalineCol = ((HudStaticText)rowData[4]);
+                            var copperCol = ((HudStaticText)rowData[2]);
+                            var silverCol = ((HudStaticText)rowData[3]);
+                            var greenJadeCol = ((HudStaticText)rowData[4]);
+                            var tourmalineCol = ((HudStaticText)rowData[5]);
                             
                             // Mark all remaining materials as failed
                             foreach (var materialId in progress.OriginalMaterials) {
@@ -2350,7 +2639,7 @@ namespace UtilityBelt.Views {
                             UpdateMaterialColumn(tourmalineCol, UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID, progress);
                             
                             // Update status
-                            var statusText = ((HudStaticText)rowData[5]);
+                            var statusText = ((HudStaticText)rowData[6]);
                             statusText.Text = "Failed";
                             statusText.TextColor = System.Drawing.Color.Red;
                             progress.Status = "Failed";
@@ -2466,6 +2755,26 @@ namespace UtilityBelt.Views {
                 if (targetSplits < 0 || targetSplits > 10) {
                     UpdateSplitArrowStatus("Target must be between 0 and 10.", Color.Red);
                     return;
+                }
+
+                // Check if split arrow is running
+                if (isSplitArrowRunning) {
+                    // Check for active split arrow jobs in queue
+                    if (UB.AutoTinker.HasActiveSplitArrowJobs()) {
+                        UpdateSplitArrowStatus("Split arrow imbuing is in progress. Stop it first.", Color.Orange);
+                        return; // Block scanning
+                    }
+                    else {
+                        // Jobs finished but flag wasn't reset - fix it
+                        isSplitArrowRunning = false;
+                        UnsubscribeFromTinkerEvents();
+                    }
+                }
+
+                // Check if jewelry is running
+                if (isJewelryRunning) {
+                    UpdateSplitArrowStatus("Jewelry imbuing is running. Stop it first.", Color.Orange);
+                    return; // Block scanning
                 }
 
                 UpdateSplitArrowStatus("Scanning inventory for missile weapons and white quartz...", Color.Yellow);
@@ -2594,13 +2903,13 @@ namespace UtilityBelt.Views {
                         UpdateSplitArrowStatus(statusMsg, Color.LimeGreen);
                     }
                     else if (whiteQuartzCount > 0) {
-                        statusMsg += $" ⚠ (need {totalImbuesToAdd - whiteQuartzCount} more!)";
+                        statusMsg += $" (need {totalImbuesToAdd - whiteQuartzCount} more!)";
                         UpdateSplitArrowStatus(statusMsg, Color.Orange);
                         Logger.WriteToChat($"[WARNING] Only have {whiteQuartzCount} white quartz, but need {totalImbuesToAdd} total!");
                         Logger.WriteToChat($"Will imbue {whiteQuartzCount} splits, then need to get more salvage.");
                     }
                     else {
-                        statusMsg += " ✗ (NONE - cannot start!)";
+                        statusMsg += " (NONE - cannot start!)";
                         UpdateSplitArrowStatus(statusMsg, Color.Red);
                         Logger.WriteToChat("[ERROR] No white quartz salvage! Get some before starting.");
                     }
@@ -2619,6 +2928,11 @@ namespace UtilityBelt.Views {
             try {
                 if (isSplitArrowRunning) {
                     UpdateSplitArrowStatus("Already running!", Color.Orange);
+                    return;
+                }
+
+                if (isJewelryRunning) {
+                    UpdateSplitArrowStatus("Jewelry imbuing is running. Stop it first.", Color.Orange);
                     return;
                 }
 
@@ -3089,7 +3403,7 @@ namespace UtilityBelt.Views {
                         // Check if any Leaftide tools are enabled
                         try {
                             if (UB.DispelTool != null && UB.DispelTool.Enabled.Value) anyToolEnabled = true;
-                            if (UB.HealingBuddy != null && UB.HealingBuddy.Enabled.Value) anyToolEnabled = true;
+                            if (UB.Pets != null && (UB.Pets.HealingEnabled.Value || UB.Pets.StaminaEnabled.Value || UB.Pets.CosmeticKeepOut.Value)) anyToolEnabled = true;
                             if (UB.SurgingStrength != null && UB.SurgingStrength.Enabled.Value) anyToolEnabled = true;
                             if (UB.Enlightenment != null && UB.Enlightenment.AutoEnlightenEnabled.Value) anyToolEnabled = true;
                             if (UB.StatusHUD != null && UB.StatusHUD.Enabled.Value) anyToolEnabled = true;

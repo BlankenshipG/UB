@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Salvage;
@@ -146,6 +146,9 @@ The Rend All button will automatically do the following:
         HudCombo AutoImbueDmgTypeCombo;
         HudButton AutoImbueRefreshListButton;
         HudButton AutoImbueAllButton;
+        HudCheckBox AutoImbueExcludeMissile;
+        HudCheckBox AutoImbueExcludeWand;
+        HudCheckBox AutoImbueExcludeMelee;
         Dictionary<string, int> DefaultImbueList = new Dictionary<string, int>();
 
         internal DataTable tinkerDT = new DataTable();
@@ -182,6 +185,15 @@ The Rend All button will automatically do the following:
 
         [Summary("Enable Leaftide-specific tinkering features")]
         public readonly Setting<bool> UseLeaftideRules = new Setting<bool>(false);
+
+        [Summary("Exclude missile weapons from bulk imbue")]
+        public readonly Setting<bool> ExcludeMissileWeapons = new Setting<bool>(false);
+
+        [Summary("Exclude wand/staff/orb weapons from bulk imbue")]
+        public readonly Setting<bool> ExcludeWandWeapons = new Setting<bool>(false);
+
+        [Summary("Exclude melee weapons from bulk imbue")]
+        public readonly Setting<bool> ExcludeMeleeWeapons = new Setting<bool>(false);
         #endregion
 
         #region Server Configuration
@@ -340,6 +352,24 @@ The Rend All button will automatically do the following:
 
             AutoImbueAllButton = GetCachedUIElement<HudButton>("AutoImbueAllButton");
             AutoImbueAllButton.Hit += AutoImbueAllButton_Hit;
+
+            AutoImbueExcludeMissile = GetCachedUIElement<HudCheckBox>("AutoImbueExcludeMissile");
+            if (AutoImbueExcludeMissile != null) {
+                AutoImbueExcludeMissile.Checked = ExcludeMissileWeapons.Value;
+                AutoImbueExcludeMissile.Change += AutoImbueExcludeMissile_Change;
+            }
+
+            AutoImbueExcludeWand = GetCachedUIElement<HudCheckBox>("AutoImbueExcludeWand");
+            if (AutoImbueExcludeWand != null) {
+                AutoImbueExcludeWand.Checked = ExcludeWandWeapons.Value;
+                AutoImbueExcludeWand.Change += AutoImbueExcludeWand_Change;
+            }
+
+            AutoImbueExcludeMelee = GetCachedUIElement<HudCheckBox>("AutoImbueExcludeMelee");
+            if (AutoImbueExcludeMelee != null) {
+                AutoImbueExcludeMelee.Checked = ExcludeMeleeWeapons.Value;
+                AutoImbueExcludeMelee.Change += AutoImbueExcludeMelee_Change;
+            }
         }
 
         private void SelectDefaultSalvage(string dmgType) {
@@ -429,6 +459,39 @@ The Rend All button will automatically do the following:
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void AutoImbueExcludeMissile_Change(object sender, EventArgs e) {
+            try {
+                ExcludeMissileWeapons.Value = AutoImbueExcludeMissile.Checked;
+                // Only refresh if not currently scanning or running imbues
+                if (!isPopulating && !isRunning) {
+                    PopulateAutoImbue();
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void AutoImbueExcludeWand_Change(object sender, EventArgs e) {
+            try {
+                ExcludeWandWeapons.Value = AutoImbueExcludeWand.Checked;
+                // Only refresh if not currently scanning or running imbues
+                if (!isPopulating && !isRunning) {
+                    PopulateAutoImbue();
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
+        private void AutoImbueExcludeMelee_Change(object sender, EventArgs e) {
+            try {
+                ExcludeMeleeWeapons.Value = AutoImbueExcludeMelee.Checked;
+                // Only refresh if not currently scanning or running imbues
+                if (!isPopulating && !isRunning) {
+                    PopulateAutoImbue();
+                }
+            }
+            catch (Exception ex) { Logger.LogException(ex); }
+        }
+
         public void RefreshForServerChange() {
             try {
                 Logger.WriteToChat("AutoTinker: Refreshing UI for server type change...");
@@ -472,6 +535,14 @@ The Rend All button will automatically do the following:
                 tinkerJobManager.AutoImbueListFinished += AutoImbueList_Finished;
                 tinkerJobManager.AutoImbueListChanged += AutoImbueList_Changed;
                 WriteToChat("done scanning");
+                
+                // Pass exclusion settings to TinkerJobManager
+                tinkerJobManager.SetObjectClassExclusions(
+                    ExcludeMissileWeapons.Value,
+                    ExcludeWandWeapons.Value,
+                    ExcludeMeleeWeapons.Value
+                );
+                
                 tinkerJobManager.CreatePossibleMaterialList(salList, false);
                 tinkerJobManager.CreateTinkerableItemsList(TinkerableItemDict, dmgType.Text, salType.Text);
                 itemsToId.Clear();
@@ -525,6 +596,14 @@ The Rend All button will automatically do the following:
                 
                 tinkerJobManager.AutoImbueListFinished += AutoImbueList_Finished;
                 tinkerJobManager.AutoImbueListChanged += AutoImbueList_Changed;
+                
+                // Pass exclusion settings to TinkerJobManager
+                tinkerJobManager.SetObjectClassExclusions(
+                    ExcludeMissileWeapons.Value,
+                    ExcludeWandWeapons.Value,
+                    ExcludeMeleeWeapons.Value
+                );
+                
                 tinkerJobManager.CreatePossibleMaterialList(null, true);
                 WriteToChat("done scanning");
                 tinkerJobManager.CreateTinkerableItemsList(TinkerableItemDict, null, null, true);
@@ -1311,6 +1390,52 @@ The Rend All button will automatically do the following:
         }
 
         /// <summary>
+        /// Checks if there are any active jewelry jobs in the queue
+        /// </summary>
+        public bool HasActiveJewelryJobs() {
+            try {
+                return tinkerJobManager.jobs.Any(job => {
+                    var item = CoreManager.Current.WorldFilter[job.itemID];
+                    return item != null && item.ObjectClass == ObjectClass.Jewelry;
+                });
+            }
+            catch {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Checks if there are any active split arrow jobs (missile weapons) in the queue
+        /// </summary>
+        public bool HasActiveSplitArrowJobs() {
+            try {
+                return tinkerJobManager.jobs.Any(job => {
+                    var item = CoreManager.Current.WorldFilter[job.itemID];
+                    return item != null && item.ObjectClass == ObjectClass.MissileWeapon;
+                });
+            }
+            catch {
+                return false;
+            }
+        }
+        
+        public HashSet<int> GetQueuedJewelryItemIds() {
+            var itemIds = new HashSet<int>();
+            try {
+                foreach (var job in tinkerJobManager.jobs) {
+                    var item = CoreManager.Current.WorldFilter[job.itemID];
+                    if (item != null && item.ObjectClass == ObjectClass.Jewelry) {
+                        itemIds.Add(job.itemID);
+                    }
+                }
+            }
+            catch {
+                // Ignore errors
+            }
+            return itemIds;
+        }
+
+        /// <summary>
         /// Queue jewelry imbues for jewelry items
         /// </summary>
         /// <param name="itemMaterialPairs">List of tuples: (itemId, materialId)</param>
@@ -1370,9 +1495,9 @@ The Rend All button will automatically do the following:
                     }
 
                     if (missingMaterials.Any()) {
-                        Logger.WriteToChat("[WARNING] Not enough salvage for all jobs:");
+                        Logger.Debug("[WARNING] Not enough salvage for all jobs:");
                         foreach (var msg in missingMaterials) {
-                            Logger.WriteToChat($"  - {msg}");
+                            Logger.Debug($"  - {msg}");
                         }
                     }
 
@@ -1400,6 +1525,15 @@ The Rend All button will automatically do the following:
                         
                         var item = CoreManager.Current.WorldFilter[itemId];
                         if (item == null) continue;
+                        
+                        // Skip equipped items - they cannot be imbued
+                        if (item.Values(LongValueKey.EquippedSlots, 0) > 0) {
+                            Logger.Debug($"[AutoTinker] Skipping equipped item for jewelry imbuing: {Util.GetObjectName(itemId)}");
+                            continue;
+                        }
+
+                        // Sort materials by priority: Silver (1st), Copper (2nd), Green Jade (3rd), Tourmaline (4th)
+                        materialIds = materialIds.OrderBy(mid => GetJewelryMaterialPriority(mid)).ToList();
 
                         // Find salvage for each material (excluding already assigned salvages)
                         // Create job with only available materials - don't skip item if some are missing
@@ -1437,35 +1571,52 @@ The Rend All button will automatically do the following:
                             if (missingMaterialsForItem.Count > 0) {
                                 // Log which materials were skipped for this item
                                 var missingNames = missingMaterialsForItem.Select(mid => GetJewelryMaterialName(mid));
-                                Logger.WriteToChat($"[INFO] Item {Util.GetObjectName(itemId)}: Skipping {string.Join(", ", missingNames)} (not available), applying {salvages.Count} material(s)");
+                                Logger.Debug($"[INFO] Item {Util.GetObjectName(itemId)}: Skipping {string.Join(", ", missingNames)} (not available), applying {salvages.Count} material(s)");
                             }
                         }
                         else {
                             // No salvage available for this item at all
                             jobsSkipped++;
                             var missingNames = materialIds.Select(mid => GetJewelryMaterialName(mid));
-                            Logger.WriteToChat($"[WARNING] Item {Util.GetObjectName(itemId)}: Skipped - no salvage available for {string.Join(", ", missingNames)}");
+                            Logger.Debug($"[WARNING] Item {Util.GetObjectName(itemId)}: Skipped - no salvage available for {string.Join(", ", missingNames)}");
                         }
                     }
                     
                     if (jobsSkipped > 0) {
-                        Logger.WriteToChat($"[WARNING] Skipped {jobsSkipped} job(s) due to missing salvage. Created {jobsCreated} job(s).");
+                        Logger.Debug($"[WARNING] Skipped {jobsSkipped} job(s) due to missing salvage. Created {jobsCreated} job(s).");
                     }
                     else if (jobsCreated > 0) {
-                        Logger.WriteToChat($"Created {jobsCreated} jewelry imbue job(s).");
+                        Logger.Debug($"Created {jobsCreated} jewelry imbue job(s).");
                     }
                     
                     itemsToId.Clear();
                     
                     // Auto-start if requested
                     if (autoStart) {
-                        StartJewelryImbuing(); // Use jewelry-specific start method
+                        StartJewelryImbuing(); // This will call tinkerJobManager.Start()
                     }
                 });
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
                 Logger.WriteToChat($"Error queueing jewelry imbues: {ex.Message}");
+            }
+        }
+
+        private int GetJewelryMaterialPriority(int materialId) {
+            // Priority order: Silver (1st), Copper (2nd), Green Jade (3rd), Tourmaline (4th)
+            // Lower number = higher priority
+            switch (materialId) {
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.SILVER_MATERIAL_ID:
+                    return 1;
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.COPPER_MATERIAL_ID:
+                    return 2;
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.GREEN_JADE_MATERIAL_ID:
+                    return 3;
+                case UtilityBelt.Lib.Tinker.LeaftideImbueHelper.TOURMALINE_MATERIAL_ID:
+                    return 4;
+                default:
+                    return 99; // Other materials go last
             }
         }
 

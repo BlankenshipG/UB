@@ -438,7 +438,7 @@ namespace UtilityBelt.Tools {
                 Logger.WriteToChat($"    Leaftide: {(UB.Leaftide != null ? "Available" : "Missing")}");
                 Logger.WriteToChat($"    AutoDispel: {(UB.DispelTool != null ? "Available" : "Missing")}");
                 Logger.WriteToChat($"    SurgingStrength: {(UB.SurgingStrength != null ? "Available" : "Missing")}");
-                Logger.WriteToChat($"    HealingBuddy: {(UB.HealingBuddy != null ? "Available" : "Missing")}");
+                Logger.WriteToChat($"    Pets: {(UB.Pets != null ? "Available" : "Missing")}");
                 Logger.WriteToChat($"    XPCalculator: {(UB.XPCalculator != null ? "Available" : "Missing")}");
                 
                 if (currentView?.view != null) {

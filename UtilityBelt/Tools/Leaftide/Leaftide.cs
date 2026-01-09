@@ -1,4 +1,4 @@
-﻿using AcClient;
+using AcClient;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using Decal.Filters;
@@ -660,9 +660,14 @@ namespace UtilityBelt.Tools.Leaftide {
                 Logger.Debug($"[Leaftide]   canClap: {canClap}");
 
                 // Update chunk flag using queues instead of scanning inventory
-                bool hasAnyAetheria = chunkableAetheria.Any(a => ShouldChunkAetheria(a));
+                // Only check items with ID data to prevent chunking before data is loaded
+                bool hasAnyAetheria = chunkableAetheria
+                    .Where(a => a.HasIdData)
+                    .Any(a => ShouldChunkAetheria(a));
                 Logger.Debug($"[Leaftide] About to validate corrupted weapons from queue...");
-                bool hasAnyCorruptedWep = chunkableCorruptedWeapons.Any(i => IsValidCorruptedWep(i));
+                bool hasAnyCorruptedWep = chunkableCorruptedWeapons
+                    .Where(i => i.HasIdData)
+                    .Any(i => IsValidCorruptedWep(i));
                 Logger.Debug($"[Leaftide] Finished validating corrupted weapons from queue, result: {hasAnyCorruptedWep}");
 
                 canChunk = hasAnyAetheria && (!AutoClapEnabled.Value || !canClap); // Only chunk if we can't/won't clap
@@ -1133,12 +1138,19 @@ namespace UtilityBelt.Tools.Leaftide {
                 var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
                 var allAetheria = chunkableAetheria; // Use queue instead of scanning inventory
 
-                if (UB.Assessor.NeedsInventoryData(allAetheria.Select(a => a.Id))) {
+                // Filter to only items with ID data before checking if they should be chunked
+                var aetheriaWithData = allAetheria.Where(a => a.HasIdData).ToList();
+                if (aetheriaWithData.Count == 0) {
+                    Logger.Debug("[AutoChunk] No aetheria with ID data available yet");
+                    return;
+                }
+
+                if (UB.Assessor.NeedsInventoryData(aetheriaWithData.Select(a => a.Id))) {
                     Logger.Debug("[AutoChunk] Waiting for aetheria data to load (assessor)");
                     return;
                 }
 
-                var eligibleAetheria = allAetheria
+                var eligibleAetheria = aetheriaWithData
                     .Where(a => ShouldChunkAetheria(a))
                     .FirstOrDefault();
 
@@ -1164,7 +1176,10 @@ namespace UtilityBelt.Tools.Leaftide {
                 // Only now do we need to assess aetheria levels for chunking
                 var hammer = Util.FindInventoryObjectByName("Lugian Aetheria Hammer", false);
 
-                var corruptedWep = chunkableCorruptedWeapons.FirstOrDefault(); // Use queue instead of scanning inventory
+                // Filter to only weapons with ID data before checking if they should be chunked
+                var corruptedWep = chunkableCorruptedWeapons
+                    .Where(w => w.HasIdData)
+                    .FirstOrDefault(); // Use queue instead of scanning inventory
                 
                 if (hammer != null && corruptedWep != null) {
                     // Double-check loot profile rule before chunking

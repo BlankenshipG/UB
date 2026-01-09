@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Salvage;
@@ -358,7 +358,7 @@ namespace UtilityBelt.Lib.Tinker {
                     }
                     else {
                         // Max retries exceeded, give up and move to next job
-                        Logger.WriteToChat($"[TinkerJob] ⚠ Gave up on {tinkeringItemName} after {MAX_RETRY_ATTEMPTS} attempts with no response.");
+                        Logger.WriteToChat($"[TinkerJob] WARNING: Gave up on {tinkeringItemName} after {MAX_RETRY_ATTEMPTS} attempts with no response.");
                         UnsubscribeFromEvents();
                         TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     }
@@ -456,7 +456,7 @@ namespace UtilityBelt.Lib.Tinker {
                 bool weaponDestroyed = (weapon == null);
                 
                 if (weaponDestroyed) {
-                    Logger.WriteToChat($"⚠ Weapon destroyed during tinkering - stopping all jobs for this weapon");
+                    Logger.WriteToChat($"WARNING: Weapon destroyed during tinkering - stopping all jobs for this weapon");
                 }
                 else {
                     // Weapon still exists - could be salvage issue or other failure
@@ -514,13 +514,22 @@ namespace UtilityBelt.Lib.Tinker {
                         Logger.Debug($"[TinkerJob] ProcessCannotBeUsed: currentItem.Name={currentItem.Name}, nameMatches={nameMatches}");
                         
                         if (nameMatches) {
-                            Logger.Debug($"[TinkerJob] Item {tinkeringItemName} cannot use this salvage - treating as failure (item may already have this imbue or doesn't support it)");
-                            // Treat as failure - the item either already has this imbue or doesn't support it
-                            // Use the same pattern as ProcessCraftFailure
+                            Logger.Debug($"[TinkerJob] Item {tinkeringItemName} cannot use this salvage - skipping (item may already have this imbue or doesn't support it)");
+                            // Treat as skip - the item either already has this imbue or doesn't support it
+                            // The salvage has already been removed from salvageToBeApplied in ExecuteTinker()
                             SendTinkerJobEvent(tinkeringSalvageId, false);
-                            tinkerRetryCount = 0; // Reset retry counter on failure
-                            UnsubscribeFromEvents(); // Unsubscribe from all events including RenderFrame
-                            TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                            tinkerRetryCount = 0; // Reset retry counter
+                            tinking = false;
+                            
+                            // Continue to next salvage if available (similar to HandleSuccessfulTinker)
+                            UnsubscribeFromEvents(); // Unsubscribe from current events
+                            if (activeJob.salvageToBeApplied.Count > 0) {
+                                DoNextTink(); // Continue to next salvage
+                            }
+                            else {
+                                // No more salvages, finish the job
+                                TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                            }
                             return true;
                         }
                     }

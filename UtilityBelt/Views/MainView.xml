@@ -119,9 +119,9 @@
           </page>
           <page label="Imbue">
             <control progid="DecalControls.FixedLayout" clipped="">
-              <control progid="DecalControls.List" name="AutoImbueList" left="0" top="70" width="400" height="140">
-                <column progid="DecalControls.TextColumn" name="AutoImbueTinkCount" fixedwidth="50" text="" />
-                <column progid="DecalControls.TextColumn" name="AutoImbueItemName" fixedwidth="120"/>
+              <control progid="DecalControls.List" name="AutoImbueList" left="0" top="90" width="400" height="138">
+                <column progid="DecalControls.TextColumn" name="AutoImbueTinkCount" fixedwidth="20" text="" />
+                <column progid="DecalControls.TextColumn" name="AutoImbueItemName" fixedwidth="150"/>
                 <column progid="DecalControls.TextColumn" name="AutoImbueSalvage" fixedwidth="140" text="" />
                 <column progid="DecalControls.TextColumn" name="AutoImbueSuccessPercent" fixedwidth="50" text="" />
                 <column progid="DecalControls.TextColumn" name="AutoImbueSalvID" fixedwidth="0" text="" />
@@ -132,14 +132,17 @@
               <control progid="DecalControls.Choice" name="AutoImbueDmgTypeCombo" left="100" top="2" width="70" height="24"/>
               <control progid="DecalControls.StaticText" name="PopulateAutoImbueSalvageStatic" left="205" top="2" width="50" height="24" justify="Left" text="Salvage: "/>
               <control progid="DecalControls.Choice" name="AutoImbueSalvageCombo" left="260" top="2" width="120" height="24"/>
-              <control progid="DecalControls.StaticText" name="AutoImbueCountListLabel" left="5" top="55" width="70" height="16" justify="Left" text="# "/>
-              <control progid="DecalControls.StaticText" name="AutoImbueItemListLabel" left="60" top="55" width="70" height="16" justify="Center" text="Item"/>
-              <control progid="DecalControls.StaticText" name="AutoImbueSalvageListLabel" left="185" top="55" width="70" height="16" justify="Center" text="Salvage"/>
-              <control progid="DecalControls.StaticText" name="AutoImbueSuccessListLabel" left="305" top="55" width="70" height="16" justify="Right" text="Success %"/>
-              <control progid="DecalControls.PushButton" name="AutoImbueAllButton" left="15" top="30" width="70" height="20" text="Rend All"/>
-              <control progid="DecalControls.PushButton" name="AutoImbueRefreshListButton" left="115" top="30" width="70" height="20" text="Refresh"/>
-              <control progid="DecalControls.PushButton" name="AutoImbueStartButton" left="215" top="30" width="70" height="20" text="Start"/>
-              <control progid="DecalControls.PushButton" name="AutoImbueStopButton" left="315" top="30" width="70" height="20" text="Stop"/>
+              <control progid="DecalControls.Checkbox" name="AutoImbueExcludeMissile" left="25" top="25" width="110" height="16" text="Exclude Missiles" checked="false"/>
+              <control progid="DecalControls.Checkbox" name="AutoImbueExcludeWand" left="145" top="25" width="110" height="16" text="Exclude Wands" checked="false"/>
+              <control progid="DecalControls.Checkbox" name="AutoImbueExcludeMelee" left="265" top="25" width="110" height="16" text="Exclude Melee" checked="false"/>
+              <control progid="DecalControls.StaticText" name="AutoImbueCountListLabel" left="5" top="70" width="70" height="16" justify="Left" text="# "/>
+              <control progid="DecalControls.StaticText" name="AutoImbueItemListLabel" left="55" top="70" width="70" height="16" justify="Center" text="Item"/>
+              <control progid="DecalControls.StaticText" name="AutoImbueSalvageListLabel" left="205" top="70" width="70" height="16" justify="Center" text="Salvage"/>
+              <control progid="DecalControls.StaticText" name="AutoImbueSuccessListLabel" left="390" top="70" width="70" height="16" justify="Right" text="Success %"/>
+              <control progid="DecalControls.PushButton" name="AutoImbueAllButton" left="15" top="48" width="70" height="20" text="Rend All"/>
+              <control progid="DecalControls.PushButton" name="AutoImbueRefreshListButton" left="115" top="48" width="70" height="20" text="Refresh"/>
+              <control progid="DecalControls.PushButton" name="AutoImbueStartButton" left="215" top="48" width="70" height="20" text="Start"/>
+              <control progid="DecalControls.PushButton" name="AutoImbueStopButton" left="315" top="48" width="70" height="20" text="Stop"/>
             </control>
           </page>
         </control>

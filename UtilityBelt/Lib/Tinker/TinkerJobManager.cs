@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Decal.Adapter;
 using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Salvage;
@@ -117,6 +117,11 @@ namespace UtilityBelt.Lib.Tinker {
         private double fakeVariance;
         private int imbueCount;
         private int initialJobCount = 0; // Track total jobs at start for progress reporting
+        
+        // Object class exclusion settings
+        private bool excludeMissileWeapons = false;
+        private bool excludeWandWeapons = false;
+        private bool excludeMeleeWeapons = false;
         #endregion
 
         #region Events
@@ -205,6 +210,12 @@ namespace UtilityBelt.Lib.Tinker {
             DefaultImbueList.Add("SlashPierce", 26);
             DefaultImbueList.Add("Normal", 16);
             return DefaultImbueList;
+        }
+
+        public void SetObjectClassExclusions(bool excludeMissile, bool excludeWand, bool excludeMelee) {
+            excludeMissileWeapons = excludeMissile;
+            excludeWandWeapons = excludeWand;
+            excludeMeleeWeapons = excludeMelee;
         }
 
         public void CreateTinkerableItemsList(Dictionary<int, double> dict, string dmgType = "", string salType = "", bool multi = false) {
@@ -432,6 +443,21 @@ namespace UtilityBelt.Lib.Tinker {
             foreach (var item in sortedItems) {
 
                 var worldObject = CoreManager.Current.WorldFilter[item.Key];
+                
+                // Check exclusions
+                bool isExcluded = false;
+                if (worldObject.ObjectClass == ObjectClass.MissileWeapon && excludeMissileWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.WandStaffOrb && excludeWandWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.MeleeWeapon && excludeMeleeWeapons) {
+                    isExcluded = true;
+                }
+                
+                if (isExcluded) {
+                    continue;
+                }
+                
                 int dmgTypeInt = GetDamageType(worldObject);
 
                 if (dmgTypeInt == -1) {
@@ -511,7 +537,17 @@ namespace UtilityBelt.Lib.Tinker {
                 var worldObject = CoreManager.Current.WorldFilter[item.Key];
                 bool isObjectClassAllowed = allowedObjectClasses.Contains(worldObject.ObjectClass);
 
-                if (isObjectClassAllowed) {
+                // Check exclusions
+                bool isExcluded = false;
+                if (worldObject.ObjectClass == ObjectClass.MissileWeapon && excludeMissileWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.WandStaffOrb && excludeWandWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.MeleeWeapon && excludeMeleeWeapons) {
+                    isExcluded = true;
+                }
+
+                if (isObjectClassAllowed && !isExcluded) {
                     itemsMatched++;
                 //    Logger.WriteToChat($"AutoTinker Debug: MATCH - {Util.GetObjectName(item.Key)} matches criteria");
                     BuildSalvageToBeApplied(worldObject, salType, "imbue", 1);
@@ -606,14 +642,24 @@ namespace UtilityBelt.Lib.Tinker {
                 bool isDamageTypeMatch = itemDamageType == dmgTypeID || itemWandDamageType == dmgTypeID;
                 bool isObjectClassAllowed = allowedObjectClasses.Contains(worldObject.ObjectClass);
 
-                if (isDamageTypeMatch && isObjectClassAllowed) {
+                // Check exclusions
+                bool isExcluded = false;
+                if (worldObject.ObjectClass == ObjectClass.MissileWeapon && excludeMissileWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.WandStaffOrb && excludeWandWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.MeleeWeapon && excludeMeleeWeapons) {
+                    isExcluded = true;
+                }
+
+                if (isDamageTypeMatch && isObjectClassAllowed && !isExcluded) {
                     itemsMatched++;
                 //    Logger.WriteToChat($"AutoTinker Debug: MATCH - {Util.GetObjectName(item.Key)} matches criteria");
                     BuildSalvageToBeApplied(worldObject, salType, "imbue", 1);
                     BuildTinkerList(worldObject, 0, "imbue", 1);
                 }
                 else {
-                    //Logger.WriteToChat($"AutoTinker Debug: NO MATCH - {Util.GetObjectName(item.Key)} - DmgMatch: {isDamageTypeMatch}, ClassAllowed: {isObjectClassAllowed}");
+                    //Logger.WriteToChat($"AutoTinker Debug: NO MATCH - {Util.GetObjectName(item.Key)} - DmgMatch: {isDamageTypeMatch}, ClassAllowed: {isObjectClassAllowed}, Excluded: {isExcluded}");
                 }
             }
 
@@ -634,6 +680,21 @@ namespace UtilityBelt.Lib.Tinker {
 
             foreach (var item in TinkerableItemDict) {
                 var worldObject = CoreManager.Current.WorldFilter[item.Key];
+                
+                // Check exclusions
+                bool isExcluded = false;
+                if (worldObject.ObjectClass == ObjectClass.MissileWeapon && excludeMissileWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.WandStaffOrb && excludeWandWeapons) {
+                    isExcluded = true;
+                } else if (worldObject.ObjectClass == ObjectClass.MeleeWeapon && excludeMeleeWeapons) {
+                    isExcluded = true;
+                }
+                
+                if (isExcluded) {
+                    continue;
+                }
+                
                 long itemDamageType = worldObject.Values(LongValueKey.DamageType);
                 long itemWandDamageType = worldObject.Values(LongValueKey.WandElemDmgType);
 
@@ -816,7 +877,7 @@ namespace UtilityBelt.Lib.Tinker {
                 // Check if the weapon was destroyed BEFORE removing the job
                 var weapon = CoreManager.Current.WorldFilter[completedJob.itemID];
                 if (weapon == null) {
-                    Logger.WriteToChat($"⚠ Weapon destroyed, skipping remaining imbues for this weapon...");
+                    Logger.WriteToChat($"WARNING: Weapon destroyed, skipping remaining imbues for this weapon...");
                     // Remove ALL jobs for this weapon (including the current one)
                     int removedCount = jobs.RemoveAll(j => j.itemID == completedJob.itemID);
                     Logger.WriteToChat($"Removed {removedCount} jobs for destroyed weapon.");
@@ -938,7 +999,7 @@ namespace UtilityBelt.Lib.Tinker {
                 Logger.WriteToChat($"[StartNextJob] Weapon found: {(weapon != null ? weapon.Name : "NULL")}");
                 
                 if (weapon == null) {
-                    Logger.WriteToChat($"⚠ Weapon no longer exists, skipping remaining jobs...");
+                    Logger.WriteToChat($"WARNING: Weapon no longer exists, skipping remaining jobs...");
                     // Remove this job and all others for this weapon
                     int removedCount = jobs.RemoveAll(j => j.itemID == nextJob.itemID);
                     Logger.WriteToChat($"Skipped {removedCount} jobs for missing weapon.");
@@ -1196,7 +1257,7 @@ namespace UtilityBelt.Lib.Tinker {
                     
                     // Warn if we don't have enough salvage
                     if (totalImbuesToQueue > totalWhiteQuartz) {
-                        Logger.WriteToChat($"⚠ WARNING: Need {totalImbuesToQueue} white quartz but only have {totalWhiteQuartz}!");
+                        Logger.WriteToChat($"WARNING: Need {totalImbuesToQueue} white quartz but only have {totalWhiteQuartz}!");
                         Logger.WriteToChat($"Will complete {totalWhiteQuartz} imbues, then stop.");
                     }
                 }

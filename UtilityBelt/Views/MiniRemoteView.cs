@@ -220,16 +220,22 @@ namespace UtilityBelt.Views {
                 }
                 
                 if (XPText != null) {
-                    if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
-                        var currentXP = UB.Core.CharacterFilter.TotalXP;
-                        var xpGained = currentXP - UB.StatusHUD.StartingXP;
-                        var xpPerHour = xpGained / elapsed.TotalHours;
-                        XPText.Text = $"XP: {FormatPerHour(xpPerHour)}";
-                        Logger.Debug($"XP per hour: {FormatPerHour(xpPerHour)} (gained: {xpGained}, elapsed: {elapsed.TotalSeconds:F1}s)");
-                    } else {
-                        var currentXP = UB.Core.CharacterFilter.TotalXP;
-                        XPText.Text = $"XP: {currentXP:N0}";
-                        Logger.Debug($"XP total: {currentXP:N0} (StatusHUD: {UB.StatusHUD != null}, HasBaseline: {UB.StatusHUD?.HasSetBankBaseline}, Elapsed: {elapsed.TotalSeconds:F1}s)");
+                    try {
+                        if (UB.StatusHUD != null && UB.StatusHUD.HasSetBankBaseline && elapsed.TotalSeconds >= 1) {
+                            var currentXP = UB.Core.CharacterFilter.TotalXP;
+                            var xpGained = currentXP - UB.StatusHUD.StartingXP;
+                            var xpPerHour = xpGained / elapsed.TotalHours;
+                            XPText.Text = $"XP: {FormatPerHour(xpPerHour)}";
+                            Logger.Debug($"XP per hour: {FormatPerHour(xpPerHour)} (gained: {xpGained}, elapsed: {elapsed.TotalSeconds:F1}s)");
+                        } else {
+                            var currentXP = UB.Core.CharacterFilter.TotalXP;
+                            XPText.Text = $"XP: {currentXP:N0}";
+                            Logger.Debug($"XP total: {currentXP:N0} (StatusHUD: {UB.StatusHUD != null}, HasBaseline: {UB.StatusHUD?.HasSetBankBaseline}, Elapsed: {elapsed.TotalSeconds:F1}s)");
+                        }
+                    }
+                    catch (System.Runtime.InteropServices.COMException) {
+                        // COM component not ready yet - skip this update
+                        // This is expected during login/logout or when character data isn't loaded
                     }
                 }
                 if (LumText != null) {
@@ -354,13 +360,19 @@ namespace UtilityBelt.Views {
                 }
                 
                 if (XPText != null) {
-                    if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
-                        var currentXP = UB.Core.CharacterFilter.TotalXP;
-                        var xpGained = currentXP - UB.StatusHUD.StartingXP;
-                        var xpPerHour = xpGained / elapsed.TotalHours;
-                        XPText.Text = $"XP: {FormatPerHour(xpPerHour)}";
-                    } else {
-                        XPText.Text = "XP: 0/h";
+                    try {
+                        if (UB.StatusHUD != null && elapsed.TotalSeconds >= 1) {
+                            var currentXP = UB.Core.CharacterFilter.TotalXP;
+                            var xpGained = currentXP - UB.StatusHUD.StartingXP;
+                            var xpPerHour = xpGained / elapsed.TotalHours;
+                            XPText.Text = $"XP: {FormatPerHour(xpPerHour)}";
+                        } else {
+                            XPText.Text = "XP: 0/h";
+                        }
+                    }
+                    catch (System.Runtime.InteropServices.COMException) {
+                        // COM component not ready yet - skip this update
+                        // This is expected during login/logout or when character data isn't loaded
                     }
                 }
                 
@@ -740,7 +752,14 @@ namespace UtilityBelt.Views {
                 }
 
                 // Calculate all per-hour stats
-                var currentXP = UB.Core.CharacterFilter.TotalXP;
+                long currentXP = 0;
+                try {
+                    currentXP = UB.Core.CharacterFilter.TotalXP;
+                }
+                catch (System.Runtime.InteropServices.COMException) {
+                    Logger.WriteToChat("Cannot generate report - character data not available.");
+                    return;
+                }
                 var xpGained = currentXP - UB.StatusHUD.StartingXP;
                 var xpPerHour = xpGained / elapsed.TotalHours;
 

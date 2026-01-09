@@ -213,7 +213,7 @@ namespace UtilityBelt {
         public DispelTool DispelTool;
         public StatusHUD StatusHUD;
         public SurgingStrength SurgingStrength;
-        public HealingBuddy HealingBuddy;
+        public Pets Pets;
         public MiniRemote MiniRemote;
         #endregion
 
@@ -661,7 +661,7 @@ namespace UtilityBelt {
                     if (XPCalculator != null) XPCalculator.Init();
                     if (SurgingStrength != null) SurgingStrength.Init();
                     if (QuestBonus != null) QuestBonus.Init();
-                    if (HealingBuddy != null) HealingBuddy.Init();
+                    if (Pets != null) Pets.Init();
                     if (Enlightenment != null) Enlightenment.Init();
                     if (DispelTool != null) DispelTool.Init();
                     if (BankBalances != null) BankBalances.Init();
@@ -696,7 +696,7 @@ namespace UtilityBelt {
                     if (XPCalculator != null) XPCalculator.Init();
                     if (SurgingStrength != null) SurgingStrength.Init();
                     if (QuestBonus != null) QuestBonus.Init();
-                    if (HealingBuddy != null) HealingBuddy.Init();
+                    if (Pets != null) Pets.Init();
                     if (Enlightenment != null) Enlightenment.Init();
                     if (DispelTool != null) DispelTool.Init();
                     if (BankBalances != null) BankBalances.Init();
@@ -721,7 +721,7 @@ namespace UtilityBelt {
                     if (XPCalculator != null) XPCalculator.Init();
                     if (SurgingStrength != null) SurgingStrength.Init();
                     if (QuestBonus != null) QuestBonus.Init();
-                    if (HealingBuddy != null) HealingBuddy.Init();
+                    if (Pets != null) Pets.Init();
                     if (Enlightenment != null) Enlightenment.Init();
                     if (DispelTool != null) DispelTool.Init();
                     if (BankBalances != null) BankBalances.Init();
