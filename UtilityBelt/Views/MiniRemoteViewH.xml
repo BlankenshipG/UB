@@ -126,6 +126,24 @@
       <fontface>Tahoma</fontface>
       <fontsize>7</fontsize>
     </control>
+    
+    <!-- Row 3: FV, Hosh, GY, QB -->
+    <control progid="DecalControls.PushButton" name="PortalGemFVButton" left="270" top="44" width="30" height="18" text="FV" justify="Center">
+      <fontface>Tahoma</fontface>
+      <fontsize>7</fontsize>
+    </control>
+    <control progid="DecalControls.PushButton" name="PortalGemHoshButton" left="305" top="44" width="30" height="18" text="Hosh" justify="Center">
+      <fontface>Tahoma</fontface>
+      <fontsize>7</fontsize>
+    </control>
+    <control progid="DecalControls.PushButton" name="PortalGemGYButton" left="340" top="44" width="30" height="18" text="GY" justify="Center">
+      <fontface>Tahoma</fontface>
+      <fontsize>7</fontsize>
+    </control>
+    <control progid="DecalControls.PushButton" name="PortalGemQBButton" left="375" top="44" width="30" height="18" text="QB" justify="Center">
+      <fontface>Tahoma</fontface>
+      <fontsize>7</fontsize>
+    </control>
 
     <!-- ===== BANK BALANCES SECTION (UNDER PORTAL GEMS) ===== -->
     <!-- Increased width to prevent text cutoff and better spacing -->

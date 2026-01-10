@@ -521,10 +521,9 @@ namespace UtilityBelt.Tools {
                             Logger.Debug($"No retrieved level for {augType}, keeping Current={aug.Current}");
                         }
 
-                        // Set target to match current
-                        if (aug.Target == 0) {
-                            aug.Target = aug.Current;
-                        }
+                        // Set target to match current (always reset, not just when 0)
+                        aug.Target = aug.Current;
+                        Logger.Debug($"Reset {augType} Target to Current: {aug.Target}");
 
                         // Update the UI textboxes with explicit logging
                         if (UIAugCurrentControls.ContainsKey(augType) && UIAugCurrentControls[augType] != null) {
@@ -1033,7 +1032,7 @@ namespace UtilityBelt.Tools {
         private void LeaftideView_VisibleChanged(object sender, EventArgs e) {
             try {
                 if (UB.LeaftideView.view.Visible) {
-                    Logger.WriteToChat("Augs UI opened - refreshing data");
+                    Logger.Debug("Augs UI opened - refreshing data");
 
                     if (!isSubscribedToEvents) {
                         UB.Core.ChatBoxMessage += Current_ChatBoxMessage;

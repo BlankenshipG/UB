@@ -139,7 +139,7 @@ namespace UtilityBelt.Lib.Tinker {
                 }
 
                 if (!PrepareNextTinker()) {
-                    Logger.WriteToChat($"[TinkerJob] PrepareNextTinker failed for job itemID={activeJob.itemID}");
+                    Logger.Debug($"[TinkerJob] PrepareNextTinker failed for job itemID={activeJob.itemID}");
                     // Clean up state and unsubscribe to prevent timeout from firing
                     CleanupState();
                     UnsubscribeFromEvents();
@@ -148,7 +148,7 @@ namespace UtilityBelt.Lib.Tinker {
                 }
 
                 if (!ValidateSkillRequirements()) {
-                    Logger.WriteToChat($"[TinkerJob] ValidateSkillRequirements failed");
+                    Logger.Debug($"[TinkerJob] ValidateSkillRequirements failed");
                     // Clean up state and unsubscribe to prevent timeout from firing
                     CleanupState();
                     UnsubscribeFromEvents();
@@ -163,10 +163,10 @@ namespace UtilityBelt.Lib.Tinker {
                 // (The dialog appears immediately when ApplyItem is called in ExecuteTinker)
                 UBHelper.ConfirmationRequest.ConfirmationRequestEvent += UBHelper_ConfirmationRequest;
 
-                Logger.WriteToChat($"[TinkerJob] About to execute tinker for: {tinkeringItemName}");
+                Logger.Debug($"[TinkerJob] About to execute tinker for: {tinkeringItemName}");
                 tinkerRetryCount = 0; // Reset retry counter
                 if (ExecuteTinker()) {
-                    Logger.WriteToChat($"[TinkerJob] ExecuteTinker succeeded, subscribing to events");
+                    Logger.Debug($"[TinkerJob] ExecuteTinker succeeded, subscribing to events");
                     lastTinkerAttemptTime = UBHelper.Core.Uptime;
                     // Subscribe to other events (ChatBoxMessage, RenderFrame)
                     // ConfirmationRequest is already subscribed above
@@ -174,7 +174,7 @@ namespace UtilityBelt.Lib.Tinker {
                     CoreManager.Current.RenderFrame += Core_RenderFrame;
                 }
                 else {
-                    Logger.WriteToChat($"[TinkerJob] ExecuteTinker FAILED! Job stuck.");
+                    Logger.Debug($"[TinkerJob] ExecuteTinker FAILED! Job stuck.");
                     // Unsubscribe if we failed
                     UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
                 }
@@ -344,21 +344,21 @@ namespace UtilityBelt.Lib.Tinker {
                     tinkerRetryCount++;
                     
                     if (tinkerRetryCount <= MAX_RETRY_ATTEMPTS) {
-                        Logger.WriteToChat($"[TinkerJob] No response after {RETRY_TIMEOUT_SECONDS}s, retrying... (attempt {tinkerRetryCount}/{MAX_RETRY_ATTEMPTS})");
+                        Logger.Debug($"[TinkerJob] No response after {RETRY_TIMEOUT_SECONDS}s, retrying... (attempt {tinkerRetryCount}/{MAX_RETRY_ATTEMPTS})");
                         
                         // Retry the tinker action
                         if (ExecuteTinker()) {
                             lastTinkerAttemptTime = currentTime;
                         }
                         else {
-                            Logger.WriteToChat($"[TinkerJob] Retry ExecuteTinker failed!");
+                            Logger.Debug($"[TinkerJob] Retry ExecuteTinker failed!");
                             UnsubscribeFromEvents();
                             TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                         }
                     }
                     else {
                         // Max retries exceeded, give up and move to next job
-                        Logger.WriteToChat($"[TinkerJob] WARNING: Gave up on {tinkeringItemName} after {MAX_RETRY_ATTEMPTS} attempts with no response.");
+                        Logger.Debug($"[TinkerJob] WARNING: Gave up on {tinkeringItemName} after {MAX_RETRY_ATTEMPTS} attempts with no response.");
                         UnsubscribeFromEvents();
                         TinkerJobFinished?.Invoke(this, EventArgs.Empty);
                     }
@@ -456,7 +456,7 @@ namespace UtilityBelt.Lib.Tinker {
                 bool weaponDestroyed = (weapon == null);
                 
                 if (weaponDestroyed) {
-                    Logger.WriteToChat($"WARNING: Weapon destroyed during tinkering - stopping all jobs for this weapon");
+                    Logger.Debug($"WARNING: Weapon destroyed during tinkering - stopping all jobs for this weapon");
                 }
                 else {
                     // Weapon still exists - could be salvage issue or other failure

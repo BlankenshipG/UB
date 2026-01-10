@@ -158,7 +158,7 @@ namespace UtilityBelt.Lib.Tinker {
 
         // Debug method to see what damage types are actually in inventory
         public void DebugDamageTypes() {
-            Logger.WriteToChat("AutoTinker Debug: Damage types found in inventory:");
+            Logger.Debug("AutoTinker Debug: Damage types found in inventory:");
             var damageTypeCounts = new Dictionary<long, int>();
             var damageTypeItems = new Dictionary<long, List<string>>();
 
@@ -382,9 +382,9 @@ namespace UtilityBelt.Lib.Tinker {
             int jobId = 0;
             foreach (TinkerJob job in jobs) {
                 jobId = job.itemID;
-                Logger.WriteToChat("Target item: " + Util.GetObjectName(job.itemID));
+                Logger.Debug("Target item: " + Util.GetObjectName(job.itemID));
                 foreach (int s in job.salvageToBeApplied) {
-                    Logger.WriteToChat("salvage: " + Util.GetObjectName(s) + " " + s.ToString());
+                    Logger.Debug("salvage: " + Util.GetObjectName(s) + " " + s.ToString());
                 }
             }
             return jobId;
@@ -667,14 +667,14 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void ProcessAllSalvageTypes(string dmgType) {
-            Logger.WriteToChat($"AutoTinker Debug: Processing all salvage types for damage type '{dmgType}'");
+            Logger.Debug($"AutoTinker Debug: Processing all salvage types for damage type '{dmgType}'");
 
             uint dmgTypeID;
             try {
                 dmgTypeID = (uint)Enum.Parse(typeof(DamageTypes), dmgType.Trim());
             }
             catch (Exception ex) {
-                Logger.WriteToChat($"AutoTinker Debug: Failed to parse damage type '{dmgType}': {ex.Message}");
+                Logger.Debug($"AutoTinker Debug: Failed to parse damage type '{dmgType}': {ex.Message}");
                 return;
             }
 
@@ -849,12 +849,12 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void TinkerJob_Finished(object sender, EventArgs e) {
-            Logger.WriteToChat($"[TinkerJobManager] TinkerJob_Finished fired. Jobs count: {jobs.Count}");
+            Logger.Debug($"[TinkerJobManager] TinkerJob_Finished fired. Jobs count: {jobs.Count}");
             
             if (jobs.Count > 0) {
                 var completedJob = jobs.First();
                 var weaponName = CoreManager.Current.WorldFilter[completedJob.itemID]?.Name ?? "Unknown";
-                Logger.WriteToChat($"[TinkerJobManager] Processing completed job for: {weaponName}");
+                Logger.Debug($"[TinkerJobManager] Processing completed job for: {weaponName}");
                 
                 // Remove consumed salvage from SalvageUsedList (if it was used)
                 // Check both salvageToBeApplied and salvageApplied lists
@@ -877,26 +877,26 @@ namespace UtilityBelt.Lib.Tinker {
                 // Check if the weapon was destroyed BEFORE removing the job
                 var weapon = CoreManager.Current.WorldFilter[completedJob.itemID];
                 if (weapon == null) {
-                    Logger.WriteToChat($"WARNING: Weapon destroyed, skipping remaining imbues for this weapon...");
+                    Logger.Debug($"WARNING: Weapon destroyed, skipping remaining imbues for this weapon...");
                     // Remove ALL jobs for this weapon (including the current one)
                     int removedCount = jobs.RemoveAll(j => j.itemID == completedJob.itemID);
-                    Logger.WriteToChat($"Removed {removedCount} jobs for destroyed weapon.");
+                    Logger.Debug($"Removed {removedCount} jobs for destroyed weapon.");
                 }
                 else {
                     // Weapon still exists, just remove this completed job
-                    Logger.WriteToChat($"[TinkerJobManager] Weapon still exists, removing completed job");
+                    Logger.Debug($"[TinkerJobManager] Weapon still exists, removing completed job");
                     jobs.RemoveAt(0);
                 }
                 
                 int completedJobs = initialJobCount - jobs.Count;
-                Logger.WriteToChat($"[Progress] {completedJobs}/{initialJobCount} imbues completed. {jobs.Count} remaining.");
+                Logger.Debug($"[Progress] {completedJobs}/{initialJobCount} imbues completed. {jobs.Count} remaining.");
             }
             else {
-                Logger.WriteToChat($"[TinkerJobManager] No jobs in queue when TinkerJob_Finished fired!");
+                Logger.Debug($"[TinkerJobManager] No jobs in queue when TinkerJob_Finished fired!");
             }
 
             if (jobs.Count > 0) {
-                Logger.WriteToChat($"[TinkerJobManager] Jobs remaining, calling StartNextJob...");
+                Logger.Debug($"[TinkerJobManager] Jobs remaining, calling StartNextJob...");
                 StartNextJob();
             }
             else {
@@ -934,7 +934,7 @@ namespace UtilityBelt.Lib.Tinker {
             bool canBeImbued = hasWorkmanship && notAlreadyImbued && notMaxTinkered;
 
             if (!canBeImbued) {
-                Logger.WriteToChat($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} cannot be imbued - " +
+                Logger.Debug($"AutoTinker Debug: {Util.GetObjectName(wo.Id)} cannot be imbued - " +
                                  $"Workmanship: {wo.Values(LongValueKey.Workmanship)} (need >0), " +
                                  $"Imbued: {wo.Values(LongValueKey.Imbued)} (Leaftide: {ServerConfiguration.IsLeaftideServer}), " +
                                  $"TimesTinkered: {wo.Values(LongValueKey.NumberTimesTinkered)} (need <{Constants.MAX_TINKS})");
@@ -988,18 +988,18 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void StartNextJob() {
-            Logger.WriteToChat($"[StartNextJob] Called. Jobs in queue: {jobs.Count}");
+            Logger.Debug($"[StartNextJob] Called. Jobs in queue: {jobs.Count}");
             
             if (jobs.Count > 0) {
                 var nextJob = jobs.First();
-                Logger.WriteToChat($"[StartNextJob] Next job for weapon ID: {nextJob.itemID}, salvages: {nextJob.salvageToBeApplied.Count}");
+                Logger.Debug($"[StartNextJob] Next job for weapon ID: {nextJob.itemID}, salvages: {nextJob.salvageToBeApplied.Count}");
                 
                 // Validate weapon still exists before starting
                 var weapon = CoreManager.Current.WorldFilter[nextJob.itemID];
-                Logger.WriteToChat($"[StartNextJob] Weapon found: {(weapon != null ? weapon.Name : "NULL")}");
+                Logger.Debug($"[StartNextJob] Weapon found: {(weapon != null ? weapon.Name : "NULL")}");
                 
                 if (weapon == null) {
-                    Logger.WriteToChat($"WARNING: Weapon no longer exists, skipping remaining jobs...");
+                    Logger.Debug($"WARNING: Weapon no longer exists, skipping remaining jobs...");
                     // Remove this job and all others for this weapon
                     int removedCount = jobs.RemoveAll(j => j.itemID == nextJob.itemID);
                     Logger.WriteToChat($"Skipped {removedCount} jobs for missing weapon.");
@@ -1106,7 +1106,7 @@ namespace UtilityBelt.Lib.Tinker {
                 tinkerJob.StartTinkering(nextJob);
             }
             else {
-                Logger.WriteToChat("i'm out of jobs");
+                Logger.Debug("[StartNextJob] No jobs remaining in queue");
             }
         }
 
@@ -1210,7 +1210,7 @@ namespace UtilityBelt.Lib.Tinker {
                             Logger.Debug($"[TinkerJobManager] {wo.Name} already at max tinks ({currentTinkCount}/10), cannot add splits");
                             continue;
                         }
-                        Logger.WriteToChat($"[TinkerJobManager] {wo.Name} can only add {maxPossible} more splits (tinker limit)");
+                        Logger.Debug($"[TinkerJobManager] {wo.Name} can only add {maxPossible} more splits (tinker limit)");
                         imbuesToAdd = maxPossible;
                     }
 

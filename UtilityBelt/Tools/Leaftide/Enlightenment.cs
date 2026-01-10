@@ -36,10 +36,43 @@ namespace UtilityBelt.Tools {
         // Main enlightenment requirements list
         HudList UIEnlightenmentList;
 
-        // Status and Helper
+        // Totals Row Controls (below table)
+        HudStaticText EnlightTotalLabel;
+        HudStaticText EnlightTotalTokens;
+        HudStaticText EnlightTotalMedallions;
+        HudStaticText EnlightTotalLuminance;
+
+        // Material Summary Controls
+        HudStaticText UIStatusLine;
+        HudStaticText UISummaryTitle;
+        HudStaticText UISummaryLumRequired;
+        HudStaticText UISummaryLumAvailable;
+        HudStaticText UISummaryLumStatus;
+        HudStaticText UISummaryTokensRequired;
+        HudStaticText UISummaryTokensAvailable;
+        HudStaticText UISummaryTokensStatus;
+        HudStaticText UISummaryTokensBreakdown;
+        HudStaticText UISummaryTrophiesRequired;
+        HudStaticText UISummaryTrophiesAvailable;
+        HudStaticText UISummaryTrophiesStatus;
+        HudStaticText UISummaryMedallionsRequired;
+        HudStaticText UISummaryMedallionsAvailable;
+        HudStaticText UISummaryMedallionsStatus;
+        HudStaticText UISummaryMedallionsBreakdown;
+        HudStaticText UISummaryPartsLabel;
+        HudStaticText UISummaryPartsRequired;
+        HudStaticText UISummaryPartsAvailable;
+        HudStaticText UISummaryPartsStatus;
+        HudStaticText UISummaryPowdersRequired;
+        HudStaticText UISummaryPowdersAvailable;
+        HudStaticText UISummaryPowdersStatus;
+        HudStaticText UISummaryBlocking;
+        HudStaticText UISummaryConversion;
+        HudStaticText UISummaryNote;
+        
+        // Legacy controls (kept for backward compatibility, may not exist in new UI)
         HudStaticText UIStatusBadge;
         HudStaticText UIHelper;
-        // Add a field for the refresh button
         HudButton UIEnlightenRefreshButton;
         #endregion
 
@@ -312,9 +345,43 @@ namespace UtilityBelt.Tools {
                 if (UIEnlightenmentList != null)
                     UIEnlightenmentList.Click += UIEnlightenmentList_Click;
 
-                // Status and Helper
-                try { UIStatusBadge = (HudStaticText)leaftideView["EnlightStatusBadge"]; } catch { UIStatusBadge = null; Logger.Debug("EnlightStatusBadge control missing"); }
-                try { UIHelper = (HudStaticText)leaftideView["EnlightHelper"]; } catch { UIHelper = null; Logger.Debug("EnlightHelper control missing"); }
+                // Totals Row Controls (below table)
+                try { EnlightTotalLabel = (HudStaticText)leaftideView["EnlightTotalLabel"]; } catch { EnlightTotalLabel = null; Logger.Debug("EnlightTotalLabel control missing"); }
+                try { EnlightTotalTokens = (HudStaticText)leaftideView["EnlightTotalTokens"]; } catch { EnlightTotalTokens = null; Logger.Debug("EnlightTotalTokens control missing"); }
+                try { EnlightTotalMedallions = (HudStaticText)leaftideView["EnlightTotalMedallions"]; } catch { EnlightTotalMedallions = null; Logger.Debug("EnlightTotalMedallions control missing"); }
+                try { EnlightTotalLuminance = (HudStaticText)leaftideView["EnlightTotalLuminance"]; } catch { EnlightTotalLuminance = null; Logger.Debug("EnlightTotalLuminance control missing"); }
+
+                // Status and Helper (legacy, may not exist in new UI)
+                try { UIStatusBadge = (HudStaticText)leaftideView["EnlightStatusBadge"]; } catch { UIStatusBadge = null; }
+                try { UIHelper = (HudStaticText)leaftideView["EnlightHelper"]; } catch { UIHelper = null; }
+
+                // Material Summary Controls
+                try { UIStatusLine = (HudStaticText)leaftideView["EnlightStatusLine"]; } catch { UIStatusLine = null; Logger.Debug("EnlightStatusLine control missing"); }
+                try { UISummaryTitle = (HudStaticText)leaftideView["EnlightSummaryTitle"]; } catch { UISummaryTitle = null; Logger.Debug("EnlightSummaryTitle control missing"); }
+                try { UISummaryLumRequired = (HudStaticText)leaftideView["EnlightSummaryLumRequired"]; } catch { UISummaryLumRequired = null; }
+                try { UISummaryLumAvailable = (HudStaticText)leaftideView["EnlightSummaryLumAvailable"]; } catch { UISummaryLumAvailable = null; }
+                try { UISummaryLumStatus = (HudStaticText)leaftideView["EnlightSummaryLumStatus"]; } catch { UISummaryLumStatus = null; }
+                try { UISummaryTokensRequired = (HudStaticText)leaftideView["EnlightSummaryTokensRequired"]; } catch { UISummaryTokensRequired = null; }
+                try { UISummaryTokensAvailable = (HudStaticText)leaftideView["EnlightSummaryTokensAvailable"]; } catch { UISummaryTokensAvailable = null; }
+                try { UISummaryTokensStatus = (HudStaticText)leaftideView["EnlightSummaryTokensStatus"]; } catch { UISummaryTokensStatus = null; }
+                try { UISummaryTokensBreakdown = (HudStaticText)leaftideView["EnlightSummaryTokensBreakdown"]; } catch { UISummaryTokensBreakdown = null; }
+                try { UISummaryTrophiesRequired = (HudStaticText)leaftideView["EnlightSummaryTrophiesRequired"]; } catch { UISummaryTrophiesRequired = null; }
+                try { UISummaryTrophiesAvailable = (HudStaticText)leaftideView["EnlightSummaryTrophiesAvailable"]; } catch { UISummaryTrophiesAvailable = null; }
+                try { UISummaryTrophiesStatus = (HudStaticText)leaftideView["EnlightSummaryTrophiesStatus"]; } catch { UISummaryTrophiesStatus = null; }
+                try { UISummaryMedallionsRequired = (HudStaticText)leaftideView["EnlightSummaryMedallionsRequired"]; } catch { UISummaryMedallionsRequired = null; }
+                try { UISummaryMedallionsAvailable = (HudStaticText)leaftideView["EnlightSummaryMedallionsAvailable"]; } catch { UISummaryMedallionsAvailable = null; }
+                try { UISummaryMedallionsStatus = (HudStaticText)leaftideView["EnlightSummaryMedallionsStatus"]; } catch { UISummaryMedallionsStatus = null; }
+                try { UISummaryMedallionsBreakdown = (HudStaticText)leaftideView["EnlightSummaryMedallionsBreakdown"]; } catch { UISummaryMedallionsBreakdown = null; }
+                try { UISummaryPartsLabel = (HudStaticText)leaftideView["EnlightSummaryPartsLabel"]; } catch { UISummaryPartsLabel = null; }
+                try { UISummaryPartsRequired = (HudStaticText)leaftideView["EnlightSummaryPartsRequired"]; } catch { UISummaryPartsRequired = null; }
+                try { UISummaryPartsAvailable = (HudStaticText)leaftideView["EnlightSummaryPartsAvailable"]; } catch { UISummaryPartsAvailable = null; }
+                try { UISummaryPartsStatus = (HudStaticText)leaftideView["EnlightSummaryPartsStatus"]; } catch { UISummaryPartsStatus = null; }
+                try { UISummaryPowdersRequired = (HudStaticText)leaftideView["EnlightSummaryPowdersRequired"]; } catch { UISummaryPowdersRequired = null; }
+                try { UISummaryPowdersAvailable = (HudStaticText)leaftideView["EnlightSummaryPowdersAvailable"]; } catch { UISummaryPowdersAvailable = null; }
+                try { UISummaryPowdersStatus = (HudStaticText)leaftideView["EnlightSummaryPowdersStatus"]; } catch { UISummaryPowdersStatus = null; }
+                try { UISummaryBlocking = (HudStaticText)leaftideView["EnlightSummaryBlocking"]; } catch { UISummaryBlocking = null; }
+                try { UISummaryConversion = (HudStaticText)leaftideView["EnlightSummaryConversion"]; } catch { UISummaryConversion = null; }
+                try { UISummaryNote = (HudStaticText)leaftideView["EnlightSummaryNote"]; } catch { UISummaryNote = null; }
 
                 // Add a field for the refresh button
                 try { UIEnlightenRefreshButton = (HudButton)leaftideView["UIEnlightenRefreshButton"]; } catch { UIEnlightenRefreshButton = null; Logger.Debug("UIEnlightenRefreshButton control missing"); }
@@ -501,14 +568,24 @@ namespace UtilityBelt.Tools {
 
                 // Clear existing list
                 UIEnlightenmentList.ClearRows();
+                
+                // Clear totals row
+                if (EnlightTotalLabel != null) EnlightTotalLabel.Text = "Total";
+                if (EnlightTotalTokens != null) EnlightTotalTokens.Text = "0";
+                if (EnlightTotalMedallions != null) EnlightTotalMedallions.Text = "0";
+                if (EnlightTotalLuminance != null) EnlightTotalLuminance.Text = "0";
 
-                // If no levels to gain, show message
+                // If no levels to gain, show message and clear summary
                 if (targetLevel <= currentLevel) {
                     var noReqRow = UIEnlightenmentList.AddRow();
                     ((HudStaticText)noReqRow[0]).Text = "No levels to calculate";
                     ((HudStaticText)noReqRow[1]).Text = "";
                     ((HudStaticText)noReqRow[2]).Text = "";
                     ((HudStaticText)noReqRow[3]).Text = "";
+                    
+                    // Clear the material summary
+                    var emptyRequirements = new MaterialRequirements();
+                    UpdateMaterialSummary(emptyRequirements, available, currentLevel, targetLevel, false, available, green, red);
                     return;
                 }
 
@@ -518,6 +595,7 @@ namespace UtilityBelt.Tools {
                 var remainingMaterials = new MaterialRequirements {
                     TokensAvailable = available.TokensAvailable,
                     MedallionsAvailable = available.MedallionsAvailable,
+                    PartsOfMedallionsAvailable = available.PartsOfMedallionsAvailable,
                     VoDTrophiesAvailable = available.VoDTrophiesAvailable,
                     YellowPowdersAvailable = available.YellowPowdersAvailable,
                     LuminanceAvailable = available.LuminanceAvailable,
@@ -531,25 +609,80 @@ namespace UtilityBelt.Tools {
 
                     // Column 0: Level
                     ((HudStaticText)row[0]).Text = level.ToString();
+                    // Column 1: Spacer (empty)
+                    ((HudStaticText)row[1]).Text = "";
 
-                    // Column 1: Tokens required
-                    ((HudStaticText)row[1]).Text = levelRequirements.TokensNeeded.ToString();
+                    // Column 2: Tokens required (only for levels 1-150)
+                    if (level <= 150) {
+                        ((HudStaticText)row[2]).Text = levelRequirements.TokensNeeded.ToString();
+                    } else {
+                        ((HudStaticText)row[2]).Text = "0";
+                    }
+                    // Column 3: Spacer (empty)
+                    ((HudStaticText)row[3]).Text = "";
 
-                    // Column 2: Medallions required
-                    ((HudStaticText)row[2]).Text = levelRequirements.MedallionsNeeded.ToString();
+                    // Column 4: Medallions required (only for levels 151+)
+                    if (level >= 151) {
+                        ((HudStaticText)row[4]).Text = levelRequirements.MedallionsNeeded.ToString();
+                    } else {
+                        ((HudStaticText)row[4]).Text = "0";
+                    }
+                    // Column 5: Spacer (empty)
+                    ((HudStaticText)row[5]).Text = "";
 
-                    // Column 3: Luminance required
-                    ((HudStaticText)row[3]).Text = FormatLargeNumber(levelRequirements.LuminanceNeeded);
+                    // Column 6: Luminance required
+                    ((HudStaticText)row[6]).Text = FormatLargeNumber(levelRequirements.LuminanceNeeded);
 
                     // Can we afford this level?
-                    bool hasRequirements =
-                        remainingMaterials.TokensAvailable >= levelRequirements.TokensNeeded &&
-                        remainingMaterials.MedallionsAvailable >= levelRequirements.MedallionsNeeded &&
-                        remainingMaterials.LuminanceAvailable >= levelRequirements.LuminanceNeeded;
+                    bool hasRequirements = false;
+                    
+                    // Check luminance first (always required)
+                    if (remainingMaterials.LuminanceAvailable < levelRequirements.LuminanceNeeded) {
+                        hasRequirements = false;
+                    } else {
+                        // Check tokens (direct requirement)
+                        if (remainingMaterials.TokensAvailable < levelRequirements.TokensNeeded) {
+                            hasRequirements = false;
+                        } else {
+                            // For 151+, check medallions or materials to craft them
+                            if (levelRequirements.MedallionsNeeded > 0) {
+                                // Check effective medallions (full + parts that can be completed)
+                                int effectiveMedallions = remainingMaterials.GetEffectiveMedallionsAvailable();
+                                bool hasMedallions = effectiveMedallions >= levelRequirements.MedallionsNeeded;
+                                
+                                // If not enough medallions, check if we can craft them
+                                int medallionsToCraft = levelRequirements.MedallionsNeeded - effectiveMedallions;
+                                if (medallionsToCraft > 0) {
+                                    // First, see how many parts we can use (each part + 1 token = 1 medallion)
+                                    int partsToUse = Math.Min(remainingMaterials.PartsOfMedallionsAvailable, 
+                                                               Math.Min(medallionsToCraft, remainingMaterials.TokensAvailable));
+                                    int medallionsFromParts = partsToUse;
+                                    int medallionsFromRaw = medallionsToCraft - medallionsFromParts;
+                                    
+                                    // Tokens needed: for completing parts + for raw crafting
+                                    int tokensForParts = medallionsFromParts;
+                                    int tokensForRawCrafting = medallionsFromRaw;
+                                    int totalTokensNeeded = levelRequirements.TokensNeeded + tokensForParts + tokensForRawCrafting;
+                                    
+                                    // Raw materials needed only for medallions crafted from raw (not from parts)
+                                    bool canCraft = remainingMaterials.TokensAvailable >= totalTokensNeeded &&
+                                                   remainingMaterials.VoDTrophiesAvailable >= medallionsFromRaw &&
+                                                   remainingMaterials.YellowPowdersAvailable >= medallionsFromRaw;
+                                    
+                                    hasRequirements = canCraft;
+                                } else {
+                                    hasRequirements = true; // Have enough medallions
+                                }
+                            } else {
+                                // Levels 6-150: just need tokens and luminance
+                                hasRequirements = true;
+                            }
+                        }
+                    }
 
-                    // Set row color
+                    // Set row color (color all columns including spacers)
                     var rowColor = hasRequirements ? green : red;
-                    for (int col = 0; col < 4; col++) {
+                    for (int col = 0; col < 7; col++) {
                         ((HudStaticText)row[col]).TextColor = rowColor;
                     }
 
@@ -557,17 +690,74 @@ namespace UtilityBelt.Tools {
 
                     // Consume materials for this level if we can do it
                     if (hasRequirements) {
+                        // Consume direct tokens
                         remainingMaterials.TokensAvailable -= levelRequirements.TokensNeeded;
-                        remainingMaterials.MedallionsAvailable -= levelRequirements.MedallionsNeeded;
+                        
+                        // Consume luminance
                         remainingMaterials.LuminanceAvailable -= levelRequirements.LuminanceNeeded;
+                        
+                        // Handle medallions (use if available, otherwise craft)
+                        if (levelRequirements.MedallionsNeeded > 0) {
+                            int medallionsNeeded = levelRequirements.MedallionsNeeded;
+                            
+                            // First, use full medallions
+                            int medallionsToUse = Math.Min(remainingMaterials.MedallionsAvailable, medallionsNeeded);
+                            remainingMaterials.MedallionsAvailable -= medallionsToUse;
+                            medallionsNeeded -= medallionsToUse;
+                            
+                            // Then, use parts (each part + 1 token = 1 medallion)
+                            if (medallionsNeeded > 0 && remainingMaterials.PartsOfMedallionsAvailable > 0) {
+                                int partsToUse = Math.Min(remainingMaterials.PartsOfMedallionsAvailable, medallionsNeeded);
+                                int tokensForParts = Math.Min(remainingMaterials.TokensAvailable, partsToUse);
+                                int partsActuallyUsed = Math.Min(partsToUse, tokensForParts);
+                                
+                                remainingMaterials.PartsOfMedallionsAvailable -= partsActuallyUsed;
+                                remainingMaterials.TokensAvailable -= partsActuallyUsed;
+                                medallionsNeeded -= partsActuallyUsed;
+                            }
+                            
+                            // Finally, craft remaining medallions from raw materials (trophy + powder + token)
+                            if (medallionsNeeded > 0) {
+                                remainingMaterials.TokensAvailable -= medallionsNeeded;
+                                remainingMaterials.VoDTrophiesAvailable -= medallionsNeeded;
+                                remainingMaterials.YellowPowdersAvailable -= medallionsNeeded;
+                            }
+                        }
                     }
                 }
 
-                // Update status badge
+                // Update totals row below the table
+                var totalRequirements = CalculateMaterialsNeeded(currentLevel, targetLevel);
+                
+                if (EnlightTotalLabel != null) {
+                    EnlightTotalLabel.Text = "Total";
+                    EnlightTotalLabel.TextColor = System.Drawing.Color.White;
+                }
+                
+                if (EnlightTotalTokens != null) {
+                    EnlightTotalTokens.Text = totalRequirements.TokensNeeded.ToString();
+                    EnlightTotalTokens.TextColor = available.TokensAvailable >= totalRequirements.TokensNeeded ? green : red;
+                }
+                
+                if (EnlightTotalMedallions != null) {
+                    int totalEffectiveMedallions = available.GetEffectiveMedallionsAvailable();
+                    EnlightTotalMedallions.Text = totalRequirements.MedallionsNeeded.ToString();
+                    EnlightTotalMedallions.TextColor = totalEffectiveMedallions >= totalRequirements.MedallionsNeeded ? green : red;
+                }
+                
+                if (EnlightTotalLuminance != null) {
+                    EnlightTotalLuminance.Text = FormatLargeNumber(totalRequirements.LuminanceNeeded);
+                    EnlightTotalLuminance.TextColor = available.LuminanceAvailable >= totalRequirements.LuminanceNeeded ? green : red;
+                }
+
+                // Update status badge (legacy)
                 UpdateStatusBadge(allLevelsReady, "All levels ready!", "Missing materials", green, red);
 
-                // Update helper with remaining materials after all levels
+                // Update helper with remaining materials after all levels (legacy)
                 UpdateHelperWithRemaining(available, remainingMaterials, currentLevel, targetLevel);
+                
+                // Update the comprehensive material summary
+                UpdateMaterialSummary(totalRequirements, available, currentLevel, targetLevel, allLevelsReady, remainingMaterials, green, red);
 
                 Logger.Debug($"Enlightenment list populated: {currentLevel}→{targetLevel}");
 
@@ -579,16 +769,36 @@ namespace UtilityBelt.Tools {
         }
 
         private void ConsumeMaterialsForLevel(MaterialRequirements remaining, MaterialRequirements needed) {
-            // Consume direct materials
+            // Consume direct tokens and luminance
             remaining.TokensAvailable -= needed.TokensNeeded;
-            remaining.MedallionsAvailable -= needed.MedallionsNeeded;
             remaining.LuminanceAvailable -= needed.LuminanceNeeded;
 
-            // For levels 151+, also consume crafting components for medallions
+            // Handle medallions (use if available, otherwise craft)
             if (needed.MedallionsNeeded > 0) {
-                remaining.TokensAvailable -= needed.MedallionsNeeded; // 1 token per medallion
-                remaining.VoDTrophiesAvailable -= needed.VoDTrophiesNeeded;
-                remaining.YellowPowdersAvailable -= needed.YellowPowdersNeeded;
+                int medallionsNeeded = needed.MedallionsNeeded;
+                
+                // First, use full medallions
+                int medallionsToUse = Math.Min(remaining.MedallionsAvailable, medallionsNeeded);
+                remaining.MedallionsAvailable -= medallionsToUse;
+                medallionsNeeded -= medallionsToUse;
+                
+                // Then, use parts (each part + 1 token = 1 medallion)
+                if (medallionsNeeded > 0 && remaining.PartsOfMedallionsAvailable > 0) {
+                    int partsToUse = Math.Min(remaining.PartsOfMedallionsAvailable, medallionsNeeded);
+                    int tokensForParts = Math.Min(remaining.TokensAvailable, partsToUse);
+                    int partsActuallyUsed = Math.Min(partsToUse, tokensForParts);
+                    
+                    remaining.PartsOfMedallionsAvailable -= partsActuallyUsed;
+                    remaining.TokensAvailable -= partsActuallyUsed;
+                    medallionsNeeded -= partsActuallyUsed;
+                }
+                
+                // Finally, craft remaining medallions from raw materials
+                if (medallionsNeeded > 0) {
+                    remaining.TokensAvailable -= medallionsNeeded;
+                    remaining.VoDTrophiesAvailable -= needed.VoDTrophiesNeeded;
+                    remaining.YellowPowdersAvailable -= needed.YellowPowdersNeeded;
+                }
             }
         }
 
@@ -650,6 +860,7 @@ namespace UtilityBelt.Tools {
             var testRemaining = new MaterialRequirements {
                 TokensAvailable = available.TokensAvailable,
                 MedallionsAvailable = available.MedallionsAvailable,
+                PartsOfMedallionsAvailable = available.PartsOfMedallionsAvailable,
                 VoDTrophiesAvailable = available.VoDTrophiesAvailable,
                 YellowPowdersAvailable = available.YellowPowdersAvailable,
                 LuminanceAvailable = available.LuminanceAvailable,
@@ -769,6 +980,309 @@ namespace UtilityBelt.Tools {
             catch (Exception ex) { Logger.LogException(ex); }
         }
 
+        private void UpdateMaterialSummary(MaterialRequirements required, MaterialRequirements available,
+                                          int currentLevel, int targetLevel, bool allLevelsReady,
+                                          MaterialRequirements remaining, System.Drawing.Color green, System.Drawing.Color red) {
+            try {
+                if (targetLevel <= currentLevel) {
+                    // Clear summary if no levels to calculate
+                    if (UIStatusLine != null) UIStatusLine.Text = "Status: Enter levels above";
+                    if (UISummaryTitle != null) UISummaryTitle.Text = "Material Summary";
+                    ClearMaterialSummary();
+                    return;
+                }
+
+                int levelsToGain = targetLevel - currentLevel;
+                
+                // Update title
+                if (UISummaryTitle != null) {
+                    UISummaryTitle.Text = $"Material Summary ({currentLevel} -> {targetLevel}, {levelsToGain} levels)";
+                }
+
+                // Update status line
+                if (UIStatusLine != null) {
+                    if (allLevelsReady) {
+                        UIStatusLine.Text = $"Status: All levels ready! Can complete {levelsToGain} of {levelsToGain} levels";
+                        UIStatusLine.TextColor = green;
+                    } else {
+                        // Find first blocking level
+                        int blockingLevel = FindFirstBlockingLevel(currentLevel, targetLevel, available);
+                        if (blockingLevel > 0) {
+                            UIStatusLine.Text = $"Status: Cannot complete all - blocked at level {blockingLevel}";
+                        } else {
+                            UIStatusLine.Text = "Status: Cannot complete - missing materials";
+                        }
+                        UIStatusLine.TextColor = red;
+                    }
+                }
+
+                // Update Luminance (color based on availability)
+                if (UISummaryLumRequired != null) {
+                    UISummaryLumRequired.Text = FormatLargeNumber(required.LuminanceNeeded);
+                    UISummaryLumRequired.TextColor = available.LuminanceAvailable >= required.LuminanceNeeded ? green : red;
+                }
+                if (UISummaryLumAvailable != null) {
+                    UISummaryLumAvailable.Text = FormatLargeNumber(available.LuminanceAvailable);
+                    UISummaryLumAvailable.TextColor = available.LuminanceAvailable >= required.LuminanceNeeded ? green : red;
+                }
+
+                // Update Tokens (only for levels 1-150, color based on availability)
+                if (UISummaryTokensRequired != null) {
+                    UISummaryTokensRequired.Text = required.TokensNeeded.ToString("N0");
+                    UISummaryTokensRequired.TextColor = available.TokensAvailable >= required.TokensNeeded ? green : red;
+                }
+                if (UISummaryTokensAvailable != null) {
+                    UISummaryTokensAvailable.Text = available.TokensAvailable.ToString("N0");
+                    UISummaryTokensAvailable.TextColor = available.TokensAvailable >= required.TokensNeeded ? green : red;
+                }
+
+                // Update Medallions (only for levels 151+, color based on availability)
+                int effectiveMedallions = available.GetEffectiveMedallionsAvailable();
+                if (UISummaryMedallionsRequired != null) {
+                    UISummaryMedallionsRequired.Text = required.MedallionsNeeded.ToString("N0");
+                    UISummaryMedallionsRequired.TextColor = effectiveMedallions >= required.MedallionsNeeded ? green : red;
+                }
+                if (UISummaryMedallionsAvailable != null) {
+                    UISummaryMedallionsAvailable.Text = effectiveMedallions.ToString("N0");
+                    UISummaryMedallionsAvailable.TextColor = effectiveMedallions >= required.MedallionsNeeded ? green : red;
+                }
+
+                // Update blocking materials
+                UpdateBlockingMaterials(required, available);
+                
+                // Update conversion note
+                if (UISummaryConversion != null) {
+                    if (available.CoinsAvailable > 0) {
+                        int tokensFromCoins = available.CoinsAvailable / 20;
+                        UISummaryConversion.Text = $"Conversion: {available.CoinsAvailable:N0} Enlightened Coins = {tokensFromCoins:N0} Tokens (20 coins per token)";
+                    } else {
+                        UISummaryConversion.Text = "";
+                    }
+                }
+
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private void UpdateMaterialRow(HudStaticText requiredControl, HudStaticText availableControl, HudStaticText statusControl,
+                                      string requiredText, string availableText,
+                                      long requiredValue, long availableValue,
+                                      System.Drawing.Color green, System.Drawing.Color red) {
+            try {
+                if (requiredControl != null) requiredControl.Text = requiredText;
+                if (availableControl != null) availableControl.Text = availableText;
+                
+                if (statusControl != null) {
+                    if (availableValue >= requiredValue) {
+                        long surplus = availableValue - requiredValue;
+                        statusControl.Text = surplus > 0 ? $"OK (+{surplus:N0})" : "OK";
+                        statusControl.TextColor = green;
+                    } else {
+                        long shortage = requiredValue - availableValue;
+                        statusControl.Text = $"Need {FormatShortage(requiredValue, shortage)} more";
+                        statusControl.TextColor = red;
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private string FormatShortage(long required, long shortage) {
+            // Format shortage appropriately based on the value
+            if (required >= 1000000000) {
+                // Luminance - use B notation
+                return FormatLargeNumber(shortage);
+            } else {
+                // Regular numbers
+                return shortage.ToString("N0");
+            }
+        }
+
+        private void UpdateBlockingMaterials(MaterialRequirements required, MaterialRequirements available) {
+            try {
+                if (UISummaryBlocking == null) return;
+
+                var blocking = new List<string>();
+                
+                // Check each material and add to blocking list if short
+                if (available.LuminanceAvailable < required.LuminanceNeeded) {
+                    long shortage = required.LuminanceNeeded - available.LuminanceAvailable;
+                    blocking.Add($"{FormatLargeNumber(shortage)} Luminance");
+                }
+                
+                // Check tokens (only for levels 1-150)
+                if (required.TokensNeeded > 0 && available.TokensAvailable < required.TokensNeeded) {
+                    int shortage = required.TokensNeeded - available.TokensAvailable;
+                    blocking.Add($"{shortage:N0} Tokens");
+                    
+                    // Check if coins can help
+                    int tokensFromCoins = available.CoinsAvailable / 20;
+                    if (tokensFromCoins > 0 && tokensFromCoins >= shortage) {
+                        blocking[blocking.Count - 1] = $"{shortage:N0} Tokens (or convert {shortage * 20:N0} coins)";
+                    } else if (tokensFromCoins > 0) {
+                        int stillNeed = shortage - tokensFromCoins;
+                        blocking[blocking.Count - 1] = $"{stillNeed:N0} Tokens (can convert {tokensFromCoins:N0} from coins)";
+                    }
+                }
+                
+                // Check medallions (only for levels 151+)
+                if (required.MedallionsNeeded > 0) {
+                    int effectiveMedallions = available.GetEffectiveMedallionsAvailable();
+                    if (effectiveMedallions < required.MedallionsNeeded) {
+                        int shortage = required.MedallionsNeeded - effectiveMedallions;
+                        blocking.Add($"{shortage:N0} Medallions");
+                    }
+                }
+
+                if (blocking.Count > 0) {
+                    UISummaryBlocking.Text = "Blocking: " + string.Join(", ", blocking);
+                } else {
+                    UISummaryBlocking.Text = "";
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
+        private int FindFirstBlockingLevel(int currentLevel, int targetLevel, MaterialRequirements available) {
+            try {
+                var testRemaining = new MaterialRequirements {
+                    TokensAvailable = available.TokensAvailable,
+                    MedallionsAvailable = available.MedallionsAvailable,
+                    PartsOfMedallionsAvailable = available.PartsOfMedallionsAvailable,
+                    VoDTrophiesAvailable = available.VoDTrophiesAvailable,
+                    YellowPowdersAvailable = available.YellowPowdersAvailable,
+                    LuminanceAvailable = available.LuminanceAvailable,
+                    CoinsAvailable = available.CoinsAvailable
+                };
+
+                for (int level = currentLevel + 1; level <= targetLevel; level++) {
+                    var levelRequirements = CalculateMaterialsForLevel(level);
+                    
+                    // Check if we can afford this level
+                    // For 151+, need to check medallion crafting materials too
+                    bool canAfford = true;
+                    
+                    // Check direct tokens
+                    if (testRemaining.TokensAvailable < levelRequirements.TokensNeeded) {
+                        canAfford = false;
+                    }
+                    
+                    // Check medallions (or materials to craft them)
+                    if (levelRequirements.MedallionsNeeded > 0) {
+                        // Check effective medallions (full + parts that can be completed)
+                        int effectiveMedallions = testRemaining.GetEffectiveMedallionsAvailable();
+                        bool hasMedallions = effectiveMedallions >= levelRequirements.MedallionsNeeded;
+                        
+                        if (!hasMedallions) {
+                            // Need to craft remaining medallions
+                            int medallionsToCraft = levelRequirements.MedallionsNeeded - effectiveMedallions;
+                            // First, see how many parts we can use (each part + 1 token = 1 medallion)
+                            int partsToUse = Math.Min(testRemaining.PartsOfMedallionsAvailable, 
+                                                       Math.Min(medallionsToCraft, testRemaining.TokensAvailable));
+                            int medallionsFromParts = partsToUse;
+                            int medallionsFromRaw = medallionsToCraft - medallionsFromParts;
+                            
+                            // Tokens needed: for completing parts + for raw crafting
+                            int tokensForParts = medallionsFromParts;
+                            int tokensForRawCrafting = medallionsFromRaw;
+                            int totalTokensNeeded = levelRequirements.TokensNeeded + tokensForParts + tokensForRawCrafting;
+                            
+                            // Raw materials needed only for medallions crafted from raw (not from parts)
+                            bool canCraft = testRemaining.TokensAvailable >= totalTokensNeeded &&
+                                           testRemaining.VoDTrophiesAvailable >= medallionsFromRaw &&
+                                           testRemaining.YellowPowdersAvailable >= medallionsFromRaw;
+                            
+                            if (!canCraft) {
+                                canAfford = false;
+                            }
+                        }
+                    }
+                    
+                    // Check luminance
+                    if (testRemaining.LuminanceAvailable < levelRequirements.LuminanceNeeded) {
+                        canAfford = false;
+                    }
+                    
+                    if (!canAfford) {
+                        return level;
+                    }
+                    
+                    // Consume materials for this level
+                    testRemaining.TokensAvailable -= levelRequirements.TokensNeeded;
+                    
+                    if (levelRequirements.MedallionsNeeded > 0) {
+                        int medallionsNeeded = levelRequirements.MedallionsNeeded;
+                        
+                        // First, use full medallions
+                        int medallionsToUse = Math.Min(testRemaining.MedallionsAvailable, medallionsNeeded);
+                        testRemaining.MedallionsAvailable -= medallionsToUse;
+                        medallionsNeeded -= medallionsToUse;
+                        
+                        // Then, use parts (each part + 1 token = 1 medallion)
+                        if (medallionsNeeded > 0 && testRemaining.PartsOfMedallionsAvailable > 0) {
+                            int partsToUse = Math.Min(testRemaining.PartsOfMedallionsAvailable, medallionsNeeded);
+                            int tokensForParts = Math.Min(testRemaining.TokensAvailable, partsToUse);
+                            int partsActuallyUsed = Math.Min(partsToUse, tokensForParts);
+                            
+                            testRemaining.PartsOfMedallionsAvailable -= partsActuallyUsed;
+                            testRemaining.TokensAvailable -= partsActuallyUsed;
+                            medallionsNeeded -= partsActuallyUsed;
+                        }
+                        
+                        // Finally, craft remaining medallions from raw materials
+                        if (medallionsNeeded > 0) {
+                            testRemaining.TokensAvailable -= medallionsNeeded;
+                            testRemaining.VoDTrophiesAvailable -= medallionsNeeded;
+                            testRemaining.YellowPowdersAvailable -= medallionsNeeded;
+                        }
+                    }
+                    testRemaining.LuminanceAvailable -= levelRequirements.LuminanceNeeded;
+                }
+                
+                return 0; // Can complete all levels
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                return 0;
+            }
+        }
+
+        private void ClearMaterialSummary() {
+            try {
+                // Clear totals row
+                if (EnlightTotalLabel != null) EnlightTotalLabel.Text = "Total";
+                if (EnlightTotalTokens != null) EnlightTotalTokens.Text = "0";
+                if (EnlightTotalMedallions != null) EnlightTotalMedallions.Text = "0";
+                if (EnlightTotalLuminance != null) EnlightTotalLuminance.Text = "0";
+                
+                if (UISummaryLumRequired != null) UISummaryLumRequired.Text = "0";
+                if (UISummaryLumAvailable != null) UISummaryLumAvailable.Text = "0";
+                if (UISummaryLumStatus != null) UISummaryLumStatus.Text = "";
+                if (UISummaryTokensRequired != null) UISummaryTokensRequired.Text = "0";
+                if (UISummaryTokensAvailable != null) UISummaryTokensAvailable.Text = "0";
+                if (UISummaryTokensStatus != null) UISummaryTokensStatus.Text = "";
+                if (UISummaryTokensBreakdown != null) UISummaryTokensBreakdown.Text = "";
+                if (UISummaryTrophiesRequired != null) UISummaryTrophiesRequired.Text = "0";
+                if (UISummaryTrophiesAvailable != null) UISummaryTrophiesAvailable.Text = "0";
+                if (UISummaryTrophiesStatus != null) UISummaryTrophiesStatus.Text = "";
+                if (UISummaryMedallionsRequired != null) UISummaryMedallionsRequired.Text = "0";
+                if (UISummaryMedallionsAvailable != null) UISummaryMedallionsAvailable.Text = "0";
+                if (UISummaryMedallionsStatus != null) UISummaryMedallionsStatus.Text = "";
+                if (UISummaryPowdersRequired != null) UISummaryPowdersRequired.Text = "0";
+                if (UISummaryPowdersAvailable != null) UISummaryPowdersAvailable.Text = "0";
+                if (UISummaryPowdersStatus != null) UISummaryPowdersStatus.Text = "";
+                if (UISummaryBlocking != null) UISummaryBlocking.Text = "";
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
 
         private void CheckAutoEnlightenRequirements() {
             try {
@@ -848,7 +1362,11 @@ namespace UtilityBelt.Tools {
 
                 // Use Util helper to count specific items by name
                 materials.TokensAvailable = Util.GetItemCountInInventoryByName("Enlightenment Token");
-                materials.MedallionsAvailable = Util.GetItemCountInInventoryByName("medallion");
+                // Count full medallions (exclude "Part of a Medallion")
+                materials.MedallionsAvailable = Util.GetItemCountInInventoryByName("medallion") - 
+                                                Util.GetItemCountInInventoryByName("part of a medallion");
+                // Count parts separately (each part = 1 trophy + 1 powder)
+                materials.PartsOfMedallionsAvailable = Util.GetItemCountInInventoryByName("part of a medallion");
                 materials.VoDTrophiesAvailable = Util.GetItemCountInInventoryByName("void trophy") +
                                                Util.GetItemCountInInventoryByName("vod trophy");
                 materials.YellowPowdersAvailable = Util.GetItemCountInInventoryByName("yellow powder");
@@ -862,19 +1380,49 @@ namespace UtilityBelt.Tools {
         }
 
         private bool CheckMaterialRequirements(MaterialRequirements needed, MaterialRequirements available) {
-            bool result =
-                available.TokensAvailable >= needed.TokensNeeded &&
-                available.MedallionsAvailable >= needed.MedallionsNeeded &&
-                available.VoDTrophiesAvailable >= needed.VoDTrophiesNeeded &&
-                available.YellowPowdersAvailable >= needed.YellowPowdersNeeded &&
-                available.LuminanceAvailable >= needed.LuminanceNeeded &&
-                available.CoinsAvailable >= needed.CoinsNeeded;
+            // Check basic requirements
+            bool hasTokens = available.TokensAvailable >= needed.TokensNeeded;
+            bool hasLuminance = available.LuminanceAvailable >= needed.LuminanceNeeded;
+            bool hasCoins = available.CoinsAvailable >= needed.CoinsNeeded;
+            
+            // For medallions, check if we have enough effective medallions OR can craft them
+            bool hasMedallions = false;
+            if (needed.MedallionsNeeded > 0) {
+                int effectiveMedallions = available.GetEffectiveMedallionsAvailable();
+                if (effectiveMedallions >= needed.MedallionsNeeded) {
+                    hasMedallions = true;
+                } else {
+                    // Check if we can craft the remaining medallions
+                    int medallionsToCraft = needed.MedallionsNeeded - effectiveMedallions;
+                    // First, see how many parts we can use (each part + 1 token = 1 medallion)
+                    int partsToUse = Math.Min(available.PartsOfMedallionsAvailable, 
+                                               Math.Min(medallionsToCraft, available.TokensAvailable));
+                    int medallionsFromParts = partsToUse;
+                    int medallionsFromRaw = medallionsToCraft - medallionsFromParts;
+                    
+                    // Tokens needed: for completing parts + for raw crafting
+                    int tokensForParts = medallionsFromParts;
+                    int tokensForRawCrafting = medallionsFromRaw;
+                    int totalTokensNeeded = needed.TokensNeeded + tokensForParts + tokensForRawCrafting;
+                    
+                    // Raw materials needed only for medallions crafted from raw (not from parts)
+                    hasMedallions = available.TokensAvailable >= totalTokensNeeded &&
+                                   available.VoDTrophiesAvailable >= medallionsFromRaw &&
+                                   available.YellowPowdersAvailable >= medallionsFromRaw;
+                }
+            } else {
+                hasMedallions = true; // No medallions needed
+            }
+            
+            bool result = hasTokens && hasMedallions && hasLuminance && hasCoins;
+            
             if (isManualCalculation) {
                 // CheckMaterialRequirements:
                 Logger.Debug($"  Tokens: needed={needed.TokensNeeded}, available={available.TokensAvailable}");
-                Logger.Debug($"  Medallions: needed={needed.MedallionsNeeded}, available={available.MedallionsAvailable}");
-                Logger.Debug($"  VoD Trophies: needed={needed.VoDTrophiesNeeded}, available={available.VoDTrophiesAvailable}");
-                Logger.Debug($"  Yellow Powders: needed={needed.YellowPowdersNeeded}, available={available.YellowPowdersAvailable}");
+                int effectiveMedallions = available.GetEffectiveMedallionsAvailable();
+                Logger.Debug($"  Medallions: needed={needed.MedallionsNeeded}, available={available.MedallionsAvailable} (effective={effectiveMedallions}, parts={available.PartsOfMedallionsAvailable})");
+                Logger.Debug($"  VoD Trophies: needed={needed.VoDTrophiesNeeded}, available={available.VoDTrophiesAvailable} (effective={available.GetEffectiveTrophiesAvailable()})");
+                Logger.Debug($"  Yellow Powders: needed={needed.YellowPowdersNeeded}, available={available.YellowPowdersAvailable} (effective={available.GetEffectivePowdersAvailable()})");
                 Logger.Debug($"  Luminance: needed={needed.LuminanceNeeded}, available={available.LuminanceAvailable}");
                 Logger.Debug($"  Coins: needed={needed.CoinsNeeded}, available={available.CoinsAvailable}");
                 // CheckMaterialRequirements result
@@ -1099,10 +1647,10 @@ namespace UtilityBelt.Tools {
 
             if (level >= 151) {
                 int materialCost = level - 5;
-                costs.Tokens = materialCost;  // Raw tokens needed for medallion crafting
+                costs.Tokens = 0;  // For display: levels 151+ show medallions, not tokens
                 costs.Medallions = materialCost;  // Final medallions needed
-                costs.Trophies = materialCost;  // Raw trophies needed for medallion crafting  
-                costs.YellowPowders = materialCost;  // Raw powders needed for medallion crafting
+                costs.Trophies = 0;  // For display: components not shown
+                costs.YellowPowders = 0;  // For display: components not shown
                 costs.Coins = 0;  // Coins are never actually needed - they help convert to tokens
 
                 // Luminance: 1 billion × level for 151-299, 2 billion × level for 300+
@@ -1180,10 +1728,29 @@ namespace UtilityBelt.Tools {
             // What you currently have available
             public int TokensAvailable { get; set; } = 0;
             public int MedallionsAvailable { get; set; } = 0;
+            public int PartsOfMedallionsAvailable { get; set; } = 0; // Parts = 1 Trophy + 1 Powder
             public int VoDTrophiesAvailable { get; set; } = 0;
             public int YellowPowdersAvailable { get; set; } = 0;
             public long LuminanceAvailable { get; set; } = 0;
             public int CoinsAvailable { get; set; } = 0;
+
+            // Calculate effective medallions: full medallions + parts that can be completed with available tokens
+            public int GetEffectiveMedallionsAvailable() {
+                int partsCanComplete = Math.Min(PartsOfMedallionsAvailable, TokensAvailable);
+                return MedallionsAvailable + partsCanComplete;
+            }
+
+            // Calculate effective trophies: just return available trophies
+            // Parts are a separate item, not a combination of raw materials
+            public int GetEffectiveTrophiesAvailable() {
+                return VoDTrophiesAvailable;
+            }
+
+            // Calculate effective powders: just return available powders
+            // Parts are a separate item, not a combination of raw materials
+            public int GetEffectivePowdersAvailable() {
+                return YellowPowdersAvailable;
+            }
         }
 
         private void CalculatorRedrawTimer_Tick(object sender, EventArgs e) {

@@ -589,6 +589,10 @@ namespace UtilityBelt.Views {
                 SetupPortalGemButton(view, "PortalGemTLButton", "Thaelaryn Lassel Recall Gem");
                 SetupPortalGemButton(view, "PortalGemWWButton", "Wicked Wares Gem");
                 SetupPortalGemButton(view, "PortalGemTN2Button", "Town Network Sending Gem");
+                SetupPortalGemButton(view, "PortalGemFVButton", "Frozen Valley Everlasting Portal Gem");
+                SetupPortalGemButton(view, "PortalGemHoshButton", "Hoshino Tent Sending Gem");
+                SetupPortalGemButton(view, "PortalGemGYButton", "Mhoire Castle Portal Sending Gem");
+                SetupPortalGemButton(view, "PortalGemQBButton", "Penthouse Penthouse Recall Gem");
                 
                 Logger.WriteToChat("SetupCustomButtons: Portal gem buttons setup complete");
             }

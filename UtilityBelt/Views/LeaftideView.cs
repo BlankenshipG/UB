@@ -254,7 +254,7 @@ namespace UtilityBelt.Views {
                             // Switch to Tracking tab
                             var notebook = (VirindiViewService.Controls.HudTabView)view["ILTNotebook"];
                             if (notebook != null) {
-                                notebook.CurrentTab = 4; // Tracking tab (after Main, QB, Bank, Transactions)
+                                notebook.CurrentTab = 8; // Tracking tab (after Main, QB, Bank, Trans, XP Calc, Augs, Enl, Pets)
                                 Logger.WriteToChat("Opened StatusHUD tracking tab");
                             }
                         }
@@ -293,8 +293,6 @@ namespace UtilityBelt.Views {
                 
                 // Get XP Calculator controls
                 var xpRefreshButton = (HudButton)view["XPRefreshButton"];
-                var xpCalculateLevelButton = (HudButton)view["XPCalculateLevelButton"];
-                var xpTargetLevelInput = (HudTextBox)view["XPTargetLevelInput"];
                 
                 // Get attribute display controls
                 var xpStrengthDisplay = (HudStaticText)view["XPStrengthDisplay"];
@@ -313,9 +311,23 @@ namespace UtilityBelt.Views {
                 var xpCurrentLevel = (HudStaticText)view["XPCurrentLevel"];
                 var xpCurrentXPDisplay = (HudStaticText)view["XPCurrentXPDisplay"];
                 var xpUnassigned = (HudStaticText)view["XPUnassigned"];
-                var xpToTargetLevel = (HudStaticText)view["XPToTargetLevel"];
                 var xpLastUpdated = (HudStaticText)view["XPLastUpdated"];
-                var xpLevelBreakdown = (HudList)view["XPLevelBreakdown"];
+                
+                // Get Auto-Upgrade controls
+                var xpAutoUpgradeEnabled = (HudCheckBox)view["XPAutoUpgradeEnabled"];
+                var xpAutoUpgradeIntervalInput = (HudTextBox)view["XPAutoUpgradeIntervalInput"];
+                var xpAutoUpgradePriorityList = (HudList)view["XPAutoUpgradePriorityList"];
+                
+                // Get per-attribute auto-upgrade checkboxes
+                var xpStrengthAuto = (HudCheckBox)view["XPStrengthAuto"];
+                var xpEnduranceAuto = (HudCheckBox)view["XPEnduranceAuto"];
+                var xpCoordinationAuto = (HudCheckBox)view["XPCoordinationAuto"];
+                var xpQuicknessAuto = (HudCheckBox)view["XPQuicknessAuto"];
+                var xpFocusAuto = (HudCheckBox)view["XPFocusAuto"];
+                var xpSelfAuto = (HudCheckBox)view["XPSelfAuto"];
+                var xpHealthAuto = (HudCheckBox)view["XPHealthAuto"];
+                var xpStaminaAuto = (HudCheckBox)view["XPStaminaAuto"];
+                var xpManaAuto = (HudCheckBox)view["XPManaAuto"];
                 
                 // Setup XP Refresh Button
                 if (xpRefreshButton != null) {
@@ -329,11 +341,15 @@ namespace UtilityBelt.Views {
                     };
                 }
                 
-                // Setup XP Calculate Level Button
-                if (xpCalculateLevelButton != null) {
-                    xpCalculateLevelButton.Hit += (s, e) => {
+                // Setup Auto-Upgrade controls
+                if (xpAutoUpgradeEnabled != null && UB.XPCalculator != null) {
+                    xpAutoUpgradeEnabled.Checked = UB.XPCalculator.AutoUpgradeEnabled.Value;
+                    xpAutoUpgradeEnabled.Change += (s, e) => {
                         try {
-                            CalculateXPToLevel();
+                            if (UB.XPCalculator != null) {
+                                UB.XPCalculator.AutoUpgradeEnabled.Value = xpAutoUpgradeEnabled.Checked;
+                                // RenderFrame subscription is automatically updated via setting change event
+                            }
                         }
                         catch (Exception ex) {
                             Logger.LogException(ex);
@@ -341,17 +357,73 @@ namespace UtilityBelt.Views {
                     };
                 }
                 
+                if (xpAutoUpgradeIntervalInput != null && UB.XPCalculator != null) {
+                    xpAutoUpgradeIntervalInput.Text = UB.XPCalculator.AutoUpgradeInterval.Value.ToString();
+                    xpAutoUpgradeIntervalInput.LostFocus += (s, e) => {
+                        try {
+                            if (UB.XPCalculator != null && int.TryParse(xpAutoUpgradeIntervalInput.Text, out int interval) && interval > 0) {
+                                UB.XPCalculator.AutoUpgradeInterval.Value = interval;
+                                // Interval change doesn't require restart - next RenderFrame check will use new interval
+                            }
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
+                    };
+                }
+                
+                // Setup priority list with icon columns
+                if (xpAutoUpgradePriorityList != null && UB.XPCalculator != null) {
+                    xpAutoUpgradePriorityList.Click += XPAutoUpgradePriorityList_Click;
+                    RefreshPriorityList();
+                }
+                
+                // Setup per-attribute auto-upgrade checkboxes
+                SetupAttributeAutoCheckbox(xpStrengthAuto, () => UB.XPCalculator?.AutoUpgradeStrength, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeStrength.Value = val; });
+                SetupAttributeAutoCheckbox(xpEnduranceAuto, () => UB.XPCalculator?.AutoUpgradeEndurance, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeEndurance.Value = val; });
+                SetupAttributeAutoCheckbox(xpCoordinationAuto, () => UB.XPCalculator?.AutoUpgradeCoordination, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeCoordination.Value = val; });
+                SetupAttributeAutoCheckbox(xpQuicknessAuto, () => UB.XPCalculator?.AutoUpgradeQuickness, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeQuickness.Value = val; });
+                SetupAttributeAutoCheckbox(xpFocusAuto, () => UB.XPCalculator?.AutoUpgradeFocus, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeFocus.Value = val; });
+                SetupAttributeAutoCheckbox(xpSelfAuto, () => UB.XPCalculator?.AutoUpgradeSelf, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeSelf.Value = val; });
+                SetupAttributeAutoCheckbox(xpHealthAuto, () => UB.XPCalculator?.AutoUpgradeHealth, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeHealth.Value = val; });
+                SetupAttributeAutoCheckbox(xpStaminaAuto, () => UB.XPCalculator?.AutoUpgradeStamina, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeStamina.Value = val; });
+                SetupAttributeAutoCheckbox(xpManaAuto, () => UB.XPCalculator?.AutoUpgradeMana, (val) => { if (UB.XPCalculator != null) UB.XPCalculator.AutoUpgradeMana.Value = val; });
+                
                 // Setup attribute +1/+10 buttons
                 SetupAttributeButtons();
                 
                 // Initial XP refresh
                 RefreshXPCalculator();
                 
+                // RenderFrame subscription is automatically managed by XPCalculator based on AutoUpgradeEnabled setting
+                
                 Logger.Debug("XP Calculator setup completed");
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
                 Logger.WriteToChat($"Error setting up XP Calculator: {ex.Message}");
+            }
+        }
+        
+        private void SetupAttributeAutoCheckbox(HudCheckBox checkbox, Func<Setting<bool>?> getSetting, Action<bool> setSetting) {
+            try {
+                if (checkbox != null && getSetting != null && setSetting != null) {
+                    var setting = getSetting();
+                    if (setting != null) {
+                        checkbox.Checked = setting.Value;
+                        checkbox.Change += (s, e) => {
+                            try {
+                                setSetting(checkbox.Checked);
+                            }
+                            catch (Exception ex) {
+                                Logger.LogException(ex);
+                            }
+                        };
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
             }
         }
 
@@ -943,7 +1015,7 @@ namespace UtilityBelt.Views {
                         // Show red if can't afford, clear image if can afford
                         if (data.NextLevelCost > unassignedXP) {
                             plus1Button.OverlayImage = 0x060011F8; // Red X overlay
-                            plus1Button.OverlayImageRectangle = new Rectangle(3, 4, 16, 16); // Position the overlay
+                            plus1Button.OverlayImageRectangle = new Rectangle(1, 1, 20, 20); // Larger overlay icon
                         } else {
                             //plus1Button.Image = 0; // Clear image - can afford
                         }
@@ -964,7 +1036,7 @@ namespace UtilityBelt.Views {
                         // Show red if can't afford, clear image if can afford
                         if (costFor10 > unassignedXP) {
                             plus10Button.OverlayImage = 0x060011F8; // Red X overlay
-                            plus10Button.OverlayImageRectangle = new Rectangle(3, 4, 16, 16); // Position the overlay
+                            plus10Button.OverlayImageRectangle = new Rectangle(1, 1, 20, 20); // Larger overlay icon
                         } else {
                             //plus10Button.Image = 0; // Clear image - can afford
                         }
@@ -1094,6 +1166,9 @@ namespace UtilityBelt.Views {
                 // Update vital displays with XP costs
                 UpdateVitalDisplaysWithXPCosts();
                 
+                // Update auto-upgrade checkbox states
+                UpdateAutoUpgradeCheckboxStates();
+                
                 // Update last updated timestamp
                 var xpLastUpdated = (HudStaticText)view["XPLastUpdated"];
                 if (xpLastUpdated != null) {
@@ -1175,65 +1250,127 @@ namespace UtilityBelt.Views {
                 Logger.LogException(ex);
             }
         }
-
-        private void CalculateXPToLevel() {
+        
+        private void UpdateAutoUpgradeCheckboxStates() {
             try {
-                var xpTargetLevelInput = (HudTextBox)view["XPTargetLevelInput"];
-                var xpToTargetLevel = (HudStaticText)view["XPToTargetLevel"];
+                if (UB.XPCalculator == null) return;
                 
-                if (xpTargetLevelInput == null || xpToTargetLevel == null) {
-                    Logger.WriteToChat("XP Calculator controls not found");
-                    return;
-                }
+                // Update checkboxes from settings
+                UpdateCheckboxState("XPStrengthAuto", UB.XPCalculator.AutoUpgradeStrength.Value);
+                UpdateCheckboxState("XPEnduranceAuto", UB.XPCalculator.AutoUpgradeEndurance.Value);
+                UpdateCheckboxState("XPCoordinationAuto", UB.XPCalculator.AutoUpgradeCoordination.Value);
+                UpdateCheckboxState("XPQuicknessAuto", UB.XPCalculator.AutoUpgradeQuickness.Value);
+                UpdateCheckboxState("XPFocusAuto", UB.XPCalculator.AutoUpgradeFocus.Value);
+                UpdateCheckboxState("XPSelfAuto", UB.XPCalculator.AutoUpgradeSelf.Value);
+                UpdateCheckboxState("XPHealthAuto", UB.XPCalculator.AutoUpgradeHealth.Value);
+                UpdateCheckboxState("XPStaminaAuto", UB.XPCalculator.AutoUpgradeStamina.Value);
+                UpdateCheckboxState("XPManaAuto", UB.XPCalculator.AutoUpgradeMana.Value);
                 
-                if (!int.TryParse(xpTargetLevelInput.Text, out int targetLevel)) {
-                    Logger.WriteToChat("Please enter a valid target level");
-                    return;
-                }
+                // Update settings inputs
+                UpdateTextBoxState("XPAutoUpgradeIntervalInput", UB.XPCalculator.AutoUpgradeInterval.Value.ToString());
                 
-                var character = UB.Core.CharacterFilter;
-                if (character == null) {
-                    Logger.WriteToChat("Character data not available");
-                    return;
-                }
+                // Update enabled checkbox
+                UpdateCheckboxState("XPAutoUpgradeEnabled", UB.XPCalculator.AutoUpgradeEnabled.Value);
                 
-                var currentLevel = character.Level;
-                if (targetLevel <= currentLevel) {
-                    xpToTargetLevel.Text = $"XP needed: Already at or above level {targetLevel}";
-                    return;
-                }
-                
-                // Calculate XP needed for target level
-                var xpNeeded = CalculateXPForLevel(targetLevel) - character.TotalXP;
-                xpToTargetLevel.Text = $"XP needed: {xpNeeded:N0}";
-                
-                // Update level breakdown
-                UpdateLevelBreakdown(currentLevel, targetLevel);
-                
-                Logger.WriteToChat($"XP needed for level {targetLevel}: {xpNeeded:N0}");
+                // Refresh priority list
+                RefreshPriorityList();
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                Logger.WriteToChat($"Error calculating XP to level: {ex.Message}");
             }
         }
-
-        private long CalculateXPForLevel(int level) {
-            // Simple XP calculation - you might want to use a more accurate formula
-            return (long)(Math.Pow(level, 3) * 1000000);
-        }
-
-        private void UpdateLevelBreakdown(int currentLevel, int targetLevel) {
+        
+        private void RefreshPriorityList() {
             try {
-                var xpLevelBreakdown = (HudList)view["XPLevelBreakdown"];
-                if (xpLevelBreakdown == null) return;
+                var priorityList = (HudList)view["XPAutoUpgradePriorityList"];
+                if (priorityList == null || UB.XPCalculator == null) return;
                 
-                xpLevelBreakdown.ClearRows();
+                priorityList.ClearRows();
                 
-                for (int level = currentLevel + 1; level <= targetLevel; level++) {
-                    var row = xpLevelBreakdown.AddRow();
-                    var xpForLevel = CalculateXPForLevel(level);
-                    ((HudStaticText)row[0]).Text = $"Level {level}: {xpForLevel:N0} XP";
+                // Parse priority order from setting
+                var priorityItems = UB.XPCalculator.AutoUpgradePriority.Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => s.Trim())
+                    .ToList();
+                
+                for (int i = 0; i < priorityItems.Count; i++) {
+                    var row = priorityList.AddRow();
+                    var item = priorityItems[i];
+                    
+                    // Column 0: Up arrow (only set if not first item)
+                    var upIcon = ((HudPictureBox)row[0]);
+                    if (i > 0) {
+                        upIcon.Image = 0x28FC; // Green up arrow
+                    }
+                    // Don't set Image at all for first item to avoid pink square
+                    
+                    // Column 1: Down arrow (only set if not last item)
+                    var downIcon = ((HudPictureBox)row[1]);
+                    if (i < priorityItems.Count - 1) {
+                        downIcon.Image = 0x28FD; // Red down arrow
+                    }
+                    // Don't set Image at all for last item to avoid pink square
+                    
+                    // Column 2: Attribute name
+                    ((HudStaticText)row[2]).Text = item;
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+        
+        private void XPAutoUpgradePriorityList_Click(object sender, int row, int col) {
+            try {
+                if (UB.XPCalculator == null || row < 0) return;
+                
+                var priorityItems = UB.XPCalculator.AutoUpgradePriority.Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => s.Trim())
+                    .ToList();
+                
+                if (row >= priorityItems.Count) return;
+                
+                if (col == 0) {
+                    // Up arrow clicked
+                    if (row > 0) {
+                        var item = priorityItems[row];
+                        priorityItems.RemoveAt(row);
+                        priorityItems.Insert(row - 1, item);
+                        UB.XPCalculator.AutoUpgradePriority.Value = string.Join(",", priorityItems);
+                        RefreshPriorityList();
+                    }
+                } else if (col == 1) {
+                    // Down arrow clicked
+                    if (row < priorityItems.Count - 1) {
+                        var item = priorityItems[row];
+                        priorityItems.RemoveAt(row);
+                        priorityItems.Insert(row + 1, item);
+                        UB.XPCalculator.AutoUpgradePriority.Value = string.Join(",", priorityItems);
+                        RefreshPriorityList();
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+        
+        private void UpdateCheckboxState(string controlName, bool value) {
+            try {
+                var checkbox = (HudCheckBox)view[controlName];
+                if (checkbox != null && checkbox.Checked != value) {
+                    checkbox.Checked = value;
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+        
+        private void UpdateTextBoxState(string controlName, string value) {
+            try {
+                var textBox = (HudTextBox)view[controlName];
+                if (textBox != null && textBox.Text != value) {
+                    textBox.Text = value;
                 }
             }
             catch (Exception ex) {
@@ -1475,7 +1612,7 @@ namespace UtilityBelt.Views {
         }
 
         private void SetupTrackingPage() {
-            Logger.WriteToChat("SetupTrackingPage called");
+            Logger.Debug("SetupTrackingPage called");
             try {
                 // Get UI controls for adding conversions
                 var itemNameInput = (VirindiViewService.Controls.HudTextBox)view["ItemNameInput"];
@@ -2345,14 +2482,14 @@ namespace UtilityBelt.Views {
         
         private void JewelryTinkerJob_Changed(string itemName, int salvageID, bool succeeded, int itemID) {
             try {
-                Logger.WriteToChat($"[JewelryUI] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}, itemID={itemID}, progressCount={jewelryProgress.Count}");
+                Logger.Debug($"[JewelryUI] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}, itemID={itemID}, progressCount={jewelryProgress.Count}");
                 
                 // Find the item by ID first (most reliable), then fall back to name matching
                 ItemProgress progressEntry = null;
                 
                 if (itemID != 0 && jewelryProgress.ContainsKey(itemID)) {
                     progressEntry = jewelryProgress[itemID];
-                    Logger.WriteToChat($"[JewelryUI] Found progress entry by itemID={itemID}");
+                    Logger.Debug($"[JewelryUI] Found progress entry by itemID={itemID}");
                 }
                 else {
                     // Fall back to name matching
@@ -2367,26 +2504,26 @@ namespace UtilityBelt.Views {
                     });
                     
                     if (progressEntry != null) {
-                        Logger.WriteToChat($"[JewelryUI] Found progress entry by name matching: itemId={progressEntry.ItemId}");
+                        Logger.Debug($"[JewelryUI] Found progress entry by name matching: itemId={progressEntry.ItemId}");
                     }
                 }
                 
                 if (progressEntry == null) {
-                    Logger.WriteToChat($"[JewelryUI] No progress entry found for itemName={itemName}, itemID={itemID}. Available items: {string.Join(", ", jewelryProgress.Keys.Select(id => $"{id}:{UB.Core.WorldFilter[id]?.Name ?? "null"}"))}");
+                    Logger.Debug($"[JewelryUI] No progress entry found for itemName={itemName}, itemID={itemID}. Available items: {string.Join(", ", jewelryProgress.Keys.Select(id => $"{id}:{UB.Core.WorldFilter[id]?.Name ?? "null"}"))}");
                     return;
                 }
                 
-                Logger.WriteToChat($"[JewelryUI] Found progress entry for itemId={progressEntry.ItemId}, itemName={UB.Core.WorldFilter[progressEntry.ItemId]?.Name ?? "null"}");
+                Logger.Debug($"[JewelryUI] Found progress entry for itemId={progressEntry.ItemId}, itemName={UB.Core.WorldFilter[progressEntry.ItemId]?.Name ?? "null"}");
                 
                 // Find which material this salvage corresponds to
                 var salvage = UB.Core.WorldFilter[salvageID];
                 if (salvage == null) {
-                    Logger.WriteToChat($"[JewelryUI] Salvage {salvageID} not found");
+                    Logger.Debug($"[JewelryUI] Salvage {salvageID} not found");
                     return;
                 }
                 
                 int materialId = (int)salvage.Values(LongValueKey.Material, 0);
-                Logger.WriteToChat($"[JewelryUI] Material ID: {materialId}, succeeded: {succeeded}");
+                Logger.Debug($"[JewelryUI] Material ID: {materialId}, succeeded: {succeeded}");
                 
                 if (succeeded) {
                     if (!progressEntry.AppliedMaterials.Contains(materialId)) {
@@ -2401,12 +2538,12 @@ namespace UtilityBelt.Views {
                     progressEntry.AppliedMaterials.Remove(materialId);
                 }
                 
-                Logger.WriteToChat($"[JewelryUI] Updating status for itemId={progressEntry.ItemId}, applied={progressEntry.AppliedMaterials.Count}, failed={progressEntry.FailedMaterials.Count}, original={progressEntry.OriginalMaterials.Count}");
+                Logger.Debug($"[JewelryUI] Updating status for itemId={progressEntry.ItemId}, applied={progressEntry.AppliedMaterials.Count}, failed={progressEntry.FailedMaterials.Count}, original={progressEntry.OriginalMaterials.Count}");
                 UpdateJewelryItemStatus(progressEntry.ItemId);
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
-                Logger.WriteToChat($"[JewelryUI] Error in JewelryTinkerJob_Changed: {ex.Message}");
+                Logger.Debug($"[JewelryUI] Error in JewelryTinkerJob_Changed: {ex.Message}");
             }
         }
         

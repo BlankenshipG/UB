@@ -41,10 +41,46 @@ namespace UtilityBelt.Tools.Leaftide {
 
         // No UI controls - those belong in LeaftideView
 
+        // Auto-Upgrade Settings
+        [Summary("Enable auto-upgrade of attributes")]
+        public readonly Setting<bool> AutoUpgradeEnabled = new Setting<bool>(false);
+        
+        [Summary("Check interval for auto-upgrade in milliseconds")]
+        public readonly Setting<int> AutoUpgradeInterval = new Setting<int>(1000);
+        
+        [Summary("Priority order for auto-upgrade (comma-separated attribute names)")]
+        public readonly Setting<string> AutoUpgradePriority = new Setting<string>("Coordination,Quickness,Strength,Endurance,Focus,Self,MaxHealth,MaxStamina,MaxMana");
+        
+        [Summary("Auto-upgrade enabled for Strength")]
+        public readonly Setting<bool> AutoUpgradeStrength = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for Endurance")]
+        public readonly Setting<bool> AutoUpgradeEndurance = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for Coordination")]
+        public readonly Setting<bool> AutoUpgradeCoordination = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for Quickness")]
+        public readonly Setting<bool> AutoUpgradeQuickness = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for Focus")]
+        public readonly Setting<bool> AutoUpgradeFocus = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for Self")]
+        public readonly Setting<bool> AutoUpgradeSelf = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for MaxHealth")]
+        public readonly Setting<bool> AutoUpgradeHealth = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for MaxStamina")]
+        public readonly Setting<bool> AutoUpgradeStamina = new Setting<bool>(false);
+        [Summary("Auto-upgrade enabled for MaxMana")]
+        public readonly Setting<bool> AutoUpgradeMana = new Setting<bool>(false);
+
         // Data storage
         private Dictionary<PropertyAttribute, AttributeXPData> attributeData = new Dictionary<PropertyAttribute, AttributeXPData>();
         private bool isToolTriggeredXP = false;
         private bool hasBeenInitialized = false;
+        
+        // Auto-upgrade state
+        private bool renderFrameSubscribed = false;
+        private bool waitingForConfirmation = false;
+        private PropertyAttribute currentUpgradeAttribute = PropertyAttribute.Undef;
+        private DateTime lastUpgradeAttempt = DateTime.MinValue;
+        private DateTime lastAutoUpgradeCheck = DateTime.MinValue;
 
         /// <summary>
         /// Public access to attribute data for LeaftideView
@@ -55,12 +91,12 @@ namespace UtilityBelt.Tools.Leaftide {
         /// Debug method to check current state
         /// </summary>
         public void DebugState() {
-            Logger.WriteToChat($"XP Calculator Debug State:");
-            Logger.WriteToChat($"  - hasBeenInitialized: {hasBeenInitialized}");
-            Logger.WriteToChat($"  - isToolTriggeredXP: {isToolTriggeredXP}");
-            Logger.WriteToChat($"  - CharacterFilter exists: {UB.Core.CharacterFilter != null}");
-            Logger.WriteToChat($"  - Server: {UB.Core.CharacterFilter?.Server ?? "null"}");
-            Logger.WriteToChat($"  - ChatBoxMessage event: Event handler registered");
+            Logger.Debug($"XP Calculator Debug State:");
+            Logger.Debug($"  - hasBeenInitialized: {hasBeenInitialized}");
+            Logger.Debug($"  - isToolTriggeredXP: {isToolTriggeredXP}");
+            Logger.Debug($"  - CharacterFilter exists: {UB.Core.CharacterFilter != null}");
+            Logger.Debug($"  - Server: {UB.Core.CharacterFilter?.Server ?? "null"}");
+            Logger.Debug($"  - ChatBoxMessage event: Event handler registered");
         }
 
         /// <summary>
@@ -165,6 +201,10 @@ namespace UtilityBelt.Tools.Leaftide {
 
             // Re-enable chat message processing for attribute raising and XP cost parsing
             UB.Core.ChatBoxMessage += Core_ChatBoxMessage;
+            
+            // Update RenderFrame subscription based on auto-upgrade setting
+            AutoUpgradeEnabled.Changed += (s, e) => UpdateRenderFrameSubscription();
+            UpdateRenderFrameSubscription();
         }
 
         /// <summary>
@@ -267,7 +307,7 @@ namespace UtilityBelt.Tools.Leaftide {
                         string attrCommand = $"/attr {attrAbbrev} {levels}";
                         UB.Core.Actions.InvokeChatParser(attrCommand);
                         
-                        Logger.WriteToChat($"Converted /xp {attributeName} {levels} to {attrCommand}");
+                        Logger.Debug($"Converted /xp {attributeName} {levels} to {attrCommand}");
                     } else {
                         Logger.WriteToChat($"Unknown attribute: {attributeName}. Valid attributes: Strength, Endurance, Coordination, Quickness, Focus, Self, MaxHealth, MaxStamina, MaxMana");
                     }
@@ -301,6 +341,46 @@ namespace UtilityBelt.Tools.Leaftide {
                     }
                 }
                 // --- End new stat change parsing ---
+                
+                // --- Handle confirmation messages for auto-upgrade ---
+                if (waitingForConfirmation && currentUpgradeAttribute != PropertyAttribute.Undef) {
+                    // Check if this is a confirmation for the attribute we're upgrading
+                    var confirmMatch = Regex.Match(e.Text, @"Your base (\w+) is now (\d+)!", RegexOptions.IgnoreCase);
+                    if (!confirmMatch.Success) {
+                        confirmMatch = Regex.Match(e.Text, @"Your base Maximum (\w+) is now (\d+)!", RegexOptions.IgnoreCase);
+                    }
+                    if (confirmMatch.Success) {
+                        string attrName = confirmMatch.Groups[1].Value.ToLower();
+                        PropertyAttribute confirmedAttr = PropertyAttribute.Undef;
+                        switch (attrName) {
+                            case "strength": confirmedAttr = PropertyAttribute.Strength; break;
+                            case "endurance": confirmedAttr = PropertyAttribute.Endurance; break;
+                            case "coordination": confirmedAttr = PropertyAttribute.Coordination; break;
+                            case "quickness": confirmedAttr = PropertyAttribute.Quickness; break;
+                            case "focus": confirmedAttr = PropertyAttribute.Focus; break;
+                            case "self": confirmedAttr = PropertyAttribute.Self; break;
+                            case "health": confirmedAttr = PropertyAttribute.Health; break;
+                            case "stamina": confirmedAttr = PropertyAttribute.Stamina; break;
+                            case "mana": confirmedAttr = PropertyAttribute.Mana; break;
+                        }
+                        if (confirmedAttr == currentUpgradeAttribute) {
+                            waitingForConfirmation = false;
+                            currentUpgradeAttribute = PropertyAttribute.Undef;
+                            lastUpgradeAttempt = DateTime.Now;
+                            // Brief delay before next upgrade attempt
+                            System.Threading.Timer delayTimer = null;
+                            delayTimer = new System.Threading.Timer(_ => {
+                                try {
+                                    delayTimer?.Dispose();
+                                }
+                                catch (Exception ex2) {
+                                    Logger.LogException(ex2);
+                                }
+                            }, null, 500, System.Threading.Timeout.Infinite);
+                        }
+                    }
+                }
+                // --- End confirmation handling ---
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -419,6 +499,226 @@ namespace UtilityBelt.Tools.Leaftide {
             }
         }
 
+        /// <summary>
+        /// Update RenderFrame subscription based on auto-upgrade setting
+        /// </summary>
+        private void UpdateRenderFrameSubscription() {
+            bool shouldSubscribe = AutoUpgradeEnabled.Value;
+            if (shouldSubscribe && !renderFrameSubscribed) {
+                UB.Core.RenderFrame += Core_RenderFrame_AutoUpgrade;
+                renderFrameSubscribed = true;
+                Logger.Debug("[XP] Subscribed to RenderFrame for auto-upgrade");
+            }
+            else if (!shouldSubscribe && renderFrameSubscribed) {
+                UB.Core.RenderFrame -= Core_RenderFrame_AutoUpgrade;
+                renderFrameSubscribed = false;
+                waitingForConfirmation = false;
+                currentUpgradeAttribute = PropertyAttribute.Undef;
+                Logger.Debug("[XP] Unsubscribed from RenderFrame for auto-upgrade");
+            }
+        }
+        
+        /// <summary>
+        /// RenderFrame handler for auto-upgrade checks
+        /// </summary>
+        private void Core_RenderFrame_AutoUpgrade(object sender, EventArgs e) {
+            try {
+                if (!AutoUpgradeEnabled.Value) {
+                    return;
+                }
+                
+                // Check if enough time has passed since last check
+                if (lastAutoUpgradeCheck != DateTime.MinValue) {
+                    double timeSinceLastCheck = (DateTime.Now - lastAutoUpgradeCheck).TotalMilliseconds;
+                    if (timeSinceLastCheck < AutoUpgradeInterval.Value) {
+                        return; // Not time yet
+                    }
+                }
+                
+                lastAutoUpgradeCheck = DateTime.Now;
+                
+                // Don't process if waiting for confirmation
+                if (waitingForConfirmation) {
+                    return;
+                }
+                
+                ProcessAutoUpgrade();
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+        
+        /// <summary>
+        /// Process one auto-upgrade cycle
+        /// </summary>
+        private void ProcessAutoUpgrade() {
+            try {
+                if (!AutoUpgradeEnabled.Value || waitingForConfirmation) {
+                    return;
+                }
+                
+                // Check if enough time has passed since last upgrade attempt (brief delay between upgrades)
+                if (lastUpgradeAttempt != DateTime.MinValue && (DateTime.Now - lastUpgradeAttempt).TotalMilliseconds < 500) {
+                    return;
+                }
+                
+                var (level, totalXP, unassignedXP) = GetCurrentXPData();
+                
+                // Get priority-ordered list of enabled attributes
+                var enabledAttributes = GetEnabledAttributesInPriorityOrder();
+                if (enabledAttributes.Count == 0) {
+                    return; // No attributes enabled
+                }
+                
+                // Try to upgrade each attribute in priority order
+                foreach (var attr in enabledAttributes) {
+                    if (waitingForConfirmation) {
+                        break; // Already processing an upgrade
+                    }
+                    
+                    if (!attributeData.ContainsKey(attr)) {
+                        continue;
+                    }
+                    
+                    var data = attributeData[attr];
+                    if (data.NextLevelCost <= 0) {
+                        continue; // No cost data available
+                    }
+                    
+                    // Check if we have enough XP for this upgrade
+                    if (unassignedXP >= data.NextLevelCost) {
+                        // Perform upgrade
+                        PerformAttributeUpgrade(attr, data);
+                        return; // Exit after first successful upgrade attempt
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+        
+        /// <summary>
+        /// Get list of enabled attributes in priority order
+        /// </summary>
+        private List<PropertyAttribute> GetEnabledAttributesInPriorityOrder() {
+            var enabled = new List<PropertyAttribute>();
+            
+            // Build priority map from setting
+            var priorityList = AutoUpgradePriority.Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.Trim())
+                .ToList();
+            
+            var attributeMap = new Dictionary<string, PropertyAttribute> {
+                { "Strength", PropertyAttribute.Strength },
+                { "Endurance", PropertyAttribute.Endurance },
+                { "Coordination", PropertyAttribute.Coordination },
+                { "Quickness", PropertyAttribute.Quickness },
+                { "Focus", PropertyAttribute.Focus },
+                { "Self", PropertyAttribute.Self },
+                { "MaxHealth", PropertyAttribute.Health },
+                { "MaxStamina", PropertyAttribute.Stamina },
+                { "MaxMana", PropertyAttribute.Mana }
+            };
+            
+            // Add enabled attributes in priority order
+            foreach (var priorityName in priorityList) {
+                if (attributeMap.ContainsKey(priorityName)) {
+                    var attr = attributeMap[priorityName];
+                    if (IsAttributeAutoUpgradeEnabled(attr)) {
+                        enabled.Add(attr);
+                    }
+                }
+            }
+            
+            // Add any enabled attributes not in priority list (shouldn't happen, but just in case)
+            var allAttributes = new[] {
+                PropertyAttribute.Strength, PropertyAttribute.Endurance, PropertyAttribute.Coordination,
+                PropertyAttribute.Quickness, PropertyAttribute.Focus, PropertyAttribute.Self,
+                PropertyAttribute.Health, PropertyAttribute.Stamina, PropertyAttribute.Mana
+            };
+            foreach (var attr in allAttributes) {
+                if (!enabled.Contains(attr) && IsAttributeAutoUpgradeEnabled(attr)) {
+                    enabled.Add(attr);
+                }
+            }
+            
+            return enabled;
+        }
+        
+        /// <summary>
+        /// Check if an attribute has auto-upgrade enabled
+        /// </summary>
+        private bool IsAttributeAutoUpgradeEnabled(PropertyAttribute attr) {
+            switch (attr) {
+                case PropertyAttribute.Strength: return AutoUpgradeStrength.Value;
+                case PropertyAttribute.Endurance: return AutoUpgradeEndurance.Value;
+                case PropertyAttribute.Coordination: return AutoUpgradeCoordination.Value;
+                case PropertyAttribute.Quickness: return AutoUpgradeQuickness.Value;
+                case PropertyAttribute.Focus: return AutoUpgradeFocus.Value;
+                case PropertyAttribute.Self: return AutoUpgradeSelf.Value;
+                case PropertyAttribute.Health: return AutoUpgradeHealth.Value;
+                case PropertyAttribute.Stamina: return AutoUpgradeStamina.Value;
+                case PropertyAttribute.Mana: return AutoUpgradeMana.Value;
+                default: return false;
+            }
+        }
+        
+        /// <summary>
+        /// Perform a single attribute upgrade (+1)
+        /// </summary>
+        private void PerformAttributeUpgrade(PropertyAttribute attr, AttributeXPData data) {
+            try {
+                if (waitingForConfirmation) {
+                    return; // Already waiting for a confirmation
+                }
+                
+                string attrAbbrev = GetAttributeAbbreviation(data.Name);
+                if (string.IsNullOrEmpty(attrAbbrev)) {
+                    return;
+                }
+                
+                // Check XP one more time
+                var (level, totalXP, unassignedXP) = GetCurrentXPData();
+                if (unassignedXP < data.NextLevelCost) {
+                    return; // Not enough XP
+                }
+                
+                // Set waiting state
+                waitingForConfirmation = true;
+                currentUpgradeAttribute = attr;
+                
+                // Send upgrade command
+                string command = $"/attr {attrAbbrev} 1";
+                UB.Core.Actions.InvokeChatParser(command);
+                
+                Logger.WriteToChat($"[XP] Auto-upgrading {data.Name} +1 (cost: {FormatXPInBillions(data.NextLevelCost)})");
+                
+                // Set timeout in case confirmation never arrives
+                System.Threading.Timer timeoutTimer = null;
+                timeoutTimer = new System.Threading.Timer(_ => {
+                    try {
+                        if (waitingForConfirmation && currentUpgradeAttribute == attr) {
+                            waitingForConfirmation = false;
+                            currentUpgradeAttribute = PropertyAttribute.Undef;
+                            lastUpgradeAttempt = DateTime.Now;
+                            Logger.WriteToChat($"[XP] Auto-upgrade timeout for {data.Name}, retrying next cycle");
+                        }
+                        timeoutTimer?.Dispose();
+                    }
+                    catch (Exception ex2) {
+                        Logger.LogException(ex2);
+                    }
+                }, null, 5000, System.Threading.Timeout.Infinite);
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+                waitingForConfirmation = false;
+                currentUpgradeAttribute = PropertyAttribute.Undef;
+            }
+        }
+        
         #region Commands
         #region /ub xpdebug
         [Summary("Debug XP Calculator state")]
@@ -476,6 +776,15 @@ namespace UtilityBelt.Tools.Leaftide {
         protected override void Dispose(bool disposing) {
             if (disposing) {
                 try {
+                    // Unsubscribe from RenderFrame
+                    if (renderFrameSubscribed) {
+                        UB.Core.RenderFrame -= Core_RenderFrame_AutoUpgrade;
+                        renderFrameSubscribed = false;
+                    }
+                    
+                    // Unsubscribe from settings change events
+                    AutoUpgradeEnabled.Changed -= (s, e) => UpdateRenderFrameSubscription();
+                    
                     UB.Core.ChatBoxMessage -= Core_ChatBoxMessage;
                 }
                 catch (Exception ex) {

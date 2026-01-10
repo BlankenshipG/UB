@@ -332,48 +332,48 @@
           <fontsize>9</fontsize>
         </control>
 
-        <!-- Target Level Section -->
-        <control progid="DecalControls.StaticText" name="XPTargetLevelLabel" left="10" top="75" width="80" height="16" text="Target Level:" justify="Left">
-          <fontface>Tahoma</fontface>
-          <fontsize>9</fontsize>
-        </control>
-
-        <control progid="DecalControls.Edit" name="XPTargetLevelInput" left="95" top="73" width="50" height="18">
-          <fontface>Tahoma</fontface>
-          <fontsize>9</fontsize>
-        </control>
-
-        <control progid="DecalControls.PushButton" name="XPCalculateLevelButton" left="140" top="73" width="70" height="18" text="Calculate">
-          <fontface>Tahoma</fontface>
-          <fontsize>9</fontsize>
-        </control>
-
-        <control progid="DecalControls.StaticText" name="XPToTargetLevel" left="10" top="100" width="220" height="16" text="XP needed: Use calculator above" justify="Left">
-          <fontface>Tahoma</fontface>
-          <fontsize>9</fontsize>
-          <textcolor>-16711936</textcolor>
-        </control>
-
-        <!-- Compact Level Breakdown -->
-        <control progid="DecalControls.StaticText" name="XPLevelBreakdownLabel" left="10" top="125" width="100" height="16" text="Level Milestones:" justify="Left">
+        <!-- Auto-Upgrade Section -->
+        <control progid="DecalControls.StaticText" name="XPAutoUpgradeHeader" left="10" top="70" width="150" height="16" text="Auto-Upgrade Settings" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <fontstyle>1</fontstyle>
         </control>
 
-        <control progid="DecalControls.List" name="XPLevelBreakdown" left="10" top="145" width="200" height="80">
-          <fontface>Tahoma</fontface>
-          <fontsize>8</fontsize>
-          <column progid="DecalControls.TextColumn" name="LevelData" fixedwidth="190"/>
-        </control>
-
-        <!-- Refresh XP Button (moved to left side) -->
-        <control progid="DecalControls.PushButton" name="XPRefreshButton" left="10" top="235" width="80" height="20" text="Refresh XP">
+        <control progid="DecalControls.CheckBox" name="XPAutoUpgradeEnabled" left="10" top="88" width="120" height="16" text="Enable Auto-Upgrade">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
 
-        <!-- Last Updated (moved to left side) -->
+        <control progid="DecalControls.StaticText" name="XPAutoUpgradeIntervalLabel" left="10" top="108" width="100" height="16" text="Check Interval (ms):" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.Edit" name="XPAutoUpgradeIntervalInput" left="110" top="106" width="60" height="18">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <control progid="DecalControls.StaticText" name="XPAutoUpgradePriorityLabel" left="10" top="128" width="100" height="16" text="Priority Order:" justify="Left">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+
+        <control progid="DecalControls.List" name="XPAutoUpgradePriorityList" left="10" top="145" width="200" height="90">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+          <column progid="DecalControls.IconColumn" name="UpIcon" fixedwidth="16"/>
+          <column progid="DecalControls.IconColumn" name="DownIcon" fixedwidth="16"/>
+          <column progid="DecalControls.TextColumn" name="PriorityAttribute" fixedwidth="160"/>
+        </control>
+
+        <!-- Refresh XP Button (moved below list) -->
+        <control progid="DecalControls.PushButton" name="XPRefreshButton" left="10" top="240" width="80" height="20" text="Refresh XP">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+        </control>
+
+        <!-- Last Updated -->
         <control progid="DecalControls.StaticText" name="XPLastUpdated" left="10" top="265" width="150" height="16" text="Last Updated: ?" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>7</fontsize>
@@ -386,107 +386,136 @@
           <fontsize>9</fontsize>
           <fontstyle>1</fontstyle>
         </control>
-        <control progid="DecalControls.StaticText" name="XPPlus1Header1" left="360" top="5" width="50" height="15" text="+1" justify="Center">
+        <control progid="DecalControls.StaticText" name="XPAutoHeader" left="345" top="10" width="30" height="16" text="Auto" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <fontstyle>1</fontstyle>
         </control>
-        <control progid="DecalControls.StaticText" name="XPPlus1Header2" left="360" top="20" width="50" height="15" text="Level" justify="Center">
+        <control progid="DecalControls.StaticText" name="XPPlus1Header1" left="380" top="5" width="50" height="15" text="+1" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <fontstyle>1</fontstyle>
         </control>
-        <control progid="DecalControls.StaticText" name="XPPlus10Header1" left="420" top="5" width="60" height="15" text="+10" justify="Center">
+        <control progid="DecalControls.StaticText" name="XPPlus1Header2" left="380" top="20" width="50" height="15" text="Level" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <fontstyle>1</fontstyle>
         </control>
-        <control progid="DecalControls.StaticText" name="XPPlus10Header2" left="420" top="20" width="60" height="15" text="Levels" justify="Center">
+        <control progid="DecalControls.StaticText" name="XPPlus10Header1" left="445" top="5" width="60" height="15" text="+10" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>9</fontsize>
+          <fontstyle>1</fontstyle>
+        </control>
+        <control progid="DecalControls.StaticText" name="XPPlus10Header2" left="445" top="20" width="60" height="15" text="Levels" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
           <fontstyle>1</fontstyle>
         </control>
 
         <!-- Strength Row -->
-        <control progid="DecalControls.StaticText" name="XPStrengthDisplay" left="240" top="40" width="115" height="16" text="Strength (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPStrengthDisplay" left="240" top="40" width="100" height="16" text="Strength (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPStrengthPlus1" left="360" top="38" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPStrengthAuto" left="345" top="40" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPStrengthPlus10" left="425" top="38" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPStrengthPlus1" left="380" top="38" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPStrengthPlus10" left="445" top="38" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- Endurance Row -->
-        <control progid="DecalControls.StaticText" name="XPEnduranceDisplay" left="240" top="70" width="115" height="16" text="Endurance (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPEnduranceDisplay" left="240" top="70" width="100" height="16" text="Endurance (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPEndurancePlus1" left="360" top="68" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPEnduranceAuto" left="345" top="70" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPEndurancePlus10" left="425" top="68" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPEndurancePlus1" left="380" top="68" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPEndurancePlus10" left="445" top="68" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- Coordination Row -->
-        <control progid="DecalControls.StaticText" name="XPCoordinationDisplay" left="240" top="100" width="115" height="16" text="Coordination (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPCoordinationDisplay" left="240" top="100" width="100" height="16" text="Coordination (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPCoordinationPlus1" left="360" top="98" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPCoordinationAuto" left="345" top="100" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPCoordinationPlus10" left="425" top="98" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPCoordinationPlus1" left="380" top="98" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPCoordinationPlus10" left="445" top="98" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- Quickness Row -->
-        <control progid="DecalControls.StaticText" name="XPQuicknessDisplay" left="240" top="130" width="115" height="16" text="Quickness (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPQuicknessDisplay" left="240" top="130" width="100" height="16" text="Quickness (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPQuicknessPlus1" left="360" top="128" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPQuicknessAuto" left="345" top="130" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPQuicknessPlus10" left="425" top="128" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPQuicknessPlus1" left="380" top="128" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPQuicknessPlus10" left="445" top="128" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- Focus Row -->
-        <control progid="DecalControls.StaticText" name="XPFocusDisplay" left="240" top="160" width="115" height="16" text="Focus (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPFocusDisplay" left="240" top="160" width="100" height="16" text="Focus (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPFocusPlus1" left="360" top="158" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPFocusAuto" left="345" top="160" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPFocusPlus10" left="425" top="158" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPFocusPlus1" left="380" top="158" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPFocusPlus10" left="445" top="158" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- Self Row -->
-        <control progid="DecalControls.StaticText" name="XPSelfDisplay" left="240" top="190" width="115" height="16" text="Self (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPSelfDisplay" left="240" top="190" width="100" height="16" text="Self (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPSelfPlus1" left="360" top="188" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPSelfAuto" left="345" top="190" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPSelfPlus10" left="425" top="188" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPSelfPlus1" left="380" top="188" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPSelfPlus10" left="445" top="188" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
@@ -499,51 +528,57 @@
         </control>
 
         <!-- MaxHealth Row -->
-        <control progid="DecalControls.StaticText" name="XPHealthDisplay" left="240" top="245" width="115" height="16" text="MaxHealth (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPHealthDisplay" left="240" top="245" width="100" height="16" text="MaxHealth (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPHealthPlus1" left="360" top="243" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPHealthAuto" left="345" top="245" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPHealthPlus10" left="425" top="243" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPHealthPlus1" left="380" top="243" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPHealthPlus10" left="445" top="243" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- MaxStamina Row -->
-        <control progid="DecalControls.StaticText" name="XPStaminaDisplay" left="240" top="275" width="115" height="16" text="MaxStamina (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPStaminaDisplay" left="240" top="275" width="100" height="16" text="MaxStamina (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPStaminaPlus1" left="360" top="273" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPStaminaAuto" left="345" top="275" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPStaminaPlus10" left="425" top="273" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPStaminaPlus1" left="380" top="273" width="50" height="18" text="+1" justify="Center">
+          <fontface>Tahoma</fontface>
+          <fontsize>8</fontsize>
+        </control>
+        <control progid="DecalControls.PushButton" name="XPStaminaPlus10" left="445" top="273" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
 
         <!-- MaxMana Row -->
-        <control progid="DecalControls.StaticText" name="XPManaDisplay" left="240" top="305" width="115" height="16" text="MaxMana (?)" justify="Left">
+        <control progid="DecalControls.StaticText" name="XPManaDisplay" left="240" top="305" width="100" height="16" text="MaxMana (?)" justify="Left">
           <fontface>Tahoma</fontface>
           <fontsize>9</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPManaPlus1" left="360" top="303" width="50" height="18" text="+1" justify="Center">
+        <control progid="DecalControls.CheckBox" name="XPManaAuto" left="345" top="305" width="30" height="16">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-        <control progid="DecalControls.PushButton" name="XPManaPlus10" left="425" top="303" width="50" height="18" text="+10" justify="Center">
+        <control progid="DecalControls.PushButton" name="XPManaPlus1" left="380" top="303" width="50" height="18" text="+1" justify="Center">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
         </control>
-
-        <!-- Instructions (moved to bottom and made compact) -->
-        <control progid="DecalControls.StaticText" name="XPInstructions" left="5" top="345" width="490" height="30" text="Enter target level to see XP needed. Use '/xp all' then use +1/+10 buttons to raise attributes. Vital attributes can also be raised with XP." justify="Left">
+        <control progid="DecalControls.PushButton" name="XPManaPlus10" left="445" top="303" width="50" height="18" text="+10" justify="Center">
           <fontface>Tahoma</fontface>
-          <fontsize>7</fontsize>
+          <fontsize>8</fontsize>
         </control>
       </control>
     </page>
@@ -705,41 +740,41 @@
             <fontsize>9</fontsize>
           </control>
 
-          <control progid="DecalControls.PushButton" name="UIEnlightenRefreshButton" left="200" top="3" width="60" height="18" text="Refresh">
-            <fontface>Tahoma</fontface>
-            <fontsize>9</fontsize>
-          </control>
-
-          <control progid="DecalControls.StaticText" name="EnlightLevelsInfo" left="195" top="5" width="60" height="16" text="(5 levels)" justify="Left">
+          <control progid="DecalControls.StaticText" name="EnlightLevelsInfo" left="190" top="5" width="70" height="16" text="(5 levels)" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>9</fontsize>
             <textcolor>-8355712</textcolor>
           </control>
 
-          <control progid="DecalControls.PushButton" name="EnlightCalculateButton" left="265" top="2" width="60" height="20" text="Calculate">
+          <control progid="DecalControls.PushButton" name="UIEnlightenRefreshButton" left="265" top="3" width="60" height="18" text="Refresh">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+          </control>
+
+          <control progid="DecalControls.PushButton" name="EnlightCalculateButton" left="330" top="2" width="60" height="20" text="Calculate">
             <fontface>Tahoma</fontface>
             <fontsize>9</fontsize>
           </control>
         </control>
 
         <!-- Column Headers -->
-        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="60" width="450" height="18">
-          <control progid="DecalControls.StaticText" left="5" top="2" width="40" height="14" text="Level" justify="Left">
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="60" width="320" height="18">
+          <control progid="DecalControls.StaticText" left="5" top="2" width="30" height="14" text="Level" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="50" top="2" width="60" height="14" text="Tokens" justify="Left">
+          <control progid="DecalControls.StaticText" left="60" top="2" width="45" height="14" text="Tokens" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="115" top="2" width="80" height="14" text="Medallions" justify="Left">
+          <control progid="DecalControls.StaticText" left="130" top="2" width="60" height="14" text="Medallions" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
           </control>
-          <control progid="DecalControls.StaticText" left="200" top="2" width="120" height="14" text="Luminance" justify="Left">
+          <control progid="DecalControls.StaticText" left="230" top="2" width="95" height="14" text="Luminance" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
             <fontstyle>1</fontstyle>
@@ -747,37 +782,132 @@
         </control>
 
         <!-- Enlightenment Requirements List -->
-        <control progid="DecalControls.List" name="EnlightList" left="10" top="82" width="300" height="100">
+        <control progid="DecalControls.List" name="EnlightList" left="10" top="82" width="320" height="100">
           <fontface>Tahoma</fontface>
           <fontsize>8</fontsize>
-          <column progid="DecalControls.TextColumn" name="Level" fixedwidth="45"/>
-          <column progid="DecalControls.TextColumn" name="Tokens" fixedwidth="60"/>
-          <column progid="DecalControls.TextColumn" name="Medallions" fixedwidth="80"/>
-          <column progid="DecalControls.TextColumn" name="Luminance" fixedwidth="120"/>
+          <column progid="DecalControls.TextColumn" name="Level" fixedwidth="35"/>
+          <column progid="DecalControls.TextColumn" name="Spacer1" fixedwidth="20"/>
+          <column progid="DecalControls.TextColumn" name="Tokens" fixedwidth="50"/>
+          <column progid="DecalControls.TextColumn" name="Spacer2" fixedwidth="20"/>
+          <column progid="DecalControls.TextColumn" name="Medallions" fixedwidth="65"/>
+          <column progid="DecalControls.TextColumn" name="Spacer3" fixedwidth="20"/>
+          <column progid="DecalControls.TextColumn" name="Luminance" fixedwidth="100"/>
         </control>
 
-        <!-- Right Side Panel for Summary -->
-        <control progid="DecalControls.FixedLayout" clipped="" left="320" top="82" width="170" height="100">
-          <control progid="DecalControls.StaticText" name="EnlightHelper" left="0" top="0" width="170" height="100" text="💡 Click a level in the list to set it as your target" justify="Left">
+        <!-- Totals Row (below table) -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="185" width="320" height="16">
+          <control progid="DecalControls.StaticText" name="EnlightTotalLabel" left="5" top="2" width="30" height="14" text="Total" justify="Left">
             <fontface>Tahoma</fontface>
             <fontsize>8</fontsize>
-            <textcolor>-8355712</textcolor>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="EnlightTotalTokens" left="35" top="2" width="45" height="14" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="EnlightTotalMedallions" left="104" top="2" width="60" height="14" text="0" justify="Right">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          <control progid="DecalControls.StaticText" name="EnlightTotalLuminance" left="168" top="2" width="95" height="14" text="0" justify="Right">            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
           </control>
         </control>
 
-        <!-- Status Badge - moved below table -->
-        <control progid="DecalControls.StaticText" name="EnlightStatusBadge" left="10" top="190" width="120" height="16" text="Enter levels above" justify="Left">
-          <fontface>Tahoma</fontface>
-          <fontsize>9</fontsize>
-          <fontstyle>1</fontstyle>
-          <textcolor>-8355712</textcolor>
-        </control>
+        <!-- Material Summary Section -->
+        <control progid="DecalControls.FixedLayout" clipped="" left="10" top="205" width="480" height="155">
+          <!-- Section Title -->
+          <control progid="DecalControls.StaticText" name="EnlightSummaryTitle" left="0" top="0" width="480" height="16" text="Material Summary" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>9</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
           
-        <!-- Instructions -->
-        <control progid="DecalControls.StaticText" left="10" top="210" width="450" height="50" text="T=Tokens, M=Medallions, L=Luminance. For levels 151+: 1 Medallion requires 1 Token + 1 VoD Trophy + 1 Yellow Powder. Use '/ub enlightenment' command for detailed calculations." justify="Left">
-          <fontface>Tahoma</fontface>
-          <fontsize>7</fontsize>
-          <textcolor>-8355712</textcolor>
+          <!-- Status Line -->
+          <control progid="DecalControls.StaticText" name="EnlightStatusLine" left="0" top="18" width="480" height="14" text="Status: Enter levels above" justify="Left">
+            <fontface>Tahoma</fontface>
+            <fontsize>8</fontsize>
+            <fontstyle>1</fontstyle>
+          </control>
+          
+          <!-- Material Summary Table -->
+          <control progid="DecalControls.FixedLayout" clipped="" left="0" top="36" width="480" height="95">
+            <!-- Column Headers -->
+            <control progid="DecalControls.StaticText" left="0" top="0" width="100" height="12" text="Material" justify="Left">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+              <fontstyle>1</fontstyle>
+            </control>
+            <control progid="DecalControls.StaticText" left="105" top="0" width="80" height="12" text="Required" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+              <fontstyle>1</fontstyle>
+            </control>
+            <control progid="DecalControls.StaticText" left="190" top="0" width="80" height="12" text="Available" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+              <fontstyle>1</fontstyle>
+            </control>
+            
+            <!-- Luminance Row -->
+            <control progid="DecalControls.StaticText" name="EnlightSummaryLumLabel" left="0" top="16" width="100" height="12" text="Luminance" justify="Left">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            <control progid="DecalControls.StaticText" name="EnlightSummaryLumRequired" left="105" top="16" width="80" height="12" text="0" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            <control progid="DecalControls.StaticText" name="EnlightSummaryLumAvailable" left="190" top="16" width="80" height="12" text="0" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            
+            <!-- Tokens Row -->
+            <control progid="DecalControls.StaticText" name="EnlightSummaryTokensLabel" left="0" top="32" width="100" height="12" text="Tokens" justify="Left">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            <control progid="DecalControls.StaticText" name="EnlightSummaryTokensRequired" left="105" top="32" width="80" height="12" text="0" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            <control progid="DecalControls.StaticText" name="EnlightSummaryTokensAvailable" left="190" top="32" width="80" height="12" text="0" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            
+            <!-- Medallions Row -->
+            <control progid="DecalControls.StaticText" name="EnlightSummaryMedallionsLabel" left="0" top="48" width="100" height="12" text="Medallions" justify="Left">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            <control progid="DecalControls.StaticText" name="EnlightSummaryMedallionsRequired" left="105" top="48" width="80" height="12" text="0" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            <control progid="DecalControls.StaticText" name="EnlightSummaryMedallionsAvailable" left="190" top="48" width="80" height="12" text="0" justify="Right">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+            </control>
+            
+            <!-- Blocking Materials -->
+            <control progid="DecalControls.StaticText" name="EnlightSummaryBlocking" left="0" top="66" width="480" height="12" text="" justify="Left">
+              <fontface>Tahoma</fontface>
+              <fontsize>8</fontsize>
+              <textcolor>-65536</textcolor>
+            </control>
+            
+            <!-- Conversion Note -->
+            <control progid="DecalControls.StaticText" name="EnlightSummaryConversion" left="0" top="80" width="480" height="12" text="" justify="Left">
+              <fontface>Tahoma</fontface>
+              <fontsize>7</fontsize>
+              <textcolor>-8355712</textcolor>
+            </control>
+          </control>
         </control>
 
       </control>

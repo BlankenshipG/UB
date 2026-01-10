@@ -241,7 +241,7 @@ The Rend All button will automatically do the following:
             try {
                 List<int> scanItem = new List<int>();
                 storedTargetItem = CoreManager.Current.WorldFilter[CoreManager.Current.Actions.CurrentSelection];
-                Logger.WriteToChat(storedTargetItem.Name);
+                Logger.Debug($"GetDifficulty: Selected item: {storedTargetItem.Name}");
                 scanItem.Add(storedTargetItem.Id);
 
                 new Assessor.Job(UB.Assessor, ref scanItem, (_) => { }, () => {
@@ -424,7 +424,7 @@ The Rend All button will automatically do the following:
                         granite++;
                     }
                 }
-                Logger.WriteToChat($"{(new Weenie(item.Id)).GetName()}: Final max damage: {finalMaxDamage:N2}, {granite} granite, {iron} iron");
+                Logger.Debug($"{(new Weenie(item.Id)).GetName()}: Final max damage: {finalMaxDamage:N2}, {granite} granite, {iron} iron");
             }
             else {
                 Logger.Error($"tinkcalc only currently works with melee weapons");
@@ -816,7 +816,7 @@ The Rend All button will automatically do the following:
         public event EventHandler JewelryTinkerJobFinished;
 
         private void TinkerJob_Changed(string itemName, int salvageID, bool succeeded, int itemID) {
-            Logger.WriteToChat($"[AutoTinker] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}, itemID={itemID}");
+            Logger.Debug($"[AutoTinker] TinkerJob_Changed: itemName={itemName}, salvageID={salvageID}, succeeded={succeeded}, itemID={itemID}");
             UpdateUI(itemName, salvageID, succeeded);
             
             // Fire jewelry-specific event if subscribed - now includes itemID
@@ -990,7 +990,7 @@ The Rend All button will automatically do the following:
 
         private void WriteTinkerList() {
             foreach (DataRow row in TinkerList.Rows) {
-                Logger.WriteToChat(row["tinkeredCount"] + ": Applying ws " + CoreManager.Current.WorldFilter[int.Parse(row["targetSalvageID"].ToString())].Values(DoubleValueKey.SalvageWorkmanship) + " " + row["targetSalvage"] + " " + row["targetSalvageID"] + " to " + row["targetItem"] + " " + row["targetItemID"] + " with a successChance of " + row["successChance"]);
+                Logger.Debug(row["tinkeredCount"] + ": Applying ws " + CoreManager.Current.WorldFilter[int.Parse(row["targetSalvageID"].ToString())].Values(DoubleValueKey.SalvageWorkmanship) + " " + row["targetSalvage"] + " " + row["targetSalvageID"] + " to " + row["targetItem"] + " " + row["targetItemID"] + " with a successChance of " + row["successChance"]);
             }
         }
 
@@ -998,7 +998,7 @@ The Rend All button will automatically do the following:
             foreach (var tinkerableItemID in TinkerableItemDict.OrderBy(i => i.Value)) {
                 WorldObject tinkerableItem = CoreManager.Current.WorldFilter[tinkerableItemID.Key];
                 if (tinkerJobManager.CanBeTinkered(tinkerableItem)) {
-                    Logger.WriteToChat(Util.GetObjectName(tinkerableItemID.Key));
+                    Logger.Debug($"GetTargetItem: Selected {Util.GetObjectName(tinkerableItemID.Key)}");
                     return tinkerableItemID.Key;
                 }
                 else {
@@ -1142,7 +1142,7 @@ The Rend All button will automatically do the following:
                     }
                     
                     if (isMatch) {
-                        Logger.WriteToChat($"[AutoTinker] UpdateListColors: MATCH found at row {i+1} ({itemNameText}), coloring {(color.Name == "Green" ? "green" : "red")}");
+                        Logger.Debug($"[AutoTinker] UpdateListColors: MATCH found at row {i+1} ({itemNameText}), coloring {(color.Name == "Green" ? "green" : "red")}");
                         for (int c = 0; c < targetList.ColumnCount - 1; c++) {
                             ((HudStaticText)listRow[c]).TextColor = color;
                         }
@@ -1153,7 +1153,7 @@ The Rend All button will automatically do the following:
             }
             
             if (!foundMatch) {
-                Logger.WriteToChat($"[AutoTinker] UpdateListColors: NO MATCH for itemName='{inputItemName}', salvageID={inputSalvageID} in list {(targetList == AutoImbueList ? "Imbue" : "Tinker")}");
+                Logger.Debug($"[AutoTinker] UpdateListColors: NO MATCH for itemName='{inputItemName}', salvageID={inputSalvageID} in list {(targetList == AutoImbueList ? "Imbue" : "Tinker")}");
             }
         }
 
