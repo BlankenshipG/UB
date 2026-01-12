@@ -45,8 +45,8 @@ namespace UtilityBelt.Tools.Leaftide {
         [Summary("Enable auto-upgrade of attributes")]
         public readonly Setting<bool> AutoUpgradeEnabled = new Setting<bool>(false);
         
-        [Summary("Check interval for auto-upgrade in milliseconds")]
-        public readonly Setting<int> AutoUpgradeInterval = new Setting<int>(1000);
+        [Summary("Check interval for auto-upgrade in minutes")]
+        public readonly Setting<int> AutoUpgradeInterval = new Setting<int>(5);
         
         [Summary("Priority order for auto-upgrade (comma-separated attribute names)")]
         public readonly Setting<string> AutoUpgradePriority = new Setting<string>("Coordination,Quickness,Strength,Endurance,Focus,Self,MaxHealth,MaxStamina,MaxMana");
@@ -527,10 +527,11 @@ namespace UtilityBelt.Tools.Leaftide {
                     return;
                 }
                 
-                // Check if enough time has passed since last check
+                // Check if enough time has passed since last check (interval is in minutes, convert to milliseconds)
                 if (lastAutoUpgradeCheck != DateTime.MinValue) {
                     double timeSinceLastCheck = (DateTime.Now - lastAutoUpgradeCheck).TotalMilliseconds;
-                    if (timeSinceLastCheck < AutoUpgradeInterval.Value) {
+                    int intervalMs = AutoUpgradeInterval.Value * 60 * 1000; // Convert minutes to milliseconds
+                    if (timeSinceLastCheck < intervalMs) {
                         return; // Not time yet
                     }
                 }
