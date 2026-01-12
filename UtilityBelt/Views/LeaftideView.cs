@@ -1012,12 +1012,10 @@ namespace UtilityBelt.Views {
                     if (data.NextLevelCost > 0) {
                         plus1Button.Text = $" {XPCalculator.FormatXPInBillions(data.NextLevelCost)}";
                         
-                        // Show red if can't afford, clear overlay if can afford
+                        // Show red X if can't afford
                         if (data.NextLevelCost > unassignedXP) {
                             plus1Button.OverlayImage = 0x060011F8; // Red X overlay
                             plus1Button.OverlayImageRectangle = new Rectangle(1, 1, 20, 20); // Larger overlay icon
-                        } else {
-                            plus1Button.OverlayImage = 0; // Clear overlay - can afford
                         }
                     } else {
                         plus1Button.Text = "(?)";
@@ -1033,12 +1031,10 @@ namespace UtilityBelt.Views {
                         long costFor10 = EstimateMultiLevelCost(data.NextLevelCost, 10);
                         plus10Button.Text = $" {XPCalculator.FormatXPInBillions(costFor10)}";
                         
-                        // Show red if can't afford, clear overlay if can afford
+                        // Show red X if can't afford
                         if (costFor10 > unassignedXP) {
                             plus10Button.OverlayImage = 0x060011F8; // Red X overlay
                             plus10Button.OverlayImageRectangle = new Rectangle(1, 1, 20, 20); // Larger overlay icon
-                        } else {
-                            plus10Button.OverlayImage = 0; // Clear overlay - can afford
                         }
                     } else {
                         plus10Button.Text = "(?)";
