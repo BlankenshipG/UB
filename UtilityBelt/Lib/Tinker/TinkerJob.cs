@@ -552,17 +552,41 @@ namespace UtilityBelt.Lib.Tinker {
         }
 
         private void HandleSuccessfulTinker() {
+            // Send event FIRST before unsubscribing to ensure it's processed
+            SendTinkerJobEvent(tinkeringSalvageId, true);
+            
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
             CoreManager.Current.RenderFrame -= Core_RenderFrame; // Stop timeout checking
-            SendTinkerJobEvent(tinkeringSalvageId, true);
             tinking = false;
             tinkerRetryCount = 0; // Reset retry counter on success
 
             if (activeJob.salvageToBeApplied.Count > 0) {
-                DoNextTink();
+                // Add small delay to allow UI to update before starting next operation
+                System.Threading.Timer delayTimer = null;
+                delayTimer = new System.Threading.Timer(_ => {
+                    try {
+                        delayTimer?.Dispose();
+                        if (isRunning && activeJob != null && activeJob.salvageToBeApplied.Count > 0) {
+                            DoNextTink();
+                        }
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                }, null, 100, System.Threading.Timeout.Infinite); // 100ms delay
             }
             else {
-                TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                // Final tink - add longer delay to ensure UI updates are queued and processed before finishing
+                System.Threading.Timer delayTimer = null;
+                delayTimer = new System.Threading.Timer(_ => {
+                    try {
+                        delayTimer?.Dispose();
+                        TinkerJobFinished?.Invoke(this, EventArgs.Empty);
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                }, null, 2000, System.Threading.Timeout.Infinite); // 2000ms delay for final tink to allow UI queue processing
             }
         }
 

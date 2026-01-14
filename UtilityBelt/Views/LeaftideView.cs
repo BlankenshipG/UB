@@ -12,6 +12,7 @@ using LongValueKey = Decal.Adapter.Wrappers.LongValueKey;
 using Decal.Adapter.Wrappers;
 using UtilityBelt.Lib.Expressions; // For ExpressionWorldObject
 using System.Threading; // Added for Timer
+using System.Collections.Concurrent; // Added for ConcurrentQueue
 using Decal.Interop.Filters;
 using UtilityBelt.Tools; // For Assessor
 using UtilityBelt.Tools.Leaftide; // For eAttributeID
@@ -73,6 +74,7 @@ namespace UtilityBelt.Views {
             public string Status { get; set; } = "Ready";
         }
         private Dictionary<int, ItemProgress> jewelryProgress = new Dictionary<int, ItemProgress>(); // itemId -> progress
+        private ConcurrentQueue<Action> uiUpdateQueue = new ConcurrentQueue<Action>(); // Queue for UI updates on RenderFrame thread
 
         // Remove local Setting fields for AutoChunkAetheria and AetheriaChunkIntervalMs
         // Use UB.Leaftide.AutoChunkAetheria and UB.Leaftide.AetheriaChunkIntervalMs instead
@@ -2089,7 +2091,7 @@ namespace UtilityBelt.Views {
                                         itemName.Contains("goggles") || 
                                         itemName.Contains("scarab") ||
                                         itemName.Contains("watch") ||
-                                        itemName.Contains("top") ||
+                                        (itemName.Contains("top") && !itemName.Contains("topaz")) || // Exclude "top" but not "topaz"
                                         itemName.Contains("puzzle box");
                         if (isTrinket) {
                             Logger.Debug($"[JewelryScan] Excluding trinket: {Util.GetObjectName(item.Id)}");
@@ -2455,7 +2457,8 @@ namespace UtilityBelt.Views {
             try {
                 Logger.Debug("[JewelryUI] Subscribing to jewelry tinker events");
                 UB.Core.RenderFrame += UpdateJewelryProgress;
-                // Don't subscribe to JewelryTinkerJobChanged - we'll use RenderFrame to check properties directly
+                UB.Core.RenderFrame += ProcessUIUpdateQueue;
+                UB.AutoTinker.JewelryTinkerJobChanged += JewelryTinkerJob_Changed;
                 UB.AutoTinker.JewelryTinkerJobFinished += JewelryTinkerJob_Finished;
                 Logger.Debug("[JewelryUI] Successfully subscribed to jewelry tinker events");
             }
@@ -2468,6 +2471,7 @@ namespace UtilityBelt.Views {
         private void UnsubscribeFromJewelryTinkerEvents() {
             try {
                 UB.Core.RenderFrame -= UpdateJewelryProgress;
+                UB.Core.RenderFrame -= ProcessUIUpdateQueue;
                 UB.AutoTinker.JewelryTinkerJobChanged -= JewelryTinkerJob_Changed;
                 UB.AutoTinker.JewelryTinkerJobFinished -= JewelryTinkerJob_Finished;
             }
@@ -2535,7 +2539,14 @@ namespace UtilityBelt.Views {
                 }
                 
                 Logger.Debug($"[JewelryUI] Updating status for itemId={progressEntry.ItemId}, applied={progressEntry.AppliedMaterials.Count}, failed={progressEntry.FailedMaterials.Count}, original={progressEntry.OriginalMaterials.Count}");
+                
+                // Update UI immediately - the event is already on the correct thread (chat message handler)
+                // Queue as backup but also process immediately to ensure responsiveness
                 UpdateJewelryItemStatus(progressEntry.ItemId);
+                
+                // Also queue for RenderFrame processing as backup
+                int itemIdToUpdate = progressEntry.ItemId;
+                uiUpdateQueue.Enqueue(() => UpdateJewelryItemStatus(itemIdToUpdate));
             }
             catch (Exception ex) {
                 Logger.LogException(ex);
@@ -2590,6 +2601,17 @@ namespace UtilityBelt.Views {
                     // Now update the UI with the final state
                     foreach (var progress in jewelryProgress.Values) {
                         UpdateJewelryItemStatus(progress.ItemId);
+                    }
+                    
+                    // Process any remaining queued UI updates before unsubscribing
+                    // This ensures the final tink's UI update is processed
+                    while (uiUpdateQueue.TryDequeue(out Action update)) {
+                        try {
+                            update?.Invoke();
+                        }
+                        catch (Exception ex) {
+                            Logger.LogException(ex);
+                        }
                     }
                     
                     // All done! Clear jobs from AutoTinker queue to prevent stale jobs
@@ -2692,10 +2714,27 @@ namespace UtilityBelt.Views {
                                 statusText.Text = "Failed";
                                 statusText.TextColor = System.Drawing.Color.Red;
                             }
-                            else if (progress.Status == "Ready") {
-                                progress.Status = "Processing";
-                                statusText.Text = "Processing...";
-                                statusText.TextColor = System.Drawing.Color.Cyan;
+                            else if (progress.Status == "Ready" || progress.Status == "Processing") {
+                                // Only set to Processing if we're actually waiting for a result
+                                // If we have no applied materials and no failed materials, we're still processing
+                                if (progress.AppliedMaterials.Count == 0 && progress.FailedMaterials.Count == 0) {
+                                    progress.Status = "Processing";
+                                    statusText.Text = "Processing...";
+                                    statusText.TextColor = System.Drawing.Color.Cyan;
+                                }
+                                else {
+                                    // We have some results, so update status based on what we have
+                                    if (progress.AppliedMaterials.Count > 0) {
+                                        progress.Status = "Partial";
+                                        statusText.Text = $"Partial ({progress.AppliedMaterials.Count}/{progress.OriginalMaterials.Count})";
+                                        statusText.TextColor = System.Drawing.Color.Yellow;
+                                    }
+                                    else {
+                                        progress.Status = "Ready";
+                                        statusText.Text = "Ready";
+                                        statusText.TextColor = System.Drawing.Color.White;
+                                    }
+                                }
                             }
                             else {
                                 // Keep current status if it's something else
@@ -2722,6 +2761,22 @@ namespace UtilityBelt.Views {
         }
 
         private DateTime lastJewelryUIUpdate = DateTime.MinValue;
+        private void ProcessUIUpdateQueue(object sender, EventArgs e) {
+            try {
+                while (uiUpdateQueue.TryDequeue(out Action update)) {
+                    try {
+                        update?.Invoke();
+                    }
+                    catch (Exception ex) {
+                        Logger.LogException(ex);
+                    }
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
+            }
+        }
+
         private void UpdateJewelryProgress(object sender, EventArgs e) {
             try {
                 if (!isJewelryRunning) {
