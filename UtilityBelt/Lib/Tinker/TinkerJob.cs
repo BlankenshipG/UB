@@ -128,6 +128,8 @@ namespace UtilityBelt.Lib.Tinker {
 
         public void DoNextTink() {
             try {
+                Logger.WriteToChat($"[TinkerJob] DoNextTink CALLED at {DateTime.Now:HH:mm:ss.fff}. Salvages remaining: {activeJob?.salvageToBeApplied?.Count ?? 0}, isRunning: {isRunning}");
+                Logger.Debug($"[TinkerJob] DoNextTink called. Salvages remaining: {activeJob?.salvageToBeApplied?.Count ?? 0}, isRunning: {isRunning}");
                 tinking = false;
 
                 if (activeJob.salvageToBeApplied.Count == 0 && !tinking) {
@@ -163,9 +165,11 @@ namespace UtilityBelt.Lib.Tinker {
                 // (The dialog appears immediately when ApplyItem is called in ExecuteTinker)
                 UBHelper.ConfirmationRequest.ConfirmationRequestEvent += UBHelper_ConfirmationRequest;
 
+                Logger.WriteToChat($"[TinkerJob] About to ExecuteTinker at {DateTime.Now:HH:mm:ss.fff} for: {tinkeringItemName}");
                 Logger.Debug($"[TinkerJob] About to execute tinker for: {tinkeringItemName}");
                 tinkerRetryCount = 0; // Reset retry counter
                 if (ExecuteTinker()) {
+                    Logger.WriteToChat($"[TinkerJob] ExecuteTinker SUCCEEDED at {DateTime.Now:HH:mm:ss.fff}, subscribing to events");
                     Logger.Debug($"[TinkerJob] ExecuteTinker succeeded, subscribing to events");
                     lastTinkerAttemptTime = UBHelper.Core.Uptime;
                     // Subscribe to other events (ChatBoxMessage, RenderFrame)
@@ -174,6 +178,7 @@ namespace UtilityBelt.Lib.Tinker {
                     CoreManager.Current.RenderFrame += Core_RenderFrame;
                 }
                 else {
+                    Logger.WriteToChat($"[TinkerJob] ExecuteTinker FAILED at {DateTime.Now:HH:mm:ss.fff}! Job stuck.");
                     Logger.Debug($"[TinkerJob] ExecuteTinker FAILED! Job stuck.");
                     // Unsubscribe if we failed
                     UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
@@ -273,19 +278,41 @@ namespace UtilityBelt.Lib.Tinker {
 
         private bool ExecuteTinker() {
             int nextSalvage = activeJob.salvageToBeApplied[0];
+            Logger.WriteToChat($"[TinkerJob] ExecuteTinker: Selecting salvage {nextSalvage} at {DateTime.Now:HH:mm:ss.fff}");
             CoreManager.Current.Actions.SelectItem(nextSalvage);
+            
+            // Small delay to allow SelectItem to register
+            // Use a brief synchronous wait - SelectItem should be fast
+            System.Threading.Thread.Sleep(50);
+            Logger.WriteToChat($"[TinkerJob] ExecuteTinker: After 50ms sleep, CurrentSelection={CoreManager.Current.Actions.CurrentSelection}, Expected={nextSalvage}, isRunning={isRunning} at {DateTime.Now:HH:mm:ss.fff}");
 
             if (CoreManager.Current.Actions.CurrentSelection == nextSalvage && isRunning) {
                 activeJob.salvageToBeApplied.RemoveAt(0); // More efficient than Remove(First())
                 activeJob.salvageApplied.Add(nextSalvage);
                 tinking = true;
+                Logger.WriteToChat($"[TinkerJob] ExecuteTinker: Calling ApplyItem at {DateTime.Now:HH:mm:ss.fff}");
                 CoreManager.Current.Actions.ApplyItem(nextSalvage, activeJob.itemID);
+                Logger.WriteToChat($"[TinkerJob] ExecuteTinker: ApplyItem completed at {DateTime.Now:HH:mm:ss.fff}");
                 return true;
             }
             else {
                 tinking = false;
-                Logger.WriteToChat("not sure how I got here");
+                Logger.WriteToChat($"[TinkerJob] ExecuteTinker FAILED - selection mismatch. Expected: {nextSalvage}, Got: {CoreManager.Current.Actions.CurrentSelection}, isRunning: {isRunning} at {DateTime.Now:HH:mm:ss.fff}");
+                Logger.Debug($"[TinkerJob] ExecuteTinker failed - selection mismatch. Expected: {nextSalvage}, Got: {CoreManager.Current.Actions.CurrentSelection}, isRunning: {isRunning}");
                 return false;
+            }
+        }
+
+        private void ContinueToNextTink(object sender, EventArgs e) {
+            try {
+                CoreManager.Current.RenderFrame -= ContinueToNextTink;
+                if (isRunning && activeJob != null && activeJob.salvageToBeApplied.Count > 0) {
+                    Logger.Debug($"[TinkerJob] ContinueToNextTink: Executing next tink. Remaining salvages: {activeJob.salvageToBeApplied.Count}");
+                    DoNextTink();
+                }
+            }
+            catch (Exception ex) {
+                Logger.LogException(ex);
             }
         }
 
@@ -301,6 +328,7 @@ namespace UtilityBelt.Lib.Tinker {
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
             UBHelper.ConfirmationRequest.ConfirmationRequestEvent -= UBHelper_ConfirmationRequest;
             CoreManager.Current.RenderFrame -= Core_RenderFrame;
+            CoreManager.Current.RenderFrame -= ContinueToNextTink; // Unsubscribe from continuation handler
         }
 
         private void CleanupState() {
@@ -553,6 +581,7 @@ namespace UtilityBelt.Lib.Tinker {
 
         private void HandleSuccessfulTinker() {
             // Send event FIRST before unsubscribing to ensure it's processed
+            Logger.WriteToChat($"[TinkerJob] SUCCESS detected at {DateTime.Now:HH:mm:ss.fff}. Remaining salvages: {activeJob?.salvageToBeApplied?.Count ?? 0}");
             SendTinkerJobEvent(tinkeringSalvageId, true);
             
             CoreManager.Current.ChatBoxMessage -= Current_ChatBoxMessage;
@@ -561,32 +590,16 @@ namespace UtilityBelt.Lib.Tinker {
             tinkerRetryCount = 0; // Reset retry counter on success
 
             if (activeJob.salvageToBeApplied.Count > 0) {
-                // Add small delay to allow UI to update before starting next operation
-                System.Threading.Timer delayTimer = null;
-                delayTimer = new System.Threading.Timer(_ => {
-                    try {
-                        delayTimer?.Dispose();
-                        if (isRunning && activeJob != null && activeJob.salvageToBeApplied.Count > 0) {
-                            DoNextTink();
-                        }
-                    }
-                    catch (Exception ex) {
-                        Logger.LogException(ex);
-                    }
-                }, null, 100, System.Threading.Timeout.Infinite); // 100ms delay
+                // UI updates immediately now, so proceed directly to next tink
+                // Call DoNextTink directly - chat handlers should be safe for this
+                Logger.WriteToChat($"[TinkerJob] HandleSuccessfulTinker: Proceeding to next tink immediately. Remaining salvages: {activeJob.salvageToBeApplied.Count}");
+                Logger.Debug($"[TinkerJob] HandleSuccessfulTinker: Proceeding to next tink immediately. Remaining salvages: {activeJob.salvageToBeApplied.Count}");
+                DoNextTink();
             }
             else {
-                // Final tink - add longer delay to ensure UI updates are queued and processed before finishing
-                System.Threading.Timer delayTimer = null;
-                delayTimer = new System.Threading.Timer(_ => {
-                    try {
-                        delayTimer?.Dispose();
-                        TinkerJobFinished?.Invoke(this, EventArgs.Empty);
-                    }
-                    catch (Exception ex) {
-                        Logger.LogException(ex);
-                    }
-                }, null, 2000, System.Threading.Timeout.Infinite); // 2000ms delay for final tink to allow UI queue processing
+                // Final tink - finish immediately, UI updates are handled by the queue system
+                Logger.WriteToChat($"[TinkerJob] Final tink completed, finishing job immediately at {DateTime.Now:HH:mm:ss.fff}");
+                TinkerJobFinished?.Invoke(this, EventArgs.Empty);
             }
         }
 

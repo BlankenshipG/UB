@@ -2868,9 +2868,15 @@ namespace UtilityBelt.Views {
                         }
                         
                         // Update progress tracking
-                        // Only mark as failed if we've actually attempted it and it's not applied
-                        // Don't mark as failed if we haven't tried yet
-                        progress.AppliedMaterials = appliedMaterials;
+                        // Trust chat events for AppliedMaterials - they're authoritative
+                        // Only merge/add materials from property checks, don't overwrite event-based data
+                        // Properties might lag behind chat messages, so event data takes precedence
+                        foreach (var materialId in appliedMaterials) {
+                            if (!progress.AppliedMaterials.Contains(materialId)) {
+                                progress.AppliedMaterials.Add(materialId);
+                            }
+                        }
+                        // Don't remove materials that came from chat events - chat is authoritative
                         // FailedMaterials should only contain materials that were attempted but failed
                         // We'll track this separately when jobs fail
                         
