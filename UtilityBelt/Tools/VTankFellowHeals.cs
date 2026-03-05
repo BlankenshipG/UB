@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using uTank2;
 using static uTank2.PluginCore;
 using Decal.Adapter.Wrappers;
@@ -51,6 +52,7 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
         private DateTime lastClientDataUpdate;
 
         private Queue<Action> _networkActionQueue = new Queue<Action>();
+        private static readonly Regex ProcCastRegex = new Regex(@"^You cast (?<spellName>.+) on .+\.?$", RegexOptions.Compiled);
 
         public int LastAttemptedSpellId { get; private set; }
         public int LastAttemptedTarget { get; private set; }
@@ -267,6 +269,7 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
         private void Core_ChatBoxMessage(object sender, Decal.Adapter.ChatTextInterceptEventArgs e) {
             try {
                 if (LastAttemptedSpellId != 0 && e.Text.StartsWith("You cast ")) {
+                    //Logger.WriteToChat($"[ProcDebug] if-branch fired, LastAttemptedSpellId={LastAttemptedSpellId}. Text: {e.Text}");
                     if (LastCastSpellId == LastAttemptedSpellId && DateTime.UtcNow - lastCastSuccess < TimeSpan.FromMilliseconds(50))
                         return;
                     lastCastSuccess = DateTime.UtcNow;
@@ -277,6 +280,37 @@ This allows VTank to heal/restam/remana characters on your same pc, even when th
                         return;
                     var duration = Spells.GetSpellDuration(LastAttemptedSpellId) * 1000;
                     UB.Networking.ChannelBroadcast("utilitybelt", new CastSuccessMessage(LastAttemptedSpellId, LastAttemptedTarget, duration));
+                }
+                else if (e.Text.StartsWith("You cast ")) {
+                    // proc debuff — no outgoing packet to set LastAttemptedSpellId,
+                    // so parse the spell name directly from the chat
+
+                    //Logger.WriteToChat($"[ProcDebug] Text: {e.Text}");
+                    var match = ProcCastRegex.Match(e.Text);
+                    //Logger.WriteToChat($"[ProcDebug] Regex match: {match.Success}");
+                    if (!match.Success) return;
+
+                    var parsedName = match.Groups["spellName"].Value;
+                    var spellId = Spells.GetSpellIdByName(parsedName);
+                    //Logger.WriteToChat($"[ProcDebug] Spellname: '{parsedName}', SpellId: {spellId}");
+                    if (spellId == 0) return;
+                    
+                    // only broadcast debuffs
+                    var spell = Spells.GetSpell(spellId);
+                    //Logger.WriteToChat($"[ProcDebug] Debuff?: {spell.IsDebuff}");
+                    if (!spell.IsDebuff) return;
+
+                    if (LastCastSpellId == spellId && DateTime.UtcNow - lastCastSuccess < TimeSpan.FromMilliseconds(50))
+                        return;
+
+                    var target = UB.Core.Actions.CurrentSelection;
+                    if (target == 0) return;
+
+                    lastCastSuccess = DateTime.UtcNow;
+                    LastCastSpellId = spellId;
+                    var duration = Spells.GetSpellDuration(spellId) * 1000;
+                    UB.Networking.ChannelBroadcast("utilitybelt", new CastSuccessMessage(spellId, target, duration));
+                    //Logger.WriteToChat($"[ProcDebug] Broadcast sent.");
                 }
             }
             catch (Exception ex) { Logger.LogException(ex); }

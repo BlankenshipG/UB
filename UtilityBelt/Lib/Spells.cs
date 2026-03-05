@@ -108,6 +108,11 @@ namespace UtilityBelt.Lib {
         }
         public static SpellBase GetSpell(uint spellId) => DatSpellTable.Spells.TryGetValue(spellId, out var spell) ? spell : null;
 
+        public static int GetSpellIdByName(string name) {
+            var entry = DatSpellTable.Spells.FirstOrDefault(s => s.Value.Name == name);
+            return entry.Key == 0 ? 0 : (int)entry.Key;
+        }
+
         /// <summary>
         /// Checks if player has scarabs required for a spell (currently does not check tapers)
         /// </summary>
